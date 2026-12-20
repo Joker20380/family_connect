@@ -1,6 +1,21 @@
 # Текущее состояние / Current state
 
-## Current20December — full-executor timer integration checkpoint; login and full run OPEN
+## Current20December — full login source integrated; full diagnostic gates pending
+
+Continuation from aad48242 adds full-disposable v4 login composition, signed catalog/provenance,
+original inventory/admission/context validation, a separately owned live controller and authenticated
+historical verification. DurableDispatch inspect does not consume another witness; fresh observations
+require a new challenge. Current proof loss blocks continuation separately from accepted history.
+The actual stage acceptance and following collect_boundary run in an isolated real-systemd/process
+fixture; its admission and predecessor are explicitly SOURCE fixtures, not full admission. Native
+context reconstruction restores the original clock/catalog, never a controller from JSON. KVM3 remains
+NOT_RUN at this source checkpoint; the one authorized technical diagnostic remains unused pending
+exact capsule/preboot/storage gates. Ordered timers and production/frozen callers remain unchanged.
+Latest production observation remains04:22:43UTC, not a new PASS; due06:09:34, OWNER expiry10:44:59,
+organizational cutoff08:44:59UTC. NL2 trafficFAIL and natural-run/full R2 remain separate and open.
+See [the single task report](releases/2026-12-20-full-executor-login-timer.md).
+
+## Earlier20December — timer-only checkpoint
 
 Selected **FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1** is **INCOMPLETE**, not R2 acceptance.
 Base28552781 in the existing dad9 worktree, initially clean. The full disposable path now binds

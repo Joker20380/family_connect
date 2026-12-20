@@ -7,6 +7,7 @@ import datetime
 import json
 from pathlib import Path
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -88,7 +89,7 @@ def offline_stage(grant, tmp_path, monkeypatch):
     native = object.__new__(primitives.PinnedPrimitives)
     native.scoped = dict(candidate=candidate)
     monkeypatch.setattr(native, 'commands', lambda selected: {stage: list(commands)})
-    controller = backend.StageExecutor(native, candidate, None, {}, admission, root)
+    controller = backend.StageExecutor(native, candidate, SimpleNamespace(origin='SOURCE_OFFLINE'), {}, admission, root)
     controller.store.reserve_operation_id(plan['operation'], candidate.sha256, admission.sha256)
     catalog = transition.resource_catalog(candidate.value['generation'])
     intent = dict(operation=plan['operation'], plan_sha256=candidate.sha256,

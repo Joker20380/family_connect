@@ -117,6 +117,9 @@ def commands(self, candidate, composition):
         provenance=recovery.provenance['ordered_timers'])
     result['SWITCH_CONSUMERS'] = [replace(command, primitive='FULL_DISPOSABLE_ORDERED_SWITCH',
         source_sha256=contract.sha(chain))]
+    if getattr(self, '_full_login_binding', None) is not None:
+        from scripts import owner_week_full_login
+        result = owner_week_full_login.catalog(self, result, composition)
     return result
 
 

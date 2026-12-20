@@ -413,6 +413,7 @@ def native_executor_request(filename):
     pinned = primitives.PinnedPrimitives(value['tools'], previous_root, successor_root, value['login_source'],
         scoped=dict(previous=previous, candidate=candidate, sources=sources), live_inventory=live)
     backend.full_timers.bind(pinned)
+    backend.full_login.bind(pinned)
     signing_key = Path(value['test_signing_key']).absolute()
     core.require(signing_key.is_relative_to(Path.home()) and core.binding(signing_key)['mode'] == 0o600,
                  'NATIVE_RUNNER_TEST_SIGNER_CUSTODY')
@@ -460,6 +461,11 @@ def native_execution_timing(filename):
             'read_disposable_targets', 'read_target'},
         'owner_week_native_plan': {'load_bound_plan', 'composition'},
         'owner_week_full_timer_binding': {'build_composition', 'commands', 'read_holds', 'original_admission'},
+        'owner_week_full_login': {'prepare', 'read_observation', 'serve', 'verify', 'verify_live', 'check_history',
+            'request', 'exchange', 'terminal_gate', 'persisted_ack', 'close'},
+        'owner_week_full_login_protocol': {'signature_verify', 'sign', 'validate_live'},
+        'owner_week_login_contract': {'__init__', 'run_child', 'read', 'check', 'verify_readback', 'close', 'write_new'},
+        'owner_week_login_systemd_probe': {'capture', 'properties', 'typed'},
         'owner_week_timer_coordination': {'ordered_rebind', 'remaining', 'verify_restored'},
         'owner_week_durable_ledger': {'read', 'write', 'inspect_operation', 'inspect_locked'},
         'owner_week_command_acceptance': {'__init__', 'verify'},
@@ -2303,7 +2309,11 @@ def guest_action(action, request):
 
 if __name__ == '__main__':
     os.umask(0o077)
-    if len(sys.argv) == 4 and sys.argv[1] == '--tail-component':
+    if len(sys.argv) == 3 and sys.argv[1] == '--full-login-controller':
+        from scripts import owner_week_full_login
+        with native_execution_timing(sys.argv[2]):
+            owner_week_full_login.serve(sys.argv[2])
+    elif len(sys.argv) == 4 and sys.argv[1] == '--tail-component':
         from scripts import owner_week_tail_component as tail
         sandbox.require(sys.argv[3] == '0', 'TAIL_SINGLE_ATTEMPT_ONLY')
         try:

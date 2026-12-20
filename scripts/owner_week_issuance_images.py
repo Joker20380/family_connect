@@ -256,6 +256,12 @@ def native_role_keys(tree, root, keys, role):
             source_capsule_sha256=issuance.core.digest(issuance.core.canonical(
                 issuance.read(root/'source/issuance-sources.json')))), 0o644)
         issuance.write(tree/'etc/fc-tail-component.pub', (keys/'native-signing.pub').read_bytes(), 0o644)
+    else:
+        issuance.write(tree/'etc/fc-full-login.pub', (keys/'native-signing.pub').read_bytes(), 0o644)
+        issuance.write(tree/'etc/fc-full-login.json', dict(schema='fc-full-disposable-login-v4',
+            fixture_operation=specification['fixture_operation'], component_authority=False,
+            source_capsule_sha256=issuance.core.digest(issuance.core.canonical(runtime.executor_source_manifest(
+                issuance.read(root/'source/issuance-sources.json'))))), 0o644)
     admin = ('from="185.251.89.19,127.0.0.1",no-agent-forwarding,no-X11-forwarding,no-pty ' +
              (keys / 'native-admin.pub').read_text().strip())
     legacy = (tree / str(PUBLIC / 'authorized_keys').lstrip('/')).read_text() if role == 'RU' else ''

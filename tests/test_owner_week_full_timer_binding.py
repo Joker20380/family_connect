@@ -201,7 +201,8 @@ def test_readonly_original_clock_cannot_be_used_to_refresh_effect_admission():
         live.switch_admission(candidate, parent, plan)
 
 
-def test_actual_full_disposable_preboot_composes_ordered_bytes_without_effects(native_package, emergency, tmp_path):
+@pytest.fixture
+def full_disposable_executor(native_package, emergency, tmp_path):
     package = native_package
     original = json.loads((package['directory']/'plan.json').read_bytes())
     retained = Path(original['local']['owner_config_input']['path']).parent.parent
@@ -241,6 +242,12 @@ def test_actual_full_disposable_preboot_composes_ordered_bytes_without_effects(n
         emergency['manifest']['login_source']['path'], scoped=dict(previous=previous, candidate=candidate, sources=package['sources']))
     executor = backend.StageExecutor(native, candidate, previous, {},
         full.contract.FrozenDocument.freeze({}), tmp_path/'preboot-ledger')
+    return executor
+
+
+def test_actual_full_disposable_preboot_composes_ordered_bytes_without_effects(full_disposable_executor):
+    executor = full_disposable_executor
+    native = executor.native
     proof = executor.native_preboot()
     assert proof['scope'] == 'SOURCE_COMPLETENESS_ONLY'
     assert proof['effects_executed'] is proof['physical_acceptance'] is proof['production_authorization'] is False
@@ -253,6 +260,6 @@ def test_actual_full_disposable_preboot_composes_ordered_bytes_without_effects(n
     assert 'tc_restore(restore)' in recovery.finish_source
     assert 'NATIVE_RUNTIME_CONFIG_CHANGED' in recovery.remote_source
     assert 'SWITCH_ADMISSION_EXPIRED' in recovery.rebind_worker_source
-    assert native.commands(candidate)['SWITCH_CONSUMERS'][0].primitive == 'FULL_DISPOSABLE_ORDERED_SWITCH'
+    assert native.commands(executor.candidate)['SWITCH_CONSUMERS'][0].primitive == 'FULL_DISPOSABLE_ORDERED_SWITCH'
     with pytest.raises(full.core.Rejected, match='PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED'):
         executor.authorize()

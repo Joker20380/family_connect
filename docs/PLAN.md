@@ -36,10 +36,15 @@ production pins, fresh continuity with a two-hour organizational reserve, and pr
   capsule/import cases PASS in the existing control+identity-lock environment; these are separate sets.
 - PHYSICAL: isolated networkless systemd timer-reader integration passes8 cases with automatic
   renewal/finally and negative ACK/inactive cases. It is not a KVM/full StageExecutor acceptance.
-- OPEN: full login contract/context, installer/catalog, typed-command acceptance, controller lifetime
-  across independent readers, late error/cleanup and persisted-context no-revival semantics.
-  The current full path still calls the legacy login implementation. Do not boot this as a completed
-  new composition. Component admission/post-setup collection must never become full admission.
+- SOURCE login: v4 full-disposable catalog and controller now use original full inventory/admission,
+  signed authorization and native/stage/command/source bindings. Historical verification is separate
+  from fresh challenged observations; live failure cannot rewrite an accepted historical terminal.
+  Actual DurableDispatch → stage acceptance → collect_boundary passes with real systemd/process
+  boundaries but explicitly source-fixture admission. Reconstruction restores catalog/original clock,
+  not lost lifetime proof. Production entry and component authorization remain distinct.
+- OPEN qualification: exact delivered capsule/import/binary/UID993/PAM/agent and storage gates,
+  then the one full native technical diagnostic. Source-fixture admission is not full admission;
+  the isolated protocol fixture does not establish a collect→SWITCH budget or full R2.
 - KVM3 diagnostic: **NOT_RUN**, allowance not consumed. Only after all integration/admission/preboot
   gates, at most one fresh full-native technical=True operation may proceed through independently
   confirmed SWITCH and own timer restoration, stopping before OBSERVE_SCHEDULED_SERVICES. No replay,

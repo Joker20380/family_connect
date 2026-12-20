@@ -33,6 +33,7 @@ from scripts import owner_week_login_adapter as login_adapter
 from scripts import owner_week_command_acceptance as command_acceptance
 from scripts import owner_week_transition_evidence as transition
 from scripts import owner_week_full_timer_binding as full_timers
+from scripts import owner_week_full_login as full_login
 
 
 SCHEMA = 'fc-owner-backend-source-checkpoint-v1'
@@ -52,10 +53,16 @@ class NativeResourceReadback:
 
     def verify(self, candidate, admission, terminal, identity, facts, now):
         value = json.loads(self.raw)
+        expected_source = core.digest(Path(command_acceptance.__file__).read_bytes())
+        if value.get('verifier_scope') == full_login.SCHEMA:
+            core.require(terminal['stage'] == full_login.STAGE and
+                terminal['command_context']['acceptance_source_sha256'] == core.digest(Path(full_login.__file__).read_bytes()),
+                'FULL_LOGIN_RESOURCE_PROVENANCE')
+            expected_source = core.digest(Path(full_login.__file__).read_bytes())
         core.require(value['operation'] == candidate.value['operation'] and value['candidate_sha256'] == candidate.sha256 and
                      value['admission_sha256'] == admission.sha256 and value['terminal_sha256'] == terminal['terminal_sha256'] and
                      value['intent_sha256'] == terminal['intent_sha256'] and value['observed_at'] == now and
-                     value['source_sha256'] == core.digest(Path(command_acceptance.__file__).read_bytes()) and
+                     value['source_sha256'] == expected_source and
                      value['resources'][identity] == facts, 'NATIVE_RESOURCE_READBACK_CHANGED')
 
 
@@ -82,7 +89,9 @@ def source_manifest():
     root = Path(__file__).resolve().parent
     modules = (adapter, primitives, primitives.preflight, ledger, contract, core, transition, generation,
                operator_approval, native_plan, login_adapter, command_acceptance,
-               command_acceptance.processes, command_acceptance.lifecycle_reader, full_timers, full_timers.timers)
+               command_acceptance.processes, command_acceptance.lifecycle_reader, full_timers, full_timers.timers,
+               full_login, full_login.protocol, full_login.protocol.lifetime, full_login.derivative,
+               full_login.component, full_login.component.lifetime.probe, full_login.derivative.review)
     result = {}
     for module in modules:
         location = Path(module.__file__).absolute()
@@ -340,7 +349,7 @@ class DurableDispatch:
                              record['evidence_sha256'] == contract.sha(record['evidence']) and
                              type(record['recorded_at']) is int and record['recorded_at'] >= intent['recorded_at'] and
                              (not chain or record['recorded_at'] >= chain[-1]['recorded_at']), 'RESOLUTION_CHAIN')
-                evaluated = self.evaluate(index, intent, record['evidence'], record['recorded_at'])
+                evaluated = self.evaluate(index, intent, record['evidence'], record['recorded_at'], historical=True)
                 core.require(record['evaluation'] == evaluated, 'RESOLUTION_SEMANTICS_CHANGED')
                 result['effective'][index] = evaluated['outcome']
                 chain.append(record)
@@ -352,12 +361,17 @@ class DurableDispatch:
         core.require(type(sequence) is int and 0 <= sequence < 1000, 'RESOLUTION_SEQUENCE')
         return self.record_name(index, 'resolution-' + str(sequence).zfill(3))
 
-    def evaluate(self, index, intent, evidence, now):
+    def evaluate(self, index, intent, evidence, now, *, historical=False):
         core.require(self.acceptance is not None, 'SEMANTIC_ACCEPTANCE_REQUIRED')
         try:
-            facts = self.acceptance.verify(self.commands[index], intent, evidence, now)
+            if type(self.acceptance) is full_login.FullLoginAcceptance and not historical:
+                facts = self.acceptance.verify_live(self.commands[index], intent, evidence, now)
+            else:
+                facts = self.acceptance.verify(self.commands[index], intent, evidence, now)
             core.require(type(facts) is dict and facts, 'SEMANTIC_FACTS_REQUIRED')
             return dict(outcome='APPLIED', facts=facts, reason=None)
+        except full_login.LiveProofUnavailable:
+            raise
         except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
             return dict(outcome='UNKNOWN', facts=None, reason=safe_reason(error))
 
@@ -525,7 +539,9 @@ class DurableDispatch:
         raise core.Rejected('STAGE_ACCEPTED_PROOF_CHANGED')
 
     def resource_readback(self, terminal, now):
-        core.require(type(self.acceptance) is command_acceptance.NativeCommandAcceptance,
+        full = type(self.acceptance) is full_login.FullLoginAcceptance
+        core.require(type(self.acceptance) is command_acceptance.NativeCommandAcceptance or
+                     full and full_login.verifier_allowed(self.acceptance.full_context.executor, self.acceptance),
                      'NATIVE_RESOURCE_SEMANTICS_REQUIRED')
         state = self.inspect()
         core.require(not state['unknown'] and len(state['effective']) == len(self.commands) and
@@ -540,7 +556,8 @@ class DurableDispatch:
         return NativeResourceReadback(dict(operation=self.operation, candidate_sha256=self.candidate.sha256,
             admission_sha256=self.admission.sha256, terminal_sha256=terminal['terminal_sha256'],
             intent_sha256=terminal['intent_sha256'], observed_at=now, resources=resources,
-            command_chain_sha256=contract.sha(state), source_sha256=self.acceptance.source_sha256), _RESOURCE_READBACK_TOKEN)
+            command_chain_sha256=contract.sha(state), source_sha256=self.acceptance.source_sha256,
+            **({'verifier_scope': full_login.SCHEMA} if full else {})), _RESOURCE_READBACK_TOKEN)
 
     def effect_upper_bounds(self):
         state = self.inspect()
@@ -579,6 +596,7 @@ class StageExecutor:
             core.require(native.scoped['candidate'].raw == candidate.raw, 'NATIVE_EXECUTOR_CANDIDATE')
             if previous.origin == 'DISPOSABLE_BASELINE':
                 full_timers.bind(native)
+                full_login.bind(native)
             native.execution_context = (self.root, candidate, admission)
             native.execution_inventory = inventory
             native.execution_admission = admission
@@ -610,6 +628,12 @@ class StageExecutor:
             core.require(composition['recovery'].provenance['full_executor_timers'] == dict(
                 schema=full_timers.SCHEMA, source_sha256=core.digest(Path(full_timers.__file__).read_bytes()),
                 reader_sha256=core.digest(full_timers.reader_source().encode())), 'FULL_TIMER_PROVENANCE_CHANGED')
+        if getattr(self.native, '_full_login_binding', None) == full_login.SCHEMA:
+            full_login.bind(self.native)
+            raw_login = full_login.source_bytes(self.native, composition['plan'])
+            compile(raw_login, '<native-preboot-full-login-v4>', 'exec')
+            core.require(commands[full_login.STAGE][0].source_sha256 == core.digest(raw_login),
+                'FULL_LOGIN_CATALOG_BYTES_CHANGED')
         stages = {}
         for stage in adapter.STAGES:
             core.require(commands[stage] and len(commands[stage]) == len(actions[stage]) and
@@ -638,6 +662,7 @@ class StageExecutor:
             scoped=dict(candidate=candidate, previous=previous, sources=context['native_sources']))
         if previous.origin == 'DISPOSABLE_BASELINE':
             full_timers.bind(native)
+            full_login.bind(native)
         saved = context['authorization']
         core.require(type(saved) is dict, 'NATIVE_CONTEXT_AUTHORIZATION_MISSING')
         values = dict(statement_path=Path(saved['statement_path']), signature_path=Path(saved['signature_path']),
@@ -1220,7 +1245,8 @@ class StageExecutor:
             pending = len(state['intents']) > len(terminals) or (terminals and terminals[-1]['outcome'] != 'APPLIED')
             index = len(state['intents']) - 1 if pending else len(state['intents'])
             if technical and not pending and index == adapter.STAGES.index('OBSERVE_SCHEDULED_SERVICES'):
-                return dict(state=state, technical_complete=True, physical_qualification=False)
+                cleanup = full_login.close(self) if getattr(self.native, '_full_login_binding', None) else None
+                return dict(state=state, technical_complete=True, physical_qualification=False, login_cleanup=cleanup)
             if index == len(adapter.STAGES):
                 return state
             core.require(0 <= index < len(adapter.STAGES), 'NATIVE_CONTINUATION_STAGE_POSITION')
@@ -1399,7 +1425,8 @@ class StageExecutor:
 
     def accept_command_stage(self, dispatch):
         core.require(type(self.native) is primitives.PinnedPrimitives and type(dispatch) is DurableDispatch and
-                     type(dispatch.acceptance) is command_acceptance.NativeCommandAcceptance,
+                     (type(dispatch.acceptance) is command_acceptance.NativeCommandAcceptance or
+                      full_login.verifier_allowed(self, dispatch.acceptance)),
                      'STAGE_NATIVE_PROOF_REQUIRED')
         operation = self.candidate.value['operation']
         intent = dispatch.stage_intent
@@ -1473,6 +1500,8 @@ class StageExecutor:
                     switch_terminal_sha256=facts['switch_terminal_sha256'])
             terminal['terminal_sha256'] = contract.sha(terminal)
             terminal['read_at'] = now
+            if stage == full_login.STAGE and type(dispatch.acceptance) is full_login.FullLoginAcceptance:
+                full_login.terminal_gate(self)
             if previous_terminal is None:
                 self.persist_terminal(terminal, state['effective_terminals'] + [terminal], now)
             else:

@@ -1,5 +1,59 @@
 # 20 December — full executor login/timer integration checkpoint
 
+## Continuation from aad48242 — source checkpoint before diagnostic
+
+Full-disposable login v4 is wired into the existing StageExecutor/DurableDispatch, not a parallel
+APPLIED journal. Component v3, production callers, frozen helpers and pins are unchanged. The new
+controller is a separate user service owning the live pidfd and witness worker until technical
+completion after timer restoration. Its final close checks worker/descriptor cleanup and an actual
+successful systemd process exit; late errors cannot produce technical completion.
+
+The original conflict was reproduced through real DurableDispatch: install once, first resolution
+APPLIED, then inspect raises `REVIEW_REFUSED:UNKNOWN_OR_CONSUMED_NO_REPLAY`. The original exact-type
+stage gate also rejects the component verifier. These are isolated fixtures, not KVM attempts.
+
+The replacement separates one-time install/live verification, signed historical evidence and fresh
+read challenges. Historical checks verify authorization, original inventory/admission, persisted
+native context, command/stage bindings, signed install ACK, signed semantic observation and causality.
+They execute no installer or reader and do not consume a challenge. A current proof failure is a
+continuation refusal, not a fabricated changed historical verdict. Request/ACK loss records a
+fail-closed UNKNOWN marker, never APPLIED. Accepted terminal records remain unchanged.
+
+```text
+native_executor_request → full_timer_binding.bind + full_login.bind → signed command catalog
+StageExecutor / from_native_context → same full catalog + original inventory/admission/collect clock
+PREPARE_LOGIN_LAUNCHER → full_login.prepare → owned controller service → v4 installer
+independent reader → controller(pidfd, typed command, protected properties/files) → signed observation
+DurableDispatch.resolve → live challenge/ready check → authenticated semantic verification
+DurableDispatch.inspect → deterministic historical verification (no installer/reader)
+accept_command_stage → fresh readback + exact full verifier provenance + live terminal gate
+collect_boundary → new independent challenged reading; no installer replay
+SWITCH / VERIFY_BINDINGS / RESTORE_OWN_TIMERS → retained ordered timer integration
+technical completion → controller worker/fd close + actual OS exit → stop before OBSERVE
+```
+
+The networkless physical fixture reaches resolve → three stable inspect calls → another fresh
+observation → actual accept_command_stage → idempotent terminal read → actual next collect_boundary.
+It also verifies history after controller close and DurableDispatch reconstruction. One installer,
+four successful readers, then one rejected read after close; worker stopped, both owned descriptors
+closed. **Its full admission/predecessor are source fixtures**, not qualified UID993 full admission.
+Separate real process/filesystem cases reject descriptor loss, OWNER death, source/config/unit change,
+controller close, partial install, lost ACK and a late result-publication collision. Actual controller
+SIGKILL after the installer exited leaves no login resolution and no login stage terminal (OS137).
+Earlier fixture setup errors remain preserved separately, not counted as positive qualification.
+
+Native-context source reconstruction restores the exact full catalog and original monotonic clock;
+it creates neither installer state nor a controller, and still rejects a new effect at +121s.
+Its explicitly substituted admission fixture is not a full admission claim. The actual full
+authorization/preboot/physical route still has to pass in the single diagnostic.
+
+Private continuation evidence: `/mnt/data/family-connect-work/full-login-continuation-20261220/`.
+No product version, installed/public artifact, production helper or security guard changes. KVM3
+allowance remains unused at this checkpoint. Latest production read remains04:22:43UTC; no manual
+renewal, no post-due observation yet, and no new issuance claimed. OWNER10:44:59/cutoff08:44:59UTC.
+
+## Earlier timer-only checkpoint (retained evidence)
+
 ## Result and scope
 
 **FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 is incomplete.** Ordered timer source wiring is
