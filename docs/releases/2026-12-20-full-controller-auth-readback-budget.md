@@ -181,3 +181,33 @@ for full UID993 admission. Private evidence is outside Git in controller-budget-
 Retained-failure archival is now explicitly authorized; storage work and cost measurements remain
 in progress, and the newly authorized KVM diagnostic is unused. Historical UNKNOWN is unchanged.
 
+## Lossless storage and necessary-read costs
+
+The previous full failure's three raw images now have verified zstd representations. Before each
+unlink: full independent decode SHA256/length, stable original, fsync, restoration manifest, actual
+sparse restore with metadata/Filesystem UUID checks, and no process/mount/backing consumers.
+Original receipts and authority remain; UNKNOWN is not retired. Reclaimed allocated bytes1,884,938,240.
+Four old completed Linux packaging runs' staging payload copies match every file/mode/symlink of
+their preserved hash-verified DEBs. Only these redundant copies are removed after reference checks;
+all published/internal artifacts, manifests and evidence stay. Fresh free space17.23GB satisfies the
+8.5GB peak,2.8GB retained and950MB reserve forecast, not yet the post-build launch gate.
+
+SOURCE real isolated SSH/read-only workload:8 alternating batches of8 fresh nonce-bound reads,
+same three filesystem facts. Minimal batch seconds1.0674/0.9812/1.0132/0.9925; detailed
+1.0276/1.0412/1.0479/0.9988. Medians1.0029/1.0344s overlap; these are not full ledger costs.
+
+| Disjoint read segment | Minimal median ms | Detailed median ms |
+|---|---:|---:|
+| Subprocess creation |0.437|0.551|
+| Connection/auth, observed SSH diagnostic delivery |80.544|81.437|
+| Remote startup to facts |36.106|37.163|
+| Filesystem gathering/hash verification |2.668|2.668|
+| Serialization |0.024|0.025|
+| Delivery and SSH exit |5.252|5.293|
+
+Authentication's exact remote boundary is not independently timestamped: the split uses delivery of
+the SSH authenticated diagnostic. Segment totals are disjoint; medians are not summed as a total.
+No cache or profiler optimization is implemented without a proven gain. An isolated ControlPersist
+experiment exceeds its10s pipe boundary and fails before a comparative result: reuse remains
+unqualified, with no global control socket or production change. Full-path savings remain UNKNOWN.
+Fresh isolated credentials/parent and the unchanged exact preparer pass; full admission is separate.

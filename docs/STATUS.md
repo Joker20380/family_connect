@@ -2,6 +2,17 @@
 
 ## Current20December continuation — technical completion checks repaired; storage work underway
 
+Storage continuation: all three stopped failure images are losslessly archived with full decoded
+hash/length, actual sparse restoration and metadata checks, reference guards and pre-unlink manifests.
+1,884,938,240 allocated bytes are recovered; original receipts/authority/UNKNOWN remain unchanged.
+Four completed packaging runs' redundant payload copies are independently matched against preserved
+DEBs before removal; installers, manifests and evidence remain. Fresh free space is17.23GB, sufficient
+for the accepted peak/retained/reserve forecast; the final post-build >12GiB gate is still mandatory.
+The isolated64-read alternating SSH workload measures ~80.5ms connect/auth observation,36.1ms remote
+startup,2.67ms facts per read. Detailed/minimal8-read medians1.0344/1.0029s overlap; no profiler change
+or full-path saving is justified. A transport-reuse experiment hits its pipe deadline and is not adopted.
+Fresh isolated test keys/parent and the exact preparer check pass; one full diagnostic remains unused.
+
 The excluded technical-result expectation now includes the actual `login_cleanup` field, including
 None for the path without full-login binding. Full binding requires confirmed cleanup and integer
 OS exit0; missing/UNKNOWN/failed cleanup and late publication errors cannot return technical_complete.

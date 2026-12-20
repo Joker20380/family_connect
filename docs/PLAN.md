@@ -30,6 +30,11 @@ systemd/pidfd/durable fixture). Next within this selected block: actually perfor
 failure archival and reference-checked own scratch cleanup, measure necessary read/profiler costs,
 then fresh preparation and the one unused diagnostic only after all admission/preboot/storage gates.
 No cache is justified by the historical repetition profile. No new finite production apply is authorized.
+Storage continuation now completes retained-failure lossless archival and verified redundant packaging
+copy cleanup. Forecast capacity is available; actual final-image >12GiB remains required. Necessary
+SSH costs, not duplicate evidence, dominate the isolated read workload; no transport/profiler change
+is admitted by these measurements. Fresh parent/exact preparer pass; proceed to final image gates
+and the one authorized full technical attempt, never the historical operation.
 The new single KVM3 allowance is **unused**. Historical recovery-20261220-094151-6f6aa4ee remains
 UNKNOWN/NO_GO and must not be resumed. Its RU SSH exit255 is established, but missing retained SSH
 stderr/user-manager environment prevents assigning its exact historical cause. A networkless real
