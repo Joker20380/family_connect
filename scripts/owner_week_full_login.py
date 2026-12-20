@@ -473,6 +473,17 @@ def terminal_gate(executor):
 def close(executor):
     context = FullContext(executor)
     reply = request(context, 'close')
+    cleanup = reply['body'].get('cleanup')
+    core.require(reply['body'].get('kind') == 'CLOSED' and type(cleanup) is dict and
+        cleanup.get('worker_stopped') is True and type(cleanup.get('descriptor')) is dict,
+        'FULL_LOGIN_CLEANUP_UNKNOWN')
+    descriptor = cleanup['descriptor']
+    closed = descriptor.get('closed')
+    core.require(type(closed) is list and len(closed) == 2 and
+        all(type(number) is int and number >= 0 for number in closed) and len(set(closed)) == 2 and
+        descriptor.get('lost_or_reused') == [] and descriptor.get('errors') == [] and
+        descriptor.get('loss_observed') is False and descriptor.get('foreign_descriptors_closed') is False,
+        'FULL_LOGIN_CLEANUP_UNKNOWN')
     limit = time.monotonic()+10
     while True:
         state = primitives.preflight.unit_state(context.unit)

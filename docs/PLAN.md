@@ -24,6 +24,12 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **Selected20December: FULL-CONTROLLER-AUTH-AND-READBACK-BUDGET-R1 — INCOMPLETE / SOURCE_FIXTURE_PASS / PREBUILD_STORAGE_BLOCKED.**
+Continuation from492db940: the excluded technical-result assertion is repaired exactly, with explicit
+full-binding cleanup/OS-exit gates and preserved no-binding behavior (12 addressed cases, real positive
+systemd/pidfd/durable fixture). Next within this selected block: actually perform authorized retained-
+failure archival and reference-checked own scratch cleanup, measure necessary read/profiler costs,
+then fresh preparation and the one unused diagnostic only after all admission/preboot/storage gates.
+No cache is justified by the historical repetition profile. No new finite production apply is authorized.
 The new single KVM3 allowance is **unused**. Historical recovery-20261220-094151-6f6aa4ee remains
 UNKNOWN/NO_GO and must not be resumed. Its RU SSH exit255 is established, but missing retained SSH
 stderr/user-manager environment prevents assigning its exact historical cause. A networkless real

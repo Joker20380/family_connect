@@ -1248,6 +1248,10 @@ class StageExecutor:
             index = len(state['intents']) - 1 if pending else len(state['intents'])
             if technical and not pending and index == adapter.STAGES.index('OBSERVE_SCHEDULED_SERVICES'):
                 cleanup = full_login.close(self) if getattr(self.native, '_full_login_binding', None) else None
+                if getattr(self.native, '_full_login_binding', None):
+                    core.require(type(cleanup) is dict and cleanup.get('cleanup_confirmed') is True and
+                        type(cleanup.get('os_exit')) is int and cleanup['os_exit'] == 0,
+                        'NATIVE_TECHNICAL_LOGIN_CLEANUP_UNKNOWN')
                 return dict(state=state, technical_complete=True, physical_qualification=False, login_cleanup=cleanup)
             if index == len(adapter.STAGES):
                 return state

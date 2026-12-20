@@ -23,6 +23,46 @@ from test_owner_week_generation import emergency
 from test_owner_week_native_plan import native_package
 
 
+@pytest.mark.parametrize('fault', [None, 'kind', 'worker', 'lost', 'errors', 'closed', 'exit', 'publication'])
+def test_full_close_requires_worker_descriptors_and_successful_process_exit(tmp_path, monkeypatch, fault):
+    context = SimpleNamespace(directory=tmp_path, unit='fixture.service')
+    descriptor = dict(closed=[10, 11], lost_or_reused=[], errors=[],
+        foreign_descriptors_closed=False, loss_observed=False)
+    cleanup = dict(worker_stopped=True, descriptor=descriptor)
+    body = dict(kind='CLOSED', cleanup=cleanup)
+    if fault == 'kind':
+        body['kind'] = 'READY'
+    if fault == 'worker':
+        cleanup['worker_stopped'] = False
+    if fault == 'lost':
+        descriptor['loss_observed'] = True
+    if fault == 'errors':
+        descriptor['errors'] = ['close failed']
+    if fault == 'closed':
+        descriptor['closed'] = [10]
+    monkeypatch.setattr(full, 'FullContext', lambda executor: context)
+    monkeypatch.setattr(full, 'request', lambda context, action: dict(body=body))
+    monkeypatch.setattr(full.primitives.preflight, 'unit_state', lambda unit: dict(SubState='exited'))
+    commands = []
+    def run(argv, **kwargs):
+        commands.append(argv)
+        return SimpleNamespace(stdout=('ExecMainStatus='+('1' if fault == 'exit' else '0')+
+            '\nResult=success\nMainPID=0\nExecMainCode=1\n').encode())
+    monkeypatch.setattr(full.subprocess, 'run', run)
+    if fault == 'publication':
+        def refuse(*args):
+            raise OSError('cleanup publication failed')
+        monkeypatch.setattr(full.protocol.lifetime, 'write_new', refuse)
+    if fault:
+        with pytest.raises((full.core.Rejected, OSError), match='CLEANUP_UNKNOWN|EXIT_UNKNOWN|publication failed'):
+            full.close(object())
+        assert not any('stop' in command for command in commands)
+    else:
+        assert full.close(object()) == dict(cleanup_confirmed=True, os_exit=0)
+        assert json.loads((tmp_path/'closed-confirmed.json').read_text())['reply']['body'] == body
+        assert commands[-1] == ['systemctl', '--user', 'stop', context.unit]
+
+
 def test_full_reconstruction_restores_catalog_clock_not_lifetime(full_disposable_executor, monkeypatch):
     executor = full_disposable_executor
     native = executor.native

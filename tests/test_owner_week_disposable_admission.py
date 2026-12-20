@@ -57,12 +57,18 @@ def test_final_issuance_capsule_contains_the_same_native_executor_sources(tmp_pa
 
 
 @pytest.mark.parametrize('authorized', [False, True])
-def test_technical_dispatch_stops_after_timer_restore_without_wait_or_acceptance(monkeypatch, authorized):
+@pytest.mark.parametrize('full_binding', [False, True])
+def test_technical_dispatch_stops_after_timer_restore_without_wait_or_acceptance(monkeypatch, authorized, full_binding):
     from types import SimpleNamespace
     from scripts import owner_week_backend_primitives as primitives
     executor = object.__new__(backend.StageExecutor)
     executor.native = object.__new__(primitives.PinnedPrimitives)
     executor.native.scoped = {}
+    calls = []
+    cleanup = dict(cleanup_confirmed=True, os_exit=0)
+    if full_binding:
+        executor.native._full_login_binding = backend.full_login.SCHEMA
+    monkeypatch.setattr(backend.full_login, 'close', lambda instance: calls.append(instance) or cleanup)
     executor.authorization = object.__new__(approval.DisposableApprovalRequest) if authorized else None
     if authorized:
         object.__setattr__(executor.authorization, 'configuration', contract.FrozenDocument.freeze(
@@ -77,7 +83,20 @@ def test_technical_dispatch_stops_after_timer_restore_without_wait_or_acceptance
     monkeypatch.setattr(executor, 'execute_native_stage', lambda *args: pytest.fail('must not dispatch beyond technical bound'))
     if authorized:
         result = executor.continue_native_execution(technical=True)
-        assert result == dict(state=state, technical_complete=True, physical_qualification=False)
+        assert result == dict(state=state, technical_complete=True, physical_qualification=False,
+            login_cleanup=cleanup if full_binding else None)
+        assert calls == ([executor] if full_binding else [])
+        if full_binding:
+            for refused in (None, {}, dict(cleanup_confirmed=False, os_exit=0),
+                    dict(cleanup_confirmed=True, os_exit=1), dict(cleanup_confirmed=True, os_exit=False)):
+                cleanup = refused
+                with pytest.raises(core.Rejected, match='NATIVE_TECHNICAL_LOGIN_CLEANUP_UNKNOWN'):
+                    executor.continue_native_execution(technical=True)
+            def late_failure(instance):
+                raise RuntimeError('late cleanup publication failure')
+            monkeypatch.setattr(backend.full_login, 'close', late_failure)
+            with pytest.raises(RuntimeError, match='late cleanup publication failure'):
+                executor.continue_native_execution(technical=True)
     else:
         with pytest.raises(core.Rejected, match='NATIVE_TECHNICAL_DISPOSABLE_ONLY'):
             executor.continue_native_execution(technical=True)

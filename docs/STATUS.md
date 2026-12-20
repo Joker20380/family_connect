@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+## Current20December continuation — technical completion checks repaired; storage work underway
+
+The excluded technical-result expectation now includes the actual `login_cleanup` field, including
+None for the path without full-login binding. Full binding requires confirmed cleanup and integer
+OS exit0; missing/UNKNOWN/failed cleanup and late publication errors cannot return technical_complete.
+The authenticated close response must confirm CLOSED, worker stopped, both owned descriptors closed
+without loss/errors, followed by successful controller process exit. Four addressed executor cases
+and eight cleanup cases pass; the real isolated systemd/pidfd/durable positive fixture exits0.
+This is SOURCE, not full UID993/KVM admission. Retained-failure lossless storage work is authorized
+and underway; the one new KVM allowance remains unused. Historical UNKNOWN and production are unchanged.
+
 ## Current20December — controller launch fixed in SOURCE; new KVM allowance unused, storage blocked
 
 Selected FULL-CONTROLLER-AUTH-AND-READBACK-BUDGET-R1 continues from40277f1 in the same worktree.

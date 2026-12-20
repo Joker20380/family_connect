@@ -166,3 +166,18 @@ necessary control operations to continue server-side with the laptop powered off
 Deployment/rollback: no production deployment occurred, no release version/catalog changed, and no
 production rollback is requested. Preserve old capsules for old histories; do not reconstruct an old
 UNKNOWN operation with the new source. Source checkpoint publication is not full task acceptance.
+# Continuation from492db940 — technical completion contract
+
+The formerly excluded exact technical-result assertion now expects `login_cleanup=None` without
+full binding, or the confirmed cleanup result with full binding. The executor refuses absent,
+UNKNOWN, failed or non-integer/false OS exits and propagates late cleanup failures. The full close
+reader validates authenticated CLOSED, worker exit, two distinct owned descriptor closures and
+absence of descriptor loss/errors before checking successful systemd process exit and persisting
+the close receipt. It still stops before OBSERVE_SCHEDULED_SERVICES; no natural-run acceptance.
+
+SOURCE: four addressed technical-dispatch cases and eight cleanup cases pass. The real isolated
+systemd/pidfd/durable positive fixture exits0 with the changed close reader. This does not substitute
+for full UID993 admission. Private evidence is outside Git in controller-budget-followup-20261220T1054Z.
+Retained-failure archival is now explicitly authorized; storage work and cost measurements remain
+in progress, and the newly authorized KVM diagnostic is unused. Historical UNKNOWN is unchanged.
+
