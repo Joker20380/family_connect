@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-## Current20December — full login source integrated; full diagnostic gates pending
+## Current20December — full login source integrated; full diagnostic blocked before images
 
 Continuation from aad48242 adds full-disposable v4 login composition, signed catalog/provenance,
 original inventory/admission/context validation, a separately owned live controller and authenticated
@@ -8,9 +8,14 @@ historical verification. DurableDispatch inspect does not consume another witnes
 require a new challenge. Current proof loss blocks continuation separately from accepted history.
 The actual stage acceptance and following collect_boundary run in an isolated real-systemd/process
 fixture; its admission and predecessor are explicitly SOURCE fixtures, not full admission. Native
-context reconstruction restores the original clock/catalog, never a controller from JSON. KVM3 remains
-NOT_RUN at this source checkpoint; the one authorized technical diagnostic remains unused pending
-exact capsule/preboot/storage gates. Ordered timers and production/frozen callers remain unchanged.
+context reconstruction restores the original clock/catalog, never a controller from JSON.147 addressed
+tests pass; a separate exact parent-window regression also passes. The50-file capsule/import/libsystemd/
+pidfd prebuild check and storage forecast pass. Actual full-image preparation stops05:45:36UTC at
+`PREDECESSOR_EXPIRED_OR_FUTURE`: its historical rendering seed ended19December08:32:53UTC.
+No images, new VM authority, full collection or KVM attempt exists. The allowance remains unused;
+no timestamp/guard override, second preparation or launch occurred. Genuine UID993 full admission,
+live-broker reconstruction and collect→SWITCH remain unqualified. Ordered timers and production/frozen
+callers remain unchanged. Source checkpoint d7d44636 is pushed and remote-verified; task INCOMPLETE.
 Latest production observation remains04:22:43UTC, not a new PASS; due06:09:34, OWNER expiry10:44:59,
 organizational cutoff08:44:59UTC. NL2 trafficFAIL and natural-run/full R2 remain separate and open.
 See [the single task report](releases/2026-12-20-full-executor-login-timer.md).

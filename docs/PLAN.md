@@ -23,7 +23,7 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**Selected20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — IN PROGRESS, not complete.**
+**Selected20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — INCOMPLETE / PREBOOT_BLOCKED.**
 This selection supersedes historical NEXTs; it does not authorize an old component or additional runs.
 Dependencies: original authenticated full inventory/admission and120s clock, actual full-native
 command/stage ledgers, scoped test authorization, exact delivered capsule/import closure, immutable
@@ -42,9 +42,20 @@ production pins, fresh continuity with a two-hour organizational reserve, and pr
   Actual DurableDispatch → stage acceptance → collect_boundary passes with real systemd/process
   boundaries but explicitly source-fixture admission. Reconstruction restores catalog/original clock,
   not lost lifetime proof. Production entry and component authorization remain distinct.
-- OPEN qualification: exact delivered capsule/import/binary/UID993/PAM/agent and storage gates,
-  then the one full native technical diagnostic. Source-fixture admission is not full admission;
-  the isolated protocol fixture does not establish a collect→SWITCH budget or full R2.
+- OFFLINE continuation:147 addressed tests plus one exact expired-parent regression pass;50-file
+  capsule closure/libsystemd/pidfd and fresh prebuild storage forecast pass. No unchanged timer suite
+  rerun. Actual StageExecutor reconstruction is source-qualified, not positive full live admission.
+- Mandatory refusal05:45:36UTC: full-image preparation calls unchanged `prepare_generation` with a
+  historical rendering seed whose forward expiry is19December08:32:53UTC; it refuses
+  `PREDECESSOR_EXPIRED_OR_FUTURE` before images/authority/full collection. Private executable
+  `full-login-continuation-20261220/preboot_counterexample.py` preserves exact inputs/hashes/refusal.
+  No guard bypass, timestamp rebasing, second preparation or VM launch. Source commit d7d44636 pushed.
+- Concrete prerequisite: a separately qualified fresh isolated rendering-parent initializer/input
+  satisfying the unchanged parent-window contract, followed by final-image UID993/PAM/agent/SSHD
+  checks and actual >12GiB launch admission. Do not silently substitute a production parent or reuse
+  component admission. The existing conditional single diagnostic authorization remains unused.
+- OPEN qualification: genuine full admission/controller reconstruction, full collect→SWITCH timing,
+  then natural-run/full R2 under their own gates. Source fixtures do not establish these properties.
 - KVM3 diagnostic: **NOT_RUN**, allowance not consumed. Only after all integration/admission/preboot
   gates, at most one fresh full-native technical=True operation may proceed through independently
   confirmed SWITCH and own timer restoration, stopping before OBSERVE_SCHEDULED_SERVICES. No replay,

@@ -1,6 +1,53 @@
 # 20 December — full executor login/timer integration checkpoint
 
-## Continuation from aad48242 — source checkpoint before diagnostic
+## Continuation from aad48242 — source integrated, mandatory preboot refusal
+
+**Final state: INCOMPLETE / PREBOOT_BLOCKED / KVM NOT_RUN / R2 NOT_ACCEPTED.** Source integration
+is published as `d7d44636019b15d40ce79712beace33d75e19860`, with the remote SHA verified.147 addressed
+tests pass in the existing locked environment; one separate exact expired-parent regression passes.
+Full UID993 admission and reconstruction with a surviving broker are not physically qualified.
+The one permitted full technical KVM3 diagnostic remains unused, not failed or retried.
+
+Fresh full prebuild checks verify the50-file delivered capsule, full backend import hashes,
+libsystemd symbols and real pidfd support. Capacity before build: LinuxData18,182,000,640B/free
+inodes18,518,647; root8,064,208,896B/free inodes8,558,330. Conservative forecast is8.5GB peak,
+2.8GB retained images plus0.95GB archive headroom; forecast post-build headroom exceeds12GiB.
+OWNER remaining lifetime is explicitly checked against the unchanged two-hour organizational reserve.
+No complete images exist, so final-image UID993/PAM/agent/SSHD and actual pre-VM >12GiB admission
+are NOT_RUN, not inferred from that forecast.
+
+Actual full-image preparation stops at **20December05:45:36UTC** with unchanged
+`PREDECESSOR_EXPIRED_OR_FUTURE`. The path is `prepare_full.host → prepare_generation(rendering, now)
+→ validate_parent_window → validate_window`. The historical rendering seed was created
+12December08:32:54UTC and its forwarding window ended **19December08:32:53UTC**. This is the
+fixture initializer's expiry, **not** the production OWNER expiry. Refusal occurs before image
+generation, fresh VM authority, full collection or execution. No parent timestamp was rebased,
+no alternate parent silently substituted, and no second preparation or launch attempted.
+
+The executable private `preboot_counterexample.py` repeats the unchanged read-only guard with
+the exact retained inventory/trust hashes and recorded failure time; `preboot-refusal.json`
+contains its result. The next concrete prerequisite is a qualified fresh isolated rendering-parent
+initializer/input satisfying the unchanged contract, not another controller review or a deadline
+extension. No full-path largest-cost ranking or physical120s optimization can be justified yet.
+
+| Classification / interval | Seconds | Evidence and limit |
+|---|---:|---|
+| PHYSICAL isolated v4 installer + signed ACK | 1.716775 | DurableDispatch effect boundary; source admission fixture, not full path |
+| PHYSICAL first independent reader | 1.018093 | Adjacent non-overlapping interval; same isolated fixture |
+| SOURCE full-image preparer until guard refusal | 0.465006 | Outside full collection; no images or VM |
+| Full original collect → last confirmed stage / SWITCH | NOT_RUN | No full collection or confirmed full stage |
+| Full command/readback/authorization/ledger/fsync/gaps | UNKNOWN | No full native_execution_timing stream exists |
+| Full holds, writer/HTTP drain, restore | NOT_RUN | Idle fixture workload; no full transition or injected traffic |
+| Full VM OS exits, flush, shutdown | NOT_RUN | No VM process; source fixture exits/cleanup are separate evidence |
+
+These intervals are not summed into a full budget. The existing native_execution_timing includes
+the new login/controller/protocol boundaries for a later admitted run; its absence is not zero cost.
+Sandbox production connections/mutations remain0/0. Protected-registry closeout rechecks2,143 files,
+43 pins,65 historical CAS manifests, six newer manifests and six archives, plus the prior129 evidence
+files. All authority/UNKNOWN records remain;25 exact stopped own fixture containers are removed after
+identity/network/mount/Pid0 checks. Shared images and external receipts/keys remain. No protected
+file or authority was deleted. Closeout free space: root8,065,376,256B/inodes8,559,133;
+LinuxData18,180,046,848B/inodes18,518,550. Small own failed-preboot/pytest scratch remains preserved.
 
 Full-disposable login v4 is wired into the existing StageExecutor/DurableDispatch, not a parallel
 APPLIED journal. Component v3, production callers, frozen helpers and pins are unchanged. The new
@@ -49,7 +96,7 @@ authorization/preboot/physical route still has to pass in the single diagnostic.
 
 Private continuation evidence: `/mnt/data/family-connect-work/full-login-continuation-20261220/`.
 No product version, installed/public artifact, production helper or security guard changes. KVM3
-allowance remains unused at this checkpoint. Latest production read remains04:22:43UTC; no manual
+allowance remains unused. Latest production read remains04:22:43UTC; no manual
 renewal, no post-due observation yet, and no new issuance claimed. OWNER10:44:59/cutoff08:44:59UTC.
 
 ## Earlier timer-only checkpoint (retained evidence)
@@ -181,18 +228,10 @@ systemd fixture. Full-native original collection→SWITCH, command/admission/led
 final timer restoration, OS exits/flush/shutdown are **UNKNOWN/NOT_RUN**. No previous component number
 is reused as a fresh full measurement. No physical120s saving or largest-full-cost ranking is claimed.
 
-The following are distinct observed intervals, not a full-path budget; nested work is not added again:
-
-| Scope / interval | Seconds | Meaning |
-|---|---:|---|
-| PRODUCTION RU status read | 1.455441 | Read-only continuity, outside disposable budget |
-| PRODUCTION strict aggregate | 8.621641 | Includes its own internal reads; not added a second time |
-| PRODUCTION scheduled read | 0.946765 | Read-only current scheduler state |
-| PRODUCTION four bindings/HTTP/load read | 1.221929 | Independent current bindings |
-| PRODUCTION timer read | 1.140754 | Current timer state, not restoration effect |
-| PRODUCTION local OWNER read | 0.026963 | Local systemd/config observation |
-| PHYSICAL isolated final restore confirmation | 0.541016 | Includes fixture renewal/finally wait; not full restore cost |
-| Full original collect→independent SWITCH | UNKNOWN | Full executor not run |
+Earlier read-only intervals (not repeated in the continuation) were RU1.455441s, strict aggregate
+8.621641s including its internal reads, scheduler0.946765s, four bindings/HTTP/load1.221929s,
+timers1.140754s and local OWNER0.026963s. Earlier isolated timer restore confirmation was0.541016s,
+including fixture renewal/finally wait, not full restore cost. None establishes a full budget.
 
 Next engineering work is full lifetime integration, not a performance claim. Once safe and admitted,
 measure the single full path with existing `native_execution_timing` (now also names the new timer
@@ -225,6 +264,7 @@ authority or raw private readback is staged. No production rollback is needed be
 deployed. To withdraw this source-only timer checkpoint, use an ordinary reviewed revert; do not
 rewrite history or reuse any operation/capsule compiled against the changed source manifest.
 
-Final task state remains **INCOMPLETE / full login OPEN / KVM NOT_RUN / R2 NOT_ACCEPTED**.
+The earlier timer-only checkpoint state was **INCOMPLETE / full login OPEN / KVM NOT_RUN / R2 NOT_ACCEPTED**;
+the continuation and its exact preboot refusal are recorded at the beginning of this report.
 The PLAN autonomy criterion explicitly requires server renewal, directory, registration and necessary
 control operations to continue with the laptop off; the finite production channel does not prove it.

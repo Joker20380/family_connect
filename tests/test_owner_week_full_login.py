@@ -196,3 +196,10 @@ def test_failure_publication_error_preserves_first_cause(tmp_path, monkeypatch):
     with pytest.raises(ConnectionResetError, match='FIRST_ACK_LOSS') as failure:
         full.request(context, 'ready')
     assert failure.value.__notes__ == ['FULL_LOGIN_FAILURE_PUBLICATION_UNKNOWN:OSError']
+
+
+def test_actual_full_preparer_rejects_expired_historical_rendering_parent():
+    parent = dict(operation='preview-render-only-counterexample', created_at=1797064374,
+        expires_at=1797669174, forward_expires_at=1797669173)
+    with pytest.raises(full.core.Rejected, match='^PREDECESSOR_EXPIRED_OR_FUTURE$'):
+        full.core.prepare_generation(parent, 1797745536, 'preview-isolated-old', dict(nl1=31212, nl2=31196))
