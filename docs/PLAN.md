@@ -23,22 +23,34 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**Selected mixed-runtime preparation → one conditional full diagnostic (not yet consumed).**
-Versioned simulation-only profile qualifies the role-specific RUcandidate/NLbaseline map, exact API,
-serializer, controller/node configs and independent import/source checks. 44 addressed tests and a
-real isolated preparer pass; no production authorization follows from this profile. Historical
-baseline, receipts and frozen pins are unchanged. Next: finish lossless storage representation work,
-fresh forecast, final-image preboot and actual >12GiB admission, then the single full technical run.
-Preserve original120s/2s guards; stop after SWITCH/independent bindings/own restore/controller cleanup,
-before OBSERVE. No natural-run, production successor, retry or code modification inside the operation.
-Production21:07:05 timer invocation precedes due21:07:37; check a completed actual post-due result
-at a suitable work boundary, without waiting or manual renewal. Autonomy still requires server
-renewal, directory, registration and necessary control operations with the laptop off.
+**Selected mixed-runtime preparation/diagnostic block finished with an observed NO_GO; allowance consumed.**
+Versioned simulation-only RUcandidate/NLbaseline profile, exact API/config/serializer/import checks,
+fresh final images and actual >12GiB admission pass. Source44 addressed tests and17 receiver/profile
+regressions are recorded without treating overlapping selections as61 distinct tests. One full KVM3
+attempt on e2b1a327 reaches LIVE_PREFLIGHT at+22.798483s; at+32.488611s the genuine command0 boundary
+refuses `BOUNDARY_REFRESH_REQUIRES_ACCEPTED_COMMANDS`. No second attempt is authorized by this block.
+The empty pending dispatch is included in `collect_boundary`, but `refresh_readbacks` requires both
+commands already accepted. The legitimate fresh-read fallback was triggered by integer wall age2
+despite monotonic age1.423634s. Preserve this executable source/persisted counterexample and all guards.
+
+**Next concrete development gate (not automatically selected):** qualify refresh of an empty/partial
+accepted command prefix with real DurableDispatch/StageExecutor, retaining full-command requirements
+for completed stages, semantic acceptance, ledger concurrency, causal bindings and original120s/2s.
+Do not fix this by timestamp rewriting or weakening freshness. Then qualify the previously unreached
+login/consumer boundaries; another physical run requires a new explicit allowance. Current timings do
+not establish whole-path savings or120s feasibility. Actual SWITCH/confirmation/own restore are NOT_REACHED.
+
+Production strict21:38:52 confirms CRL27636/new committed-cleaned operation/current materials. Expiry
+21December01:22:36; pinned-policy due20December23:52:36. Latest21:37 timer result cannot identify the
+earlier issuance invocation; bounded journal timeout remains UNKNOWN. No renewal/observer replay.
+OWNER21December08:59:59/cutoff06:59:59 and NL2 trafficFAIL remain. Final autonomy criterion remains:
+**with the laptop powered off, server renewal, directory, registration and necessary control operations
+continue**. Neither this failed technical diagnostic nor finite continuity proves that criterion.
 See [current qualification and diagnostic record](releases/2026-12-20-mixed-runtime-r2-diagnostic.md).
 
-Preboot follow-up: first real NL receiver rejected the private source-selector path under UID991.
-Public source-only selector moved outside the private authority directory and checked under UID991;
-fresh final-image preparation is still required. Preserve the refused preparation, do not boot it.
+First preboot refusal remains historical: UID991 could not traverse the private selector directory.
+Only the public selector was relocated; a fresh preparer/final-image/real receiver check passed.
+The refused preparation was not booted; its full partial disk is retained losslessly.
 
 **Previous selection (historical checkpoint):**
 

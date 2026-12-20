@@ -1,6 +1,43 @@
 # Текущее состояние / Current state
 
-## Current20December21:18 — mixed disposable profile qualified; final images pending
+## Current20December21:45 — mixed KVM3 diagnostic consumed; UNKNOWN / NO_GO
+
+Executed source **e2b1a3274679bcb6d788cc3597dfd8c5dfb7da9f**, capsule
+**09c23f6baa3de4a22ff71cf06db19254c02b74ef6a48c87ee220147380ad9c39**,
+operation **recovery-20261220-213604-ad7e2361**. The simulation-only mixed profile passes fresh
+final-image/import/config/SSHD/UID993-PAM-agent prerequisites and actual three-role KVM/systemd boot
+bindings. Post-image resource admission passes with **14,294,855,680B free (>12GiB)**.
+Exactly one full technical attempt ran; it is consumed. No retry, code change inside the operation,
+natural-run or production mutation occurred.
+
+Last accepted stage **LIVE_PREFLIGHT at collect+22.798483s**. First native refusal at **+32.488611s**:
+`DurableDispatch.refresh_readbacks: BOUNDARY_REFRESH_REQUIRES_ACCEPTED_COMMANDS` while refreshing
+`PREPARE_NEW_GENERATION` before command0. Its stage intent exists but the pending command ledger is
+empty; `collect_boundary` includes that dispatch while refresh requires both commands already APPLIED.
+The prepared sample had monotonic age1.423634s but integer wall age2, so the existing guard correctly
+required a new read. No timestamp/guard bypass was used. No new-generation command intent/effect
+was dispatched. Full login, ordered holds/drain, actual SWITCH, confirmation and restore are
+**NOT_REACHED**, not zero-cost or accepted. This is a correctness refusal, not measured120s exhaustion.
+Native worker exit1/reaped, guest flush3/3, QEMU exit0/graceful poweroff3/3 and host cleanup are confirmed;
+the full-login controller was never started. Historical/this-run UNKNOWN remains UNKNOWN.
+
+Net original archive/CAS/duplicate cleanup **3,643,527,168B**, after compressed/chunk costs; additional
+own failed-preboot scratch is separately accounted. Observed fresh build filesystem peak growth
+**6,220,705,792B**, below8.5GB forecast. Final free14,251,237,376B includes new retained images/evidence;
+net filesystem free delta from entry is+240,361,472B, not the gross cleanup number. Authority, logical
+image bytes, pins, original receipts and CAS chains are preserved with verified restoration manifests.
+
+Production bounded strict **21:38:52UTC** confirms new **scheduled-1797801727-5a7f729e9564aa79**,
+CRL27636, COMMITTED/CLEANED3/3/no owners/current trust/directories. Expiry **21December01:22:36UTC**;
+due **20December23:52:36UTC**, derived from the unchanged pinned90-minute policy. Latest observed timer
+invocation21:37:06–21:37:18 succeeds, but is later than that operation; do not identify it as the issuance.
+The bounded historical journal query timed out, so exact first post-due invocation linkage remains UNKNOWN.
+Both timers active/waiting; directory21:38:34–21:38:39 exit0. Last actual NL1 client remains19:42:25 PASS,
+not a new client test against CRL27636. OWNER21December08:59:59/cutoff06:59:59 unchanged; NL2 trafficFAIL
+and original observer UNKNOWN remain separate. R2/natural-run/laptop-off autonomy are unproven.
+See [measured diagnostic and next concrete gate](releases/2026-12-20-mixed-runtime-r2-diagnostic.md).
+
+## Historical20December21:18 — mixed disposable profile qualified; final images pending
 
 Separate `fc-disposable-mixed-runtime-v1` reproduces the old `NATIVE_RUNTIME_PROFILE_LAYOUT`
 refusal and explicitly binds RU renewal candidatee286fc42, RU directory/control baselinee9fd3175,
