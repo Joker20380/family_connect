@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import secrets
 import socket
+import stat
 import struct
 import subprocess
 import time
@@ -44,12 +45,28 @@ def source_bytes(native, plan):
         reader_argv=['/usr/bin/python3', '-I', '-c', derivative.LOGIN_READBACK])).encode() + b'\n'
 
 
-def controller_argv(plan):
+def controller_child_argv(plan):
     filename = Path(plan['local']['root']).parent/'full-login-v4/request.json'
+    return ['/usr/bin/python3', '-I', '/opt/fc-source/scripts/owner_week_issuance_execution.py',
+        '--full-login-controller', str(filename)]
+
+
+def controller_argv(plan):
     return ['/usr/bin/systemd-run', '--user', '--unit=fc-full-login-'+plan['operation']+'.service',
         '--property=Type=exec', '--property=RemainAfterExit=yes', '--property=Restart=no',
-        '--property=KillMode=control-group', '/usr/bin/python3', '-I',
-        '/opt/fc-source/scripts/owner_week_issuance_execution.py', '--full-login-controller', str(filename)]
+        '--property=KillMode=control-group', '--setenv=SSH_AUTH_SOCK='+plan['local']['agent_socket'],
+        *controller_child_argv(plan)]
+
+
+def controller_environment(plan):
+    from scripts import owner_week_login_sandbox as login
+    agent = plan['local']['agent_socket']
+    core.require(agent == login.AGENT and os.environ.get('SSH_AUTH_SOCK') == agent,
+        'FULL_LOGIN_AGENT_ENVIRONMENT_CHANGED')
+    metadata = Path(agent).lstat()
+    core.require(stat.S_ISSOCK(metadata.st_mode) and metadata.st_uid == os.geteuid() == 993,
+        'FULL_LOGIN_AGENT_CUSTODY')
+    return dict(agent_socket=agent, uid=metadata.st_uid, device=metadata.st_dev, inode=metadata.st_ino)
 
 
 def catalog(native, commands, composition):
@@ -183,6 +200,12 @@ class FullContext:
             plan_sha256=self.plan['_sha256'], config_sha256=contract.sha(self.executor.candidate.value['generation']['owner']),
             target=self.plan['paths']['owner_unit'], expires_at=self.plan['forward_expires_at']), 'FULL_LOGIN_CONTROLLER_SCOPE')
         component.prerequisites(self.plan)
+        environment = controller_environment(self.plan)
+        launch_path = self.directory/'controller-launch.intent.json'
+        launch = json.loads(core.read_bound(launch_path, core.binding(launch_path)))
+        core.require(launch['context'] == self.binding and launch['environment'] == environment and
+            launch['argv'] == controller_argv(self.plan) and launch['child_argv'] == controller_child_argv(self.plan),
+            'FULL_LOGIN_LAUNCH_BINDING_CHANGED')
         self.executor.authorize()
 
     def remaining(self, role):
@@ -335,7 +358,7 @@ def exchange(context, action):
         peer = struct.unpack('3i', channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
         core.require(peer[1] == os.geteuid(), 'FULL_LOGIN_FOREIGN_CONTROLLER')
         start = protocol.lifetime.process_start(peer[0])
-        expected_argv = controller_argv(context.plan)[7:]
+        expected_argv = controller_child_argv(context.plan)
         core.require((Path('/proc')/str(peer[0])/'cmdline').read_bytes().decode().rstrip('\0').split('\0') == expected_argv,
             'FULL_LOGIN_CONTROLLER_COMMAND_CHANGED')
         send(channel, dict(context=context.binding, action=action, nonce=nonce))
@@ -356,6 +379,7 @@ def prepare(self):
     self.native_plan()
     context = FullContext(self.execution_executor)
     context.current()
+    environment = controller_environment(context.plan)
     context.directory.mkdir(mode=0o700)
     source = Path(context.command.paths[0])
     self.scoped_composition()['route'].write_new(source, source_bytes(self, context.plan), 0o400)
@@ -363,17 +387,65 @@ def prepare(self):
     protocol.lifetime.write_new(filename, dict(root=str(context.root), operation=context.binding['operation']))
     runner = context.request.configuration.value['runner']
     argv = controller_argv(context.plan)
-    core.require(runner['path'] == argv[-3] and str(filename) == argv[-1], 'FULL_LOGIN_SIGNED_CONTROLLER_ARGV')
-    protocol.lifetime.write_new(context.directory/'controller-launch.intent.json', dict(argv=argv, context=context.binding))
-    subprocess.run(argv, capture_output=True, check=True, timeout=min(20, context.remaining('installer')))
-    limit = min(time.monotonic()+15, context.collect_ns/1e9+120)
-    while not (context.directory/'ready.json').exists():
-        core.require(time.monotonic() < limit and not (context.directory/'failure.json').exists(), 'FULL_LOGIN_CONTROLLER_START_UNKNOWN')
-        time.sleep(0.02)
+    core.require(controller_child_argv(context.plan) == ['/usr/bin/python3', '-I', runner['path'],
+        '--full-login-controller', str(filename)], 'FULL_LOGIN_SIGNED_CONTROLLER_ARGV')
+    protocol.lifetime.write_new(context.directory/'controller-launch.intent.json',
+        dict(argv=argv, child_argv=controller_child_argv(context.plan), environment=environment, context=context.binding))
+    try:
+        launch = subprocess.run(argv, capture_output=True, timeout=min(20, context.remaining('installer')))
+        protocol.lifetime.write_new(context.directory/'controller-launch.result.json', dict(returncode=launch.returncode,
+            stderr=launch.stderr[:4096].decode('utf-8', 'replace'), argv_sha256=contract.sha(argv)))
+        core.require(launch.returncode == 0, 'FULL_LOGIN_CONTROLLER_LAUNCH_UNKNOWN')
+        limit = min(time.monotonic()+15, context.collect_ns/1e9+120)
+        while not (context.directory/'ready.json').exists():
+            core.require(time.monotonic() < limit and not (context.directory/'failure.json').exists(),
+                'FULL_LOGIN_CONTROLLER_START_UNKNOWN')
+            time.sleep(0.02)
+    except Exception as error:
+        try:
+            startup_readback(context)
+        except Exception as secondary:
+            error.add_note('FULL_LOGIN_STARTUP_READBACK_UNKNOWN:'+type(secondary).__name__)
+        raise
     reply = request(context, 'install')
     context.verify_ack(reply)
     self._full_login_install_ack = reply
     return reply
+
+
+def startup_readback(context):
+    result = dict(outcome='UNKNOWN_NO_REPLAY', context=context.binding, unit=context.unit,
+        cleanup='UNKNOWN', primary='FULL_LOGIN_CONTROLLER_START_UNKNOWN')
+    try:
+        failure = context.directory/'failure.json'
+        if failure.exists():
+            result['failure'] = json.loads(core.read_bound(failure, core.binding(failure), limit=16384))
+        properties = ('MainPID', 'ControlPID', 'ExecMainCode', 'ExecMainStatus', 'Result', 'InvocationID', 'ControlGroup')
+        actual = subprocess.run(['systemctl', '--user', 'show', context.unit,
+            *[argument for name in properties for argument in ('-p', name)]],
+            capture_output=True, check=True, timeout=5).stdout.decode()
+        state = dict(line.split('=', 1) for line in actual.splitlines())
+        result['systemd'] = state
+        journal = subprocess.run(['journalctl', '--user', '-u', context.unit, '-n', '30', '--no-pager'],
+            capture_output=True, timeout=5)
+        result['journal'] = dict(exit=journal.returncode, bounded_text=journal.stdout[-8192:].decode('utf-8', 'replace'),
+            stderr=journal.stderr[:4096].decode('utf-8', 'replace'))
+        start_path = context.directory/'server-start.intent.json'
+        started = json.loads(core.read_bound(start_path, core.binding(start_path), limit=16384))
+        core.require(started['context'] == context.binding and started['invocation_id'] == state['InvocationID'] and
+            started['argv_sha256'] == contract.sha(controller_child_argv(context.plan)), 'FULL_LOGIN_STARTUP_IDENTITY_CHANGED')
+        result['server_start'] = started
+        group = state.get('ControlGroup', '')
+        group_path = Path('/sys/fs/cgroup')/group.lstrip('/')
+        gone = bool(group.startswith('/') and '..' not in Path(group).parts and not group_path.exists())
+        result['cgroup_absent'] = gone
+        if (state.get('MainPID') == state.get('ControlPID') == '0' and state.get('ExecMainCode') in ('1', '2', '3')
+                and gone and not (Path('/proc')/str(started['pid'])).exists()):
+            result['cleanup'] = 'OS_PROCESS_GROUP_EXIT_CONFIRMED'
+    except Exception as error:
+        result['readback_error'] = type(error).__name__
+    protocol.lifetime.write_new(context.directory/'startup-readback.json', result)
+    return result
 
 
 def read_observation(self):
@@ -424,7 +496,11 @@ def serve(filename):
     executor = backend.StageExecutor.from_native_context(value['root'], value['operation'])
     context = FullContext(executor)
     core.require(Path(filename) == context.directory/'request.json', 'FULL_LOGIN_SERVER_REQUEST')
-    protocol.lifetime.write_new(context.directory/'server-start.intent.json', dict(pid=os.getpid(), context=context.binding))
+    actual_argv = Path('/proc/self/cmdline').read_bytes().decode().rstrip('\0').split('\0')
+    protocol.lifetime.write_new(context.directory/'server-start.intent.json', dict(pid=os.getpid(), context=context.binding,
+        starttime=protocol.lifetime.process_start(os.getpid()), invocation_id=os.environ.get('INVOCATION_ID'),
+        argv_sha256=contract.sha(actual_argv), uid=os.geteuid(), gid=os.getegid(),
+        environment={name: os.environ.get(name) for name in ('HOME', 'PATH', 'XDG_RUNTIME_DIR', 'SSH_AUTH_SOCK')}))
     key = Path(context.request.test_public_key['path']).with_suffix('')
     key_binding = core.binding(key)
     core.require(key.is_relative_to(Path.home()) and key_binding['uid'] == 993 and key_binding['mode'] == 0o600,

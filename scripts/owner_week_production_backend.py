@@ -363,6 +363,8 @@ class DurableDispatch:
 
     def evaluate(self, index, intent, evidence, now, *, historical=False):
         core.require(self.acceptance is not None, 'SEMANTIC_ACCEPTANCE_REQUIRED')
+        if evidence is None:
+            return dict(outcome='UNKNOWN', facts=None, reason='COMMAND_READBACK_MISSING')
         try:
             if type(self.acceptance) is full_login.FullLoginAcceptance and not historical:
                 facts = self.acceptance.verify_live(self.commands[index], intent, evidence, now)

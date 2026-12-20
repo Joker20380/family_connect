@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
@@ -292,18 +293,46 @@ def verify_disposable_environment(request, native, now):
                      custody['private_key_files'] and custody['network']['mode'] == 'none' and
                      custody['network']['host_interfaces'] == ['lo'] and custody['network']['published_ports'] == [] and
                      custody['mounts'] == config['approved_mounts'], 'DISPOSABLE_IMAGE_PREBOOT_UNBOUND')
-    targets = read_disposable_targets(composition['route'], plan, config)
+    diagnostics = request.scratch/('disposable-auth-'+uuid.uuid4().hex)
+    diagnostics.mkdir(mode=0o700)
+    targets = read_disposable_targets(composition['route'], plan, config, evidence_dir=diagnostics)
     core.require(targets['RU']['boot_id'] == local_proof['boot_id'], 'DISPOSABLE_LOCAL_TARGET_DIVERGENCE')
     return dict(signed, local=local_proof, targets=targets, environment_verified=True,
         execution_scope=DISPOSABLE_SCOPE, first_qualification_allowed=True)
 
 
-def read_disposable_targets(route, plan, config):
+def read_disposable_targets(route, plan, config, *, evidence_dir=None):
     core.require(set(config['targets']) == {'RU', 'NL1', 'NL2'}, 'DISPOSABLE_CONFIG_SCOPE')
+    def stderr_prefix(path):
+        with path.open('rb') as stream:
+            return dict(name=path.name, bytes=path.stat().st_size,
+                prefix=stream.read(4096).decode('utf-8', 'replace'))
     def read_target(role):
         target = config['targets'][role]
         started = time.monotonic_ns()
-        remote = route.remote_json(plan, role, DISPOSABLE_READBACK, {}, timeout=15)
+        directory = None
+        if evidence_dir is not None:
+            directory = evidence_dir/role
+            directory.mkdir(mode=0o700)
+        try:
+            keywords = dict(evidence_dir=directory) if directory is not None else {}
+            remote = route.remote_json(plan, role, DISPOSABLE_READBACK, {}, timeout=15, **keywords)
+        except Exception as error:
+            if directory is not None:
+                try:
+                    refused = re.fullmatch(r'REMOTE_REFUSED:'+role+r':exit=(-?\d+)', str(error))
+                    returncode = int(refused[1]) if refused else None
+                    diagnostic = dict(scope='DIAGNOSTIC_NOT_AUTHORITY', target=target, role=role,
+                        action='DISPOSABLE_AUTHORIZATION_READ', source_sha256=core.digest(DISPOSABLE_READBACK.encode()),
+                        plan_sha256=plan['_sha256'], argv_sha256=contract.sha(route._ssh_argv(plan, role)),
+                        started_monotonic_ns=started, finished_monotonic_ns=time.monotonic_ns(),
+                        error_type=type(error).__name__, reason=str(error)[:512], returncode=returncode,
+                        signal=-returncode if returncode is not None and returncode < 0 else None,
+                        stderr=[stderr_prefix(path) for path in directory.glob('*.stderr')])
+                    route.write_new(directory/'failure.json', core.canonical(diagnostic))
+                except Exception as secondary:
+                    error.add_note('AUTHORIZATION_DIAGNOSTIC_UNKNOWN:'+type(secondary).__name__)
+            raise
         elapsed = time.monotonic_ns() - started
         return verify_disposable_network(remote, target, config['authority_sha256'], int(time.time()),
             authenticated_elapsed_ns=elapsed)

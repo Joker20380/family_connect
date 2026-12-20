@@ -159,11 +159,14 @@ def test_forged_verifier_is_not_an_allowed_exact_type():
 
 
 def test_controller_argv_is_stable_and_bound_to_operation():
-    plan = dict(operation='operation', local=dict(root='/home/fc-login/native/operation/native-plan'))
+    plan = dict(operation='operation', local=dict(root='/home/fc-login/native/operation/native-plan',
+        agent_socket='/run/user/993/fc-login-agent.sock'))
     argv = full.controller_argv(plan)
-    assert argv[7:] == ['/usr/bin/python3', '-I', '/opt/fc-source/scripts/owner_week_issuance_execution.py',
+    assert full.controller_child_argv(plan) == ['/usr/bin/python3', '-I', '/opt/fc-source/scripts/owner_week_issuance_execution.py',
         '--full-login-controller', '/home/fc-login/native/operation/full-login-v4/request.json']
     assert '--unit=fc-full-login-operation.service' in argv
+    assert argv[-5:] == full.controller_child_argv(plan)
+    assert '--setenv=SSH_AUTH_SOCK=/run/user/993/fc-login-agent.sock' in argv
 
 
 def test_lost_controller_ack_blocks_current_context_not_history(tmp_path, monkeypatch):

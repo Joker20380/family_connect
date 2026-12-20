@@ -172,11 +172,15 @@ def main():
         if fault in ('partial', 'lost-ack', 'late-publication-error'):
             assert record['failure'] is not None
             result['first_refusal'] = record['failure']
-            try:
-                dispatch.resolve(0, record['readback'], int(time.time()))
-                raise AssertionError('FAILED_LIVE_PROOF_ACCEPTED')
-            except full.LiveProofUnavailable:
-                pass
+            if record['readback'] is None:
+                resolution = dispatch.resolve(0, None, int(time.time()))
+                assert resolution['evaluation'] == dict(outcome='UNKNOWN', facts=None, reason='COMMAND_READBACK_MISSING')
+            else:
+                try:
+                    dispatch.resolve(0, record['readback'], int(time.time()))
+                    raise AssertionError('FAILED_LIVE_PROOF_ACCEPTED')
+                except full.LiveProofUnavailable:
+                    pass
             assert dispatch.recovery()['substantive_acceptance'] is False
             assert result['installer_calls'] == 1
             assert len(executor.store.inspect_operation(plan['operation'])['effective_terminals']) == 7

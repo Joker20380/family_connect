@@ -1,6 +1,31 @@
 # Текущее состояние / Current state
 
-## Current20December — continuity confirmed; one full diagnostic consumed, login startup UNKNOWN
+## Current20December — controller launch fixed in SOURCE; new KVM allowance unused, storage blocked
+
+Selected FULL-CONTROLLER-AUTH-AND-READBACK-BUDGET-R1 continues from40277f1 in the same worktree.
+Real isolated user-manager/SSH tests reproduce wrong inherited agent selection and verify a single
+plan-bound service SSH_AUTH_SOCK fix. Shared child-argv derivation removes the brittle [7:] coupling;
+full context still requires original admission/authorization/source/identity. Structured authorization
+stderr/startup readbacks remain private. Missing command readback resolves UNKNOWN, not TypeError;
+no installer replay, alternate APPLIED ledger or frozen production-helper change.
+110 addressed tests pass; real lifetime/ledger fixtures retain history, require fresh observations
+and refuse lost ACK/descriptor loss/late publication error. SOURCE fixtures are not full UID993 admission.
+The historical RU exit255's exact SSH cause stays UNKNOWN; its operation remains UNKNOWN/NO_GO.
+No eligible same-boundary SSH duplicates are proven, so no evidence cache or latency reduction is claimed.
+
+Before building, current free14,417,899,520B passes >12GiB **now**, but the measured2.8GB retained-image
+forecast leaves11,617,899,520B and would fail launch. Known own reproducible scratch is already absent;
+UNKNOWN images/authority remain protected. Even an optimistic lossless archival calculation retains
+a336,496,001B deficit under the accepted preservation reserve; the raw images are not removed.
+No fresh images or KVM launch: the newly authorized single
+diagnostic is unused. Executable forecast counterexample is retained outside Git. Full collect→SWITCH,
+full controller authorization/cleanup/reconstruction, natural-run, R2 and laptop-off autonomy stay open.
+Production last confirmed strict/bindings09:31:56 and NL1 client09:35:18. Local OWNER10:26:37 remains
+active with unchanged PID/invocation and NRestarts1; no new remote strict/client observation claimed.
+Due20December11:39:36, material expiry13:09:36; OWNER21December08:59:59UTC, cutoff06:59:59.
+See [controller/auth report](releases/2026-12-20-full-controller-auth-readback-budget.md).
+
+## Earlier20December — continuity confirmed; one full diagnostic consumed, login startup UNKNOWN
 
 Production: finite NEW recovery-20261220-090544-1c6a81ae remains the selected channel;
 OWNER expires **21December08:59:59UTC**, HTTP08:59:30, grants/carriers09:00:00.

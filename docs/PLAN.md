@@ -23,7 +23,41 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**Selected20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — INCOMPLETE / ONE_DIAGNOSTIC_USED / LOGIN_START_UNKNOWN.**
+**Selected20December: FULL-CONTROLLER-AUTH-AND-READBACK-BUDGET-R1 — INCOMPLETE / SOURCE_FIXTURE_PASS / PREBUILD_STORAGE_BLOCKED.**
+The new single KVM3 allowance is **unused**. Historical recovery-20261220-094151-6f6aa4ee remains
+UNKNOWN/NO_GO and must not be resumed. Its RU SSH exit255 is established, but missing retained SSH
+stderr/user-manager environment prevents assigning its exact historical cause. A networkless real
+systemd/SSH fixture reproduces the launch defect: inherited manager agent differs from the runner's
+explicit agent; service-scoped plan-bound SSH_AUTH_SOCK succeeds without changing manager environment.
+Full-disposable launch and child argv now share an explicit derivation; socket custody and launch
+bindings are checked. Missing readback remains UNKNOWN without a secondary TypeError or replay.
+
+- SOURCE/OFFLINE: addressed full catalog/reconstruction, real ledger missing-readback and environment
+  tests pass; real systemd/SSH and lifetime fixtures are **not full UID993/KVM admission**.
+- PROFILE: no identical target/source SSH repetitions were found inside any of the11 collected
+  boundaries. Recursive VERIFY_NEW_ROUTE reads and authorization/source proofs cross distinct
+  contexts/effects or independence obligations. No shared evidence cache or unmeasured savings claim.
+- Concrete blocker before image creation:10:16:55UTC free14,417,899,520B; existing measured forecast
+  retains2.8GB, leaving11,617,899,520B, below the strict12GiB threshold12,884,901,888B. Preserving
+  the existing950MB headroom requires at least2,217,002,369 additional bytes before preparation.
+  Known own clean-base/overlays/rootfs scratch is already absent. UNKNOWN images are not scratch.
+  A separate retained-failure lossless contract exists; a read-only zstd3 stream probe of all three
+  own images still leaves a336,496,001B forecast deficit with the accepted preservation reserve,
+  even assuming its reference/custody gates pass. No archive or raw deletion is performed.
+- Remaining completion gate: close capacity without deleting protected evidence; fresh parent,
+  exact capsule/preboot/full admission and actual post-build >12GiB; then the one new full-native
+  technical=True diagnostic through independent SWITCH, own timers and controller cleanup, stopping
+  before OBSERVE_SCHEDULED_SERVICES. Keep original120s/auth/prerequisites/ledger inside the clock.
+- Production unchanged: last strict/bindings09:31:56 and NL1 client09:35:18 are historical observations;
+  due20December11:39:36, material expiry13:09:36, OWNER21December08:59:59UTC, cutoff06:59:59.
+  Local OWNER10:26:37 remains active with the same PID/invocation and NRestarts1; this is not remote
+  strict verification. No post-due run is yet observed, no manual renewal/tick wait; NL2 FAIL separate.
+- Final autonomy criterion remains **server renewal, directory, registration and necessary control
+  operations continue with the laptop powered off**. This task does not establish it or full R2.
+
+[Current controller/auth/readback report](releases/2026-12-20-full-controller-auth-readback-budget.md).
+
+**Previous20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — INCOMPLETE / ONE_DIAGNOSTIC_USED / LOGIN_START_UNKNOWN.**
 Current result supersedes the earlier preparation checkpoints below. Fresh isolated parent and exact
 preparer/final-image gates pass; source13bf6bb4 runs exactly one full-native technical KVM3 attempt,
 recovery-20261220-094151-6f6aa4ee. Seven APPLIED stages end at QUALIFY_CONSUMERS, collect+107.587913s.
