@@ -1,5 +1,27 @@
 # 20 December — full executor login/timer integration checkpoint
 
+## Fresh isolated rendering parent — SOURCE/OFFLINE checkpoint
+
+`owner_week_disposable_parent` constructs a new rendering-only descriptor from approved code and
+schema inputs. It does not update the12December seed or call it current. Four new test keypairs
+are generated inside an inspected networkless, unprivileged container with only its own key directory
+mounted; actual exit0 is checked and the stopped container removed. Test key custody and authority
+remain outside Git. Source-only historical inputs supply runtime/helper bytes and rendering schema,
+never test grants or an accepted predecessor. New grant fingerprints and OWNER public identity
+are disjoint from the historical production inputs. Actual image/VM authorities remain separate.
+
+New parent preview-isolated-parent-7f72d5f1d0754493 is created20December09:18:02UTC, with coherent
+seven-day rendering windows. This is a disposable rendering contract, not the24h production scope.
+Its source/custody/manifest hashes, files/config/wrappers, OWNER/watchdog, grant roles and runtime
+are validated before unchanged prepare_generation/validate_parent_window. Flags explicitly state
+rendering-only, NOT_INSTALLED and NOT_COLLECTED; none grants full admission.
+The failed exact private preparer has a separately hashed derivative `prepare_full_v2.py` that accepts
+this validated input; historical preimage/provenance remain retained. Its real parent-only host
+entrypoint passes fresh input and refuses expired/future/mismatched/foreign inputs before any image
+or KVM.24 addressed tests pass,80 unrelated cases deselected; full-login/timer suites were not rerun.
+Actual final-image preparation, final prerequisites/storage and one KVM diagnostic remain pending
+at this source checkpoint. No full clock has started; component timings are not full measurements.
+
 ## Continuation from d3c1f174 — production continuity first
 
 At09:03:46UTC the old organizational cutoff had passed; no build/VM began. Fresh bounded NEW

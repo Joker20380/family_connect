@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+## Current20December — fresh isolated rendering-parent gate passes; images/VM pending
+
+Production continuity below is confirmed, with new OWNER21December08:59:59UTC and fresh NL1 PASS.
+Separate fresh rendering parent preview-isolated-parent-7f72d5f1d0754493 is initialized from approved
+code/schema inputs and four new test identities generated in an inspected networkless container.
+Historical12December seed and production authority remain unchanged. No historical timestamp edit
+or parent-window bypass: the new descriptor has coherent owner/watchdog/carrier windows, exact
+source/helper/runtime/config hashes, own key custody and explicit NOT_INSTALLED/NOT_COLLECTED scope.
+The exact derived full preparer passes its parent-only entrypoint; expired/future/mismatched/foreign
+inputs are refused before images.24 addressed parent/capsule checks pass,80 unrelated cases deselected.
+Final image prerequisites/storage and the single unused full KVM diagnostic remain pending;
+rendering input is neither a live disposable predecessor nor full admission. No full collect clock
+has started, and natural-run/R2/autonomy remain unproven.
+
 ## Current20December09:13UTC — finite production continuity and fresh NL1 client confirmed
 
 Priority changed from disposable development to production continuity after the organizational cutoff.

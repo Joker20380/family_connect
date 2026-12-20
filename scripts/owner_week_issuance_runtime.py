@@ -38,6 +38,7 @@ SOURCE_FILES = ('scripts/owner_week_issuance_runtime.py', 'scripts/owner_week_is
                 'scripts/owner_week_full_timer_binding.py',
                 'scripts/owner_week_full_login.py',
                 'scripts/owner_week_full_login_protocol.py',
+                'scripts/owner_week_disposable_parent.py',
                 'scripts/owner_week_login_binding.py',
                 'scripts/owner_week_login_contract.py',
                 'scripts/owner_week_login_contract_adapter.py',

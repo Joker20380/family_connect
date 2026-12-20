@@ -23,7 +23,13 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**Selected20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — INCOMPLETE / FRESH_PARENT_PREPARATION.**
+**Selected20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — INCOMPLETE / FINAL_IMAGE_GATES_PENDING.**
+Fresh isolated rendering-parent initializer and exact preparer parent-only gate now pass;24 addressed
+parent/capsule checks include expired/future/mismatched/foreign refusals. Historical seed untouched.
+New test identities originate in an inspected networkless container, not production authority.
+Next: fresh storage/source-closure forecast, final-image UID993/PAM/agent/SSHD gates and actual
+>12GiB admission before the one unused full-native technical diagnostic. Rendering-only PASS is
+not installed disposable predecessor admission; do not move full collection/prerequisites off clock.
 Priority override09:03UTC: first production continuity, then fresh isolated rendering parent and
 the previously authorized single conditional KVM3 technical diagnostic. Finite successor
 recovery-20261220-090544-1c6a81ae is independently cut over with own timers restored; fresh NL1
