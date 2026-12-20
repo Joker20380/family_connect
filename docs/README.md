@@ -1,6 +1,9 @@
 # Documentation
 
-[20December current: fresh production RECOVERY_REQUIRED incident; source login-boundary freshness
+[20December current: targeted runtime14 unstarted-operation recovery, one operator-triggered issuance,
+COMMITTED/CLEANED3/3 and fresh NL1 client; own timers restored, R2 paused](releases/2026-12-20-production-renewal-recovery.md).
+
+[20December historical12:10: production RECOVERY_REQUIRED incident; source login-boundary freshness
 fix and exact-reader SSH/systemd measurements; no new VM, historical UNKNOWN preserved](releases/2026-12-20-full-controller-auth-readback-budget.md).
 
 [20December: finite production continuity confirmed; fresh isolated parent and one full KVM3

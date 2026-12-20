@@ -1,6 +1,32 @@
 # Текущее состояние / Current state
 
-## Current20December12:10UTC — production incident; source freshness fix, no new VM
+## Current20December13:11UTC — production renewal and NL1 restored; R2 paused
+
+PRODUCTION: explicit emergency recovery closes scheduled-1797767659-ad772f08916614ab as ABORTED,
+preserving STALE_NODE_STATE and its original transaction in a durable, separate recovery intent.
+Exact runtime14/prestate prove the refusal precedes RU ownership; acquired/quiesced were empty,
+all three node states had no owner, pending artifacts, completion or archive for this operation.
+Current mismatch is RU database snapshot only; the precise historical changed row remains UNKNOWN.
+No database rollback, authority/trust/user-key change or OWNER extension occurred.
+
+One **operator-triggered** run of the unchanged installed RU service/serializer succeeds:
+scheduled-1797772002-fee659554644c494, COMMITTED/CLEANED3/3, CRL27633 and new leaf issued13:07:27UTC,
+expiry20December17:07:27, next policy due15:37:27UTC. Unchanged strict helper confirms pinned trust,
+signatures/current directories/terminal at13:08:41 and13:11:31UTC. Independent node-state reads show
+no current owners or pending intents; four NEW bindings/control route and HTTP/load remain verified.
+Own renewal/directory timer holds are restored13:09:30 with original definitions/enablement unchanged.
+Fresh existing-identity NL1 client13:11:00: profile200, bootstrap/authentication, DNS3/3, HTTPS4/4,
+expected egress, unchanged identity, exit0. NL2 trafficFAIL remains separate; no NL2 traffic repair.
+
+Finite OWNER recovery-20261220-090544-1c6a81ae still expires21December08:59:59UTC; HTTP stop08:59:30,
+organizational cutoff06:59:59. Next automatic issuance is **not yet observed**; NOOP is not issuance.
+SOURCE/OFFLINE: separate narrow runtime14 closure utility,15 pre-apply tests and18 closeout tests on
+the exact installed14-module runtime; frozen helpers/runtime/serializer unchanged. No R2, full VM,
+new images, disk cleanup or natural-run R2. Historical UNKNOWN/NO_GO remains unchanged.
+R2 development stays paused; laptop-off server renewal/directory/registration/control autonomy is
+not proved. See [incident report](releases/2026-12-20-production-renewal-recovery.md).
+
+## Historical20December12:10UTC — production incident; source freshness fix, no new VM
 
 PRODUCTION: one fresh unchanged bounded strict check refuses RU:CURRENT_NOT_COMMITTED. Independent
 read-only observation12:10:17–22UTC reports scheduled-1797767659-ad772f08916614ab RECOVERY_REQUIRED,

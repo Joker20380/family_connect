@@ -23,6 +23,25 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected override20December: emergency production renewal recovery — RECOVERED / R2_PAUSED.**
+The explicit latest authorization supersedes the older read-only incident boundary. Separate narrow
+runtime14 recovery closes the unstarted RU-acquire refusal without replay, database restoration,
+fictitious ownership or changing first_cause. One operator-triggered installed RU serializer run
+commits scheduled-1797772002-fee659554644c494; independent unchanged strict confirms CLEANED3/3,
+CRL27633/new leaf, current directories and pinned trust. Own timer prestate/definitions/enablement
+restored; fresh NL1 profile/bootstrap/DNS/HTTPS/egress/unchanged-identity client passes13:11:00UTC.
+Materials expire20December17:07:27; next policy due15:37:27UTC. This is not a timer-triggered issuance.
+OWNER21December08:59:59 / HTTP08:59:30 / cutoff06:59:59 remain unchanged. NL2 trafficFAIL separate.
+No additional issuance, finite apply, R2 work, full VM or natural-run is queued for automatic execution.
+Remaining operational proof: actual next automatic due issuance, not an anticipated PASS; the original
+RU acquire race still needs separately selected preventive work. Narrow recovery is not that fix.
+Final autonomy criterion remains **server-side renewal, directory, registration and necessary control
+operations continuing with the laptop powered off**. This incident recovery does not establish it.
+Preserve all historical UNKNOWN and consumed diagnostic attempts. See
+[recovery contract/results](releases/2026-12-20-production-renewal-recovery.md).
+
+**Paused preceding development selection (not authority to resume):**
+
 **Selected continuation fromd90823e0: full-login boundary freshness — SOURCE_FIXTURE_QUALIFIED / NO_NEW_VM.**
 Production incident is separate: fresh12:10UTC bounded strict refuses CURRENT_NOT_COMMITTED;
 scheduled-1797767659-ad772f08916614ab RECOVERY_REQUIRED/STALE_NODE_STATE, renewal exit75,
