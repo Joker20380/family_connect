@@ -1,0 +1,137 @@
+{
+  "activation": {
+    "completed_at": 1797788071.9279218,
+    "count": 1,
+    "credential_mutations": 0,
+    "elapsed_seconds": 12.992785692214966,
+    "exit": 0,
+    "original_transaction_unchanged": true,
+    "started_at": 1797788058.935136
+  },
+  "admission": {
+    "created_at": 1797788055.5385454,
+    "expires_at": 1797788085.5385454,
+    "extended": false
+  },
+  "assessment_sha256": "268a01346896d0a92ac23ad8134abec9ee1603ed7b29f77ec23a132c049ed558",
+  "baseline_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+  "candidate_sha256": "e286fc429f14b270b370af0bb1308aa1b8a13916f11c4634ca9e056d07d08575",
+  "canonical_native_records": {
+    "runtime14-activation-ff035ccc637880bd14970826d8cb3e6b.json": "01eafa10fcf64d25440aa01ba375e957b314f68a9193d989acb3b4d41ca4795e",
+    "runtime14-activation-readback-ff035ccc637880bd14970826d8cb3e6b.json": "19a4827efbe20bdafb204e10309d9f40761219861adec47de51fb45d25091c25",
+    "runtime14-activation-receipt-ff035ccc637880bd14970826d8cb3e6b.json": "f472a8129f61fcb4f3d008bae3890f8a39500bca6fa593a128ec449a7e9eb136"
+  },
+  "client_nl1": {
+    "administrative_forward": false,
+    "at": 1797788234.6143634,
+    "authenticated": true,
+    "dns_pass": 3,
+    "exit": 0,
+    "expected_egress_verified": true,
+    "https_pass": 4,
+    "identity_unchanged": true,
+    "mux_pass": true,
+    "profile_delivery": 200
+  },
+  "evidence": {
+    "activation-once/activation-result.private.json": "f7184a0cb651e61e8867bec8173888303a0dd1b7919aeb9d9d381e63ec84b1af",
+    "client-NL1-after-activation/summary.json": "240d94405715b0ec9c7fc8bdad57a4773ddd7ed97280d87ff32937f6e2344495",
+    "independent-activation/http-load.private.json": "06845723b32a005039e577ce5c5b9e9a57e0ca352cd8589ac727a319ba3ac018",
+    "independent-activation/route.private.json": "8ba6c47a13a9f830c2d2efa2bec100fa7a72a960765be0a6ff5c66167a9d3406",
+    "independent-activation/runtime-and-restore.private.json": "239e99d6119458858c8a2333d6b9865506be435e79a8f13ea4662ff8c607e318",
+    "independent-activation/strict.private.json": "dcb678aec58716ad05993ed3dcc343e9eeeafa20a0a34d581db443795b4e318a",
+    "observer-schedule-receipt.json": "41a3008944a55c36db5518fa8953a066283c0d453005b14fefc70c983d9257d0"
+  },
+  "first_candidate_invocation": {
+    "actual_end": "Sun 2026-12-20 20:37:07 MSK",
+    "actual_start": "Sun 2026-12-20 20:36:55 MSK",
+    "at": 1797788443.9082477,
+    "exit": "0",
+    "invocation": "182e437956a5467abae8f7e65bc1e557",
+    "messages": [],
+    "terminal": {
+      "acquire_protocol": null,
+      "commit_decided": true,
+      "first_cause": null,
+      "operation_id": "scheduled-1797781911-0a613d19f85d1b99",
+      "state": "COMMITTED"
+    }
+  },
+  "helpers": {
+    "runtime14_preacquire_activation.py": "2077d52f569478fcc73b5c281ca6a8099292e3110805ef1cae46275c554ed88e",
+    "runtime14_preacquire_verifier.py": "433158393feba4201728764889911b70938d76d76a4cdd5a468c752a6320fbe6",
+    "runtime14_preowner_delivery.py": "63a8eb719eb8debef205a281a818759c3a11e209d3e34c246b686acbdefd4a4a",
+    "runtime14_preowner_hold_restore.py": "8c6b5d9f2c7ba6d72805ff7bf9af1caf16f057a087836f704f72579d850a1244",
+    "runtime14_preowner_observe.py": "25cbad03425d0c0e1a1db5518e801890153fea4d8d7e4a0ee545774fc3ec4741",
+    "runtime14_preowner_recovery.py": "edfabaaeb52136542f66c5e559d8967ba7637d41c45d70745833fa4da0d55041"
+  },
+  "independent": {
+    "at": 1797788123.6747172,
+    "enablement_unchanged": true,
+    "http_load_verified": true,
+    "new_consumer_bindings": 4,
+    "protected_properties_unchanged": true,
+    "source_verifier_sha256": "433158393feba4201728764889911b70938d76d76a4cdd5a468c752a6320fbe6",
+    "timer_definitions_unchanged": true,
+    "timer_restore": true,
+    "unresolved_own_holds": 0,
+    "worker_processes": 0
+  },
+  "installed_files": {
+    "controller-fleet.json": "8501e1237cb2f2578e536a23e0fcced8df1e1e0760b269339335f1f8ebec6edc",
+    "node-fleet.json": "c4639f3a2b38474c9d7fd3e212f00a022e631f1a84d106871355e964148ba046",
+    "renewal/credential_renewal.py": "7023c93815fab82460f5e539d6ba9e356e67a39543b0981d6526d589c18d22c9",
+    "renewal/expired_recovery.py": "6555e97250615f049acb18d88a88a5e07bb70e20feea101a3e5f800860c84631",
+    "renewal/gateway_set.py": "5d7b672e980376b59a625728745337cab04c46fd7daf2bb9b219788ffd9a9cb4",
+    "renewal/grant_cutover.py": "7ff7998b99fc3e315e9bc92c6786134f1de3a05a1849640ae9c81552a5ac142d",
+    "renewal/maintenance_policy.py": "4944dcc16769ccbd8bb46a926c088055743db264036dc704da42a6c75a537070",
+    "renewal/node.py": "c1f713069be5123dd4db1544a89800b2efc9422a1732dcec8ccfd0d485fb6d06",
+    "renewal/offline_handoff.py": "e5dcd526212f72f50b5193c0745d262f0a1cac3ead9c9345b9461507544e0802",
+    "renewal/production_controller.py": "66514f66df8f13f28525087381c950ffc876c09a7b6728c9ded79597cf0c3d81",
+    "renewal/production_node.py": "8af87d7bee80d7c507314094ee8f767f621971a9cf895edbbb9f3993d6c35203",
+    "renewal/production_transport.py": "596120f562ea50ea13a29f143393db3688eeab845bf2fa19f47499fc0012c7ef",
+    "renewal/renewal_cli.py": "4e6ef83e5b238a4c8c5b07ef00d461e088fdf50ea44a404a60171b2f65130977",
+    "renewal/renewal_health.py": "5dc3f459be0dffebd36bfd2f3a56787c2373620d5c8f142cf891c392d98d3664",
+    "renewal/runtime_controller.py": "bd72d156cbbed96b407bcf6e1c9015eabef8246f9f05b61139cd99dfdeb07c96",
+    "renewal/scheduled_evaluate.py": "53f5e256667b8724d344b216b4e51e1986c7ce8eadb875ab77f06d55fd866c0e",
+    "review-only-renewal.conf": "61ba063392498206f2efb32ae17c31081bd6392ad315aeeb4a5756cafacaaf40"
+  },
+  "laptop_off_autonomy": false,
+  "live_admission_sha256": "e6ba8c1a72dd77e22e85508fd3188fe5510f2e23cad4fcf9a1fac72d63f5490f",
+  "material": {
+    "crl_sequence": 27634,
+    "due": 1797790940,
+    "expiry": 1797796340,
+    "new_candidate_issuance": false,
+    "observed_at": 1797788128,
+    "operation": "scheduled-1797781911-0a613d19f85d1b99",
+    "result": "COMMITTED_CLEANED_CURRENT"
+  },
+  "nl2_traffic": "HISTORICAL_FAIL_NOT_REPAIRED",
+  "observer": {
+    "client_seconds": 230,
+    "hard_deadline": 1797792755,
+    "laptop_required": true,
+    "manual_renewal": false,
+    "read_seconds": 600,
+    "result": "SCHEDULED_PENDING_NOT_ISSUANCE_PASS",
+    "result_filename": "post-due-observer.result.json",
+    "source_sha256": "574438f2b85ee7d945fc9913b2fa60643b201f413470b4b8c2d54696606c20c9",
+    "start_at": 1797791795,
+    "strict_seconds": 90,
+    "unit": "fc-runtime14-postdue-20261220-183635"
+  },
+  "owner": {
+    "changed": false,
+    "cutoff": 1797836399,
+    "expiry": 1797843599,
+    "http_stop": 1797843570
+  },
+  "pins_preserved": 43,
+  "protected_registry_sha256": "3e2c44fbe6afb4cd20fad644d43afa31d96766b0a07b59340dcc6036a3f4dd35",
+  "r2_acceptance": false,
+  "result": "ACTIVATION_CONFIRMED",
+  "scheduled_issuance": "PENDING",
+  "schema": "runtime14-production-activation-v1",
+  "source_checkpoint": "2ebfa06b9ec8f154456aab7fb4bd5036cfb851df"
+}

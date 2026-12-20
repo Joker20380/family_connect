@@ -1,6 +1,34 @@
 # Текущее состояние / Current state
 
-## Current20December — NEW delivery, explicit A/B/C; package READY_TO_APPLY / NOT_INSTALLED
+## Current20December17:42 — RU-only ACTIVATION_CONFIRMED / SCHEDULED_ISSUANCE_PENDING
+
+The explicitly authorized fixed package **268a01346896d0a92ac23ad8134abec9ee1603ed7b29f77ec23a132c049ed558**
+from source checkpoint2ebfa06b was applied **once** at17:34:18–17:34:31UTC, inside the original
+17:34:15–17:34:45 admission. Candidate **e286fc42** is now the actual RU renewal entrypoint through
+the unchanged serializer; NL1/NL2 remain baseline **e9fd3175**. Separate versioned runtime/two configs,
+one owned ExecStart drop-in and the six pinned helpers were installed. No credential mutation,
+manual renewal, recovery replay, DB/authority/grant/OWNER change or old-runtime fallback occurred.
+
+Independent17:35:23 readback confirms all installed bytes/import origins/config bindings, protected
+unit properties, original terminal transaction unchanged, native install intent/readback/receipt,
+both original timer definitions/enablement/active state and no remaining installer worker.
+Unchanged strict17:35:28 confirms **COMMITTED/CLEANED3/3**, CRL27634, current signatures/trust,
+floors/directories and no owners. Four NEW consumer bindings and HTTP/load remain verified.
+Fresh existing-identity NL1 client17:37:14 passes profile200, authentication, DNS3/3, HTTPS4/4,
+expected egress and exit0. This is current-client proof, not a new candidate issuance.
+
+Actual first candidate scheduled invocation17:36:55–17:37:07 exits0; prior terminal/materials remain.
+Its detailed journal result is UNKNOWN after one bounded timeout; do not infer a new issuance or
+an explicitly observed NOOP. Material expiry remains **20December19:52:20UTC**, due **18:22:20UTC**.
+One bounded read-only local observer is scheduled as `fc-runtime14-postdue-20261220-183635.timer`:
+start **18:36:35UTC**, read window600s, hard deadline **18:52:35UTC**. It uses the accepted bounded
+observer plus independent candidate/invocation checks and the existing NL1 probe. Receipt confirms
+scheduling only; its future result remains **PENDING**. Laptop/agent availability is required.
+OWNER **21December08:59:59UTC**, cutoff06:59:59 and HTTP stop08:59:30 are unchanged; NL2 trafficFAIL
+remains separate from its verified control/material path. R2/full120s/natural-run/laptop-off autonomy
+remain unproven. See [production activation and observer receipt](releases/2026-12-20-runtime14-production-activation.md).
+
+## Historical20December — NEW delivery, explicit A/B/C; package READY_TO_APPLY / NOT_INSTALLED
 
 Separate immutable package **268a01346896d0a92ac23ad8134abec9ee1603ed7b29f77ec23a132c049ed558**
 qualifies the two selected gaps. The real accepted NEW root-SSH adapter delivers fresh independent

@@ -23,6 +23,29 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected production application from2ebfa06b: ACTIVATION_CONFIRMED / SCHEDULED_ISSUANCE_PENDING.**
+Explicit user authority covers exactly assessment268a0134/candidatee286fc42. One fresh30s admission
+and one exact activation completed17:34UTC. Independent bytes/import/config/serializer/ExecStart,
+protected properties, original transaction, own timer restore and worker cleanup are confirmed.
+NL runtimes, directory definition, authority, DB paths, grants, OWNER and pins remain unchanged.
+This application is consumed: do not replay activation or enable baseline over an incomplete
+candidate operation. A/B/C remain limited to their qualified preowner states, not install repair.
+
+Remaining selected acceptance gate: **a distinct actual timer-triggered candidate issuance**,
+COMMITTED/CLEANED3/3, CRL/floor/leaf advancement, trust/signatures/directories and a new NL1 client
+check. Candidate's first17:36:55 invocation exits0 but leaves the previous terminal; it does not
+close this gate. No manual renewal or production registration is selected. One existing-method
+bounded observer is scheduled18:36:35UTC, hard deadline18:52:35, with identity/hash/result location
+in the [activation report](releases/2026-12-20-runtime14-production-activation.md). Its future PASS
+is not assumed; inspect its actual receipt, do not replay or automatically reschedule on UNKNOWN.
+Current material expiry19:52:20/due18:22:20UTC; OWNER21December08:59:59/cutoff06:59:59 unchanged.
+Fresh NL1 current-client proof17:37:14 passes; NL2 trafficFAIL remains separate. No R2/KVM/natural-run
+or finite successor is selected. Autonomy still requires **server renewal, directory, registration
+and necessary control operations continuing with the laptop powered off**. This local observer
+and finite operator channel do not prove that criterion.
+
+**Previous selection (historical qualification, not another application authorization):**
+
 **Selected continuation from5eadb7c6: NEW observations + explicit interrupted-closure reconciliation — qualified.**
 Immutable package268a0134 is READY_TO_APPLY, NOT_INSTALLED; no production application is authorized
 by this checkpoint. Exact candidatee286fc42, baseline NL/runtime/pins and historicalf46e9693 NO_GO

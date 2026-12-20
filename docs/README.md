@@ -1,6 +1,9 @@
 # Documentation
 
-[20December current: NEW observation delivery, explicit A/B/C reconciliation and exact isolated
+[20December current: one RU-only production activation confirmed, own timers restored, fresh NL1
+client PASS; separate candidate timer issuance PENDING with bounded observer](releases/2026-12-20-runtime14-production-activation.md).
+
+[20December historical qualification: NEW observation delivery, explicit A/B/C reconciliation and exact isolated
 activation/own-hold commands; immutable READY_TO_APPLY package, production unchanged](releases/2026-12-20-runtime14-preowner-delivery-reconciliation.md).
 
 [20December historical: explicit pre-owner DB-drift closure, real subsequent timer issuance;
