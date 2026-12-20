@@ -5,6 +5,7 @@ import copy
 from dataclasses import asdict, replace
 import datetime
 import json
+import multiprocessing
 from pathlib import Path
 import time
 from types import SimpleNamespace
@@ -256,6 +257,229 @@ def test_offline_fresh_resource_lifetime_requires_verified_command_readback(offl
                                     current['journal'], clock[0])
     with pytest.raises(core.Rejected, match='NATIVE_RESOURCE_READBACK_STALE'):
         dispatch.resource_readback(terminal, clock[0] + 2)
+
+
+@pytest.mark.parametrize('batched', [False, True])
+def test_boundary_refresh_second_rollover_with_real_ledger(offline_stage, monkeypatch, batched):
+    controller, dispatch, intent, clock, _ = offline_stage
+    terminal = controller.execute_native_stage(intent['stage'], clock[0], None)['terminal']
+    state = dispatch.inspect()
+    readings = [(index, controller.native.read_command(command, state['intents'][index], stage_intent=intent))
+                for index, command in enumerate(dispatch.commands)]
+    clock[0] = 110.9
+    inspections = []
+    original = dispatch.inspect_locked
+    def inspect(directory):
+        inspections.append(clock[0])
+        result = original(directory)
+        clock[0] += .4
+        return result
+    monkeypatch.setattr(dispatch, 'inspect_locked', inspect)
+    if batched:
+        records = dispatch.refresh_readbacks(readings, state)
+        assert all(record['evaluation']['outcome'] == 'APPLIED' for record in records)
+        assert len(inspections) == 2
+        proof = dispatch.resource_readback(terminal, int(clock[0]))
+        assert json.loads(proof.raw)['resources'] == terminal['resources']
+    else:
+        for index, evidence in readings:
+            assert dispatch.resolve(index, evidence, int(clock[0]))['evaluation']['outcome'] == 'APPLIED'
+        assert len(inspections) == 4
+        with pytest.raises(core.Rejected, match='NATIVE_RESOURCE_READBACK_STALE'):
+            dispatch.resource_readback(terminal, int(clock[0]))
+    assert len(list(dispatch.store.root.glob('*.result.json'))) == 2
+
+
+@pytest.mark.parametrize('change', ['old', 'missing', 'identity', 'ledger', 'during_acceptance', 'delay'])
+def test_boundary_refresh_rejects_stale_lost_changed_and_delayed(offline_stage, monkeypatch, change):
+    controller, dispatch, intent, clock, _ = offline_stage
+    terminal = controller.execute_native_stage(intent['stage'], clock[0], None)['terminal']
+    state = dispatch.inspect()
+    readings = [(index, controller.native.read_command(command, state['intents'][index], stage_intent=intent))
+                for index, command in enumerate(dispatch.commands)]
+    if change == 'old':
+        clock[0] += 121
+    elif change == 'missing':
+        readings[0] = (0, None)
+    elif change == 'identity':
+        readings[0][1]['observation']['units']['.timer']['InvocationID'] = ''
+    elif change == 'ledger':
+        dispatch.resolve(*readings[0], clock[0])
+    elif change == 'during_acceptance':
+        original = dispatch.evaluate
+        def evaluate(index, command_intent, evidence, now, **kwargs):
+            result = original(index, command_intent, evidence, now, **kwargs)
+            if not kwargs.get('historical') and index == 0:
+                monkeypatch.setattr(dispatch, 'evaluate', original)
+                dispatch.resolve_locked(index, evidence, now)
+            return result
+        monkeypatch.setattr(dispatch, 'evaluate', evaluate)
+    if change in ('ledger', 'during_acceptance'):
+        with pytest.raises(core.Rejected, match='RESOLUTION_CONCURRENT_CHANGE'):
+            dispatch.refresh_readbacks(readings, state)
+    else:
+        records = dispatch.refresh_readbacks(readings, state)
+        if change == 'delay':
+            clock[0] += 2
+            with pytest.raises(core.Rejected, match='NATIVE_RESOURCE_READBACK_STALE'):
+                dispatch.resource_readback(terminal, clock[0])
+        else:
+            assert records[0]['evaluation']['outcome'] == 'UNKNOWN'
+            assert not dispatch.recovery()['substantive_acceptance']
+    assert len(list(dispatch.store.root.glob('*.result.json'))) == 2
+
+
+@pytest.mark.parametrize('fault', ['none', 'legacy', 'missing', 'no_batch', 'short', 'identity', 'ledger', 'process_ledger', 'delay'])
+def test_source_collect_boundary_uses_real_grant_resolutions(offline_stage, monkeypatch, fault):
+    controller, dispatch, intent, clock, _ = offline_stage
+    terminal = controller.execute_native_stage(intent['stage'], clock[0], None)['terminal']
+    journal = controller.store.inspect_operation(intent['operation'])['effective_terminals']
+    parent = dict(owner={}, route={}, grants={}, RU=dict(files={},units={},occupied={
+        category: [] for category in ('ports','units','sockets','directories')}), NL_inventory={})
+    for node in ('NL1','NL2'):
+        parent['NL_inventory'][node] = dict(occupied={category: [] for category in ('ports','units','sockets','directories')})
+    controller.previous.descriptor = contract.FrozenDocument.freeze({'operation':'source-fixture-predecessor'})
+    for name in ('tools','predecessor_root','login_source'):
+        monkeypatch.setattr(controller.native, name, None, raising=False)
+    monkeypatch.setattr(controller.native, 'verify_sources', lambda: None)
+    monkeypatch.setattr(controller.native, 'commands', lambda selected: {
+        **{stage: [] for stage in adapter.STAGES[:2]}, intent['stage']: list(dispatch.commands)})
+    def fixture_dispatch(root, *args, **kwargs):
+        if Path(root).name == '02-dispatch':
+            return dispatch
+        assert Path(root).name in ('00-dispatch','01-dispatch')
+        return SimpleNamespace(inspect=lambda: dict(unknown=[],effective=[]), bound_stage_proof=lambda value: journal.index(value))
+    monkeypatch.setattr(backend, 'DurableDispatch', fixture_dispatch)
+    def baseline_journal(actual, *args):
+        assert actual == journal
+    monkeypatch.setattr(transition, 'verify_journal', baseline_journal)
+    monkeypatch.setattr(primitives.preflight, 'observe_boundary', lambda *args, **kwargs: parent)
+    monkeypatch.setattr(primitives.preflight, 'unit_state', lambda name: {'LoadState':'not-found'})
+    original_inspect = dispatch.inspect_locked
+    counting = [False]
+    def inspect(directory):
+        state = original_inspect(directory)
+        if counting[0]:
+            clock[0] += .4
+        return state
+    monkeypatch.setattr(dispatch, 'inspect_locked', inspect)
+    def read_batch(requests):
+        assert len(requests) == 2
+        early = controller.native.read_command(requests[0]['command'], requests[0]['intent'], stage_intent=intent)
+        clock[0] = 110
+        late = controller.native.read_command(requests[1]['command'], requests[1]['intent'], stage_intent=intent)
+        if fault == 'ledger':
+            dispatch.resolve(0, early, clock[0])
+        if fault == 'process_ledger':
+            worker = multiprocessing.get_context('fork').Process(target=dispatch.resolve, args=(0, early, clock[0]))
+            worker.start()
+            try:
+                worker.join(5)
+                assert worker.exitcode == 0
+            finally:
+                if worker.is_alive():
+                    worker.terminate()
+                    worker.join(5)
+        if fault == 'identity':
+            late['observation']['files']['/offline/nl/authorized_keys']['current']['sha256'] = '0'*64
+        clock[0] = 110.9
+        counting[0] = True
+        if fault == 'missing':
+            return [early, None]
+        if fault == 'no_batch':
+            return None
+        if fault == 'short':
+            return [early]
+        return [early, late]
+    monkeypatch.setattr(controller.native, 'read_command_batch', read_batch)
+    if fault == 'legacy':
+        monkeypatch.setattr(dispatch, 'refresh_readbacks', lambda readings, expected, **kwargs: [
+            dispatch.resolve(index, evidence, int(clock[0])) for index, evidence in readings])
+    if fault == 'delay':
+        original_refresh = dispatch.refresh_readbacks
+        def delayed(*args, **kwargs):
+            records = original_refresh(*args, **kwargs)
+            if not kwargs.get('reserved'):
+                clock[0] += 2
+            return records
+        monkeypatch.setattr(dispatch, 'refresh_readbacks', delayed)
+    reason = {'legacy':'NATIVE_RESOURCE_READBACK_STALE','missing':'NATIVE_BOUNDARY_RESOURCE_UNKNOWN',
+        'short':'NATIVE_BOUNDARY_READBACK_COUNT','no_batch':'NATIVE_BOUNDARY_READBACK_COUNT',
+        'identity':'NATIVE_BOUNDARY_RESOURCE_UNKNOWN',
+        'ledger':'RESOLUTION_CONCURRENT_CHANGE','process_ledger':'RESOLUTION_CONCURRENT_CHANGE',
+        'delay':'NATIVE_RESOURCE_READBACK_STALE'}
+    if fault == 'none':
+        result = controller.collect_boundary('STAGE_NEW_ROUTE')
+        assert json.loads(result['native_resource_readbacks'][intent['stage']].raw)['resources'] == terminal['resources']
+    else:
+        with pytest.raises(core.Rejected, match=reason[fault]):
+            controller.collect_boundary('STAGE_NEW_ROUTE')
+    assert len(controller.store.inspect_operation(intent['operation'])['intents']) == 3
+    assert len(list(dispatch.store.root.glob('*.result.json'))) == 2
+
+
+@pytest.mark.parametrize('batched', [False, True])
+def test_boundary_refresh_measures_history_work_without_skipping_fsync(offline_stage, monkeypatch, batched, record_property):
+    controller, dispatch, intent, clock, _ = offline_stage
+    terminal = controller.execute_native_stage(intent['stage'], clock[0], None)['terminal']
+    for unused in range(5):
+        state = dispatch.inspect()
+        for index, command in enumerate(dispatch.commands):
+            evidence = controller.native.read_command(command, state['intents'][index], stage_intent=intent)
+            dispatch.resolve(index, evidence, clock[0])
+    state = dispatch.inspect()
+    readings = [(index, controller.native.read_command(command, state['intents'][index], stage_intent=intent))
+                for index, command in enumerate(dispatch.commands)]
+    counts = dict(inspect=0, historical=0, live=0, fsync=0)
+    original_inspect, original_evaluate, original_fsync = dispatch.inspect_locked, dispatch.evaluate, backend.os.fsync
+    def inspect(directory):
+        counts['inspect'] += 1
+        return original_inspect(directory)
+    def evaluate(*args, **kwargs):
+        counts['historical' if kwargs.get('historical') else 'live'] += 1
+        return original_evaluate(*args, **kwargs)
+    def fsync(descriptor):
+        counts['fsync'] += 1
+        return original_fsync(descriptor)
+    monkeypatch.setattr(dispatch, 'inspect_locked', inspect)
+    monkeypatch.setattr(dispatch, 'evaluate', evaluate)
+    monkeypatch.setattr(backend.os, 'fsync', fsync)
+    started = time.monotonic_ns()
+    if batched:
+        dispatch.refresh_readbacks(readings, state)
+    else:
+        for index, evidence in readings:
+            dispatch.resolve(index, evidence, clock[0])
+    finished = time.monotonic_ns()
+    assert counts['live'] == 2 and counts['fsync'] == 10
+    assert counts['inspect'] == (2 if batched else 4)
+    assert counts['historical'] == (2*len(state['resolutions']) if batched else 4*len(state['resolutions'])+2)
+    record_property('source_fixture_local_resolution_ns', finished-started)
+    record_property('counts', json.dumps(counts))
+    assert json.loads(dispatch.resource_readback(terminal, clock[0]).raw)['resources'] == terminal['resources']
+
+
+def test_boundary_refresh_partial_fsync_remains_unknown_no_replay(offline_stage, monkeypatch):
+    controller, dispatch, intent, clock, _ = offline_stage
+    controller.execute_native_stage(intent['stage'], clock[0], None)
+    state = dispatch.inspect()
+    readings = [(index, controller.native.read_command(command, state['intents'][index], stage_intent=intent))
+                for index, command in enumerate(dispatch.commands)]
+    original = backend.os.fsync
+    calls = [0]
+    def fail_second_record(descriptor):
+        calls[0] += 1
+        if calls[0] == 6:
+            raise OSError('SOURCE_FIXTURE_SECOND_RESOLUTION_FLUSH')
+        return original(descriptor)
+    monkeypatch.setattr(backend.os, 'fsync', fail_second_record)
+    with pytest.raises(backend.ledger.LedgerUncertain, match='UNKNOWN_NO_REPLAY'):
+        dispatch.refresh_readbacks(readings, state)
+    assert dispatch.inspect()['unknown']
+    assert not dispatch.recovery()['substantive_acceptance']
+    with pytest.raises(core.Rejected):
+        dispatch.begin(0, clock[0])
+    assert len(list(dispatch.store.root.glob('*.result.json'))) == 2
 
 
 @pytest.mark.parametrize('changed', ['fresh-conflict', 'late-terminal', 'missing-resource', 'wrong-command-proof'])

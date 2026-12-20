@@ -406,6 +406,33 @@ class DurableDispatch:
         with self.store.locked() as directory:
             return self.inspect_locked(directory)
 
+    def refresh_readbacks(self, readings, expected_state, *, reserved=False):
+        if not reserved:
+            with self.executing():
+                return self.refresh_readbacks(readings, expected_state, reserved=True)
+        now = int(time.time())
+        state = self.inspect()
+        core.require(state == expected_state, 'RESOLUTION_CONCURRENT_CHANGE')
+        core.require(self.acceptance is not None and not state['unknown'] and
+                     state['effective'] == ['APPLIED'] * len(self.commands) and
+                     [index for index, _ in readings] == list(range(len(self.commands))),
+                     'BOUNDARY_REFRESH_REQUIRES_ACCEPTED_COMMANDS')
+        records = []
+        for index, evidence in readings:
+            intent = state['intents'][index]
+            chain = [entry for entry in state['resolutions'] if entry['index'] == index]
+            core.require(now >= chain[-1]['recorded_at'], 'RESOLUTION_TIME_REVERSED')
+            records.append(dict(self.context(), index=index, command=asdict(self.commands[index]),
+                intent_sha256=contract.sha(intent), result_sha256=contract.sha(state['results'][index]),
+                resolution_sequence=len(chain), previous_resolution_sha256=contract.sha(chain[-1]),
+                evidence=evidence, evidence_sha256=contract.sha(evidence), recorded_at=now,
+                evaluation=self.evaluate(index, intent, evidence, now)))
+        with self.store.locked() as directory:
+            core.require(self.inspect_locked(directory) == state, 'RESOLUTION_CONCURRENT_CHANGE')
+            for record in records:
+                self.store.write(directory, self.resolution_name(record['index'], record['resolution_sequence']), record)
+        return records
+
     def finish(self, intent, response, readback, failure=None, *, diagnostic_timing=None):
         record = dict(intent, intent_sha256=contract.sha(intent),
             outcome='UNKNOWN' if failure is not None else 'OBSERVED',
@@ -508,6 +535,9 @@ class DurableDispatch:
 
     def bound_stage_proof(self, terminal):
         state = self.inspect()
+        return self._bound_stage_proof_from_state(terminal, state)
+
+    def _bound_stage_proof_from_state(self, terminal, state):
         core.require(not state['unknown'] and terminal.get('command_context') == self.context() and
                      terminal['intent_sha256'] == contract.sha(self.stage_intent) and
                      len(state['intents']) == len(state['results']) == len(self.commands),
@@ -548,7 +578,7 @@ class DurableDispatch:
         state = self.inspect()
         core.require(not state['unknown'] and len(state['effective']) == len(self.commands) and
                      all(value == 'APPLIED' for value in state['effective']), 'NATIVE_RESOURCE_CHAIN_UNKNOWN')
-        self.bound_stage_proof(terminal)
+        self._bound_stage_proof_from_state(terminal, state)
         latest = {record['index']: record for record in state['resolutions']}
         core.require(set(latest) == set(range(len(self.commands))) and
                      all(0 <= now - record['recorded_at'] < 2 for record in latest.values()),
@@ -977,6 +1007,7 @@ class StageExecutor:
         pending = []
         requests = []
         dispatches = {}
+        read_states = {}
         command_catalog = None
         for index, intent in enumerate(state['intents'][:position + 1]):
             selected = intent['stage']
@@ -1000,21 +1031,28 @@ class StageExecutor:
                     intent=dispatch_state['intents'][command_index], stage_intent=intent))
                 pending.append((dispatch, command_index))
             dispatches[selected] = dispatch
+            read_states[selected] = dispatch_state
         reads_started_ns = time.monotonic_ns()
         readbacks = self.native.read_command_batch(requests)
         reads_finished_ns = time.monotonic_ns()
         timer_observation = self.native.read_timer_holds() if stage == 'RESTORE_OWN_TIMERS' else None
-        for (dispatch, index), evidence in zip(pending, readbacks):
-            resolver = dispatch.resolve_locked if dispatch is pending_dispatch else dispatch.resolve
-            resolution = resolver(index, evidence, int(time.time()))
-            core.require(resolution['evaluation']['outcome'] == 'APPLIED', 'NATIVE_BOUNDARY_RESOURCE_UNKNOWN')
+        core.require(type(readbacks) is list and len(readbacks) == len(pending), 'NATIVE_BOUNDARY_READBACK_COUNT')
+        for selected, dispatch in dispatches.items():
+            readings = [(index, evidence) for (owner, index), evidence in zip(pending, readbacks)
+                        if owner is dispatch]
+            resolutions = dispatch.refresh_readbacks(readings, read_states[selected],
+                reserved=dispatch is pending_dispatch)
+            core.require(all(record['evaluation']['outcome'] == 'APPLIED' for record in resolutions),
+                         'NATIVE_BOUNDARY_RESOURCE_UNKNOWN')
         now = int(time.time())
         proofs, facts = {}, {}
         for selected, dispatch in dispatches.items():
-            facts.update(dispatch.accepted_resources())
             index = adapter.STAGES.index(selected)
             if index < position:
                 proofs[selected] = dispatch.resource_readback(journal[index], now)
+                facts.update(json.loads(proofs[selected].raw)['resources'])
+            else:
+                facts.update(dispatch.accepted_resources())
         resources = {}
         occupied = {category: set() for category in ('ports', 'units', 'sockets', 'directories')}
         for identity, spec in catalog.items():

@@ -1,6 +1,40 @@
 # Текущее состояние / Current state
 
-## Current20December — one new diagnostic used; boundary readback stale before login
+## Current20December12:10UTC — production incident; source freshness fix, no new VM
+
+PRODUCTION: one fresh unchanged bounded strict check refuses RU:CURRENT_NOT_COMMITTED. Independent
+read-only observation12:10:17–22UTC reports scheduled-1797767659-ad772f08916614ab RECOVERY_REQUIRED,
+commit_decided=false, first_cause=STALE_NODE_STATE; no CLEANED3/3 proof. Renewal last run12:09:19–31
+exits75; directory last run12:09:53–59 succeeds. Owners absent3/3, four NEW bindings/routes and both
+timers remain observed; CRL27632/leaf still expire20December13:09:36, due11:39:36 is overdue, not renewed.
+OWNER remains active at12:10:25 but PID/invocation changed and NRestarts37: this is not continuous
+lifetime proof. Finite OWNER expiry21December08:59:59/cutoff06:59:59 unchanged. No manual renewal,
+restart, repair or finite apply performed. NL2 trafficFAIL remains separate; no fresh client PASS.
+
+SOURCE/OFFLINE: the actual DurableDispatch/collect_boundary rollover counterexample rejects the old
+per-command resolution ordering. One verified pre-read ledger snapshot now binds each per-dispatch
+refresh batch; independent semantic checks and all per-record flock/fsync remain, with an entry-time
+timestamp, not a completion-time refresh. Short/lost observations and concurrent changes reject.
+Resource proof reuses its own verified snapshot for the terminal prefix and supplies the same facts,
+without two redundant historical inspections. Original120s and two-second guards are unchanged.
+36 addressed tests pass without skips; real isolated full-login IPC/pidfd/systemd fixture passes
+actual stage acceptance→next collect_boundary→cleanup→history reconstruction with one installer.
+This remains SOURCE admission, not full UID993/KVM acceptance.
+
+Exact retained consumer reader body is measured over isolated SSH/user-systemd: idle0.379/0.282s;
+timer-triggered active writer3.277s/13 iterations, with unchanged predicates and observed writer IDs.
+Config/ExecStart changes during real reads reject. These are fixture costs, NOT replacements for
+the retained8.718/9.264s full reads. The latter overlaps journal-confirmed8.867s automatic renewal;
+old iteration count/PID and precise wait share remain UNKNOWN. Measured local two-command resolution
+work drops58→28 historical evaluations,4→2 inspections,42.43→21.25ms, preserving2 live checks/10fsyncs;
+this is not full-path savings. No cache, transport reuse, profiler change, new image or VM attempt.
+Historical collect→exception129.830371s and UNKNOWN/NO_GO remain; SWITCH/login effects were NOT_RUN.
+Next gates: separately authorize incident recovery if requested; development still needs a newly
+authorized full-budget measurement, including unknown login/SWITCH/confirmation costs. Natural-run,
+R2 and laptop-off server renewal/directory/registration/control autonomy remain unproved.
+See [current report](releases/2026-12-20-full-controller-auth-readback-budget.md#boundary-freshness-follow-up--fromd90823e0).
+
+## Historical20December11:22 — one new diagnostic used; boundary readback stale before login
 
 SOURCE/OFFLINE: the excluded technical-result FAIL is closed, including no-full-binding behavior.
 Full binding cannot report completion without confirmed worker/descriptor cleanup and controller OS

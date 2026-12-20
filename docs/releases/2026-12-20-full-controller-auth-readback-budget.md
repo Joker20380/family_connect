@@ -1,6 +1,151 @@
 # FULL-CONTROLLER-AUTH-AND-READBACK-BUDGET-R1 —20December2026
 
-## Latest disposition — continuation from492db940
+## Boundary freshness follow-up — fromd90823e0
+
+Same worktree/session; no delegation, full VM, image creation, natural-run or production apply.
+**SOURCE_FIXTURE_QUALIFIED; physical full budget NOT_MEASURED; production incident independently observed.**
+
+### Production — fresh failure, not the historical PASS
+
+The current NEW adapter uses the unchanged strict helper in its accepted bounded mode. At12:09UTC
+strict fails `CURRENT_VERIFY_REFUSED:RU:CURRENT_NOT_COMMITTED`; it does not reach a successful
+three-host proof. A bounded diagnostic observation12:10:17–22UTC identifies actual scheduled operation
+`scheduled-1797767659-ad772f08916614ab`: RECOVERY_REQUIRED, commit_decided=false,
+first_cause=STALE_NODE_STATE, no current archives/CLEANED3/3. This is neither a successful issuance
+nor NOOP. The renewal service last starts12:09:19, exits12:09:31UTC with75/exit-code; directory
+starts12:09:53 and exits12:09:59 successfully. Owners are absent on all three observed nodes.
+CRL27632 and leaf expiries remain20December13:09:36; due11:39:36 remains overdue. Diagnostic
+directory signatures/trust-anchor verification are explicitly NOT_PERFORMED, not substituted for strict.
+
+Independent NEW route/four bindings, HTTP/load and restored timer definitions are observed; both
+timers active/waiting. Local OWNER12:10:25 is active/running, PID2891902,
+InvocationID2f17881d7dbb4e8683223683cf3fa8b8, NRestarts37 (previously1): not uninterrupted identity.
+Finite deadline is still21December08:59:59UTC; HTTP08:59:30, organizational cutoff06:59:59.
+NL1's09:35 client PASS is historical only; NL2 trafficFAIL is unchanged/separate. No repair, restart,
+manual renewal, wait-for-next-tick or finite successor apply was executed. Incident recovery requires
+separate scope; the immediate material deadline, not merely the finite OWNER deadline, matters.
+
+### Retained causal reconstruction
+
+Operation `recovery-20261220-110949-67afd641` and all receipts are unchanged. The retained stream
+identifies the first failed resource dispatch as02/PREPARE_NEW_GENERATION, first short-circuit
+record index0/NL1/resolution008, recorded_at1797765117; index1 is equally old. The global `now`
+argument itself was not instrumented. Normal unadjusted-clock inference is1797765119/age2, **not
+a recorded exact wall sample**; exact actual age and clock-adjustment absence remain UNKNOWN.
+The deterministic real-ledger reproduction independently confirms the integer-second rollover.
+
+Times below are measured seconds from original full collection; observed_at and recorded_at are
+distinct wall timestamps, not interchangeable remote-observation freshness proofs.
+
+| Record / target | Actual read envelope | Batch wait after read | Observation / resolution epoch | Resolve envelope | fsync total |
+|---|---:|---:|---:|---:|---:|
+| PREPARE_NEW_GENERATION/0 NL1 |117.546467–117.929496|9.589371|1797765108 /1797765117|127.519081–127.740356|0.017066|
+| PREPARE_NEW_GENERATION/1 NL2 |117.560330–117.948792|9.570076|1797765108 /1797765117|127.740787–127.993371|0.010579|
+| STAGE_NEW_ROUTE/0 RU |117.590215–117.929791|9.589076|1797765108 /1797765118|127.993826–128.214995|0.010191|
+| STAGE_NEW_ROUTE/1 OWNER+RU |118.207458–119.040739|8.478128|1797765109 /1797765118|128.215512–128.658497|0.009812|
+| STAGE_CONSUMERS/0 RU |118.236013–127.500469|0.018398|1797765117 /1797765118|128.659071–129.031742|0.014270|
+
+Authenticated intervals for the first three records, direct semantic-evaluate spans, writes and each
+fsync are preserved in the private timeline. The last two have no separate authenticated interval
+object; their actual read envelopes are diagnostic timing, not invented authenticated authority.
+Five sequential resolutions consume1.512661s, including25 actual fsyncs totaling0.061918s.
+The all-batch wait ages the *observations* and consumes120s; the2s guard checks *resolution time*,
+which only starts later. Three repeated historical inspections then run129.032380–129.302115,
+129.303257–129.626495,129.626699–129.827313. Their0.793588s is real overhead, but does **not**
+increase the already captured `now` argument: do not call it the direct cause of this stale check.
+The first grant proof fails before any second-dispatch proof or login intent/effect.
+
+RU's retained160-line journal additionally shows automatic renewal11:11:48–11:11:57,
+8.867s wall/1.089s CPU, overlapping the9.264456s consumer reader. Its final renewal InvocationID is
+5f0fc47a68bc42eca38a904bb51c8c11, inactive/dead/PID0. The predicate requires two idle writer
+samples, so completion cannot precede the observed writer exit. Exact old busy PID/loop count and
+wait share were not recorded. The earlier8.718035s read predates that retained journal tail; its
+precise writer history remains UNKNOWN. SSH or fsync alone is not established as the cause.
+
+### Addressed implementation and entrypoints
+
+`StageExecutor.collect_boundary → read_command_batch → DurableDispatch.refresh_readbacks →
+evaluate/NativeCommandAcceptance or FullLoginAcceptance.verify_live → DurableLedger.write →
+resource_readback → verified historical terminal prefix → native_resource_readbacks`.
+
+Each refresh uses a pre-read, operation/command/source-bound ledger state and checks it against two
+real semantic inspections before writing. It only refreshes already APPLIED commands, never starts
+an installer or recovery effect. Every command retains its own immutable resolution and all five
+fsyncs. A single batch-entry wall timestamp precedes inspection/acceptance; it is **not** moved to
+write completion. Concurrent changes reject, including an actual forked writer. Missing responses
+record UNKNOWN; short batches reject instead of silent zip truncation. Partial fsync remains
+UNKNOWN/no replay. Full login live witness consumption is still exactly once; historical inspection
+uses the original verified history and never substitutes for a fresh controller observation.
+
+Resource proof checks its terminal prefix using the state already independently inspected in that
+method, then checks the unchanged ledger again. The same proof supplies facts to collect_boundary,
+removing redundant accepted_resources/prefix inspections, not removing semantic predicates.
+The original120s,2s guard, authorization, intent/source/identity checks and causal ordering remain.
+Frozen production helpers/pins and the consumer reader bytes are unchanged. No observation cache,
+ControlPersist, shared transport or diagnostic-profiler change is installed.
+
+SOURCE/OFFLINE:36 addressed tests pass/no skips. Counterexamples cover old ordering/second rollover,
+early/late observation, missing/short response, changed resource/identity, ledger changes before and
+during acceptance (including another process), delayed resolution, partial fsync, no next effect,
+original admission expiry and allowed read-only post-switch inspection. The collect-boundary grant
+fixture explicitly supplies SOURCE predecessor/journal scaffolding; target grant semantic acceptance
+and durable ledger are real, not an expected-APPLIED boolean or full admission qualification.
+
+PHYSICAL ISOLATED FIXTURE: the real full-login systemd/IPC/pidfd test passes resolve→three inspect→
+fresh challenge→stage acceptance→actual next collect_boundary→cleanup→dispatch reconstruction.
+Installer count1, reader count5; worker stopped, both owned descriptors closed, no loss/reuse/error.
+Fresh read after close rejects PIDFD_OWNERSHIP_LOST while accepted history stays unchanged. Its
+admission is a SOURCE fixture, not full UID993/KVM admission. Controller cleanup here does not
+retroactively qualify the historical full run, which never started a controller.
+
+### Measured costs and limits
+
+The exact retained CONSUMERS_READBACK body SHA256 is
+`1429c07b7fc949b7449fc497dc16c5ab06a7737ef0a782d026579d2c711c65d9`.
+The retained full remote helper hash is reconstructed and checked before creating the isolated
+fixture. Its fresh boot/configuration prologue has separate provenance; the fixture uses root user
+systemd, real pinned-key SSH, real files and own timer-triggered sleep writer. It preserves all reader
+predicates but is not the final VM's full transport/runtime/issuance workload. No writer is stopped
+for a successful read. Real mid-read controller-file and unit ExecStart mutations reject with
+CONTROLLER_CONFIG_CHANGED and EXEC_START_CHANGED, without an observation/effect.
+
+| Scope / workload | Total | Transport/auth/startup | File bindings | systemd queries | Writer wait | Other facts/diagnostics | Serialize / delivery+exit |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| SOURCE exact body, idle1 |0.379180|0.264351|0.004232|0.092777|0|0.004362|0.000677 /0.012782|
+| SOURCE exact body, timer writer |3.277404|0.253473|0.022442|1.766606|1.201689|0.017702|0.000681 /0.014811|
+| SOURCE exact body, idle2 |0.282160|0.169824|0.003879|0.090536|0|0.004140|0.000675 /0.013107|
+
+These are disjoint measured intervals, not a sum of nested wrappers. Idle has1 iteration/14 actual
+systemctl calls; active has13 iterations/182 calls/12 sleeps. Per-sample PID/InvocationID and actual
+writer monotonic start/exit are retained. The transport/auth/startup column is combined: an exact
+internal handshake split is UNKNOWN. Additional qualification/source proofs are not part of this
+STAGE_CONSUMERS reader, not silently counted as zero for other stages. Diagnostic overhead remains
+inside the other-facts column; the existing native profiler was not changed.
+
+The local real-ledger comparison with the same14-record history measures42.430991→21.250984ms,
+58→28 historical evaluations and4→2 inspections; both perform2 live semantic checks and10fsyncs.
+This proves eliminated local work only, **not** physical full-budget savings. The remote body is
+unchanged, so its physical cost improvement is UNKNOWN; idle fixture variation is not an optimization.
+The source counterexample no longer fails2s with the same delayed-inspection model, while adding
+another2s still fails. No new full boundary total is available without a new authorized full run.
+
+Retained full login boundary remains16.466883s and collect→exception129.830371s; it enters at
+113.363440s with6.636560s left. By batch return127.519s, original120s are already spent even before
+the stale proof. Login install/lifetime checks, SWITCH, independent confirmation and own restore/
+cleanup full-path costs remain NOT_RUN/UNKNOWN, not zero. Next budget proof must measure those and
+reduce earlier costs/required waiting without moving prerequisites outside the clock or stopping
+writers. This block does not grant another full run. Natural-run/R2 and laptop-off autonomy remain
+open: server renewal, directory, registration and required control must continue without the laptop.
+
+Preservation:5961 previously protected files verified; historical authority, pins, CAS, raw failure
+images and lossless archives unchanged. Five owned exited fixture containers are removed after ID,
+mount, ownership and stopped-state checks; no image/global prune. No build forecast or VM storage
+gate is claimed because no build/VM occurs. Free space14,385,598,464→14,377,103,360B; inodes
+18,524,104→18,523,905, including retained new evidence. Private timeline, readers, logs and registry
+remain outside Git under readback-stale-20261220T1213Z. Sources/tests/docs only are published;
+publication is not deployment or acceptance, and the historical UNKNOWN is not re-rated.
+
+## Historical disposition — continuation from492db940
 
 **INCOMPLETE / TECHNICAL_CONTRACT_FIXED / ONE_NEW_DIAGNOSTIC_USED / READBACK_FRESHNESS_NO_GO.**
 Same worktree/session; no delegation. The previously excluded technical-result expectation is repaired

@@ -23,6 +23,27 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected continuation fromd90823e0: full-login boundary freshness — SOURCE_FIXTURE_QUALIFIED / NO_NEW_VM.**
+Production incident is separate: fresh12:10UTC bounded strict refuses CURRENT_NOT_COMMITTED;
+scheduled-1797767659-ad772f08916614ab RECOVERY_REQUIRED/STALE_NODE_STATE, renewal exit75,
+no new COMMITTED/CLEANED3/3. CRL27632/leaf expiry20December13:09:36, due11:39:36 remains overdue.
+OWNER21December08:59:59/cutoff06:59:59 unchanged; NRestarts37, four bindings/routes/timers observed,
+not fresh client/material acceptance. No renewal/restart/repair/finite apply is authorized here.
+Completed in selected development scope: retained first stale grant-record timeline; exact ledger/
+collect_boundary rollover counterexample; guarded per-dispatch resolution batches, no semantic or
+fsync bypass; local historical evaluation count58→28.36 addressed tests and real isolated full-login
+IPC/pidfd/cleanup/reconstruction pass with SOURCE admission. Exact consumer-reader body measured
+idle and timer-triggered busy over SSH/user-systemd; runtime config/command changes reject.
+Old9.264s read overlaps an actual8.867s renewal; its precise wait share remains UNKNOWN.
+No cache/ControlPersist/profiler change, images, full VM attempt or natural-run. Historical UNKNOWN
+and original120s/two-second guards preserved. New full collect→SWITCH cost is NOT_MEASURED:
+this block grants no further full attempt. Before one can be proposed, account for required writer
+waiting and unmeasured login/SWITCH/independent confirmation costs; SOURCE milliseconds are not
+physical budget proof. Final autonomy criterion remains server-side renewal, directory, registration
+and required control operations continuing with the laptop off; this block does not prove it.
+
+**Historical selected-block checkpoints (not additional execution permissions):**
+
 **Selected20December: FULL-CONTROLLER-AUTH-AND-READBACK-BUDGET-R1 — INCOMPLETE / ONE_NEW_DIAGNOSTIC_USED / READBACK_FRESHNESS_NO_GO.**
 Latest result: exact technical-result assertions/cleanup gates pass; retained-failure lossless archival
 and reference-checked build-copy cleanup recover2,835,415,040B. Fresh parent/exact preparer, final-image
