@@ -412,16 +412,26 @@ class DurableDispatch:
         with self.store.locked() as directory:
             return self.inspect_locked(directory)
 
-    def refresh_readbacks(self, readings, expected_state, *, reserved=False):
+    def refresh_indexes(self, state, *, pending=False):
+        count = len(state['intents']) if pending else len(self.commands)
+        core.require(type(pending) is bool and self.acceptance is not None and not state['unknown'] and
+                     len(state['intents']) == len(state['results']) == len(state['effective']) == count and
+                     count <= len(self.commands) and state['effective'] == ['APPLIED'] * count and
+                     [entry['index'] for entry in state['intents']] == list(range(count)) and
+                     [entry['index'] for entry in state['results']] == list(range(count)) and
+                     {entry['index'] for entry in state['resolutions']} == set(range(count)),
+                     'BOUNDARY_REFRESH_REQUIRES_ACCEPTED_COMMANDS')
+        return list(range(count))
+
+    def refresh_readbacks(self, readings, expected_state, *, reserved=False, pending=False):
         if not reserved:
             with self.executing():
-                return self.refresh_readbacks(readings, expected_state, reserved=True)
+                return self.refresh_readbacks(readings, expected_state, reserved=True, pending=pending)
         now = int(time.time())
         state = self.inspect()
         core.require(state == expected_state, 'RESOLUTION_CONCURRENT_CHANGE')
-        core.require(self.acceptance is not None and not state['unknown'] and
-                     state['effective'] == ['APPLIED'] * len(self.commands) and
-                     [index for index, _ in readings] == list(range(len(self.commands))),
+        indexes = self.refresh_indexes(state, pending=pending)
+        core.require([index for index, _ in readings] == indexes,
                      'BOUNDARY_REFRESH_REQUIRES_ACCEPTED_COMMANDS')
         records = []
         for index, evidence in readings:
@@ -524,6 +534,17 @@ class DurableDispatch:
 
     def accepted_resources(self):
         return self.resources_from_state(self.inspect())
+
+    def pending_resource_readback(self, now):
+        state = self.inspect()
+        indexes = self.refresh_indexes(state, pending=True)
+        latest = {record['index']: record for record in state['resolutions']}
+        core.require(set(latest) == set(indexes) and
+                     all(0 <= now - record['recorded_at'] < 2 for record in latest.values()),
+                     'NATIVE_RESOURCE_READBACK_STALE')
+        resources = self.resources_from_state(state)
+        core.require(state == self.inspect(), 'NATIVE_RESOURCE_CHAIN_CHANGED')
+        return resources
 
     def resources_from_state(self, state):
         core.require(not state['unknown'], 'COMMAND_CHAIN_UNKNOWN_NO_REPLAY')
@@ -1026,6 +1047,12 @@ class StageExecutor:
             dispatch = (pending_dispatch if index == position and pending_dispatch is not None else
                 DurableDispatch(self.root / (str(index).zfill(2) + '-dispatch'), self.candidate, self.admission,
                     commands, acceptance=self.native.command_acceptance(intent), stage_intent=intent))
+            if index == position and pending_dispatch is not None:
+                core.require(type(dispatch) is DurableDispatch and dispatch.candidate.raw == self.candidate.raw and
+                             dispatch.admission.raw == self.admission.raw and dispatch.stage_intent == intent and
+                             dispatch.commands == tuple(commands) and
+                             dispatch.store.root == self.root / (str(index).zfill(2) + '-dispatch'),
+                             'NATIVE_BOUNDARY_DISPATCH_SCOPE')
             dispatch_state = dispatch.inspect()
             core.require(not dispatch_state['unknown'], 'NATIVE_BOUNDARY_COMMAND_UNKNOWN')
             if index < position:
@@ -1034,8 +1061,7 @@ class StageExecutor:
                              'NATIVE_BOUNDARY_COMMAND_UNKNOWN')
             if not intent['resource_expectations']:
                 continue
-            for command_index, outcome in enumerate(dispatch_state['effective']):
-                core.require(outcome == 'APPLIED', 'NATIVE_BOUNDARY_COMMAND_UNKNOWN')
+            for command_index in dispatch.refresh_indexes(dispatch_state, pending=index == position):
                 requests.append(dict(command=commands[command_index],
                     intent=dispatch_state['intents'][command_index], stage_intent=intent))
                 pending.append((dispatch, command_index))
@@ -1050,7 +1076,7 @@ class StageExecutor:
             readings = [(index, evidence) for (owner, index), evidence in zip(pending, readbacks)
                         if owner is dispatch]
             resolutions = dispatch.refresh_readbacks(readings, read_states[selected],
-                reserved=dispatch is pending_dispatch)
+                reserved=dispatch is pending_dispatch, pending=adapter.STAGES.index(selected) == position)
             core.require(all(record['evaluation']['outcome'] == 'APPLIED' for record in resolutions),
                          'NATIVE_BOUNDARY_RESOURCE_UNKNOWN')
         now = int(time.time())
@@ -1061,7 +1087,7 @@ class StageExecutor:
                 proofs[selected] = dispatch.resource_readback(journal[index], now)
                 facts.update(json.loads(proofs[selected].raw)['resources'])
             else:
-                facts.update(dispatch.accepted_resources())
+                facts.update(dispatch.pending_resource_readback(now))
         resources = {}
         occupied = {category: set() for category in ('ports', 'units', 'sockets', 'directories')}
         for identity, spec in catalog.items():

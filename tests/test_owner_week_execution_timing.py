@@ -80,3 +80,39 @@ def test_prepared_boundary_diagnostics_keep_both_clocks(tmp_path, monkeypatch):
     assert boundary['binding']['stage'] == 'VERIFY_NEW_ROUTE'
     assert boundary['prepared_boundary'] == dict(prepared_reason='EXPIRED_OR_FUTURE',
         prepared_age_ns=1300000000, prepared_wall_age=2)
+
+
+@pytest.mark.parametrize('failed', [False, True])
+def test_refresh_diagnostics_distinguish_incomplete_read_from_empty_prefix(tmp_path, monkeypatch, failed):
+    monkeypatch.setattr(Path, 'home', classmethod(lambda cls: tmp_path))
+    request = tmp_path/'request.json'
+    request.write_text('{}')
+    request.chmod(0o600)
+    scope = {'__name__': backend.__name__}
+    source = '''
+def inspect_locked(self):
+ return dict(intents=[],results=[],effective=[],unknown=[],resolutions=[],private="not-for-diagnostics")
+def refresh_readbacks(self, readings, pending, failed):
+ if failed: raise RuntimeError("read failed")
+ return []
+def boundary(index, failed, dispatch):
+ inspect_locked(dispatch)
+ refresh_readbacks(dispatch, [], True, failed)
+'''
+    exec(compile(source, backend.__file__, 'exec'), scope)
+    with pytest.raises(RuntimeError) if failed else nullcontext():
+        with execution.native_execution_timing(request):
+            dispatch = type('DispatchDiagnosticShape', (), {'stage_intent': dict(
+                operation='test-operation', stage='PREPARE_NEW_GENERATION',
+                plan_sha256='1'*64, admission_sha256='2'*64)})()
+            scope['boundary'](0, failed, dispatch)
+    output = next(tmp_path.glob('execution-timing-*.jsonl'))
+    records = [json.loads(line) for line in output.read_text().splitlines()]
+    refresh = next(record for record in records if record['name'].endswith(':refresh_readbacks'))
+    assert refresh['readback_refresh'] == dict(pending=True, requested_indexes=[], accepted_indexes=[], completed=not failed)
+    inspected = next(record for record in records if record['name'].endswith(':inspect_locked'))
+    assert inspected['dispatch_state']['intents'] == inspected['dispatch_state']['results'] == 0
+    assert inspected['dispatch_state']['effective'] == []
+    assert len(inspected['dispatch_state']['sha256']) == 64
+    assert inspected['dispatch_binding'] == refresh['dispatch_binding'] == dispatch.stage_intent
+    assert 'not-for-diagnostics' not in output.read_text()

@@ -1,6 +1,9 @@
 # Documentation
 
-[20December current: real candidate timer issuance and fresh NL1 accepted; versioned consumer
+[20December current: pending-prefix integration, original fallback counterexamples, lossless
+storage preservation and a separately authorized diagnostic](releases/2026-12-20-pending-prefix-boundary.md).
+
+[20December historical: real candidate timer issuance and fresh NL1 accepted; versioned consumer
 reader qualification, measured gains and storage-blocked KVM](releases/2026-12-20-candidate-issuance-consumer-readback.md).
 
 [20December historical: one RU-only production activation confirmed, own timers restored, fresh NL1

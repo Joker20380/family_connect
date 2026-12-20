@@ -23,6 +23,23 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected: pending accepted-prefix / prepared-sample fallback integration.** Reproduce original
+empty/partial failures on both PREPARE_NEW_GENERATION and STAGE_NEW_ROUTE, then qualify actual
+dispatch_reserved_native_stage → fresh_boundary → collect_boundary → refresh_readbacks with
+independent semantic acceptance, no replay, original clocks and concurrent-ledger refusal.
+Eight original-code reproductions,56 final integration cases, four real profiled fallbacks,
+six diagnostic-format cases,20 refresh and17 mixed-profile regressions pass. Completed-stage full
+acceptance remains separate. Next within this selected scope: exact-source commit/capsule → final-image/preboot
+and actual >12GiB gate → **one newly authorized full-disposable KVM3 diagnostic**. Its allowance
+is currently unused and does not reuse any earlier consumed operation. Stop at first refusal;
+no natural-run, production successor, repair, manual renewal or observer replay. Preserve
+historical UNKNOWN, candidate mixed-runtime/full-loginv4/ordered timers and versioned readers.
+The final autonomy criterion remains server renewal, directory, registration and necessary control
+operations continuing with the laptop off; this technical diagnostic cannot establish it.
+See [current report](releases/2026-12-20-pending-prefix-boundary.md).
+
+### Historical preceding selected block
+
 **Selected mixed-runtime preparation/diagnostic block finished with an observed NO_GO; allowance consumed.**
 Versioned simulation-only RUcandidate/NLbaseline profile, exact API/config/serializer/import checks,
 fresh final images and actual >12GiB admission pass. Source44 addressed tests and17 receiver/profile

@@ -454,7 +454,7 @@ def native_execution_timing(filename):
         'owner_week_production_backend': {'authorize', 'native_preboot', 'execute_native_stage',
             'continue_native_execution', 'collect_boundary', 'fresh_boundary', 'persist_intent',
             'dispatch_reserved_native_stage', 'boundary', 'accept_command_stage', 'inspect_locked',
-            'evaluate', 'resolve_locked', 'invoke_locked', 'write_file', 'source_manifest'},
+            'evaluate', 'resolve_locked', 'refresh_readbacks', 'invoke_locked', 'write_file', 'source_manifest'},
         'owner_week_backend_primitives': {'isolated_readiness', 'authorize_disposable', 'native_plan',
             'verify_sources', 'scoped_composition', '_build_scoped_composition', 'commands',
             '_commands', 'command_acceptance', '_command_acceptance', 'command_dependencies',
@@ -529,6 +529,25 @@ def native_execution_timing(filename):
             if name.endswith(':boundary'):
                 record['prepared_boundary'] = {key: frame.f_locals.get(key) for key in
                     ('prepared_reason', 'prepared_age_ns', 'prepared_wall_age')}
+            if (name.endswith(':inspect_locked') and type(argument) is dict and 'effective' in argument and
+                    any(value['name'].endswith(':boundary') or value['name'].endswith(':collect_boundary')
+                        for value in stack)):
+                record['dispatch_state'] = dict(sha256=core.digest(core.canonical(argument)),
+                    intents=len(argument['intents']), results=len(argument['results']),
+                    effective=list(argument['effective']), unknown=list(argument['unknown']),
+                    resolutions=len(argument['resolutions']))
+            if name.endswith(':refresh_readbacks'):
+                values = frame.f_locals
+                record['readback_refresh'] = dict(pending=values.get('pending'),
+                    requested_indexes=[index for index, _ in values.get('readings', ())],
+                    accepted_indexes=[value['index'] for value in (argument or ())
+                        if value['evaluation']['outcome'] == 'APPLIED'],
+                    completed=type(argument) is list)
+            if 'dispatch_state' in record or 'readback_refresh' in record:
+                dispatch_intent = getattr(frame.f_locals.get('self'), 'stage_intent', None)
+                if type(dispatch_intent) is dict:
+                    record['dispatch_binding'] = {key: dispatch_intent.get(key) for key in
+                        ('operation', 'stage', 'plan_sha256', 'admission_sha256')}
             raw = core.canonical(record) + b'\n'
             with write_lock:
                 written = os.write(descriptor, raw)

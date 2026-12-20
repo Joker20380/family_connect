@@ -1,6 +1,25 @@
 # Текущее состояние / Current state
 
-## Current20December21:45 — mixed KVM3 diagnostic consumed; UNKNOWN / NO_GO
+## Current20December22:37 — pending-prefix integration qualified; fresh diagnostic pending
+
+Selected work separates current pending accepted-prefix refresh from completed-stage refresh.
+The original b077c0d2 methods reproduce eight empty/partial failures across both multicommand
+stages, including the legitimate integer-wall2s/monotonic1.5s prepared-sample fallback. The fix
+retains genuine StageExecutor/DurableDispatch/DurableLedger and semantic acceptance, inventory,
+concurrency/fsync, original120s and strict2s checks. Final56 integration cases, four real profiled
+fallbacks, six diagnostic-format cases,20 refresh regressions and17 mixed-profile regressions pass.
+An initial diagnostic callback NameError was corrected and its affected tests rerun; it never ran in KVM.
+No new full KVM attempt has yet occurred. The user authorized one fresh attempt after all gates.
+
+Verified lossless failure-image/CAS representation and exact duplicate cleanup reclaim
+2,491,834,368 allocated bytes net. Fresh forecast passes; actual final-image >12GiB admission is
+still required. Historical operation/receipts/UNKNOWN are not resumed or reclassified.
+Production remains on the accepted candidate: last remote strict21:38:52, CRL27636,
+expiry21December01:22:36/due20December23:52:36; OWNER21December08:59:59/cutoff06:59:59.
+No new production mutations or fresh client result are claimed. See the
+[current qualification report](releases/2026-12-20-pending-prefix-boundary.md).
+
+## Historical20December21:45 — mixed KVM3 diagnostic consumed; UNKNOWN / NO_GO
 
 Executed source **e2b1a3274679bcb6d788cc3597dfd8c5dfb7da9f**, capsule
 **09c23f6baa3de4a22ff71cf06db19254c02b74ef6a48c87ee220147380ad9c39**,
