@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--observations', type=Path)
     parser.add_argument('--baseline', action='store_true')
     parser.add_argument('--case')
+    parser.add_argument('--preowner-closure', action='store_true')
     args = parser.parse_args()
     os.umask(0o077)
     runtime = args.runtime.resolve()
@@ -34,7 +35,7 @@ def main():
         assert manifest['baseline_sha256'] == BASELINE
         assert manifest['source_sha256'] == checksum and manifest['source_files'] == hashes
     root = Path(__file__).resolve().parents[1]
-    sys.path[:0] = [str(runtime), str(api), str(root), str(root / 'tests')]
+    sys.path[:0] = [str(runtime), str(api), str(root), str(root / 'tests'), str(root / 'scripts')]
     for name in hashes:
         module = importlib.import_module(name[:-3])
         assert Path(module.__file__).resolve() == runtime / name
@@ -48,7 +49,8 @@ def main():
     os.environ['FC_PREACQUIRE_OBSERVATIONS'] = str((args.observations or args.evidence.parent).resolve())
     import pytest
     selection = args.case or ('baseline' if args.baseline else 'not baseline')
-    result = pytest.main(['-q', '-s', str(root / 'tests/runtime14_preacquire_cases.py'),
+    suite = 'runtime14_preowner_cases.py' if args.preowner_closure else 'runtime14_preacquire_cases.py'
+    result = pytest.main(['-q', '-s', str(root / 'tests' / suite),
         '-k', selection, '--basetemp', str(args.evidence / 'states')])
     origins = {name: module.__file__ for name, module in sys.modules.items()
         if name.startswith(('control.friends.', 'device_identity.')) and getattr(module, '__file__', None)}

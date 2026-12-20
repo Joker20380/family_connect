@@ -1,5 +1,8 @@
 # Documentation
 
+[20December current: explicit pre-owner DB-drift closure, real subsequent timer issuance;
+fresh production-reader delivery remains a concrete NO_GO](releases/2026-12-20-runtime14-preowner-closure.md).
+
 [20December current: real systemd/SSH RU-only runtime14 activation, useful timer issuance and
 post-intent recovery counterexample; separate package NO_GO, production unchanged](releases/2026-12-20-runtime14-preacquire-activation.md).
 

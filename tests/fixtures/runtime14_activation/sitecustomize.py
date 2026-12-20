@@ -63,3 +63,24 @@ def trace(frame, event, result):
 
 if sys.argv[0] == SOURCE + 'runtime_controller.py' and '--mode' in sys.argv and any(mode in sys.argv for mode in ['scheduled', 'recover']):
     sys.settrace(trace)
+
+
+def closure_trace(frame, event, result):
+    if frame.f_code.co_filename != '/lab/runtime14_preowner_recovery.py':
+        return None
+    marker = ROOT / 'closure-fault.json'
+    if marker.exists() and event == 'call' and frame.f_code.co_name == '<lambda>' and frame.f_locals.get('event') == 'receipt':
+        with (ROOT / 'closure-paused').open('x') as stream:
+            stream.write(str(os.getpid()))
+            stream.flush()
+            os.fsync(stream.fileno())
+        deadline = time.monotonic() + 30
+        while not (ROOT / 'closure-release').exists():
+            if time.monotonic() >= deadline:
+                os._exit(78)
+            time.sleep(0.01)
+    return closure_trace
+
+
+if sys.argv[0] == '/lab/runtime14_preowner_recovery.py' and '--read-terminal' not in sys.argv:
+    sys.settrace(closure_trace)

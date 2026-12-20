@@ -23,6 +23,34 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected continuation fromc11628d1: explicit marked pre-owner DB-drift closure — fixture qualified; deployment NO_GO.**
+Separate RU utility leaves candidatee286fc42, frozen runtime14/pins and historical assessments unchanged.
+Actual systemd/SSH qualification closes both direct ACQUIRING and post-failed-recover
+RECOVERY_REQUIRED/CONTROLLER_INTERRUPTED, preserves the concurrent registration, and allows a distinct
+timer-triggered COMMITTED/CLEANED3/3 issuance (fixture CRL2→3). The closed empty operation has no
+participant cleanup receipts; it is not NOT_STARTED and is not represented as CLEANED3/3.
+
+Remaining concrete gate: fresh independent NL state/source/artifact evidence inside the locked RU
+closure. The proposed native preowner-observe RPC is rejected by the unchanged baseline dispatcher
+with RPC_SCHEMA; the privileged fixture reader cannot be promoted to production access. New immutable
+packagef46e9693 is NO_GO. Qualify an explicit bounded observation/delivery path using the existing
+operator NEW adapter, without adding NL RPC privileges, transferring credentials, weakening freshness
+or fabricating remote evidence. Until then no executable production activation/admission is admitted.
+Interrupted closure intent / terminal-without-receipt requires separately admitted reconciliation;
+existing read-terminal confirms history only and never authorizes replay or automatic timer release.
+Real restore failure keeps its terminal, UNKNOWN restore and own renewal hold/no subsequent issuance.
+The next step is this exact qualification gate, not a queued historical NEXT or permission to apply.
+
+Completed checks: 27 source/process/SQLite cases and four fresh physical systemd/SSH scenarios;
+exact source/runtime and commands are in the [closure report](releases/2026-12-20-runtime14-preowner-closure.md).
+Production remains baseline; unit observation15:26:53UTC shows renewal15:21:49–15:22:05 exit0 and
+both timers active. First post-due15:37:27 observation remains PENDING; do not wait or force a tick.
+OWNER21December08:59:59/cutoff06:59:59, NL2 trafficFAIL and prior UNKNOWN/NO_GO remain unchanged.
+Autonomy still requires **server renewal, directory, registration and necessary control operations
+continuing with the laptop powered off**. This explicit operator-dependent closure does not prove it.
+
+**Preceding qualification (historical, not an additional active selection):**
+
 **Selected continuation fromd9658cf9: RU-only runtime14-preacquire installation qualification — NO_GO.**
 Exact candidatee286fc42 is unchanged. Real isolated baseline→candidate activation and the useful
 registration→NOT_STARTED→new timer issuance path pass across native systemd/SSH/SQLite boundaries.

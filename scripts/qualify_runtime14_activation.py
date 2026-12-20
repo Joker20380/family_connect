@@ -19,7 +19,8 @@ def main():
     parser.add_argument('--dropin', required=True, type=Path)
     parser.add_argument('--image', required=True)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--case', choices=['registration', 'before-effects', 'intent-death', 'owner-ack', 'partial-stage', 'terminal-death'], required=True)
+    parser.add_argument('--case', choices=['registration', 'before-effects', 'intent-death', 'owner-ack', 'partial-stage', 'terminal-death',
+        'closure-direct', 'closure-after-recover', 'closure-restore-failure', 'closure-native-reader-refusal'], required=True)
     args = parser.parse_args()
     os.umask(0o077)
     args.output.mkdir(mode=0o700)
@@ -39,11 +40,13 @@ def main():
     files.update({'lab/api.pyz': args.api.read_bytes(), serializer: args.serializer.read_bytes(),
         'lab/review-dropin.conf': expected_dropin, 'lab/runtime14_preacquire_verifier.py':
         (repo / 'scripts/runtime14_preacquire_verifier.py').read_bytes()})
+    for name in ['runtime14_preowner_recovery.py', 'runtime14_preowner_observe.py']:
+        files['lab/' + name] = (repo / 'scripts' / name).read_bytes()
     for name in ['test_multi_gateway_renewal.py', 'test_activated_maintenance.py', 'activated_identity_fixture.py',
                  'test_friends_restricted.py', 'vectors/bootstrap-timestamps.json']:
         files['lab/tests/' + name] = (repo / 'tests' / name).read_bytes()
     fixture = repo / 'tests/fixtures/runtime14_activation'
-    for name in ['lab.py', 'dispatch.py', 'publisher.py']:
+    for name in ['lab.py', 'dispatch.py', 'publisher.py', 'preowner.py']:
         files['lab/' + name] = (fixture / name).read_bytes()
     prefix = 'opt/build-venv/lib/python3.12/site-packages/'
     files[prefix + 'runtime14_fixture_probe.py'] = (fixture / 'sitecustomize.py').read_bytes()

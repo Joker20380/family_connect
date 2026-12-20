@@ -1,6 +1,34 @@
 # Текущее состояние / Current state
 
-## Current20December — runtime14 preacquire activation qualification; NO_GO / NOT_INSTALLED
+## Current20December — explicit pre-owner closure; PHYSICAL_FIXTURE_PASS / deployment NO_GO
+
+Candidatee286fc42 and baselinee9fd3175 remain unchanged and NOT_INSTALLED. Separate hash-bound RU
+closure qualifies both ACQUIRING and RECOVERY_REQUIRED/CONTROLLER_INTERRUPTED after a real controller
+death and concurrent registration. It preserves before/first_cause and the DB; the terminal is
+ABORTED / MARKED_PREOWNER_CLOSED_NO_PARTICIPANT_EFFECTS, **not NOT_STARTED or CLEANED3/3**.
+Both fresh systemd/SSH cases then reach a new timer-triggered COMMITTED/CLEANED3/3 issuance,
+disposable CRL2→3, preserved registration and confirmed directory timer restoration. Bare closure
+is rejected; the unchanged serializer and its actual parent/child argv are required.
+
+27 exact-runtime process/SQLite/filesystem tests and four final systemd/SSH scenarios complete.
+New packagef46e9693 remains **NO_GO**, not READY_TO_APPLY: the fixture's privileged independent reader
+is not an installed NL RPC action. Actual baseline node.py over pinned SSH rejects the proposed
+preowner-observe action with RPC_SCHEMA; the closure records FRESH_OBSERVATION_UNKNOWN, keeps
+ACQUIRING and blocks the next scheduled effect. A qualified fresh-evidence delivery path from the
+existing operator NEW adapter into the locked RU scope is still missing. No NL dispatcher/source
+change or production credential transfer is authorized by this package. A real serializer restore
+failure separately retains a valid terminal but UNKNOWN restore/no next issuance. Interrupted closure
+intents and missing terminal receipts remain explicit operator-readback/reconciliation gates, not replay.
+See [closure contract, real scenarios and immutable NO_GO package](releases/2026-12-20-runtime14-preowner-closure.md).
+
+PRODUCTION read-only15:26:53UTC: baseline entrypoint unchanged; actual renewal15:21:49–15:22:05UTC
+exit0; renewal/directory timers enabled and active/waiting. No new material/client acceptance is
+inferred. Last accepted CRL27633 expiry17:07:27/due15:37:27UTC remains historical; first completed
+post-due observation is PENDING. Roughly15:51:49 is only a cadence forecast, not an observed trigger.
+OWNER21December08:59:59/cutoff06:59:59 and HTTP08:59:30 unchanged; NL2 trafficFAIL separate.
+No production apply, manual renewal, new worktree, delegation, KVM3, natural-run or finite successor.
+
+## Historical20December — runtime14 preacquire activation qualification; NO_GO / NOT_INSTALLED
 
 Exact candidatee286fc42 now executes through real isolated systemd/SSH and the unchanged serializer,
 with baseline NL1/NL2. Baseline→candidate activation uses captured own holds, native locks,

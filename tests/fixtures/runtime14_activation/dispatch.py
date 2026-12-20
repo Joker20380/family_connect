@@ -13,7 +13,15 @@ role = sys.argv[1]
 assert role in ('NL', 'NL2')
 request = json.load(sys.stdin)
 assert set(request) == {'schema', 'operation', 'request'}
-assert request['schema'] == 1 and request['operation'] == 'CREDENTIAL_RENEWAL_RPC'
+assert request['schema'] == 1
+if request['operation'] == 'PREOWNER_READ_ONLY_FIXTURE':
+    assert request['request']['role'] == role
+    child = subprocess.run([sys.executable, '-E', '-s', '-B', '/lab/runtime14_preowner_observe.py'],
+        input=json.dumps(request['request']).encode(), capture_output=True, timeout=30)
+    sys.stdout.buffer.write(child.stdout)
+    sys.stderr.buffer.write(child.stderr)
+    raise SystemExit(child.returncode)
+assert request['operation'] == 'CREDENTIAL_RENEWAL_RPC'
 audit = dict(role=role, action=request['request']['action'], operation=request['request']['operation_id'], pid=os.getpid())
 def note(phase, **fields):
     with Path('/lab/evidence/rpc.jsonl').open('ab') as stream:

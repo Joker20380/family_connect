@@ -307,6 +307,9 @@ def terminal_check(label):
 
 
 def useful_or_failure(cluster, mode):
+    if mode.startswith('closure-'):
+        from preowner import qualify
+        return qualify(cluster, mode)
     from activated_identity_fixture import activate
     from test_friends_restricted import proof
     cluster.now = int(time.time())

@@ -40,3 +40,13 @@ The runner retains its container on completion/refusal. Save its journals, nativ
 command/source manifests and private archive metadata; then stop only the container ID in that
 run's receipt. Never interpret container shutdown as successful credential recovery. Incomplete
 native states remain retained with their original failure. Do not remove shared images or volumes.
+
+Additional explicit-closure cases are `closure-direct`, `closure-after-recover`,
+`closure-restore-failure` and `closure-native-reader-refusal`. They use a separate recovery module,
+not a changed candidate. The first two close the marked empty operation after real registration
+and controller death, then require a new timer issuance and CRL advancement. Bare closure must fail.
+The restore case masks only an owned fixture timer at the post-receipt synchronization point and
+requires UNKNOWN/no next issuance. The final case deliberately uses unchanged baseline native RPC
+for the proposed observer: actual RPC_SCHEMA must leave ACQUIRING/no replay. The privileged
+PREOWNER_READ_ONLY_FIXTURE envelope exists only in this test adapter; it is not production access.
+No successful fixture reader may be used to claim a production activation GO.
