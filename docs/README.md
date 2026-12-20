@@ -1,6 +1,9 @@
 # Documentation
 
-[20December current: one RU-only production activation confirmed, own timers restored, fresh NL1
+[20December current: real candidate timer issuance and fresh NL1 accepted; versioned consumer
+reader qualification, measured gains and storage-blocked KVM](releases/2026-12-20-candidate-issuance-consumer-readback.md).
+
+[20December historical: one RU-only production activation confirmed, own timers restored, fresh NL1
 client PASS; separate candidate timer issuance PENDING with bounded observer](releases/2026-12-20-runtime14-production-activation.md).
 
 [20December historical qualification: NEW observation delivery, explicit A/B/C reconciliation and exact isolated

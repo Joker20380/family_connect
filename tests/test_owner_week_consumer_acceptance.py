@@ -219,6 +219,48 @@ def test_offline_bindings_observe_all_four_units_and_live_consumers(installed_co
     assert set(facts['live']) == {adapter.UNITS['load'], adapter.UNITS['http']}
 
 
+@pytest.mark.parametrize('fixture', ['consumers', 'installed_consumers'])
+@pytest.mark.parametrize('fault', [None, 'source', 'response', 'missing', 'config'])
+def test_batched_consumer_semantics_remain_independent(request, fixture, fault):
+    from scripts import owner_week_consumer_batch_reader as batch
+    reader, command, intent, evidence = request.getfixturevalue(fixture)
+    reader = batch.ConsumerAcceptance(reader.candidate, reader.plan, '',
+        consumer_manifest=reader.consumer_manifest, consumer_provenance=reader.consumer_provenance,
+        worker_parts=reader.worker_parts)
+    observed = evidence['observation']
+    observed['units'] = copy.deepcopy(observed['units'])
+    observed['timers'] = copy.deepcopy(observed['timers'])
+    for states in (observed['units'], observed['timers']):
+        for name, state in states.items():
+            state.update(Id=name, LoadState='loaded')
+    for name, live in observed['live'].items():
+        live['state'] = copy.deepcopy(observed['units'][name])
+    reader.consumer_reader_source = batch.derive(reader.worker_parts[1],
+        acceptance.CONSUMERS_READBACK, acceptance.CONSUMER_UNITS_READBACK)
+    samples = [dict(sequence=0, started=1, finished=2,
+        states=copy.deepcopy(dict(observed['units'], **observed['timers'])))]
+    if fixture == 'consumers':
+        samples.append(dict(sequence=1, started=3, finished=4, states={
+            name:copy.deepcopy(observed['units'][name]) for name in
+            (adapter.UNITS['renewal'], adapter.UNITS['directory'])}))
+    for sample in samples:
+        for state in sample['states'].values():
+            state.update(ExecMainStartTimestampMonotonic='1', ExecMainExitTimestampMonotonic='2')
+    observed['unit_samples'] = dict(provenance=json.loads(batch.source_provenance(reader.consumer_reader_source)),
+                                   samples=samples)
+    if fault == 'source': observed['unit_samples']['provenance']['remote_sha256'] = '0' * 64
+    if fault == 'response': observed['units'][adapter.UNITS['renewal']]['ExecStart'] = 'foreign'
+    if fault == 'missing': observed.pop('unit_samples')
+    if fault == 'config': observed['controller_binding']['sha256'] = '0' * 64
+    if fault:
+        with pytest.raises(core.Rejected):
+            reader.verify(command, intent, evidence, observed['observed_at'])
+    else:
+        first = reader.verify(command, intent, evidence, observed['observed_at'])
+        assert reader.verify(command, intent, evidence, observed['observed_at']) == first
+        assert first['installed'] == (fixture == 'installed_consumers')
+
+
 def test_offline_staged_carriers_can_be_reobserved_after_confirmed_switch(installed_consumers):
     reader, command, intent, evidence = installed_consumers
     command = replace(command, stage='STAGE_CONSUMERS', name='stage')
@@ -232,6 +274,46 @@ def test_offline_staged_carriers_can_be_reobserved_after_confirmed_switch(instal
     reader.dependencies = None
     with pytest.raises(core.Rejected):
         reader.verify(command, intent, evidence, observed['observed_at'])
+
+
+def test_versioned_reader_resolves_real_ledger_and_keeps_history_pure(installed_consumers, tmp_path):
+    from scripts import owner_week_consumer_batch_reader as batch
+    original, command, unused, envelope = installed_consumers
+    observed = envelope['observation']
+    observed['units'] = copy.deepcopy(observed['units'])
+    observed['timers'] = copy.deepcopy(observed['timers'])
+    for states in (observed['units'], observed['timers']):
+        for name, state in states.items():
+            state.update(Id=name, LoadState='loaded')
+    for name, live in observed['live'].items():
+        live['state'] = copy.deepcopy(observed['units'][name])
+    admission = contract.FrozenDocument.freeze(dict(scope='OFFLINE_SEMANTIC_LEDGER_FIXTURE'))
+    stage = dict(operation=original.plan['operation'], plan_sha256=original.candidate.sha256,
+        admission_sha256=admission.sha256, stage=command.stage, recorded_at=observed['observed_at']-1)
+    reader = batch.ConsumerAcceptance(original.candidate, original.plan, '', stage,
+        consumer_manifest=original.consumer_manifest, consumer_provenance=original.consumer_provenance,
+        worker_parts=original.worker_parts)
+    observed['unit_samples'] = dict(provenance=json.loads(batch.source_provenance(reader.consumer_reader_source)),
+        samples=[dict(sequence=0, started=1, finished=2,
+                      states=copy.deepcopy(dict(observed['units'], **observed['timers'])))])
+    for state in observed['unit_samples']['samples'][0]['states'].values():
+        state.update(ExecMainStartTimestampMonotonic='1', ExecMainExitTimestampMonotonic='2')
+    following = replace(command, name='must-not-dispatch', modifying=True)
+    (tmp_path/'dispatch').mkdir(mode=0o700)
+    dispatch = backend.DurableDispatch(tmp_path/'dispatch', reader.candidate, admission,
+        [command, following], acceptance=reader, stage_intent=stage)
+    intent = dispatch.begin(0, stage['recorded_at'])
+    evidence = reader.envelope(command, intent, observed)
+    dispatch.resolve(0, evidence, observed['observed_at'])
+    first = dispatch.inspect()
+    assert first['effective'] == ['APPLIED'] and not first['unknown']
+    assert dispatch.inspect() == dispatch.inspect() == first
+    altered = copy.deepcopy(evidence)
+    altered['observation']['unit_samples']['provenance']['body_sha256'] = '0'*64
+    dispatch.resolve(0, altered, observed['observed_at'])
+    assert dispatch.inspect()['effective'] == ['UNKNOWN']
+    with pytest.raises(core.Rejected, match='PRIOR_EFFECT_NOT_INDEPENDENTLY_ACCEPTED'):
+        dispatch.begin(1, observed['observed_at'])
 
 
 @pytest.fixture

@@ -28,6 +28,7 @@ SOURCE_FILES = ('scripts/owner_week_issuance_runtime.py', 'scripts/owner_week_is
                 'scripts/owner_week_generation.py', 'scripts/owner_week_operator_approval.py',
                 'scripts/owner_week_native_plan.py', 'scripts/owner_week_login_adapter.py',
                 'scripts/owner_week_command_acceptance.py',
+                'scripts/owner_week_consumer_batch_reader.py',
                 'scripts/owner_week_issuance_images.py',
                 'scripts/owner_week_issuance_observer.py',
                 'scripts/owner_week_issuance_acceptance.py',

@@ -23,6 +23,31 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected candidate-issuance acceptance + consumer readback batching: addressed qualification complete;
+conditional full KVM diagnostic NOT_RUN.** Candidate scheduled operation1797791819-aaf9cf951d8cc638
+is independently accepted: timer invocation bound to candidate, CRL27635/COMMITTED/CLEANED3/3,
+fresh strict19:41:27 and NL1 client19:42:25 PASS. Original observer18:39:28 client failure/UNKNOWN
+is immutable; no observer/activation/renewal replay. Expiry20December22:37:37, due21:07:37UTC;
+OWNER21December08:59:59/cutoff06:59:59 unchanged; NL2 trafficFAIL separate.
+
+Derived reader batches systemd properties only **within one live sample**; samples, file validation,
+writer completion, source identity, semantic acceptance, ledger/fsync and original120s/2s guards remain.
+Frozen acceptance bytes/pins unchanged; exact-type versioned verifier is bound to the full executor's
+candidate/composition/source. Final real isolated SSH/systemd qualification and addressed source tests
+are recorded in [the report](releases/2026-12-20-candidate-issuance-consumer-readback.md). Small fixture
+reader gains are measured, not a full-path120s promise. No transport reuse or observation cache.
+
+**Next concrete gate:** safely satisfy the unchanged three-role build/storage forecast (currently
+2,622,604,673B deficit after retained images/evidence reserve), then exact final-image preboot and actual
+>12GiB admission before the one conditional diagnostic. No attempt was consumed and no images built.
+The mixed production RUcandidate/NLbaseline binding remains separately unsupported by
+`disposable_runtime_profile`; baseline fixture qualification does not admit production. Do not launch
+a production successor or natural-run from this checkpoint. Preserve authority, pins and historical UNKNOWN.
+Autonomy completion still means **server renewal, directory, registration and necessary control operations
+continuing with the laptop powered off**; neither this local observer nor these fixtures prove it.
+
+**Previous selection (historical application; consumed, do not replay):**
+
 **Selected production application from2ebfa06b: ACTIVATION_CONFIRMED / SCHEDULED_ISSUANCE_PENDING.**
 Explicit user authority covers exactly assessment268a0134/candidatee286fc42. One fresh30s admission
 and one exact activation completed17:34UTC. Independent bytes/import/config/serializer/ExecStart,

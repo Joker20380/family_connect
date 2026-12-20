@@ -106,7 +106,7 @@ def read():
         serialized=encoded, written=written, events=events, samples=samples)) + '\n').encode())
 
 
-def main():
+def prepare():
     data = json.loads((INPUT/'reader-input.private.json').read_bytes())
     profile = copy.deepcopy(data['profile'])
     profile['RU']['boot_id'] = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
@@ -143,6 +143,11 @@ def main():
     for name, value in observation['records'].items():
         write(audit/(name+'.json'), scope['canonical'](stage if name=='staged' else value))
     save(ROOT/'input.json',data)
+    return data, stage, units
+
+
+def main():
+    data, stage, units = prepare()
     agent = subprocess.Popen(['/usr/bin/ssh-agent','-D','-a','/tmp/auth/agent.sock'], stdout=subprocess.DEVNULL)
     results = []
     try:

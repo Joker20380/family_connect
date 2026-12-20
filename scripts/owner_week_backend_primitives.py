@@ -22,6 +22,7 @@ from scripts import owner_week_preflight as preflight
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
 from scripts import owner_week_command_acceptance as command_acceptance
+from scripts import owner_week_consumer_batch_reader as consumer_batch
 from scripts import owner_week_transition_evidence as transition
 
 
@@ -476,7 +477,9 @@ class PinnedPrimitives:
         from scripts import owner_week_login_adapter
         login = owner_week_login_adapter.render(core.read_bound(self.login_source, core.binding(self.login_source)),
             composition['plan'], contract.sha(self.scoped['candidate'].value['generation']['owner']))
-        return command_acceptance.NativeCommandAcceptance(self.scoped['candidate'], composition['plan'],
+        verifier = (consumer_batch.ConsumerAcceptance if stage_intent is not None and
+            stage_intent['stage'] in consumer_batch.STAGES else command_acceptance.NativeCommandAcceptance)
+        return verifier(self.scoped['candidate'], composition['plan'],
             composition['route'].GRANT_CLEANUP, stage_intent, login_source=login,
             route_cleanup_source=composition['route'].ROUTE_CLEANUP,
             dependencies=self._command_dependencies(stage_intent, composition, catalog), consumer_manifest=composition['recovery'].manifest,
@@ -590,7 +593,8 @@ class PinnedPrimitives:
         if command.stage in ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'SWITCH_CONSUMERS', 'VERIFY_BINDINGS'):
             reader = self._command_acceptance(stage_intent, composition, catalog)
             late_carriers = command.stage == 'STAGE_CONSUMERS' and reader.dependencies is not None
-            program = command_acceptance.CONSUMERS_READBACK
+            program = consumer_batch.derive(composition['recovery'].remote_source,
+                command_acceptance.CONSUMERS_READBACK, command_acceptance.CONSUMER_UNITS_READBACK)
             if command.stage == 'QUALIFY_CONSUMERS':
                 program += command_acceptance.QUALIFICATION_READBACK
             if command.stage == 'SWITCH_CONSUMERS':

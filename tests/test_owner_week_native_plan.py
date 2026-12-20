@@ -611,6 +611,11 @@ def test_offline_qualification_reader_observes_publication_before_gateway_batch(
     sources = {node: dict(node=node, observed_at=int(time.time()) + 1) for node in ('NL1', 'NL2')}
     original = copy.deepcopy(sources)
     def remote(*args, **kwargs):
+        from scripts import owner_week_consumer_batch_reader as batch
+        from scripts import owner_week_command_acceptance as acceptance
+        expected = batch.derive(composition['recovery'].remote_source,
+            acceptance.CONSUMERS_READBACK, acceptance.CONSUMER_UNITS_READBACK)
+        assert args[0] == expected + acceptance.QUALIFICATION_READBACK + '\nprint(json.dumps(observation))'
         calls.append('publication')
         return dict(qualification=qualification)
     def source_proofs():
@@ -628,6 +633,13 @@ def test_offline_qualification_reader_observes_publication_before_gateway_batch(
     assert proof['started_at'] <= proof['finished_at'] <= int(time.time())
     assert proof['started_monotonic_ns'] > 0 and proof['elapsed_ns'] >= 0
     assert sources == original and result['gateway_sources'] == original
+
+
+def test_current_mixed_production_runtime_is_not_baseline_disposable_admission():
+    profile = offline_runtime_profile()
+    profile['RU']['source_sha256'] = 'e286fc429f14b270b370af0bb1308aa1b8a13916f11c4634ca9e056d07d08575'
+    with pytest.raises(core.Rejected, match='NATIVE_RUNTIME_PROFILE_LAYOUT'):
+        native.disposable_runtime_profile(offline_profile_predecessor(profile))
 
 
 @pytest.mark.parametrize('method', ['install_successor_grants', 'install_ru_route', 'start_parallel_owner',

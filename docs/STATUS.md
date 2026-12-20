@@ -1,6 +1,36 @@
 # Текущее состояние / Current state
 
-## Current20December17:42 — RU-only ACTIVATION_CONFIRMED / SCHEDULED_ISSUANCE_PENDING
+## Current20December20:10 — candidate scheduled issuance accepted; derived reader qualified, KVM NOT_RUN
+
+Actual candidate timer invocation **18:36:58.832188–18:38:19.791800UTC** produced new operation
+**scheduled-1797791819-aaf9cf951d8cc638**, CRL27634→27635, COMMITTED/CLEANED3/3, no owners,
+current signatures/pinned trust/floors/directories and restored timers. RU remains candidatee286fc42
+through the unchanged serializer/config binding; NL1/NL2 remain baselinee9fd3175. No activation,
+manual renewal, recovery, new observer or production hold was executed in this block.
+The original observer exited1 at18:39:28: its client failed, so its **UNKNOWN** receipt is preserved.
+One bounded independent check confirms the same new materials at **19:41:27UTC** and a fresh NL1
+client **PASS at19:42:25**: profile200/authentication/DNS3/3/HTTPS4/4/expected egress/exit0.
+This separate evidence closes scheduled-issuance acceptance; it does not rewrite the observer result.
+Material expiry **20December22:37:37UTC**, due **21:07:37UTC**; OWNER **21December08:59:59UTC**,
+cutoff06:59:59 and HTTP stop08:59:30 unchanged. NL2 trafficFAIL remains separate from control/material PASS.
+
+Versioned consumer reader preserves frozen semantic checks and independently checks fresh unit samples.
+Actual isolated SSH/user-systemd idle queries decrease14→8 (show8→2, cat6 unchanged); final alternating
+fixture reader time0.092424→0.068565s, active-writer3.067037→2.914681s. Full SSH boundary means
+0.360075→0.301538s / 3.322039→3.226822s include variable transport; these are **not full R2 gains**.
+284 addressed tests passed; the added ledger test initially lacked its fixture directory, then passed
+after that setup fix. Exact full-login reconstruction checks and final physical fault cases are recorded
+in the [report](releases/2026-12-20-candidate-issuance-consumer-readback.md).
+
+**No new KVM attempt or images:** accepted build forecast leaves10,262,297,216B after retained images
+and evidence reserve, **2,622,604,673B short** of the strict >12GiB launch requirement. Actual post-build
+storage/preboot gates remain NOT_RUN. New source capsule/import closure is checked, not image admission.
+Future production R2 source binding also rejects mixed RUcandidate/NLbaseline at
+`owner_week_native_plan.disposable_runtime_profile` (`NATIVE_RUNTIME_PROFILE_LAYOUT`); no bypass added.
+Full collect→actual/confirmed SWITCH remains NOT_REACHED in this block; historical UNKNOWN is unchanged.
+R2, natural-run and server operation with the laptop off remain unproven.
+
+## Historical20December17:42 — RU-only ACTIVATION_CONFIRMED / SCHEDULED_ISSUANCE_PENDING
 
 The explicitly authorized fixed package **268a01346896d0a92ac23ad8134abec9ee1603ed7b29f77ec23a132c049ed558**
 from source checkpoint2ebfa06b was applied **once** at17:34:18–17:34:31UTC, inside the original

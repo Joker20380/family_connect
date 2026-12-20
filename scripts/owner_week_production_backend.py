@@ -34,6 +34,7 @@ from scripts import owner_week_command_acceptance as command_acceptance
 from scripts import owner_week_transition_evidence as transition
 from scripts import owner_week_full_timer_binding as full_timers
 from scripts import owner_week_full_login as full_login
+from scripts import owner_week_consumer_batch_reader as consumer_batch
 
 
 SCHEMA = 'fc-owner-backend-source-checkpoint-v1'
@@ -59,6 +60,11 @@ class NativeResourceReadback:
                 terminal['command_context']['acceptance_source_sha256'] == core.digest(Path(full_login.__file__).read_bytes()),
                 'FULL_LOGIN_RESOURCE_PROVENANCE')
             expected_source = core.digest(Path(full_login.__file__).read_bytes())
+        if value.get('verifier_scope') == consumer_batch.SCHEMA:
+            expected_source = core.digest(Path(consumer_batch.__file__).read_bytes())
+            core.require(terminal['stage'] in consumer_batch.STAGES and
+                terminal['command_context']['acceptance_source_sha256'] == expected_source,
+                'CONSUMER_RESOURCE_PROVENANCE')
         core.require(value['operation'] == candidate.value['operation'] and value['candidate_sha256'] == candidate.sha256 and
                      value['admission_sha256'] == admission.sha256 and value['terminal_sha256'] == terminal['terminal_sha256'] and
                      value['intent_sha256'] == terminal['intent_sha256'] and value['observed_at'] == now and
@@ -88,7 +94,7 @@ def snapshot_source(location):
 def source_manifest():
     root = Path(__file__).resolve().parent
     modules = (adapter, primitives, primitives.preflight, ledger, contract, core, transition, generation,
-               operator_approval, native_plan, login_adapter, command_acceptance,
+               operator_approval, native_plan, login_adapter, command_acceptance, consumer_batch,
                command_acceptance.processes, command_acceptance.lifecycle_reader, full_timers, full_timers.timers,
                full_login, full_login.protocol, full_login.protocol.lifetime, full_login.derivative,
                full_login.component, full_login.component.lifetime.probe, full_login.derivative.review)
@@ -572,8 +578,10 @@ class DurableDispatch:
 
     def resource_readback(self, terminal, now):
         full = type(self.acceptance) is full_login.FullLoginAcceptance
+        consumer = type(self.acceptance) is consumer_batch.ConsumerAcceptance
         core.require(type(self.acceptance) is command_acceptance.NativeCommandAcceptance or
-                     full and full_login.verifier_allowed(self.acceptance.full_context.executor, self.acceptance),
+                     full and full_login.verifier_allowed(self.acceptance.full_context.executor, self.acceptance) or
+                     consumer and consumer_batch.verifier_allowed(self.acceptance.initial_context['executor'], self.acceptance),
                      'NATIVE_RESOURCE_SEMANTICS_REQUIRED')
         state = self.inspect()
         core.require(not state['unknown'] and len(state['effective']) == len(self.commands) and
@@ -589,7 +597,8 @@ class DurableDispatch:
             admission_sha256=self.admission.sha256, terminal_sha256=terminal['terminal_sha256'],
             intent_sha256=terminal['intent_sha256'], observed_at=now, resources=resources,
             command_chain_sha256=contract.sha(state), source_sha256=self.acceptance.source_sha256,
-            **({'verifier_scope': full_login.SCHEMA} if full else {})), _RESOURCE_READBACK_TOKEN)
+            **({'verifier_scope': full_login.SCHEMA} if full else
+               {'verifier_scope': consumer_batch.SCHEMA} if consumer else {})), _RESOURCE_READBACK_TOKEN)
 
     def effect_upper_bounds(self):
         state = self.inspect()
@@ -1470,7 +1479,8 @@ class StageExecutor:
     def accept_command_stage(self, dispatch):
         core.require(type(self.native) is primitives.PinnedPrimitives and type(dispatch) is DurableDispatch and
                      (type(dispatch.acceptance) is command_acceptance.NativeCommandAcceptance or
-                      full_login.verifier_allowed(self, dispatch.acceptance)),
+                      full_login.verifier_allowed(self, dispatch.acceptance) or
+                      consumer_batch.verifier_allowed(self, dispatch.acceptance)),
                      'STAGE_NATIVE_PROOF_REQUIRED')
         operation = self.candidate.value['operation']
         intent = dispatch.stage_intent
