@@ -23,7 +23,23 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**Selected20December: FULL-CONTROLLER-AUTH-AND-READBACK-BUDGET-R1 — INCOMPLETE / SOURCE_FIXTURE_PASS / PREBUILD_STORAGE_BLOCKED.**
+**Selected20December: FULL-CONTROLLER-AUTH-AND-READBACK-BUDGET-R1 — INCOMPLETE / ONE_NEW_DIAGNOSTIC_USED / READBACK_FRESHNESS_NO_GO.**
+Latest result: exact technical-result assertions/cleanup gates pass; retained-failure lossless archival
+and reference-checked build-copy cleanup recover2,835,415,040B. Fresh parent/exact preparer, final-image
+prerequisites and actual14,490,525,696B storage gate pass. One new full-native technical operation
+recovery-20261220-110949-67afd641 reaches seven APPLIED stages (QUALIFY_CONSUMERS at+113.339393s), then
+NATIVE_RESOURCE_READBACK_STALE at the login boundary before intent/effect. Collect→exception129.830371s;
+SWITCH and controller startup/cleanup NOT_RUN. Worker exit1/reaped, flush/graceful3/3/process cleanup
+confirmed. UNKNOWN/NO_GO retained; allowance consumed, no historical resume, replay or second attempt.
+Next concrete unresolved gate is boundary resource-proof freshness, then original collect→independent
+SWITCH120s. Two expensive full CONSUMERS_READBACK calls take8.718/9.264s; diagnose their remote phases
+before selecting a physical optimization. The isolated64-read profiler comparison does not prove savings;
+transport reuse hits a bounded read-loop deadline and is not qualified. No evidence cache or guard change.
+Natural-run/R2 and server renewal/directory/registration/control with the laptop off remain unproved.
+Production local observation11:17:08 is not a new remote proof: last strict09:31:56/client09:35:18;
+due20December11:39:36, material expiry13:09:36, OWNER21December08:59:59, cutoff06:59:59UTC. NL2 FAIL separate.
+
+**Historical checkpoints within this selected block (superseded by the result above):**
 Continuation from492db940: the excluded technical-result assertion is repaired exactly, with explicit
 full-binding cleanup/OS-exit gates and preserved no-binding behavior (12 addressed cases, real positive
 systemd/pidfd/durable fixture). Next within this selected block: actually perform authorized retained-

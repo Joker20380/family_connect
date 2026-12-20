@@ -1,7 +1,7 @@
 # Documentation
 
-[20December current: controller launch/auth SOURCE fix; real SSH/lifetime fixtures, historical profile,
-new diagnostic unused because of prebuild storage forecast](releases/2026-12-20-full-controller-auth-readback-budget.md).
+[20December current: technical cleanup contract fixed; lossless storage recovery and real SSH cost
+measurements; one new full diagnostic stops at stale boundary readback before login, UNKNOWN/NO_GO](releases/2026-12-20-full-controller-auth-readback-budget.md).
 
 [20December: finite production continuity confirmed; fresh isolated parent and one full KVM3
 diagnostic, login controller startup UNKNOWN before SWITCH; no R2 acceptance](releases/2026-12-20-full-executor-login-timer.md).

@@ -1,6 +1,85 @@
 # FULL-CONTROLLER-AUTH-AND-READBACK-BUDGET-R1 —20December2026
 
-## Disposition
+## Latest disposition — continuation from492db940
+
+**INCOMPLETE / TECHNICAL_CONTRACT_FIXED / ONE_NEW_DIAGNOSTIC_USED / READBACK_FRESHNESS_NO_GO.**
+Same worktree/session; no delegation. The previously excluded technical-result expectation is repaired
+exactly, and full completion requires confirmed cleanup/OS exit0. SOURCE/OFFLINE:4 executor cases,
+8 cleanup cases,2 additional catalog/reconstruction cases and the real systemd/pidfd/durable positive
+fixture pass. The no-full-binding case correctly returns login_cleanup=None. This does not claim
+physical login/controller acceptance: the fresh full run never reaches that effect.
+
+Storage is no longer the blocker. Previous UNKNOWN failure images recover1,884,938,240 allocated bytes
+through the accepted retained-failure lossless contract, including actual restoration before unlink.
+Verified redundant payload copies from4 completed packaging runs recover950,476,800B; every retained
+installer/manifest remains unchanged. Total2,835,415,040B recovered, no shared-image/global prune.
+Prebuild free17,234,448,384B with8.5GB peak/2.8GB retained/950MB reserve; launch free14,490,525,696B
+and18,525,022 inodes. Final free14,389,239,808B; root remains separate and unchanged in purpose.
+The immutable prior UNKNOWN receipts, authority, pins, CAS and new failure images are preserved.
+
+### Fresh preparation and one actual full attempt
+
+Fresh networkless test identity/keys and rendering parent pass the exact preparer; no historical
+timestamp edits or production authority copies. The51-file capsule/import/binary gates and actual
+final-image UID993/PAM/agent/SSHD checks pass. Build exits0 in77.709383s. Diagnostic source HEAD:
+`4edbddbce835583a0438e7bc1e35fba4611ce724`; capsule manifest SHA256:
+`459beb1e6d377a763ef3622c4663f2aceb79acce6c7d5beacc425372fb19e27f`.
+
+Exactly one full-native technical=True operation runs: `recovery-20261220-110949-67afd641`.
+Production connections/mutations=0/0. Seven stages are APPLIED through QUALIFY_CONSUMERS at original
+collect+113.339393s. PREPARE_LOGIN_LAUNCHER enters at+113.363440s with6.636560s left. Its fresh_boundary
+raises **NATIVE_RESOURCE_READBACK_STALE**, before stage intent or controller/login effect. The original
+clock is not restarted; collect→exception129.830371s is not collect→SWITCH. SWITCH, independent new
+bindings, own timer holds/drain/restore and controller cleanup are **NOT_RUN**, not zero-cost successes.
+No second attempt, replay, rollback, controller installer retry or executable changes inside operation.
+The host's later wrapper reason ISSUANCE_NATIVE_TECHNICAL_NOT_COMPLETED_NO_REPLAY does not replace
+the retained executor's primary stale-readback reason.
+
+| Disjoint full-clock category | Seconds |
+|---|---:|
+| Commands/effects |32.198799425|
+| Readbacks |67.566416253|
+| Admission/authorization |16.517152398|
+| Ledger I/O excluding fsync |2.430365216|
+| fsync |3.467806835|
+| Other/unattributed wall gaps |7.649831303|
+| **Collect→exception total** |**129.830371430**|
+
+Full collection6.223750s is already within that partition, not added again. Stage/command envelopes
+and nested controller/read spans are not independently summed. Actual native worker OS exit1 is
+reaped/observed via Popen.wait, worker_stopped=true; host exit1. Flush ACK3/3, graceful poweroff3/3
+(the unchanged host guard requires QEMU wait==0), process cleanup confirmed. Host runtime266.983183s
+includes baseline and teardown and is not comparable to the full collection interval. Separate flush/
+shutdown durations were not instrumented and remain UNKNOWN. No controller was started; VM shutdown
+is not being used as controller cleanup proof. Aggregate UNKNOWN/NO_GO is retained.
+
+Largest measured full read envelopes are two independent STAGE_CONSUMERS/CONSUMERS_READBACK calls:
+8.718035s and9.264456s. The latter contains9.231677s in actual remote()/SSH (9.191600s subprocess.run).
+Its internal authentication/startup/fact-gathering split is not observed; the isolated fixture's80ms
+authentication number cannot be substituted. No cache or unproved profiler/transport optimization is
+installed. Next concrete gate: reproduce the exact slow reader's remote phases and reduce necessary
+read execution cost while retaining the two-second proof freshness and original120s SWITCH guards.
+The ControlPersist experiment only establishes a10s read-loop refusal; its underlying cause and
+performance gain remain UNKNOWN, so it is not adopted.
+
+Call map: full launcher → native_execution_timing → native_executor_request/full collection and
+authorization → StageExecutor.continue_native_execution(technical=True) → execute_native_stage →
+fresh_boundary → collect_boundary → read_command_batch → DurableDispatch.resolve/resource_readback
+→ NATIVE_RESOURCE_READBACK_STALE. Full-login prepare/serve, SWITCH and final cleanup are not entered.
+
+Private evidence: controller-budget-followup-20261220T1054Z/single-pass/full-timings.json and executable
+failure_counterexample.py, original streams, read-only shutdown extraction, image/authority retention
+and protection registry. Timings SHA256:
+`744de1d68f3ee971cc4401e88050daaa0a6443a710a677c041089af21f7d9cc1`.
+
+PRODUCTION: local OWNER observation11:17:08UTC is active/running, unchanged PID/invocation/NRestarts1.
+Last remote strict/bindings09:31:56 and existing-identity NL1 client09:35:18 remain historical, not fresh
+PASSs. Due20December11:39:36 is still future at observation; no tick wait or manual renewal. Material
+expiry13:09:36; OWNER21December08:59:59UTC, HTTP08:59:30, organizational cutoff06:59:59. No finite apply
+or production mutation; NL2 trafficFAIL separate. Full natural-run, R2 acceptance and renewal/directory/
+registration/control with the laptop off remain unproved.
+
+## Historical disposition at492db940
 
 **INCOMPLETE / SOURCE_FIXTURE_PASS / PREBUILD_STORAGE_BLOCKED.** Same worktree, starting
 40277f124a26529372cfa3720ef3cb0b07594cd9; no delegation or new worktree. The user's newly authorized

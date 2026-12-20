@@ -1,6 +1,35 @@
 # Текущее состояние / Current state
 
-## Current20December continuation — technical completion checks repaired; storage work underway
+## Current20December — one new diagnostic used; boundary readback stale before login
+
+SOURCE/OFFLINE: the excluded technical-result FAIL is closed, including no-full-binding behavior.
+Full binding cannot report completion without confirmed worker/descriptor cleanup and controller OS
+exit0; UNKNOWN, failed exit and late publication errors reject it. Four executor and eight close cases
+pass; two additional catalog/reconstruction cases and the real systemd/pidfd/durable positive fixture pass.
+
+Storage work actually recovers2,835,415,040 allocated bytes:1,884,938,240 from lossless previous failure
+images and950,476,800 from verified redundant completed-build copies. Authority, artifacts and UNKNOWN
+remain retained. Fresh parent/exact preparer,51-file capsule/import/binaries and final UID993/PAM/agent/
+SSHD gates pass. Build77.709s; actual launch free14,490,525,696B, above12GiB with the forecast reserve.
+
+PHYSICAL: exactly one new full-native technical attempt uses source4edbddbce835583a0438e7bc1e35fba4611ce724,
+operation recovery-20261220-110949-67afd641, production connections/mutations0/0. Seven stages are APPLIED
+through QUALIFY_CONSUMERS at collect+113.339393s. PREPARE_LOGIN_LAUNCHER enters its boundary at+113.363440s
+(6.636560s remain), then fails NATIVE_RESOURCE_READBACK_STALE before stage intent or login/controller effect.
+Collect→exception129.830371s is **not SWITCH**. Login, SWITCH/bindings, own holds/restore and controller
+cleanup are NOT_RUN; no replay/second attempt. Native worker exit1/reaped, flush3/3, graceful shutdown3/3
+and host process cleanup are confirmed. Aggregate UNKNOWN/NO_GO and full controller qualification remain open.
+
+Next exact gate: preserve the two-second resource-proof freshness contract while reducing measured full
+readback cost (67.566s disjoint; two CONSUMERS_READBACK envelopes8.718/9.264s). Their remote internal
+cost split remains UNKNOWN. The isolated SSH profiler comparison proves no optimization; no cache,
+transport reuse or guard relaxation is installed. Natural-run, fullR2 and laptop-off autonomy are unproved.
+Production local OWNER11:17:08UTC remains active with unchanged PID/invocation/NRestarts1. Last remote
+strict/bindings09:31:56 and NL1 client09:35:18 remain historical; due11:39:36 is still future at observation.
+Material expiry20December13:09:36; OWNER21December08:59:59UTC, cutoff06:59:59. No manual renewal/new finite
+apply; NL2 trafficFAIL remains separate. See [current report](releases/2026-12-20-full-controller-auth-readback-budget.md).
+
+## Earlier20December continuation — technical completion checks repaired; storage work underway
 
 Storage continuation: all three stopped failure images are losslessly archived with full decoded
 hash/length, actual sparse restoration and metadata checks, reference guards and pre-unlink manifests.
@@ -22,7 +51,7 @@ and eight cleanup cases pass; the real isolated systemd/pidfd/durable positive f
 This is SOURCE, not full UID993/KVM admission. Retained-failure lossless storage work is authorized
 and underway; the one new KVM allowance remains unused. Historical UNKNOWN and production are unchanged.
 
-## Current20December — controller launch fixed in SOURCE; new KVM allowance unused, storage blocked
+## Earlier20December — controller launch fixed in SOURCE; then-unused KVM allowance, storage blocked
 
 Selected FULL-CONTROLLER-AUTH-AND-READBACK-BUDGET-R1 continues from40277f1 in the same worktree.
 Real isolated user-manager/SSH tests reproduce wrong inherited agent selection and verify a single
