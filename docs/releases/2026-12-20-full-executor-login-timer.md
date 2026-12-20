@@ -1,6 +1,40 @@
 # 20 December — full executor login/timer integration checkpoint
 
-## Continuation from aad48242 — source integrated, mandatory preboot refusal
+## Continuation from d3c1f174 — production continuity first
+
+At09:03:46UTC the old organizational cutoff had passed; no build/VM began. Fresh bounded NEW
+adapter/unchanged strict09:04:32 confirms scheduled1797747841, CRL27631, COMMITTED/CLEANED3/3,
+no owners/active writers, four bindings and live OWNER1364353 with original20December10:44:59 expiry.
+The immutable new finite plan is recovery-20261220-090544-1c6a81ae, SHA256
+7c27d871140612298b0f9662d29843e8aac7cbebc8c804a87a3b7f2dccb75343; review hash
+cff33d681c3671f89f905a6b62f0f9a514825a54f714488cb6172bbc8f3d5bbb.
+All exact resources, commands, source/preimage hashes, expiry and own cleanup are retained privately
+in continuity-full-20261220T0903Z/review-before-effects.json before effects. The accepted17December
+live-successor admission passes; seven derived programs normalize to19December sources, and the
+finite services/verifier/observer remain byte-identical. No full-login/timer derivative is deployed.
+
+New55212/55196 routes/grants/OWNER are independently verified, four consumer probes pass, rebind
+is independently CONSUMERS_REBOUND, and accepted finish-current restores only recorded own holds.
+Post-readback09:09:05 confirms original timer definitions/enablement, HTTP/load, bindings and strict.
+OLD remains live/unchanged. NEW OWNER expires21December08:59:59UTC, HTTP08:59:30, grants/carriers
+09:00:00, within24h from fresh creation; organizational cutoff21December06:59:59UTC.
+Actual automatic scheduled-1797757748-aeeb4933fdd6373c passes strict09:12:01: CRL27632,
+COMMITTED/CLEANED3/3, material expiry20December13:09:36, next due11:39:36. This is issuance, not
+NOOP; no manual renewal or directory effect. Future observer outcomes are not claimed.
+
+Existing-identity NL1 client09:13:22 passes profile200/native import0/authentication, DNS3/3,
+HTTPS4/4, mux/expected egress and exit0. Initial system-Python RNS import refusal occurred before
+any request; the next sample recorded HTTP502 and no traffic run. Both remain intact. Bounded
+journal reads timed out and remain UNKNOWN; later independent state confirms listening HTTP and
+new natural transaction. The new post-stabilization client is not a replay of an uncertain mutation.
+NL2 trafficFAIL is separate and unrepaired. CA/trust/client identities and protected receipts stay
+unchanged. No release/version/public artifact changes; no production rollback was executed.
+
+SOURCE full login/timers remain integrated. Disposable parent initialization, exact preparer gates
+and the single unused KVM3 diagnostic remain unfinished at this continuity checkpoint. Natural-run,
+R2 and laptop-off server autonomy remain unproven. Continue only this selected block.
+
+## Earlier continuation from aad48242 — source integrated, mandatory preboot refusal
 
 **Final state: INCOMPLETE / PREBOOT_BLOCKED / KVM NOT_RUN / R2 NOT_ACCEPTED.** Source integration
 is published as `d7d44636019b15d40ce79712beace33d75e19860`, with the remote SHA verified.147 addressed

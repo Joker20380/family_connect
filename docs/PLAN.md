@@ -23,7 +23,17 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**Selected20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — INCOMPLETE / PREBOOT_BLOCKED.**
+**Selected20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — INCOMPLETE / FRESH_PARENT_PREPARATION.**
+Priority override09:03UTC: first production continuity, then fresh isolated rendering parent and
+the previously authorized single conditional KVM3 technical diagnostic. Finite successor
+recovery-20261220-090544-1c6a81ae is independently cut over with own timers restored; fresh NL1
+client09:13:22 PASS and actual scheduled1797757748/CRL27632 strict09:12:01 confirmed.
+OWNER21December08:59:59UTC, HTTP08:59:30; material20December13:09:36/due11:39:36.
+OLD preserved. No manual renewal, R2 deployment or future-observer PASS. Concrete next work is
+fresh isolated parent initialization under unchanged parent-window gates, exact preparer validation,
+final-image prerequisites/storage, then one full native technical=True diagnostic if admitted.
+Historical expired seed stays immutable; no production authority supplies test powers. The KVM
+allowance remains unused; natural-run and server autonomy are not included in this diagnostic.
 This selection supersedes historical NEXTs; it does not authorize an old component or additional runs.
 Dependencies: original authenticated full inventory/admission and120s clock, actual full-native
 command/stage ledgers, scoped test authorization, exact delivered capsule/import closure, immutable
@@ -64,9 +74,9 @@ production pins, fresh continuity with a two-hour organizational reserve, and pr
   bytes/hashes; addressed failure/systemd tests pass; the single allowed run has an honest first-cause,
   disjoint timing and cleanup record, or an exact mandatory admission refusal before launch. The
   current partial timer checkpoint does **not** satisfy this gate or prove the120s full budget.
-- Continuity: fresh04:22:43 strict/CLEANED3/3/CRL27630; OWNER ends20December10:44:59UTC,
-  HTTP10:44:30, grants/carriers10:45:00. Stop long work by08:44:59UTC and prepare a concrete fresh
-  continuity decision first if the reserve expires or an incident appears. No manual renewal.
+- Continuity: fresh09:12:01 strict/CLEANED3/3/CRL27632 on NEW55212/55196; OWNER ends
+ 21December08:59:59UTC, HTTP08:59:30, grants/carriers09:00:00. Preserve the two-hour organizational
+ reserve (cutoff21December06:59:59UTC); current material due20December11:39:36UTC. No manual renewal.
 - Final autonomy criterion: **with the laptop powered off**, the server-side system continues
   renewal, directory, registration and necessary control operations. This block does not prove that
   property; finite laptop-dependent continuity and full R2 remain separate open requirements.

@@ -1,6 +1,24 @@
 # Finite emergency OWNER continuity
 
-## Current finite incident recovery — 19 December 2026
+## Current finite live-successor continuity — 20 December 2026
+
+Current operation recovery-20261220-090544-1c6a81ae, NEW55212/55196, immutable plan
+7c27d871140612298b0f9662d29843e8aac7cbebc8c804a87a3b7f2dccb75343.
+OWNER expires **21December08:59:59UTC**, HTTP08:59:30, grants/carriers09:00:00.
+Private reviewed package: `/mnt/data/family-connect-work/continuity-full-20261220T0903Z/`.
+Effects are consumed: independent reads/reconciliation only, never replay these commands.
+Accepted live-successor admission (17December), unchanged finite services/verifier/observer,
+43pins and fresh live19December predecessor were checked before effects. New own resources,
+four qualified consumer probes, independent cutover, HTTP/load and own timers confirmed.
+OLD is not stopped or extended. Real automatic scheduled1797757748/CRL27632 independently
+passes strict09:12:01; material expiry20December13:09:36/due11:39:36. Fresh NL1 client09:13:22
+PASS: profile200/import0, DNS3/3, HTTPS4/4, mux/expected egress, exit0. Earlier HTTP502 sample
+and bounded journal-read timeouts remain preserved. No manual renewal/directory issuance,
+CA/trust/client identity change or R2/disposable derivative installed. NL2 trafficFAIL remains
+separate. Laptop/agent dependency persists; no future scheduled observation is a current PASS.
+[Current report](../releases/2026-12-20-full-executor-login-timer.md).
+
+## Historical finite incident recovery — 19 December 2026
 
 Current operation recovery-20261219-110403-7dc65abe, NEW54212/54196, plan
 3d3a4be7c5f4cc07363c0efc1a8b92be31c327e4ced9b40b9ea191d482e62ab7.

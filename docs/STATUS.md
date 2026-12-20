@@ -1,6 +1,24 @@
 # Текущее состояние / Current state
 
-## Current20December — full login source integrated; full diagnostic blocked before images
+## Current20December09:13UTC — finite production continuity and fresh NL1 client confirmed
+
+Priority changed from disposable development to production continuity after the organizational cutoff.
+Fresh09:04 strict confirms CRL27631/CLEANED3/3, live19December predecessor and four bindings.
+New authorized finite operation recovery-20261220-090544-1c6a81ae, ports55212/55196, passes immutable
+source review, fresh live-predecessor admission, four consumer probes, independent cutover and own
+timer restoration. Accepted finite services/verifier/observer are unchanged; no R2 code installed.
+OLD remains live and unchanged. NEW OWNER ends **21December08:59:59UTC**, HTTP08:59:30,
+grants/carriers09:00:00. Real automatic scheduled-1797757748-aeeb4933fdd6373c independently passes
+strict09:12:01, CRL27632/CLEANED3/3; material expiry13:09:36, next due11:39:36UTC20December.
+No manual renewal or directory effect. Fresh existing-identity NL1 client09:13:22 PASS:
+profile200/import0/authentication, DNS3/3, HTTPS4/4, mux/expected egress and exit0. Prior import
+refusal and HTTP502 sample remain preserved; journal read timeouts are not PASS. NL2 trafficFAIL
+remains separate. No future observer result claimed. Full-login/timers remain source-integrated;
+fresh disposable rendering-parent preparation and the unused conditional KVM diagnostic are next
+within this selected block, not natural-run/R2 or laptop-independent autonomy.
+See [the single task report](releases/2026-12-20-full-executor-login-timer.md).
+
+## Earlier20December — full login source integrated; full diagnostic blocked before images
 
 Continuation from aad48242 adds full-disposable v4 login composition, signed catalog/provenance,
 original inventory/admission/context validation, a separately owned live controller and authenticated
