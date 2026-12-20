@@ -29,9 +29,18 @@ dispatch_reserved_native_stage → fresh_boundary → collect_boundary → refre
 independent semantic acceptance, no replay, original clocks and concurrent-ledger refusal.
 Eight original-code reproductions,56 final integration cases, four real profiled fallbacks,
 six diagnostic-format cases,20 refresh and17 mixed-profile regressions pass. Completed-stage full
-acceptance remains separate. Next within this selected scope: exact-source commit/capsule → final-image/preboot
-and actual >12GiB gate → **one newly authorized full-disposable KVM3 diagnostic**. Its allowance
-is currently unused and does not reuse any earlier consumed operation. Stop at first refusal;
+acceptance remains separate. Exact-source final-image/preboot and actual >12GiB gate passed.
+**The newly authorized single KVM3 diagnostic is consumed**, source49244b0a, operation
+recovery-20261220-224335-60039503. Both multicommand stages and the real expired-sample fallback pass;
+VERIFY_NEW_ROUTE is accepted at+82.161665s. At+89.565259s, the next STAGE_CONSUMERS collection refuses
+NATIVE_RESOURCE_READBACK_STALE on completed PREPARE_NEW_GENERATION resolutions, before its intent.
+Next concrete gate, **not automatically selected**: reduce repeated local historical-chain validation
+on completed-stage refresh while preserving exact ledger snapshots, fresh independent observations
+and the2s guard. Last boundary remote batch1.664991s, sequential refresh1.156353s; the first resolutions
+cross an integer-wall second boundary before resource proof. Total local semantic partition22.698550s
+is an upper bound on the candidate optimization area, not a promised saving. SWITCH/remaining path
+costs are unknown; neither89.565259s nor the historical32.488611s is a full-path speedup or120s PASS.
+No additional physical attempt is authorized by this completed block. Preserve first refusal;
 no natural-run, production successor, repair, manual renewal or observer replay. Preserve
 historical UNKNOWN, candidate mixed-runtime/full-loginv4/ordered timers and versioned readers.
 The final autonomy criterion remains server renewal, directory, registration and necessary control

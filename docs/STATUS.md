@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-## Current20December22:37 — pending-prefix integration qualified; fresh diagnostic pending
+## Current20December22:50 — pending-prefix fixed; one diagnostic consumed, UNKNOWN / NO_GO
 
 Selected work separates current pending accepted-prefix refresh from completed-stage refresh.
 The original b077c0d2 methods reproduce eight empty/partial failures across both multicommand
@@ -9,11 +9,23 @@ retains genuine StageExecutor/DurableDispatch/DurableLedger and semantic accepta
 concurrency/fsync, original120s and strict2s checks. Final56 integration cases, four real profiled
 fallbacks, six diagnostic-format cases,20 refresh regressions and17 mixed-profile regressions pass.
 An initial diagnostic callback NameError was corrected and its affected tests rerun; it never ran in KVM.
-No new full KVM attempt has yet occurred. The user authorized one fresh attempt after all gates.
+Executed **49244b0abf14a637648275b05804783b9f74426a**, capsule
+**b45b655a913ae855a8148827546f317bf34157c203078c11eccf3f67bfcc15d5**,
+operation **recovery-20261220-224335-60039503**. Both multicommand stages complete with each
+modifying call executed once; partial-prefix refresh requests/accepts only index0. A real expired
+prepared sample at VERIFY_NEW_ROUTE (wall2s/monotonic1.478503s) successfully falls back to fresh reads.
+Last accepted stage VERIFY_NEW_ROUTE at **+82.161665s**. First refusal **+89.565259s**:
+`collect_boundary(STAGE_CONSUMERS) → resource_readback(PREPARE_NEW_GENERATION)` rejects
+`NATIVE_RESOURCE_READBACK_STALE`, before the next stage intent/effect. This is the completed-stage
+freshness path, not the repaired pending-prefix contract and not120s exhaustion.
+Actual SWITCH/independent confirmation, full-login controller and ordered holds/restore are NOT_REACHED.
+Native worker exit1/reaped, guest flush/poweroff3/3 and container removal are confirmed; general
+process_evidence remains UNKNOWN. No replay or second attempt. This allowance is consumed.
 
 Verified lossless failure-image/CAS representation and exact duplicate cleanup reclaim
-2,491,834,368 allocated bytes net. Fresh forecast passes; actual final-image >12GiB admission is
-still required. Historical operation/receipts/UNKNOWN are not resumed or reclassified.
+2,491,834,368 allocated bytes net. Build peak growth6,222,520,320B; actual final-image launch gate
+13,984,829,440B passes >12GiB. Separately retired1,340,493,824B of new own preboot scratch after
+reference checks; keys/images retained. Historical operation/receipts/UNKNOWN are not reclassified.
 Production remains on the accepted candidate: last remote strict21:38:52, CRL27636,
 expiry21December01:22:36/due20December23:52:36; OWNER21December08:59:59/cutoff06:59:59.
 No new production mutations or fresh client result are claimed. See the

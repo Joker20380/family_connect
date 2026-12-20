@@ -1,7 +1,7 @@
 # Documentation
 
-[20December current: pending-prefix integration, original fallback counterexamples, lossless
-storage preservation and a separately authorized diagnostic](releases/2026-12-20-pending-prefix-boundary.md).
+[20December current: pending-prefix integration qualified; one full diagnostic reaches VERIFY_NEW_ROUTE,
+then completed-stage freshness refuses; measured timings and preserved UNKNOWN](releases/2026-12-20-pending-prefix-boundary.md).
 
 [20December historical: real candidate timer issuance and fresh NL1 accepted; versioned consumer
 reader qualification, measured gains and storage-blocked KVM](releases/2026-12-20-candidate-issuance-consumer-readback.md).
