@@ -1,6 +1,27 @@
 # Текущее состояние / Current state
 
-## Current19December — VPN restored on fresh NL1 client; finite deadline remains
+## Current20December — full-executor timer integration checkpoint; login and full run OPEN
+
+Selected **FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1** is **INCOMPLETE**, not R2 acceptance.
+Base28552781 in the existing dad9 worktree, initially clean. The full disposable path now binds
+ordered timer composition before its signed command catalog and again during native-context recovery.
+StageExecutor records staged-active timer originals while an independently observed renewal/finally
+temporarily holds directory; this is not an owned hold. Ordered hold/drain/restore readers and hashes
+are connected; production dispatch and frozen helpers/pins are unchanged.180 addressed backend,
+clock/reconstruction and entrypoint tests pass; separate ordered18 and capsule/import17 pass.
+One isolated real-systemd timer-reader check passes8 cases, including automatic renewal/finally,
+lost ACK and foreign inactive rejection; container exited0. This is not a full executor run.
+Login still uses the old installer/catalog/raw ExecStart acceptance. Its full-context lifetime,
+repeatable independent verification, cleanup and no-JSON lifetime recovery remain unimplemented.
+No KVM3 attempt, full collect→SWITCH measurement, natural-run or production mutation occurred.
+Fresh read-only strict **04:22:43UTC**: scheduled-1797737934-f79b5eb7fa40a73a,
+COMMITTED/CLEANED3/3/no owners, CRL27630, expiry07:39:34/due06:09:34. Four bindings and HTTP/load
+confirmed; timers enabled/active/waiting. OWNER1364353/NRestarts0 remains active until
+**20December10:44:59UTC**; HTTP10:44:30, grants/carriers10:45:00. Two-hour organizational cutoff
+is08:44:59UTC, not a changed guard. NL2 trafficFAIL remains separate; no fresh client traffic claim.
+[Exact scope, gaps, test evidence and preservation](releases/2026-12-20-full-executor-login-timer.md).
+
+## Earlier19December — VPN restored on fresh NL1 client; finite deadline remains
 
 Fresh11:03UTC confirms18December OWNER expired today08:44:59; sockets absent, renewal/directory
 fail226, unchanged strict refuses CURRENT_DIRECTORY_MISMATCH:NL1. New finite incident operation

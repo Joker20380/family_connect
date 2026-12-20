@@ -32,6 +32,7 @@ from scripts import owner_week_native_plan as native_plan
 from scripts import owner_week_login_adapter as login_adapter
 from scripts import owner_week_command_acceptance as command_acceptance
 from scripts import owner_week_transition_evidence as transition
+from scripts import owner_week_full_timer_binding as full_timers
 
 
 SCHEMA = 'fc-owner-backend-source-checkpoint-v1'
@@ -81,7 +82,7 @@ def source_manifest():
     root = Path(__file__).resolve().parent
     modules = (adapter, primitives, primitives.preflight, ledger, contract, core, transition, generation,
                operator_approval, native_plan, login_adapter, command_acceptance,
-               command_acceptance.processes, command_acceptance.lifecycle_reader)
+               command_acceptance.processes, command_acceptance.lifecycle_reader, full_timers, full_timers.timers)
     result = {}
     for module in modules:
         location = Path(module.__file__).absolute()
@@ -576,6 +577,8 @@ class StageExecutor:
         self.authorization = authorization
         if type(native) is primitives.PinnedPrimitives and native.scoped is not None:
             core.require(native.scoped['candidate'].raw == candidate.raw, 'NATIVE_EXECUTOR_CANDIDATE')
+            if previous.origin == 'DISPOSABLE_BASELINE':
+                full_timers.bind(native)
             native.execution_context = (self.root, candidate, admission)
             native.execution_inventory = inventory
             native.execution_admission = admission
@@ -600,6 +603,13 @@ class StageExecutor:
             compile(source, '<native-preboot-' + name + '>', 'exec')
         for name in ('stage_source', 'qualify_source', 'rebind_worker_source', 'finish_source'):
             compile(getattr(composition['recovery'], name), '<native-preboot-' + name + '>', 'exec')
+        if getattr(self.native, '_full_timer_binding', None) == full_timers.SCHEMA:
+            full_timers.bind(self.native)
+            compile(composition['recovery'].remote_source + full_timers.reader_source(),
+                '<native-preboot-full-timer-reader>', 'exec')
+            core.require(composition['recovery'].provenance['full_executor_timers'] == dict(
+                schema=full_timers.SCHEMA, source_sha256=core.digest(Path(full_timers.__file__).read_bytes()),
+                reader_sha256=core.digest(full_timers.reader_source().encode())), 'FULL_TIMER_PROVENANCE_CHANGED')
         stages = {}
         for stage in adapter.STAGES:
             core.require(commands[stage] and len(commands[stage]) == len(actions[stage]) and
@@ -626,6 +636,8 @@ class StageExecutor:
             parent['evidence_sha256'], tuple(parent['lineage']), parent['origin'])
         native = primitives.PinnedPrimitives(**context['native_parameters'],
             scoped=dict(candidate=candidate, previous=previous, sources=context['native_sources']))
+        if previous.origin == 'DISPOSABLE_BASELINE':
+            full_timers.bind(native)
         saved = context['authorization']
         core.require(type(saved) is dict, 'NATIVE_CONTEXT_AUTHORIZATION_MISSING')
         values = dict(statement_path=Path(saved['statement_path']), signature_path=Path(saved['signature_path']),
@@ -1137,6 +1149,10 @@ class StageExecutor:
             core.require(not timers['records'], 'SWITCH_ALREADY_HAS_NATIVE_INTENT')
             originals = {unit: dict(active_state=value['ActiveState'], unit_file_state=value['UnitFileState'])
                          for unit, value in timers['timers'].items()}
+            if getattr(self.native, '_full_timer_binding', None) == full_timers.SCHEMA:
+                originals = full_timers.intent_originals(timers, self.candidate.value['operation'],
+                    self.native.scoped_composition()['plan']['_sha256'])
+                intent['ordered_timer_prestate'] = timers['ordered_prestate']
             core.require(set(originals) == {adapter.UNITS[role].replace('.service', '.timer')
                          for role in ('renewal', 'directory')} and all(value['active_state'] == 'active'
                          for value in originals.values()), 'SWITCH_ORIGINAL_TIMERS')

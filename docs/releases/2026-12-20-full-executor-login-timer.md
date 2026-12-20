@@ -1,0 +1,176 @@
+# 20 December — full executor login/timer integration checkpoint
+
+## Result and scope
+
+**FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 is incomplete.** Ordered timer source wiring is
+implemented; full login lifetime wiring is not. No full diagnostic attempt was made, and no new
+collect→SWITCH number or120s claim exists. Natural-run and R2 remain NOT_ACCEPTED.
+
+The requested branch exists in the existing dad9 worktree, at initial clean
+`28552781b686550e7255f64109fb8b879d245265`. The project-root checkout was separately on main;
+it was only inspected, not changed. No branch switch, new worktree/session or delegation occurred.
+Product versions, installed services, public artifacts/catalogs and invitation downloads were not
+changed. This is a source checkpoint, not a deployment or release. No production authorization
+was issued; no old consumed effect, manual renewal or directory repair was executed.
+
+Private evidence is outside the checkout at
+`/mnt/data/family-connect-work/full-executor-login-timer-r1-20261220/`.
+
+## Fresh continuity — PRODUCTION read-only
+
+One bounded block uses the current19December adapter/immutable plan and unchanged strict helper
+with its accepted90s bound. RU04:22:34UTC shows scheduled-1797737934-f79b5eb7fa40a73a COMMITTED,
+no owner. Strict04:22:43UTC verifies CLEANED3/3, CRL27630, current trust/material and directories.
+Leaf/CRL expiry is07:39:34UTC; policy due06:09:34. This is a real scheduled transaction, not a NOOP.
+Four NEW consumer bindings and independent HTTP/load process/socket bindings pass. Both timers
+are enabled/active/waiting. No fresh client data-path test was run; NL2 trafficFAIL remains separate.
+
+Current generation is recovery-20261219-110403-7dc65abe, ports54212/54196. OWNER PID1364353,
+InvocationIDa55e64e11746463cb748a26f3aaf6c8b, NRestarts0 is active/running. Its config hash is
+`2be3c80d96777d764e906ed60405e8268e4cfb9f2f344b40d6e4eab0c628628a`.
+Expiry remains **20December10:44:59UTC**; HTTP10:44:30 and grants/carriers10:45:00. At the OWNER
+read04:22:46UTC, remaining time was22,932s. The organizational long-work cutoff is08:44:59UTC;
+it does not alter any security deadline. No incident or exhausted reserve was observed, so no
+successor proposal/apply was performed. These observations are timestamped, not an end-of-day PASS.
+
+## Timer changes — SOURCE
+
+`owner_week_full_timer_binding` binds methods only on a full disposable `PinnedPrimitives` instance
+whose predecessor has DISPOSABLE_BASELINE and the checked disposable runtime profile. The frozen
+class, production callers, existing emergency adapter, login implementation and pinned hashes stay
+unchanged. Binding occurs before catalog signing, at StageExecutor construction and before rebuilding
+the signed catalog during `from_native_context`. Late binding to an already-built old composition and
+replacement of bound methods refuse. Source manifests and the delivered-capsule file list include the
+new module and ordered implementation; preboot compiles the actual reader and verifies provenance.
+
+The common ordered composition builder is shared with the existing component, but neither component
+execution nor component admission is called. No `full_r2_admission=False` value is promoted. The full
+runner continues to use its original collection, authorization and durable ledgers in their existing
+positions. SWITCH's signed catalog hash now binds its hold/start/worker/reader chain, not just worker
+text. All derived programs retain their own provenance; frozen programs remain unchanged.
+
+`persist_intent` records verified staged-active originals and the independent ordered prestate while
+renewal can temporarily hold directory inactive. This is expressly `own_hold=False`; the later
+ordered acquisition must still drain renewal, observe directory restored by its finally, and obtain
+its own stop intent/ACK. An arbitrary inactive timer, missing writer PID/invocation, changed enablement,
+foreign plan or prior hold cannot be used. The existing active-original requirement remains for
+unbound/production paths. No inactive state is relabeled as an applied own hold.
+
+The full timer reader uses ordered independent hold validation. After restoration it uses the
+existing bounded ordered confirmation before/after the native projection, waiting read-only for a
+real automatically running renewal/finally. Partial restore/lost ACK remains unconfirmed. Restore
+itself still runs through the existing StageExecutor, DurableDispatch and durable ledger; no parallel
+APPLIED journal was introduced. Original RU boot/window/inventory hashes are retained for late
+read-only checks; effect admission still rejects an expired original120s clock.
+
+## Actual call map and remaining login gap
+
+```text
+native_executor_request
+  → PinnedPrimitives → full_timer_binding.bind → signed full command catalog
+  → StageExecutor → persist_intent → DurableDispatch → native actions
+from_native_context
+  → original saved inventory/admission → full_timer_binding.bind → rebuilt catalog
+STAGE_CONSUMERS → derived recovery.stage → tc_stage / bound original definitions
+SWITCH_CONSUMERS → switch_consumers_once → ordered_rebind
+  → renewal stop/ACK → renewal drain/finally → directory stop/ACK → independent held reader
+  → guarded native worker → existing independent SWITCH/VERIFY_BINDINGS acceptance
+RESTORE_OWN_TIMERS → restore_owned_timers → finish_current → tc_restore
+  → full read_holds → ordered before/native projection/after → verify_restored
+PREPARE_LOGIN_LAUNCHER [STILL OLD]
+  → prepare_login_launcher → install_bound_login / owner_week_login_adapter
+  → read_bound_login → NativeCommandAcceptance.login [raw ExecStart equality]
+```
+
+The last line is **not integrated**. The unchanged LifetimeController rejects a full-executor mode
+before filesystem/process effects with `REVIEW_REFUSED:PRODUCTION_ENTRY_DISABLED`. This was recorded
+as a source integration refusal, **not** a KVM preboot/attempt or a production rejection. The accepted
+component context binds post-setup/component collection and is not full admission.
+
+Important remaining work is not a flag change: full-context inventory/authorization/stage/command
+intent verification; typed-command login catalog/readers; live controller/pidfd across the required
+independent reads; and cleanup/late-error gating. DurableDispatch reevaluates saved resolutions and
+StageExecutor independently rereads accepted resources. The current component controller consumes
+its one reader proof; directly substituting it would break those full entrypoints. Persisted JSON
+cannot resurrect a lost controller/pidfd, including after an intentional executor interruption.
+These requirements are not implemented or qualified by this timer-only checkpoint.
+
+## Validation — OFFLINE and PHYSICAL kept separate
+
+The existing mesh-migration test environment exactly matches both `control/requirements.lock` and
+`device_identity/requirements.lock`; no environment or image was installed or built.
+
+- 180 addressed full-timer/backend/durable-recovery/initial-context cases PASS, no skips. This includes
+  the actual StageExecutor preboot/candidate/catalog composition without effects, actual
+  `persist_intent` branch, source guards and original-clock reconstruction negatives.
+- 18 ordered timer tests PASS, no skips, in a separate process with its exact frozen fixture bundle.
+- 17 login binding/capsule/import/source-composition tests PASS, no skips. They check import closure
+  and preserve component-only refusal, not full login acceptance.
+- One existing-image networkless container exercises the **new full timer reader entrypoint** under
+  a real private systemd user manager, real processes/files and unchanged serializer. Eight cases
+  PASS: automatically triggered renewal/finally, independent post-finally restore, foreign inactive,
+  both start-ACK losses, incomplete restore/no next effect and acceptance negatives. Actual container
+  exit0/Pid0/not-running is independently recorded. This fixture has inert PKI/SWITCH and a private
+  root user manager, **not** the UID993 full executor or KVM3. Sandbox production connections/mutations0/0.
+
+Initial exploratory system-Python results are not the locked gate. A combined run also refused97
+fixtures with LEGACY_TOOL_LOCATION because two different retained tool roots shared one process's
+pinned import cache; its log is retained. The final gate separates those roots without changing the
+guard. One new test initially expected the wrong authorization refusal; the actual unchanged refusal
+was PRODUCTION_AUTHORIZATION_NOT_IMPLEMENTED, and the assertion was corrected. No effect was retried.
+
+## Measurements and diagnostic allowance
+
+No KVM image set, fresh full test authority or native operation was created. Integration prerequisites
+are open, so the one permitted KVM3 allowance is **unused**, not failed or silently consumed by the
+systemd fixture. Full-native original collection→SWITCH, command/admission/ledger/fsync costs, drain,
+final timer restoration, OS exits/flush/shutdown are **UNKNOWN/NOT_RUN**. No previous component number
+is reused as a fresh full measurement. No physical120s saving or largest-full-cost ranking is claimed.
+
+The following are distinct observed intervals, not a full-path budget; nested work is not added again:
+
+| Scope / interval | Seconds | Meaning |
+|---|---:|---|
+| PRODUCTION RU status read | 1.455441 | Read-only continuity, outside disposable budget |
+| PRODUCTION strict aggregate | 8.621641 | Includes its own internal reads; not added a second time |
+| PRODUCTION scheduled read | 0.946765 | Read-only current scheduler state |
+| PRODUCTION four bindings/HTTP/load read | 1.221929 | Independent current bindings |
+| PRODUCTION timer read | 1.140754 | Current timer state, not restoration effect |
+| PRODUCTION local OWNER read | 0.026963 | Local systemd/config observation |
+| PHYSICAL isolated final restore confirmation | 0.541016 | Includes fixture renewal/finally wait; not full restore cost |
+| Full original collect→independent SWITCH | UNKNOWN | Full executor not run |
+
+Next engineering work is full lifetime integration, not a performance claim. Once safe and admitted,
+measure the single full path with existing `native_execution_timing` (now also names the new timer
+adapter functions), retain disjoint costs and stop at first refusal. Natural-run and exact-source
+full R2 still require their own gates; this block cannot establish laptop-independent autonomy.
+
+## Preservation, delivery and rollback
+
+Initial storage: root8,061,706,240B/8,559,325 free inodes; LinuxData18,260,017,152B/18,524,321.
+The systemd check reuses the already present pinned image. A fresh capacity check reserves512MiB
+for this bounded test and still leaves strictly more than12GiB; this is **not** a KVM3 image-build
+forecast or post-image launch admission. No images, archives, CAS chunks, keys or authority were
+deleted, repacked or changed. Original UNKNOWN/lost-ACK failures remain in private evidence.
+
+The protection registry and final cleanup/storage receipt are kept with the private task evidence.
+Closeout verifies43 pins,65 historical CAS manifests, six newer manifests, six archive hashes/custody
+records and2,143 protected file hashes, including retained authority and original UNKNOWN evidence.
+Archive bytes are checked without decoding or recreating raw images; the prior full decoded
+verification remains historical, not repeated. The task's exact stopped, exit0/Pid0 container is
+removed after checking image/network/mount identities; its shared image and external evidence remain.
+The first retirement check stopped before deletion because Docker returned identical mounts in a
+different order; exact destination-keyed equality then passed. Both check records are retained.
+Final filesystem observation: root8,047,579,136B/8,559,175 free inodes and
+LinuxData18,240,331,776B/18,522,987. Task allocation is19,632,128B; no1GiB growth or10% headroom loss.
+Small reproducible pytest fixtures remain private because a complete privileged reference census
+is unavailable; retire them only after preserving failure receipts and checking process/open-file/
+mount/backing consumers. No blanket prune or deletion of ambiguous state was performed.
+Only safe source/tests/docs enter Git. No release key, client profile, product database, test private
+authority or raw private readback is staged. No production rollback is needed because nothing was
+deployed. To withdraw this source-only timer checkpoint, use an ordinary reviewed revert; do not
+rewrite history or reuse any operation/capsule compiled against the changed source manifest.
+
+Final task state remains **INCOMPLETE / full login OPEN / KVM NOT_RUN / R2 NOT_ACCEPTED**.
+The PLAN autonomy criterion explicitly requires server renewal, directory, registration and necessary
+control operations to continue with the laptop off; the finite production channel does not prove it.

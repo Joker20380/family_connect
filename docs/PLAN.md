@@ -23,6 +23,40 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — IN PROGRESS, not complete.**
+This selection supersedes historical NEXTs; it does not authorize an old component or additional runs.
+Dependencies: original authenticated full inventory/admission and120s clock, actual full-native
+command/stage ledgers, scoped test authorization, exact delivered capsule/import closure, immutable
+production pins, fresh continuity with a two-hour organizational reserve, and preboot/storage gates.
+
+- SOURCE: ordered timers are wired before full-disposable command signing and on persisted-context
+  reconstruction. Native SWITCH intent uses verified staged-active originals, not an arbitrary
+  inactive timer as an own hold. Ordered readers/restore and source/catalog provenance are connected.
+- OFFLINE:180 targeted backend/entrypoint/reconstruction cases,18 ordered timer cases and17
+  capsule/import cases PASS in the existing control+identity-lock environment; these are separate sets.
+- PHYSICAL: isolated networkless systemd timer-reader integration passes8 cases with automatic
+  renewal/finally and negative ACK/inactive cases. It is not a KVM/full StageExecutor acceptance.
+- OPEN: full login contract/context, installer/catalog, typed-command acceptance, controller lifetime
+  across independent readers, late error/cleanup and persisted-context no-revival semantics.
+  The current full path still calls the legacy login implementation. Do not boot this as a completed
+  new composition. Component admission/post-setup collection must never become full admission.
+- KVM3 diagnostic: **NOT_RUN**, allowance not consumed. Only after all integration/admission/preboot
+  gates, at most one fresh full-native technical=True operation may proceed through independently
+  confirmed SWITCH and own timer restoration, stopping before OBSERVE_SCHEDULED_SERVICES. No replay,
+  clock reset, second attempt or natural-run is authorized by this block.
+- Completion gate: full entrypoints and reconstructed context use both new mechanisms with matching
+  bytes/hashes; addressed failure/systemd tests pass; the single allowed run has an honest first-cause,
+  disjoint timing and cleanup record, or an exact mandatory admission refusal before launch. The
+  current partial timer checkpoint does **not** satisfy this gate or prove the120s full budget.
+- Continuity: fresh04:22:43 strict/CLEANED3/3/CRL27630; OWNER ends20December10:44:59UTC,
+  HTTP10:44:30, grants/carriers10:45:00. Stop long work by08:44:59UTC and prepare a concrete fresh
+  continuity decision first if the reserve expires or an incident appears. No manual renewal.
+- Final autonomy criterion: **with the laptop powered off**, the server-side system continues
+  renewal, directory, registration and necessary control operations. This block does not prove that
+  property; finite laptop-dependent continuity and full R2 remain separate open requirements.
+
+[20December checkpoint, actual call map and remaining work](releases/2026-12-20-full-executor-login-timer.md).
+
 **19December VPN incident:** recurring finite expiry confirmed; fresh generation
 recovery-20261219-110403-7dc65abe restores54212/54196. Strict11:09:41 confirms real scheduled1797678494,
 CLEANED3/3/CRL27624, expiry15:08:45/due13:38:45. Four bindings/HTTP/load/own restored timers independently

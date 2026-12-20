@@ -412,6 +412,7 @@ def native_executor_request(filename):
                                                 value['tools'], previous_root)
     pinned = primitives.PinnedPrimitives(value['tools'], previous_root, successor_root, value['login_source'],
         scoped=dict(previous=previous, candidate=candidate, sources=sources), live_inventory=live)
+    backend.full_timers.bind(pinned)
     signing_key = Path(value['test_signing_key']).absolute()
     core.require(signing_key.is_relative_to(Path.home()) and core.binding(signing_key)['mode'] == 0o600,
                  'NATIVE_RUNNER_TEST_SIGNER_CUSTODY')
@@ -458,6 +459,8 @@ def native_execution_timing(filename):
         'owner_week_operator_approval': {'verify_disposable_environment', 'verify_disposable_signature',
             'read_disposable_targets', 'read_target'},
         'owner_week_native_plan': {'load_bound_plan', 'composition'},
+        'owner_week_full_timer_binding': {'build_composition', 'commands', 'read_holds', 'original_admission'},
+        'owner_week_timer_coordination': {'ordered_rebind', 'remaining', 'verify_restored'},
         'owner_week_durable_ledger': {'read', 'write', 'inspect_operation', 'inspect_locked'},
         'owner_week_command_acceptance': {'__init__', 'verify'},
         'owner_week_successor': {'legacy_components'},

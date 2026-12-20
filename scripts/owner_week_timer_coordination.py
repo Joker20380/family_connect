@@ -305,6 +305,10 @@ timers=tc_acquire()
 
 
 def bind_component(composition, previous):
+    return bind_ordered(composition, previous)
+
+
+def bind_ordered(composition, previous):
     core.require(previous.origin == 'DISPOSABLE_BASELINE' and native.disposable_runtime_profile(previous) is not None,
                  'ORDERED_TIMERS_DISPOSABLE_ONLY')
     recovery, services = composition['recovery'], composition['services']
