@@ -1,5 +1,8 @@
 # Documentation
 
+[20December current: exact-runtime14 pre-acquire DB-drift prevention candidate, real concurrent
+write/crash qualification and RU-only review package; production unchanged, post-due PENDING](releases/2026-12-20-runtime14-preacquire-prevention.md).
+
 [20December current: targeted runtime14 unstarted-operation recovery, one operator-triggered issuance,
 COMMITTED/CLEANED3/3 and fresh NL1 client; own timers restored, R2 paused](releases/2026-12-20-production-renewal-recovery.md).
 

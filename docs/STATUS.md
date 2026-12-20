@@ -1,6 +1,35 @@
 # Текущее состояние / Current state
 
-## Current20December13:11UTC — production renewal and NL1 restored; R2 paused
+## Current20December — runtime14 pre-acquire prevention candidate; NOT_INSTALLED
+
+SOURCE/OFFLINE: exact installed runtime14 closure e9fd3175 plus installed api.pyz1f1d2c8e reproduce
+the race using a separate process committing a real admissible identity registration between final
+collection and native RU acquire. Baseline leaves RECOVERY_REQUIRED/STALE_NODE_STATE with no owners
+or material effects and blocks the next scheduled invocation. Separate candidatee286fc42 moves only
+the scheduled local pre-acquire validation before durable ACQUIRING, under the existing RU lock;
+intent/fsync still precedes ownership. A proven pre-intent refusal is NOT_STARTED, not ABORTED/NOOP,
+and does not replace the previous terminal transaction. The next fresh scheduled operation issues
+new materials and reaches COMMITTED/CLEANED3/3 while preserving the concurrent registration.
+Errors/crashes after intent retain recovery requirement and block automatic mutating replay.
+
+Qualification: 1 exact-baseline counterexample, 29 candidate cases, and 3 shared-fixture regressions;
+real SQLite/process/filesystem boundaries and five actual process exits/reconstructions. Mixed
+composition uses candidate RU and unchanged baseline NL1/NL2 in separate processes. Transport is
+stdio/Rpc and systemd is a Barrier double: no full SSH/systemd rollout or production acceptance.
+Private review packagecf062f2d contains versioned RU closure/configs and one proposed unit drop-in;
+NL source/config/pins remain unchanged. Versioned RU verifier/admission and actual activation remain
+unqualified. No deployment, manual renewal, new full KVM/images, finite successor or R2 natural-run.
+
+PRODUCTION read-only13:37UTC confirms unchanged runtime14/configs on all nodes. Renewal timer is
+enabled/waiting, OnUnitActiveSec15min; latest service13:36:43–55UTC exits0. This is not independent
+proof of new issuance. Latest strict material/client proof remains13:11:31/13:11:00, CRL27633,
+expiry20December17:07:27, due15:37:27UTC. First completed scheduled run after due remains PENDING;
+do not wait for it in this block or count NOOP as issuance. OWNER21December08:59:59/cutoff06:59:59
+and HTTP08:59:30 unchanged. NL2 trafficFAIL and historical incident/R2 UNKNOWN remain separate.
+R2 stays paused; laptop-off server autonomy is not established.
+See [candidate, exact qualification and rollout scope](releases/2026-12-20-runtime14-preacquire-prevention.md).
+
+## Historical20December13:11UTC — production renewal and NL1 restored; R2 paused
 
 PRODUCTION: explicit emergency recovery closes scheduled-1797767659-ad772f08916614ab as ABORTED,
 preserving STALE_NODE_STATE and its original transaction in a durable, separate recovery intent.

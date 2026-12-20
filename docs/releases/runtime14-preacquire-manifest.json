@@ -1,0 +1,46 @@
+{
+  "baseline_files": {
+    "credential_renewal.py": "7023c93815fab82460f5e539d6ba9e356e67a39543b0981d6526d589c18d22c9",
+    "expired_recovery.py": "6555e97250615f049acb18d88a88a5e07bb70e20feea101a3e5f800860c84631",
+    "gateway_set.py": "5d7b672e980376b59a625728745337cab04c46fd7daf2bb9b219788ffd9a9cb4",
+    "grant_cutover.py": "7ff7998b99fc3e315e9bc92c6786134f1de3a05a1849640ae9c81552a5ac142d",
+    "maintenance_policy.py": "4944dcc16769ccbd8bb46a926c088055743db264036dc704da42a6c75a537070",
+    "node.py": "c1f713069be5123dd4db1544a89800b2efc9422a1732dcec8ccfd0d485fb6d06",
+    "offline_handoff.py": "e5dcd526212f72f50b5193c0745d262f0a1cac3ead9c9345b9461507544e0802",
+    "production_controller.py": "1116e1949fd07b82ae91bba8b2e525490a53dc511fc61218a8145934f9162f8b",
+    "production_node.py": "5ac29e12c8a85c381f5f1948791b3aa87297f44028e55cb46fc67d86cd24c207",
+    "production_transport.py": "596120f562ea50ea13a29f143393db3688eeab845bf2fa19f47499fc0012c7ef",
+    "renewal_cli.py": "4e6ef83e5b238a4c8c5b07ef00d461e088fdf50ea44a404a60171b2f65130977",
+    "renewal_health.py": "5dc3f459be0dffebd36bfd2f3a56787c2373620d5c8f142cf891c392d98d3664",
+    "runtime_controller.py": "59604820123def4c6b705fdddcc3075613b7360134f7cc1c4714e68f61f28fb6",
+    "scheduled_evaluate.py": "53f5e256667b8724d344b216b4e51e1986c7ce8eadb875ab77f06d55fd866c0e"
+  },
+  "baseline_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+  "binding": "unbound",
+  "changed_files": [
+    "production_controller.py",
+    "production_node.py",
+    "runtime_controller.py"
+  ],
+  "operation_permit": null,
+  "production_configuration": "absent",
+  "protocol": "local-validated-intent-v1",
+  "schema": 1,
+  "source_files": {
+    "credential_renewal.py": "7023c93815fab82460f5e539d6ba9e356e67a39543b0981d6526d589c18d22c9",
+    "expired_recovery.py": "6555e97250615f049acb18d88a88a5e07bb70e20feea101a3e5f800860c84631",
+    "gateway_set.py": "5d7b672e980376b59a625728745337cab04c46fd7daf2bb9b219788ffd9a9cb4",
+    "grant_cutover.py": "7ff7998b99fc3e315e9bc92c6786134f1de3a05a1849640ae9c81552a5ac142d",
+    "maintenance_policy.py": "4944dcc16769ccbd8bb46a926c088055743db264036dc704da42a6c75a537070",
+    "node.py": "c1f713069be5123dd4db1544a89800b2efc9422a1732dcec8ccfd0d485fb6d06",
+    "offline_handoff.py": "e5dcd526212f72f50b5193c0745d262f0a1cac3ead9c9345b9461507544e0802",
+    "production_controller.py": "66514f66df8f13f28525087381c950ffc876c09a7b6728c9ded79597cf0c3d81",
+    "production_node.py": "8af87d7bee80d7c507314094ee8f767f621971a9cf895edbbb9f3993d6c35203",
+    "production_transport.py": "596120f562ea50ea13a29f143393db3688eeab845bf2fa19f47499fc0012c7ef",
+    "renewal_cli.py": "4e6ef83e5b238a4c8c5b07ef00d461e088fdf50ea44a404a60171b2f65130977",
+    "renewal_health.py": "5dc3f459be0dffebd36bfd2f3a56787c2373620d5c8f142cf891c392d98d3664",
+    "runtime_controller.py": "bd72d156cbbed96b407bcf6e1c9015eabef8246f9f05b61139cd99dfdeb07c96",
+    "scheduled_evaluate.py": "53f5e256667b8724d344b216b4e51e1986c7ce8eadb875ab77f06d55fd866c0e"
+  },
+  "source_sha256": "e286fc429f14b270b370af0bb1308aa1b8a13916f11c4634ca9e056d07d08575"
+}

@@ -10,6 +10,7 @@ from control.friends.restricted import ChallengeUnavailable, admission_policy, d
 from control.friends.restricted_admin import publish_crl
 from device_identity.device import DeviceIdentity
 from test_friends_restricted import configured, proof
+from activated_identity_fixture import activate
 
 
 @pytest.fixture
@@ -22,13 +23,6 @@ def activated(tmp_path):
 def grant_rows(service):
     with service.access.db() as database:
         return [tuple(row) for row in database.execute('SELECT * FROM restricted_grants ORDER BY device')]
-
-
-def activate(service):
-    device = DeviceIdentity.generate()
-    challenge = service.access.challenge(device.public_identity, device.wireguard_public_key, 'activate', service.access.invite())
-    service.access.complete(device.prove_transport_key(challenge['challenge']), 'activate')
-    return device
 
 
 def test_explicit_policy_and_legacy_compatibility():

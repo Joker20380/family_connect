@@ -23,6 +23,27 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected continuation frome6f38fa6: RUNTIME14-PREACQUIRE-DB-DRIFT-PREVENTION-R1 — SOURCE_FIXTURE_QUALIFIED / REVIEW_ONLY.**
+Completed: exact installed14-module/API baseline counterexample with synchronized process/real DB
+writer; separate hash-bound candidatee286fc42; native validation→durable intent→owner ordering;
+next fresh scheduled issuance COMMITTED/CLEANED3/3; registry preservation, uncertain-effect/no-replay,
+transaction-change and actual crash/reconstruction checks. Mixed RU-candidate/NL-baseline process
+qualification supports a concrete RU-only review package, not an all-node source rollout.
+Completion gate for this selected source block: executable derivation, exact-origin addressed
+qualification, private review inputs/preimages and public provenance/report; no production replacement.
+Not established: versioned RU source/unit/config verifier acceptance, actual systemd/SSH activation,
+production due issuance, or full R2. The review package is NOT_ADMITTED/NOT_APPLIED, not production GO.
+Historical scheduled-1797767659-ad772f08916614ab remains ABORTED with original STALE_NODE_STATE;
+its precise historical changed row remains UNKNOWN. Consumed recovery must not be replayed.
+Production post-due observation15:37:27UTC remains PENDING; latest actual timer read13:37 shows15min
+cadence and successful13:36:43–55 run, not new issuance proof. No manual renewal or waiting for tick.
+R2 remains paused. No new KVM3, images, natural-run or finite successor is selected.
+Final autonomy criterion remains **server-side renewal, directory, registration and necessary control
+operations continuing with the laptop powered off**; this source block does not prove it.
+See [prevention contract and review package](releases/2026-12-20-runtime14-preacquire-prevention.md).
+
+**Completed preceding emergency selection (not authority to replay):**
+
 **Selected override20December: emergency production renewal recovery — RECOVERED / R2_PAUSED.**
 The explicit latest authorization supersedes the older read-only incident boundary. Separate narrow
 runtime14 recovery closes the unstarted RU-acquire refusal without replay, database restoration,

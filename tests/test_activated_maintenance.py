@@ -14,7 +14,7 @@ from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 from control.friends.restricted import DOMAIN, PROTOCOL, activated_grant, delegation, iso, utc
 from device_identity.device import DeviceIdentity
 from test_friends_restricted import configured, proof
-from test_restricted_activation_policy import activate
+from activated_identity_fixture import activate
 
 
 MAINTENANCE = Path(__file__).resolve().parents[1] / 'deploy/friends/restricted/maintenance'
