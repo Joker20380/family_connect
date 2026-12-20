@@ -23,7 +23,25 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**Selected20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — INCOMPLETE / FINAL_IMAGE_GATES_PENDING.**
+**Selected20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — INCOMPLETE / ONE_DIAGNOSTIC_USED / LOGIN_START_UNKNOWN.**
+Current result supersedes the earlier preparation checkpoints below. Fresh isolated parent and exact
+preparer/final-image gates pass; source13bf6bb4 runs exactly one full-native technical KVM3 attempt,
+recovery-20261220-094151-6f6aa4ee. Seven APPLIED stages end at QUALIFY_CONSUMERS, collect+107.587913s.
+Full-login controller startup fails its real authorization RU read (REMOTE_REFUSED:RU:exit=255),
+without ready/install ACK. Durable login command stays UNKNOWN; missing-readback TypeError is secondary.
+SWITCH never runs; collect→exception120.746534s is not a SWITCH measurement or a deadline extension.
+Flush/shutdown3/3 and outer exit1/reap confirmed; controller cleanup proof remains UNKNOWN.
+No replay, second physical attempt, rollback or code change inside the operation; allowance is consumed.
+Exact evidence and read-only executable counterexample are preserved outside Git. Remaining work:
+qualify the independently owned controller's real authorization/SSH environment without weakening
+full admission; then reduce repeated same-boundary readbacks (57.900393s wall partition), preserving
+freshness/identity/causality. A further physical attempt requires new permission, not historical NEXT.
+Natural-run/R2 and server autonomy remain unproven; source integration is not physical acceptance.
+Production reconnect is independently rechecked09:31:56 and NL1 client09:35:18 passes. NEW OWNER
+21December08:59:59UTC, cutoff06:59:59; current material due20December11:39:36, expiry13:09:36.
+No manual renewal or new issuance claim; old route remains unextended and NL2 FAIL separate.
+
+Earlier preparation checkpoint (historical, not permission to rerun):
 Exact fresh-parent preparer has completed a real image build (zero boots). A newly reproduced
 technical-launcher regression would inject failures and restart: two SOURCE counterexamples retained,
 14 affected checks green after excluding fault injection/restart only from technical mode. Preserve

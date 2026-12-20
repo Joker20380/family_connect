@@ -1,5 +1,129 @@
 # 20 December — full executor login/timer integration checkpoint
 
+## Final selected-block result — one physical diagnostic, no SWITCH acceptance
+
+**Production observation:** NEW recovery-20261220-090544-1c6a81ae, OWNER deadline
+**21December08:59:59UTC**, HTTP08:59:30, grants/carriers09:00:00; organizational cutoff06:59:59.
+At09:23:20 the finite OWNER SSH process exits255 after server-not-responding; its already accepted
+Restart=on-failure policy reconnects09:23:25–27. No manual restart/replayed effect. New PID2748643,
+NRestarts1 and invocation1f8f0f93d48849ec820b6e9772bf6970 are independently bound to the unchanged
+finite configuration/deadline. Underlying timeout cause remains UNKNOWN, not a full-login lifetime PASS.
+The custom build preflight's zero-restart assumption refuses first; it is replaced only after fresh
+independent route/bindings/HTTP/load/timer/unchanged-strict verification09:31:56 by an exact verified
+current-identity check. No finite security guard is changed. Strict waits through RENEWAL_WRITER_ACTIVE
+within its existing bounded mode, then verifies the existing scheduled1797757748 transaction/CRL27632;
+this is not another issuance. Material expiry20December13:09:36, next due11:39:36 remain unchanged.
+Fresh existing-identity NL1 client09:35:18 passes profile200/import0/authentication, DNS3/3, HTTPS4/4,
+mux/expected egress and exit0. OLD remains unextended; NL2 trafficFAIL is separate. No future PASS.
+
+**Preparation:** the fresh isolated parent below passes the exact formerly failing preparer.
+Final source13bf6bb4137285aa4ab2215f4fc42d90b8ac5ec6 is rebuilt in77.603444s, exit0,51-file capsule,
+new preview-sandbox-39391e5377174968/test authority, no production credentials. Final-image import,
+PAM, agent binaries, SSHD configs, source/runtime/key custody and consumer-unit checks pass.
+A custom read-only check incorrectly expected fc-login/bash already installed; its refusal is retained.
+The actual install_native_session contract requires unused UID/GID993, absent home/linger and /bin/sh:
+those exact final-image prerequisites are independently confirmed. Installation/agent/PAM activation
+stay at their existing runtime positions; no prerequisite is moved out of the full collect clock.
+The final actual storage gate is14,526,885,888B (>12GiB),18,516,904 free inodes; OWNER reserve84,061s.
+Fresh forecast, exact image seals, preservation and host admission all pass before boot.
+
+**PHYSICAL:** exactly one full-native technical=True KVM3 run, operation
+recovery-20261220-094151-6f6aa4ee; no component/tail substitution, fault injection, retry, rollback or
+in-operation code change. Original live collection begins at guest monotonic126535223242ns and
+takes5.461237s. Candidate/native plan, authorization, durable checkpoints and stage work remain
+inside that original clock. Seven durable APPLIED stages end at QUALIFY_CONSUMERS; its successful
+accept_command_stage return is collect+107.587913s. The next stage is not accepted.
+
+First command-level refusal: **FULL_LOGIN_CONTROLLER_START_UNKNOWN**. The separately owned live
+controller writes **REMOTE_REFUSED:RU:exit=255** during its real authorization read, before ready
+and INSTALL_ACK. The command result retains UNKNOWN, no response, no readback and replay=false.
+The later verify_live call sees absent evidence and raises FULL_LOGIN_CURRENT_PROOF_UNAVAILABLE:TypeError;
+that is secondary, not the initial cause. The outer launcher reports
+ISSUANCE_NATIVE_TECHNICAL_NOT_COMPLETED_NO_REPLAY. The precise SSH refusal cause is UNKNOWN;
+missing controller environment/agent custody is a question to qualify, not a proven diagnosis.
+
+Login dispatch begins collect+116.607690s, returns UNKNOWN at+119.967788s; failed readback ends
++120.731283s, executor exception at+120.746534s. No install ACK/witness or login APPLIED is claimed.
+SWITCH, four successor bindings, ordered timer holds, writer/HTTP drain and own-timer restore are
+**NOT_RUN**. Independent controller exit/descriptor-cleanup proof is **UNKNOWN**; later VM shutdown
+does not manufacture it. Full collect→SWITCH inside120s is **not measured/not achieved**.
+No new modifying effect follows the refusal or original deadline. Natural-run was not entered.
+
+Outer worker OS exit1 is independently observed/reaped, publication_error=null, worker_stopped=true.
+All three guests acknowledge flush and report GRACEFUL_POWEROFF; host process cleanup confirms no
+remaining guests. Flush/shutdown durations are UNKNOWN, not zero. Aggregate lifecycle process_evidence
+remains UNKNOWN. Host acceptance is NO_GO/NATIVE_FULL_PHYSICAL_VALIDATION_FAILED. Full host span is
+252.398625s, including setup; it is not the successor120s budget. Sandbox production connections/
+mutations are **0/0**. Failed images, authority and UNKNOWN are retained; there is no second attempt.
+
+### Actual call map and timing
+
+`owner_week_issuance_launch.host → admitted_host → inside → run_native_executor`
+uses genuine initial fixture setup/schedule, then `issuance-native-runner-start → run_native_executor
+→ native_executor_request → full collect → native plan/admission/signed authorization → StageExecutor`.
+`continue_native_execution(technical=True) → execute_native_stage → DurableDispatch → independent
+readback/resolve → accept_command_stage → collect_boundary` reaches the full login dispatch.
+`PinnedPrimitives.prepare_login_launcher → full_login.prepare → systemd-run controller → serve
+→ StageExecutor.from_native_context → FullLifetimeController → FullContext.controller_scope
+→ executor.authorize → verify_disposable_environment → RU read` is the observed failing branch.
+Thus actual reconstruction is exercised, but continuation with proven live controller is not qualified.
+Source/offline repeated inspect, history/fresh-readback separation remain qualified by earlier tests;
+this full physical run does not reach successful login resolve/repeated inspect or cleanup acceptance.
+
+The existing native_execution_timing records45,387 main-runner spans plus the separate controller
+stream. The following is one disjoint wall-clock partition of collect→exception, not a sum of
+inclusive function spans. Priority: fsync, ledger IO, authorization, command/result intervals,
+other independent/boundary reads, then unattributed gaps. Controller work overlaps the parent
+command wait and is not added again. Workload is idle/no external client load, not zero internal work.
+
+| Disjoint measured interval class | Seconds | Qualification |
+| --- | ---: | --- |
+| Commands/dispatch bodies | 32.680810 | Includes native read-only commands; not proof of APPLIED |
+| Independent/boundary readbacks | 57.900393 | Same-boundary nested reads counted once |
+| Admission/authorization checks | 17.431543 | Includes actual signature/target checks, no off-clock relocation |
+| Durable ledger IO, excluding fsync | 2.595948 | Existing ledger only |
+| fsync wall intervals | 3.096750 | Excluded from all other rows |
+| Other work/unattributed gaps | 7.041090 | Internal composition/profiler cost not independently separated |
+| Total collect→exception | 120.746534 | SWITCH NOT_RUN; not a successful budget |
+
+Stage envelopes (subsets, never added to the table): QUALIFY_CONSUMERS33.392329s,
+VERIFY_NEW_ROUTE18.299336s, STAGE_NEW_ROUTE18.094328s. Real command boundaries relative to collect:
+NL1 grants18.304708→19.355220s; NL2 grants22.693995→23.638853s; route prepare29.633485→33.134357s;
+forward38.473251→41.277627s; stage consumers68.162279→72.780453s; qualification87.217964→105.413812s.
+Those command completion boundaries are diagnostic; independent resolutions supply the seven
+accepted stage records. No dispatch timestamp substitutes for SWITCH.
+
+Concrete next optimization after correcting/qualifying controller authorization: consolidate repeated
+authenticated same-boundary readbacks (57.900393s) into independently nonce-bound batch observations,
+preserving each command/source/identity check and not caching through lifetime loss. The actual
+qualification command alone consumes18.195848s; measure its physical subprocess/read costs rather
+than claiming local microbenchmark savings. No optimization or second VM is performed in this run.
+
+### Evidence, preservation and remaining boundary
+
+Private root: continuity-full-20261220T0903Z/single-pass. `physical_counterexample.py` is an executable
+read-only check of the actual retained failure/UNKNOWN/absent ACK/no-second-attempt chain; it does
+not rerun an effect. `shutdown-readonly` extracts receipts with debugfs after confirmed shutdown;
+original disk inode/size/mtime remain unchanged. `full-timings.json` SHA256
+07b6051bf9d7f62a031b6e9f10f65c20f0ab83f2e561a76b47d04ae292eb7640 contains all measured boundaries.
+Host preservation verifies42 pins/19 historical images/3 retained failure images unchanged.
+The broader protected registry additionally retains43 pins,65 historical CAS, existing archives,
+new authority/manifests and all UNKNOWN. Obsolete unbooted images are losslessly archived after
+decoded hash/size/stable-original/fsync checks. The initial stat-check refusal is retained and
+reconciled by independent archive verification, not recompression/replay. Only own reproducible
+scratch is retired; no protected authority or uncertain physical image is removed.
+
+SOURCE: full-login v4/full timers are wired, production callers/frozen pins unchanged. OFFLINE:
+24 parent/capsule checks and14 affected technical-launch tests pass; unchanged large suites not rerun.
+PHYSICAL: exact preparer plus one full run as recorded, login startup UNKNOWN and SWITCH NOT_RUN.
+PRODUCTION: separately qualified finite continuity/client observation above, no R2 derivative deployed.
+Remaining: successful full controller authorization/lifetime and repeated-inspect/fresh-observation/
+reconstruction qualification, successful original120s SWITCH+bindings+restore+cleanup, then separately
+authorized natural-run/full R2 gates. Laptop-off renewal/directory/registration/control autonomy is
+still the explicit final criterion in PLAN, not proven by this finite channel or diagnostic.
+The single diagnostic allowance is consumed; a new physical attempt needs new authorization.
+No product version, release artifact, deployment or rollback changes accompany this checkpoint.
+
 ## Prelaunch technical-mode regression — reproduced and fixed before any boot
 
 The exact full preparer actually completes with fresh isolated parent: all three final role images

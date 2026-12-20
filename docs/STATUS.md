@@ -1,6 +1,30 @@
 # Текущее состояние / Current state
 
-## Current20December — exact preparer built images; technical launch regression fixed before boot
+## Current20December — continuity confirmed; one full diagnostic consumed, login startup UNKNOWN
+
+Production: finite NEW recovery-20261220-090544-1c6a81ae remains the selected channel;
+OWNER expires **21December08:59:59UTC**, HTTP08:59:30, grants/carriers09:00:00.
+After automatic on-failure reconnect09:23:25 (SSH timeout/exit255, underlying cause UNKNOWN),
+bounded strict/bindings/HTTP/load/own-timers readback09:31:56 passes. Existing-identity NL1 client
+09:35:18 again passes DNS3/3, HTTPS4/4, mux/expected egress and exit0. No manual restart/renewal.
+Material remains CRL27632, expiry20December13:09:36/due11:39:36; no later issuance is claimed.
+OLD remains unextended; NL2 trafficFAIL is separate. Finite reconnect is not continuous login proof.
+
+Fresh isolated rendering parent and exact preparer pass; final capsule has51 files. The exact-source
+rebuild exits0 in77.603444s; final image prerequisites and actual14,526,885,888B (>12GiB) gate pass.
+Exactly one full KVM3 technical attempt runs on source13bf6bb4137285aa4ab2215f4fc42d90b8ac5ec6:
+recovery-20261220-094151-6f6aa4ee. Seven stages are APPLIED through QUALIFY_CONSUMERS at
+collect+107.587913s. PREPARE_LOGIN_LAUNCHER fails: controller authorization read of RU exits255,
+no ready/install ACK; durable command remains UNKNOWN. Later missing-readback TypeError is secondary.
+SWITCH/bindings/ordered holds/drain/restore/controller-cleanup acceptance are NOT_RUN/UNKNOWN;
+collect→exception120.746534s is not collect→SWITCH. No replay, second attempt or in-operation patch.
+Outer worker exit1/reap, three acknowledged flushes/graceful shutdowns and process cleanup confirmed;
+aggregate lifecycle proof remains UNKNOWN. Production connections/mutations0/0; authority/images retained.
+Full login/timers remain source-wired, but physical full-login admission and reconstruction with a
+surviving controller remain unqualified. Natural-run, full R2 and laptop-off autonomy remain open.
+See [the task report and disjoint timing table](releases/2026-12-20-full-executor-login-timer.md).
+
+## Earlier20December — exact preparer built images; technical launch regression fixed before boot
 
 The fresh-parent full preparer completes actual image construction, with native final-image checks
 and no physical launch. Before launch, an executable SOURCE counterexample reveals technical mode
@@ -11,7 +35,7 @@ configuration/full-launcher tests pass. No R2 guard, clock or effect replay allo
 Those unbooted images are not launched with stale bytes; own lossless archive/verified scratch
 retirement preserves authority/evidence before a fresh exact-capsule build. KVM allowance unused.
 
-## Current20December — fresh isolated rendering-parent gate passes; images/VM pending
+## Earlier20December — fresh isolated rendering-parent gate passes; images/VM pending
 
 Production continuity below is confirmed, with new OWNER21December08:59:59UTC and fresh NL1 PASS.
 Separate fresh rendering parent preview-isolated-parent-7f72d5f1d0754493 is initialized from approved
@@ -25,7 +49,7 @@ Final image prerequisites/storage and the single unused full KVM diagnostic rema
 rendering input is neither a live disposable predecessor nor full admission. No full collect clock
 has started, and natural-run/R2/autonomy remain unproven.
 
-## Current20December09:13UTC — finite production continuity and fresh NL1 client confirmed
+## Earlier20December09:13UTC — finite production continuity and fresh NL1 client confirmed
 
 Priority changed from disposable development to production continuity after the organizational cutoff.
 Fresh09:04 strict confirms CRL27631/CLEANED3/3, live19December predecessor and four bindings.

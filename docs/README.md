@@ -1,7 +1,7 @@
 # Documentation
 
-[20December: full-disposable ordered timer source integration and isolated systemd readers;
-full login integration remains open, no KVM diagnostic or R2 acceptance](releases/2026-12-20-full-executor-login-timer.md).
+[20December: finite production continuity confirmed; fresh isolated parent and one full KVM3
+diagnostic, login controller startup UNKNOWN before SWITCH; no R2 acceptance](releases/2026-12-20-full-executor-login-timer.md).
 
 [19December: recurring finite expiry, fresh finite recovery and real automatic issuance;
 independent client result and remaining continuity limit](releases/2026-12-19-vpn-incident-recovery.md).
