@@ -141,6 +141,8 @@ def process_sample(native_consumer=None):
                 '--config', runtime.native.BASE + '/controller-fleet.json'],
                [interpreter, '-E', '-s', '-B', runtime.native.RUNTIME + '/runtime_controller.py',
                 '--config', runtime.native.BASE + '/controller-fleet.json', '--mode', 'scheduled']]
+    if runtime.mixed_runtime.selected() is not None:
+        allowed = [runtime.mixed_runtime.renewal_argv(), runtime.mixed_runtime.child_argv()]
     boot_id = boot()
     result = process_evidence.sample(Path('/proc').iterdir(), allowed, boot_id, native_consumer=native_consumer)
     if boot() != boot_id:

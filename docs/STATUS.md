@@ -1,6 +1,25 @@
 # Текущее состояние / Current state
 
-## Current20December20:10 — candidate scheduled issuance accepted; derived reader qualified, KVM NOT_RUN
+## Current20December21:18 — mixed disposable profile qualified; final images pending
+
+Separate `fc-disposable-mixed-runtime-v1` reproduces the old `NATIVE_RUNTIME_PROFILE_LAYOUT`
+refusal and explicitly binds RU renewal candidatee286fc42, RU directory/control baselinee9fd3175,
+and baseline NL1/NL2. API1f1d2c8e and serializer9a0df90f are independently pinned; the historical
+baseline profile and frozen helpers remain unchanged. Simulation-only provenance is mandatory.
+44 addressed tests pass, including actual full-executor catalog/clock reconstruction and role/source
+negatives. An isolated network-none preparer checks real fourteen-module imports, generated configs,
+exact renewal/directory argv and fresh test materials; this is SOURCE, not final-image or R2 acceptance.
+Consumer sample v2 additionally records disjoint writer sleeps and PID/InvocationID/start/exit samples.
+
+Storage work preserves full failure-image bytes and UNKNOWN: three raw images have verified zstd
+restoration; exact duplicate packaging files are removed only when matched to retained installers.
+Further qualified CAS repacking is in progress. Actual post-image >12GiB gate and the one authorized
+full diagnostic remain NOT_RUN. Production schedule read21:08:07 shows renewal21:07:05–21:07:14 exit0,
+**before due21:07:37**; this is not post-due issuance. Last accepted CRL27635 expires22:37:37UTC.
+OWNER21December08:59:59/cutoff06:59:59 unchanged; no production mutation, observer replay or manual renewal.
+See [mixed-profile diagnostic report](releases/2026-12-20-mixed-runtime-r2-diagnostic.md).
+
+## Historical20December20:10 — candidate scheduled issuance accepted; derived reader qualified, KVM NOT_RUN
 
 Actual candidate timer invocation **18:36:58.832188–18:38:19.791800UTC** produced new operation
 **scheduled-1797791819-aaf9cf951d8cc638**, CRL27634→27635, COMMITTED/CLEANED3/3, no owners,

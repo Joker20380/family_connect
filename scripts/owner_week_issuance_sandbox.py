@@ -16,6 +16,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import owner_week_successor as core
 from scripts import owner_week_root_sandbox as native
+from scripts import owner_week_mixed_runtime as mixed_runtime
 
 LAUNCHER = '/var/lib/fc-profile-control/mesh-serialization-ea1bfc9/run_serialized_renewal.py'
 LAUNCHER_SHA = '9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353'
@@ -179,7 +180,7 @@ def materials(root, source_files, *, now=None):
             services = ['fc-test-gateway.service']
         config = dict(schema=1, role='RU' if role == 'RU' else 'NL', live=str(folder / 'live'),
             state=str(folder / 'state'), database=database, anchor=str(folder / 'anchor.pub'),
-            anchor_sha256=core.digest(anchor_raw), api_archive=native.PUBLIC + '/api.pyz', api_sha256=native.API_SHA,
+            anchor_sha256=core.digest(anchor_raw), api_archive=native.PUBLIC + '/api.pyz', api_sha256=mixed_runtime.api_sha(native.API_SHA),
             service_units=services, source_files=source_files, source_sha256=native.SOURCE_SHA,
             admission_mode='all_activated', gateway_ids=identities, gateway_slot='RU' if role == 'RU' else
             'NL' if role == 'NL1' else 'NL2')
@@ -547,7 +548,7 @@ def canonical_snapshot(root, role, request):
     source = Path(__file__).resolve().parents[1] / 'control/friends/profile_snapshot.py'
     core.require(core.digest(source.read_bytes()) == SNAPSHOT_SOURCE_SHA, 'ISSUANCE_CANONICAL_SNAPSHOT_PIN')
     archive_path = Path(native.PUBLIC) / 'api.pyz'
-    core.require(core.digest(archive_path.read_bytes()) == native.API_SHA, 'ISSUANCE_API_PIN')
+    core.require(core.digest(archive_path.read_bytes()) == mixed_runtime.api_sha(native.API_SHA), 'ISSUANCE_API_PIN')
     with zipfile.ZipFile(archive_path) as archive:
         core.require(core.digest(archive.read('control/friends/profile_store.py')) == PROFILE_STORE_SHA,
                      'ISSUANCE_PROFILE_STORE_PIN')

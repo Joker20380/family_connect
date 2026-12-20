@@ -202,6 +202,9 @@ def validate_substantive(report):
         '/opt/apps/family_connect/friends-access/venv/bin/python', '-E', '-s', '-B',
         runtime.native.RUNTIME + '/runtime_controller.py', '--config',
         runtime.native.BASE + '/controller-fleet.json', '--mode', 'scheduled']
+    if runtime.mixed_runtime.selected() is not None:
+        launcher_argv = runtime.mixed_runtime.renewal_argv()
+        controller_argv = runtime.mixed_runtime.child_argv()
     parent, child = processes.validate(report, launcher_argv, controller_argv, renewal)
     require(report['sandbox_operation'] == route['identity']['operation'] == observation['identity']['operation'],
         'ISSUANCE_SANDBOX_OPERATION_BINDING')

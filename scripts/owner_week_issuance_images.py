@@ -600,7 +600,23 @@ def offline_image(root, image, role, manifest):
             path = extracted / runtime.native.RUNTIME.lstrip('/') / name
             sandbox.require(issuance.core.digest(path.read_bytes()) == expected, 'ISSUANCE_IMAGE_RUNTIME_HASH')
         sandbox.require(issuance.core.digest((extracted / runtime.native.PUBLIC.lstrip('/') / 'api.pyz').read_bytes()) ==
-                        runtime.native.API_SHA, 'ISSUANCE_IMAGE_API_HASH')
+                        runtime.mixed_runtime.api_sha(runtime.native.API_SHA, extracted), 'ISSUANCE_IMAGE_API_HASH')
+        mixed = runtime.mixed_runtime.selected(extracted)
+        if mixed is not None:
+            runtime.mixed_runtime.files(extracted, role, mixed)
+            if role == 'RU':
+                candidate = runtime.mixed_runtime.PACKAGE.lstrip('/')
+                baseline = runtime.mixed_runtime.BASE.lstrip('/')
+                expected = runtime.mixed_runtime.configs(issuance.read(extracted/baseline/'node-fleet.json'),
+                    issuance.read(extracted/baseline/'controller-fleet.json'), mixed)
+                for name in ('node', 'controller'):
+                    path = extracted/candidate/(name+'-fleet.json')
+                    sandbox.require(issuance.read(path) == expected[name], 'MIXED_RUNTIME_IMAGE_CONFIG')
+                import shlex
+                for name, consumer in (('credential-renewal','renewal'), ('restricted-directory-sync','directory')):
+                    raw = (extracted/('etc/systemd/system/family-connect-'+name+'.service')).read_text()
+                    sandbox.require('ExecStart='+shlex.join(audit['exec_argv'][consumer])+'\n' in raw,
+                        'MIXED_RUNTIME_IMAGE_EXECSTART')
         for entry in ('passwd', 'group'):
             sandbox.require(any(line.startswith('family-restricted:') and ':991:' in line
                 for line in (extracted / 'etc' / entry).read_text().splitlines()), 'ISSUANCE_IMAGE_IDENTITY')

@@ -18,6 +18,7 @@ from scripts import owner_week_adapter as adapter
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_preflight as preflight
 from scripts import owner_week_successor as core
+from scripts import owner_week_mixed_runtime as mixed_runtime
 
 
 SCHEMA = 'fc-owner-scoped-native-plan-v1'
@@ -82,6 +83,9 @@ def disposable_runtime_profile(previous):
     core.require(previous.origin in ('OFFLINE_ACCEPTED_GENERATION', 'DISPOSABLE_BASELINE',
         'DISPOSABLE_ACCEPTED_GENERATION') and previous.descriptor.value['simulation_only'] is True,
         'NATIVE_RUNTIME_PROFILE_PRODUCTION_FORBIDDEN')
+    original = profile
+    if any('mixed_runtime' in value for value in profile.values()):
+        profile = mixed_runtime.validate_profile(profile)
     core.require(set(profile) == {'RU', 'NL1', 'NL2'}, 'NATIVE_RUNTIME_PROFILE_ROLES')
     for role, value in profile.items():
         core.require(value['schema'] == 'fc-disposable-native-runtime-binding-v1' and value['role'] == role and
@@ -104,7 +108,7 @@ def disposable_runtime_profile(previous):
     core.require(len({value['source_capsule_sha256'] for value in profile.values()}) == 1 and
         re.fullmatch('[a-f0-9]{64}', profile['RU']['source_capsule_sha256']) is not None,
         'NATIVE_RUNTIME_PROFILE_CAPSULE')
-    return copy.deepcopy(profile)
+    return copy.deepcopy(original)
 
 
 def disposable_layout(source, profile):
@@ -146,7 +150,8 @@ for _fc_expected in _fc_native_binding['configurations'].values():
   if _fc_hashlib.sha256(_fc_bytes).hexdigest()!=_fc_expected['sha256']:raise RuntimeError('NATIVE_RUNTIME_CONFIG_CHANGED')
  finally:_fc_os.close(_fc_fd)
 '''.replace('PROFILE', repr(profile))
-    result = prefix + source
+    extension = mixed_runtime.reader_prefix(profile) if 'mixed_runtime' in profile['RU'] else ''
+    result = prefix + extension + source
     compile(result, '<disposable-native-layout>', 'exec')
     return result
 

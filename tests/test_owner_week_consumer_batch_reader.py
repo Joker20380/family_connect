@@ -82,7 +82,7 @@ def proof():
                         MainPID='0', Result='success', ExecMainStatus='0', InvocationID='fixed',
                         ExecMainStartTimestampMonotonic='1', ExecMainExitTimestampMonotonic='2') for name in names}
     observed = dict(units=states, timers={}, monotonic_ns=30, live={}, unit_samples=dict(
-        provenance=provenance, samples=[dict(sequence=0, started=1, finished=10, states=copy.deepcopy(states)),
+        provenance=provenance, waits=[], samples=[dict(sequence=0, started=1, finished=10, states=copy.deepcopy(states)),
                                        dict(sequence=1, started=11, finished=20, states=copy.deepcopy(states))]))
     for state in observed['units'].values():
         state.pop('ExecMainStartTimestampMonotonic')
@@ -96,6 +96,23 @@ def test_history_is_pure_and_not_a_fresh_sample():
     batch.verify(observed, source)
     batch.verify(observed, source)
     assert json.dumps(observed, sort_keys=True) == before
+
+
+def test_writer_wait_intervals_are_disjoint_and_bound_to_samples():
+    source, observed = proof()
+    samples = observed['unit_samples']['samples']
+    first = copy.deepcopy(samples)
+    for sample in samples:
+        sample['sequence'] += 2
+        sample['started'] += 40
+        sample['finished'] += 40
+    observed['unit_samples']['samples'] = first + samples
+    observed['monotonic_ns'] = 80
+    observed['unit_samples']['waits'] = [dict(after_sequence=1, started=21, finished=40)]
+    batch.verify(observed, source)
+    observed['unit_samples']['waits'][0]['finished'] = 42
+    with pytest.raises(core.Rejected, match='CONSUMER_WAIT_INTERVAL'):
+        batch.verify(observed, source)
 
 
 @pytest.mark.parametrize('fault', ['source', 'sequence', 'time', 'identity', 'completed-run', 'result', 'busy', 'missing'])

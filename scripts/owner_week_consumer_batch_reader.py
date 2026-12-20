@@ -8,10 +8,11 @@ from scripts import owner_week_successor as core
 from scripts import owner_week_command_acceptance as native
 
 
-SCHEMA = 'fc-consumer-unit-samples-v1'
+SCHEMA = 'fc-consumer-unit-samples-v2'
 STAGES = ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'SWITCH_CONSUMERS', 'VERIFY_BINDINGS')
 SAMPLE = r'''
 consumer_samples=[]
+consumer_waits=[]
 def consumer_sample(names):
  names=list(names)
  require(names and len(names)==len(set(names)),'CONSUMER_SAMPLE_NAMES')
@@ -54,7 +55,9 @@ while True:
   units.update(after)
   break
  require(time.monotonic()<deadline,'CONSUMER_SNAPSHOT_WRITER_BUSY')
+ wait_started=time.monotonic_ns()
  time.sleep(.1)
+ consumer_waits.append(dict(after_sequence=len(consumer_samples)-1,started=wait_started,finished=time.monotonic_ns()))
 units={unit:{key:value for key,value in state.items() if key in CR_PROPS} for unit,state in units.items()}
 timer_states={unit:{key:value for key,value in state.items() if key in CR_PROPS} for unit,state in timer_states.items()}
 '''
@@ -73,7 +76,7 @@ def derive(remote, reader, units_reader):
     body = SAMPLE + validator + '\n' + reader.replace(units_reader, UNITS, 1)
     provenance = dict(schema=SCHEMA, remote_sha256=core.digest(remote.encode()),
         baseline_sha256=core.digest(reader.encode()), body_sha256=core.digest(body.encode()))
-    return body + '\nobservation["unit_samples"]=dict(provenance=' + repr(provenance) + ',samples=consumer_samples)\n'
+    return body + '\nobservation["unit_samples"]=dict(provenance=' + repr(provenance) + ',samples=consumer_samples,waits=consumer_waits)\n'
 
 
 @lru_cache(maxsize=8)
@@ -87,6 +90,8 @@ def source_provenance(source):
 def verify(observation, source):
     try:
         return verify_samples(observation, source)
+    except core.Rejected:
+        raise
     except (KeyError, TypeError, IndexError, ValueError) as error:
         raise core.Rejected('CONSUMER_SAMPLE_MALFORMED') from error
 
@@ -97,6 +102,13 @@ def verify_samples(observation, source):
                  'CONSUMER_SAMPLE_PROVENANCE')
     samples = proof['samples']
     core.require(type(samples) is list and samples, 'CONSUMER_SAMPLE_MISSING')
+    waits = proof['waits']
+    core.require(type(waits) is list and len(waits) == max(0, len(samples)//2-1), 'CONSUMER_WAIT_COUNT')
+    for index, wait in enumerate(waits):
+        sequence = index*2+1
+        core.require(wait['after_sequence'] == sequence and type(wait['started']) is int and
+            type(wait['finished']) is int and samples[sequence]['finished'] <= wait['started'] <=
+            wait['finished'] <= samples[sequence+1]['started'], 'CONSUMER_WAIT_INTERVAL')
     last = 0
     for index, sample in enumerate(samples):
         core.require(sample['sequence'] == index and type(sample['started']) is int and

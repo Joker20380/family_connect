@@ -23,6 +23,21 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected mixed-runtime preparation → one conditional full diagnostic (not yet consumed).**
+Versioned simulation-only profile qualifies the role-specific RUcandidate/NLbaseline map, exact API,
+serializer, controller/node configs and independent import/source checks. 44 addressed tests and a
+real isolated preparer pass; no production authorization follows from this profile. Historical
+baseline, receipts and frozen pins are unchanged. Next: finish lossless storage representation work,
+fresh forecast, final-image preboot and actual >12GiB admission, then the single full technical run.
+Preserve original120s/2s guards; stop after SWITCH/independent bindings/own restore/controller cleanup,
+before OBSERVE. No natural-run, production successor, retry or code modification inside the operation.
+Production21:07:05 timer invocation precedes due21:07:37; check a completed actual post-due result
+at a suitable work boundary, without waiting or manual renewal. Autonomy still requires server
+renewal, directory, registration and necessary control operations with the laptop off.
+See [current qualification and diagnostic record](releases/2026-12-20-mixed-runtime-r2-diagnostic.md).
+
+**Previous selection (historical checkpoint):**
+
 **Selected candidate-issuance acceptance + consumer readback batching: addressed qualification complete;
 conditional full KVM diagnostic NOT_RUN.** Candidate scheduled operation1797791819-aaf9cf951d8cc638
 is independently accepted: timer invocation bound to candidate, CRL27635/COMMITTED/CLEANED3/3,

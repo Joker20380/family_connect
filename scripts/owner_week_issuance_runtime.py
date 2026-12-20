@@ -12,6 +12,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import owner_week_issuance_sandbox as issuance
 from scripts import owner_week_root_sandbox as native
+from scripts import owner_week_mixed_runtime as mixed_runtime
 
 ROOT = Path('/opt/fc-issuance')
 HELPER = Path('/opt/apps/family_connect/friends-restricted/bin/credential-node-rpc')
@@ -22,6 +23,7 @@ PUBLISHER_SHA = '968216f5ddc5442229d667e07ce1a9bbd038a9574e0edd8709f396980d0c39f
 NATIVE_EXECUTION_TIMEOUT = 22000
 SNAPSHOT = Path('/etc/fc-profile-snapshot.json')
 SOURCE_FILES = ('scripts/owner_week_issuance_runtime.py', 'scripts/owner_week_issuance_sandbox.py',
+                'scripts/owner_week_mixed_runtime.py',
                 'scripts/owner_week_adapter.py', 'scripts/owner_week_production_backend.py',
                 'scripts/owner_week_backend_primitives.py', 'scripts/owner_week_durable_ledger.py',
                 'scripts/owner_week_production_contract.py', 'scripts/owner_week_transition_evidence.py',
@@ -66,7 +68,7 @@ def snapshot_module():
                           'ISSUANCE_PROFILE_STORE_ORIGIN')
     import zipfile
     archive_path = Path(native.PUBLIC) / 'api.pyz'
-    issuance.core.require(issuance.core.digest(archive_path.read_bytes()) == native.API_SHA, 'ISSUANCE_API_PIN')
+    issuance.core.require(issuance.core.digest(archive_path.read_bytes()) == mixed_runtime.api_sha(native.API_SHA), 'ISSUANCE_API_PIN')
     with zipfile.ZipFile(archive_path) as archive:
         issuance.core.require(issuance.core.digest(archive.read('control/friends/profile_store.py')) ==
                               issuance.PROFILE_STORE_SHA, 'ISSUANCE_PROFILE_STORE_PIN')
@@ -216,6 +218,7 @@ def install_config_paths(role='RU'):
     if role == 'RU':
         issuance.core.require(issuance.core.digest(Path(issuance.LAUNCHER).read_bytes()) == issuance.LAUNCHER_SHA,
                               'ISSUANCE_SERIALIZED_PIN')
+        mixed_runtime.install_configs()
     return {str(base / name): issuance.core.digest((base / name).read_bytes()) for name in configurations}
 
 
@@ -251,13 +254,35 @@ def native_runtime_binding(role):
         coordinator = controller['coordinator_state']
         issuance.core.require(coordinator == str(ROOT / 'coordinator') and
             controller['node_config'] == str(Path(native.BASE) / 'node-fleet.json'), 'ISSUANCE_VERIFIER_CONTROLLER_LAYOUT')
-    return dict(schema='fc-disposable-native-runtime-binding-v1', role=role, read_only=True,
+    result = dict(schema='fc-disposable-native-runtime-binding-v1', role=role, read_only=True,
         scope='DISPOSABLE_RUNTIME_CONFIGURATION_ONLY', production_authorization=False,
         boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
         configurations=configurations, source_sha256=native.SOURCE_SHA, source_capsule_sha256=issuance.core.digest(
             issuance.core.canonical(capsule)), live=node['live'], state=node['state'], coordinator=coordinator,
         package=native.BASE, interpreter='/opt/apps/family_connect/friends-access/venv/bin/python',
         publisher_unit=None if role == 'RU' else 'fc-test-gateway.service')
+    spec = mixed_runtime.selected()
+    if spec is not None:
+        issuance.core.require(issuance.read('/opt/fc-test/source-audit.json')['mixed_runtime'] == spec,
+            'MIXED_RUNTIME_AUDIT_CHANGED')
+        mixed_runtime.files(Path('/'), role, spec)
+        for package in ([mixed_runtime.BASE, mixed_runtime.PACKAGE] if role == 'RU' else [mixed_runtime.BASE]):
+            program = ('import importlib,json,sys;sys.path.insert(0,sys.argv[1]);'
+                'print(json.dumps({name:importlib.import_module(name[:-3]).__file__ for name in json.loads(sys.argv[2])}))')
+            child = subprocess.run([result['interpreter'], '-I', '-B', '-c', program, package+'/renewal',
+                json.dumps(sorted(spec['baseline_files']))], capture_output=True, timeout=15)
+            issuance.core.require(child.returncode == 0 and json.loads(child.stdout) ==
+                {name:package+'/renewal/'+name for name in spec['baseline_files']}, 'MIXED_RUNTIME_IMPORT_ORIGINS')
+        mixed_runtime.files(Path('/'), role, spec)
+        candidate_configs = {}
+        if role == 'RU':
+            expected = mixed_runtime.configs(node, controller, spec)
+            for name in ('node', 'controller'):
+                path = Path(mixed_runtime.PACKAGE)/(name+'-fleet.json')
+                issuance.core.require(issuance.read(path) == expected[name], 'MIXED_RUNTIME_CONFIG_CONTENT')
+                candidate_configs[path.name] = dict(path=str(path), **issuance.core.binding(path))
+        result = mixed_runtime.extend(result, spec, candidate_configs)
+    return result
 
 
 def renewal_units(audit, properties, *, native_mode=False):
@@ -376,6 +401,8 @@ def stage_guest_payload(root, destination, role, *, audit=None, properties=None,
         shutil.copytree(native.PUBLIC, public)
         for path in (public, *(entry for entry in public.rglob('*') if entry.is_dir())):
             path.chmod(0o755)
+        if audit.get('mixed_runtime') is not None:
+            mixed_runtime.stage_overlay(destination, role, audit['mixed_runtime'])
         if role == 'RU':
             issuance.write(destination / issuance.LAUNCHER.lstrip('/'), Path(issuance.LAUNCHER).read_bytes())
             for name in ('controller-fleet.json', 'node-fleet.json', 'gateway-routes.json'):

@@ -94,7 +94,7 @@ def snapshot_source(location):
 def source_manifest():
     root = Path(__file__).resolve().parent
     modules = (adapter, primitives, primitives.preflight, ledger, contract, core, transition, generation,
-               operator_approval, native_plan, login_adapter, command_acceptance, consumer_batch,
+               operator_approval, native_plan, native_plan.mixed_runtime, login_adapter, command_acceptance, consumer_batch,
                command_acceptance.processes, command_acceptance.lifecycle_reader, full_timers, full_timers.timers,
                full_login, full_login.protocol, full_login.protocol.lifetime, full_login.derivative,
                full_login.component, full_login.component.lifetime.probe, full_login.derivative.review)
