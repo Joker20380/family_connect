@@ -36,6 +36,10 @@ at a suitable work boundary, without waiting or manual renewal. Autonomy still r
 renewal, directory, registration and necessary control operations with the laptop off.
 See [current qualification and diagnostic record](releases/2026-12-20-mixed-runtime-r2-diagnostic.md).
 
+Preboot follow-up: first real NL receiver rejected the private source-selector path under UID991.
+Public source-only selector moved outside the private authority directory and checked under UID991;
+fresh final-image preparation is still required. Preserve the refused preparation, do not boot it.
+
 **Previous selection (historical checkpoint):**
 
 **Selected candidate-issuance acceptance + consumer readback batching: addressed qualification complete;

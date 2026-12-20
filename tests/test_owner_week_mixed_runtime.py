@@ -91,3 +91,15 @@ def test_mixed_full_catalog_and_original_clock_reconstruction(profile, monkeypat
     monkeypatch.setattr(fixtures, 'offline_runtime_profile', lambda: copy.deepcopy(profile))
     executor = request.getfixturevalue('full_disposable_executor')
     test_full_reconstruction_restores_catalog_clock_not_lifetime(executor, monkeypatch)
+
+
+def test_public_source_selector_is_readable_without_private_test_directory(tmp_path, spec, monkeypatch):
+    from scripts import owner_week_issuance_sandbox as issuance
+    monkeypatch.setattr(issuance, 'fixture_boundary', lambda: None)
+    monkeypatch.setattr(mixed, 'selected', lambda: spec)
+    mixed.stage_overlay(tmp_path, 'NL1', spec)
+    path = tmp_path/str(mixed.MARKER).lstrip('/')
+    assert mixed.MARKER.parent == Path('/opt/fc-root-runtime')
+    assert path.stat().st_mode & 0o777 == 0o644
+    assert json.loads(path.read_bytes()) == spec
+    assert not (tmp_path/'opt/fc-test').exists()

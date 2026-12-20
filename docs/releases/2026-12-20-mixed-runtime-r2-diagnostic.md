@@ -42,6 +42,14 @@ the verifier now preserves its original semantic rejection before handling malfo
 
 ## Storage and physical gates
 
+The first image preparation reached the actual pinned NL1 SSH restricted-sync receiver and failed
+`ISSUANCE_RECEIVER_REFUSED:SOURCE:UNKNOWN_NO_REPLAY` before any KVM boot. The selector was inside
+root0700 `/opt/fc-test`, inaccessible to UID991. Moving only this public source manifest to root0644
+`/opt/fc-root-runtime/mixed-runtime.json` fixes the demonstrated access boundary; private test state,
+authority and root-only configs are not relaxed. A fresh isolated exact snapshot/API import under
+real UID/GID991 passes. The first preparation remains failed and its complete partial RU disk is
+retained losslessly. Fresh images, not edits to an executing operation, are required next.
+
 Lossless archive and duplicate-file work is ongoing at this checkpoint. Full decoded hashes/length,
 actual restoration, original receipts/authority, metadata and reference checks are retained privately.
 Nonmatching packaging copies are retained, not declared duplicates. Historical UNKNOWN remains UNKNOWN.

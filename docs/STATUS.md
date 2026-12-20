@@ -19,6 +19,12 @@ full diagnostic remain NOT_RUN. Production schedule read21:08:07 shows renewal21
 OWNER21December08:59:59/cutoff06:59:59 unchanged; no production mutation, observer replay or manual renewal.
 See [mixed-profile diagnostic report](releases/2026-12-20-mixed-runtime-r2-diagnostic.md).
 
+First image preparation stopped before KVM: real NL1 restricted-sync UID991 could not traverse the
+private `/opt/fc-test` directory to read the new source selector. The selector contains public source
+hashes only and now resides root-owned0644 in `/opt/fc-root-runtime`; private authority/configs remain
+private. A fresh exact API/snapshot import under real UID991 passes. The refused preparation and its
+partial image are retained losslessly; this is not a consumed full attempt or a final-image PASS.
+
 ## Historical20December20:10 — candidate scheduled issuance accepted; derived reader qualified, KVM NOT_RUN
 
 Actual candidate timer invocation **18:36:58.832188–18:38:19.791800UTC** produced new operation

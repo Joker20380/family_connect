@@ -16,7 +16,7 @@ PACKAGE = '/var/lib/fc-profile-control/runtime14-preacquire-e286fc429f14b270'
 BASE = '/var/lib/fc-profile-control/mesh2-fcb3116414571654'
 PYTHON = '/opt/apps/family_connect/friends-access/venv/bin/python'
 LAUNCHER = '/var/lib/fc-profile-control/mesh-serialization-ea1bfc9/run_serialized_renewal.py'
-MARKER = Path('/opt/fc-test/mixed-runtime.json')
+MARKER = Path('/opt/fc-root-runtime/mixed-runtime.json')
 MODULES = frozenset(('credential_renewal.py', 'expired_recovery.py', 'gateway_set.py', 'grant_cutover.py',
     'maintenance_policy.py', 'node.py', 'offline_handoff.py', 'production_controller.py', 'production_node.py',
     'production_transport.py', 'renewal_cli.py', 'renewal_health.py', 'runtime_controller.py', 'scheduled_evaluate.py'))
@@ -113,7 +113,7 @@ def prepare_inputs(directory):
         core.require(core.digest(raw) == digest, 'MIXED_RUNTIME_CANDIDATE_BYTES')
         issuance.write(PACKAGE+'/renewal/'+name, raw)
     issuance.write('/opt/fc-root-runtime/api.pyz', api, 0o644)
-    issuance.write(MARKER, spec)
+    issuance.write(MARKER, spec, 0o644)
     files(Path('/'), 'RU', spec)
     return spec
 
@@ -123,7 +123,7 @@ def stage_overlay(destination, role, spec):
     issuance.fixture_boundary()
     core.require(selected() == spec, 'MIXED_RUNTIME_PREPARATION_CHANGED')
     destination = Path(destination)
-    issuance.write(destination/str(MARKER).lstrip('/'), spec)
+    issuance.write(destination/str(MARKER).lstrip('/'), spec, 0o644)
     if role == 'RU':
         for name in [*('renewal/'+name for name in spec['candidate_files']),
                      'node-fleet.json', 'controller-fleet.json']:
