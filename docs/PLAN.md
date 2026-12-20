@@ -24,6 +24,11 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 ## Current engineering priority / Текущий critical path
 
 **Selected20December: FULL-EXECUTOR-LOGIN-TIMER-INTEGRATION-R1 — INCOMPLETE / FINAL_IMAGE_GATES_PENDING.**
+Exact fresh-parent preparer has completed a real image build (zero boots). A newly reproduced
+technical-launcher regression would inject failures and restart: two SOURCE counterexamples retained,
+14 affected checks green after excluding fault injection/restart only from technical mode. Preserve
+unbooted authority/evidence losslessly, rebuild exact final capsule, then enforce final storage and
+image admission before the still-unused single physical diagnostic. Never launch stale composition.
 Fresh isolated rendering-parent initializer and exact preparer parent-only gate now pass;24 addressed
 parent/capsule checks include expired/future/mismatched/foreign refusals. Historical seed untouched.
 New test identities originate in an inspected networkless container, not production authority.

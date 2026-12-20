@@ -202,8 +202,8 @@ def native_configuration(root, observations, runtime_bindings, operation):
         authority_sha256=authority_sha, source_capsule=capsule, runtime_bindings=runtime_bindings,
         runner=runner,
         targets=targets, image_preboot=images, approved_mounts=custody['approved_mounts'],
-        concurrency_probe=dict(stage='PREPARE_NEW_GENERATION', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK'),
-        interruptions=[dict(stage='PREPARE_NEW_GENERATION', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK'),
+        concurrency_probe=None if technical else dict(stage='PREPARE_NEW_GENERATION', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK'),
+        interruptions=[] if technical else [dict(stage='PREPARE_NEW_GENERATION', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK'),
             dict(stage='PREPARE_NEW_GENERATION', index=1, boundary='COMMAND_ACCEPTED_BEFORE_STAGE_TERMINAL'),
             dict(stage='STAGE_NEW_ROUTE', index=0, boundary='COMMAND_ACCEPTED_BEFORE_STAGE_TERMINAL'),
             dict(stage='SWITCH_CONSUMERS', index=0, boundary='AFTER_EFFECT_BEFORE_DURABLE_ACK')],
@@ -441,7 +441,7 @@ def native_initial_execution(root, guests, report):
         if not state['running']:
             report['native_executor_attempts'].append(state)
             sandbox.save(Path(root) / ('native-executor-attempt-' + str(attempt) + '.json'), state)
-            if state['result'] is None and len(state.get('interruptions', [])) == attempt + 1 and attempt < 4:
+            if not technical and state['result'] is None and len(state.get('interruptions', [])) == attempt + 1 and attempt < 4:
                 sandbox.require(all(value['process_exited'] for value in state['interruptions']),
                                 'ISSUANCE_NATIVE_INTERRUPTED_PROCESS_STILL_RUNNING')
                 attempt += 1

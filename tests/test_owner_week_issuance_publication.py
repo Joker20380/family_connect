@@ -18,7 +18,8 @@ from test_owner_week_issuance_launch import composition
 
 
 @pytest.mark.parametrize('defect', [None, 'missing-uid', 'root-owner', 'writable', 'changed-source'])
-def test_native_configuration_preserves_guest_runner_metadata_for_bound_read(tmp_path, monkeypatch, defect):
+@pytest.mark.parametrize('technical', [False, True])
+def test_native_configuration_preserves_guest_runner_metadata_for_bound_read(tmp_path, monkeypatch, defect, technical):
     from scripts import owner_week_operator_approval as approval
     capsule = {'scripts/owner_week_issuance_execution.py': launch.sha(execution.__file__)}
     source = tmp_path / 'runner.py'
@@ -50,13 +51,15 @@ def test_native_configuration_preserves_guest_runner_metadata_for_bound_read(tmp
     monkeypatch.setattr(approval, 'verify_disposable_network', lambda *args: None)
     (tmp_path / 'launch.intent.json').write_text(json.dumps(dict(images={role: 'd' * 64 for role in roles})))
     (tmp_path / 'issuance-mode.json').write_text(json.dumps(dict(operation='offline-only')))
-    (tmp_path / 'native-executor.json').write_text('{}')
+    (tmp_path / 'native-executor.json').write_text(json.dumps(dict(technical_pre_switch=technical)))
     if defect:
         with pytest.raises(ValueError, match='ISSUANCE_NATIVE_RUNNER_BINDING'):
             launch.native_configuration(tmp_path, observations, {}, 'offline-operation')
         return
     result = launch.native_configuration(tmp_path, observations, {}, 'offline-operation')
     assert result['runner'] == runner
+    assert len(result['interruptions']) == (0 if technical else 4)
+    assert (result['concurrency_probe'] is None) is technical
     assert execution.issuance.core.read_bound(source, result['runner']) == source.read_bytes()
 
 

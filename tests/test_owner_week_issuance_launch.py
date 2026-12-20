@@ -213,8 +213,9 @@ def test_actual_issuance_integration_seam_corruption(monkeypatch, defect):
         validator.validate_physical(report)
 
 
-@pytest.mark.parametrize('technical,due_offset', [(False, None), (True, None), (False, 320)])
-def test_offline_native_full_launcher_composes_initial_schedule_existing_executor_and_reader(tmp_path, monkeypatch, technical, due_offset):
+@pytest.mark.parametrize('technical,due_offset,interrupted', [(False, None, False), (True, None, False),
+    (False, 320, False), (True, None, True)])
+def test_offline_native_full_launcher_composes_initial_schedule_existing_executor_and_reader(tmp_path, monkeypatch, technical, due_offset, interrupted):
     calls = []
     sleeps = []
     clock = [1000000.0]
@@ -246,6 +247,8 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
             if action == 'issuance-native-runner-prepare':
                 return dict(path='/home/fc-login/native/offline.request.json')
             if action == 'issuance-native-runner-status':
+                if interrupted:
+                    return dict(running=False, result=None, interruptions=[dict(process_exited=True)])
                 return dict(running=False, result=dict(status='NATIVE_TECHNICAL_COMPLETE_NOT_QUALIFIED'
                     if technical else 'NATIVE_CHAIN_ACCEPTED', scope='OFFLINE_ONLY'))
             return dict(scope='OFFLINE_ONLY')
@@ -269,6 +272,11 @@ def test_offline_native_full_launcher_composes_initial_schedule_existing_executo
         monkeypatch.setattr(launch, 'time', SimpleNamespace(time=lambda: clock[0], monotonic=lambda: clock[0],
             monotonic_ns=lambda: int(clock[0] * 1000000000), time_ns=lambda: int(clock[0] * 1000000000),
             sleep=sleep, strftime=launch.time.strftime, gmtime=launch.time.gmtime))
+    if interrupted:
+        with pytest.raises(Exception, match='ISSUANCE_NATIVE_TECHNICAL_NOT_COMPLETED_NO_REPLAY'):
+            launch.native_initial_execution(tmp_path, guests, dict(scope='OFFLINE_ONLY'))
+        assert [entry[1] for entry in calls].count('issuance-native-runner-start') == 1
+        return
     report = launch.native_initial_execution(tmp_path, guests, dict(scope='OFFLINE_ONLY'))
     if due_offset:
         assert sleeps == [20]

@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+## Current20December — exact preparer built images; technical launch regression fixed before boot
+
+The fresh-parent full preparer completes actual image construction, with native final-image checks
+and no physical launch. Before launch, an executable SOURCE counterexample reveals technical mode
+still injects four interruptions and restarts the executor after one. Two targeted tests fail on
+that composition. Technical mode now signs an empty fault-injection catalog/no concurrency probe
+and never restarts after interruption; nontechnical qualification remains unchanged.14 affected
+configuration/full-launcher tests pass. No R2 guard, clock or effect replay allowance is relaxed.
+Those unbooted images are not launched with stale bytes; own lossless archive/verified scratch
+retirement preserves authority/evidence before a fresh exact-capsule build. KVM allowance unused.
+
 ## Current20December — fresh isolated rendering-parent gate passes; images/VM pending
 
 Production continuity below is confirmed, with new OWNER21December08:59:59UTC and fresh NL1 PASS.

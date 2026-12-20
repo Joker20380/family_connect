@@ -1,5 +1,26 @@
 # 20 December — full executor login/timer integration checkpoint
 
+## Prelaunch technical-mode regression — reproduced and fixed before any boot
+
+The exact full preparer actually completes with fresh isolated parent: all three final role images
+PASS, exit0,91.390485s, physical_attempts0. This closes the original expired rendering-parent gate.
+Source preflight checks51 exact capsule files/imports/binaries/libsystemd/pidfd. Fresh storage forecast
+is18,165,891,072bytes free,8.5GB peak increment,2.8GB retained images plus0.95GB archive reserve;
+OWNER remaining85,088s exceeds the two-hour organizational reserve.
+
+Before KVM, actual native_configuration and full launcher counterexamples reproduce an independent
+technical-mode bug: configuration still contains four intentional interruptions/concurrency probe,
+and the full launcher starts a second executor after the first interruption. Two tests fail on the
+delivered source; this is SOURCE, not an actual VM failure. The correction only excludes injected
+faults/concurrency and automatic restart for technical=True. Nontechnical qualification and all
+security/admission/clock guards remain unchanged.14 affected configuration/entrypoint tests pass.
+
+No stale image is launched. The original unbooted images/authority are retained via the existing
+lossless zstd contract: original seals, decoded size/hash, stable-original check, fsync, durable proof,
+then removal only of own raw representation. Reproducible clean-base/empty overlays/rootfs scratch
+is removed only after reference checks; keys, archives, receipts and UNKNOWN remain. A fresh exact
+capsule build and actual >12GiB/final-image launch gates still precede the one unused KVM allowance.
+
 ## Fresh isolated rendering parent — SOURCE/OFFLINE checkpoint
 
 `owner_week_disposable_parent` constructs a new rendering-only descriptor from approved code and
