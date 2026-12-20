@@ -69,7 +69,14 @@ def closure_trace(frame, event, result):
     if frame.f_code.co_filename != '/lab/runtime14_preowner_recovery.py':
         return None
     marker = ROOT / 'closure-fault.json'
-    if marker.exists() and event == 'call' and frame.f_code.co_name == '<lambda>' and frame.f_locals.get('event') == 'receipt':
+    settings = json.loads(marker.read_bytes()) if marker.exists() else {}
+    if marker.exists() and event == 'call' and frame.f_code.co_name == '<lambda>' and frame.f_locals.get('event') == settings.get('point'):
+        if settings.get('action') == 'exit':
+            with (ROOT / 'closure-process-exit.json').open('x') as stream:
+                json.dump(dict(point=settings['point'], pid=os.getpid(), exit=79, at=time.time()), stream)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os._exit(79)
         with (ROOT / 'closure-paused').open('x') as stream:
             stream.write(str(os.getpid()))
             stream.flush()

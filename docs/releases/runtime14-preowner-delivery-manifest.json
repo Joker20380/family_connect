@@ -1,0 +1,255 @@
+{
+  "assessment_sha256": "268a01346896d0a92ac23ad8134abec9ee1603ed7b29f77ec23a132c049ed558",
+  "baseline_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+  "candidate_sha256": "e286fc429f14b270b370af0bb1308aa1b8a13916f11c4634ca9e056d07d08575",
+  "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+  "differences": [
+    "systemd255/Python3.12 fixture versus observed RU systemd259; typed stop-property interface checked read-only on RU",
+    "one isolated container with separate state roots and real loopback SSH, not three physical hosts",
+    "test identities and explicit keys; production OWNER/agent custody is not copied into fixture",
+    "test publisher and idle HTTP; native validators/signers/material receipts are real disposable operations"
+  ],
+  "historical_unknown_reclassified": false,
+  "mandatory_fresh_admission": true,
+  "operator_scope_seconds": 30,
+  "owner_lifetime_changed": false,
+  "physical_active_hold_release_scenarios": 1,
+  "physical_final_core_scenarios": 11,
+  "physical_install_scenarios": 1,
+  "previous_assessment_sha256": "f46e9693ef4761db97d383bd117b1f4f77ae57ce6121b9ef72bdc23605c91b6c",
+  "production": {
+    "crl_number": 27634,
+    "due_utc": "2026-12-20T18:22:20Z",
+    "expiry_utc": "2026-12-20T19:52:20Z",
+    "first_timer_trigger": "UNKNOWN_BOUNDED_JOURNAL_TIMEOUT",
+    "nl2_traffic": "HISTORICAL_FAIL_SEPARATE",
+    "observed_at_utc": "2026-12-20T16:13:52Z",
+    "owner_cutoff_utc": "2026-12-21T06:59:59Z",
+    "owner_expiry_utc": "2026-12-21T08:59:59Z",
+    "result": "COMMITTED_CLEANED_CURRENT"
+  },
+  "production_acceptance": false,
+  "production_apply": false,
+  "qualification": {
+    "A": {
+      "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+      "outcome_sha256": "e098ebbd76f7112e4df3880da82b90920befc60c01a5a63a2b3b910021e279b8",
+      "physical_result": "USEFUL_TIMER_ISSUANCE"
+    },
+    "B": {
+      "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+      "outcome_sha256": "5ce988ce8fbd0fc536d8d194b4de25ea62c13fec3def18db7159cb030c96e8cd",
+      "physical_result": "USEFUL_TIMER_ISSUANCE"
+    },
+    "C": {
+      "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+      "outcome_sha256": "35735766c06fa723de7509d78a07a04e2b5c4ae01a7f230c962c4b535c3450dc",
+      "physical_result": "USEFUL_TIMER_ISSUANCE"
+    },
+    "after_recover": {
+      "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+      "outcome_sha256": "0d77ea4c842197ed754bf6c5e1492532f356daf642d285a3c89f9d24118839f5",
+      "physical_result": "USEFUL_TIMER_ISSUANCE"
+    },
+    "direct": {
+      "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+      "outcome_sha256": "745a14b6e6623a84c3b193d18bb10ca3602ee9155315cbe021c0efb9e55e6c9d",
+      "physical_result": "USEFUL_TIMER_ISSUANCE"
+    },
+    "installation": {
+      "capsule_manifest_sha256": "e80bc40359f084c01c5eacf451ce82eb20e96371df7dda63736bfafe59844697",
+      "outcome_sha256": "7d4392e8d0d016fe2cf6f501f3b24451e2c29c4d4379125ff7d438518a2f32d4",
+      "physical_result": "EXACT_INSTALL_CLI_OWN_ACTIVE_TIMER_RESTORE_AND_USEFUL_TIMER_ISSUANCE"
+    },
+    "owner": {
+      "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+      "outcome_sha256": "0c33038c333bfd12127576277eef95be2c8f6e5f5c7b7cc384c67db897043967",
+      "physical_result": "REFUSAL_UNKNOWN_NO_REPLAY"
+    },
+    "partial": {
+      "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+      "outcome_sha256": "fd96370bf31491e16737814b279d6f1817a7abd54e3337e05afb75244503038f",
+      "physical_result": "REFUSAL_UNKNOWN_NO_REPLAY"
+    },
+    "renewal_release": {
+      "capsule_manifest_sha256": "43f56c4645177831a7fdbe720686c1407ea85bb98c1325d96809e8390e8f6d70",
+      "outcome_sha256": "32fd792967f8bf2d653ec0f733737ff0867a74f239c36f8bcc371d259d11530e",
+      "physical_result": "OWN_ACTIVE_RENEWAL_RESTORED_NO_REPLAY_THEN_DISTINCT_TIMER_ISSUANCE"
+    },
+    "restore": {
+      "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+      "outcome_sha256": "75499a21f7cd6e6841c44f16f985616bd0d53642a2f7ea736130ad03c80c4e06",
+      "physical_result": "USEFUL_TIMER_ISSUANCE"
+    },
+    "stale": {
+      "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+      "outcome_sha256": "b0dd097a3a12c51698b494fba9eb465b69da1cc8f98dd17a1e182f5c7a07dc99",
+      "physical_result": "REFUSAL_UNKNOWN_NO_REPLAY"
+    },
+    "timeout": {
+      "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+      "outcome_sha256": "7f84489209179903deef0fbf0837c9f225eae83673623aaf99f486d971000860",
+      "physical_result": "REFUSAL_UNKNOWN_NO_REPLAY"
+    },
+    "transaction": {
+      "capsule_manifest_sha256": "b54fa153beed999f4c177595e18e7454cc0603a1cfa5d4a05d6cd96853f9238f",
+      "outcome_sha256": "ac2c586fc8baa3da4634ee5cd51bae15591d5e8f81d50da5935d3b71e9dabcd8",
+      "physical_result": "REFUSAL_UNKNOWN_NO_REPLAY"
+    }
+  },
+  "schema": 1,
+  "serializer_sha256": "9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353",
+  "source_tests": 57,
+  "sources": {
+    "runtime14_preacquire_activation.py": "2077d52f569478fcc73b5c281ca6a8099292e3110805ef1cae46275c554ed88e",
+    "runtime14_preacquire_verifier.py": "433158393feba4201728764889911b70938d76d76a4cdd5a468c752a6320fbe6",
+    "runtime14_preowner_delivery.py": "63a8eb719eb8debef205a281a818759c3a11e209d3e34c246b686acbdefd4a4a",
+    "runtime14_preowner_hold_restore.py": "8c6b5d9f2c7ba6d72805ff7bf9af1caf16f057a087836f704f72579d850a1244",
+    "runtime14_preowner_observe.py": "25cbad03425d0c0e1a1db5518e801890153fea4d8d7e4a0ee545774fc3ec4741",
+    "runtime14_preowner_recovery.py": "edfabaaeb52136542f66c5e559d8967ba7637d41c45d70745833fa4da0d55041"
+  },
+  "status": "READY_TO_APPLY",
+  "timings": [
+    {
+      "case": "direct",
+      "lock_seconds": [
+        4.052673
+      ],
+      "observations": [
+        {
+          "parallel_span": 0.512818,
+          "phase": "post-intent",
+          "remote_seconds": {
+            "NL": 0.209588,
+            "NL2": 0.211807
+          },
+          "request_to_auth_complete": 0.542061,
+          "scope_to_auth_complete": 5.289018
+        }
+      ]
+    },
+    {
+      "case": "after_recover",
+      "lock_seconds": [
+        5.010923
+      ],
+      "observations": [
+        {
+          "parallel_span": 0.662128,
+          "phase": "post-intent",
+          "remote_seconds": {
+            "NL": 0.285389,
+            "NL2": 0.292782
+          },
+          "request_to_auth_complete": 0.848838,
+          "scope_to_auth_complete": 6.174278
+        }
+      ]
+    },
+    {
+      "case": "A",
+      "lock_seconds": [
+        3.231424
+      ],
+      "observations": [
+        {
+          "parallel_span": 0.548338,
+          "phase": "reconcile-A",
+          "remote_seconds": {
+            "NL": 0.235893,
+            "NL2": 0.23092
+          },
+          "request_to_auth_complete": 0.781251,
+          "scope_to_auth_complete": 4.03296
+        }
+      ]
+    },
+    {
+      "case": "B",
+      "lock_seconds": [
+        3.267177
+      ],
+      "observations": [
+        {
+          "parallel_span": 0.509685,
+          "phase": "post-intent",
+          "remote_seconds": {
+            "NL": 0.217911,
+            "NL2": 0.212788
+          },
+          "request_to_auth_complete": 0.806845,
+          "scope_to_auth_complete": 5.909484
+        },
+        {
+          "parallel_span": 0.557063,
+          "phase": "reconcile-B",
+          "remote_seconds": {
+            "NL": 0.234711,
+            "NL2": 0.233723
+          },
+          "request_to_auth_complete": 0.65682,
+          "scope_to_auth_complete": 3.97629
+        }
+      ]
+    },
+    {
+      "case": "C",
+      "lock_seconds": [
+        3.354566,
+        0.111633
+      ],
+      "observations": [
+        {
+          "parallel_span": 0.556605,
+          "phase": "post-intent",
+          "remote_seconds": {
+            "NL": 0.213676,
+            "NL2": 0.217472
+          },
+          "request_to_auth_complete": 0.692716,
+          "scope_to_auth_complete": 5.352094
+        },
+        {
+          "parallel_span": 0.507442,
+          "phase": "reconcile-C",
+          "remote_seconds": {
+            "NL": 0.20156,
+            "NL2": 0.19921
+          },
+          "request_to_auth_complete": 0.831169,
+          "scope_to_auth_complete": 3.985425
+        }
+      ]
+    },
+    {
+      "case": "restore",
+      "lock_seconds": [
+        4.471355,
+        3.225346,
+        0.151258
+      ],
+      "observations": [
+        {
+          "parallel_span": 0.502596,
+          "phase": "reconcile-C",
+          "remote_seconds": {
+            "NL": 0.19989,
+            "NL2": 0.198807
+          },
+          "request_to_auth_complete": 0.655077,
+          "scope_to_auth_complete": 4.003915
+        },
+        {
+          "parallel_span": 0.485031,
+          "phase": "post-intent",
+          "remote_seconds": {
+            "NL": 0.199896,
+            "NL2": 0.199176
+          },
+          "request_to_auth_complete": 0.659251,
+          "scope_to_auth_complete": 5.676192
+        }
+      ]
+    }
+  ]
+}

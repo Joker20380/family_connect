@@ -1,6 +1,35 @@
 # Текущее состояние / Current state
 
-## Current20December — explicit pre-owner closure; PHYSICAL_FIXTURE_PASS / deployment NO_GO
+## Current20December — NEW delivery, explicit A/B/C; package READY_TO_APPLY / NOT_INSTALLED
+
+Separate immutable package **268a01346896d0a92ac23ad8134abec9ee1603ed7b29f77ec23a132c049ed558**
+qualifies the two selected gaps. The real accepted NEW root-SSH adapter delivers fresh independent
+NL observations into the lock-owning RU context, with operation/transaction/phase/nonce/sequence,
+target/source/config and authenticated-interval bindings. No baseline NL RPC/source/pin change,
+credential transfer to RU or extension of the original30s scope. A finalizes proven preterminal
+metadata; B writes only the missing native receipt; C checks history/readiness and owned cleanup.
+Original before/cause/intents and old UNKNOWN/NO_GO remain unchanged; no mutating credential replay.
+
+57 exact-runtime SOURCE tests; 11 final systemd/SSH core cases; separately qualified exact activation
+CLI and active-own-renewal release. All eight final positive physical cases reach a distinct timer
+COMMITTED/CLEANED3/3 issuance, CRL2→3 and preserved registration; five negatives retain UNKNOWN/holds.
+Actual child exit, directory restore and owned wrapper cleanup are independently checked. The final
+installer restores active timers, verifies mixed source/config/serializer/effective-unit bindings,
+and refuses expired/source/unit mismatches before install intent. Candidatee286fc42 and baselinee9fd3175
+remain unchanged. READY_TO_APPLY describes this concrete qualified package, **not live admission**:
+fresh production preimages/admission are still mandatory, and no production apply is performed.
+See [implementation, actual commands, timings and qualification boundaries](releases/2026-12-20-runtime14-preowner-delivery-reconciliation.md).
+
+PRODUCTION unchanged bounded strict **16:13:52UTC** confirms scheduled-1797781911-0a613d19f85d1b99,
+CRL27634, COMMITTED/CLEANED3/3/current materials/floors/directories, no owners, baseline runtime,
+idle writers and pins43. New expiry **20December19:52:20UTC**, next due **18:22:20UTC**.
+Actual16:12:35 unit readback shows renewal16:06:51–16:07:01 exit0 and active timers. Exact earlier
+first timer trigger remains UNKNOWN because bounded journal retrieval timed out; the cadence forecast
+is not evidence. Last NL1 client proof remains historical13:11; NL2 trafficFAIL separate.
+OWNER21December08:59:59/cutoff06:59:59 and HTTP08:59:30 unchanged. No manual renewal, production
+holds/apply, finite successor, full KVM/R2 run or autonomy claim.
+
+## Historical20December — explicit pre-owner closure; PHYSICAL_FIXTURE_PASS / deployment NO_GO
 
 Candidatee286fc42 and baselinee9fd3175 remain unchanged and NOT_INSTALLED. Separate hash-bound RU
 closure qualifies both ACQUIRING and RECOVERY_REQUIRED/CONTROLLER_INTERRUPTED after a real controller

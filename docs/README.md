@@ -1,15 +1,18 @@
 # Documentation
 
-[20December current: explicit pre-owner DB-drift closure, real subsequent timer issuance;
+[20December current: NEW observation delivery, explicit A/B/C reconciliation and exact isolated
+activation/own-hold commands; immutable READY_TO_APPLY package, production unchanged](releases/2026-12-20-runtime14-preowner-delivery-reconciliation.md).
+
+[20December historical: explicit pre-owner DB-drift closure, real subsequent timer issuance;
 fresh production-reader delivery remains a concrete NO_GO](releases/2026-12-20-runtime14-preowner-closure.md).
 
-[20December current: real systemd/SSH RU-only runtime14 activation, useful timer issuance and
+[20December historical: real systemd/SSH RU-only runtime14 activation, useful timer issuance and
 post-intent recovery counterexample; separate package NO_GO, production unchanged](releases/2026-12-20-runtime14-preacquire-activation.md).
 
-[20December current: exact-runtime14 pre-acquire DB-drift prevention candidate, real concurrent
+[20December historical: exact-runtime14 pre-acquire DB-drift prevention candidate, real concurrent
 write/crash qualification and RU-only review package; production unchanged, post-due PENDING](releases/2026-12-20-runtime14-preacquire-prevention.md).
 
-[20December current: targeted runtime14 unstarted-operation recovery, one operator-triggered issuance,
+[20December historical: targeted runtime14 unstarted-operation recovery, one operator-triggered issuance,
 COMMITTED/CLEANED3/3 and fresh NL1 client; own timers restored, R2 paused](releases/2026-12-20-production-renewal-recovery.md).
 
 [20December historical12:10: production RECOVERY_REQUIRED incident; source login-boundary freshness

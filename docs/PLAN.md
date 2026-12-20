@@ -23,6 +23,33 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected continuation from5eadb7c6: NEW observations + explicit interrupted-closure reconciliation — qualified.**
+Immutable package268a0134 is READY_TO_APPLY, NOT_INSTALLED; no production application is authorized
+by this checkpoint. Exact candidatee286fc42, baseline NL/runtime/pins and historicalf46e9693 NO_GO
+remain unchanged. Real accepted operator root-SSH transport now supplies fresh nonce/sequence-bound
+NL readings into the existing locked RU scope without credentials on RU. Fresh A/B/C admissions
+respect the original history, native writer and no-replay boundaries. Actual serializer child exit,
+own directory cleanup and active renewal-hold release have separate independent proofs.
+
+Completion evidence:57 SOURCE cases,11 final physical core cases plus exact install CLI and active
+hold-release scenarios. Eight useful physical outcomes each have a separate real timer issuance,
+COMMITTED/CLEANED3/3, new materials and retained registration. Five negative core outcomes remain
+UNKNOWN/no replay/no subsequent issuance. Scope30s remains fixed; fixture times are not full R2 latency.
+The [report and immutable manifest](releases/2026-12-20-runtime14-preowner-delivery-reconciliation.md)
+record command/source hashes, differences and safe continuation. No queued historical NEXT is started.
+
+Remaining operational gate is **fresh live admission for that exact package**, checked preimages,
+finite channel and explicit production-apply authority; this block performs no apply. On uncertainty
+keep holds, read intent/terminal/receipt/processes and select only the applicable separately admitted
+A/B/C or own restore. Never replay closure, install over uncertainty, or fall back to old auto-recovery
+over an incomplete candidate operation. Production strict16:13:52 proves CRL27634 expiry19:52:20 /
+due18:22:20UTC on baseline, not candidate acceptance. First issuance's exact timer-trigger receipt
+is UNKNOWN after bounded journal timeouts. OWNER21December08:59:59/cutoff06:59:59 unchanged.
+Autonomy completion still requires **server renewal, directory, registration and necessary control
+operations continuing with the laptop powered off**; this operator-dependent qualification does not prove it.
+
+**Previous selection (historical, completed at its recorded NO_GO boundary):**
+
 **Selected continuation fromc11628d1: explicit marked pre-owner DB-drift closure — fixture qualified; deployment NO_GO.**
 Separate RU utility leaves candidatee286fc42, frozen runtime14/pins and historical assessments unchanged.
 Actual systemd/SSH qualification closes both direct ACQUIRING and post-failed-recover

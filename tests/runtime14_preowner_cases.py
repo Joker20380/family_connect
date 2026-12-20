@@ -12,6 +12,7 @@ from runtime_controller import LocalNode
 from test_multi_gateway_renewal import make_fleet
 from test_activated_maintenance import activate
 from runtime14_preowner_recovery import (PURPOSE, SOURCES, close_preowner, read_terminal)
+from runtime14_preowner_recovery import reconcile
 from runtime14_preacquire_verifier import MODULES
 
 
@@ -88,6 +89,167 @@ def execute(fleet, scope, fault=lambda point: None):
     return close_preowner(fleet.controller, fleet.nodes['RU'], scope,
         observe=lambda current: observations(fleet, current, ('NL', 'NL2')),
         environment=lambda current: None, fault=fault)
+
+
+@pytest.mark.parametrize('point,action', [('intent', 'A'), ('terminal', 'B'), ('receipt', 'C')])
+def test_explicit_reconciliation_native_writer_no_replay(fleet, point, action):
+    scope = make_scope(fleet)
+    def interrupt(event):
+        if event == point:
+            raise RuntimeError('response-lost')
+    with pytest.raises(RuntimeError, match='response-lost'):
+        execute(fleet, scope, interrupt)
+    original_intent = read_private(fleet.controller.root / ('preowner-closure-' + scope['operation'] + '.json'))
+    marker = fleet.controller.root / 'transaction.json'
+    before_terminal = read_private(marker)
+    fresh = make_scope(fleet)
+    fresh['nonce'] = '2' * 32
+    fresh['participants'] = observations(fleet, fresh)
+    result = reconcile(fleet.controller, fleet.nodes['RU'], fresh, digest(original_intent), action,
+        observe=lambda current: observations(fleet, current, ('NL', 'NL2')), environment=lambda current: None)
+    assert result['credential_effects'] == 0
+    assert result['terminal_rewritten'] == (action == 'A')
+    if action != 'A':
+        assert read_private(marker) == before_terminal
+    assert read_terminal(fleet.controller, scope)['result'].startswith('HISTORICAL_CLOSURE')
+    assert read_private(fleet.controller.root / ('preowner-closure-' + scope['operation'] + '.json')) == original_intent
+    with pytest.raises(Exception):
+        reconcile(fleet.controller, fleet.nodes['RU'], fresh, digest(original_intent), action,
+            observe=lambda current: observations(fleet, current, ('NL', 'NL2')), environment=lambda current: None)
+    assert fleet.scheduled('after-explicit-reconciliation')['result'] == 'COMMITTED'
+
+
+@pytest.mark.parametrize('mutation', ['owner', 'transaction', 'source', 'expired', 'lost-response',
+    'remote-owner', 'partial', 'completion', 'material', 'transaction-during', 'expired-during'])
+def test_reconciliation_refuses_new_uncertainty(fleet, mutation):
+    scope = make_scope(fleet)
+    def interrupt(event):
+        if event == 'intent':
+            raise RuntimeError('interrupted')
+    with pytest.raises(RuntimeError):
+        execute(fleet, scope, interrupt)
+    raw = read_private(fleet.controller.root / ('preowner-closure-' + scope['operation'] + '.json'))
+    fresh = make_scope(fleet)
+    fresh['nonce'] = '2' * 32
+    fresh['participants'] = observations(fleet, fresh)
+    marker = fleet.controller.root / 'transaction.json'
+    if mutation == 'owner':
+        atomic(fleet.nodes['RU'].state / 'owner.json', canonical(dict(operation_id=scope['operation'])))
+    elif mutation == 'transaction':
+        atomic(marker, canonical(dict(parse(read_private(marker)), first_cause='changed')))
+    elif mutation == 'source':
+        fresh['sources'] = dict(SOURCES, RU='0' * 64)
+    elif mutation == 'expired':
+        fleet.now += 31
+    elif mutation == 'remote-owner':
+        atomic(fleet.nodes['NL'].state / 'owner.json', canonical(dict(operation_id=scope['operation'])))
+    elif mutation == 'partial':
+        atomic(fleet.nodes['NL2'].state / 'preparation.json', canonical(dict(operation_id=scope['operation'])))
+    elif mutation == 'completion':
+        completed = fleet.nodes['NL'].state / 'completed.json'
+        atomic(completed, canonical(dict(parse(read_private(completed)) if completed.exists() else {},
+            **{scope['operation']: {'result': 'CLEANED'}})))
+    elif mutation == 'material':
+        fresh['participants']['NL']['inspect']['files']['foreign'] = '0' * 64
+    def observe(current):
+        if mutation == 'lost-response':
+            raise RuntimeError('lost-response')
+        if mutation == 'transaction-during':
+            atomic(marker, canonical(dict(parse(read_private(marker)), first_cause='changed-during')))
+        if mutation == 'expired-during':
+            fleet.now += 31
+        return observations(fleet, current, ('NL', 'NL2'))
+    before = read_private(marker)
+    with pytest.raises(Exception):
+        reconcile(fleet.controller, fleet.nodes['RU'], fresh, digest(raw), 'A', observe=observe,
+            environment=lambda current: None)
+    if mutation == 'transaction-during':
+        assert parse(read_private(marker))['first_cause'] == 'changed-during'
+    else:
+        assert read_private(marker) == before
+
+
+@pytest.mark.parametrize('point', ['reconciliation-intent', 'reconciliation-proof', 'terminal', 'receipt'])
+def test_reconciliation_crash_preserves_durable_chain(fleet, point):
+    scope = make_scope(fleet)
+    def interrupt(event):
+        if event == 'intent':
+            raise RuntimeError('original-interrupted')
+    with pytest.raises(RuntimeError):
+        execute(fleet, scope, interrupt)
+    original = read_private(fleet.controller.root / ('preowner-closure-' + scope['operation'] + '.json'))
+    fresh = make_scope(fleet)
+    fresh['nonce'] = '3' * 32
+    fresh['participants'] = observations(fleet, fresh)
+    def child():
+        def crash(event):
+            if event == point:
+                os._exit(79)
+        reconcile(fleet.controller, fleet.nodes['RU'], fresh, digest(original), 'A',
+            observe=lambda current: observations(fleet, current, ('NL', 'NL2')),
+            environment=lambda current: None, fault=crash)
+        os._exit(99)
+    process = multiprocessing.get_context('fork').Process(target=child)
+    process.start()
+    process.join(15)
+    assert process.exitcode == 79
+    assert read_private(fleet.controller.root / ('preowner-closure-' + scope['operation'] + '.json')) == original
+    record = parse(read_private(fleet.controller.root / 'transaction.json'))
+    assert record['state'] == ('ACQUIRING' if point in ('reconciliation-intent', 'reconciliation-proof') else 'ABORTED')
+    if point == 'receipt':
+        assert read_terminal(fleet.controller, scope)['result'].startswith('HISTORICAL_CLOSURE')
+    else:
+        with pytest.raises(Exception):
+            read_terminal(fleet.controller, scope)
+
+
+@pytest.mark.parametrize('mutation', ['none', 'nonce', 'sequence', 'target', 'transaction', 'scope',
+    'interval', 'expired', 'partial', 'config', 'role', 'path'])
+def test_delivery_phase_and_authenticated_interval(fleet, mutation):
+    from runtime14_preowner_delivery import binding, validate_response
+    scope = make_scope(fleet)
+    scope['observer'] = dict(targets={'NL': 'root@test-nl', 'NL2': 'root@test-nl2'},
+        reader_hashes={'reader': 'a' * 64})
+    for role in ('NL', 'NL2'):
+        scope['participants'][role].update(runtime='/fixture/runtime/' + role, config_path='/fixture/config/' + role,
+            state='/fixture/state/' + role)
+    request = dict(binding(scope, 'post-intent', 'f' * 32, 1), requested_at=fleet.now)
+    response = dict(request=request, participants={})
+    for role in ('NL', 'NL2'):
+        response['participants'][role] = dict(binding=dict(request, role=role,
+            target=scope['observer']['targets'][role], reader_hashes=scope['observer']['reader_hashes'],
+            config_sha256=scope['participants'][role]['config_sha256']),
+            reading=dict(scope['participants'][role], nonce=request['challenge']),
+            remote_interval=[fleet.now, fleet.now], authenticated_interval=[fleet.now, fleet.now])
+    reading = response['participants']['NL']
+    if mutation == 'nonce':
+        reading['reading']['nonce'] = '0' * 32
+    elif mutation == 'sequence':
+        reading['binding']['sequence'] = 0
+    elif mutation == 'target':
+        reading['binding']['target'] = 'root@other'
+    elif mutation == 'transaction':
+        reading['binding']['transaction_sha256'] = '0' * 64
+    elif mutation == 'scope':
+        reading['binding']['scope_sha256'] = '0' * 64
+    elif mutation == 'interval':
+        reading['remote_interval'][0] = fleet.now - 1
+    elif mutation == 'expired':
+        fleet.now += 31
+    elif mutation == 'partial':
+        del response['participants']['NL2']
+    elif mutation == 'config':
+        reading['reading']['config_sha256'] = 'b' * 64
+    elif mutation == 'role':
+        reading['reading']['role'] = 'RU'
+    elif mutation == 'path':
+        reading['reading']['runtime'] = '/foreign'
+    if mutation == 'none':
+        accepted = validate_response(scope, request, response, fleet.now)
+        assert accepted['NL']['nonce'] == request['challenge'] != scope['nonce']
+    else:
+        with pytest.raises(Exception):
+            validate_response(scope, request, response, fleet.now)
 
 
 @pytest.mark.parametrize('after_recover', [False, True])

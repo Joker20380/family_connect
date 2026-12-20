@@ -453,7 +453,11 @@ def main():
     print(json.dumps(dict(stage='INITIAL_NATIVE_TIMER', unit=state)), flush=True)
     assert state['ExecMainStatus'] == '0', 'INITIAL_NATIVE_TIMER_REFUSED'
     terminal_check('initial')
-    activate_candidate()
+    if len(sys.argv) > 1 and sys.argv[1] == 'closure-delivery-install':
+        from activation_fixture import activate_exact
+        activate_exact()
+    else:
+        activate_candidate()
     if len(sys.argv) > 1:
         useful_or_failure(cluster, sys.argv[1])
 
