@@ -23,6 +23,26 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected continuation fromd9658cf9: RU-only runtime14-preacquire installation qualification — NO_GO.**
+Exact candidatee286fc42 is unchanged. Real isolated baseline→candidate activation and the useful
+registration→NOT_STARTED→new timer issuance path pass across native systemd/SSH/SQLite boundaries.
+The installation gate remains closed: a real crash after durable intent plus a committed registration
+leaves no owner/material effects, but the explicit runtime14 recover branch refuses RU acquire on
+the changed database snapshot. The next scheduled invocation correctly blocks replay. A bounded,
+qualified explicit continuation for this precise marked state is missing; do not broaden abort,
+restore the old DB, enable the old auto-recovering runtime, or relabel the old review package.
+The separate assessment is NO_GO, not READY_TO_APPLY. New source verification is not full production
+admission; exact evidence and remaining environment differences are in the
+[activation report](releases/2026-12-20-runtime14-preacquire-activation.md).
+Production remains unchanged; due15:37:27UTC/post-due observation PENDING, latest actual timer
+start14:21:48 and successful end14:22:00. No waiting or manual renewal. OWNER21December08:59:59,
+cutoff06:59:59, NL2 trafficFAIL and historical UNKNOWN remain separate. R2 stays paused; no full VM,
+natural-run or finite successor is selected. Next recovery work requires its own selected scope.
+Autonomy completion still means **server renewal, directory, registration and necessary control
+operations continuing with the laptop powered off**; this qualification does not prove it.
+
+**Completed preceding source selection (not authorization to deploy):**
+
 **Selected continuation frome6f38fa6: RUNTIME14-PREACQUIRE-DB-DRIFT-PREVENTION-R1 — SOURCE_FIXTURE_QUALIFIED / REVIEW_ONLY.**
 Completed: exact installed14-module/API baseline counterexample with synchronized process/real DB
 writer; separate hash-bound candidatee286fc42; native validation→durable intent→owner ordering;

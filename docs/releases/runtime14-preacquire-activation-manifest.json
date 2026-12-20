@@ -1,0 +1,341 @@
+{
+  "api_sha256": "1f1d2c8e56119c58a44fd3edf7cedf167f6761b7c81a6023e8b600a6049720e4",
+  "assessment_sha256": "2bb2eeeabca3237ca06f95874f6daf5b2b18d091f0697f421da9c5aefbcebcc9",
+  "baseline_sha256": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+  "blocker": "POST_INTENT_REGISTRATION: explicit native RU acquire refuses STALE_NODE_STATE; marked operation remains RECOVERY_REQUIRED without a qualified continuation",
+  "candidate_sha256": "e286fc429f14b270b370af0bb1308aa1b8a13916f11c4634ca9e056d07d08575",
+  "controller_preimage": "a3fae10e013b770bf4edf1e18ceec3046c4670feee784f3f567ea0a256c30801",
+  "fixture_only": [
+    "shared container kernel/mount namespace",
+    "idle HTTP/sync workloads",
+    "test directory publisher",
+    "loopback SSH with own keys; production OWNER sockets/PAM/agent not reproduced",
+    "fixture paths and authority in physical configs; production config bytes checked offline"
+  ],
+  "node_config_preimages": {
+    "NL1": "3513a9608534c3a4fe86479d9a04e80ec325408ecfa4837eeecb212c6f3df211",
+    "NL2": "77fb7f68fb7f7fc9618542350d4d0b3c4ad4b0fb012dfd5a5c1f09b1fd1c322f",
+    "RU": "1c67646a0648a0c80e8ee01f177e237edf89abf977a6f4303c7b7f5bfc673668"
+  },
+  "offline_tests": "9 passed",
+  "operation_permit": null,
+  "original_review_sha256": "cf062f2dbdf45a0a55a5db789339e9f100e972735f2f33e6c14d9be279413087",
+  "payload_files": {
+    "controller-fleet.json": "8501e1237cb2f2578e536a23e0fcced8df1e1e0760b269339335f1f8ebec6edc",
+    "node-fleet.json": "c4639f3a2b38474c9d7fd3e212f00a022e631f1a84d106871355e964148ba046",
+    "renewal/credential_renewal.py": "7023c93815fab82460f5e539d6ba9e356e67a39543b0981d6526d589c18d22c9",
+    "renewal/expired_recovery.py": "6555e97250615f049acb18d88a88a5e07bb70e20feea101a3e5f800860c84631",
+    "renewal/gateway_set.py": "5d7b672e980376b59a625728745337cab04c46fd7daf2bb9b219788ffd9a9cb4",
+    "renewal/grant_cutover.py": "7ff7998b99fc3e315e9bc92c6786134f1de3a05a1849640ae9c81552a5ac142d",
+    "renewal/maintenance_policy.py": "4944dcc16769ccbd8bb46a926c088055743db264036dc704da42a6c75a537070",
+    "renewal/node.py": "c1f713069be5123dd4db1544a89800b2efc9422a1732dcec8ccfd0d485fb6d06",
+    "renewal/offline_handoff.py": "e5dcd526212f72f50b5193c0745d262f0a1cac3ead9c9345b9461507544e0802",
+    "renewal/production_controller.py": "66514f66df8f13f28525087381c950ffc876c09a7b6728c9ded79597cf0c3d81",
+    "renewal/production_node.py": "8af87d7bee80d7c507314094ee8f767f621971a9cf895edbbb9f3993d6c35203",
+    "renewal/production_transport.py": "596120f562ea50ea13a29f143393db3688eeab845bf2fa19f47499fc0012c7ef",
+    "renewal/renewal_cli.py": "4e6ef83e5b238a4c8c5b07ef00d461e088fdf50ea44a404a60171b2f65130977",
+    "renewal/renewal_health.py": "5dc3f459be0dffebd36bfd2f3a56787c2373620d5c8f142cf891c392d98d3664",
+    "renewal/runtime_controller.py": "bd72d156cbbed96b407bcf6e1c9015eabef8246f9f05b61139cd99dfdeb07c96",
+    "renewal/scheduled_evaluate.py": "53f5e256667b8724d344b216b4e51e1986c7ce8eadb875ab77f06d55fd866c0e",
+    "review-only-renewal.conf": "61ba063392498206f2efb32ae17c31081bd6392ad315aeeb4a5756cafacaaf40"
+  },
+  "pending": [
+    "qualified explicit continuation for post-intent pre-owner registry drift",
+    "fresh full mixed-runtime production admission and immutable activation command review"
+  ],
+  "production": {
+    "cutoff": "2026-12-21T06:59:59Z",
+    "last_accepted_due": "2026-12-20T15:37:27Z",
+    "last_accepted_expiry": "2026-12-20T17:07:27Z",
+    "latest_service_exit": "2026-12-20T14:22:00Z",
+    "latest_service_start": "2026-12-20T14:21:48Z",
+    "nl2_traffic": "historical FAIL separate",
+    "observation": "2026-12-20T14:27:25Z units/pins only",
+    "owner_expiry": "2026-12-21T08:59:59Z",
+    "post_due": "PENDING",
+    "runtime_replaced": false
+  },
+  "production_apply": false,
+  "qualification": {
+    "before-effects": {
+      "capsule_sha256": "4529e833bb9ff4d2d039861d60cbc7b46116b8042a41716f2dc724d59e40d335",
+      "evidence_archive_sha256": "f7b9c085c771163fdd6ff16ebe59e0a7554233c680d86d0db608aa53d7e137e6",
+      "fixture_exit": 0,
+      "input_manifest_sha256": "a1cbb7809637d3ee5edceb11d4a9548b9528eaa4ef41ea76dcedd446ceb63679",
+      "retention_sha256": "58e204ed895ea0dbae2d9d2073e12dac48995d90e27d63d46631232a755cc436",
+      "units": {
+        "activation-effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "after-pre-effect-death-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "before-effects-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "73",
+          "Result": "exit-code"
+        },
+        "effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "initial-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        }
+      }
+    },
+    "intent-death": {
+      "capsule_sha256": "b07ecec0fed460707647e203e6f8923ef1b3a507af525eed7c263a41dc59e86d",
+      "evidence_archive_sha256": "f00528917cab71e52933e5e1d8c4172702f4e2526b1b644a3b6984df0f220851",
+      "fixture_exit": 0,
+      "input_manifest_sha256": "a1cbb7809637d3ee5edceb11d4a9548b9528eaa4ef41ea76dcedd446ceb63679",
+      "retention_sha256": "515748092857a9e2412f7c9b5afc34bb130363fbb758740d90bd93f4c9460ade",
+      "units": {
+        "activation-effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "blocked-next-scheduled-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "1",
+          "Result": "exit-code"
+        },
+        "effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "explicit-recover-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "75",
+          "Result": "exit-code"
+        },
+        "initial-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "intent-death-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "73",
+          "Result": "exit-code"
+        }
+      }
+    },
+    "owner-ack": {
+      "capsule_sha256": "cdb3f1e454478bd955ebac90cfb4fd03d8174f594bfa8a47b607a9bc6b55b143",
+      "evidence_archive_sha256": "cfd172d83fa3ad19a9034b78a7b4a3a637e7031f7112ea8c8153a075b7deb0c5",
+      "fixture_exit": 0,
+      "input_manifest_sha256": "a1cbb7809637d3ee5edceb11d4a9548b9528eaa4ef41ea76dcedd446ceb63679",
+      "retention_sha256": "69b7bfa4a2ef22ffea10ce38e2dbe70a20790766e9dbd56c5cce84c79db5a803",
+      "units": {
+        "activation-effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "after-explicit-recovery-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "blocked-next-scheduled-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "1",
+          "Result": "exit-code"
+        },
+        "effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "explicit-recover-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "75",
+          "Result": "exit-code"
+        },
+        "initial-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "owner-ack-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "73",
+          "Result": "exit-code"
+        }
+      }
+    },
+    "partial-stage": {
+      "capsule_sha256": "05708e7f7134343454690fec217a8ba175ffd7e7ed72f770681f1b3662e66bdb",
+      "evidence_archive_sha256": "62da0a289d6f7999fe9a278a55a2ddfa5674125def6cbedd6d775d7018b78eef",
+      "fixture_exit": 0,
+      "input_manifest_sha256": "a1cbb7809637d3ee5edceb11d4a9548b9528eaa4ef41ea76dcedd446ceb63679",
+      "retention_sha256": "4f9af3fdf5ed8277426b03e8da96ab4d571cd130b9b1ad657af583ebd92982a6",
+      "units": {
+        "activation-effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "after-explicit-recovery-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "blocked-next-scheduled-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "1",
+          "Result": "exit-code"
+        },
+        "effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "explicit-recover-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "75",
+          "Result": "exit-code"
+        },
+        "initial-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "partial-stage-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "75",
+          "Result": "exit-code"
+        }
+      }
+    },
+    "registration": {
+      "capsule_sha256": "6623da96c32e8e21dd151345df27b41c3fd4a737927695233b24c842c9099242",
+      "evidence_archive_sha256": "953e65b0f0dbb52c22f0821774febc4b1747ced647287abab0c81d606a55645b",
+      "fixture_exit": 0,
+      "input_manifest_sha256": "a1cbb7809637d3ee5edceb11d4a9548b9528eaa4ef41ea76dcedd446ceb63679",
+      "retention_sha256": "316d6393d8ad4caed4a3b262639e58dee53ee2c67206d3f6632161aa82f4997b",
+      "units": {
+        "activation-effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "initial-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "registration-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "75",
+          "Result": "exit-code"
+        },
+        "separate-next-timer-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        }
+      }
+    },
+    "terminal-death": {
+      "capsule_sha256": "5fc04dcbc8a3043f7d8e9609f9cd4e5b89953877e78e027da79129f063812a7a",
+      "evidence_archive_sha256": "8f40c391f9a04b451920d1194c291ebbc60c8b97b1e16e2287a90704b03bee66",
+      "fixture_exit": 0,
+      "input_manifest_sha256": "a1cbb7809637d3ee5edceb11d4a9548b9528eaa4ef41ea76dcedd446ceb63679",
+      "retention_sha256": "7c7a24169697e9d2a9e95e5e08f82a96658b1d2e78053ad4f63a98bcaa9c35e1",
+      "units": {
+        "activation-effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "after-terminal-noop-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "effective-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "0",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "initial-unit.json": {
+          "ActiveState": "inactive",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "0",
+          "Result": "success"
+        },
+        "terminal-death-unit.json": {
+          "ActiveState": "failed",
+          "ExecMainCode": "1",
+          "ExecMainStatus": "73",
+          "Result": "exit-code"
+        }
+      }
+    }
+  },
+  "remote_changes": [],
+  "ru_target": "/var/lib/fc-profile-control/runtime14-preacquire-e286fc429f14b270",
+  "schema": 1,
+  "serializer_sha256": "9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353",
+  "sources": {
+    "scripts/qualify_runtime14_activation.py": "ff9faacffc27e787e73a44aa5087835e8cb6272123bcc160608fab4b4abba565",
+    "scripts/runtime14_preacquire_verifier.py": "433158393feba4201728764889911b70938d76d76a4cdd5a468c752a6320fbe6",
+    "tests/fixtures/runtime14_activation/Dockerfile": "a8053ec52c39e9eb3a884e7f652b2b02cd1482d879a2b6e6893998061ea0e8c3",
+    "tests/fixtures/runtime14_activation/README.md": "61ad51b8d55f5414b0ff72fce6303b2ea74d6b91c23235f6478f1f8cd47bc193",
+    "tests/fixtures/runtime14_activation/dispatch.py": "5096b83b10c3992667a5634e53e0bdedad656394e5d3ef8c3d00edcaa61b50d3",
+    "tests/fixtures/runtime14_activation/lab.py": "7b736b9910365cc100bd6c151588501a123fabf0e1b1dc5d8b0fa0130a2a5244",
+    "tests/fixtures/runtime14_activation/publisher.py": "8db177464ab8d635d68848b260a8d64679a2dcfd0bf9558013a8a9078f9dc68e",
+    "tests/fixtures/runtime14_activation/sitecustomize.py": "66313ba8673982a968916e9ec73be58960498816d03b6394e941227bc8b73505",
+    "tests/test_runtime14_preacquire_verifier.py": "e904484085c0b0b7f6b5809bd3f298870200f64903e3d118ae92154c24445414"
+  },
+  "status": "NO_GO"
+}

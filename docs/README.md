@@ -1,5 +1,8 @@
 # Documentation
 
+[20December current: real systemd/SSH RU-only runtime14 activation, useful timer issuance and
+post-intent recovery counterexample; separate package NO_GO, production unchanged](releases/2026-12-20-runtime14-preacquire-activation.md).
+
 [20December current: exact-runtime14 pre-acquire DB-drift prevention candidate, real concurrent
 write/crash qualification and RU-only review package; production unchanged, post-due PENDING](releases/2026-12-20-runtime14-preacquire-prevention.md).
 

@@ -1,6 +1,31 @@
 # Текущее состояние / Current state
 
-## Current20December — runtime14 pre-acquire prevention candidate; NOT_INSTALLED
+## Current20December — runtime14 preacquire activation qualification; NO_GO / NOT_INSTALLED
+
+Exact candidatee286fc42 now executes through real isolated systemd/SSH and the unchanged serializer,
+with baseline NL1/NL2. Baseline→candidate activation uses captured own holds, native locks,
+daemon-reload, effective-unit/child-argv readback and timer restoration. A real synchronized registration
+before acquire yields NOT_STARTED/exit75 without replacing the previous COMMITTED transaction;
+the next separate timer operation issues and independently reaches COMMITTED/CLEANED3/3.
+
+Deployment blocker reproduced: after durable ACQUIRING, another allowed registration commits and the
+controller exits before ownership. Next scheduled execution refuses OPERATOR_RECOVERY_REQUIRED_NO_REPLAY.
+Explicit candidate recover reaches native RU acquire but rejects STALE_NODE_STATE because the current
+DB differs from record.before; it remains RECOVERY_REQUIRED, preserving registration and materials.
+No qualified explicit continuation exists for that precise state. The concrete package is **NO_GO**,
+not READY_TO_APPLY. Separate versioned source verifier/qualification code does not grant production
+admission; old REVIEW_ONLY packagecf062f2d, frozen pins and candidate runtime bytes remain unchanged.
+See [activation, failure procedures and exact package assessment](releases/2026-12-20-runtime14-preacquire-activation.md).
+
+PRODUCTION read-only14:27UTC: unchanged renewal ExecStart; latest run14:21:48–14:22:00UTC exit0,
+renewal and directory timers active/waiting. This is not a new material or client acceptance.
+Last accepted CRL27633 expires20December17:07:27UTC, due15:37:27; post-due observation **PENDING**.
+With observed15min cadence, roughly15:51:48 is a forecast only; verify the actual first completed
+post-due invocation, not a future PASS or NOOP. OWNER21December08:59:59/cutoff06:59:59 and HTTP08:59:30
+remain unchanged. No production apply/manual renewal, full KVM3, finite successor or R2 natural-run.
+NL2 trafficFAIL and historical incident/R2 UNKNOWN remain separate; laptop-off autonomy is unproven.
+
+## Historical20December — runtime14 pre-acquire prevention candidate; NOT_INSTALLED
 
 SOURCE/OFFLINE: exact installed runtime14 closure e9fd3175 plus installed api.pyz1f1d2c8e reproduce
 the race using a separate process committing a real admissible identity registration between final
