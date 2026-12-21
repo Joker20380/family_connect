@@ -11,8 +11,10 @@ first failed event11:53:17.183. DNS/egress are NOT_REACHED on both: the accepted
 HTTPS first and returns on its failure. Neither client result is PASS. Both process exits/absence
 and unchanged identity are confirmed. No new identity, retry-to-green, renewal or restart.
 
-Exact observed boundary: pinned probe tcpHTTPS → http.ReadResponse, after verified TLS.
-The probe replaces the underlying parser/read error with a generic message, so EOF/timeout/
+First observed failed boundary is HTTPS completion after verified TLS; the final returned error
+maps to pinned tcpHTTPS → http.ReadResponse. Per-stream errors are not retained, so that final
+error cannot be attributed conclusively to the earliest failed event. The probe replaces the
+underlying parser/read error with a generic message, so EOF/timeout/
 malformed-response/transport root cause remains UNKNOWN. NL1 own-identity paid enforcement is
 enabled, registered/applied/allowed, noncohort, not prepared; no lease rejection is observed.
 This does not establish entitlement or reachability for Russian customers. RUSSIA_CLIENT_PATH_UNKNOWN;

@@ -34,13 +34,15 @@ The pinned NL1 executable SHA256 is
 NL2 is `0552949c1b45375cc42c08c2956a5dd51b75e93f259635a99faa3c66440c59e2`.
 The existing importer SHA256 is
 `2ba0f671043f491124c1508d150f7a5ab127e676d6d8e0c80977d0a3309dbac5`.
-Source inspection of the retained probe identifies tcpHTTPS → http.ReadResponse, after successful
-TLS verification and request write. The implementation discards the original read/parser error.
+Source inspection maps the final returned error to tcpHTTPS → http.ReadResponse, after successful
+TLS verification and request write. Per-stream error details are not emitted and concurrent results
+are collected separately; this final error cannot be assigned conclusively to the earliest failed
+HTTPS event. The implementation discards the original read/parser error.
 It does not retain failed HTTP headers or HTTP status. Therefore the exact underlying EOF,
 timeout, malformed response or carrier cause is UNKNOWN, not a proven server repair target.
 
-The HTTPS requests target example.com and speed.cloudflare.com. NL1 has three failed response
-reads and one successful2048-byte response; NL2 has one failed response read and three successful
+The HTTPS requests target example.com and speed.cloudflare.com. NL1 has three failed HTTPS
+checks and one successful2048-byte response; NL2 has one failed response read and three successful
 responses. Four opens succeed; local mux LeaseRejected and ProtocolErrors are zero. FlowStalls
 and resets are observations, not causal proof. The probe returns before its subsequent three DNS
 queries and egress check when HTTPS fails; zero DNS passes must not be reported as a DNS failure.
