@@ -1,6 +1,31 @@
 # Текущее состояние / Current state
 
-## Current21December08:45 — continuity confirmed; diagnostic consumed
+## Current21December09:16 — server autonomy: transport component qualified, production NO_GO
+
+FC-SERVER-AUTONOMY-CLOSURE-R1 selects a server-owned relay while retaining RU coordinator,
+signer/access.db and authoritative renewal state; NL1 is a conditional relay location, not a proven
+route. The exact14-file candidatee286fc42 call audit reaches SshNode.call → /usr/bin/ssh without
+R2 imports. Authority migration and finite OWNER R2 are not necessary for that transport substitution;
+neither is reclassified as accepted. Four consumer bindings, including HTTP registration, still need
+separate production-only integration/admission. No production change occurred in this block.
+
+New source-bound relay service/policy renderer passes50 source/regression tests and real isolated
+system-manager/SSH checks: no agent/login, exact key/pin/custody, session/local-forward/source denial,
+child/supervisor death and transport-only reconnect, absolute expiry/refused expired restart, fresh
+system-manager startup, actual child/listener cleanup. One-container loopback roles/shared kernel
+are NOT fleet issuance or physical reboot acceptance. No VM/images or R2 attempt was performed.
+Immutable component review manifest ede9762ce1e551c2a3acc2277a2b0a647ff0a936f85a0b97093457a313d3f21e;
+its exact source-test and system-fixture commands both pass from the sealed package on fresh state.
+Production deployment remains NO_GO: actual service network/identity/grants/egress, four consumers,
+independent alert/rotation and OWNER-unavailable full acceptance are not qualified.
+
+Last production proof remains08:23:57UTC/CRL27640, not a new read: material expiry12:23:03,
+due10:53:03 on21December; OWNER22December07:53:59, cutoff05:53:59. No due crossed during this work.
+NL1 client08:00:25, NL2 trafficFAIL and observer UNKNOWN remain separately recorded.
+See [autonomy report](releases/2026-12-21-server-autonomy-closure.md) and
+[component/review contract](operators/server-relay-service.md). Laptop dependency is not yet removed.
+
+## Historical21December08:45 — continuity confirmed; diagnostic consumed
 
 New finite OWNER recovery-20261221-075435-d688ef5c remains confirmed: four bindings,
 candidate renewal through the unchanged serializer, HTTP/load and own timer restoration.

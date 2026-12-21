@@ -1,5 +1,11 @@
 # Documentation
 
+[21December current: server-owned relay component qualified on real isolated systemd/SSH;
+RU authority retained, no production apply or laptop-off acceptance](releases/2026-12-21-server-autonomy-closure.md).
+
+[21December: finite continuity confirmed, consumer reader v3 qualified; one consumed KVM diagnostic
+refuses EFFECT_AFTER_ADMISSION before login/SWITCH](releases/2026-12-21-continuity-consumer-shape.md).
+
 [20December current: boundary-local verified history qualification; original completed-stage refusal,
 ephemeral local reuse qualified; one physical diagnostic UNKNOWN](releases/2026-12-20-boundary-history.md).
 

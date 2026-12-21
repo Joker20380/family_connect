@@ -23,6 +23,58 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+### FC-SERVER-AUTONOMY-CLOSURE-R1 — selected21December09:03UTC
+
+Decision map (SOURCE/offline work authorized; no new KVM, production apply or natural-run):
+
+| Responsibility/dependency | Minimal selected path and proof still required |
+| --- | --- |
+| Coordinator, signer, authoritative DB/state | Remain RU, candidatee286fc42/unchanged serializer; NL baselinee9fd3175. No authority transfer is necessary for a byte transport. |
+| Laptop reverse SSH and agent | Dedicated server relay system service, server-generated transport-only key, independently pinned RU identity; no admin/RPC/signer keys or forwarded agent on relay. Preferred existing host NL1 is conditional on actual namespace connectivity; historic NL→RU failures are not cleared. |
+| OWNER sockets for four consumers | Source-bound RU adapter/carriers for renewal, directory, load and HTTP/registration; preserve inner NL host pins, restricted RPC keys and UID/mount contracts. Qualify all four before cutover, not only root renewal. |
+| Reboot/login dependency | System service enabled under multi-user.target, dedicated non-login UID, explicit files/argv/environment, fail-closed absolute expiry, bounded transport-only restart. Implement and qualify this missing launch/lifetime component now. |
+| Daily grant replacement | Existing server-relay design allows at most31days, not an indefinite grant. Independent seven-day alert, named rotation owner, reviewed <=24h overlap and exact revocation are deployment gates; alert/rotation cannot depend on OWNER or MESH material. No automatic extension. |
+| Existing accepted components | Installed runtime14 candidate issuance, baseline NL RPC/trust, serializer, finite four-consumer preservation, reader v3. Server-control transport is only SOURCE-qualified; existing server relay is DESIGN, not accepted deployment. |
+| Remaining implementation/qualification | Server service custody/lifetime/reboot; actual relay network/source grants; production-only four-consumer adapter and admission; independent alert/rotation; isolated OWNER-unavailable full issuance/registration/control/client; separately reviewed production disconnect/observation. |
+
+Technical dependency audit: installed renewal consumes a pinned SSH executable/transport, not
+StageExecutor. scripts/server_control_ssh.py and server_control_stream.py already separate inner
+restricted RPC authentication from outer byte transport. scripts/mesh_transfer_operation.py instead
+requires closure/capture/delivery and whole-state target admission: that is an authority relocation,
+not required by the retained-RU path. R2 StageExecutor creates finite OWNER generations and cannot
+alone prove laptop independence. Its guards are unchanged and its result stays NOT_ACCEPTED.
+The new relay component must not be relabelled as qualified production authorization.
+
+R2 timing contract: transition.verify_journal requires effect_at < admission expiry for stages
+through SWITCH_CONSUMERS; fresh_boundary also validates admission before those stages. Collection,
+authorization and transition prerequisites remain in the original120s. Post-switch fresh reads and
+RESTORE_OWN_TIMERS require timely switch proof and their own freshness, not completion of all shutdown
+inside120s. The147.418176s failure return is not successful collect→SWITCH; subtraction from it is not
+a savings forecast. Full login/drain/SWITCH/confirmation costs remain UNKNOWN.
+
+Next package must contain exact source/config/service bindings, custody/reboot/expiry checks,
+no-OWNER isolation evidence, actual network and four-consumer gaps, storage/retention and stop rules.
+No images are required for this source/systemd/SSH component work. Final acceptance still requires
+natural issuance, material/directory/client/registration/control and independently observed reboot
+without the laptop, plus non-daily lifecycle maintenance. Production continuity remains separate.
+
+#### Component qualification result09:16
+
+server_relay_service v1 and its account-specific RU policy are implemented;50 tests and the exact
+sealed package's real system-manager/SSH fixture pass. Agent absent, actual reconnect and absolute
+expiry/restart, boot without login and owned process/listener cleanup are qualified only within
+isolation. Component manifest ede9762ce1e551c2a3acc2277a2b0a647ff0a936f85a0b97093457a313d3f21e.
+The production deployment package is NOT ready: actual NL1 service-namespace legs and owned identity/
+grant/egress preimages are missing; server_control_ssh has no HTTP register route. Do not extend
+finite HTTP guards or move authority to conceal that gap. Next qualification is server transport
+staging/network proof with unchanged consumers, followed by explicit four-consumer source integration;
+new production effects need review of their exact scope, not reuse of consumed finite permissions.
+The complete offline component commands are tested; real host reboot, scheduled issuance/client/
+registration and independent alert/rotation remain final acceptance gates, not SOURCE claims.
+See [autonomy report](releases/2026-12-21-server-autonomy-closure.md).
+
+### Historical preceding selected block
+
 **Completed21December: production continuity → CONSUMER_SAMPLE_PROPERTY → one consumed KVM3.**
 Continuity completed once: recovery-20261221-075435-d688ef5c, exact accepted finite composition,
 fresh strict/admission, mixed candidate preservation, four contracts/cutover/own restore and new
