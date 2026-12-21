@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**ANDROID126-AWG-SOURCE-20261221 — user-selected; ADDRESS_CHECKED / WINDOW_CLOSED / PHONE_ATTEMPT_UNCONFIRMED.**
+**ANDROID126-AWG-SOURCE-20261221 — user-selected; ADDRESS_CHECKED / NOT_ATTEMPTED / OBSERVER_PREPARED_NOT_STARTED / AWAIT_HUMAN_READY.**
 Dependencies: confirmed device, checkpoint eb5a9409 and private accepted HTTPS-source
 receipt. Address-specific live chains/sets/prefixes, sourced return routes and namespaces
 checked on both NLs; no applicable normal outer source deny or lookup error found.
@@ -10,12 +10,19 @@ Historical captures compared without rewriting UNKNOWN: no candidate UDP,281 NL1
 candidate tuples, no device authorization. Existing observer reused with exact source/
 NL1 UDP51823 filter; eight positive/negative filter cases pass locally and remotely.
 Window19:13:10–19:17:20UTC closes once, with target handshake/RX/TX unchanged and admission
-intact. Phone start/site-result messages absent.0 decoded versus11 filter-counter packets
+intact. User clarification recorded19:31UTC: no Connect tap; NOT_ATTEMPTED, sites not
+measured. Preserve completed address audit separately from the capture defect.
+0 decoded versus11 filter-counter packets
 means no conclusive UDP absence; isolated shutdown test reproduces buffered tail and
 qualifies immediate mode for a future separately authorized window. Own PIDs/cgroup
 gone19:17:21UTC; production unchanged. No repeat attempt or next task starts automatically.
-VPN fault boundary remains unproven. Exactly one next required observation: device-bound,
-timestamped evidence of actual AWG emission in the agreed attempt, not a timed NAT match.
+Corrected observer prepared19:32UTC without SSH/live capture:8 offline filter cases and9
+fresh-message/no-launch/replay/finalizer checks pass. No activation receipt or launch claim.
+Next gate: fresh user message «Человек у телефона, готов подключаться», then bounded
+startup with identity/admission/hash/namespace/route checks; after actual capture readiness
+immediately say «Нажимайте Подключить: NL1 → AWG». No live capture before that message.
+Preserve separate message-receipt/tap times, candidate-only NAT attribution and independent
+cleanup verification. VPN fault boundary remains unproven; no automatic repeat or TCP test.
 [Operational result and limits](releases/2026-12-21-android126-awg-source-window.md).
 
 **ANDROID126-INGRESS-REPORT-20261221 — user-selected; FRESH_REPORT_CORRELATED / HTTPS_SOURCE_PRIVATE / OBSERVERS_STOPPED.**

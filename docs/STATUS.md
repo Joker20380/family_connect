@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-**21 December19:17UTC — ANDROID126-AWG-SOURCE-20261221: address audit complete; narrow window closed, VPN boundary UNPROVEN.**
+**21 December19:32UTC — ANDROID126-AWG-SOURCE-20261221: NOT_ATTEMPTED; corrected observer PREPARED_NOT_STARTED.**
 Accepted18:48UTC HTTPS source is used privately as a current candidate, not a historical
 AWG/TCP identity. NL1/NL2 fresh source/set/prefix checks find no normal outer VPN source
 deny; exact return lookups from each locally bound endpoint succeed via eth0, in the
@@ -11,15 +11,20 @@ tuples with establishment/inbound data/server FIN, but no device authentication.
 UNKNOWN attribution is preserved; exact addresses/tuples remain private.
 Reused observer with an eight-case-qualified bidirectional source/exact-endpoint filter
 runs19:13:10–19:17:20UTC;85 target-peer samples retain allowed/registered/applied state,
-unchanged handshake and zero RX/TX delta. No start/result message arrives during the
-window, so a phone attempt and site outcome are not confirmed. Capture reports0 decoded,
+unchanged handshake and zero RX/TX delta. User clarification recorded19:31UTC confirms
+no Connect tap in this window: NOT_ATTEMPTED, not a failed VPN attempt; sites not measured.
+Address audit remains separate from the capture defect. Capture reports0 decoded,
 11 received-by-filter,0 kernel drops: absence of packets is NOT established. Isolated
 shutdown test reproduces an unread buffered tail; immediate-mode variant is qualified
 locally for a future authorized window, not deployed or automatically run.
 Cleanup19:17:21UTC confirms both own PIDs/cgroup gone; NL1 production hashes/units unchanged.
 No APK, restart, rollback, firewall, identity, permission or OWNER/consumer binding change.
-Missing observation: one device-bound, timestamped trace of actual AWG emission for the
-agreed attempt. No operator-block conclusion or automatic retry.
+Corrected immediate-mode observer prepared locally19:32UTC:8 offline filter cases and9
+activation/finalizer tests pass; no SSH or live capture in this preparation. A fresh message
+«Человек у телефона, готов подключаться» is required before startup; no activation receipt
+or launch claim exists. After actual listening/child ownership readiness, immediately say
+«Нажимайте Подключить: NL1 → AWG». Internal250s and independent290s+5s bounds retained.
+VPN boundary remains unproven; no operator-block conclusion or automatic retry.
 [Address audit, historical candidates and bounded AWG result](releases/2026-12-21-android126-awg-source-window.md).
 
 **21 December18:48UTC — ANDROID126-INGRESS-REPORT-20261221: fresh accepted report correlated; HTTPS request source obtained privately.**

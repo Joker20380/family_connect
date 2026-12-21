@@ -1,6 +1,6 @@
 # Documentation
 
-[ANDROID126-AWG-SOURCE-20261221 · 21 December19:17UTC: address-specific NL audit, historical candidate flows, narrow AWG window and verified cleanup; phone attempt unconfirmed, capture-tail limitation retained](releases/2026-12-21-android126-awg-source-window.md).
+[ANDROID126-AWG-SOURCE-20261221 · 21 December19:32UTC: user confirms NOT_ATTEMPTED; address audit and capture defect retained separately; corrected observer tested and prepared, not started; fresh human-ready message required](releases/2026-12-21-android126-awg-source-window.md).
 
 [ANDROID126-INGRESS-REPORT-20261221 · 21 December18:48UTC: fresh authenticated report correlated with HTTPS source and accepted record;21 isolated checks, observers stopped, no production changes](releases/2026-12-21-android126-ingress-report.md).
 

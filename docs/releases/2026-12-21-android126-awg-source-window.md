@@ -81,8 +81,15 @@ Window **19:13:10.107–19:17:20.181UTC**, ready19:13:10.224UTC.85 samples cover
 during and after; admission stays allowed/registered/applied and identity matches in all
 samples. No peer read errors; handshake unchanged, RX delta0, TX delta0. Independent
 post-window peer read agrees. No user start/result message is received in this window;
-message times remain null, actual phone tap/attempt unknown, site outcome PENDING.
+message times remain null. At window closure, phone attempt/site outcome were unconfirmed.
 No automatic repeat is performed; the user is told the window has closed.
+
+**Correction recorded19:31:06UTC:** the user explicitly confirms that nobody pressed
+Connect during19:13–19:17UTC. Classification is **NOT_ATTEMPTED**, superseding the initial
+PHONE_ATTEMPT_UNCONFIRMED label. Sites were not measured; unchanged peer counters are not
+evidence of a failed attempt. Original receipts are preserved, with a separate private
+`user-not-attempted.private.json` clarification. This does not invalidate the address audit
+or erase the independently observed capture defect.
 
 ## Capture limitation and isolated shutdown check
 
@@ -122,13 +129,43 @@ block does not claim a new full MESH functionality qualification.
 - Incoming candidate UDP / same-tuple outgoing response: **not demonstrated; capture
   completeness limitation retained**, not definitive absence.
 - New handshake for the confirmed peer: **no**. Peer data counters: **no change**.
-- Sites on the phone: **PENDING**, no result or confirmed attempt notification.
+- Sites on the phone: **not measured — NOT_ATTEMPTED**, confirmed by the user afterward.
 
-First defective VPN boundary is not established. Exactly one missing observation needed
-next: **a device-bound, timestamped trace showing actual AWG emission for the agreed
-attempt**. No unsupported operator/RKN attribution, delivery claim or automatic retry.
+First defective VPN boundary is not established; this window was not a VPN attempt.
+No unsupported operator/RKN attribution, delivery claim or automatic retry.
 
 Private evidence: `state-client-build/awg-source-window-20261221/`.
 Final receipt SHA256 `45b5e4b2d475e0e6b3d2954d4204c255c18bd63f502361d9b717f9a96a79cc87`.
 Isolated shutdown result SHA256 `40032d9f6ec1712b0910971268cc553477c2569aa7ac3a7aa685cd4f88ae1df0`.
 Addresses, full tuples, report IDs/digests, identities and raw snapshots stay out of Git.
+
+## Corrected observer preparation — not started
+
+At19:32:59UTC the reused observer is **PREPARED_NOT_STARTED**, with `--immediate-mode`,
+the same exact bidirectional source/UDP endpoint filter and target-only peer/admission
+sampling. No SSH, remote command or live capture is executed during this preparation.
+No APK/version/deployment/rollback change is made; prior operational evidence stays intact.
+
+- Eight synthetic offline pcap filter cases pass, including both directions and unrelated
+  source/endpoint/protocol exclusions; filter compilation also uses offline stdin, not an
+  implicit live interface.
+- Nine local tests pass: fresh-message gate, wrong/stale/future/invalid receipt rejection,
+  identity/source mismatch, replay refusal, launcher rejection before any subprocess,
+  original finalizer with fake graceful/timeout/already-exited children, and structural
+  readiness/deadline/collector checks. No real capture is used for these tests.
+- Startup requires a fresh user-chat receipt for **«Человек у телефона, готов подключаться»**
+  (maximum120s old). The current instruction quoting this future phrase is not that receipt.
+  Missing receipt stops before SSH; an exclusive launch claim prevents blind replay.
+- Future startup rechecks selected production hashes, actual process namespaces, sourced
+  route/interface and target identity/allowed/registered/applied state. Ready receipt must
+  include actual listening acknowledgement, active observer PID and live owned tcpdump
+  child. Only then immediately announce **«Нажимайте Подключить: NL1 → AWG»**.
+- Internal250s and independent systemd290s plus5s stop timeout retain the five-minute
+  bound. Collector targets the same new own unit/directory and checks process/cgroup cleanup.
+  Message receipt times remain separate from unknown actual tap times; shared NAT remains
+  a flow-attribution limit, with fresh target handshake evaluated independently.
+
+Private preparation: `state-client-build/awg-source-window-20261221-prepared/`.
+Preparation manifest SHA256 `3f4dce057fd5e9f68941600f6ccffc1e8dc5f863a73800ec68cba1fe041d5800`.
+Activation receipt, launch claim and live ready/final receipts are absent. Next action is
+waiting for the fresh human-ready message, not starting capture or another VPN attempt.
