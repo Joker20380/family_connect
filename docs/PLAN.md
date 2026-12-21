@@ -3,6 +3,12 @@
 ## Current engineering priority / Текущий critical path
 
 **OWNER-REGISTRATION-20261221 — user-selected; OPEN / CURRENT_DEVICE_UNBOUND.**
+Latest: user confirms Invite a friend, hence local activated=true, not independently
+verified current server admission. Installed referral contract verified read-only. Next
+obtain the personal link freshly through this installation, with disclosure that opening
+the screen issues/retrieves an invitation; privately resolve its authenticated sponsor
+without redemption. Do not substitute an incoming invitation or previously saved link.
+No link received yet. No VPN attempt, service change or registration repair performed.
 23:35UTC user confirms clearing all app data. Historical identity reuse is no longer an
 acceptable working assumption. New local enrollment completion and its server binding
 remain unproven. Next inspect only the visible local activation-state label (no click,

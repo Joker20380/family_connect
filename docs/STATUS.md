@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**Owner registration continuation — Invite a friend label confirmed.**
+The current app reports its local activated flag as true; exact production identity and
+MESH admission remain unbound. Read-only inspection of the running HTTP archive confirms
+the installed referral contract matches reviewed source: a freshly obtained personal link
+is bound to the authenticated sponsor device. Opening that screen issues/retrieves an
+invitation capability, not a read-only request. Proposed next step: owner copies the current
+installation's personal link privately; inspect its server binding without opening or
+redeeming it. No link obtained yet, no registration repair, no service/OWNER changes.
+
 **21 December23:35UTC — owner confirms all app data cleared before re-registration.**
 Do not treat the historical owner's registration, cached material or READY as the current
 phone. Normal enrollment creates a new local identity when the vault is absent; whether

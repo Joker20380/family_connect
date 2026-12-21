@@ -1,5 +1,23 @@
 # 21 December — emergency MESH service verification
 
+## Current activation label and alternative binding
+
+Owner confirms the current Settings action is Invite a friend. This is evidence of the
+local activated flag, not proof of the current production identity's MESH readiness.
+Read-only inspection of the actual HTTP service PID1639349 and its installed archive
+confirms the referral implementation matches the reviewed source. Private receipt:
+`state-client-build/owner-registration-20261222/referral-binding-contract.private.json`.
+The invitation screen obtains a personal link through authenticated referral issuance;
+its stored token digest identifies the sponsor device. It does not reuse a cached link.
+Opening the screen can create a referral capability, so it must not be called read-only.
+
+Next owner action, if taken: copy the personal link freshly from this installation, keep
+it private, and resolve the binding server-side without fetching/redeeming the link.
+An incoming invitation or old saved link is not evidence of this installation's identity.
+No link has been received or issued by the investigator, no old identity revoked, and no
+service, OWNER, profile, permission or registration changed. Current admission and repair
+remain unproven; no deployment/rollback or additional VPN test performed.
+
 ## Data-clear clarification — 23:35UTC
 
 Owner explicitly confirms clearing all app data before the reported re-registration.
