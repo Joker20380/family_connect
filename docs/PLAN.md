@@ -2,6 +2,22 @@
 
 ## Current engineering priority / Текущий critical path
 
+**SERVER-ROLLBACK-20261221 — user-selected; SERVER_COMPLETE / ANDROID_PENDING.**
+Dependencies/gate: actual installed bytes and saved activation receipts, original retained
+baseline, terminal compatible current transaction, independent three-node cleanup,
+preserved current DB/materials/OWNER/transport, reversible single code-binding change.
+Completed15:21UTC: RU e286fc429f14→e9fd31754bdf through one ExecStart drop-in replacement;
+no old state/grants, blanket drop-in deletion, legacy rollback or automatic replay.
+All three native CLEANED archives/import closures verify; immediate data equality,
+current consumer bindings and own timer restoration PASS. Baseline scheduled invocation
+NOOP/exit0, directory-sync0, real authenticated panel and single NL1 MESH data path PASS.
+Russian old-Android/same-user/NL1-AWG/same-network attempt remains PENDING; absent new
+handshake without an attempt is not FAIL. Do not install/distribute beta128. Next due
+credential issuance has not been observed after reversal; no manual rotation is needed
+to manufacture acceptance. Existing RU AWG failure and separate relay prepare residue
+are explicitly retained, not new tasks or permission to resume HA/onboarding.
+[Evidence, exact limits and data-preserving return path](releases/2026-12-21-server-runtime-rollback.md).
+
 **EVEN-CODEX-1 — user-selected personal integration, 5 December; OWNER_REPORTED_ACCEPTED.**
 Prepare Even AI Custom Agent→local Codex→the existing Family Connect repository,
 not a new HA/fleet task. Dependencies: existing ChatGPT login, compatible local

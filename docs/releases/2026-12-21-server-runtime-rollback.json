@@ -1,0 +1,123 @@
+{
+  "affected_android": {
+    "beta128_installed_or_distributed": false,
+    "fresh_handshake": "NOT_ASSESSED_WITHOUT_ATTEMPT",
+    "result": "PENDING",
+    "same_network_attempt": "NOT_OBSERVED",
+    "same_saved_nl1_peer_present": true,
+    "websites": "PENDING"
+  },
+  "api_sha256": "1f1d2c8e56119c58a44fd3edf7cedf167f6761b7c81a6023e8b600a6049720e4",
+  "baseline": "e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc",
+  "baseline_controller_sha256": "a3fae10e013b770bf4edf1e18ceec3046c4670feee784f3f567ea0a256c30801",
+  "baseline_node_sha256": "1c67646a0648a0c80e8ee01f177e237edf89abf977a6f4303c7b7f5bfc673668",
+  "changed_runtime_modules": [
+    {
+      "baseline_sha256": "1116e1949fd07b82ae91bba8b2e525490a53dc511fc61218a8145934f9162f8b",
+      "module": "production_controller.py",
+      "replaced_sha256": "66514f66df8f13f28525087381c950ffc876c09a7b6728c9ded79597cf0c3d81"
+    },
+    {
+      "baseline_sha256": "5ac29e12c8a85c381f5f1948791b3aa87297f44028e55cb46fc67d86cd24c207",
+      "module": "production_node.py",
+      "replaced_sha256": "8af87d7bee80d7c507314094ee8f767f621971a9cf895edbbb9f3993d6c35203"
+    },
+    {
+      "baseline_sha256": "59604820123def4c6b705fdddcc3075613b7360134f7cc1c4714e68f61f28fb6",
+      "module": "runtime_controller.py",
+      "replaced_sha256": "bd72d156cbbed96b407bcf6e1c9015eabef8246f9f05b61139cd99dfdeb07c96"
+    }
+  ],
+  "database_projection_counts_before": {
+    "devices": 80,
+    "invites": 139,
+    "restricted_certificates": 9,
+    "restricted_crl_sequence": 1,
+    "restricted_grants": 2
+  },
+  "database_projection_counts_later": {
+    "devices": 80,
+    "invites": 139,
+    "restricted_certificates": 10,
+    "restricted_crl_sequence": 1,
+    "restricted_grants": 2
+  },
+  "installed_transitions": 1,
+  "mesh": {
+    "administrative_forward": false,
+    "dns_pass": 3,
+    "exit": 0,
+    "family_authenticated": true,
+    "https_pass": 4,
+    "identity_unchanged": true,
+    "mux_pass": true,
+    "node": "NL1"
+  },
+  "mesh_expected_egress_verified": true,
+  "modified_unit_files": 1,
+  "observed_utc": "2026-12-21T15:21:48.993379+00:00",
+  "panel": {
+    "at": 1797866687.256587,
+    "credentials_logged": false,
+    "login": true,
+    "logout_status": 200,
+    "pages": {
+      "/": 200,
+      "/payments/": 200,
+      "/subscriptions/": 200
+    }
+  },
+  "private_helper_sha256": {
+    "audit_node.py": "80faa0f2ffd999ab6f8ecda28d147d9dafc119bc8d8726ed006fd6704c170297",
+    "awg_readback.py": "5dd9266ed75d007c57c6138cf51e35076117f98482d3bf72c277029c08eb5bc4",
+    "execute_once.py": "7e0b0e95745399e87fcca7ff2e33cff31952db95e4ed7120a744dfa780aa4c62",
+    "mesh_check.py": "deed11238ffa059c3e1d2086c13c8fa31ce2ec764dbabe27a71464d00decee1c",
+    "panel_check.py": "1c777724944cbb42ebb1b58c993e4ec17421378944c1ce1cf4688b01e842d753",
+    "rollback.py": "51e6749d208106e78716069b97eff6388ded1c90795f0055bd0de0574d7055b6"
+  },
+  "private_receipt_sha256": {
+    "applied.json": "e001605efdb8b0446153fcb92ddeaaf41a2dc0cdd40c8fbad6a04b87b15448a4",
+    "running-cycle.json": "25cc012156934b5727e9e70cea71f8aa3b758a9cced96a1c00f38a9c1ebe720c",
+    "timer-restoration.json": "bad96314b6ce1153d98c724042cf9a0cdaea0766555b84cf200bc0897c003304"
+  },
+  "protections": {
+    "android_install": false,
+    "current_owner_transport_retained": true,
+    "database_restore": false,
+    "grant_replay": false,
+    "immediate_database_projection_equality": true,
+    "legacy_rollback": false,
+    "materials_and_floors_preserved": true,
+    "own_timers_restored": true
+  },
+  "renewal": {
+    "actual_child_argv_observed": true,
+    "baseline_import_origins_verified": 14,
+    "exit": 0,
+    "next_due_issuance": "NOT_FORCED_NOT_YET_OBSERVED",
+    "result": "NOOP",
+    "scheduled_invocation": "500b7dea9164492dbdc48d28bddacd68"
+  },
+  "replaced": "e286fc429f14b270b370af0bb1308aa1b8a13916f11c4634ca9e056d07d08575",
+  "result": "SERVER_ROLLBACK_VERIFIED_ANDROID_PENDING",
+  "retained_limits": [
+    "RU AWG already failed before rollback; not restarted or repaired.",
+    "Separate server-relay NL1 prepare residue remains; activation and consumer cutover were NOT_RUN.",
+    "First rollback preflight refused FILE_PERMISSIONS before apply intent; own timers restored; receipt retained."
+  ],
+  "schema": 1,
+  "serializer_sha256": "9a0df90fbfe461f3e826d31bb9124b4c3dc50d2ecac273c927ff14c9bc238353",
+  "task": "SERVER-ROLLBACK-20261221",
+  "transaction": {
+    "archived_files": {
+      "NL1": 8,
+      "NL2": 8,
+      "RU": 9
+    },
+    "commit_decided": true,
+    "operation": "scheduled-1797861167-faff97f4c88ccc6e",
+    "pending_renewal_owners": false,
+    "state": "COMMITTED",
+    "terminal": "CLEANED"
+  }
+}

@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**21 December15:21–15:25UTC — SERVER-ROLLBACK-20261221: server rollback verified; Russian Android PENDING.**
+Owner-authorized single RU renewal ExecStart reversal e286fc429f14→retained e9fd31754bdf,
+not a Git reset or state restore. Original baseline configs/API/14 import origins verified;
+current21 December OWNER/transport/consumer bindings retained. Current operation
+scheduled-1797861167-faff97f4c88ccc6e remains COMMITTED, all three CLEANED archives
+verify9/8/8 files, no renewal owners/effects. Immediate five-table DB equality and current
+materials/floors preserved; later live certificate count advances9→10, not restored.
+Own renewal/directory timers restored enabled/active/waiting. Actual baseline scheduled
+child observed, NOOP/exit0; directory-sync0, authenticated panel three pages/logout200.
+Existing-identity NL1 MESH passes authentication,4HTTPS/3DNS/expected egress, no SSH traffic
+fallback. Same affected NL1 AWG peer retained; no new Russian-phone attempt available:
+handshake/sites PENDING, not FAIL. No beta128 installation/distribution or public release.
+Pre-existing RU AWG timeout failure and unrelated unactivated relay NL1 prepare residue
+remain; neither is hidden or repaired by this rollback. Next due issuance not forced.
+[Exact transition, preservation, receipts and return path](releases/2026-12-21-server-runtime-rollback.md).
+
 **5 December — EVEN-CODEX-1, personal workstation integration checkpoint.**
 Independent Even Custom Agent adapter1.0.1 is installed as a user service for this
 Family Connect checkout, using Codex0.174.0/ChatGPT/gpt-6-astra over private stdio.
