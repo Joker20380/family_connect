@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+## Current21December08:01 — mixed-runtime finite continuity confirmed; parser qualification pending
+
+Fresh strict07:52 confirms scheduled-1797831446-56fc320e0595ff34, CRL27639,
+COMMITTED/CLEANED3/3, no owners, pinned trust and directories. Material expiry09:37:52,
+policy due08:07:52UTC. Finite successor recovery-20261221-075435-d688ef5c applied once after
+immutable review and fresh accepted admission. Plan97c77624dc900976d57fd8b3afb6cb50b10e2b9b744abe969bc2fc583edc5443;
+reviewd6b1172dfd614e724c27122f34c13df7be5ba236a5db477e8be285cc541150c3.
+All four consumer contracts qualify; independent cutover, HTTP/load and own timer restoration pass.
+RU candidatee286fc42 remains through its unchanged serializer/config/runtime; NL baseline and
+directory bindings are preserved. OLD is retained, not extended. New OWNER ends22December07:53:59,
+HTTP07:53:30, grants/carriers07:54:00UTC; organizational cutoff05:53:59UTC.
+Fresh NL1 client08:00:25: profile200, authentication, DNS3/3, HTTPS4/4, mux, expected egress,
+unchanged identity and exit0. No manual issuance; next new-transport scheduled issuance is PENDING.
+NL2 trafficFAIL and historical observer/diagnostic UNKNOWN remain separate. This finite continuity
+is laptop/agent dependent, not server autonomy. Selected next work is exact system-manager consumer
+result-shape qualification; the newly conditional KVM3 allowance remains UNUSED.
+See [21December continuity/parser report](releases/2026-12-21-continuity-consumer-shape.md).
+
 ## Current21December00:36 — boundary-local history qualified; one diagnostic consumed
 
 Selected work targets repeated local historical verification, not remote response caching.

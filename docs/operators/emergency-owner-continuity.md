@@ -1,5 +1,17 @@
 # Finite emergency OWNER continuity
 
+## Current finite live-successor continuity — 21 December 2026
+
+Consumed once: recovery-20261221-075435-d688ef5c. Private root:
+`/mnt/data/family-connect-work/continuity-mixed-20261221T0752Z`.
+Exact predecessor recovery-20261220-090544-1c6a81ae; new ports56212/56196.
+Accepted finite route/consumer procedure preserves installed RU candidatee286fc42, unchanged
+serializer and baseline NL/directory. Independent cutover, HTTP/load, own timers and fresh NL1
+client pass. New OWNER22December07:53:59UTC; HTTP07:53:30; grants/carriers07:54:00.
+Do not replay this plan, extend its grants or treat it as laptop-independent continuity.
+Post-due scheduled issuance through the new transport remains separately PENDING.
+See [current evidence summary](../releases/2026-12-21-continuity-consumer-shape.md).
+
 ## Current finite live-successor continuity — 20 December 2026
 
 Current operation recovery-20261220-090544-1c6a81ae, NEW55212/55196, immutable plan

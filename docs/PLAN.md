@@ -23,6 +23,22 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected21December: production continuity → CONSUMER_SAMPLE_PROPERTY → conditional one KVM3.**
+Continuity completed once: recovery-20261221-075435-d688ef5c, exact accepted finite composition,
+fresh strict/admission, mixed candidate preservation, four contracts/cutover/own restore and new
+NL1 client PASS. OWNER22December07:53:59UTC, cutoff05:53:59; material21December09:37:52,
+due08:07:52. Observe the actual first post-due completed scheduled invocation without manual renewal
+or replaying the old observer. No additional production apply is selected.
+Next: retain historical offending-key UNKNOWN, reproduce exact systemd/system-manager result shape,
+add bounded private refusal diagnostics, qualify all four reader paths and unchanged predicates.
+Only after that, exact sources/capsule/final-image/storage gates permit one NEW full disposable run.
+Allowance UNUSED; no natural-run, replay or production successor beyond the already consumed plan.
+Final autonomy still requires renewal, directory, registration and necessary control operations
+continuing with the laptop off; finite continuity does not establish it.
+See [current report](releases/2026-12-21-continuity-consumer-shape.md).
+
+### Historical preceding selected block
+
 **Selected block completed: boundary-local verified history and one consumed diagnostic.**
 Reproduce the completed-stage stale refusal with genuine StageExecutor/DurableDispatch/DurableLedger,
 then reuse verified unchanged local grant/route history within that boundary. Bind exact context,
