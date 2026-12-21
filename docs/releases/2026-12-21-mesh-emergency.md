@@ -1,5 +1,31 @@
 # 21 December — emergency MESH service verification
 
+## One authorized online report — 23:53UTC
+
+After the investigator requested a narrow exception to the no-Android-diagnostics scope,
+the owner explicitly enabled online diagnostics. One freshly accepted server snapshot was
+read for the already bound device only, with a matching Support ID. The running HTTP archive
+still matches58c5fde9..., and the read uses mode=ro/query_only. No handler/proof is replayed.
+Private evidence: `state-client-build/owner-registration-20261222/one-authorized-support-report.private.json`.
+
+The beta126 report contains DISCONNECTED, WIFI, vpn_capture_open=false and UNKNOWN readiness,
+speed/mux profiles and terminal reason; there is no session_tag or session observation time.
+Its new sample/receipt times do not make a past MESH failure observable. UNKNOWN here is
+not a revocation, readiness rejection or invalidation of the earlier accepted READY ACK.
+The bounded reader stops after the first eligible report and exits0; no observer remains.
+The owner is immediately asked to disable online diagnostics. Actual phone-side disable
+requires user confirmation and is not claimed complete; no ongoing collection is started
+by the investigator and no new VPN attempt is requested in this turn.
+
+Source review distinguishes the online `supportSnapshot` projection of the current in-memory
+ring from the standard diagnostic share export, which reads saved ring/incident records.
+The existing incident may retain the prior session even when this online snapshot does not;
+its existence, age and tag are not assumed. The proposed next user action is voluntary sharing
+of one saved diagnostic JSON through the normal export, without ADB, APK changes or another
+VPN connection. No export has yet been obtained. No production modification or repair;
+current-device Family authentication remains unconfirmed. Documentation-only validation:
+whitespace/diff and private-data exclusion checks; no large suites or deployment.
+
 ## Current owner registration verified — 23:48UTC
 
 The owner supplies the personal invitation link copied from the current installation.

@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**21 December23:53UTC — one authorized owner online report accepted; no session tag.**
+Owner explicitly enabled online diagnostics for this bounded exception. The single saved
+authenticated report belongs to the newly bound device/Support ID, beta126: DISCONNECTED,
+WIFI, vpn_capture_open=false; readiness/terminal are UNKNOWN and no session_tag is present.
+This is not a new VPN attempt or evidence of denied admission. Reader exited successfully;
+owner asked to disable online diagnostics, actual phone-side disable not yet confirmed.
+Online projection uses the current in-memory ring, not the persisted incident file. The
+reviewed native export can include that saved incident if present. Proposed next step is
+one voluntarily shared saved diagnostic file, not a new connection, APK or ADB session.
+No repair or production change; exact-device gateway authentication remains unconfirmed.
+
 **21 December23:48UTC — current owner identity bound; MESH admission verified, session attribution OPEN.**
 Owner's freshly copied personal referral link resolves to a different device from the
 retained historical owner binding. Incoming claim22:04:13, successful readiness challenge

@@ -3,6 +3,12 @@
 ## Current engineering priority / Текущий critical path
 
 **OWNER-REGISTRATION-20261221 — user-selected; OPEN / CURRENT_ADMISSION_VERIFIED / DEVICE_SESSION_UNATTRIBUTED.**
+23:53UTC narrow user-approved online-report exception completed: one accepted current-device
+snapshot saved, no session_tag, disconnected/Wi-Fi. The bounded reader exited; user asked
+to disable online diagnostics, not claimed disabled remotely. No new VPN attempt authorized
+or made. Next proposed minimal observation: voluntary export of the existing saved incident
+via the standard diagnostic share action, which differs from the in-memory online snapshot.
+Do not assume the persisted incident exists, is current, or contains an attributable tag.
 23:48UTC: freshly copied personal referral link binds the current registration, different
 from retained historical owner identity. Incoming claim22:04:13 bounds enrollment before
 the successful22:37:36 challenge; exact activation time unavailable. Native installed-code
