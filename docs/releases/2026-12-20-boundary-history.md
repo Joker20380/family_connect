@@ -1,4 +1,4 @@
-# Boundary-local verified history — qualification in progress
+# Boundary-local verified history — qualified source, physical UNKNOWN
 
 Scope: sequential work in the existing worktree, starting at1ad71cc6. No delegation, production
 mutation, natural-run or reuse of a consumed operation. The latest allowance permits one new full
@@ -114,7 +114,66 @@ original receipts, authority and UNKNOWN outcomes remain unchanged. No shared pr
 Fresh post-work free space16,777,756,672B projects13,027,756,672B after2.8GB retained images and950MB
 evidence/archive reserve. Build peak forecast8.5GB; actual final-image >12GiB remains mandatory.
 
-PHYSICAL: new diagnostic NOT_RUN; allowance UNUSED. Capsule/final-image/storage gates pending.
+## One physical diagnostic — allowance consumed
+
+Executed source **e549d16e77b941d58b27114445b5f090c7be9a88**, capsule
+**b6f6350afdd9550a597623d3379f48dc9428775273784f60cbc42e47d1f69cf9**, operation
+**recovery-20261221-002929-5051116e**. Mixed-runtime, final-image UID993/PAM/agent/SSHD/import,
+source/config and real boot gates pass. Build peak growth6,221,053,952B. Own preboot scratch is
+retired only after reference checks, retaining test keys and unchanged image seals. Actual
+post-image launch free space14,030,979,072B passes the unchanged >12GiB gate.
+
+The real completed-stage refusal is closed for this run: STAGE_CONSUMERS collection completes
+in4.974483s, with32 historical evaluations and four new-evidence evaluations. Its grant and route
+proofs take0.215450s /0.232683s; exact guard now1797813043 sees recorded_at1797813042 /1797813043,
+ages1 /0. Diagnostic wall/monotonic check times, resolution IDs and original authenticated intervals
+are retained separately. The historical boundary was6.742787s/159 historical evaluations, but
+the physical histories/fallback paths differ; their entire difference is not attributed to this fix.
+
+Last independently accepted stage **VERIFY_NEW_ROUTE at collect+65.526786s**. The next
+STAGE_CONSUMERS modifying call runs once at+71.919769…76.656205s and reports CARRIERS_STAGED.
+Its independent reader then fails in **owner_week_consumer_batch_reader.SAMPLE:consumer_sample**:
+`CONSUMER_SAMPLE_PROPERTY`, the predicate `key in properties and key not in state`.
+Preserved remote stderr proves this reason; the exact offending/duplicate property is not retained
+and stays UNKNOWN. This is not established as SSH delay, writer wait or freshness exhaustion.
+The readback interval ends+77.041480s; the durable resolution is COMMAND_READBACK_MISSING/UNKNOWN.
+No QUALIFY_CONSUMERS or subsequent command intent/effect exists. All five modifying command
+indexes occur once. No replay, automatic rollback, code change inside the operation or second run.
+
+| Disjoint original-collect partition | Seconds |
+| --- | ---: |
+| Readbacks |26.798680|
+| Local semantic verification |18.940019|
+| Admission/authorization |14.113353|
+| Commands/effects |10.489758|
+| fsync |2.805021|
+| Ledger I/O excluding fsync |1.002828|
+| Other/unattributed gaps |2.931642|
+| Total collect→native UNKNOWN result |77.081302|
+
+Initial full collection5.779911s is nested, not added again. Actual SWITCH and independent
+confirmation are **NOT_REACHED**; this77.081302s early stop is not a120s success or a comparable
+replacement for the old129.830371s path. Remaining login/lifetime, qualification, writer drain,
+SWITCH/confirmation and restore costs are UNKNOWN. The next necessary change must address the
+exact consumer result-shape refusal, not invent another microbenchmark saving. Readbacks26.799s
+and local verification18.940s remain the largest measured partitions of this incomplete path.
+
+Native OS exit0/reaped is confirmed while its application result is UNKNOWN. Guest flush and
+qualified graceful poweroff3/3, QEMU exit0 required by that sealed path, and runtime-container
+removal are confirmed. General process_evidence remains UNKNOWN and transaction cleanup
+UNCONFIRMED. Full-login/controller and ordered timer holds/restore are NOT_REACHED, not successful
+cleanup claims. All failure images/authority and original UNKNOWN remain retained. Production
+connections/mutations0/0. Natural-run and laptop-off autonomy are unproven.
+
+Published protection registry SHA256
+**4bf8be628ae7198d03e92e5a7806c7ac93e6868cabe729570d3ae59f48a7be61** binds1,217 local
+evidence/tool files,1,979 external CAS entries and26 archive/reference entries. The prior published
+registry,43 frozen pins, old logical image hashes and retained UNKNOWN history are verified.
+Only the verifier's own previously empty stdout receipt is appended in the publication manifest;
+historical execution evidence is not rewritten.
+
+## Production observation
+
 PRODUCTION: bounded unchanged strict through the current NEW adapter at21December00:08:46 confirms
 scheduled-1797811634-4667f3a3c04d37ba, CRL27637, COMMITTED/CLEANED3/3, no owners, pinned trust and
 current matching directories. Actual renewal invocation00:07:14–00:08:22 exits0; directory then

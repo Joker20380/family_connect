@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-## Current21December00:23 — boundary-local history qualified; diagnostic preparation
+## Current21December00:36 — boundary-local history qualified; one diagnostic consumed
 
 Selected work targets repeated local historical verification, not remote response caching.
 Read-only reconstruction of recovery-20261220-224335-60039503 counts159 historical evaluations and
@@ -13,14 +13,27 @@ verifier paths; external-dependent initial/login verification remains live. Fina
 pending-path cases,27 semantic regressions and23 mixed/lifetime regressions pass. On identical
 SOURCE workloads,44/64-record boundaries improve2.948260→2.446803s /3.708472→2.481597s;
 historical evaluations324→50 /484→70, new evaluations4 and fsync20 unchanged. These are not
-full-path savings. The new diagnostic remains UNUSED; exact-source/final-image gates follow.
+full-path savings. Executed source e549d16e77b941d58b27114445b5f090c7be9a88, capsule
+b6f6350afdd9550a597623d3379f48dc9428775273784f60cbc42e47d1f69cf9, operation
+recovery-20261221-002929-5051116e. The new allowance is CONSUMED, UNKNOWN / NO_GO, no replay.
+Completed grant/route proofs now pass in the real STAGE_CONSUMERS boundary:4.974483s,
+32 historical evaluations plus four new, exact guard ages1/0. Last accepted VERIFY_NEW_ROUTE
+at+65.526786s. STAGE_CONSUMERS executes once, then its independent reader fails
+CONSUMER_SAMPLE_PROPERTY in consumer_sample; durable resolution remains COMMAND_READBACK_MISSING.
+Native UNKNOWN returns at+77.081302s. Actual SWITCH/confirmation, login and ordered restore are
+NOT_REACHED; no following command intent/effect. The offending property/duplicate key is not
+retained and remains UNKNOWN, not a proven writer wait. Next concrete gate is the exact
+versioned consumer reader's systemd result-shape contract, not another history-cache change.
+Native OS exit0/reaped does not mean acceptance. Flush/poweroff3/3 and container removal are
+confirmed; general process evidence/transaction cleanup remain UNKNOWN/UNCONFIRMED.
 Production fresh strict21December00:08:46 confirms scheduled-1797811634-4667f3a3c04d37ba,
 CRL27637, COMMITTED/CLEANED3/3, no owners and matching directories. Actual renewal invocation
 00:07:14–00:08:22 exits0; both timers are waiting. New expiry04:07:42/due02:37:42UTC;
 OWNER08:59:59/cutoff06:59:59 are unchanged. No new client result or production mutation is claimed.
 Qualified failure-image archive, capacity archive repack and actual-restored CAS representation
 reclaim2,886,148,096 allocated bytes net without changing logical UNKNOWN images or authority.
-Final post-image >12GiB admission is still required; forecast is not launch acceptance.
+Build peak6,221,053,952B; own reference-checked preboot scratch retirement preserves keys/images.
+Actual post-image launch gate14,030,979,072B passes >12GiB. No natural-run or production apply.
 See [boundary-history qualification](releases/2026-12-20-boundary-history.md).
 
 ## Historical20December22:50 — pending-prefix fixed; one diagnostic consumed, UNKNOWN / NO_GO

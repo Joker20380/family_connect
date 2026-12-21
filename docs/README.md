@@ -1,7 +1,7 @@
 # Documentation
 
 [20December current: boundary-local verified history qualification; original completed-stage refusal,
-ephemeral local reuse, unchanged freshness and conditional diagnostic](releases/2026-12-20-boundary-history.md).
+ephemeral local reuse qualified; one physical diagnostic UNKNOWN](releases/2026-12-20-boundary-history.md).
 
 [20December historical: pending-prefix integration qualified; one full diagnostic reaches VERIFY_NEW_ROUTE,
 then completed-stage freshness refuses; measured timings and preserved UNKNOWN](releases/2026-12-20-pending-prefix-boundary.md).

@@ -23,7 +23,7 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**Selected: boundary-local verified history qualification and one conditional diagnostic.**
+**Selected block completed: boundary-local verified history and one consumed diagnostic.**
 Reproduce the completed-stage stale refusal with genuine StageExecutor/DurableDispatch/DurableLedger,
 then reuse verified unchanged local grant/route history within that boundary. Bind exact context,
 catalog/verifier/source/file bytes and custody; independently verify new observations, detect
@@ -33,14 +33,20 @@ Original120s, strict2s and both prepared-sample clocks remain unchanged.
 Qualified:36 history and60 pending-path cases,27 semantic and23 mixed/lifetime regressions;
 retained-depth/size and longer-history matrix, negative concurrency/freshness/fsync cases,
 actual next-command path and comparable timings/evaluation counts. SOURCE boundary reduction
-0.501457s /1.226875s for44/64 records is not a full-path budget claim. Next: fresh storage forecast,
-lossless/reference-checked cleanup if necessary, exact-source mixed capsule and final-image gates,
-actual >12GiB admission, and at most one newly authorized KVM3 technical attempt. This allowance
-is UNUSED; historical recovery-20261220-224335-60039503 cannot be continued or replayed.
+0.501457s /1.226875s for44/64 records is not a full-path budget claim. Fresh storage forecast,
+lossless/reference-checked cleanup, exact-source mixed capsule/final-image gates and actual
+14,030,979,072B >12GiB admission passed. One KVM3 attempt ran as
+recovery-20261221-002929-5051116e, source e549d16e; allowance CONSUMED, UNKNOWN / NO_GO.
+Completed-stage freshness passes. Last accepted VERIFY_NEW_ROUTE+65.526786s; after one
+STAGE_CONSUMERS effect, independent consumer_sample rejects CONSUMER_SAMPLE_PROPERTY.
+UNKNOWN returns at+77.081302s, before login/SWITCH/restore. No replay or second attempt.
+Next concrete gate, not automatically selected: qualify the exact multi-unit systemctl result
+shape against the versioned consumer reader, retaining every property and writer predicate.
+The offending key remains UNKNOWN. Historical operations cannot be continued or replayed.
 Production observation is read-only after a completed post-due invocation; no manual renewal,
 observer replay, repair or successor. A confirmed incident takes priority over heavy development.
-Completion requires the actual diagnostic outcome or a reproduced mandatory gate refusal, not
-merely a source checkpoint. Server renewal, directory, registration and necessary control operations
+The diagnostic outcome is captured; this is not full R2 acceptance. Server renewal, directory,
+registration and necessary control operations
 with the laptop off remain the final autonomy criterion, not established by this diagnostic.
 See [selected report](releases/2026-12-20-boundary-history.md).
 
