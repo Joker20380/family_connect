@@ -18,8 +18,10 @@ tests pass; all five final fixture containers exited and were removed. Private e
 NL1 root network is applicable, but production service-UID path remains NOT_RUN until separately
 authorized transport-only staging. No keys/grants/units were changed remotely. Actual runtime bytes
 read10:34 confirm RU candidatee286fc42, RU directory/NL baselinee9fd3175 and original serializer.
-Immutable staging review packet is being sealed; this is not production GO or consumer-cutover
-qualification. External alert destination, production recovery admission, inner-grant lifecycle,
+Immutable staging review packet125e6e299abccd287150f29c2ee11753e88193076780f37b0eb1a298d26b5d96
+is sealed against sourceceb3008e5735ae2f60266837152b7f26ae2cf7d0. REVIEW_READY_TRANSPORT_ONLY,
+not production GO or consumer-cutover qualification. Proposed absolute window21December11:30–12:00UTC;
+no admission/public key is fabricated. External alert destination, production recovery admission, inner-grant lifecycle,
 separate-host/OWNER-unavailable/client/reboot acceptance remain gates. Latest material proof is
 still08:23:57, CRL27640, expiry12:23:03/due10:53:03; post-due observation PENDING, not a new PASS.
 OWNER expires22December07:53:59/cutoff05:53:59. NL2 trafficFAIL/observer UNKNOWN unchanged.

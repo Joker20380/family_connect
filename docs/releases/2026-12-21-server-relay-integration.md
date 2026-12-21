@@ -46,6 +46,61 @@ consumer profile cannot be installed by changing a provenance flag. Independent 
 production lifecycle/consumer admission, inner source/expiry contracts and laptop-off/reboot/client
 acceptance are explicit future gates, not silently included in transport-only review readiness.
 
+## Sealed transport-only review
+
+- Source checkpoint: `ceb3008e5735ae2f60266837152b7f26ae2cf7d0` (ordinary push/remote SHA confirmed).
+- Private package: `/mnt/data/family-connect-work/server-relay-integration-20261221T0930Z/review-20261221T1130Z`.
+- Manifest SHA256: `125e6e299abccd287150f29c2ee11753e88193076780f37b0eb1a298d26b5d96`.
+- Plan SHA256: `8cf35528972e951d818d2e8bdb2f52ca0272ef7e3f070fd28487bbe0f4970ec5`.
+- Five-file review closure: `795f7d636f8244d58d244c8def569a050529016db07e24ca65eaf1e4893e7448`.
+- Result: **REVIEW_READY_TRANSPORT_ONLY_NOT_AUTHORIZED**, production apply **NOT_RUN**.
+
+The19-file/110747B sealed payload includes bootstrap, exact runtime sources, rendered commands,
+125 protected file preimages, real host/boot/pins and consumer-definition bindings, egress rules,
+qualification references and admission/uncertainty contract. Pins derive from the accepted local
+inventory, not an untrusted keyscan. Exact manifest lengths/hashes and commands re-rendered from
+sealed source match. Test receipts are bound to identical final source bytes; host/boot/window
+values are necessarily production-specific and still need live admission, not fixture substitution.
+
+Proposed operation `server-relay-staging-20261221-r1`, absolute21December11:30–12:00UTC. NL1 owns
+`fc-relay-stage-src`61020:61020; RU owns `fc-relay-stage-ru`61021:61021. RU loopback ports46212/46196
+target the actual NL1/NL2 public SSH endpoints. Fresh root preimages show these accounts/UIDs/ports,
+owned nft table and target paths absent. Recheck, do not treat10:14 absence as live admission.
+The public-key/fingerprint slot is intentionally deferred until actual NL1 generation and
+authenticated independent readback. Bootstrap admission hashes and step timestamps likewise must
+be produced live, never invented now. Each guarded step has <=30s admission inside the unchanged
+absolute window. Expiry means a new reviewed plan, not editing this package or continuing effects.
+
+First production gate: explicit approval of the concrete transport-only scope plus fresh admission.
+Service-UID network/grant behavior is precisely the NOT_RUN staging check, not a claim that NL1 is
+fully qualified already. No current consumer switches, RPC keys/agent transfer, authority migration,
+credential issuance, timer holds, broad sshd restart, OWNER change or application RPC are included.
+Receipt-backed owned cleanup is tested; arbitrary partial installation/expired-window recovery is
+not authorized by it. Review code and durable evidence remain retained after transport cleanup.
+
+Measured lifecycle fixture: network-failure exhaustion30.723836s, unchanged3/300/10s policy;
+new/old route overlap0.423830s. These are isolated operational observations, not R2 latency savings.
+Final source/staging suite40 tests in0.32s is not a physical performance claim. Application RPC
+count remains zero during lifecycle; the separate registration lost-response trial records exactly
+one modifying receiver invocation. No production service reboot is claimed.
+
+Storage10:45: LinuxData12794609664B free/18522395 inodes, root7314771968B free/8553822 inodes.
+No images built or production resources stopped. Largest native container overlay is about203MB;
+all owned fixture containers removed, bases/shared dependencies retained. Raw private fixtures and
+input capsules are preserved rather than deleting referenced representations without a qualified
+retirement proof. A small (<1MiB code/plan plus bounded diagnostic reserve) future staging does not
+require a VM/image forecast; live per-host free-space admission remains mandatory.
+Private protection index covers539 files/1105730133B, SHA256
+`f1019bd33a665af3c18f88c95d367758474add011d31d3260556f10f51a45ec1`; it changes no verdict,
+authority, pins or historical UNKNOWN. No retained logical bytes were retired in this block.
+
+Completion is before policy due10:53:03. No post-due issuance is claimed or actively awaited.
+Read10:34 observed a next timer target10:37:40 (already pre-due); it is not evidence of a post-due
+start. Required observation is the first actual completed invocation after due, with native result
+and bounded independent strict, not a cadence prediction. Last accepted material proof remains
+08:23:57/CRL27640/expiry12:23:03; last separate NL1 client08:00:25. OWNER22December07:53:59,
+HTTP07:53:30, grants07:54:00/cutoff05:53:59. No manual renewal or old observer replay occurred.
+
 ## Historical09:57 checkpoint: native consumer integration
 
 Bounded accepted NEW adapter09:31UTC reads real identities, unit definitions, mounts, runtime
