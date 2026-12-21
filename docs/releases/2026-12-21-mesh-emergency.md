@@ -1,5 +1,114 @@
 # 21 December — emergency MESH service verification
 
+## Current continuation — 22:55UTC, reverse delivery localized, incident OPEN
+
+The requested service restoration is **not complete**. No phone/ADB/APK work, delegation,
+worktree, relay/R2, candidate runtime, fleet issuance or product configuration deployment.
+No gateway restart is performed: the observed failures establish delayed reverse delivery
+inside an otherwise exchanging session, not a stuck whole process or lost shared carrier.
+Restarting the gateways again merely to seek a PASS would not be a demonstrated repair.
+
+### Fresh control and service state
+
+- Strict current read22:44:59: `COMMITTED_CLEANED_CURRENT`, same operation
+  `scheduled-1797890840-602a28301109e12e`, CRL27645, CLEANED3/3, valid trust/floors/directories.
+  Leaf/CRL expiry22December02:08:06UTC; policy due00:38:06. No expired-state restoration.
+- Actual NL1/NL2 unit remains `family-connect-restricted-bootstrap.service`, executable
+  SHA256 `70e6c0fc1b920ad308e24667be94f674c34979dab6aa518e1a8194fff7c131b6`.
+  PIDs3139992/103957, NRestarts0, starts22:08:40/22:08:43UTC are unchanged.
+  Actual process argv, profile and namespace are read, not inferred from repository files.
+  Gateway socket observations alone are not substituted for the public test below.
+- Fresh OWNER read finds parent708817/SSH child708818 and the actual service agent/socket
+  with required identity present. Four consumer namespace checks and the configured
+  adapter read exit0. No binding, route or transport replacement.
+- Installed-policy read22:54:30 returns NOOP/due=[], no alerts, first_cause null, state only
+  archive/completed.json/operation.lock. Latest renewal exits0 at22:52:41UTC and directory
+  exits0 at22:54:28UTC; both timers enabled/active/waiting. RU source remains e9fd3175.
+  This is not a new row-by-row product DB audit; no DB writes are performed by this work.
+
+### Corrected diagnostic collection
+
+The existing accepted gateway has `fc_perf_diagnostic` stream counters. Its
+`FC_DIAGNOSTIC_CONTROL_DIR` is relative to the **process working directory**, and owned by
+the service account. Two preparatory guards fail before writes: unresolved relative path,
+then wrong observer UID. A corrected read finds existing `mux-counters=OFF` and
+`mux-profile=LEGACY64`; earlier absent-file observations from the wrong cwd are not live
+configuration evidence. Neither failed preparation starts a client test.
+
+A dedicated transient observer runs as the actual service user with a240s internal bound
+and270s systemd bound. It holds its own flag-file lock, temporarily sets only the existing
+counter export to ON, and restores the original OFF bytes after checking file ownership.
+It does not change mux profile, service unit, credentials, permissions or transport policy.
+Ready22:48:10; explicitly stopped22:50:59 after collecting the completed client session.
+Readback confirms restored bytes, unchanged profile/PID/LEGACY64 and no remaining observer
+units. The actual gateway is not restarted; transient observer stop is not service repair.
+
+The earlier journal reader also missed large fields: default `journalctl -o json` substitutes
+null for oversized MESSAGE fields. A bounded read with `--all` parses in memory and retains
+only the exact descriptor-derived own session tag. It recovers128 trace entries,52 stream
+performance samples, one session profile and one terminal report. This corrects the earlier
+diagnostic gap; absence of those records in a default JSON read was not absence of logging.
+No other user's reports, raw traffic payloads or private configuration are committed.
+
+### One additional public NL1 session
+
+22:48:21–22:50:18UTC, same existing identity and previously qualified observer binary
+`adf9708c6c323610feaabb891a3a7648540a2af44cae398f2ed6a4c3a965853c`, unchanged.
+Public challenge/delivery200, native import0, bootstrap and Family authentication pass.
+Delivered authority/family/gateway/revision/CRL/revocations match actual gateway profile;
+identity hash unchanged. Ordinary administrative fallback is disabled in this client.
+
+| Check | Result |
+| --- | --- |
+| Initial parallel HTTPS |4/4 PASS|
+| Initial DNS A/AAAA/NXDOMAIN |3/3 PASS|
+| Expected NL1 egress |PASS|
+| Same-session DNS |6/6 PASS|
+| Same persistent HTTPS connection |6/6 PASS, no replacement|
+| New HTTPS connections |4/6 PASS; rounds3 and5 exceed8s diagnostic deadline|
+| Aggregate continuation |16/18, exit1; **not stable PASS**|
+
+All failures remain recorded. Round3 at22:49:58.505 reports
+`HTTPS response invalid: TCP forwarding reset`; round5 at22:50:18.505 reports
+`end-site TLS handshake failed`. Both are bounded by the observer cancellation. These
+messages alone do not prove a server-originated reset or a universal browser failure.
+
+### Narrower failure boundary
+
+Session identity is bound by the exact descriptor-derived tag, not timestamps. The pinned
+client allocates odd stream IDs in a fixed sequence: four initial HTTPS, egress, persistent
+HTTPS, then six new HTTPS streams. Independent gateway records contain exactly those12
+opens/IDs, with no admission errors. This binds rounds3/5 to streams19/23 through code and
+observed IDs, not temporal coincidence alone.
+
+- Before round3 cancellation, gateway stream19 has queued6663 upstream bytes;5667 have
+  reached the successful Mux handoff counter. The remaining996 bytes are already read
+  from the upstream socket. The client verified endpoint TLS but missed the response
+  deadline. No zero-credit blockage is recorded for this stream.
+- Before round5 cancellation, stream23 has handed5668 upstream bytes to the session.
+  Same-session delivery records independently show reliable block94 written to carrier;
+  the last client receive record is block93, and block94 is unacknowledged before deadline.
+  This is not a claimed byte-exact mapping of block94 to one Mux frame, nor proof that a
+  carrier write reached the client. It narrows the failing path beyond upstream TCP/DNS.
+- Gateway terminal report occurs22:50:32.991, after client shutdown. It reports no DNS,
+  TCP-open or admission failures; carrier recovery exhaustion after shutdown is not the
+  initiating cause. Initial historical AAAA timeout still lacks a retained session tag;
+  no retrospective correlation is manufactured for it.
+
+The observed fault boundary is delayed **gateway Mux / reverse reliable-media delivery /
+client receipt**, not expired issuance or failed Family admission. The missing observation
+for a narrower causal repair is client RTP reception/reassembly for the same gateway-written
+block before cancellation. Existing snapshots cannot distinguish provider/network delivery
+from client receive/reassembly on that block. No network operator attribution is made.
+Neither NL node receives an unconditional stable-service acceptance; NL2 was not retested
+in this continuation, and its earlier17/18 result remains historical. Public NL1 accepts
+sessions and carries DNS/HTTPS data, but the user's incident is still OPEN.
+
+Private evidence: `state-client-build/mesh-service-20261221c/`, including fresh strict/control
+reads, the exact own-tag full journal, client outputs, counter-window guards/restoration,
+profile contract, assessment and independent cleanup readback. This is an incomplete
+incident checkpoint, not a release, deployment or restoration PASS.
+
 ## Current continuation — 22:20UTC, incident OPEN
 
 The owner still reports MESH unavailable. Phone access, ADB, APK installation and Android

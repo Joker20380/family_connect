@@ -1,5 +1,24 @@
 # Текущее состояние / Current state
 
+**21 December22:55UTC — MESH-EMERGENCY-20261221 OPEN: reverse MESH delivery delay localized, no service repair claimed.**
+Fresh strict read confirms CRL27645/COMMITTED/CLEANED current, e9fd baseline and valid
+materials through22December02:08:06UTC; due00:38:06. OWNER/service agent, four consumer
+namespaces and both adapters pass. Actual NL gateway binaries/PIDs remain unchanged.
+One further NL1 session adds existing per-stream diagnostics, not a random PASS retry:
+profile/bootstrap/Family auth, DNS3/3, HTTPS4/4 and expected egress pass; bounded continuation
+passes DNS6/6, persistent HTTPS6/6, new HTTPS4/6, aggregate16/18 FAIL. Large journal fields
+had been omitted by default JSON output; bounded `journalctl --all` restores the own-tag
+terminal report and52 performance samples. Target upstream bytes reach gateway Mux, but
+reverse delivery misses the client deadline; another gateway-written block remains
+unacknowledged before cancellation. Written is not proof of client receipt. Neither whole
+gateway hang nor shared carrier loss is established; no restart/issuance/config rollout.
+Existing NL1 diagnostic counters temporarily ON, then exact OFF bytes restored; profile,
+PID and LEGACY64 policy unchanged, observer units absent. Maintenance22:54 NOOP/due=[],
+renewal/directory success0, timers enabled/active. Neither node has unconditional stable
+acceptance. Next missing observation: client RTP reception/reassembly for that same
+gateway-written block before deadline. Phone/ADB/APK, AWG/TCP and relay/R2 remain paused.
+[Fresh stream evidence and diagnostic correction](releases/2026-12-21-mesh-emergency.md).
+
 **21 December22:20UTC — MESH-EMERGENCY-20261221 remains OPEN: public data works; sustained latency gate fails on both NLs.**
 No phone/ADB/APK work. Fresh own-identity public NL1 check22:03–22:04 authenticates but
 one of four HTTPS streams returns `HTTPS response invalid`; this failure is retained.

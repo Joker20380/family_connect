@@ -1,6 +1,6 @@
 # Documentation
 
-[MESH-EMERGENCY-20261221 · 21 December22:20UTC: incident OPEN; automatic CRL27645 issuance CLEANED3/3, expiry22December02:08:06; both public paths carry data,17/18 continuation samples pass per node but steady gate FAIL; no blind restart or claimed repair](releases/2026-12-21-mesh-emergency.md).
+[MESH-EMERGENCY-20261221 · 21 December22:55UTC: incident OPEN; full own-session journal and stream counters localize reverse MESH delivery delay; NL1 continuation16/18 FAIL, initial DNS/HTTPS/egress pass; diagnostic settings restored, maintenance healthy, no service repair claimed](releases/2026-12-21-mesh-emergency.md).
 
 [ANDROID126-AWG-SOURCE-20261221 · 21 December19:41UTC: corrected window closed and cleanup verified; no candidate UDP or target handshake/data change; user reports no connectivity, tap/window correlation unconfirmed; earlier window remains NOT_ATTEMPTED](releases/2026-12-21-android126-awg-source-window.md).
 

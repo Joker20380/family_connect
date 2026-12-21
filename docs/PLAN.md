@@ -6,6 +6,19 @@
 Gate: fresh control/material/terminal checks, a technically justified repair, then own existing
 identity through public NL1 profile/bootstrap/Family auth/DNS A+AAAA/HTTPS/egress and bounded
 same-session continuation. A short PASS alone does not close the user incident.
+22:55UTC: one further NL1 session adds qualified existing stream counters and complete journal
+fields (`--all`), rather than another uninstrumented repeat. Initial public checks pass;
+continuation16/18 fails (DNS6/6, persistent HTTPS6/6, new HTTPS4/6). Own-tag gateway samples
+show upstream response bytes reaching Mux before the client timeout, and an outbound block
+written but not acknowledged before cancellation. The missing gateway-side progress below
+is now observed; next gap is client RTP reception/reassembly of that same written block.
+Do not equate gateway write with delivery, or the8s diagnostic budget with all browser use.
+No whole-service hang/shared-carrier loss predicate supports another gateway restart.
+No service repair claimed. Diagnostic OFF bytes restored, same PID/profile/policy, own
+transient units absent. Fresh strict current/OWNER/adapters pass;22:54 maintenance NOOP,
+timers enabled/active. No phone work, product deployment or automatic next test authorized.
+
+Historical22:20 checkpoint:
 22:20UTC: initial fresh NL1 HTTPS3/4 failure retained. Normal automatic renewal22:07–22:08
 completes scheduled-1797890840-602a28301109e12e, CRL27645, CLEANED3/3; expiry22December02:08:06,
 policy due00:38:06. Actual gateway units normally restart with unchanged accepted binary;
