@@ -1,5 +1,9 @@
 # Android126 incident: source-address audit — 21 December 2026
 
+Subsequent owner-selected work verifies an existing server-side metadata ingress path;
+manual IPv4/router access is not a prerequisite for that separately bounded method.
+See [passive technical-report observation](2026-12-21-android126-ingress-report.md).
+
 ## Scope and evidence prerequisite
 
 Read-only continuation after the failed coordinated AWG and TCP attempts. No new VPN

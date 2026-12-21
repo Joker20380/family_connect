@@ -2,6 +2,19 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID126-INGRESS-REPORT-20261221 — user-selected; INGRESS_CHECKED / WINDOW_COMPLETE / FRESH_REPORT_PENDING.**
+Gate: actual nginx overwrite/upstream/namespace, existing device binding, full same-TCP
+request/response plus matching report ID/digest and query-only accepted record; no raw
+request persistence or handler/proof replay. Live path qualifies;20 isolated exchange
+tests pass. One285s window ends18:37:25UTC with no accepted target report; independent
+record remains18:13:39UTC. Both observers/cgroup gone at18:37:27UTC, production preserved.
+Known beta126 trigger is Activity creation or state/network event; successful idle
+schedule is6h. Actual phone trigger execution is unconfirmed. No inferred source IP,
+no automatic second window, new VPN attempt, APK/restart or configuration change.
+Next prerequisite is a separately coordinated normal metadata report; do not revert
+to manual-IP/router requirements without this server path. Incident remains unresolved.
+[Evidence, result and source-labelled acceptance gate](releases/2026-12-21-android126-ingress-report.md).
+
 **ANDROID126-SOURCE-IP-AUDIT-20261221 — user-selected; HOST_POLICY_READ / PENDING_SOURCE_IPV4.**
 Dependencies/gate: confirmed device preserved; provenance-labelled VPN-off IPv4, matching
 prefix/set/rule applicability for TCP443/UDP51823, return path and candidate-only capture

@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+**21 December18:37UTC — ANDROID126-INGRESS-REPORT-20261221: live path checked; bounded window complete, fresh report/address NOT_OBTAINED.**
+Actual nginx container/config/worker lineage confirms the exact metadata location,
+overwritten X-FC-Ingress-Peer from connection remote_addr, loopback18086 upstream and
+shared host namespace. Installed HTTP archive acceptance/digest/receipt path inspected;
+20 isolated synthetic exchange tests pass locally and remotely before phone readiness.
+Passive in-memory observer18:32:40–18:37:25UTC saves no raw HTTP/proofs/other-user records.
+No target accepted exchange; independent metadata record remains18:13:39UTC unchanged.
+Beta126 source confirms Activity creation/state/network callbacks trigger uploads;
+clean idle success schedules6h, not1min. Actual missing phone-side trigger/cause is not
+proven. Cleanup18:37:27UTC confirms both observer PIDs/cgroup gone; nginx and HTTP unit
+unchanged. No VPN attempt, restart, replay or production change. Fresh accepted report
+remains pending a separately coordinated normal-client trigger, not manual IP/router access.
+[Live path, privacy gates, trigger and completed window](releases/2026-12-21-android126-ingress-report.md).
+
 **21 December18:01UTC — ANDROID126-SOURCE-IP-AUDIT-20261221: host-policy readback complete; source IPv4 missing.**
 Saved phone/support/user evidence has no VPN-off public IPv4; endpoint/MESH/laptop IPs
 are not substituted. Current NL1 ingress accepts TCP443/UDP51823 without source filters;
