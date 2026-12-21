@@ -1,5 +1,33 @@
 # Текущее состояние / Current state
 
+## Current21December12:24 — original NL1 path PASS; historical HTTPS cause OPEN
+
+Fresh public own-identity NL1 control12:14:24–12:15:21UTC uses the unchanged pinned
+344db2c2 binary: profile/native import, bootstrap/Family auth, verified TLS/HTTPS4/4,
+DNS3/3, expected NL1 egress and actual exit0. No repair, renewal, restart or transport
+change was applied. This confirms current own-client availability, not a proven fix
+for the11:50 failure or acceptance of Russian customers' path.
+
+Separate diagnostic NL1 and same-source NL2 comparator each pass four-stream HTTPS,
+DNS and expected egress. Exact HTTP/1.1 GET/Host:port direct NL1 control passes4/4,
+but root/default namespace and unresolved historical CDN addresses limit equivalence.
+The original probe discarded ReadResponse errors; historical stream/body cause remains
+UNKNOWN. Retained server logs contain four session tags without the corresponding
+client setup binding, so timing alone cannot identify its session/first closer.
+
+Separate pinned-source instrumentation preserves all stream errors, clocks/counters
+and pre-cleanup cause. Final refinement adds existing Mux terminal sampling at each
+stage and hashed descriptor correlation; it is offline-qualified, NOT_RUN live.
+Original binary rebuild is byte-identical; targeted TLS EOF/malformed/body/cancellation
+tests and source-closure refusals pass. Historical NL2 binary source reproduction
+did not match; the same-source comparator does not close that separate incident.
+
+Fresh12:14 native import validates CRL27641/profile expiry21December15:08:20;
+strict11:33 is still historical, not rerun. OWNER22December07:53:59 unchanged.
+RUSSIA_CLIENT_PATH_UNKNOWN; a Russian sample is not a prerequisite to diagnosing our
+own failure. No applicable corrective effect is established. Relay/R2/prepared-only
+cleanup remain paused. See [HTTPS diagnosis](releases/2026-12-21-client-https-diagnosis.md).
+
 ## Current21December11:55 — production client incident remains OPEN
 
 One fresh own-identity public probe per node confirms a client traffic refusal, not merely an

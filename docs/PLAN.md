@@ -23,22 +23,29 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-### PRODUCTION CLIENT INCIDENT — selected21December11:48UTC, OPEN
+### PRODUCTION CLIENT INCIDENT — current21December12:24UTC, CAUSE OPEN
 
 Suspend relay development, new staging and prepared-only cleanup. Preserve the consumed staging
 operation, inactive NL1 resources, PARENT_CUSTODY guard, OWNER and current consumers.
-Fresh public own-identity probes now reproduce HTTPS response-read refusal after successful
-bootstrap/Family authentication/end-site TLS on NL1 and NL2. DNS/egress are NOT_REACHED, not
-failed DNS proofs. No client PASS or Russia-wide cause is established; strict11:33 remains only
-the existing material proof. Exact pinned tcpHTTPS masks the underlying http.ReadResponse error;
-do not infer transport loss, censorship or paid denial from the generic message or timing alone.
+Historical11:50 NL1/11:53 NL2 refusals remain unchanged. Current original pinned NL1 control
+12:14–12:15 passes fresh profile/bootstrap/auth/HTTPS4/DNS3/expected egress/exit0 without repair.
+One diagnostic NL1 run and one same-source NL2 comparator also pass. This does not establish a
+cause, durable recovery, Russian reachability or acceptance of the old NL2 binary.
 
-Next evidence gate: one Russian attempt's time/timezone, operator/network, node/transport, error
-and internet-without-VPN result, correlated with available diagnostics; no keys/private profile.
-Deeper recovery requires evidence distinguishing the HTTP read failure from a probe/transport/
-remote response issue. No currently qualified recovery is shown applicable: do not renew, restart,
-repeat probes to green or resume development automatically. Existing own processes exited; retain
-private evidence and the earlier staging residual. See the production-client-incident report.
+Implemented separate exact-source instrumentation and targeted TLS/error-retention tests;
+original binaries and outcomes retained. Final offline-qualified derivative captures raw
+per-stream stages/errors, original180s context, Mux cause before cleanup and the existing hashed
+descriptor tag. No TLS/window/retry/deadline/PASS change. Source closure mismatch refuses before
+write. Original historical error chains and client setup binding were not recorded and cannot
+be reconstructed from aggregate counters; server timestamps alone are not causal evidence.
+
+Next applicable diagnostic action, on a fresh reproduced failure: use the prepared exact-source
+own-identity derivative once, correlate its hashed session tag with bounded receiver evidence,
+then choose a counterexample-driven correction. No blind identical retries, renewal, restart or
+route/policy change. A Russian attempt sample remains useful but is NOT a prerequisite for work
+on our own failure. RUSSIA_CLIENT_PATH_UNKNOWN. Fresh12:14 native import validates profile expiry
+15:08:20/CRL27641; full strict11:33 remains historical. Processes exited; protected evidence and
+inactive staging residual retained. See [diagnosis](releases/2026-12-21-client-https-diagnosis.md).
 
 ### Authorized transport-only staging — stopped21December11:30:34UTC
 

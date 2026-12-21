@@ -1,5 +1,7 @@
 # Documentation
 
+[21December: original pinned NL1 client path passes without repair; HTTPS cause remains open](releases/2026-12-21-client-https-diagnosis.md).
+
 [21December current: authorized staging refusal and prepared-only residual](releases/2026-12-21-server-relay-staging-attempt.md).
 [Prior integration and isolated staging qualification](releases/2026-12-21-server-relay-integration.md).
 
