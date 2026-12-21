@@ -2,6 +2,25 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID126-TCP-ATTEMPT-20261221 — user-selected; USER_REPORTED_VPN_AND_SITE_FAILURE / BOUNDARY_UNPROVEN.**
+Dependencies/gate: retain confirmed phone/TCP identity, fresh issued endpoint and actual
+listener/runtime admission, bounded observation, disclose limits before one same-network
+beta126 NL1/TCP attempt of at most90s. Endpoint185.10.158.212:443 and matching live identity
+verified; stock authorization logs/per-user counters unavailable, flow attribution unproven.
+Start notification17:35:17UTC; owner reports tunnel on/no VPN health and nothing opening.
+Whole-listener TCP traffic is not attributable to the target; session authentication and
+authenticated VPN data remain unproven, as does a specific DNS/network failure boundary.
+Exact-tuple capture correction17:36:52UTC discards unrelated outbound HTTPS metadata;
+own observers signalled17:39:42UTC after the outcome. Final76 samples include after-state;
+cleanup independently verified17:43:49UTC, production bindings/units preserved. Observation
+gate complete, incident unresolved: later TCP/DISCONNECTED metadata is not send evidence.
+Neither temporal
+coincidence, TLS bytes nor TCP establishment prove identity or usable VPN. Do not retry AWG
+or reconfirm the already-confirmed phone. No production changes/restarts/APK/rollback/relay.
+Separate read-only materials check complete: latest issuance16:37:49UTC, current both-NL
+leaf/CRL expiry20:37:49UTC, durable COMMITTED/three CLEANED; not the old17:53:14UTC expiry.
+[TCP observation gate and limitations](releases/2026-12-21-android126-tcp-attempt.md).
+
 **ANDROID126-AWG-ATTEMPT-20261221 — user-selected; OBSERVATION_COMPLETE / USER_REPORTED_NO_CONNECTIVITY / BOUNDARY_UNPROVEN.**
 Dependencies/gate: requested Support ID bound to authenticated observations, saved prestate,
 actual NL1 AWG peer and separate TCP identity, bounded metadata-only observer, phone-screen
@@ -17,8 +36,8 @@ engine-on from VPN DNS health. Owner confirms the requested phone Support ID and
 screen was during the attempt, not current; later17:17:21UTC DISCONNECTED is not a simultaneous
 contradiction. Phone-screen identity/state clarification is complete. Remaining evidence
 limits: exact tap/stop/site details, phone emission and attributable packets/failure boundary.
-No automatic repeat. Source-event ages take precedence over report receipt time. Optional TCP
-remains separate and unperformed; no production edits/restarts/new rollback or resumed development.
+No automatic repeat. Source-event ages take precedence over report receipt time. The later
+separate TCP attempt is recorded above; no production edits/restarts/new rollback or resumed development.
 [Observation outcome and evidence boundaries](releases/2026-12-21-android126-awg-attempt.md).
 
 **OWNER-INCIDENT-20261221 — user-selected production incident; TRANSPORT_VERIFIED / CAUSE_UNPROVEN.**

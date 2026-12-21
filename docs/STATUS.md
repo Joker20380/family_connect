@@ -1,5 +1,33 @@
 # Текущее состояние / Current state
 
+**21 December — ANDROID126-TCP-ATTEMPT-20261221: one TCP attempt; user reports VPN/sites unavailable, boundary UNPROVEN.**
+Owner selects one NL1/TCP attempt on the same beta126/physical network after the confirmed
+AWG failure; phone identity/screen clarification is complete and is not requested again.
+One fresh RU readback preserves the confirmed device/TCP identity and resolves the current
+schema3 issued NL1 endpoint185.10.158.212:443. Actual Xray config, live user registry,
+paid-watch admission and PID886663 listener agree; this proves readiness, not session auth.
+Xray loglevel none, stdout/stderr null, no StatsService/per-user counters: neither target
+authorization nor flow ownership can be established from stock server telemetry alone.
+This limit is disclosed before the attempt; old AWG endpoint/MESH egress are not reused.
+Diagnostic-only observer ready17:33:30UTC; start notification observed17:35:17UTC,
+not an exact phone-tap time. Owner reports tunnel on, spinner/no VPN connection and
+nothing opening. This establishes user-visible failure, not an isolated DNS failure.
+Listener traffic/establishment is observed but cannot be attributed to this phone;
+registered/applied/allowed is not session authentication. Latest during-attempt technical
+event17:34:02UTC predates the start notification and is not fresh TCP send evidence.
+Initial broad capture was narrowed17:36:52UTC to the exact local endpoint, unrelated
+metadata discarded with transformation receipts; only own observers signalled17:39:42UTC.
+Final76 samples end17:39:43UTC with admission intact;17:43:49UTC independent readback
+confirms both observers gone, production PIDs/invocations/statuses and selected hashes
+unchanged. Later17:38:20UTC technical snapshot is beta126/Wi-Fi/TCP/DISCONNECTED,
+not an attempt-time send trace; its retained CANCELLED event is old16:46:36UTC.
+No operator block, specific failure boundary or working VPN is inferred.
+Fresh material reads17:31–17:32UTC establish post-rollback issuance16:37:49UTC and current
+NL1/NL2 leaf/CRL expiry20:37:49UTC, replacing stale17:53:14UTC. Latest durable operation is
+COMMITTED with all three CLEANED; renewal/directory exit0, timers waiting. No forced issuance,
+production edits, AWG retry, APK work, restart, rollback or relay/R2 work.
+[TCP observation, user outcome, attribution limits and fresh issuance](releases/2026-12-21-android126-tcp-attempt.md).
+
 **21 December17:10UTC — ANDROID126-AWG-ATTEMPT-20261221: observation complete; owner reports no connectivity, boundary UNPROVEN.**
 Correct requested device independently bound to its NL1 AWG peer and separate TCP identity;
 initial authenticated observations retained. Start notification observed17:06:19UTC is not

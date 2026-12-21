@@ -1,5 +1,7 @@
 # Documentation
 
+[ANDROID126-TCP-ATTEMPT-20261221 · 21 December: one TCP attempt, owner reports VPN/sites unavailable; target flow attribution and failure boundary unproven; fresh post-rollback issuance and20:37:49UTC expiry](releases/2026-12-21-android126-tcp-attempt.md).
+
 [ANDROID126-AWG-ATTEMPT-20261221 · 21 December: bounded observation complete and cleaned up; owner reports no connectivity, target handshake/counters unchanged, packet attribution and failure boundary unproven](releases/2026-12-21-android126-awg-attempt.md).
 
 [OWNER-INCIDENT-20261221 · 21 December: current OWNER/forwards/consumer routes verified; historical timeout automatically recovered, IP-change cause unproven; further rollback/Android/relay work paused](releases/2026-12-21-owner-transport-incident.md).
