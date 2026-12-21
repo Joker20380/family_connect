@@ -2,6 +2,18 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID126-AWG-ATTEMPT-20261221 — user-selected; OBSERVER_READY / ATTEMPT_RESULT_PENDING.**
+Dependencies/gate: requested Support ID bound to authenticated observations, saved prestate,
+actual NL1 AWG peer and separate TCP identity, bounded metadata-only observer, phone-screen
+ID confirmation and one coordinated90s attempt on beta126/same network. Server mapping
+and prestate verified; observer17:00:35–17:10:34UTC, automatic deadline/cgroup cleanup.
+Remaining: receive actual start/end and website result; correlate before/during/after
+peer handshake/counters/admission and supported packet attribution, save final evidence,
+verify own observer exit. No packets without proof of phone transmission cannot prove
+blocking. Source-event ages take precedence over report receipt time. Optional TCP only
+separately after AWG evidence is saved; no production edits/restarts/new rollback.
+[Checkpoint and evidence boundaries](releases/2026-12-21-android126-awg-attempt.md).
+
 **OWNER-INCIDENT-20261221 — user-selected production incident; TRANSPORT_VERIFIED / CAUSE_UNPROVEN.**
 Dependencies/gate: actual current OWNER unit/process/agent environment, independent RU
 session/listener ownership, current four-consumer namespaces, one bounded read-only native

@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+**21 December17:00UTC — ANDROID126-AWG-ATTEMPT-20261221: observation ready, client result PENDING.**
+Owner now has the Russian phone and authorizes one90s NL1/AWG attempt on existing beta126.
+Fresh identity-authenticated technical/support records saved before switching; requested
+device is distinct from the earlier incident peer. Current registry, assignment and NL1
+decision independently bind its AWG public key and separate TCP identity; admission is
+registered/applied/allowed. Latest technical sample16:57:53UTC is Wi-Fi/DISCONNECTED;
+its retained CANCELLED event is16:46:36UTC, not new AWG evidence. Support sample16:54:21UTC
+reports CELLULAR/DISCONNECTED; receive time is not substituted for source-event time.
+Private NL1 observer ready17:00:35UTC, window ends17:10:34UTC, independent systemd hard
+limit/whole-cgroup cleanup configured. Peer counters/admission sampled every~5s; only
+UDP51823 packet metadata, no payload files. Packet ownership remains unproven until
+confirmed attempt data/authenticated fresh peer endpoint establish a match; no MESH
+egress address is used as the phone source. Owner asked to verify phone-screen Support ID,
+perform exactly one90s attempt, then report timing/sites; TCP remains separate and pending.
+No production settings/profiles/identities/permissions changed; no service restart/rollback.
+[Observation checkpoint and remaining evidence](releases/2026-12-21-android126-awg-attempt.md).
+
 **21 December16:20–16:36UTC — OWNER-INCIDENT-20261221: current transport verified; interruption cause unproven.**
 Current21 December OWNER generation remains active, PID708817/SSH708818, NRestarts1;
 its actual process environment has the required agent identity and intact pinned bindings.

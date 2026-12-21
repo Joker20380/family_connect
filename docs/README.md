@@ -1,5 +1,7 @@
 # Documentation
 
+[ANDROID126-AWG-ATTEMPT-20261221 · 21 December: correct requested peer bound; bounded NL1 observation ready17:00–17:10UTC, one coordinated Russian beta126 attempt/result pending](releases/2026-12-21-android126-awg-attempt.md).
+
 [OWNER-INCIDENT-20261221 · 21 December: current OWNER/forwards/consumer routes verified; historical timeout automatically recovered, IP-change cause unproven; further rollback/Android/relay work paused](releases/2026-12-21-owner-transport-incident.md).
 
 [SERVER-ROLLBACK-20261221 · 21 December: RU renewal restored to retained e9fd3175, current state/OWNER preserved; panel and NL1 MESH verified, same Russian Android attempt PENDING](releases/2026-12-21-server-runtime-rollback.md).
