@@ -44,6 +44,17 @@ systemd/SSH fixture pass candidate timer issuance/native terminal, both NL snaps
 and actual NL1 HTTP→register→paid state/AWG/Xray. Full directory entrypoint, lifecycle and exact
 staging commands remain selected work, not permission for production effects. No VM/image build.
 
+10:45 qualification: native16 closes full directory entrypoint and storage-backed load; native17
+proves one actual registration despite lost response. Lifecycle08 closes isolated prolonged outage,
+alert, explicit recovery and bounded key/route rotation. Staging16 executes final generated CLI,
+independent reader, source bootstrap, real nft/SSH/systemd and cleanup; staging17 preserves killed
+post-intent UNKNOWN/no replay.40 final targeted tests pass (not additive to the earlier76).
+Seal one immutable transport-only review package against the committed source. Production install
+is NOT authorized here. Next effect requires review of that exact package, fresh <=30s step
+admissions and the unchanged absolute staging window; no consumer cutover. Production service-UID
+network, external alert recipient/production lifecycle admission and OWNER-unavailable/reboot/full
+client acceptance remain distinct. Do not silently convert the isolated consumer profile to production.
+
 ### FC-SERVER-AUTONOMY-CLOSURE-R1 — selected21December09:03UTC
 
 Decision map (SOURCE/offline work authorized; no new KVM, production apply or natural-run):

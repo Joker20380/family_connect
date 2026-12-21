@@ -1,5 +1,29 @@
 # Текущее состояние / Current state
 
+## Current21December10:45 — relay staging commands qualified in isolation
+
+Same selected FC-SERVER-RELAY-INTEGRATION-STAGING-R1; production transport NOT_INSTALLED,
+consumers unchanged, laptop dependency remains. Native16 now executes the full baseline directory
+entrypoint, real load monitor994:982 against published test storage and the pinned HTTP archive;
+candidate scheduled issuance has independent COMMITTED/CLEANED3/3 verification. Native17 loses the
+registration response after real effects: caller fails, receiver count stays one, no RPC replay.
+
+Lifecycle08 qualifies unchanged StartLimit exhaustion, independent test-endpoint alert, explicit
+admitted recovery, new-key/new-route overlap and exact old grant/session revocation. Staging16
+executes generated bootstrap/install/activate/readback/cleanup CLI with real SSH/systemd/nft,
+production-captured sshd configuration/service, root and unrelated-account policy checks. Staging17
+kills the step after durable intent: UNKNOWN survives and repeat is refused. Final40 targeted source
+tests pass; all five final fixture containers exited and were removed. Private evidence is retained.
+
+NL1 root network is applicable, but production service-UID path remains NOT_RUN until separately
+authorized transport-only staging. No keys/grants/units were changed remotely. Actual runtime bytes
+read10:34 confirm RU candidatee286fc42, RU directory/NL baselinee9fd3175 and original serializer.
+Immutable staging review packet is being sealed; this is not production GO or consumer-cutover
+qualification. External alert destination, production recovery admission, inner-grant lifecycle,
+separate-host/OWNER-unavailable/client/reboot acceptance remain gates. Latest material proof is
+still08:23:57, CRL27640, expiry12:23:03/due10:53:03; post-due observation PENDING, not a new PASS.
+OWNER expires22December07:53:59/cutoff05:53:59. NL2 trafficFAIL/observer UNKNOWN unchanged.
+
 ## Current21December09:57 — server relay integration, production staging NOT_APPLIED
 
 FC-SERVER-RELAY-INTEGRATION-STAGING-R1 continues in the same worktree. Bounded accepted NEW

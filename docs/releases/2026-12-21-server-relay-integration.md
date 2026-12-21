@@ -3,7 +3,50 @@
 Selected task: FC-SERVER-RELAY-INTEGRATION-STAGING-R1. Same session/worktree; no delegation,
 VM/images, R2 execution, production staging or consumer cutover. RU retains authority and state.
 
-## Checkpoint: native consumer integration
+## Final isolated qualification,10:45UTC
+
+| Area | Actual evidence / scope | Remaining gate |
+| --- | --- | --- |
+| Network | Accepted NEW adapter reads09:31–10:34; NL1 root TCP to all three actual public addresses; self route lo/source185.10.158.212 | Exact production service UID/namespace/egress/grant is NOT_RUN until transport staging |
+| Renewal | native16: real timer, candidatee286fc42 through original serializer, NL baselinee9fd3175, native independent COMMITTED/CLEANED3/3/signatures/floors | Separate production consumer authorization and OWNER-off acceptance |
+| Directory | native16: full baseline scheduled_evaluate directory-only service, both NL signed storage readers and independent terminal verification | Installed production wrapper/source/host separation and cutover |
+| Load | native16: real monitor.remote at994:982, SSH cat of per-role published test snapshots | Production files/grants/service bindings, not root connectivity |
+| HTTP | native16: actual pinned archive and NL1 native register/DB/paid/AWG/Xray; native17: response lost after effects, exactly one receiver attempt and failed caller | NL2 native HTTP not qualified; no fresh VPN client proof; production profile remains refused |
+| Prolonged outage/recovery | lifecycle08: real UID nft network drop exhausts unchanged restart burst; failed/exit-code/NRestarts3, no listeners/UID children; explicit admitted recovery restores routes | Production admission and independent cross-host monitoring; no blanket reset-failed |
+| Alert/rotation/revocation | Separate test endpoint receives actual OnFailure event; lost alert ACK stays UNKNOWN with one delivery; new key/route, bounded overlap, old exact grant/session removed | Approved external HTTPS recipient; production rotation owner/admission and actual reboot |
+| Staging CLI | staging16: exact generated source-bootstrap/prepare/activate/independent-readback/cleanup; staging17: SIGKILL after intent, no receipt, retry refused | Sealed private packet and fresh live admission; no production apply authorized here |
+
+Final40 targeted tests pass (24 consumer +16 staging; overlap with earlier76 must not be added).
+Final source hashes agree with all five successful qualification results. Every final container
+exits and is removed; private native/state archives, own test authority, receipts and UNKNOWN stay
+outside Git. Old setup refusals remain historical, not reclassified. Earlier staging trials before
+the retention fix have CLI/log evidence, not a claim of fully archived native state; final16/17
+retain the complete owned state archives before disposal.
+
+Both fixture families use existing bases, network-none containers and shared host kernel, not new
+images or VMs. Native consumer fixture uses systemd255/Python3.12; lifecycle/staging uses259.9,
+compared with production RU259.5/NL1259.9. Staging loads captured production sshd config and
+Type=notify service; a fixture-only masked ssh.socket dependency is removed. All host/transport
+keys and authorities are test-owned. nft uses a pinned host binary/library closure in the fixture;
+production's actual binary is independently pinned and must pass live nft --check. Logical roles
+share one loopback namespace; staging consumer definitions are preservation sentinels, while
+real native consumers are independently exercised by native16/17. No claim combines these into
+full separate-host deployment acceptance.
+
+The original5s cleanup observation was insufficient for real PAM systemd-user drain. The qualified
+path uses up to20s read-only observation, confirms process exit, then fresh RU cleanup admission;
+no process is killed to hide the failure. A killed post-intent step remains UNKNOWN, without
+fabricated cleanup or replay. Lost RU prepare response is resolved by independent facts/receipt,
+not repeating installation. The tested normal cleanup preserves root and nobody sshd policy.
+
+See [staging operator contract](../operators/server-relay-staging.md). Actual remote runtime module
+bytes10:34 confirm the exact candidate/baseline map. No new remote keys, grants, files, service
+starts or consumer changes occurred. The current finite grants remain finite; the isolated-only
+consumer profile cannot be installed by changing a provenance flag. Independent alert destination,
+production lifecycle/consumer admission, inner source/expiry contracts and laptop-off/reboot/client
+acceptance are explicit future gates, not silently included in transport-only review readiness.
+
+## Historical09:57 checkpoint: native consumer integration
 
 Bounded accepted NEW adapter09:31UTC reads real identities, unit definitions, mounts, runtime
 config hashes, accounts, host public keys, firewall and network routes. Additional09:44 read

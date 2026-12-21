@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--http-inputs', type=Path, required=True)
     parser.add_argument('--sudo-inputs', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--lost-response', action='store_true')
     args = parser.parse_args()
     os.umask(0o077)
     output = args.output.resolve()
@@ -66,7 +67,7 @@ def main():
     hashes = {name: digest((repo/name).read_bytes()) for name in sources}
     name = 'fc-server-consumers-'+str(time.time_ns())
     result = dict(result='UNKNOWN', name=name, sources=hashes, production_connections=0,
-        production_mutations=0, input_hashes={key: digest(value) for key, value in selected.items()})
+        production_mutations=0, lost_response=args.lost_response, input_hashes={key: digest(value) for key, value in selected.items()})
     (output/'intent.json').write_bytes(canonical(result))
     launched = False
     try:
@@ -79,11 +80,12 @@ def main():
             run(['docker', 'exec', '-i', name, 'tar', '-xf', '-', '-C', '/'], stdin=stream)
         with (output/'execution.private.log').open('xb') as log:
             completed = subprocess.run(['docker', 'exec', name, '/opt/build-venv/bin/python',
-                '/code/tests/fixtures/server_consumer_runtime.py'], stdout=log, stderr=subprocess.STDOUT, timeout=300)
+                '/code/tests/fixtures/server_consumer_runtime.py']+(['--lost-response'] if args.lost_response else []),
+                stdout=log, stderr=subprocess.STDOUT, timeout=300)
         result['exit'] = completed.returncode
         assert completed.returncode == 0, 'NATIVE_CONSUMER_FIXTURE_REFUSED'
         assert hashes == {name: digest((repo/name).read_bytes()) for name in sources}
-        result['result'] = 'ISOLATED_INTEGRATION_NOT_PRODUCTION_ACCEPTANCE'
+        result['result'] = 'ISOLATED_LOST_RESPONSE_NO_REPLAY' if args.lost_response else 'ISOLATED_INTEGRATION_NOT_PRODUCTION_ACCEPTANCE'
     finally:
         if launched:
             for path, target in [('/lab/evidence', 'native-evidence.tar'), ('/transport', 'transport.private.tar')]:

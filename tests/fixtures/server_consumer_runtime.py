@@ -87,22 +87,20 @@ def receive(node, action):
         sys.stderr.buffer.write(response.stderr)
         raise SystemExit(response.returncode)
     if action == 'load':
-        spec = importlib.util.spec_from_file_location('monitor', '/code/deploy/server-load/monitor.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        before = module.sample('lo')
-        time.sleep(0.1)
-        value = module.utilization(before, module.sample('lo'), 'nl', 1000, time.time())
-        value['gateway_id'] = 'nl-amsterdam-'+node[-1]
-        print(json.dumps(value))
-        return
+        os.execv('/usr/bin/cat',['/usr/bin/cat',str(ROOT/('snapshot-'+node+'.json'))])
     assert action == 'register' and node == 'NL1'
     raw = sys.stdin.buffer.read(8000001)
     save('http-register-intent', dict(outcome='UNKNOWN', replay='FORBIDDEN', request_sha256=hashlib.sha256(raw).hexdigest()))
+    with (ROOT/'registration-attempts.jsonl').open('ab') as stream:
+        stream.write(json.dumps(dict(node=node,request_sha256=hashlib.sha256(raw).hexdigest(),at=time.time_ns())).encode()+b'\n')
+        stream.flush()
+        os.fsync(stream.fileno())
     response = subprocess.run(['/opt/build-venv/bin/python', '/opt/apps/family_connect/friends-awg/awg-gateway.py',
         'register'], input=raw, capture_output=True, timeout=30)
     save('http-register-result', dict(exit=response.returncode, stderr=response.stderr.decode(errors='replace')[:4096],
         stdout=response.stdout.decode(errors='replace')[:4096]))
+    if (ROOT/'drop-register-response').exists():
+        raise SystemExit(255)
     sys.stdout.buffer.write(response.stdout)
     sys.stderr.buffer.write(response.stderr)
     raise SystemExit(response.returncode)
@@ -286,6 +284,30 @@ def native_consumers(profile):
         assert value['schema'] == 1 and set(value) == {'schema','profile','directory'}
         assert base64.b64decode(value['directory']) == Path('/lab/publisher-'+native+'/directory.json').read_bytes()
         save('directory-'+role, dict(result='INDEPENDENT_NATIVE_SNAPSHOT', sha256=hashlib.sha256(raw).hexdigest()))
+    primary = profile['consumers']['directory']['routes']['NL1']
+    node = json.loads(Path('/lab/baseline-node.json').read_bytes())
+    node['snapshot_target'] = primary['account']+'@'+primary['address']
+    lab.put('/lab/baseline-node.json', lab.encoded(node))
+    routes = {}
+    for role, (native, address, port) in ROLES.items():
+        route = profile['consumers']['directory']['routes'][role]
+        routes['nl-amsterdam-'+role[-1]] = dict(gateway=node['gateway_ids'][native],
+            ssh=dict(key=route['key']['path'], known_hosts=route['pins']['path'], target=route['account']+'@'+address))
+    lab.put('/lab/gateway-routes.json', lab.encoded(dict(schema=1, gateways=routes)))
+    consumer_unit(lab.DIRECTORY, 'directory', ['/opt/build-venv/bin/python', '-E', '-s', '-B',
+        '/lab/baseline/scheduled_evaluate.py', '--config', '/lab/baseline-node.json',
+        '--ssh-key', primary['key']['path'], '--known-hosts', primary['pins']['path'],
+        '--directory-only', '--gateway-routes', '/lab/gateway-routes.json'])
+    consumer_unit('fc-relay-directory-verified.service', 'renewal', ['/opt/build-venv/bin/python',
+        '/code/tests/fixtures/server_consumer_runtime.py', '--verify'])
+    spec = importlib.util.spec_from_file_location('monitor', '/code/deploy/server-load/monitor.py')
+    monitor = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(monitor)
+    before = monitor.sample('lo')
+    time.sleep(0.1)
+    value = monitor.utilization(before,monitor.sample('lo'),'nl',1000,time.time())
+    for role in ROLES:
+        put(ROOT/('snapshot-'+role+'.json'),json.dumps(dict(value,gateway_id='nl-amsterdam-'+role[-1])))
     consumer_unit('fc-relay-load.service', 'load', ['/opt/build-venv/bin/python',
         '/code/tests/fixtures/server_consumer_runtime.py', '--load'], writable='/transport/load-output')
 
@@ -388,7 +410,9 @@ def http_client():
     activated = native.post('/friends/activate', proof('activate', invites['nl1']))
     assert activated['status'] == 200, activated
     response = native.post('/friends/gateway-configuration/nl-amsterdam-1', proof('gateway:nl-amsterdam-1'))
-    assert response['status'] == 200, response
+    lost = (ROOT/'drop-register-response').exists()
+    assert (response['status'] != 200 if lost else response['status'] == 200), response
+    assert len((ROOT/'registration-attempts.jsonl').read_text().splitlines()) == 1
     with sqlite3.connect(native.AWG/'peers.db') as database:
         peers = database.execute('SELECT public FROM peers').fetchall()
     assert peers == [(identity.wireguard_public_key,)]
@@ -400,7 +424,8 @@ def http_client():
     tcp = run([str(native.TCP/'xray'), 'api', 'inbounduser', '--server=127.0.0.1:18085', '-tag=friends',
         '-email='+identity.reference+'@family.test']).decode()
     assert device[1] in tcp
-    save('http-client', dict(status=200, test_identity=identity.reference, peers=1, native_awg=True,
+    save('http-client', dict(status=response['status'],lost_response=lost,real_registration_attempts=1,
+        test_identity=identity.reference, peers=1, native_awg=True,
         native_xray=True, http_archive=native.HTTP_SHA, receiver=native.RECEIVER_SHA, paid=native.PAID_SHA,
         scope='NL1_REAL_HTTP_AND_REGISTRATION_ONLY_NL2_REGISTER_NOT_RUN'))
 
@@ -420,13 +445,16 @@ def main():
     if sys.argv[1:] == ['--http-client']:
         return http_client()
     native_setup()
+    if sys.argv[1:] == ['--lost-response']:
+        put(ROOT/'drop-register-response',b'TEST_FAULT_AFTER_REAL_REGISTER')
     profile = transport_setup()
     (ROOT/'load-output').mkdir(mode=0o700)
     os.chown(ROOT/'load-output', 994, 982)
     native_consumers(profile)
     http_qualification(profile)
-    save('integration', dict(renewal='COMMITTED_CLEANED_3_3', directory='NATIVE_SNAPSHOTS', load='REAL_MONITOR_SSH',
-        http='REAL_HTTP_NL1_REGISTRATION_AWG_XRAY', production_connections=0, production_mutations=0,
+    save('integration', dict(renewal='COMMITTED_CLEANED_3_3', directory='NATIVE_SCHEDULED_EVALUATE_AND_SNAPSHOTS', load='REAL_MONITOR_SSH',
+        http='REAL_HTTP_NL1_REGISTRATION_AWG_XRAY', lost_response=(ROOT/'drop-register-response').exists(),
+        production_connections=0, production_mutations=0,
         limitations=['one system manager/shared kernel', 'loopback roles', 'fixture root sudo envelope',
                     'fixture publisher', 'no production grant or host reboot']))
     run(['systemctl', 'stop', 'fc-relay.service'])
