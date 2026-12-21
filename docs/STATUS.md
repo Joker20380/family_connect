@@ -1,6 +1,30 @@
 # Текущее состояние / Current state
 
-**21 December20:54UTC — MESH-EMERGENCY-20261221: fresh public NL1 MESH PASS; maintenance current, no repair mutation required.**
+**21 December22:20UTC — MESH-EMERGENCY-20261221 remains OPEN: public data works; sustained latency gate fails on both NLs.**
+No phone/ADB/APK work. Fresh own-identity public NL1 check22:03–22:04 authenticates but
+one of four HTTPS streams returns `HTTPS response invalid`; this failure is retained.
+Normal timer-triggered renewal22:07:20–22:08:53 completes operation
+scheduled-1797890840-602a28301109e12e, CRL27645, COMMITTED/CLEANED3/3; trust/floors/directories
+validate. Leaf/CRL expiry is22December02:08:06UTC, policy due00:38:06UTC. It also normally
+restarts the actual restricted-bootstrap gateways22:08:40/22:08:43 with unchanged accepted
+binary/configuration paths. No operator restart, fleet issuance or recovery replay is performed.
+Both fresh public paths pass profile/bootstrap/Family auth, DNS A/AAAA/NXDOMAIN, HTTPS4/4
+and expected node egress. Separate bounded same-session windows then retain all18 samples:
+each node passes DNS6/6 and persistent HTTPS6/6 without connection replacement, but new
+HTTPS5/6; one request hits the observer's8s deadline. Both windows exit1, not steady PASS.
+Descriptor-derived session tags match the live gateway journals. Their first carrier terminal
+errors occur after client shutdown, not before the failed request; no stuck gateway or
+server-originated reset is established. Direct server HTTPS controls pass, not substitutes
+for MESH. No second blind restart of the already fresh gateways is justified by these data.
+OWNER/actual agent, both consumer-adapter paths and four namespaces remain valid; baseline
+e9fd3175 unchanged. Renewal/directory timers enabled/active, native evaluation NOOP/due=[].
+Own observers/build containers/transient checks are cleaned up; no holds created. Neither
+node receives an unconditional stable-service acceptance; user incident is not closed.
+Missing causal observation: the failing Mux stream's gateway-side upstream read/write
+progress before the client deadline, bound to that same session and stream.
+[Fresh results, diagnostic limits and automatic issuance](releases/2026-12-21-mesh-emergency.md).
+
+**Historical21 December20:54UTC — MESH-EMERGENCY-20261221: short public NL1 MESH PASS, not incident closure.**
 Owner reports MESH unavailable; Russian phone is no longer accessible. AWG/TCP investigation,
 Android and relay/R2 remain paused. Historical20:37:49 expiry is superseded by actual issuance
 19:22:58UTC, operation scheduled-1797880933-77ee366f9d4ffba0, CRL27644, leaf/CRL expiry23:22:58.

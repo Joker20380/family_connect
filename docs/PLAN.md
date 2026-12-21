@@ -2,17 +2,24 @@
 
 ## Current engineering priority / Текущий critical path
 
-**MESH-EMERGENCY-20261221 — user-selected; PUBLIC_NL1_PASS / MAINTENANCE_CURRENT / FIRST_DNS_TIMEOUT_RETAINED.**
-Gate: fresh actual control/material/terminal checks, applicable repair if required, then own
-existing-identity public NL1 profile/bootstrap/authentication/DNS/HTTPS/egress acceptance.
-Complete20:54UTC without repair mutations: actual CRL27644 issuance19:22:58 supersedes old
-expiry; valid through23:22:58, policy due21:52:58. Strict current CLEANED3/3/trust/directory,
-actual OWNER agent/listeners/consumer path and enabled/active timers verified. Public client
-first has one AAAA timeout despite authentication/HTTPS4/4; focused second pass DNS3/3,
-HTTPS4/4/expected egress, unchanged identity, exit0. First transient cause remains unresolved,
-not relabelled PASS; Russian phone unavailable/unverified. No new issuance/restart/config
-change or claimed causal repair. Native busy reads refused during normal maintenance; no
-lock bypass or replay. Own workers ended, no holds created. Next due issuance not yet observed.
+**MESH-EMERGENCY-20261221 — user-selected; OPEN / PUBLIC_DATA_AVAILABLE / SUSTAINED_LATENCY_GATE_FAILED.**
+Gate: fresh control/material/terminal checks, a technically justified repair, then own existing
+identity through public NL1 profile/bootstrap/Family auth/DNS A+AAAA/HTTPS/egress and bounded
+same-session continuation. A short PASS alone does not close the user incident.
+22:20UTC: initial fresh NL1 HTTPS3/4 failure retained. Normal automatic renewal22:07–22:08
+completes scheduled-1797890840-602a28301109e12e, CRL27645, CLEANED3/3; expiry22December02:08:06,
+policy due00:38:06. Actual gateway units normally restart with unchanged accepted binary;
+no operator restart/issuance/configuration change. Fresh initial checks pass on both nodes,
+but complete same-session windows each pass17/18: DNS6/6, persistent HTTPS6/6, new HTTPS5/6,
+one8s observer deadline. Both exit1. Exact session-tag correlation puts gateway terminal
+errors after client shutdown, not at the first client failure. Neither node has steady PASS.
+Next causal evidence is gateway upstream read/write progress for the failing session/stream
+before the client deadline; do not treat diagnostic cancellation as proof of server reset.
+No stuck service predicate is established for another restart of the already fresh gateway.
+Current OWNER/agent/consumer paths, e9fd baseline and both enabled/active maintenance timers
+are preserved; native policy NOOP/due=[]. Own workers/transient checks ended, no holds.
+Original20:48 AAAA timeout remains unresolved; its retained client output has no session tag,
+so historical server correlation cannot be manufactured from timestamps. Phone work excluded.
 AWG/TCP, Android, relay staging/R2 and other queued work remain paused; no automatic next task.
 [Fresh results and remaining limits](releases/2026-12-21-mesh-emergency.md).
 

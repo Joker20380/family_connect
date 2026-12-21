@@ -1,6 +1,6 @@
 # Documentation
 
-[MESH-EMERGENCY-20261221 · 21 December20:54UTC: current issuance valid through23:22:58, strict CLEANED3/3 and control/timers verified; fresh public NL1 MESH PASS, first AAAA timeout retained, no production mutation; Russian phone unverified](releases/2026-12-21-mesh-emergency.md).
+[MESH-EMERGENCY-20261221 · 21 December22:20UTC: incident OPEN; automatic CRL27645 issuance CLEANED3/3, expiry22December02:08:06; both public paths carry data,17/18 continuation samples pass per node but steady gate FAIL; no blind restart or claimed repair](releases/2026-12-21-mesh-emergency.md).
 
 [ANDROID126-AWG-SOURCE-20261221 · 21 December19:41UTC: corrected window closed and cleanup verified; no candidate UDP or target handshake/data change; user reports no connectivity, tap/window correlation unconfirmed; earlier window remains NOT_ATTEMPTED](releases/2026-12-21-android126-awg-source-window.md).
 

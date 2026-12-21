@@ -1,6 +1,128 @@
 # 21 December — emergency MESH service verification
 
-## Operational result
+## Current continuation — 22:20UTC, incident OPEN
+
+The owner still reports MESH unavailable. Phone access, ADB, APK installation and Android
+diagnostic collection are excluded. This continuation uses the same checkout/session and
+existing test identity; no delegation, new worktree, VM, relay/R2 or product deployment.
+
+**Public MESH establishes and transfers data, but the sustained latency gate does not pass
+on either node. No causal service repair is claimed.** The20:54 short PASS below is historical,
+not closure of the user incident. There is no justified additional restart of a gateway that
+has just been replaced by normal maintenance and continues passing authenticated traffic.
+
+### Current service and actual automatic renewal
+
+At21:59UTC independent strict reads find CRL27644 still valid and the previous operation
+CLEANED3/3, not expired or RECOVERY_REQUIRED. The actual OWNER agent environment and current
+consumer paths work. A material-refresh recovery is therefore not substituted for MESH repair.
+
+The normal renewal timer subsequently fires22:07:20UTC. Its installed serializer completes
+22:08:53UTC with operation `scheduled-1797890840-602a28301109e12e`, CRL27645 and no first_cause.
+This is not an operator launch: no start/restart/issuance command is issued in this block;
+the observed timer trigger agrees with the service start. Independent strict read22:09:02
+confirms COMMITTED/CLEANED3/3, no participant owners, trust/signatures/floors and published
+directories matching the current material. RU and both node source closures remain e9fd3175.
+
+| Current item | Fresh readback |
+| --- | --- |
+| Leaf/CRL issued / expire | 21December22:08:06 / 22December02:08:06UTC |
+| Next90-minute policy threshold | 22December00:38:06UTC; not a promised exact timer execution |
+| NL1 directory expiry | 22December02:08:40UTC |
+| NL2 directory expiry | 22December02:08:43UTC |
+| Actual gateway unit, both nodes | `family-connect-restricted-bootstrap.service` |
+| NL1 / NL2 new process | PID3139992 at22:08:40 / PID103957 at22:08:43UTC; NRestarts0 |
+| Executable | Accepted unified-a597d2a gateway, SHA25670e6c0fc1b920ad308e24667be94f674c34979dab6aa518e1a8194fff7c131b6, unchanged |
+| Actual bindings | `/proc/MainPID/cmdline` selects the canonical profile and directory paths; actual process namespaces read independently |
+| Maintenance22:15 read | Native-lock evaluation NOOP, due=[], alerts=[]; current transaction COMMITTED |
+| Automatic servicing | Renewal exits0; directory22:14:49–22:14:55 exits0; both timers enabled/active/waiting |
+
+The gateway process changes belong to that normal issuance. Their effective arguments and
+accepted executable remain unchanged; profiles/floors advance normally, never by snapshot
+restore or expiry editing. The strict helper reports protected product row comparison
+NOT_ASSESSED_NO_ISSUANCE_PERFORMED; it must not be presented as a fresh row-by-row DB audit.
+No operator DB, registration, identity, authority, permission or firewall edit occurs.
+
+### Public tests, including failures
+
+All profile deliveries use fresh normal authenticated challenges and the existing own test
+identity. Native import validates the public delivery. Delivered authority/family/gateway,
+minimum revision/CRL and revocations match the running gateway's actual profile. The common
+Family protocol and LEGACY64 Mux contract authenticate successfully; no field/contract mismatch
+is found on this route. This does not inspect an unavailable user's cached client profile.
+The probe disables ordinary broker fallback and traverses the public bootstrap/carrier, not
+an administrative SSH tunnel. End-site TLS and expected node egress are checked separately.
+
+| Test | Result |
+| --- | --- |
+| Original retained NL1 client22:03:10–22:04:17 | Family auth PASS; HTTPS3/4, one `HTTPS response invalid`; DNS/egress not reached; exit1 |
+| Correlated NL1 diagnostic22:09:12–22:10:17 | Initial HTTPS4/4, DNS A/AAAA/NXDOMAIN3/3 and expected egress PASS; continuation new HTTPS reaches8s limit; exit1 |
+| Original retained NL2 control22:12:01–22:12:53 | Profile/bootstrap/auth, HTTPS4/4, DNS3/3 and expected NL2 egress PASS; exit0; not a sustained acceptance |
+| Complete NL1 same-session window22:14:12–22:16:10 | Initial public checks PASS; continuation DNS6/6, persistent HTTPS6/6, new HTTPS5/6; all18 outcomes retained; exit1 |
+| Complete NL2 same-session window22:16:38–22:19:12 | Initial public checks PASS; continuation DNS6/6, persistent HTTPS6/6, new HTTPS5/6; all18 outcomes retained; exit1 |
+
+Each complete continuation is one bounded session, without replacement of its persistent
+HTTPS connection. Its six rounds retain successes and failures rather than reconnecting
+until a PASS. Both failed new-HTTPS samples reach exactly the observer's8s per-round deadline,
+with `context deadline exceeded` and `HTTPS response invalid: TCP forwarding reset`.
+That reset can be produced by the observer's cancellation; it is **not proof of a server-
+originated reset or that the browser could never complete with a longer deadline**.
+No deadline is enlarged to manufacture success. Both full-window verdicts remain FAIL.
+
+The first correlated diagnostic stopped collecting the round on the first failure, retaining
+only two outcomes. It is not called a complete window. The observer was corrected to collect
+all three outcomes in every round and retain a failed aggregate verdict. One complete window
+per node follows, with the same8s budget. No further live retries are performed.
+
+### Correlation and the unrepaired boundary
+
+The diagnostic harness emits the existing descriptor-derived session tag, not a time-only
+guess. Exact tags match64,80 and89 live gateway records for the correlated diagnostic and
+the two full windows. Tags and raw records remain private. For the full windows, server
+carrier terminal events occur22:16:31 and22:19:31UTC, after client shutdown22:16:10 and22:19:12.
+They cannot be used to claim that a gateway carrier failure caused the earlier client deadline.
+The existing session and DNS continue working during other rounds; a hung whole gateway,
+lost ongoing carrier or expired admission is not established.
+
+Direct same-host HTTPS controls to the same four targets all return200: NL1 68–94ms,
+NL2 147–216ms. These isolate basic server Internet reachability; they do not replace MESH
+checks. NL1 has77 descriptors,29MB RSS and8 threads at the sampled instant; no saturation
+predicate for a service restart is found in that short observation.
+
+The original20:48 AAAA error is retained unchanged: `context deadline exceeded` at5000.69ms,
+while A and NXDOMAIN passed. That old client output has no descriptor/session tag; the exact
+historical server session cannot be reconstructed from timing alone. New receipt timestamps
+do not make its attribution stronger.
+
+**First observed failing application boundary:** after successful Family authentication/Mux,
+an HTTPS response fails or exceeds the diagnostic deadline. **Missing causal observation:**
+gateway-side upstream read/write progress for that exact failing session and Mux stream,
+before the client deadline. Existing live records do not separate that progress from carrier
+delivery delay. A further blind restart/configuration change is not a qualified repair for
+this evidence. Neither node is labelled unconditionally ready for stable ordinary use.
+
+### Custody and cleanup
+
+The original pinned clients are retained. The bounded continuation reuses the existing
+renewal-traffic observer and the283-member pinned native source closure, adding only harness
+correlation, complete result collection and error reporting. No production transport source
+or binary is replaced. Local focused harness checks pass; no broad suite or VM is launched.
+Private source/build attempts, including failed preparation/build guards, are retained and
+not confused with live VPN attempts. The intermediate collector variant with a deferred
+diagnostic-map write is never run live; the actual window emits it before channel transfer.
+
+Final OWNER process/invocation/restart count and real agent identity remain unchanged;
+expiry22December07:53:59UTC. Both actual consumer-adapter inspections pass, and socket access
+works in all four consumer namespaces. RU listener/session/socket custody remains intact.
+At22:20UTC own clients/build containers and transient checks are gone, no timer holds created.
+No phone action, new APK, manual gateway restart, operator fleet issuance or recovery replay.
+
+Private evidence: `state-client-build/mesh-service-20261221b/`. Raw profiles, identities,
+session tags, addresses and network/journal details are not committed. The incident remains
+OPEN; automatic maintenance is verified, but a causal MESH repair and steady acceptance are
+not achieved. AWG/TCP, Android, relay/R2 and unrelated queued tasks remain paused.
+
+## Historical operational result — 20:54UTC
 
 The owner reports that MESH stopped working and authorizes applicable production recovery.
 The Russian phone is no longer available. AWG/TCP investigation, Android and relay/R2 work
