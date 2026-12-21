@@ -1,6 +1,6 @@
 # One coordinated Android126 NL1/AWG attempt — 21 December 2026
 
-## Preparation checkpoint, not acceptance
+## Observation complete, connectivity not accepted
 
 The owner now has access to the Russian phone and enabled online diagnostics and
 technical information. Exactly the newly requested Support ID is used; its live
@@ -56,15 +56,55 @@ tcpdump2774432, confirmed active/listening at17:00:35.276UTC.
   the same network, select NL1/AWG once for90s, try websites, disconnect, and report
   exact start/end and website result. TCP must not be mixed into this window.
 
-## Pending result and cleanup verification
+## Observed attempt and result
 
-This checkpoint does **not** yet claim a completed phone attempt, attributable
-packets/reply, fresh handshake, counter change or a diagnosed failure boundary.
-Required next readback: confirmed attempt timings/sites, corresponding preserved
-server samples and bounded packet metadata, fresh source-event times from the
-phone reports, final observer receipt and inactive/absent observer/capture processes.
-If the phone has not demonstrably sent packets, their absence on NL1 is not proof
-of a network block. Separate TCP testing is considered only after saving AWG results.
+The owner's start notification was observed locally at17:06:19UTC. This records
+notification receipt, **not** an independently measured phone-tap time. One90s
+attempt was requested, with no automatic retry. At17:07:58UTC the owner was asked
+to disconnect and report websites. The subsequent owner report is **no connectivity**;
+exact start/stop, specific sites and visual phone-screen ID/state remain unconfirmed.
+
+- All122 samples from17:00:34.734 to17:10:34.734UTC match the selected AWG/TCP
+  identities and registered/applied/allowed admission; all peer reads succeed.
+- Last target handshake remains20 December14:19:12UTC throughout. No fresh
+  handshake or endpoint change. RX remains6679987304 bytes, TX33593907652 bytes:
+  deltas **0/0**, including the before/window/after samples.
+- Whole-listener metadata contains7098 packets:775 incoming,6323 outgoing,
+  one remote tuple, zero kernel drops. It does not match even the target's stale
+  endpoint. These are **not attributed to the phone**: no fresh authenticated
+  target endpoint or confirmed phone transmission/tuple establishes ownership.
+  Target packets and a corresponding server response therefore remain unproven,
+  rather than reported as either confirmed absent or an identified blocked flow.
+- Authenticated source samples17:07:53.959UTC and17:09:59.476UTC, received
+  17:07:54/17:09:59UTC, show beta126 on Wi-Fi, preference AWG, DISCONNECTED,
+  transport NONE, attempt NONE, gateway UNKNOWN. These are state snapshots,
+  not a continuous phone event trace and not proof that no attempt occurred.
+- CANCELLED remains the old16:46:36.205UTC event. Support source sample remains
+  16:54:21.318UTC. Neither old support/MESH data nor newly received technical
+  snapshots demonstrate AWG packet emission during this attempt.
+
+**Boundary:** connectivity failure is user-reported, but the available evidence
+does not distinguish phone initiation/emission, intervening network, or delivery
+before authenticated peer acceptance on NL1. No source-IP, operator filtering,
+OWNER failure or server admission denial is established by this observation.
+Separate TCP testing was **not performed**. First clarify what the phone displayed
+during this same attempt; do not silently repeat it or change configuration.
+
+## Cleanup and preservation readback
+
+Observer final receipt17:10:34.796UTC: normal deadline exit, no stop signal,
+tcpdump exit0. Independent readback confirms the collected transient unit
+LoadState=not-found, ActiveState=inactive, MainPID=0 and both original PIDs absent.
+Capture stayed below its packet cap and reports zero kernel drops.
+
+SHA256 values of server.conf, settings.json, awg, amneziawg-go and
+transport-enforcement.json match the prestate. Canonical production units
+family-connect-friends-awg, family-connect-friends-tcp and family-connect-paid-watch
+retain their original invocation IDs/PIDs, active state, NRestarts0 and exit status0.
+An initial cleanup receipt also queried two nonexistent shortened service names;
+those results are not production status evidence. Separate exact canonical-unit
+readbacks, including cleanup-canonical.private.txt, establish preservation.
+No production configuration, profile, identity, permission or service was changed.
 
 Private local evidence: ignored `state-client-build/awg-attempt-20261221T1658Z/`.
 Remote observation evidence: `/root/fc-awg-observation-20261221T1658Z/` on NL1.
@@ -75,6 +115,12 @@ Raw snapshots are retained rather than overwritten by later observations.
 | support-before.private.json | 202660baf48704e343f7ab209ea069bc4ed012e31fcdffd87297ce54d5c08b08 |
 | nl1-before.private.json | dbb4f59a9e383eb133ec5a2a7e4abe149c59c9643cff106c676d1970ee13f7f7 |
 | start.private.json | 05a9df4e2dcc13f12940ed80adcfdb5afc390f100e133e93a645f6617f2452b3 |
+| final.private.tar | 26e10c9a07f2f5a4b38c06b6a7122bb88779624078edc0af724fcba5fa21fa98 |
+| support-after.private.json | 89c5eaad9184eed0c9d5b1b52f4e81a59e14666a109853cf73e65554949ae2a1 |
+| cleanup-canonical.private.txt | 7056f541da67d2b4771a71b0db277ae057f5a7638ec55407a4b3c28fb64375c4 |
+| user-outcome.private.json | 226a329e00290232414bd0bb0b89f3c4ae74f513e830020ca4521456bacc8552 |
 
-Only sanitized documentation is committed. This is an observation-preparation
-checkpoint, not a release, rollback, connectivity PASS or completed incident.
+Only sanitized documentation is committed. This is a completed bounded observation
+with user-reported connectivity failure, not a release, rollback, proven network block,
+connectivity PASS or resolved incident. Existing beta126 and the previously restored
+RU baseline remain in use; no version/public artifact changes or new rollback path.
