@@ -23,6 +23,27 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+### PRODUCTION AWG INCIDENT — current21December13:47UTC, controlled matrix complete
+
+Selected work proceeds without waiting for a phone: four sequential EU/RU→NL1/NL2
+real native tests are now complete. Existing own peer only; no registration changes.
+Fresh independent handshake, bidirectional data, tunnel DNS, verified HTTPS and NL egress
+pass on all four. Server-side current signed templates including live protection/padding
+parameters match. No tested server/config failure or rollback target is established.
+
+Scope is exact pinned native AWG plus a bounded namespace runner adaptation, not Android
+app/public-profile delivery acceptance. RU hosting is not a substitute for the affected
+residential/mobile networks. Preserve raw setup refusals, capture blind spot and the RU
+RA-countdown equality refusal with its separate independent cleanup evidence. No retries
+of a failing network test were used to obtain these functional results.
+
+Next discriminating gate: compare affected-device actual imported AWG parameters/build
+and correlate one attributable UDP initiation/return against the matching peer. Do not
+require keys/private profiles or infer intentional filtering. Existing Russian-customer
+success remains unconfirmed; only the diagnostic RU source has fresh demonstrated success.
+No justified rollback/restart/renewal, relay/R2 continuation or staging mutation follows
+from this result. See [matrix and preservation](releases/2026-12-21-awg-controlled-matrix.md).
+
 ### PRODUCTION CLIENT INCIDENT — current21December12:57UTC, AWG on both NL nodes
 
 The owner's explicit transport clarification selects AWG, not MESH. Preserve historical

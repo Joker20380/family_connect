@@ -1,5 +1,32 @@
 # Текущее состояние / Current state
 
+## Current21December13:47 — controlled AWG EU/RU matrix passes; Russian incident OPEN
+
+Four sequential real native AWG tests pass: EU→NL1, RU→NL1, EU→NL2, RU→NL2.
+Each uses the existing own diagnostic peer, complete currently signed node template,
+fresh handshake independently read on the NL, bidirectional counters, two tunnel DNS
+lookups, certificate-verified HTTPS and the expected NL egress. Registration effects:0.
+This qualifies these two source networks and the current server path, not the affected
+Android build/profile or Russian residential/mobile networks; intentional filtering is
+NOT_ESTABLISHED. No concrete changed artifact justifies rollback.
+
+RU client TUN/routes are isolated in an anonymous network namespace. Own engines exit0;
+final independent reads find no test processes/sockets/private temporary directories,
+and local containers are removed. A raw RU route equality refusal is preserved: independent
+readback identifies only normal IPv6 RA lifetime countdown, not a route/rule/DNS change.
+The first EU capture omitted outgoing frames; that capture limitation remains UNKNOWN,
+separate from its successful functional test. Subsequent metadata taps confirm both
+directions at source and NL without retaining payload.
+
+The previously bound affected Russian peer still has only its historical handshake;
+no fresh successful customer session with confirmed Russian origin is established.
+Do not infer country from another peer's address or failure from inactivity. Remaining
+gate: affected-device live parameters/build and an attributable client UDP attempt;
+no phone was needed for the completed controlled matrix. Relay/R2/staging stay paused.
+Last observed material expiry15:08:20 and OWNER22December07:53:59 remain historical
+bindings, not a fresh strict PASS. Renewal13:37:45–13:37:55 exits0; no new issuance is
+claimed from that service result. See [controlled matrix](releases/2026-12-21-awg-controlled-matrix.md).
+
 ## Current21December12:57 — Russian AWG incident, both NL nodes
 
 Owner confirms the affected transport is AWG on both nodes, on Russian Wi-Fi and
