@@ -2,6 +2,22 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID126-AWG-SOURCE-20261221 — user-selected; ADDRESS_CHECKED / WINDOW_CLOSED / PHONE_ATTEMPT_UNCONFIRMED.**
+Dependencies: confirmed device, checkpoint eb5a9409 and private accepted HTTPS-source
+receipt. Address-specific live chains/sets/prefixes, sourced return routes and namespaces
+checked on both NLs; no applicable normal outer source deny or lookup error found.
+Historical captures compared without rewriting UNKNOWN: no candidate UDP,281 NL1/TCP
+candidate tuples, no device authorization. Existing observer reused with exact source/
+NL1 UDP51823 filter; eight positive/negative filter cases pass locally and remotely.
+Window19:13:10–19:17:20UTC closes once, with target handshake/RX/TX unchanged and admission
+intact. Phone start/site-result messages absent.0 decoded versus11 filter-counter packets
+means no conclusive UDP absence; isolated shutdown test reproduces buffered tail and
+qualifies immediate mode for a future separately authorized window. Own PIDs/cgroup
+gone19:17:21UTC; production unchanged. No repeat attempt or next task starts automatically.
+VPN fault boundary remains unproven. Exactly one next required observation: device-bound,
+timestamped evidence of actual AWG emission in the agreed attempt, not a timed NAT match.
+[Operational result and limits](releases/2026-12-21-android126-awg-source-window.md).
+
 **ANDROID126-INGRESS-REPORT-20261221 — user-selected; FRESH_REPORT_CORRELATED / HTTPS_SOURCE_PRIVATE / OBSERVERS_STOPPED.**
 Gate: actual nginx overwrite/upstream/namespace, existing device binding, full same-TCP
 request/response plus matching report ID/digest and query-only accepted record; no raw
@@ -18,7 +34,7 @@ Incident remains unresolved; exact candidate-source host-policy/capture comparis
 now possible with historical-address/shared-NAT/RU-versus-NL attribution limitations.
 [Evidence, result and source-labelled acceptance gate](releases/2026-12-21-android126-ingress-report.md).
 
-**ANDROID126-SOURCE-IP-AUDIT-20261221 — HOST_POLICY_READ / CURRENT_CANDIDATE_AVAILABLE / HISTORICAL_SOURCE_UNPROVEN.**
+**ANDROID126-SOURCE-IP-AUDIT-20261221 — ADDRESS_CHECKED_IN_AWG_SOURCE_TASK / HISTORICAL_SOURCE_UNPROVEN.**
 Dependencies/gate: confirmed device preserved; provenance-labelled VPN-off IPv4, matching
 prefix/set/rule applicability for TCP443/UDP51823, return path and candidate-only capture
 comparison. Earlier incident observations lacked that IPv4; the18:48UTC accepted HTTPS
@@ -26,7 +42,8 @@ report now provides a private source candidate, independently matching the later
 message. It does not identify the historical AWG/TCP source. NL1/NL2 host-policy and
 source-restriction reads complete18:01UTC; no applicable public-source listener ban found,
 NL1 fail2ban only SSH22, NL2 absent. Hosting policy not accessible. Do not infer the old
-address from a new observation or use MESH egress. Exact address checks remain pending.
+address from a new observation or use MESH egress. Exact candidate address checks are
+completed19:09UTC in ANDROID126-AWG-SOURCE-20261221; historical ownership stays unproven.
 Device-side LAN capture/NAT or same-ClientHello correlation is documented for future
 attribution; router access/capture readiness must be established before any invitation.
 No new attempt, unban, configuration change, APK, restart or rollback; other work paused.
