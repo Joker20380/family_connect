@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+## Current21December14:35 — AWG history restart fix; diagnostic packaging in progress
+
+New-process initialization restores only bounded allowlisted AWG observations before
+readiness/save; attempt IDs/times remain unchanged and restored records are marked
+RESTORED_HISTORY. No live engine/counter baseline is restored. Manual export persists
+this restored view first. Invalid history fails closed without overwriting its bytes.
+Per-sample physical class uses stable capabilities of the identified VPN, not the global
+network_class or an arbitrary available interface; missing/ambiguous/changing capability
+observations remain UNKNOWN. This is Android-reported underlying transport class, not
+packet-route proof.40 targeted JVM checks and API35 Java/resource compilation pass;
+real Android persistence/network checks remain NOT_RUN. ADB has no attached device.
+Preparing a private exact-beta126 diagnostic capsule; no public version/catalog change
+and no production/native-transport mutation. See the updated Android AWG report.
+
 ## Current21December14:17 — Android AWG source check; device/network boundary OPEN
 
 The distributed beta126 APK was freshly downloaded: accepted SHA256 and beta signer

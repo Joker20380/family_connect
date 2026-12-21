@@ -306,7 +306,7 @@
     <string name="support_copied">Support ID copied</string>
     <string name="support_refresh">Refresh Support ID</string>
     <string name="diagnostics_send">Send diagnostics</string>
-    <string name="diagnostics_privacy">Share recent connection states, failure codes, app version and random support identifiers with someone you choose. AWG diagnostics can include the VPN server endpoint, handshake time, traffic counters, VPN routes and DNS settings. No browsing destinations, messages, private keys or full profiles are included. This export is not uploaded automatically.</string>
+    <string name="diagnostics_privacy">Share recent connection states, failure codes, app version and random support identifiers with someone you choose. AWG diagnostics can include the VPN server endpoint, handshake time, traffic counters, VPN routes, DNS settings and the observed Wi-Fi/mobile network type. Earlier attempt samples retain their original times. No browsing destinations, messages, private keys or full profiles are included. This export is not uploaded automatically.</string>
     <string name="diagnostics_failed">Diagnostics could not be exported. Your connection is unchanged.</string>
     <string name="app_vpn_unsaved">Unsaved changes. Save to use them on the next connection.</string>
 </resources>

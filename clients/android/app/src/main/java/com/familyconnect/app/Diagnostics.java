@@ -16,6 +16,9 @@ final class Diagnostics {
     private Diagnostics(Context context){
         this.context=context.getApplicationContext();String support=DeviceSupport.cached(context);
         ring=new DiagnosticRing(support,BuildConfig.VERSION_NAME,BuildConfig.VERSION_CODE,Build.VERSION.SDK_INT);
+        try{ring.restoreAwg(read(file("ring")));}
+        catch(FileNotFoundException missing){}
+        catch(IOException invalid){throw new IllegalStateException("Diagnostic history unavailable",invalid);}
     }
     private static synchronized Diagnostics get(Context context){if(instance==null)instance=new Diagnostics(context);return instance;}
     static void event(Context context,ConnectivityOrchestrator.Event event){
@@ -65,6 +68,16 @@ final class Diagnostics {
         ring.network(caps==null?"NONE":caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)?"CELLULAR":caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)?"WIFI":caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)?"VPN":caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)?"ETHERNET":"UNKNOWN");
     }
     private AtomicFile file(String name){return new AtomicFile(new File(context.getNoBackupFilesDir(),"diag-"+name+".json"));}
+    private static byte[] read(AtomicFile file)throws IOException{
+        try(java.io.FileInputStream input=file.openRead();java.io.ByteArrayOutputStream output=new java.io.ByteArrayOutputStream()){
+            byte[] buffer=new byte[4096];int count;
+            while((count=input.read(buffer))!=-1){
+                if(output.size()+count>DiagnosticRing.RECORD_LIMIT)throw new IOException("Diagnostic bound");
+                output.write(buffer,0,count);
+            }
+            return output.toByteArray();
+        }
+    }
     private void save(boolean incident)throws IOException{
         ring.support(DeviceSupport.observed());
         byte[] raw=ring.snapshot().toString().getBytes(StandardCharsets.UTF_8);write(file("ring"),raw);if(incident)write(file("incident"),raw);
@@ -81,8 +94,9 @@ final class Diagnostics {
             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.diagnostics_send,(dialog,which)->{
                 try{Diagnostics store=get(activity);String support=DeviceSupport.cached(activity);JsonObject bundle=new JsonObject();String filename="diagnostics-"+UUID.randomUUID().toString().replace("-","")+".json";synchronized(store){
                     store.ring.support(support);
+                    store.save(false);
                     for(String name:new String[]{"ring","incident"}){
-                        try{DiagnosticRing.exportRecord(bundle,name,store.file(name).readFully(),support);}
+                        try{DiagnosticRing.exportRecord(bundle,name,read(store.file(name)),support);}
                         catch(FileNotFoundException missing){if(name.equals("ring"))bundle.add(name,store.ring.snapshot());}
                     }
                     File[] previous=activity.getCacheDir().listFiles((directory,name)->name.matches("diagnostics-[0-9a-f]{32}\\.json"));

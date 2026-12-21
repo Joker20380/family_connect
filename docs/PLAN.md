@@ -23,6 +23,16 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+### AWG diagnostic APK — current21December14:35UTC
+
+Selected scope: preserve previous attempts through process restart/readiness/save/export,
+bind underlying-network observations to individual AWG samples, build a minimal private
+beta126 derivative and validate on an attached own Android. Source changes and40 targeted
+JVM checks complete; full Java/API35/resource compile passes. Next is exact-source/native
+packaging and same-signer verification, then data-preserving own-device NL1 acceptance.
+No attached ADB device yet. This does not resume relay/R2 or authorize public distribution.
+Android OS/AtomicFile/JNI/physical-network acceptance remains distinct from JVM checks.
+
 ### PRODUCTION AWG INCIDENT — current21December14:17UTC, Android diagnostics prepared
 
 Selected Android follow-up preserves the completed native four-route control; no new

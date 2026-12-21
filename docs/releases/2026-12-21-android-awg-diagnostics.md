@@ -3,6 +3,29 @@
 Date:2026-12-21. Parent checkpoint:b6d55407. SOURCE/OFFLINE qualification only;
 Russian client/network incident OPEN. Relay/R2/staging remain paused.
 
+## Continuation from556eddaf: persistence and per-sample network
+
+Confirmed source defect: the Diagnostics singleton recreated an empty ring and its first
+readiness/save overwrote persisted AWG history. Initialization now bounded-reads AtomicFile
+and restores only allowlisted AWG samples before any save. Restored records carry
+RESTORED_HISTORY; original attempt, sequence, UTC and monotonic times stay unchanged.
+Engine/live counter state is never restored. Corrupt/oversized history blocks writes rather
+than silently erasing evidence. Manual export first saves the reconstructed view.
+
+The physical-network observation shares the sample's attempt/sequence and has separate
+observation times. It accepts a single Wi-Fi/cellular/Ethernet transport class only from
+stable capabilities of the actual VPN selected by its source address. Missing, ambiguous
+or changing observations are UNKNOWN. No global class, arbitrary physical Network, SSID,
+operator identifier or previous sample is substituted. VPN_CAPABILITIES describes an OS
+report, not independent proof of a particular packet's physical route.
+
+40 targeted JVM checks pass, including file write → new ring → readiness/save → manual
+export → second restart, unchanged times, no inherited live deltas, malformed-history
+refusal and network ambiguity/change cases. These use JVM file IO, not Android AtomicFile
+or real radio/network behavior. Full API35 Java/resource compile passes. Own Android is
+not connected; installation and real attempt/export tests remain NOT_RUN. Packaging is
+in progress; this source checkpoint is not a distributable APK or a recovery PASS.
+
 ## Findings and scope
 
 | Boundary | Evidence | Limitation |

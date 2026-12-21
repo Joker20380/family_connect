@@ -79,14 +79,16 @@ final class AwgDiagnosticSample {
     static JsonObject safe(JsonObject input){
         JsonObject result=new JsonObject();result.addProperty("schema",1);
         if(input==null)return result;
-        for(String key:new String[]{"sequence","observed_at_ms","elapsed_realtime_ms","rx_bytes","tx_bytes","last_handshake_ms","delta_rx_bytes","delta_tx_bytes","delta_elapsed_ms"}){
+        for(String key:new String[]{"sequence","observed_at_ms","elapsed_realtime_ms","rx_bytes","tx_bytes","last_handshake_ms","delta_rx_bytes","delta_tx_bytes","delta_elapsed_ms","physical_network_observed_at_ms","physical_network_elapsed_realtime_ms"}){
             try{var value=input.get(key);if(value!=null&&value.isJsonPrimitive()&&value.getAsJsonPrimitive().isNumber()){
                 long number=value.getAsBigDecimal().longValueExact();if(number>=0&&number<=9007199254740991L)result.addProperty(key,number);
             }}catch(RuntimeException invalid){}
         }
         for(String[] field:new String[][]{{"status","OBSERVED","UNAVAILABLE"},{"backend_state","UP","DOWN"},
                 {"phase","STARTED","HEALTH","BEFORE_CLOSE"},{"gateway","gateway-ru","nl-amsterdam-1","nl-amsterdam-2"},
-                {"dns_health","ok","unavailable","checking","off"},{"vpn_network_status","OBSERVED","UNAVAILABLE","CHANGED"}}){
+                {"dns_health","ok","unavailable","checking","off"},{"vpn_network_status","OBSERVED","UNAVAILABLE","CHANGED"},
+                {"record_origin","CAPTURED_IN_PROCESS","RESTORED_HISTORY"},{"physical_network_status","OBSERVED","UNKNOWN"},
+                {"physical_network_class","WIFI","CELLULAR","ETHERNET","UNKNOWN"},{"physical_network_source","VPN_CAPABILITIES","UNKNOWN"}}){
             var value=input.get(field[0]);String text=value!=null&&value.isJsonPrimitive()&&value.getAsJsonPrimitive().isString()?value.getAsString():null;
             result.addProperty(field[0],choice(text,Arrays.copyOfRange(field,1,field.length)));
         }

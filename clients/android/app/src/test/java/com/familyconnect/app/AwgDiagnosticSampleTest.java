@@ -49,6 +49,47 @@ public class AwgDiagnosticSampleTest {
         assertFalse(result.toString().contains("DO_NOT_EXPORT"));assertFalse(result.toString().contains(PEER));
         String upload=SupportSnapshot.project(result,1,1000).toString();assertFalse(upload.contains("awg_history"));assertFalse(upload.contains("192.0.2.1"));
     }
+    @Test public void readinessSaveInNewProcessPreservesHistoricalAttemptForManualExport()throws Exception{
+        java.nio.file.Path disk=java.nio.file.Files.createTempFile("awg-diagnostic-", ".json");
+        try{
+            DiagnosticRing original=new DiagnosticRing(null,"test",1,27);
+            JsonObject sample=new AwgDiagnosticSample(PEER).sample(raw(11,23),123456,789,true);
+            AwgNetworkObservation.attach(sample,true,true,1,123457,790);original.awg(sample);
+            java.nio.file.Files.write(disk,original.snapshot().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            DiagnosticRing restarted=new DiagnosticRing(null,"test",1,27);
+            restarted.restoreAwg(java.nio.file.Files.readAllBytes(disk));
+            restarted.network("CELLULAR");restarted.readiness(true,234567);
+            java.nio.file.Files.write(disk,restarted.snapshot().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            JsonObject bundle=new JsonObject();DiagnosticRing.exportRecord(bundle,"ring",java.nio.file.Files.readAllBytes(disk),null);
+            JsonObject exported=com.google.gson.JsonParser.parseString(new String(DiagnosticRing.exportBytes(bundle),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject historical=exported.getAsJsonObject("ring").getAsJsonArray("awg_history").get(0).getAsJsonObject();
+            for(String key:new String[]{"attempt","sequence","observed_at_ms","elapsed_realtime_ms","physical_network_class","physical_network_observed_at_ms"})assertEquals(sample.get(key),historical.get(key));
+            assertEquals("RESTORED_HISTORY",historical.get("record_origin").getAsString());
+            assertEquals("DISCONNECTED",exported.getAsJsonObject("ring").get("state").getAsString());
+            JsonObject fresh=new AwgDiagnosticSample(PEER).sample(raw(99,99),345678,999,true);
+            restarted.awg(fresh);assertNotEquals(sample.get("attempt"),fresh.get("attempt"));assertFalse(fresh.has("delta_rx_bytes"));
+            DiagnosticRing again=new DiagnosticRing(null,"test",1,27);again.restoreAwg(restarted.snapshot().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            assertEquals(2,again.snapshot().getAsJsonArray("awg_history").size());
+        }finally{java.nio.file.Files.deleteIfExists(disk);}
+    }
+    @Test public void restoreRefusesMalformedOversizedAndIncompleteHistoryWithoutPartialImport()throws Exception{
+        for(String broken:new String[]{"{", "x".repeat(DiagnosticRing.RECORD_LIMIT+1),"{\"awg_history\":[{}]}","{\"awg_omitted_samples\":-1}"}){
+            DiagnosticRing ring=new DiagnosticRing(null,"test",1,27);
+            assertThrows(java.io.IOException.class,()->ring.restoreAwg(broken.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            assertEquals(0,ring.snapshot().getAsJsonArray("awg_history").size());
+        }
+    }
+    @Test public void physicalObservationBelongsToSampleAndNeverFallsBackToGlobalClass(){
+        for(int mask:new int[]{0,1,2,3,4,7})for(boolean own:new boolean[]{false,true})for(boolean stable:new boolean[]{false,true}){
+            JsonObject sample=new AwgDiagnosticSample(PEER).sample(raw(1,2),1000,500,true);
+            AwgNetworkObservation.attach(sample,own,stable,mask,1001,501);
+            JsonObject safe=AwgDiagnosticSample.safe(sample);
+            boolean observed=own&&stable&&(mask==1||mask==2||mask==4);
+            assertEquals(observed?"OBSERVED":"UNKNOWN",safe.get("physical_network_status").getAsString());
+            if(!observed)assertEquals("UNKNOWN",safe.get("physical_network_class").getAsString());
+            assertEquals(sample.get("attempt"),safe.get("attempt"));assertEquals(1001,safe.get("physical_network_observed_at_ms").getAsLong());
+        }
+    }
     @Test public void budgetPreservesFirstAndLastSampleAndCountsOmissions(){
         JsonObject record=new JsonObject();record.addProperty("other_detail","x".repeat(DiagnosticRing.RECORD_LIMIT-1800));
         JsonArray history=new JsonArray();AwgDiagnosticSample observer=new AwgDiagnosticSample(PEER);

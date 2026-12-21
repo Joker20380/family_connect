@@ -30,7 +30,27 @@ final class DiagnosticRing {
     private long awgOmitted;
     synchronized void awg(JsonObject sample){
         if(sample==null||sample.toString().length()>8192)return;
-        awgHistory.addLast(AwgDiagnosticSample.safe(sample));while(awgHistory.size()>16){awgHistory.removeFirst();awgOmitted++;}
+        JsonObject safe=AwgDiagnosticSample.safe(sample);safe.addProperty("record_origin","CAPTURED_IN_PROCESS");
+        awgHistory.addLast(safe);while(awgHistory.size()>16){awgHistory.removeFirst();awgOmitted++;}
+    }
+    synchronized void restoreAwg(byte[] raw)throws IOException{
+        if(raw.length>RECORD_LIMIT||!awgHistory.isEmpty())throw new IOException("Diagnostic restore bound");
+        try{
+            JsonObject record=JsonParser.parseString(new String(raw,StandardCharsets.UTF_8)).getAsJsonObject();
+            ArrayDeque<JsonObject> restored=new ArrayDeque<>();long omitted=0;
+            if(record.has("awg_omitted_samples"))omitted=record.get("awg_omitted_samples").getAsBigDecimal().longValueExact();
+            if(omitted<0)throw new IllegalArgumentException();
+            if(record.has("awg_history")){
+                JsonArray history=record.getAsJsonArray("awg_history");if(history.size()>16)throw new IllegalArgumentException();
+                for(JsonElement entry:history){
+                    JsonObject safe=AwgDiagnosticSample.safe(entry.getAsJsonObject());
+                    for(String key:new String[]{"attempt","sequence","observed_at_ms","elapsed_realtime_ms"})
+                        if(!safe.has(key))throw new IllegalArgumentException();
+                    safe.addProperty("record_origin","RESTORED_HISTORY");restored.addLast(safe);
+                }
+            }
+            awgHistory.addAll(restored);awgOmitted=omitted;
+        }catch(RuntimeException invalid){throw new IOException("Diagnostic restore invalid",invalid);}
     }
     private String connectionId=UUID.randomUUID().toString(),incidentId=UUID.randomUUID().toString();
     private String state="DISCONNECTED",network="UNKNOWN",readiness="UNKNOWN",bootstrap="UNKNOWN";

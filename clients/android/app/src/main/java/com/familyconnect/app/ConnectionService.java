@@ -279,9 +279,11 @@ public final class ConnectionService extends Service {
             sample.addProperty("gateway",TechnicalMetadataSnapshot.gateway(connectionGateway));
             sample.addProperty("dns_health",AwgDiagnosticSample.choice(healthStatus,"ok","unavailable","checking","off"));
             sample.addProperty("vpn_network_status","UNAVAILABLE");
+            AwgNetworkObservation.attach(sample,false,false,0,System.currentTimeMillis(),android.os.SystemClock.elapsedRealtime());
             try{
                 android.net.Network network=health==null?null:health.find(source);
                 android.net.ConnectivityManager manager=getSystemService(android.net.ConnectivityManager.class);
+                android.net.NetworkCapabilities before=network==null?null:manager.getNetworkCapabilities(network);
                 android.net.LinkProperties links=network==null?null:manager.getLinkProperties(network);
                 if(links!=null){
                     java.util.List<String> routes=new java.util.ArrayList<>(),dns=new java.util.ArrayList<>();
@@ -292,6 +294,13 @@ public final class ConnectionService extends Service {
                         sample.addProperty("vpn_network_status","OBSERVED");
                     }else sample.addProperty("vpn_network_status","CHANGED");
                 }
+                android.net.NetworkCapabilities after=network==null?null:manager.getNetworkCapabilities(network);
+                boolean own=before!=null&&before.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN);
+                boolean stable=own&&before.equals(after)&&network.equals(health.find(source));
+                int mask=before==null?0:(before.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)?1:0)
+                    |(before.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)?2:0)
+                    |(before.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)?4:0);
+                AwgNetworkObservation.attach(sample,own,stable,mask,System.currentTimeMillis(),android.os.SystemClock.elapsedRealtime());
             }catch(Exception unavailable){}
             Diagnostics.awg(this,sample);
         }catch(Exception|LinkageError unavailable){}
