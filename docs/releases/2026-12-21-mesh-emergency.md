@@ -1,5 +1,32 @@
 # 21 December — emergency MESH service verification
 
+## Historical owner binding — 23:31UTC, not replacement acceptance
+
+User reports a browser response from the exact API URL with VPN off. The response code was
+not supplied independently; this is reachability evidence, not authenticated API success.
+Two retained physical-owner118 receipts (installation and final overnight readback) agree
+on one Support ID. It is neither Russian target. Alias and device reference remain private.
+Fresh query-only production read of this **historical** binding establishes:
+
+- Device and consumed invitation exist, neither revoked. No restricted_grants row and no
+  paid_beta_subscriptions row. Current admission file is version2/all_activated.
+- Process-selected archive's admission_policy, activated_grant, _activated_grant, _grant
+  and _legacy_grant ASTs match the reviewed local functions; installed paid_beta source
+  matches. The entire restricted.py differs and is not represented as the current checkout.
+  Missing grant is therefore not a defect; no subscription row leaves legacy admission.
+- Latest retained readiness challenge/fetch21December16:42:28/29, signed READY/import ACK
+  16:42:30, version126, revision1/CRL27643. Its historical delivery expiry20:37:49 is not
+  current material expiry and is not restored. Latest accepted metadata receipt21:38:07;
+  last successful support observation18December13:04:10. None proves the later phone state.
+- Client source's ordinary activation reuses an existing loadable vault; a repeated
+  invitation does not itself establish a newly generated identity. This is contract
+  inspection, not proof of the phone's installed bytes, retained data or current keys.
+
+No revocation, issuance, admission change, APK/ADB action, phone-diagnostic collection,
+new VPN attempt or service restart. Evidence joins the existing private registration
+directory. Next clarify whether app data were removed during re-registration and obtain
+an authenticated current binding before attributing gateway state or applying recovery.
+
 ## Support endpoint continuation — 23:27UTC
 
 Owner confirms ordinary Internet access with VPN off. One public request to the actual

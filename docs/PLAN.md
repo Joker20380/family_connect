@@ -19,6 +19,11 @@ failed-refresh evidence, not another identity's PASS. No new VPN/ADB/APK work.
 POST returns the expected403 before proof processing; no challenge or registration change.
 Current-device identity remains unknown. Next phone-side observation is reachability of
 the exact API URL using harmless GET, not a VPN trial or authenticated refresh replay.
+23:31UTC: browser response confirmed by user, status not independently captured. Historical
+owner alias recovered from two retained physical receipts and read in current production;
+no revoke, no paid-cohort denial, all_activated permits absent grant. Latest READY is16:42,
+not fresh post-registration evidence. Determine whether app data/identity were retained
+during re-registration; do not relabel this historical binding as the current phone yet.
 
 **MESH-EMERGENCY-20261221 — user-selected; OPEN / PUBLIC_DATA_AVAILABLE / SUSTAINED_LATENCY_GATE_FAILED.**
 Gate: fresh control/material/terminal checks, a technically justified repair, then own existing

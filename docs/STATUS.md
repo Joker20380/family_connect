@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**21 December23:31UTC — historical owner binding recovered; replacement still UNDETERMINED.**
+Owner reports a browser response at the exact public API URL; actual response code is not
+independently captured. Two retained physical-owner receipts agree on the historical alias.
+Fresh query-only read: that device/invite are not revoked; actual all_activated policy does
+not require its absent grant, and it has no paid-cohort row. Latest retained READY ACK is
+21December16:42:30UTC; latest metadata receipt21:38:07, support request18December13:04:10.
+These are not current re-registration evidence. Applicable installed admission functions
+match reviewed logic; the entire restricted source is not claimed equal to checkout.
+No repair or new phone/VPN test. Need establish whether re-registration retained app data
+and then authenticate the current binding; never infer replacement ownership from recency.
+
 **21 December23:27UTC — owner Support ID investigation remains OPEN.**
 Owner confirms ordinary Internet works with VPN off. One public HTTPS POST containing
 only an empty object reaches the support handler and returns403/access-rejected in0.33s,
