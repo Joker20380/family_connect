@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**21 December23:35UTC — owner confirms all app data cleared before re-registration.**
+Do not treat the historical owner's registration, cached material or READY as the current
+phone. Normal enrollment creates a new local identity when the vault is absent; whether
+that new enrollment completed is still unproven. Installed Access challenge/complete/
+binding/status logic matches the reviewed functions; no server repair predicate yet.
+Next non-network observation: Settings action label, Get access versus Invite a friend,
+to distinguish the app's local activation flag without another activation/VPN attempt.
+No old identity revocation, key recovery, permissions change or Android diagnostics.
+
 **21 December23:31UTC — historical owner binding recovered; replacement still UNDETERMINED.**
 Owner reports a browser response at the exact public API URL; actual response code is not
 independently captured. Two retained physical-owner receipts agree on the historical alias.

@@ -3,6 +3,10 @@
 ## Current engineering priority / Текущий critical path
 
 **OWNER-REGISTRATION-20261221 — user-selected; OPEN / CURRENT_DEVICE_UNBOUND.**
+23:35UTC user confirms clearing all app data. Historical identity reuse is no longer an
+acceptable working assumption. New local enrollment completion and its server binding
+remain unproven. Next inspect only the visible local activation-state label (no click,
+network request, diagnostics export or VPN attempt); preserve the old registration.
 Takes priority over further generic MESH tests. Dependencies: authenticated current owner
 registration binding, installed API and current policy; historical owner records are not
 proof of a replacement identity. Gate: activation/invite/revocation, all_activated-aware

@@ -1,5 +1,22 @@
 # 21 December — emergency MESH service verification
 
+## Data-clear clarification — 23:35UTC
+
+Owner explicitly confirms clearing all app data before the reported re-registration.
+The historical owner's healthy registration is not acceptance of the current installation.
+Client contract creates a new identity only when the vault is absent; it does not silently
+rotate a damaged existing vault. A completed new server activation is not yet demonstrated.
+Installed Access challenge/complete/binding/status functions match reviewed source ASTs;
+the entire installed Access file is not claimed equal to checkout. Support requires an
+activated identity, whereas a fresh unactivated installation cannot obtain its Support ID.
+This is a possible explanation, not a diagnosis of the phone without its current binding.
+
+Next requested observation is only the Settings button text: Get access means the local
+activated flag is false; Invite a friend means it is true. Do not press it yet: pressing
+the latter normally calls referral issuance, which is not a read-only identity lookup.
+No referral/invitation is issued, no old identity revoked, no registration or permissions
+changed, and no new VPN attempt, phone diagnostics, ADB, APK or restart is performed.
+
 ## Historical owner binding — 23:31UTC, not replacement acceptance
 
 User reports a browser response from the exact API URL with VPN off. The response code was
