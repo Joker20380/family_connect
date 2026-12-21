@@ -454,7 +454,9 @@ def native_execution_timing(filename):
         'owner_week_production_backend': {'authorize', 'native_preboot', 'execute_native_stage',
             'continue_native_execution', 'collect_boundary', 'fresh_boundary', 'persist_intent',
             'dispatch_reserved_native_stage', 'boundary', 'accept_command_stage', 'inspect_locked',
-            'evaluate', 'resolve_locked', 'refresh_readbacks', 'invoke_locked', 'write_file', 'source_manifest'},
+            'evaluate', 'resolve_locked', 'refresh_readbacks', 'invoke_locked', 'write_file', 'source_manifest',
+            'inspect', 'resource_readback', 'pending_resource_readback', '_bound_stage_proof_from_state',
+            '_checked_history', '_history_files', '_history_additions'},
         'owner_week_backend_primitives': {'isolated_readiness', 'authorize_disposable', 'native_plan',
             'verify_sources', 'scoped_composition', '_build_scoped_composition', 'commands',
             '_commands', 'command_acceptance', '_command_acceptance', 'command_dependencies',
@@ -526,6 +528,10 @@ def native_execution_timing(filename):
         elif stack:
             record = stack.pop()
             record['finished_monotonic_ns'] = timestamp
+            if name.endswith(':evaluate'):
+                record['historical'] = frame.f_locals.get('historical', False)
+            if name.endswith((':resource_readback', ':pending_resource_readback')):
+                record['resource_freshness'] = frame.f_locals.get('freshness_diagnostic')
             if name.endswith(':boundary'):
                 record['prepared_boundary'] = {key: frame.f_locals.get(key) for key in
                     ('prepared_reason', 'prepared_age_ns', 'prepared_wall_age')}

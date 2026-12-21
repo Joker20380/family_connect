@@ -23,6 +23,29 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+**Selected: boundary-local verified history qualification and one conditional diagnostic.**
+Reproduce the completed-stage stale refusal with genuine StageExecutor/DurableDispatch/DurableLedger,
+then reuse verified unchanged local grant/route history within that boundary. Bind exact context,
+catalog/verifier/source/file bytes and custody; independently verify new observations, detect
+concurrent replacement/append, retain completed/pending proofs and no replay. External dependencies
+and full-login live lifetime proof are not replaced. Reconstruction revalidates history.
+Original120s, strict2s and both prepared-sample clocks remain unchanged.
+Qualified:36 history and60 pending-path cases,27 semantic and23 mixed/lifetime regressions;
+retained-depth/size and longer-history matrix, negative concurrency/freshness/fsync cases,
+actual next-command path and comparable timings/evaluation counts. SOURCE boundary reduction
+0.501457s /1.226875s for44/64 records is not a full-path budget claim. Next: fresh storage forecast,
+lossless/reference-checked cleanup if necessary, exact-source mixed capsule and final-image gates,
+actual >12GiB admission, and at most one newly authorized KVM3 technical attempt. This allowance
+is UNUSED; historical recovery-20261220-224335-60039503 cannot be continued or replayed.
+Production observation is read-only after a completed post-due invocation; no manual renewal,
+observer replay, repair or successor. A confirmed incident takes priority over heavy development.
+Completion requires the actual diagnostic outcome or a reproduced mandatory gate refusal, not
+merely a source checkpoint. Server renewal, directory, registration and necessary control operations
+with the laptop off remain the final autonomy criterion, not established by this diagnostic.
+See [selected report](releases/2026-12-20-boundary-history.md).
+
+### Historical preceding pending-prefix block
+
 **Selected: pending accepted-prefix / prepared-sample fallback integration.** Reproduce original
 empty/partial failures on both PREPARE_NEW_GENERATION and STAGE_NEW_ROUTE, then qualify actual
 dispatch_reserved_native_stage → fresh_boundary → collect_boundary → refresh_readbacks with

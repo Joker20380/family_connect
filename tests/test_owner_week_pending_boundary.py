@@ -66,6 +66,14 @@ def boundary_runtime(live, native_package, emergency, route_observation, prepare
         reads.append((command.stage, intent['index']))
         if command.stage in ('VALIDATE_PREDECESSOR', 'LIVE_PREFLIGHT'):
             observation = copy.deepcopy(initial_envelope['observation'])
+        elif command.stage == 'VERIFY_NEW_ROUTE':
+            observation = copy.deepcopy(route_observation[3]['observation'])
+            observation['observations_started_at'] = int(clock[0])
+            dependencies = native.command_acceptance(stage_intent).dependencies
+            observation['dependencies'] = {stage: dict(terminal_sha256=dependency['terminal_sha256'],
+                commands=[dict(intent=entry['intent'], evidence=read_command(entry['command'], entry['intent'],
+                    stage_intent=dependency['stage_intent'])) for entry in dependency['commands']])
+                for stage, dependency in dependencies.items()}
         else:
             assert (command.stage, command.name) in effects
             observation = copy.deepcopy(observations[(command.stage, command.name)])
@@ -119,6 +127,7 @@ def boundary_runtime(live, native_package, emergency, route_observation, prepare
             lambda node: effect('PREPARE_NEW_GENERATION', 'grants-'+node))
         monkeypatch.setattr(native, 'install_ru_route', lambda: effect('STAGE_NEW_ROUTE', 'prepare'))
         monkeypatch.setattr(native, 'start_parallel_owner', lambda: effect('STAGE_NEW_ROUTE', 'forward'))
+        monkeypatch.setattr(native, 'verify_new_route', lambda: dict(transport_ack=True))
 
     bind(executor)
     monkeypatch.setattr(primitives.preflight, 'observe_boundary', inventory)
@@ -128,7 +137,7 @@ def boundary_runtime(live, native_package, emergency, route_observation, prepare
         result = executor.execute_native_stage(stage, int(clock[0]), None)
         assert result['phase'] == 'STAGE_APPLIED', result
     return SimpleNamespace(executor=executor, clock=clock, effects=effects, reads=reads, present=present,
-        bind=bind, catalog=catalog, hooks=hooks)
+        bind=bind, catalog=catalog, hooks=hooks, observations=observations)
 
 
 def pending_stage(fixture, stage, prefix):
@@ -217,6 +226,18 @@ def test_real_fallback_diagnostics(boundary_runtime, stage, prefix, tmp_path, mo
     states = [value['dispatch_state'] for value in records if 'dispatch_state' in value and
         value['dispatch_binding']['stage'] == stage]
     assert any(value['effective'] == ['APPLIED']*prefix for value in states)
+    proofs = [value['resource_freshness'] for value in records if value.get('resource_freshness') is not None]
+    assert proofs
+    for proof in proofs:
+        assert proof['scope'] == 'DIAGNOSTIC_NOT_AUTHORITY'
+        assert proof['checked_monotonic_ns'] >= proof['started_monotonic_ns']
+        assert proof['checked_wall_ns'] > 0
+        assert proof['historical_evaluations'] >= 0
+        assert proof['terminal_prefix_evaluations'] >= 0
+        for resolution in proof['resolutions']:
+            assert resolution['age'] == proof['guard_now'] - resolution['recorded_at']
+            assert 0 <= resolution['age'] < 2
+            assert len(resolution['resolution_sha256']) == 64
     assert [value for value in fixture.effects if value[0] == stage] == [(stage, command.name) for command in dispatch.commands]
 
 
@@ -353,7 +374,7 @@ def test_pending_failure_prevents_next_command(boundary_runtime, monkeypatch, st
         result = fixture.executor.dispatch_reserved_native_stage(stage, int(fixture.clock[0]), None)
     except (core.Rejected, backend.ledger.LedgerUncertain) as error:
         expected = {'stale-evidence':'NATIVE_BOUNDARY_RESOURCE_UNKNOWN',
-            'lost-response':'NATIVE_BOUNDARY_RESOURCE_UNKNOWN', 'concurrent-process':'RESOLUTION_CONCURRENT_CHANGE',
+            'lost-response':'NATIVE_BOUNDARY_RESOURCE_UNKNOWN', 'concurrent-process':'BOUNDARY_HISTORY_CHANGED',
             'partial-fsync':'UNKNOWN_NO_REPLAY', 'write-failure':'UNKNOWN_NO_REPLAY',
             'resolution-stale':'NATIVE_RESOURCE_READBACK_STALE', 'disappeared':'CONFIRMED_RESOURCE_DISAPPEARED',
             'foreign-resource':'FOREIGN_OR_UNKNOWN_RESOURCE', 'deadline':'STALE_ADMISSION'}

@@ -7,7 +7,7 @@ components, starts services or makes a candidate into a production plan.
 
 import argparse
 import copy
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass
 import fcntl
 import itertools
@@ -233,6 +233,9 @@ class DurableDispatch:
         self.command_sha256 = contract.sha([asdict(command) for command in self.commands])
         self.acceptance = acceptance
         self.stage_intent = stage_intent
+        self._boundary_history = None
+        self._historical_evaluations = 0
+        self._terminal_prefix_evaluations = 0
         if acceptance is not None:
             contract.checksum(acceptance.source_sha256)
             core.require(self.commands and type(stage_intent) is dict and
@@ -241,6 +244,13 @@ class DurableDispatch:
                          stage_intent['admission_sha256'] == admission.sha256 and
                          all(command.stage == stage_intent['stage'] for command in self.commands),
                          'COMMAND_STAGE_INTENT_SCOPE')
+            executor = (getattr(acceptance, 'initial_context', None) or {}).get('executor')
+            if type(executor) is StageExecutor:
+                shared = executor.boundary_dispatch(self.store.root, candidate, admission, self.commands, stage_intent)
+                if shared is not None:
+                    core.require(self._history_binding() == shared._boundary_history['binding'],
+                                 'BOUNDARY_HISTORY_VERIFIER_SCOPE')
+                    self._boundary_history = shared._boundary_history
 
     def context(self):
         context = self.original_context()
@@ -294,6 +304,10 @@ class DurableDispatch:
         return record
 
     def inspect_locked(self, directory):
+        if self._boundary_history is not None and not self._boundary_history['active']:
+            self._boundary_history = None
+        if self._boundary_history is not None:
+            return self._checked_history(directory)
         result = dict(intents=[], results=[], resolutions=[], effective=[], unknown=[])
         prefix = self.operation + '.'
         for name in sorted(name for name in os.listdir(directory) if name.startswith(prefix)):
@@ -363,11 +377,133 @@ class DurableDispatch:
                 result['unknown'].append('RESOLUTION_CHAIN')
         return result
 
+    def _history_binding(self):
+        reader = self.acceptance
+        modules = (command_acceptance, command_acceptance.preflight,
+                   command_acceptance.processes, command_acceptance.lifecycle_reader,
+                   transition, contract, core, primitives, generation, adapter, ledger, native_plan, login_adapter,
+                   sys.modules[__name__])
+        sources = []
+        for module in modules:
+            location = Path(module.__file__).absolute()
+            core.require(location.resolve() == location and Path(module.__spec__.origin).absolute() == location,
+                         'BOUNDARY_HISTORY_IMPORT_ORIGIN')
+            raw = snapshot_source(location)
+            metadata = location.lstat()
+            sources.append((str(location), module.__spec__.origin, raw, tuple(getattr(metadata, field) for field in
+                ('st_dev', 'st_ino', 'st_uid', 'st_gid', 'st_mode', 'st_size', 'st_mtime_ns', 'st_ctime_ns'))))
+        return (os.getpid(), self.store.root, type(reader), type(reader).verify,
+            tuple(sorted((name, value) for name, value in vars(type(reader)).items() if callable(value))),
+            tuple(sorted((name, id(value)) for name, value in vars(reader).items() if callable(value))),
+            self.candidate.raw, self.admission.raw,
+            core.canonical(dict(context=self.context(), commands=[asdict(command) for command in self.commands],
+                stage_intent=self.stage_intent, plan=reader.plan, cleanup=reader.cleanup_sha256,
+                route_cleanup=reader.route_cleanup_sha256, verifier_stage=reader.stage_intent,
+                verifier_stage_sha256=reader.stage_intent_sha256, verifier_candidate=reader.candidate.value)),
+            tuple(sources))
+
+    def _history_files(self, directory):
+        files = {}
+        names = set(os.listdir(directory)) - {'.writer-lock', '.execution-lock'}
+        fields = ('st_dev', 'st_ino', 'st_mode', 'st_uid', 'st_gid', 'st_nlink', 'st_size',
+                  'st_mtime_ns', 'st_ctime_ns')
+        for name in sorted(names):
+            descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+            try:
+                before = os.fstat(descriptor)
+                ledger.private(before, 0o600)
+                with os.fdopen(descriptor, 'rb', closefd=False) as stream:
+                    raw = stream.read(1024 * 1024 + 1)
+                metadata = tuple(getattr(before, field) for field in fields)
+                core.require(len(raw) == before.st_size <= 1024 * 1024 and all(
+                    tuple(getattr(value, field) for field in fields) == metadata for value in (
+                        os.fstat(descriptor), os.stat(name, dir_fd=directory, follow_symlinks=False))),
+                    'BOUNDARY_HISTORY_FILE_CHANGED')
+                files[name] = (metadata, raw)
+            finally:
+                os.close(descriptor)
+        core.require(names == set(os.listdir(directory)) - {'.writer-lock', '.execution-lock'},
+                     'BOUNDARY_HISTORY_FILE_SET_CHANGED')
+        locks = []
+        for name in ('.writer-lock', '.execution-lock'):
+            if name in os.listdir(directory):
+                metadata = os.stat(name, dir_fd=directory, follow_symlinks=False)
+                ledger.private(metadata, 0o600)
+                locks.append((name, tuple(getattr(metadata, field) for field in fields)))
+        return (os.fstat(directory).st_dev, os.fstat(directory).st_ino, tuple(locks)), files
+
+    @contextmanager
+    def verified_boundary_history(self):
+        if self._boundary_history is not None and not self._boundary_history['active']:
+            self._boundary_history = None
+        core.require(self._boundary_history is None, 'BOUNDARY_HISTORY_SCOPE_NESTED')
+        eligible = (type(self.acceptance) is command_acceptance.NativeCommandAcceptance and
+                    self.stage_intent['stage'] in ('PREPARE_NEW_GENERATION', 'STAGE_NEW_ROUTE'))
+        if not eligible:
+            yield
+            return
+        with self.store.locked() as directory:
+            binding = self._history_binding()
+            identity, files = self._history_files(directory)
+            state = self.inspect_locked(directory)
+            core.require((identity, files) == self._history_files(directory) and
+                         binding == self._history_binding(), 'BOUNDARY_HISTORY_INITIAL_CHANGED')
+            if not state['unknown'] and all(record['evaluation']['outcome'] == 'APPLIED'
+                                           for record in state['resolutions']):
+                self._boundary_history = dict(active=True, binding=binding, identity=identity, files=files,
+                                              state=state, terminals={})
+            history = self._boundary_history
+        try:
+            yield
+        finally:
+            if history is not None:
+                history['active'] = False
+            self._boundary_history = None
+
+    def _checked_history(self, directory):
+        history = self._boundary_history
+        core.require(history['binding'] == self._history_binding() and
+                     (history['identity'], history['files']) == self._history_files(directory),
+                     'BOUNDARY_HISTORY_CHANGED')
+        for record in history['state']['resolutions']:
+            self.acceptance.observation_interval(self.commands[record['index']],
+                history['state']['intents'][record['index']], record['evidence'], record['recorded_at'])
+        return copy.deepcopy(history['state'])
+
+    def _history_additions(self, directory, records):
+        if self._boundary_history is None:
+            return
+        history = self._boundary_history
+        identity, files = self._history_files(directory)
+        additions = {self.resolution_name(record['index'], record['resolution_sequence']):
+                     core.canonical(record) for record in records}
+        core.require(identity == history['identity'] and history['binding'] == self._history_binding() and
+                     not additions.keys() & history['files'].keys() and
+                     files.keys() == history['files'].keys() | additions.keys() and
+                     all(files[name] == value for name, value in history['files'].items()) and
+                     all(files[name][1] == raw for name, raw in additions.items()),
+                     'BOUNDARY_HISTORY_APPEND_CHANGED')
+        state = copy.deepcopy(history['state'])
+        for record in records:
+            chain = [entry for entry in state['resolutions'] if entry['index'] == record['index']]
+            core.require(record['resolution_sequence'] == len(chain) and
+                         record['previous_resolution_sha256'] == (contract.sha(chain[-1]) if chain else None),
+                         'BOUNDARY_HISTORY_APPEND_SEQUENCE')
+            state['resolutions'].append(copy.deepcopy(record))
+            state['effective'][record['index']] = record['evaluation']['outcome']
+        state['resolutions'].sort(key=lambda record: (record['index'], record['resolution_sequence']))
+        history.update(files=files, state=state)
+        if any(record['evaluation']['outcome'] != 'APPLIED' for record in records):
+            history['active'] = False
+            self._boundary_history = None
+
     def resolution_name(self, index, sequence):
         core.require(type(sequence) is int and 0 <= sequence < 1000, 'RESOLUTION_SEQUENCE')
         return self.record_name(index, 'resolution-' + str(sequence).zfill(3))
 
     def evaluate(self, index, intent, evidence, now, *, historical=False):
+        if historical:
+            self._historical_evaluations += 1
         core.require(self.acceptance is not None, 'SEMANTIC_ACCEPTANCE_REQUIRED')
         if evidence is None:
             return dict(outcome='UNKNOWN', facts=None, reason='COMMAND_READBACK_MISSING')
@@ -406,6 +542,7 @@ class DurableDispatch:
         with self.store.locked() as directory:
             core.require(self.inspect_locked(directory) == state, 'RESOLUTION_CONCURRENT_CHANGE')
             self.store.write(directory, self.resolution_name(index, len(chain)), record)
+            self._history_additions(directory, [record])
         return record
 
     def inspect(self):
@@ -447,6 +584,7 @@ class DurableDispatch:
             core.require(self.inspect_locked(directory) == state, 'RESOLUTION_CONCURRENT_CHANGE')
             for record in records:
                 self.store.write(directory, self.resolution_name(record['index'], record['resolution_sequence']), record)
+            self._history_additions(directory, records)
         return records
 
     def finish(self, intent, response, readback, failure=None, *, diagnostic_timing=None):
@@ -536,9 +674,11 @@ class DurableDispatch:
         return self.resources_from_state(self.inspect())
 
     def pending_resource_readback(self, now):
+        proof_started_monotonic_ns = time.monotonic_ns()
         state = self.inspect()
         indexes = self.refresh_indexes(state, pending=True)
         latest = {record['index']: record for record in state['resolutions']}
+        freshness_diagnostic = self.resource_freshness_diagnostic(latest, now, proof_started_monotonic_ns)
         core.require(set(latest) == set(indexes) and
                      all(0 <= now - record['recorded_at'] < 2 for record in latest.values()),
                      'NATIVE_RESOURCE_READBACK_STALE')
@@ -569,6 +709,11 @@ class DurableDispatch:
                      terminal['intent_sha256'] == contract.sha(self.stage_intent) and
                      len(state['intents']) == len(state['results']) == len(self.commands),
                      'STAGE_ACCEPTED_PROOF_CHANGED')
+        terminal_key = core.canonical(terminal)
+        if self._boundary_history is not None and terminal_key in self._boundary_history['terminals']:
+            core.require(state == self.inspect(), 'BOUNDARY_HISTORY_TERMINAL_CHANGED')
+            return copy.deepcopy(self._boundary_history['terminals'][terminal_key])
+        self._terminal_prefix_evaluations += 1
         chains = [[record for record in state['resolutions'] if record['index'] == index]
                   for index in range(len(self.commands))]
         counts = terminal.get('command_resolution_counts')
@@ -594,10 +739,13 @@ class DurableDispatch:
             core.require(all(value == 'APPLIED' for value in effective) and
                          all(record['recorded_at'] <= terminal['terminal_at'] for record in records) and
                          self.resources_from_state(prefix) == terminal['resources'], 'STAGE_ACCEPTED_PREFIX_UNVERIFIED')
+            if self._boundary_history is not None:
+                self._boundary_history['terminals'][terminal_key] = copy.deepcopy(prefix)
             return prefix
         raise core.Rejected('STAGE_ACCEPTED_PROOF_CHANGED')
 
     def resource_readback(self, terminal, now):
+        proof_started_monotonic_ns = time.monotonic_ns()
         full = type(self.acceptance) is full_login.FullLoginAcceptance
         consumer = type(self.acceptance) is consumer_batch.ConsumerAcceptance
         core.require(type(self.acceptance) is command_acceptance.NativeCommandAcceptance or
@@ -609,6 +757,7 @@ class DurableDispatch:
                      all(value == 'APPLIED' for value in state['effective']), 'NATIVE_RESOURCE_CHAIN_UNKNOWN')
         self._bound_stage_proof_from_state(terminal, state)
         latest = {record['index']: record for record in state['resolutions']}
+        freshness_diagnostic = self.resource_freshness_diagnostic(latest, now, proof_started_monotonic_ns)
         core.require(set(latest) == set(range(len(self.commands))) and
                      all(0 <= now - record['recorded_at'] < 2 for record in latest.values()),
                      'NATIVE_RESOURCE_READBACK_STALE')
@@ -620,6 +769,19 @@ class DurableDispatch:
             command_chain_sha256=contract.sha(state), source_sha256=self.acceptance.source_sha256,
             **({'verifier_scope': full_login.SCHEMA} if full else
                {'verifier_scope': consumer_batch.SCHEMA} if consumer else {})), _RESOURCE_READBACK_TOKEN)
+
+    def resource_freshness_diagnostic(self, latest, now, started):
+        try:
+            return dict(scope='DIAGNOSTIC_NOT_AUTHORITY', guard_now=now, checked_wall_ns=time.time_ns(),
+                checked_monotonic_ns=time.monotonic_ns(), started_monotonic_ns=started,
+                stage=self.stage_intent['stage'], historical_evaluations=self._historical_evaluations,
+                terminal_prefix_evaluations=self._terminal_prefix_evaluations,
+                reused_history=self._boundary_history is not None,
+                resolutions=[dict(index=index, sequence=record['resolution_sequence'],
+                    resolution_sha256=contract.sha(record), recorded_at=record['recorded_at'],
+                    age=now-record['recorded_at']) for index, record in sorted(latest.items())])
+        except Exception:
+            return dict(scope='DIAGNOSTIC_NOT_AUTHORITY', incomplete=True)
 
     def effect_upper_bounds(self):
         state = self.inspect()
@@ -654,6 +816,7 @@ class StageExecutor:
         self.root = Path(root).absolute()
         self.store = ledger.DurableLedger(self.root)
         self.authorization = authorization
+        self._boundary_dispatches = None
         if type(native) is primitives.PinnedPrimitives and native.scoped is not None:
             core.require(native.scoped['candidate'].raw == candidate.raw, 'NATIVE_EXECUTOR_CANDIDATE')
             if previous.origin == 'DISPOSABLE_BASELINE':
@@ -1001,6 +1164,29 @@ class StageExecutor:
                                              self.previous, now, current, switch_receipt)
 
     def collect_boundary(self, stage, *, pending_dispatch=None):
+        core.require(self._boundary_dispatches is None, 'BOUNDARY_HISTORY_COLLECT_NESTED')
+        self._boundary_dispatches = {}
+        try:
+            with ExitStack() as history_scopes:
+                return self._collect_boundary(stage, pending_dispatch=pending_dispatch, history_scopes=history_scopes)
+        finally:
+            self._boundary_dispatches = None
+
+    def boundary_dispatch(self, root, candidate, admission, commands, intent):
+        if self._boundary_dispatches is None:
+            return None
+        dispatch = self._boundary_dispatches.get(intent['stage'])
+        if dispatch is not None:
+            core.require(type(dispatch) is DurableDispatch and
+                dispatch.store.root == Path(root).absolute() and dispatch.candidate.raw == candidate.raw and
+                dispatch.admission.raw == admission.raw and dispatch.commands == tuple(commands) and
+                dispatch.stage_intent == intent and candidate.raw == self.candidate.raw and
+                admission.raw == self.admission.raw, 'BOUNDARY_HISTORY_DEPENDENCY_SCOPE')
+            if dispatch._boundary_history is None or not dispatch._boundary_history['active']:
+                return None
+        return dispatch
+
+    def _collect_boundary(self, stage, *, pending_dispatch, history_scopes):
         started_monotonic_ns = time.monotonic_ns()
         core.require(type(self.native) is primitives.PinnedPrimitives and self.native.scoped is not None,
                      'NATIVE_BOUNDARY_COLLECTOR_REQUIRED')
@@ -1053,6 +1239,11 @@ class StageExecutor:
                              dispatch.commands == tuple(commands) and
                              dispatch.store.root == self.root / (str(index).zfill(2) + '-dispatch'),
                              'NATIVE_BOUNDARY_DISPATCH_SCOPE')
+            if dispatch is not pending_dispatch:
+                history_scopes.enter_context(dispatch.executing())
+            history_scopes.enter_context(dispatch.verified_boundary_history())
+            if dispatch._boundary_history is not None:
+                self._boundary_dispatches[selected] = dispatch
             dispatch_state = dispatch.inspect()
             core.require(not dispatch_state['unknown'], 'NATIVE_BOUNDARY_COMMAND_UNKNOWN')
             if index < position:
@@ -1076,7 +1267,7 @@ class StageExecutor:
             readings = [(index, evidence) for (owner, index), evidence in zip(pending, readbacks)
                         if owner is dispatch]
             resolutions = dispatch.refresh_readbacks(readings, read_states[selected],
-                reserved=dispatch is pending_dispatch, pending=adapter.STAGES.index(selected) == position)
+                reserved=True, pending=adapter.STAGES.index(selected) == position)
             core.require(all(record['evaluation']['outcome'] == 'APPLIED' for record in resolutions),
                          'NATIVE_BOUNDARY_RESOURCE_UNKNOWN')
         now = int(time.time())
@@ -1517,7 +1708,7 @@ class StageExecutor:
         core.require(dispatch.commands == tuple(self.native.commands(self.candidate)[stage]) and
                      dispatch.store.root == self.root / (str(adapter.STAGES.index(stage)).zfill(2) + '-dispatch'),
                      'STAGE_COMMAND_CATALOG_CHANGED')
-        with dispatch.executing():
+        with dispatch.executing(), dispatch.verified_boundary_history():
             state = self.store.inspect_operation(operation)
             core.require(not state['unknown'] and len(state['intents']) > stage_index and
                          intent == state['intents'][stage_index], 'STAGE_COMMAND_INTENT_CHANGED')

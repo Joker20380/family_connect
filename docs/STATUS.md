@@ -1,6 +1,29 @@
 # Текущее состояние / Current state
 
-## Current20December22:50 — pending-prefix fixed; one diagnostic consumed, UNKNOWN / NO_GO
+## Current21December00:23 — boundary-local history qualified; diagnostic preparation
+
+Selected work targets repeated local historical verification, not remote response caching.
+Read-only reconstruction of recovery-20261220-224335-60039503 counts159 historical evaluations and
+four new-evidence evaluations in its final6.742787s boundary. Exact historical guard-now was not
+recorded and remains UNKNOWN. The first failing completed proof is PREPARE_NEW_GENERATION,
+command0/resolution007, recorded_at1797806705; timestamps and original UNKNOWN are unchanged.
+The candidate retains content/custody comparisons, independent verification of new evidence,
+exclusive execution, original120s/2s guards and no replay. Reuse is limited to pure grant/route
+verifier paths; external-dependent initial/login verification remains live. Final36 history and60
+pending-path cases,27 semantic regressions and23 mixed/lifetime regressions pass. On identical
+SOURCE workloads,44/64-record boundaries improve2.948260→2.446803s /3.708472→2.481597s;
+historical evaluations324→50 /484→70, new evaluations4 and fsync20 unchanged. These are not
+full-path savings. The new diagnostic remains UNUSED; exact-source/final-image gates follow.
+Production fresh strict21December00:08:46 confirms scheduled-1797811634-4667f3a3c04d37ba,
+CRL27637, COMMITTED/CLEANED3/3, no owners and matching directories. Actual renewal invocation
+00:07:14–00:08:22 exits0; both timers are waiting. New expiry04:07:42/due02:37:42UTC;
+OWNER08:59:59/cutoff06:59:59 are unchanged. No new client result or production mutation is claimed.
+Qualified failure-image archive, capacity archive repack and actual-restored CAS representation
+reclaim2,886,148,096 allocated bytes net without changing logical UNKNOWN images or authority.
+Final post-image >12GiB admission is still required; forecast is not launch acceptance.
+See [boundary-history qualification](releases/2026-12-20-boundary-history.md).
+
+## Historical20December22:50 — pending-prefix fixed; one diagnostic consumed, UNKNOWN / NO_GO
 
 Selected work separates current pending accepted-prefix refresh from completed-stage refresh.
 The original b077c0d2 methods reproduce eight empty/partial failures across both multicommand

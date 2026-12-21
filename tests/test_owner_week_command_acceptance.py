@@ -6,6 +6,7 @@ from dataclasses import asdict, replace
 import datetime
 import json
 import multiprocessing
+import os
 from pathlib import Path
 import time
 from types import SimpleNamespace
@@ -19,6 +20,11 @@ from scripts import owner_week_production_backend as backend
 from scripts import owner_week_production_contract as contract
 from scripts import owner_week_successor as core
 from scripts import owner_week_transition_evidence as transition
+from test_owner_week_pending_boundary import boundary_runtime, write_foreign_record
+from test_owner_week_generation import emergency
+from test_owner_week_native_plan import native_package
+from test_owner_week_initial_acceptance import initial, live
+from test_owner_week_route_acceptance import prepared_route, forwarded_route, route_observation
 
 
 @pytest.fixture
@@ -330,48 +336,29 @@ def test_boundary_refresh_rejects_stale_lost_changed_and_delayed(offline_stage, 
 
 
 @pytest.mark.parametrize('fault', ['none', 'legacy', 'missing', 'no_batch', 'short', 'identity', 'ledger', 'process_ledger', 'delay'])
-def test_source_collect_boundary_uses_real_grant_resolutions(offline_stage, monkeypatch, fault):
-    controller, dispatch, intent, clock, _ = offline_stage
-    terminal = controller.execute_native_stage(intent['stage'], clock[0], None)['terminal']
-    journal = controller.store.inspect_operation(intent['operation'])['effective_terminals']
-    parent = dict(owner={}, route={}, grants={}, RU=dict(files={},units={},occupied={
-        category: [] for category in ('ports','units','sockets','directories')}), NL_inventory={})
-    for node in ('NL1','NL2'):
-        parent['NL_inventory'][node] = dict(occupied={category: [] for category in ('ports','units','sockets','directories')})
-    controller.previous.descriptor = contract.FrozenDocument.freeze({'operation':'source-fixture-predecessor'})
-    for name in ('tools','predecessor_root','login_source'):
-        monkeypatch.setattr(controller.native, name, None, raising=False)
-    monkeypatch.setattr(controller.native, 'verify_sources', lambda: None)
-    monkeypatch.setattr(controller.native, 'commands', lambda selected: {
-        **{stage: [] for stage in adapter.STAGES[:2]}, intent['stage']: list(dispatch.commands)})
-    def fixture_dispatch(root, *args, **kwargs):
-        if Path(root).name == '02-dispatch':
-            return dispatch
-        assert Path(root).name in ('00-dispatch','01-dispatch')
-        return SimpleNamespace(inspect=lambda: dict(unknown=[],effective=[]), bound_stage_proof=lambda value: journal.index(value))
-    monkeypatch.setattr(backend, 'DurableDispatch', fixture_dispatch)
-    def baseline_journal(actual, *args):
-        assert actual == journal
-    monkeypatch.setattr(transition, 'verify_journal', baseline_journal)
-    monkeypatch.setattr(primitives.preflight, 'observe_boundary', lambda *args, **kwargs: parent)
-    monkeypatch.setattr(primitives.preflight, 'unit_state', lambda name: {'LoadState':'not-found'})
-    original_inspect = dispatch.inspect_locked
-    counting = [False]
-    def inspect(directory):
-        state = original_inspect(directory)
-        if counting[0]:
-            clock[0] += .4
-        return state
-    monkeypatch.setattr(dispatch, 'inspect_locked', inspect)
+def test_source_collect_boundary_uses_real_grant_resolutions(boundary_runtime, monkeypatch, fault):
+    fixture = boundary_runtime
+    controller, clock = fixture.executor, fixture.clock
+    stage = 'PREPARE_NEW_GENERATION'
+    terminal = controller.execute_native_stage(stage, int(clock[0]), None)['terminal']
+    intent = controller.store.inspect_operation(controller.candidate.value['operation'])['intents'][2]
+    dispatch = backend.DurableDispatch(controller.root/'02-dispatch', controller.candidate, controller.admission,
+        controller.native.commands(controller.candidate)[stage],
+        acceptance=controller.native.command_acceptance(intent), stage_intent=intent)
+    original = dispatch.inspect()
+    effects = list(fixture.effects)
+    clock[0] = int(clock[0])+.25
+
     def read_batch(requests):
         assert len(requests) == 2
         early = controller.native.read_command(requests[0]['command'], requests[0]['intent'], stage_intent=intent)
-        clock[0] = 110
+        clock[0] += 1
         late = controller.native.read_command(requests[1]['command'], requests[1]['intent'], stage_intent=intent)
         if fault == 'ledger':
-            dispatch.resolve(0, early, clock[0])
+            write_foreign_record(dispatch.store.root, dispatch.operation)
         if fault == 'process_ledger':
-            worker = multiprocessing.get_context('fork').Process(target=dispatch.resolve, args=(0, early, clock[0]))
+            worker = multiprocessing.get_context('spawn').Process(target=write_foreign_record,
+                args=(dispatch.store.root, dispatch.operation))
             worker.start()
             try:
                 worker.join(5)
@@ -381,9 +368,9 @@ def test_source_collect_boundary_uses_real_grant_resolutions(offline_stage, monk
                     worker.terminate()
                     worker.join(5)
         if fault == 'identity':
-            late['observation']['files']['/offline/nl/authorized_keys']['current']['sha256'] = '0'*64
-        clock[0] = 110.9
-        counting[0] = True
+            changed = next(value for value in late['observation']['files'].values() if 'current' in value)
+            changed['current']['sha256'] = '0'*64
+        clock[0] = int(clock[0])+.9
         if fault == 'missing':
             return [early, None]
         if fault == 'no_batch':
@@ -392,21 +379,24 @@ def test_source_collect_boundary_uses_real_grant_resolutions(offline_stage, monk
             return [early]
         return [early, late]
     monkeypatch.setattr(controller.native, 'read_command_batch', read_batch)
-    if fault == 'legacy':
-        monkeypatch.setattr(dispatch, 'refresh_readbacks', lambda readings, expected, **kwargs: [
-            dispatch.resolve(index, evidence, int(clock[0])) for index, evidence in readings])
-    if fault == 'delay':
-        original_refresh = dispatch.refresh_readbacks
-        def delayed(*args, **kwargs):
-            records = original_refresh(*args, **kwargs)
-            if not kwargs.get('reserved'):
+    if fault in ('legacy', 'delay'):
+        selected = 0 if fault == 'legacy' else 1
+        sequence = sum(value['index'] == selected for value in original['resolutions'])
+        target = dispatch.store.root/dispatch.resolution_name(selected, sequence)
+        synchronized = os.fsync
+        delayed = []
+        def sync(descriptor):
+            result = synchronized(descriptor)
+            if os.readlink('/proc/self/fd/'+str(descriptor)) == str(target):
+                assert not delayed
+                delayed.append(selected)
                 clock[0] += 2
-            return records
-        monkeypatch.setattr(dispatch, 'refresh_readbacks', delayed)
+            return result
+        monkeypatch.setattr(os, 'fsync', sync)
     reason = {'legacy':'NATIVE_RESOURCE_READBACK_STALE','missing':'NATIVE_BOUNDARY_RESOURCE_UNKNOWN',
         'short':'NATIVE_BOUNDARY_READBACK_COUNT','no_batch':'NATIVE_BOUNDARY_READBACK_COUNT',
         'identity':'NATIVE_BOUNDARY_RESOURCE_UNKNOWN',
-        'ledger':'RESOLUTION_CONCURRENT_CHANGE','process_ledger':'RESOLUTION_CONCURRENT_CHANGE',
+        'ledger':'BOUNDARY_HISTORY_CHANGED','process_ledger':'BOUNDARY_HISTORY_CHANGED',
         'delay':'NATIVE_RESOURCE_READBACK_STALE'}
     if fault == 'none':
         result = controller.collect_boundary('STAGE_NEW_ROUTE')
@@ -416,6 +406,8 @@ def test_source_collect_boundary_uses_real_grant_resolutions(offline_stage, monk
             controller.collect_boundary('STAGE_NEW_ROUTE')
     assert len(controller.store.inspect_operation(intent['operation'])['intents']) == 3
     assert len(list(dispatch.store.root.glob('*.result.json'))) == 2
+    assert fixture.effects == effects
+    assert not (controller.root/'03-dispatch').exists()
 
 
 @pytest.mark.parametrize('batched', [False, True])
