@@ -29,9 +29,11 @@ fresh strict/admission, mixed candidate preservation, four contracts/cutover/own
 NL1 client PASS. OWNER22December07:53:59UTC, cutoff05:53:59; material21December09:37:52,
 due08:07:52. Observe the actual first post-due completed scheduled invocation without manual renewal
 or replaying the old observer. No additional production apply is selected.
-Next: retain historical offending-key UNKNOWN, reproduce exact systemd/system-manager result shape,
-add bounded private refusal diagnostics, qualify all four reader paths and unchanged predicates.
-Only after that, exact sources/capsule/final-image/storage gates permit one NEW full disposable run.
+Exact result-shape qualification now passes: system-manager259.9 and binary hashes match retained
+images; genuine TimersMonotonic array entries are preserved by versioned readerv3. Historical offending
+key remains UNKNOWN.58 reader/caller tests and11 real system-manager/SSH scenarios cover all four
+reader paths and unchanged predicates. Next: finish lossless storage work and exact-source capsule,
+final-image/preboot/resource gates before one NEW full disposable run.
 Allowance UNUSED; no natural-run, replay or production successor beyond the already consumed plan.
 Final autonomy still requires renewal, directory, registration and necessary control operations
 continuing with the laptop off; finite continuity does not establish it.

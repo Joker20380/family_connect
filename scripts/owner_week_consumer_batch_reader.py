@@ -8,9 +8,10 @@ from scripts import owner_week_successor as core
 from scripts import owner_week_command_acceptance as native
 
 
-SCHEMA = 'fc-consumer-unit-samples-v2'
+SCHEMA = 'fc-consumer-unit-samples-v3'
 STAGES = ('STAGE_CONSUMERS', 'QUALIFY_CONSUMERS', 'SWITCH_CONSUMERS', 'VERIFY_BINDINGS')
 SAMPLE = r'''
+import hashlib as consumer_hashlib,json as consumer_json,re as consumer_re,sys as consumer_sys
 consumer_samples=[]
 consumer_waits=[]
 def consumer_sample(names):
@@ -18,20 +19,55 @@ def consumer_sample(names):
  require(names and len(names)==len(set(names)),'CONSUMER_SAMPLE_NAMES')
  properties=list(dict.fromkeys([*CR_PROPS,'ExecMainStartTimestampMonotonic','ExecMainExitTimestampMonotonic']))
  started=time.monotonic_ns()
- raw=run(['systemctl','show',*names,'--no-pager','-p',','.join(properties)])
- finished=time.monotonic_ns()
- result={}
- for block in raw.strip().split('\n\n'):
-  state={}
-  for line in block.splitlines():
-   require('=' in line,'CONSUMER_SAMPLE_MALFORMED')
-   key,value=line.split('=',1)
-   require(key in properties and key not in state,'CONSUMER_SAMPLE_PROPERTY')
-   state[key]=value
-  unit=state.get('Id')
-  require(unit in names and unit not in result and state.get('LoadState')=='loaded','CONSUMER_SAMPLE_UNIT')
-  result[unit]=state
- require(set(result)==set(names),'CONSUMER_SAMPLE_INCOMPLETE')
+ argv=['systemctl','show',*names,'--no-pager','-p',','.join(properties)]
+ raw=None;block_index=None;line_index=None;key=None;unit=None
+ try:
+  raw=run(argv)
+  finished=time.monotonic_ns()
+  require(len(raw.encode())<=262144,'CONSUMER_SAMPLE_OUTPUT_LIMIT')
+  result={}
+  for block_index,block in enumerate(raw.strip().split('\n\n')):
+   state={};monotonic=[];bases=set();unit=None
+   for line_index,line in enumerate(block.splitlines()):
+    key=None
+    require('=' in line,'CONSUMER_SAMPLE_MALFORMED_LINE')
+    key,value=line.split('=',1)
+    require(key in properties,'CONSUMER_SAMPLE_UNEXPECTED_PROPERTY')
+    if key=='TimersMonotonic':
+     if value:
+      match=consumer_re.fullmatch(r'\{ (OnActiveUSec|OnBootUSec|OnStartupUSec|OnUnitActiveUSec|OnUnitInactiveUSec)=([^;\r\n]+) ; next_elapse=([^;\r\n]+) \}',value)
+      require(match is not None,'CONSUMER_SAMPLE_MONOTONIC_SHAPE')
+      require(match[1] not in bases and '' not in monotonic,'CONSUMER_SAMPLE_DUPLICATE_PROPERTY')
+      bases.add(match[1])
+     else:require(not monotonic,'CONSUMER_SAMPLE_DUPLICATE_PROPERTY')
+     monotonic.append(value)
+     state[key]='\n'.join(monotonic)
+    else:
+     require(key not in state,'CONSUMER_SAMPLE_DUPLICATE_PROPERTY')
+     state[key]=value
+    if key=='Id':unit=value
+   require(unit in names,'CONSUMER_SAMPLE_FOREIGN_UNIT')
+   require(unit not in result,'CONSUMER_SAMPLE_DUPLICATE_UNIT')
+   require(state.get('LoadState')=='loaded','CONSUMER_SAMPLE_UNIT_NOT_LOADED')
+   require(not monotonic or unit.endswith('.timer'),'CONSUMER_SAMPLE_MONOTONIC_UNIT')
+   result[unit]=state
+  require(set(result)==set(names),'CONSUMER_SAMPLE_MISSING_UNIT')
+ except Exception as error:
+  try:
+   encoded=raw.encode() if raw is not None else getattr(error,'stdout',None)
+   stderr=getattr(error,'stderr',None)
+   if isinstance(encoded,str):encoded=encoded.encode()
+   if isinstance(stderr,str):stderr=stderr.encode()
+   def bounded(value):
+    return None if value is None else dict(length=len(value),sha256=consumer_hashlib.sha256(value).hexdigest(),prefix=value[:16384].decode('utf-8','replace'),truncated=len(value)>16384)
+   diagnostic=dict(schema='fc-consumer-sample-refusal-v1',sequence=len(consumer_samples),argv=argv,
+    requested_units=names,requested_properties=properties,started=started,failed=time.monotonic_ns(),
+    block_index=block_index,line_index=line_index,unit=unit,offending_key=key,error_type=type(error).__name__,
+    reason=str(error)[:240],exit=getattr(error,'returncode',None),stdout=bounded(encoded),stderr=bounded(stderr))
+   consumer_sys.stderr.write('CONSUMER_SAMPLE_DIAGNOSTIC '+consumer_json.dumps(diagnostic,sort_keys=True)+'\n')
+   consumer_sys.stderr.flush()
+  except Exception:pass
+  raise
  consumer_samples.append(dict(sequence=len(consumer_samples),started=started,finished=finished,
   states=result))
  return result

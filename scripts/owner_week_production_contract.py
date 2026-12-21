@@ -25,7 +25,7 @@ CATEGORIES = frozenset(('ports', 'units', 'sockets', 'directories'))
 RUNTIME14 = 'e9fd31754bdf50c95842a1644f86ddb328b839ec1e0c9454daf08d3e9d17f0cc'
 SOURCE_HASHES = {
     'owner_week_mixed_runtime.py': 'c6a92e8e716ea1ae2a80ec4903e6484c4e95021db1817a34853db6b99be644ee',
-    'owner_week_consumer_batch_reader.py': '06b8a9d4eb33b12034ecdba2bd5630b7d99bcece1e05a1a3d17cdbc1ccd73bad',
+    'owner_week_consumer_batch_reader.py': '53f5985eb4db3740292ec00f97137c428a7b9b0148aa51fac4dee5fadec534a5',
     'owner_week_process_evidence.py': 'd42404a110b334d5987cdf48e0576a8b9f44519a6787d632476cb82812611f99',
     'owner_week_lifecycle_reader.py': 'a476fe92781fea0794a5ceb0ad23088df4ff8d9b55c031290640c22184aed2db',
     'owner_week_command_acceptance.py': '57bd00d2ebb3cd0cadd429f3f34e3d28871010c263f41206dd497ba44a8b677f',

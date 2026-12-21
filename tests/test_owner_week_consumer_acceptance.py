@@ -247,7 +247,7 @@ def test_batched_consumer_semantics_remain_independent(request, fixture, fault):
         for state in sample['states'].values():
             state.update(ExecMainStartTimestampMonotonic='1', ExecMainExitTimestampMonotonic='2')
     observed['unit_samples'] = dict(provenance=json.loads(batch.source_provenance(reader.consumer_reader_source)),
-                                   samples=samples)
+                                   samples=samples, waits=[])
     if fault == 'source': observed['unit_samples']['provenance']['remote_sha256'] = '0' * 64
     if fault == 'response': observed['units'][adapter.UNITS['renewal']]['ExecStart'] = 'foreign'
     if fault == 'missing': observed.pop('unit_samples')
@@ -294,6 +294,7 @@ def test_versioned_reader_resolves_real_ledger_and_keeps_history_pure(installed_
         consumer_manifest=original.consumer_manifest, consumer_provenance=original.consumer_provenance,
         worker_parts=original.worker_parts)
     observed['unit_samples'] = dict(provenance=json.loads(batch.source_provenance(reader.consumer_reader_source)),
+        waits=[],
         samples=[dict(sequence=0, started=1, finished=2,
                       states=copy.deepcopy(dict(observed['units'], **observed['timers'])))])
     for state in observed['unit_samples']['samples'][0]['states'].values():

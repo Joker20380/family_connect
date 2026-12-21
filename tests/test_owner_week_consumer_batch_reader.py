@@ -73,6 +73,43 @@ def test_incomplete_or_foreign_sample_fails(raw):
     assert not scope['consumer_samples']
 
 
+def test_system_manager_monotonic_array_preserves_every_entry():
+    raw = ('Id=writer.timer\nLoadState=loaded\n'
+           'TimersMonotonic={ OnUnitInactiveUSec=30s ; next_elapse=0 }\n'
+           'TimersMonotonic={ OnActiveUSec=3s ; next_elapse=0 }\n')
+    scope, calls = scope_for(raw)
+    scope['CR_PROPS'].append('TimersMonotonic')
+    state = scope['consumer_sample'](['writer.timer'])['writer.timer']
+    assert state['TimersMonotonic'].splitlines() == [
+        '{ OnUnitInactiveUSec=30s ; next_elapse=0 }', '{ OnActiveUSec=3s ; next_elapse=0 }']
+    assert len(calls) == 1
+    assert scope['consumer_samples'][0]['states']['writer.timer'] == state
+
+
+@pytest.mark.parametrize('lines,reason', [
+    ('TimersMonotonic={ OnActiveUSec=3s ; next_elapse=0 }\n' * 2, 'DUPLICATE_PROPERTY'),
+    ('TimersMonotonic={ OnActiveUSec=3s ; next_elapse=0 }\n'
+     'TimersMonotonic={ OnActiveUSec=5s ; next_elapse=0 }\n', 'DUPLICATE_PROPERTY'),
+    ('TimersMonotonic=\nTimersMonotonic={ OnActiveUSec=3s ; next_elapse=0 }\n', 'DUPLICATE_PROPERTY'),
+    ('TimersMonotonic=\nTimersMonotonic=\n', 'DUPLICATE_PROPERTY'),
+    ('TimersMonotonic={ Foreign=3s ; next_elapse=0 }\n', 'MONOTONIC_SHAPE'),
+    ('ExecStart=one\nExecStart=two\n', 'DUPLICATE_PROPERTY'),
+    ('Foreign=secret\n', 'UNEXPECTED_PROPERTY'),
+    ('broken\n', 'MALFORMED_LINE'),
+])
+def test_refusal_has_specific_bounded_diagnostics(lines, reason, capsys):
+    scope, calls = scope_for('Id=writer.timer\nLoadState=loaded\n' + lines)
+    scope['CR_PROPS'].append('TimersMonotonic')
+    with pytest.raises(core.Rejected, match=reason):
+        scope['consumer_sample'](['writer.timer'])
+    diagnostic = json.loads(capsys.readouterr().err.split('CONSUMER_SAMPLE_DIAGNOSTIC ')[1])
+    assert diagnostic['sequence'] == 0 and diagnostic['unit'] == 'writer.timer'
+    assert diagnostic['block_index'] == 0 and diagnostic['line_index'] >= 2
+    assert diagnostic['stdout']['length'] > 0 and diagnostic['stderr'] is None
+    assert diagnostic['requested_units'] == ['writer.timer']
+    assert len(calls) == 1 and not scope['consumer_samples']
+
+
 def proof():
     source = batch.derive(REMOTE, acceptance.CONSUMERS_READBACK, acceptance.CONSUMER_UNITS_READBACK)
     import ast
@@ -133,9 +170,15 @@ def test_sample_proof_binding_failures(fault):
 
 
 @pytest.mark.parametrize('fault', [None, 'type', 'executor', 'stage', 'source', 'program', 'plan'])
-def test_full_executor_selects_only_source_bound_consumer_verifier(full_disposable_executor, fault):
+@pytest.mark.parametrize('stage', batch.STAGES)
+def test_full_executor_selects_only_source_bound_consumer_verifier(full_disposable_executor, fault, stage):
     executor = full_disposable_executor
-    intent = dict(stage='VERIFY_BINDINGS', recorded_at=100)
+    if stage == 'STAGE_CONSUMERS':
+        from scripts.owner_week_durable_ledger import DurableLedger
+        root, candidate, admission = executor.native.execution_context
+        root.mkdir(mode=0o700)
+        DurableLedger(root).reserve_operation_id(candidate.value['operation'], candidate.sha256, admission.sha256)
+    intent = dict(stage=stage, recorded_at=100)
     verifier = executor.native.command_acceptance(intent)
     assert type(verifier) is batch.ConsumerAcceptance
     assert type(executor.native.command_acceptance()) is acceptance.NativeCommandAcceptance

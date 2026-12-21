@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+## Current21December08:20 — exact system-manager consumer shape qualified
+
+Continuity below remains confirmed; no further production mutation. The exact retained systemd259.9
+and systemctl binaries reproduce two legitimate TimersMonotonic entries per timer. Versioned readerv3
+preserves each distinct documented timer base, rejects ordinary/ambiguous duplicates and malformed,
+foreign or incomplete results, and retains bounded private refusal diagnostics. Historical offending
+key remains UNKNOWN: the old stderr did not retain it. Frozen readers/pins are unchanged.
+58 reader/caller tests pass. Additional semantic regression run has162 PASS/9 explicit skips; its three
+outdated fixtures omitted the already-required waits field. Corrected exact fixtures pass11 selected
+tests, without relaxing acceptance. Eleven isolated real system-manager/SSH scenarios cover idle,
+natural writer completion, changed config/unit/identity, failed/busy writers, missing/malformed result,
+timeout and lost response. They are fixture qualification, not KVM/full admission or latency acceptance.
+Safe retained-failure lossless storage work is in progress; the new conditional KVM allowance is UNUSED.
+See [current report](releases/2026-12-21-continuity-consumer-shape.md).
+
 ## Current21December08:01 — mixed-runtime finite continuity confirmed; parser qualification pending
 
 Fresh strict07:52 confirms scheduled-1797831446-56fc320e0595ff34, CRL27639,

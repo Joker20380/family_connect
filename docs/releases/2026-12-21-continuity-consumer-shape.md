@@ -39,10 +39,42 @@ DNS3/3, HTTPS4/4, mux, expected egress, unchanged identity, exit0. This is a new
 not an administrative forwarding test. NL2 trafficFAIL remains separate from its passing control path.
 New-transport scheduled issuance is PENDING until an actual post-due invocation is observed.
 
+## SOURCE and isolated system-manager qualification
+
+Read-only debugfs extraction from stopped historical images establishes systemd259.9-0ubuntu0.1,
+Ubuntu26.04.1. systemd SHA256a37f481da20c11ba2b5d06fcf549f3a0afdbfd903c7694411295e39f11f34234;
+systemctl639bce3ce5c06b605079ea56f74e3f08216ddffcfa76e11f62073aa775180082. The fresh network-none
+system-manager fixture uses those exact binaries. Retained service/timer definitions and source-bound
+reconstruction of volatile HTTP/load units reproduce the exact multi-unit command before/after reload.
+Baseline rejects duplicate TimersMonotonic at block4/5 line10. These are distinct valid OnActiveUSec
+and OnUnitInactiveUSec array entries. This new counterexample does not establish the old offending key.
+
+Versioned readerv3 (SHA25653f5985eb4db3740292ec00f97137c428a7b9b0148aa51fac4dee5fadec534a5)
+parses only the documented timer-array form, preserves every distinct entry and rejects duplicate
+bases/ordinary properties, unexpected properties, malformed lines/blocks and foreign/duplicate/missing
+units. Samples, writer completion/failure checks, identity/source/semantic guards and120s/2s clocks
+are unchanged. Private refusal diagnostics retain bounded stdout/stderr when available, hashes/lengths,
+argv/properties, sequence, line/block/key and original error. Diagnostics never provide authority.
+Production/frozen readers and pins are not edited; the derivative's source binding is updated explicitly.
+
+58 source tests pass including all four STAGE/QUALIFY/SWITCH/VERIFY callers. Adjacent semantic tests:
+162 pass,9 skip (explicit external gates); three existing synthetic fixtures omitted required waits.
+Adding their exact empty wait list, not changing acceptance, gives11 selected passes. Real systemd/SSH
+qualification uses only disposable keys/configs and a network-none namespace. Eleven cases confirm idle,
+natural active writer completion, changed config/unit/completed-writer identity, failed/busy writers,
+missing/malformed output, timeout and lost response. Active identity transition waits for stable completion;
+lost response remains UNKNOWN. Installer/effect replay is not introduced.
+
+Fixture total SSH+reader+local-verify: idle0.531900s/two samples; active3.180524s/30 samples.
+These are not full-path savings. Exact historical definitions are qualified separately from the semantic
+fixture's sleep-writer definitions; shared host kernel, isolated one-host roles and disposable transport
+are not KVM admission or production acceptance. All eleven semantic containers stop/remove normally.
+Evidence: `/mnt/data/family-connect-work/consumer-shape-20261221T0800Z`.
+
 ## Remaining selected work
 
-SOURCE/parser qualification and the one conditional PHYSICAL diagnostic remain pending at this
-checkpoint. Historical `recovery-20261221-002929-5051116e` stays UNKNOWN; its stderr names only
+The conditional PHYSICAL diagnostic remains pending at this source checkpoint, gated on safe storage
+and exact final-image preparation. Historical `recovery-20261221-002929-5051116e` stays UNKNOWN; its stderr names only
 CONSUMER_SAMPLE_PROPERTY and does not establish the offending property. No historical receipt or
 timestamp is rewritten. The new allowance is UNUSED, conditional on exact system-manager
 qualification, source/capsule/final-image gates and unchanged >12GiB resource admission.
