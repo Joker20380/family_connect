@@ -2,6 +2,23 @@
 
 ## Current engineering priority / Текущий critical path
 
+**OWNER-INCIDENT-20261221 — user-selected production incident; TRANSPORT_VERIFIED / CAUSE_UNPROVEN.**
+Dependencies/gate: actual current OWNER unit/process/agent environment, independent RU
+session/listener ownership, current four-consumer namespaces, one bounded read-only native
+call per NL, separate direct administrative checks, current terminal/material/peer state.
+16:20–16:36UTC verification complete: same generation automatically recovered from the
+14:40:25 timeout by14:40:31; no manual restart or new generation required. Current routes,
+agent, two forwards, two native inspections and consumer socket bindings pass. Applicable
+current grants remain valid and do not bind the laptop source IP. One later admin-only
+post-authentication timeout is retained as an unresolved transient, not hidden by successful
+readbacks; IP/QoS causality is not proven. Current baseline/materials/terminal state and
+renewal-directory remain healthy; same affected NL1 AWG peer is registered/applied/allowed.
+Remaining: same Russian old-Android attempt/handshake/sites PENDING; precise original
+network interruption cause unknown. Do not invent a failed attempt or rotate credentials
+to manufacture acceptance. Further rollback, Android development and relay/R2 are paused
+by the owner; this verification does not authorize resuming any queued work.
+[Evidence and limits](releases/2026-12-21-owner-transport-incident.md).
+
 **SERVER-ROLLBACK-20261221 — user-selected; SERVER_COMPLETE / ANDROID_PENDING.**
 Dependencies/gate: actual installed bytes and saved activation receipts, original retained
 baseline, terminal compatible current transaction, independent three-node cleanup,

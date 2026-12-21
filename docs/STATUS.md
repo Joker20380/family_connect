@@ -1,5 +1,26 @@
 # Текущее состояние / Current state
 
+**21 December16:20–16:36UTC — OWNER-INCIDENT-20261221: current transport verified; interruption cause unproven.**
+Current21 December OWNER generation remains active, PID708817/SSH708818, NRestarts1;
+its actual process environment has the required agent identity and intact pinned bindings.
+First observed error14:40:25UTC was an SSH server-response timeout, followed by automatic
+same-generation reattachment14:40:31UTC, not a new OWNER deployment. Independent RU
+readback ties both loopback forwarding listeners to sshd-session1202341/current guard.
+One bounded native read-only inspect per NL through the current renewal consumer adapter
+passes; all four consumers see the current socket pair (live namespaces for HTTP/load,
+reconstructed configured namespaces for idle renewal/directory). Direct root access is
+checked separately. One fresh RU admin SSH stalled after authentication, then default
+and IPQoS=none readbacks both passed; neither IP change nor QoS is an established cause.
+Fresh receiver observations agree on the current source; applicable grants do not require
+that laptop source IP. Current routes use Wi-Fi, not a Tailscale exit route. Historical
+network/suspend evidence is insufficient to identify the original interruption trigger.
+Retained e9fd31754bdf baseline, COMMITTED transaction/three CLEANED states, current
+materials/floors and enabled waiting timers remain intact; renewal/directory exit0.
+Same NL1 AWG peer is registered/applied/allowed with fresh paid-watch state; Russian
+old-Android attempt/sites remain PENDING, not FAIL. No manual service recovery, grants
+replacement, RPC replay, further rollback, Android work or relay/R2 work performed.
+[Incident boundaries, exact readbacks and remaining checks](releases/2026-12-21-owner-transport-incident.md).
+
 **21 December15:21–15:25UTC — SERVER-ROLLBACK-20261221: server rollback verified; Russian Android PENDING.**
 Owner-authorized single RU renewal ExecStart reversal e286fc429f14→retained e9fd31754bdf,
 not a Git reset or state restore. Original baseline configs/API/14 import origins verified;

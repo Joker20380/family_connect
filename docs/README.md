@@ -1,5 +1,7 @@
 # Documentation
 
+[OWNER-INCIDENT-20261221 · 21 December: current OWNER/forwards/consumer routes verified; historical timeout automatically recovered, IP-change cause unproven; further rollback/Android/relay work paused](releases/2026-12-21-owner-transport-incident.md).
+
 [SERVER-ROLLBACK-20261221 · 21 December: RU renewal restored to retained e9fd3175, current state/OWNER preserved; panel and NL1 MESH verified, same Russian Android attempt PENDING](releases/2026-12-21-server-runtime-rollback.md).
 
 [EVEN-CODEX-1 · 5 December: personal Even G2 Custom Agent accepted by the owner after remote setup; real Codex and Android mobile-data/Tailscale HTTP checks independently pass](releases/2026-12-05-even-codex.md).
