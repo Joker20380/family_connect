@@ -23,18 +23,27 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
-**Selected21December: production continuity → CONSUMER_SAMPLE_PROPERTY → conditional one KVM3.**
+**Completed21December: production continuity → CONSUMER_SAMPLE_PROPERTY → one consumed KVM3.**
 Continuity completed once: recovery-20261221-075435-d688ef5c, exact accepted finite composition,
 fresh strict/admission, mixed candidate preservation, four contracts/cutover/own restore and new
-NL1 client PASS. OWNER22December07:53:59UTC, cutoff05:53:59; material21December09:37:52,
-due08:07:52. Observe the actual first post-due completed scheduled invocation without manual renewal
-or replaying the old observer. No additional production apply is selected.
+NL1 client PASS08:00:25. OWNER22December07:53:59UTC, cutoff05:53:59. Natural scheduled
+1797841354-d11d70a55fc6d7a0 independently passes strict08:23:57: CRL27640, CLEANED3/3,
+no owners, material21December12:23:03/due10:53:03. Client proof precedes that latest issuance.
+No additional production apply, manual renewal or old-observer replay is selected.
 Exact result-shape qualification now passes: system-manager259.9 and binary hashes match retained
 images; genuine TimersMonotonic array entries are preserved by versioned readerv3. Historical offending
 key remains UNKNOWN.58 reader/caller tests and11 real system-manager/SSH scenarios cover all four
-reader paths and unchanged predicates. Next: finish lossless storage work and exact-source capsule,
-final-image/preboot/resource gates before one NEW full disposable run.
-Allowance UNUSED; no natural-run, replay or production successor beyond the already consumed plan.
+reader paths and unchanged predicates. Lossless storage, exact-source mixed capsule, final-image
+and actual14,028,107,776B >12GiB gates pass. One diagnostic recovery-20261221-083656-87209378
+runs source edd67eca; allowance CONSUMED, UNKNOWN/NO_GO. Last accepted STAGE_CONSUMERS
+at+107.106726s. QUALIFY producer completes+139.362152s, independent readback+141.268484s;
+stage terminal refuses EFFECT_AFTER_ADMISSION. Return+147.418176s; SWITCH/confirmation,
+login and ordered restore NOT_REACHED. Six modifying commands each execute once; no replay.
+Next concrete gate, not automatically selected: quantify removable repeated historical semantic
+work in accept_command_stage/persist_terminal and the23.018057s qualification producer.
+42.478441s semantic partition is an upper bound, not a saving. More than27.418176s plus
+unknown login/SWITCH/restore costs must be recovered; fixture timings do not prove this budget.
+No new diagnostic, natural-run or production successor is authorized by this completed block.
 Final autonomy still requires renewal, directory, registration and necessary control operations
 continuing with the laptop off; finite continuity does not establish it.
 See [current report](releases/2026-12-21-continuity-consumer-shape.md).

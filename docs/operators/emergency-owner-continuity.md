@@ -9,10 +9,14 @@ Accepted finite route/consumer procedure preserves installed RU candidatee286fc4
 serializer and baseline NL/directory. Independent cutover, HTTP/load, own timers and fresh NL1
 client pass. New OWNER22December07:53:59UTC; HTTP07:53:30; grants/carriers07:54:00.
 Do not replay this plan, extend its grants or treat it as laptop-independent continuity.
-Post-due scheduled issuance through the new transport remains separately PENDING.
+Natural scheduled-1797841354-d11d70a55fc6d7a0 runs08:22:34–08:23:47UTC; strict08:23:57
+confirms COMMITTED/CLEANED3/3, no owners, CRL27640, signatures/trust and directories.
+Material expiry21December12:23:03UTC; policy due10:53:03. Both scheduled services exit0 and
+both timers are active/waiting. Separate NL1 client PASS08:00:25 precedes this latest issuance.
+Organizational cutoff22December05:53:59UTC. NL2 trafficFAIL remains separate.
 See [current evidence summary](../releases/2026-12-21-continuity-consumer-shape.md).
 
-## Current finite live-successor continuity — 20 December 2026
+## Historical finite live-successor continuity — 20 December 2026
 
 Current operation recovery-20261220-090544-1c6a81ae, NEW55212/55196, immutable plan
 7c27d871140612298b0f9662d29843e8aac7cbebc8c804a87a3b7f2dccb75343.

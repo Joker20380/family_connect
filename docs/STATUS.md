@@ -1,6 +1,36 @@
 # Текущее состояние / Current state
 
-## Current21December08:20 — exact system-manager consumer shape qualified
+## Current21December08:45 — continuity confirmed; diagnostic consumed
+
+New finite OWNER recovery-20261221-075435-d688ef5c remains confirmed: four bindings,
+candidate renewal through the unchanged serializer, HTTP/load and own timer restoration.
+Natural scheduled-1797841354-d11d70a55fc6d7a0 runs08:22:34–08:23:47UTC; independent strict08:23:57
+confirms CRL27640, COMMITTED/CLEANED3/3, no owners, trust/signatures and directories.
+Material expiry21December12:23:03UTC, policy due10:53:03. OWNER22December07:53:59,
+HTTP07:53:30, grants/carriers07:54:00; organizational cutoff05:53:59UTC.
+Last separate NL1 client PASS08:00:25 is after cutover, before this latest issuance.
+
+Reader v3 qualification is complete; historical offending property remains UNKNOWN.
+One newly authorized KVM3 attempt is CONSUMED: recovery-20261221-083656-87209378,
+source edd67eca769b520eee05dc9753b141e05093e0d1, capsule
+38e653b726b3359c7b5926223dfef47072cea508b6ca72b9104305f3db97a2ed.
+Last accepted STAGE_CONSUMERS+107.106726s. QUALIFY_CONSUMERS producer starts+116.344094s,
+ends+139.362152s; independent readback ends+141.268484s. Command acceptance is not stage
+acceptance: accept_command_stage → persist_terminal → transition.verify_journal refuses
+EFFECT_AFTER_ADMISSION. Native return+147.418176s; no following login intent/effect.
+Actual SWITCH/confirmation, full-login and ordered holds/restore are NOT_REACHED.
+Native worker exit1/reaped, guest flush/poweroff3/3 confirmed; transaction cleanup UNCONFIRMED
+and general process evidence UNKNOWN remain distinct. No replay or second run.
+
+Verified storage reclamation2,910,511,104B; actual post-image14,028,107,776B >12GiB gate passes.
+Largest measured disjoint partition is local semantic verification42.478441s, not proven savings.
+Next gate is cost qualification of repeated history validation and the23.018057s qualifier producer;
+the total already exceeds120s by27.418176s before unmeasured login/SWITCH/restore.
+No additional implementation or physical attempt is automatically selected. NL2 trafficFAIL,
+historical observer UNKNOWN, R2 acceptance and laptop-off autonomy remain separate/unproved.
+See [current report](releases/2026-12-21-continuity-consumer-shape.md).
+
+## Historical21December08:20 — exact system-manager consumer shape qualified
 
 Continuity below remains confirmed; no further production mutation. The exact retained systemd259.9
 and systemctl binaries reproduce two legitimate TimersMonotonic entries per timer. Versioned readerv3
@@ -15,7 +45,7 @@ timeout and lost response. They are fixture qualification, not KVM/full admissio
 Safe retained-failure lossless storage work is in progress; the new conditional KVM allowance is UNUSED.
 See [current report](releases/2026-12-21-continuity-consumer-shape.md).
 
-## Current21December08:01 — mixed-runtime finite continuity confirmed; parser qualification pending
+## Historical21December08:01 — mixed-runtime finite continuity confirmed; parser qualification pending
 
 Fresh strict07:52 confirms scheduled-1797831446-56fc320e0595ff34, CRL27639,
 COMMITTED/CLEANED3/3, no owners, pinned trust and directories. Material expiry09:37:52,
