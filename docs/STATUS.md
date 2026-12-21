@@ -1,17 +1,20 @@
 # Текущее состояние / Current state
 
-**21 December18:37UTC — ANDROID126-INGRESS-REPORT-20261221: live path checked; bounded window complete, fresh report/address NOT_OBTAINED.**
-Actual nginx container/config/worker lineage confirms the exact metadata location,
-overwritten X-FC-Ingress-Peer from connection remote_addr, loopback18086 upstream and
-shared host namespace. Installed HTTP archive acceptance/digest/receipt path inspected;
-20 isolated synthetic exchange tests pass locally and remotely before phone readiness.
-Passive in-memory observer18:32:40–18:37:25UTC saves no raw HTTP/proofs/other-user records.
-No target accepted exchange; independent metadata record remains18:13:39UTC unchanged.
-Beta126 source confirms Activity creation/state/network callbacks trigger uploads;
-clean idle success schedules6h, not1min. Actual missing phone-side trigger/cause is not
-proven. Cleanup18:37:27UTC confirms both observer PIDs/cgroup gone; nginx and HTTP unit
-unchanged. No VPN attempt, restart, replay or production change. Fresh accepted report
-remains pending a separately coordinated normal-client trigger, not manual IP/router access.
+**21 December18:48UTC — ANDROID126-INGRESS-REPORT-20261221: fresh accepted report correlated; HTTPS request source obtained privately.**
+On the owner's renewed request, live nginx overwrite/upstream/namespace, worker lineage,
+installed handler and confirmed device mapping are reread unchanged.21 isolated checks,
+including actual ephemeral-loopback capture of synthetic HTTP, pass before readiness.
+New bounded window18:47:06–18:48:12UTC ends early on one complete target exchange:
+sample18:48:11.440UTC, request/response on the same TCP generation, HTTP200, matching
+report ID/digest and independent query-only accepted record received18:48:11UTC.
+Report says DISCONNECTED/NONE; source is labelled only source of this HTTPS request.
+User-supplied phone IP recorded18:48:30UTC separately matches this source; its observation
+time and VPN state are not explicitly supplied. Neither address is attributed to earlier
+AWG/TCP windows. NAT, other routing and RU/NL-path differences remain limitations.
+Cleanup18:48:13UTC confirms both observer PIDs/cgroup gone; nginx/HTTP runtime and hashes
+unchanged. No raw HTTP/proofs/other-user records saved, VPN attempt, replay or production
+change. Metadata observation gate complete; VPN incident and historical flow attribution
+remain unresolved. Earlier empty window is retained in the report, not rerun implicitly.
 [Live path, privacy gates, trigger and completed window](releases/2026-12-21-android126-ingress-report.md).
 
 **21 December18:01UTC — ANDROID126-SOURCE-IP-AUDIT-20261221: host-policy readback complete; source IPv4 missing.**

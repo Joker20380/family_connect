@@ -91,7 +91,7 @@ If no exchange occurs, the source-level trigger limitation must not be presented
 proven phone-side failure without additional device evidence. Consent is not toggled
 and no forced VPN connection or replay is used to manufacture a report.
 
-## Result
+## First window result —18:37UTC
 
 Window **18:32:40.346–18:37:25.397UTC**, armed after the ready notice at18:32:52.732UTC.
 It ends normally after285.05s, without extension or a second window. Capture exits0:
@@ -117,8 +117,8 @@ remote diagnostic directory contains only the seven expected code/target/receipt
 files and no raw capture. Private final receipt SHA256:
 `8b458b9a4ecd303a9f803d8aadb49a307173c196b1ebe2705c5edd7b1172548a`.
 
-Completed: live ingress/handler/namespace check, isolated correlation/privacy checks,
-one bounded window, independent accepted-record readback and verified cleanup. Pending:
+Completed at that checkpoint: live ingress/handler/namespace check, isolated correlation/privacy checks,
+one bounded window, independent accepted-record readback and verified cleanup. Then pending:
 one fresh accepted report produced by a normal client trigger in a separately coordinated
 window. This is not a request to connect VPN now or automatically start another observer.
 The existing server path remains the selected option; no return to demanding a manually
@@ -126,3 +126,66 @@ provided IP or router access is warranted by this result.
 
 Raw addresses and any accepted report identifiers/digests stay in ignored private
 `state-client-build/ingress-report-observation-20261221/` evidence only.
+
+## Renewed authorization and completed correlation —18:48UTC
+
+The owner repeats the selected metadata observation request after the first window has
+closed. A separate diagnostic unit/directory is used; the old unit is not restarted or
+replayed. Fresh preflight confirms the same actual nginx location, overwrite, config
+hash, worker generation, namespace, installed HTTP archive and confirmed device mapping.
+The accepted record has independently advanced to18:45:59UTC before the new observer;
+that earlier report's source is not inferred retrospectively.
+
+The20 privacy/correlation tests pass locally again. On RU,21 tests pass before observer
+startup: the same20 plus a real tcpdump-to-parser integration test on an ephemeral
+loopback listener carrying synthetic requests/responses only. Its synthetic identity,
+accepted-record fixture and timestamps test capture/reassembly, not live authentication.
+It never contacts production18086 or the HTTPS API. Raw packets remain in memory; its
+capture child exits before live observation. Aggregate parser/generation/nonmatching-path
+counters are added to distinguish parser coverage from whole-interface packet totals.
+
+New diagnostic unit `fc-ingress-observation-20261221b.service` runs from
+**18:47:06.216 to18:48:12.251UTC**, approximately66s, under the same285s internal and295s
+systemd deadlines. Ready notice precedes arming at**18:47:17.850UTC**. The user is asked
+to disable VPN and use ordinary main-screen reopening, without force-stop or a VPN
+connection. This can trigger Activity creation; reopening an already retained Activity
+does not guarantee onCreate. The precise phone event causing this report is unconfirmed.
+
+Exactly one target exchange satisfies the full acceptance gate:
+
+- New session sample timestamp **18:48:11.440UTC**, DISCONNECTED/attempt NONE/transport NONE.
+- Complete request observed **18:48:11.598UTC**, complete corresponding response
+  **18:48:11.690UTC**, same TCP tuple/generation, HTTP200.
+- Request proof identity matches the freshly read confirmed device binding. The installed
+  handler's response report ID and query-only device record match the request's exact
+  report digest, epoch/sequence, enabled state and receipt **18:48:11UTC**.
+- A separate post-observation read confirms that same accepted record. Full report IDs,
+  digests and addresses are retained privately, not in this report.
+
+The address is **source of this HTTPS request**, not an inferred MESH endpoint or source
+of a past VPN attempt. It is not a nonpublic/known RU/NL gateway address. The later user
+message supplies a phone IP; it is saved separately at**18:48:30.882UTC**, with source
+`user_chat`, unknown actual observation time and no explicit VPN-state statement in that
+message. It matches the independently observed HTTPS source. This agreement does not
+prove exclusive device ownership behind NAT, the historical AWG/TCP address, or identical
+routes to RU and NL. No historical capture is reattributed by timing/IP equality alone.
+
+Capture exits0, error=null:180 packets captured,176 processed before success,360 received
+by loopback filter,0 kernel drops. The remaining in-memory capture tail is discarded.
+Aggregate counts:15 TCP generations,14 unrelated paths discarded,1 target request.
+No raw HTTP bodies, proofs, signatures, cookies, profiles or other users' records are
+saved. No application request is sent or replayed by the production observer.
+
+Independent cleanup at**18:48:13.832UTC** confirms observer1441617 and capture1441633
+absent, unit collected/inactive/dead, cgroup absent. Nginx hash/process generation and
+HTTP PID/invocation/ExecStart/status/NRestarts remain unchanged; installed archive and
+qualified observer hashes also match. Remote directory contains exactly the eight
+expected code/target/receipt/test files, all0600, no raw capture. No production config,
+API, identity, permission, VPN service, APK, restart or rollback change.
+
+Private evidence: `state-client-build/ingress-report-observation-20261221b/`.
+Final receipt SHA256 `5302b259cb1682f6ebc2506c44ed9876ffddecd5fbd4f465ba03973ff7845514`;
+remote21-test log SHA256 `0e5d63f8647ff475023842cbb5efbcf1a8de30bdd08367fa0d719a2de212d2d2`.
+This completes the fresh technical-report/source correlation task, not VPN recovery or
+proof of an operator block. Candidate-specific NL policy/capture analysis is now possible
+with the stated attribution limits; it is not performed automatically in this window.

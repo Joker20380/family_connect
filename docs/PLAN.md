@@ -2,23 +2,28 @@
 
 ## Current engineering priority / Текущий critical path
 
-**ANDROID126-INGRESS-REPORT-20261221 — user-selected; INGRESS_CHECKED / WINDOW_COMPLETE / FRESH_REPORT_PENDING.**
+**ANDROID126-INGRESS-REPORT-20261221 — user-selected; FRESH_REPORT_CORRELATED / HTTPS_SOURCE_PRIVATE / OBSERVERS_STOPPED.**
 Gate: actual nginx overwrite/upstream/namespace, existing device binding, full same-TCP
 request/response plus matching report ID/digest and query-only accepted record; no raw
-request persistence or handler/proof replay. Live path qualifies;20 isolated exchange
-tests pass. One285s window ends18:37:25UTC with no accepted target report; independent
-record remains18:13:39UTC. Both observers/cgroup gone at18:37:27UTC, production preserved.
-Known beta126 trigger is Activity creation or state/network event; successful idle
-schedule is6h. Actual phone trigger execution is unconfirmed. No inferred source IP,
-no automatic second window, new VPN attempt, APK/restart or configuration change.
-Next prerequisite is a separately coordinated normal metadata report; do not revert
-to manual-IP/router requirements without this server path. Incident remains unresolved.
+request persistence or handler/proof replay. Gate complete in a separately authorized
+second window18:47:06–18:48:12UTC after fresh live readback and21 isolated tests, including
+real capture on an ephemeral synthetic-only loopback endpoint. One new authenticated
+report received18:48:11UTC matches same-connection HTTP200, report ID/digest and independent
+accepted record; source address stays private. Own observers/cgroup gone18:48:13UTC;
+production unchanged. User-supplied address separately recorded18:48:30UTC matches the
+request source, not a proven historical VPN endpoint. No new VPN attempt/APK/restart.
+First empty window remains historical evidence; actual phone trigger behind the new
+report is unconfirmed. No further observer/window or queued work starts automatically.
+Incident remains unresolved; exact candidate-source host-policy/capture comparison is
+now possible with historical-address/shared-NAT/RU-versus-NL attribution limitations.
 [Evidence, result and source-labelled acceptance gate](releases/2026-12-21-android126-ingress-report.md).
 
-**ANDROID126-SOURCE-IP-AUDIT-20261221 — user-selected; HOST_POLICY_READ / PENDING_SOURCE_IPV4.**
+**ANDROID126-SOURCE-IP-AUDIT-20261221 — HOST_POLICY_READ / CURRENT_CANDIDATE_AVAILABLE / HISTORICAL_SOURCE_UNPROVEN.**
 Dependencies/gate: confirmed device preserved; provenance-labelled VPN-off IPv4, matching
 prefix/set/rule applicability for TCP443/UDP51823, return path and candidate-only capture
-comparison. Saved incident observations lack that IPv4. NL1/NL2 current host-policy and
+comparison. Earlier incident observations lacked that IPv4; the18:48UTC accepted HTTPS
+report now provides a private source candidate, independently matching the later user
+message. It does not identify the historical AWG/TCP source. NL1/NL2 host-policy and
 source-restriction reads complete18:01UTC; no applicable public-source listener ban found,
 NL1 fail2ban only SSH22, NL2 absent. Hosting policy not accessible. Do not infer the old
 address from a new observation or use MESH egress. Exact address checks remain pending.
