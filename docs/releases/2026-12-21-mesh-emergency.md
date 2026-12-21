@@ -1,5 +1,19 @@
 # 21 December — emergency MESH service verification
 
+## Support endpoint continuation — 23:27UTC
+
+Owner confirms ordinary Internet access with VPN off. One public request to the actual
+support endpoint sends only `{}` and receives403/`access-rejected` in0.33s. The inspected
+installed schema guard rejects this shape before `access.complete`; no device identity,
+proof, challenge or nonce is supplied, generated or replayed. Native HTTP gate bookkeeping
+is exercised; this is not described as an entirely read-only HTTP operation. No registration,
+admission, material, configuration or service repair is performed. Receipt remains private.
+The result proves that this public handler can reject a request promptly from the operator
+network, not that the owner's authenticated operation or MESH admission works. Next needed
+observation is phone reachability of this exact HTTPS API; an ordinary browser GET should
+receive405 and requires neither a VPN attempt nor another activation. Never bypass TLS
+warnings. Current owner identity and failed proof/registration boundary remain unresolved.
+
 ## Owner registration continuation — 23:24UTC, identity binding unresolved
 
 User-selected priority is the Belgian owner's current registration, not another generic

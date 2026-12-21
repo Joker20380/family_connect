@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+**21 December23:27UTC — owner Support ID investigation remains OPEN.**
+Owner confirms ordinary Internet works with VPN off. One public HTTPS POST containing
+only an empty object reaches the support handler and returns403/access-rejected in0.33s,
+as required by the installed schema guard before identity/proof processing. No identity,
+challenge, nonce or admission is exercised. This narrows the generic endpoint check, not
+the owner's registration. Next distinguish phone access to the exact HTTPS API from a
+registration/proof failure; do not request another registration or VPN connection.
+
 **21 December23:24UTC — owner re-registration investigation OPEN / CURRENT_DEVICE_UNBOUND.**
 Owner reports that Support ID refresh also fails after re-registration. No current owner
 Support ID or authenticated replacement-identity binding is available; Russian devices and

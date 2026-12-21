@@ -15,6 +15,10 @@ registration or authenticated route success. Ordinary request logs are disabled;
 reads time out. Preserve existing gate pending markers and failed support worker separately,
 without attributing either to this device. OWNER unchanged. Need current-device binding and
 failed-refresh evidence, not another identity's PASS. No new VPN/ADB/APK work.
+23:27UTC: ordinary phone Internet confirmed by user. A single empty-object public support
+POST returns the expected403 before proof processing; no challenge or registration change.
+Current-device identity remains unknown. Next phone-side observation is reachability of
+the exact API URL using harmless GET, not a VPN trial or authenticated refresh replay.
 
 **MESH-EMERGENCY-20261221 — user-selected; OPEN / PUBLIC_DATA_AVAILABLE / SUSTAINED_LATENCY_GATE_FAILED.**
 Gate: fresh control/material/terminal checks, a technically justified repair, then own existing
