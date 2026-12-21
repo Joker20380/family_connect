@@ -23,6 +23,26 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+### PRODUCTION CLIENT INCIDENT — current21December12:57UTC, AWG on both NL nodes
+
+The owner's explicit transport clarification selects AWG, not MESH. Preserve historical
+HTTPS results separately. Relay/R2/prepared-only cleanup remain paused. No rollback,
+restart, renewal or registration effect is supported by current evidence.
+
+Completed bounded read-only work: support-to-device/assignment correlation, paid/lease
+snapshot, actual AWG child executable/config/listener/rule bindings on both nodes, node
+catalog parameter/public-key comparison and two matched-peer counter samples. RU candidate
+14 source files and2 configs match installed activation hashes. No recent device route/DNS
+snapshot exists; reported beta126 comes from support metadata, not loaded APK inspection.
+
+Next required evidence is a time-bound affected NL1/AWG attempt, with its DNS outcome,
+and the working European app's actual node/transport/build. Server observations currently
+show no advancement of the matched peer; they cannot distinguish unsent initiation,
+network loss, rejected handshake or lost return packets. Do not equate no recent handshake
+with intentional filtering or identify another active peer as the European owner.
+Use only bounded identity-matched counters; keep endpoint/device/support data private.
+See [AWG report](releases/2026-12-21-russia-awg-incident.md). Incident remains OPEN.
+
 ### PRODUCTION CLIENT INCIDENT — current21December12:24UTC, CAUSE OPEN
 
 Suspend relay development, new staging and prepared-only cleanup. Preserve the consumed staging

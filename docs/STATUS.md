@@ -1,5 +1,28 @@
 # Текущее состояние / Current state
 
+## Current21December12:57 — Russian AWG incident, both NL nodes
+
+Owner confirms the affected transport is AWG on both nodes, on Russian Wi-Fi and
+mobile networks. Earlier European own-client MESH PASS does not qualify this path.
+Read-only identity-bound inspection finds the supplied support device assigned to NL1,
+registered/applied/allowed, with its AWG peer present but no RX/TX advancement between
+two samples. No contemporaneous client-attempt binding is available; absent handshake
+does not identify whether initiation, outbound UDP, server authentication or the return
+path failed. Reported Android build is beta126, not an independently read APK hash.
+
+Both loaded AWG engines/tools match accepted hashes, both UDP51823 listeners belong to
+the expected engines, and published node-specific AWG parameters/public keys match server
+bindings. Forwarding/NAT are present; NL1 nft ingress explicitly allows UDP51823. NL2
+has no corresponding nft input filter. These are configuration observations, not proof
+that a Russian attempt reaches either listener. RU candidate's14 sources and2 configs
+match its activation manifest; no evidence currently supports rollback or restart.
+
+Next: one time-bound affected NL1/AWG attempt and a confirmed European route/build,
+then correlated handshake/RX/TX and client DNS outcome. No user payload capture,
+production mutation, renewal, staging continuation or R2 work. Private evidence retained;
+incident OPEN. Latest observed material expiry15:08:20, OWNER22December07:53:59 unchanged;
+strict11:33 is not relabeled fresh. See [AWG incident](releases/2026-12-21-russia-awg-incident.md).
+
 ## Current21December12:24 — original NL1 path PASS; historical HTTPS cause OPEN
 
 Fresh public own-identity NL1 control12:14:24–12:15:21UTC uses the unchanged pinned
