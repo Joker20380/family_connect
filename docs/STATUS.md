@@ -15,9 +15,11 @@ and both PIDs absent. Five production file hashes and canonical AWG/TCP/paid-wat
 invocations/PIDs/statuses are unchanged. No production edits/restarts/rollback or TCP attempt.
 Owner follow-up: screen says tunnel on, AWG no VPN response. Exact beta126 source separates
 local engine-on from DNS-over-VPN health; this is not authenticated server-handshake evidence.
-Fresh source sample17:17:21UTC still reports DISCONNECTED; screen/report timing or device
-correspondence remains unresolved, not diagnosed as a telemetry bug. Remaining: confirm
-phone-screen Support ID and observation/start/end/site details without another attempt.
+Owner confirms the requested phone Support ID and that the on/no-response screen was
+during the attempt, not the current screen. Later17:17:21UTC DISCONNECTED metadata is
+not a simultaneous contradiction or evidence of a telemetry bug. Exact tap/stop times
+and specific sites remain unspecified; packet emission/attribution and failure boundary
+remain unproven. No further attempt is started to fill these evidence gaps.
 Android development/relay paused.
 [Saved observation, user outcome and evidence limits](releases/2026-12-21-android126-awg-attempt.md).
 

@@ -62,7 +62,8 @@ The owner's start notification was observed locally at17:06:19UTC. This records
 notification receipt, **not** an independently measured phone-tap time. One90s
 attempt was requested, with no automatic retry. At17:07:58UTC the owner was asked
 to disconnect and report websites. The subsequent owner report is **no connectivity**;
-exact start/stop, specific sites and visual phone-screen ID/state remain unconfirmed.
+exact start/stop and specific sites remain unspecified. Subsequent owner confirmation
+binds the physical phone Support ID and the on/no-response screen to this same attempt.
 
 - All122 samples from17:00:34.734 to17:10:34.734UTC match the selected AWG/TCP
   identities and registered/applied/allowed admission; all peer reads succeed.
@@ -87,15 +88,17 @@ exact start/stop, specific sites and visual phone-screen ID/state remain unconfi
 does not distinguish phone initiation/emission, intervening network, or delivery
 before authenticated peer acceptance on NL1. No source-IP, operator filtering,
 OWNER failure or server admission denial is established by this observation.
-Separate TCP testing was **not performed**. First clarify what the phone displayed
-during this same attempt; do not silently repeat it or change configuration.
+Separate TCP testing was **not performed**. Phone-screen clarification is recorded
+below; it does not authorize silently repeating the attempt or changing configuration.
 
 ### Phone-screen clarification and fresh readback
 
 Owner subsequently reports **tunnel on**, with **AWG / no VPN response** below it.
 This is retained as a user-observed screen state, not replaced by the server's
-DISCONNECTED report. Screen observation time and physical Support ID are still
-unconfirmed; the earlier wording that screen state is pending is superseded here.
+DISCONNECTED report. The owner then confirms that these indicators were visible
+**during the attempt**, not currently, and explicitly confirms the requested phone
+Support ID. Device/screen clarification is complete; exact tap/stop times are still
+unspecified. This is owner confirmation, not an independently inspected screenshot.
 
 Read-only inspection of the published beta126 source
 ba3e93703d407c945350c1187e3738d25a3c9eab distinguishes these indicators:
@@ -108,9 +111,10 @@ This inspection does not resume Android development or change installed software
 
 A separately retained authenticated source sample17:17:21.993UTC still reports
 AWG preference, Wi-Fi, DISCONNECTED/attempt NONE. Source metadata maps on to CONNECTED,
-so this is not merely the normal representation of on-but-unhealthy. The available
-screen report and sampled state remain unreconciled in time/device correspondence;
-neither a specific client bug nor a different device is asserted. The old CANCELLED
+so this is not merely the normal representation of on-but-unhealthy. However, the
+owner's timing clarification means the later sample and earlier screen must not be
+treated as simultaneous contradictory observations. Neither a telemetry/client bug
+nor use of a different phone is established. The old CANCELLED
 and support source-event times remain unchanged. No new capture, connection attempt,
 TCP test, configuration change or restart is performed for this follow-up.
 
