@@ -26,6 +26,12 @@ final class DiagnosticRing {
     private JsonObject restrictedStartup=new JsonObject();
     private long connectStartedAt;
     private final ArrayDeque<JsonObject> restrictedHistory=new ArrayDeque<>();
+    private final ArrayDeque<JsonObject> awgHistory=new ArrayDeque<>();
+    private long awgOmitted;
+    synchronized void awg(JsonObject sample){
+        if(sample==null||sample.toString().length()>8192)return;
+        awgHistory.addLast(AwgDiagnosticSample.safe(sample));while(awgHistory.size()>16){awgHistory.removeFirst();awgOmitted++;}
+    }
     private String connectionId=UUID.randomUUID().toString(),incidentId=UUID.randomUUID().toString();
     private String state="DISCONNECTED",network="UNKNOWN",readiness="UNKNOWN",bootstrap="UNKNOWN";
     private boolean vpn;
@@ -210,6 +216,8 @@ final class DiagnosticRing {
         result.add("restricted_session",restrictedSession.deepCopy());
         result.add("restricted_startup",restrictedStartup.deepCopy());
         result.add("readiness_fetch",readinessFetch.deepCopy());
+        JsonArray awg=new JsonArray();for(JsonObject sample:awgHistory)awg.add(sample.deepCopy());result.add("awg_history",awg);
+        result.addProperty("awg_omitted_samples",awgOmitted);
         JsonArray history=new JsonArray();for(JsonObject session:restrictedHistory)history.add(session.deepCopy());result.add("restricted_history",history);
         JsonArray recent=new JsonArray();for(JsonObject event:events)recent.add(event.deepCopy());result.add("events",recent);return DiagnosticRecordBudget.apply(result);
     }

@@ -23,6 +23,29 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+### PRODUCTION AWG INCIDENT — current21December14:17UTC, Android diagnostics prepared
+
+Selected Android follow-up preserves the completed native four-route control; no new
+server trial. Separate support-device reads confirm NL1 assignment and allowed peers,
+not delivery from either phone. Fresh device-A metadata reports beta126/WIFI/AWG
+preference/DISCONNECTED; device-B technical metadata absent. Keep these records separate.
+
+Fresh public APK hash/signature/library checks and exact126 source review show no
+parameter-dropping defect. Added bounded manual diagnostic samples on the explicit AWG
+path, with no automatic-upload expansion or change to connection/health criteria.
+SOURCE tests and Java/API compilation pass; Android Keystore/VpnService/JNI execution
+and actual installed phone profile remain NOT_RUN because ADB has no attached device.
+Current source version127 is not the publicly distributed126; no new APK is published.
+
+Next gate: build/package and own-device validation of the diagnostic candidate before
+any release; then one consented affected-device attempt with matched node, UTC window,
+native endpoint/handshake/deltas and independent exact-peer server observations.
+Backend UP or native TX alone does not prove outbound underlay UDP. If server ingress
+is absent without a source-side send observation, client-versus-network stays UNKNOWN.
+No rollback, parameter/port change, restart, relay/R2 or staging continuation authorized
+by this source result. Fresh strict14:10:49 confirms CRL27642 through17:53:14UTC;
+the Russian incident remains OPEN. See [scope/tests/next attempt](releases/2026-12-21-android-awg-diagnostics.md).
+
 ### PRODUCTION AWG INCIDENT — current21December13:47UTC, controlled matrix complete
 
 Selected work proceeds without waiting for a phone: four sequential EU/RU→NL1/NL2

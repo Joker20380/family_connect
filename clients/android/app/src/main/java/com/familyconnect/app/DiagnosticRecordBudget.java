@@ -25,6 +25,7 @@ final class DiagnosticRecordBudget {
         JsonObject current=record.getAsJsonObject("restricted_session");
         if(current!=null)budget.session(current,"restricted_session");
         budget.trim(record,"events","events");
+        budget.trim(record,"awg_history","awg_history");
         return record;
     }
     private void session(JsonObject session,String path){

@@ -5,6 +5,17 @@ import java.nio.charset.StandardCharsets;
 import org.amnezia.awg.config.Config;
 import static org.junit.Assert.*;
 public class Awg31ProfileTest {
+    @Test public void appInterfaceReparsePreservesAllAwgFields()throws Exception{
+        String profile=profile().replace("[Peer]","I2 = <r 10>\nI3 = <rd 12>\nI4 = <rc 14>\nI5 = <t>\n[Peer]");
+        Config original=parse(profile);
+        for(String field:new String[]{"jc","jmin","jmax","s1","s2","s3","s4","h1","h2","h3","h4","i1","i2","i3","i4","i5","header_protection_key","content_padding_addition","random_trailers","disable_cookies"})
+            assertTrue(field,original.toAwgUserspaceString().contains(field+"="));
+        for(String policy:new String[]{"","IncludedApplications = com.example.own\n","ExcludedApplications = com.example.own\n"}){
+            var face=org.amnezia.awg.config.Interface.parse(java.util.List.of((original.getInterface().toAwgQuickString()+policy).split("\n")));
+            Config reparsed=new Config.Builder().setInterface(face).addPeers(original.getPeers()).build();
+            assertEquals(original.toAwgUserspaceString(),reparsed.toAwgUserspaceString());
+        }
+    }
     static final String KEY="AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=";
     static String profile(){return AwgProfileTest.profile().replace("S1 = 17","S1 = 16").replace("S2 = 29","S2 = 16").replace("S3 = 3","S3 = 16").replace("S4 = 9","S4 = 16").replace("1001-1010","1").replace("2001-2010","2").replace("3001-3010","3").replace("4001-4010","4").replace("[Peer]","HeaderProtectionKey = "+KEY+"\nContentPaddingAddition = 0-32\nRandomTrailers = true\nDisableCookies = false\n[Peer]");}
     static Config parse(String p)throws Exception{return Config.parse(new ByteArrayInputStream(ProfileValidator.validate(p,Transport.AWG).getBytes(StandardCharsets.UTF_8)));}

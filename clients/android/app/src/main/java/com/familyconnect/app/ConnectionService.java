@@ -185,6 +185,7 @@ public final class ConnectionService extends Service {
     private void cancel(){interruptWork();ConnectionTerminal.VPN.end(terminalAttempt,failed?ConnectionTerminal.Stage.FAILED:ConnectionTerminal.Stage.CANCELLED,false);status="disconnecting";healthStatus="off";}
     private void schedule(Runnable action,int seconds){if(!stopping&&!closing)pending=worker.schedule(()->owned(action),seconds,TimeUnit.SECONDS);}
     private boolean cleanup(){
+        sampleAwg("BEFORE_CLOSE");
         managedExpiry=0;Runnable lease=leaseTask;if(lease!=null){main.removeCallbacks(lease);leaseTask=null;}ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();
         ++generation;sessionId=sessionCounter.incrementAndGet();vpnSource=null;healthStatus="off";if(pending!=null)pending.cancel(false);if(health!=null){health.cancel();health=null;}
         try{if(engine!=null){engine.down();engine=null;}automaticConnection=null;
@@ -235,6 +236,7 @@ public final class ConnectionService extends Service {
         observedGateway=TechnicalMetadataSnapshot.gateway(connectionGateway);
         if(stopping||closing){stopConnection();return;}
         health=new VpnHealth(this,applications.routesOwnUid()?null:engine::probeDns);if(!controlApplying)schedule(()->probe(token),1);
+        sampleAwg("STARTED");
         if(!automatic&&!controlApplying){status="on";ConnectionTerminal.VPN.end(terminalAttempt,ConnectionTerminal.Stage.VPN_READY,true);main.post(this::notifyState);}
     }
     private void startRestricted(String control)throws Exception{
@@ -263,9 +265,36 @@ public final class ConnectionService extends Service {
         boolean good=health.check(source);
         if(token!=generation||stopping||closing)return;
         healthStatus=good?"ok":"unavailable";
+        sampleAwg("HEALTH");
         status="on";
         main.post(this::notifyState);
         schedule(()->probe(token),good?15:5);
+    }
+    private void sampleAwg(String phase){
+        try{
+            if(engine==null||!"awg".equals(activeTransport))return;
+            com.google.gson.JsonObject sample=engine.awgDiagnostic(System.currentTimeMillis(),android.os.SystemClock.elapsedRealtime());
+            if(sample==null)return;
+            sample.addProperty("phase",AwgDiagnosticSample.choice(phase,"STARTED","HEALTH","BEFORE_CLOSE"));
+            sample.addProperty("gateway",TechnicalMetadataSnapshot.gateway(connectionGateway));
+            sample.addProperty("dns_health",AwgDiagnosticSample.choice(healthStatus,"ok","unavailable","checking","off"));
+            sample.addProperty("vpn_network_status","UNAVAILABLE");
+            try{
+                android.net.Network network=health==null?null:health.find(source);
+                android.net.ConnectivityManager manager=getSystemService(android.net.ConnectivityManager.class);
+                android.net.LinkProperties links=network==null?null:manager.getLinkProperties(network);
+                if(links!=null){
+                    java.util.List<String> routes=new java.util.ArrayList<>(),dns=new java.util.ArrayList<>();
+                    for(android.net.RouteInfo entry:links.getRoutes())routes.add(entry.getDestination().toString());
+                    for(java.net.InetAddress entry:links.getDnsServers())dns.add(entry.getHostAddress());
+                    if(network.equals(health.find(source))){
+                        sample.add("vpn_routes",AwgDiagnosticSample.networkValues(routes,true));sample.add("vpn_dns",AwgDiagnosticSample.networkValues(dns,false));
+                        sample.addProperty("vpn_network_status","OBSERVED");
+                    }else sample.addProperty("vpn_network_status","CHANGED");
+                }
+            }catch(Exception unavailable){}
+            Diagnostics.awg(this,sample);
+        }catch(Exception|LinkageError unavailable){}
     }
     private void armLease(long expiry){
         Runnable previous=leaseTask;if(previous!=null)main.removeCallbacks(previous);

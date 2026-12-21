@@ -1,5 +1,34 @@
 # Текущее состояние / Current state
 
+## Current21December14:17 — Android AWG source check; device/network boundary OPEN
+
+The distributed beta126 APK was freshly downloaded: accepted SHA256 and beta signer
+match; APK v2/v3 signatures verify. Its ARM64 AWG library matches the embedded build
+manifest. Exact published-source checks and Config/Interface round-trip tests find no
+AWG parameter loss. This is not validation of a customer's installed APK or profile.
+The existing EU/RU→NL1/NL2 native PASS is retained without another network run.
+
+Two supplied support devices were read independently: both assigned NL1, not revoked,
+registered/applied/allowed there; their handshakes are distinct historical observations.
+Only device A has a fresh14:07 metadata sample: beta126, Wi-Fi, AWG preference,
+DISCONNECTED; device B has no current technical metadata row. No Russian successful
+session, attributable UDP send or intentional filtering is established.
+
+Prepared a source-only, allowlisted manual AWG diagnostic export: selected node,
+native endpoint/backend handle state, handshake, RX/TX/deltas, monotonic/UTC sample
+identity, VPN routes/DNS and the existing DNS health result. No new traffic probes,
+transport settings or automatic-upload fields. Bounded history and privacy tests pass;
+37 targeted JVM tests,14 tests against published126 sources, full Java/API35 compile
+and resource compile/link pass within the documented non-device scope. No connected
+ADB device; phone test NOT_RUN. No APK release/install/version change.
+
+Fresh bounded strict14:10:49: scheduled-1797861167-faff97f4c88ccc6e,
+COMMITTED/CLEANED3/3, no owners, CRL27642, verified trust/materials/directories;
+leaf/CRL expiry21Dec17:53:14UTC. Both timers waiting; no manual renewal. Accepted
+OWNER deadline remains22Dec07:53:59. Next: authorized candidate APK/device validation
+and one identity-bound Russian attempt, not rollback or relay/R2 continuation.
+See [Android AWG qualification and attempt procedure](releases/2026-12-21-android-awg-diagnostics.md).
+
 ## Current21December13:47 — controlled AWG EU/RU matrix passes; Russian incident OPEN
 
 Four sequential real native AWG tests pass: EU→NL1, RU→NL1, EU→NL2, RU→NL2.
