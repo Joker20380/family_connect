@@ -1,6 +1,8 @@
 # Documentation
 
-[21December current: server-owned relay component qualified on real isolated systemd/SSH;
+[21December current: server relay four-consumer integration and staging qualification](releases/2026-12-21-server-relay-integration.md).
+
+[21December: server-owned relay component qualified on real isolated systemd/SSH;
 RU authority retained, no production apply or laptop-off acceptance](releases/2026-12-21-server-autonomy-closure.md).
 
 [21December: finite continuity confirmed, consumer reader v3 qualified; one consumed KVM diagnostic

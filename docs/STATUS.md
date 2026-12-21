@@ -1,5 +1,27 @@
 # Текущее состояние / Current state
 
+## Current21December09:57 — server relay integration, production staging NOT_APPLIED
+
+FC-SERVER-RELAY-INTEGRATION-STAGING-R1 continues in the same worktree. Bounded accepted NEW
+adapter reads09:31/09:44 confirm NL1 root TCP reachability to RU, NL2 and its own public SSH
+address (self-route via lo, source185.10.158.212). This is not service-UID/grant/egress admission.
+Current renewal still uses candidatee286fc42 through the unchanged serializer; directory uses
+baseline, load is UID994/GID982, HTTP is root. Existing finite grants are not server lifetime.
+
+New versioned consumer adapter preserves exact four caller argv, end-to-end targets/pins and
+role credentials while binding configurable relay ports; it has no direct-SSH fallback or RPC
+retry. Its executable qualification profile is isolated-only, not production authorization.
+76 targeted source/legacy tests pass. Fresh network-none systemd/SSH fixture native14 passes:
+actual candidate timer issuance COMMITTED/CLEANED3/3 with native independent verification;
+signed directory snapshots of both NL; real load monitor at994:982; actual pinned HTTP archive
+through register receiver, disposable DB, paid state, AWG and Xray on NL1. No synthetic final PASS.
+One system manager/shared kernel, fixture sudo envelope/publisher and NL1-only native HTTP remain
+explicit differences; full directory service entrypoint and remaining lifecycle/staging work continue.
+Previous fixture setup failures/UNKNOWN are retained, never resumed. No production mutations,
+VM, image build or R2 attempt. Last production material proof remains08:23:57/CRL27640,
+expiry12:23:03/due10:53:03; new preimages are not a fresh material/client PASS.
+See [integration report](releases/2026-12-21-server-relay-integration.md).
+
 ## Current21December09:16 — server autonomy: transport component qualified, production NO_GO
 
 FC-SERVER-AUTONOMY-CLOSURE-R1 selects a server-owned relay while retaining RU coordinator,

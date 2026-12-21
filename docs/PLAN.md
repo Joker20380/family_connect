@@ -23,6 +23,27 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+### FC-SERVER-RELAY-INTEGRATION-STAGING-R1 — selected21December09:30UTC
+
+Continue retained-RU authority/server-relay decision, not R2. Work sequentially in the existing
+worktree: bounded production network/preimage reads → versioned four-consumer adapter and real
+isolated SSH handlers → bounded-outage/lifecycle qualification → immutable transport-only staging
+review. Production staging, consumer cutover, reboot, new VM and application-RPC replay are not
+authorized in this block. Frozen adapters and all historical receipts remain unchanged.
+
+09:31UTC accepted NEW operator path observes root TCP SSH banners for NL1→RU/NL1/NL2.
+NL1→NL1 uses its public address185.10.158.212 via lo, source185.10.158.212; other legs use eth0.
+This establishes only root namespace reachability, not the proposed service UID, egress or grants.
+Current renewal ExecStart still names candidatee286fc42 via the unchanged serializer; directory
+names its baseline runtime. Exact private unit/config/host-key preimages are retained separately.
+The final gate is tested install/readback/cleanup commands with concrete custody and stop rules;
+SOURCE or root connectivity alone cannot produce READY_TO_APPLY or laptop-off acceptance.
+
+09:57 checkpoint: new isolated versioned four-consumer adapter,76 targeted tests and native14
+systemd/SSH fixture pass candidate timer issuance/native terminal, both NL snapshots, load994:982
+and actual NL1 HTTP→register→paid state/AWG/Xray. Full directory entrypoint, lifecycle and exact
+staging commands remain selected work, not permission for production effects. No VM/image build.
+
 ### FC-SERVER-AUTONOMY-CLOSURE-R1 — selected21December09:03UTC
 
 Decision map (SOURCE/offline work authorized; no new KVM, production apply or natural-run):
