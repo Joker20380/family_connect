@@ -1,5 +1,44 @@
 # 21 December — emergency MESH service verification
 
+## Owner registration continuation — 23:24UTC, identity binding unresolved
+
+User-selected priority is the Belgian owner's current registration, not another generic
+public MESH test. User reports Support ID unavailable even after refresh. No Russian device,
+test identity, latest-created row, IP/model/name or old owner installation is substituted.
+New versus retained identity, activation and MESH admission remain **UNDETERMINED**.
+
+Fresh read-only observations:
+
+- Actual RU `family-connect-friends-http-candidate.service`: PID1639349, active,
+  NRestarts0, port18086, default access root. Process-selected archive SHA256
+  `58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627` contains the
+  support handler. This HTTP archive is separate from the retained renewal baseline.
+- Query-only registry read:83 devices, all assigned a Support ID. No inventory repair
+  predicate is established. An unregistered identity on the phone is not excluded.
+- Nginx configuration check succeeds and routes support/challenge/activate to18086.
+  Configuration read is not proof of every loaded worker directive. Live public GET on
+  the support path returns405 with TLS verification0; backend GET returns501. Neither
+  read exercises authenticated POST, consumes a nonce or demonstrates phone connectivity.
+- Installed handler suppresses ordinary access logging and returns generic503 for most
+  internal failures; ordinary support rejection cannot be reconstructed from that source.
+  Two bounded journal reads expire at12s/20s; empty retained counts are **not** absence
+  of errors. Bounded container-log parsing finds no attributable support exchange.
+- Read-only gate snapshot23:24:32UTC: expected lock-file modes, no observed held locks,
+  35446 existing pending markers. Pending is not a proven active writer or a demonstrated
+  cause of this refresh failure. No markers, ledger or locks are removed or rewritten.
+- Local support worker is failed, MainPID0, exit78; its IPC socket check does not confirm
+  availability. Do not promise support-chat correlation without qualifying that path.
+  This separate observation is not attributed to the phone's Support ID or MESH failure.
+- Laptop mesh OWNER remains active, PID708817, NRestarts1. No service restart, issuance,
+  profile/identity/permission change, API POST, phone diagnostics, ADB or VPN attempt.
+
+Private readbacks and retained source inspection are under
+`state-client-build/owner-registration-20261222/`, excluded from Git. No repair, new build,
+deployment or rollback occurs; there is no new acceptance PASS. Next establish the current
+owner identity through authenticated evidence and distinguish the failed refresh's network
+and registration boundary. Do not require repeating an unavailable Support ID or assume
+that re-registration completed merely because an invitation was opened.
+
 ## Current continuation — 22:55UTC, reverse delivery localized, incident OPEN
 
 The requested service restoration is **not complete**. No phone/ADB/APK work, delegation,

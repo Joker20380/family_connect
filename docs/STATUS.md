@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**21 December23:24UTC — owner re-registration investigation OPEN / CURRENT_DEVICE_UNBOUND.**
+Owner reports that Support ID refresh also fails after re-registration. No current owner
+Support ID or authenticated replacement-identity binding is available; Russian devices and
+the test identity are not substitutes. Fresh RU installed HTTP archive exposes the support
+route; all83 registry devices have assigned Support IDs. This does not prove that the phone's
+current identity is registered. Public unauthenticated GET returns405 with valid TLS;
+loopback GET501 proves only listener response, not successful authenticated issuance.
+Ordinary handler access logging is disabled; bounded journal reads time out. No historical
+request attribution or exact rejection reason is claimed. Gate lock snapshot has no held
+locks, but35446 existing pending markers remain untouched, not reclassified as clean.
+Local support worker is failed/exit78, so support-chat delivery is not offered as verified.
+Mesh OWNER remains active with unchanged PID/restart count; no production writes/restarts,
+registration changes, Android/ADB work or new VPN attempt. Next: establish an authenticated
+current owner-device binding and the failed refresh boundary, without guessing by IP/time.
+[Read-only registration checkpoint](releases/2026-12-21-mesh-emergency.md).
+
 **21 December22:55UTC — MESH-EMERGENCY-20261221 OPEN: reverse MESH delivery delay localized, no service repair claimed.**
 Fresh strict read confirms CRL27645/COMMITTED/CLEANED current, e9fd baseline and valid
 materials through22December02:08:06UTC; due00:38:06. OWNER/service agent, four consumer

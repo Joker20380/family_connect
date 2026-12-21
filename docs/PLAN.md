@@ -2,6 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
+**OWNER-REGISTRATION-20261221 — user-selected; OPEN / CURRENT_DEVICE_UNBOUND.**
+Takes priority over further generic MESH tests. Dependencies: authenticated current owner
+registration binding, installed API and current policy; historical owner records are not
+proof of a replacement identity. Gate: activation/invite/revocation, all_activated-aware
+MESH eligibility, family/revision/subscription, exact challenge/delivery/ACK and recipient,
+then gateway authentication for this device. Recover only a proven mismatch via the native
+mechanism; never revoke the old identity or bypass admission to unblock investigation.
+23:24UTC: user cannot obtain Support ID even after refresh. Installed support route exists,
+registry inventory has no missing IDs, unauthenticated HTTPS responds; none proves phone
+registration or authenticated route success. Ordinary request logs are disabled; journal
+reads time out. Preserve existing gate pending markers and failed support worker separately,
+without attributing either to this device. OWNER unchanged. Need current-device binding and
+failed-refresh evidence, not another identity's PASS. No new VPN/ADB/APK work.
+
 **MESH-EMERGENCY-20261221 — user-selected; OPEN / PUBLIC_DATA_AVAILABLE / SUSTAINED_LATENCY_GATE_FAILED.**
 Gate: fresh control/material/terminal checks, a technically justified repair, then own existing
 identity through public NL1 profile/bootstrap/Family auth/DNS A+AAAA/HTTPS/egress and bounded
