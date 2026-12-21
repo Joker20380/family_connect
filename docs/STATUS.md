@@ -1,5 +1,25 @@
 # Текущее состояние / Current state
 
+## Current21December14:47 — private signed AWG diagnostic beta128 READY_FOR_OWN_DEVICE
+
+Built from the exact published beta126 source plus the diagnostic delta at e3fa304a,
+not from the whole current127 tree. APK65ac3934, com.familyconnect.app.friends,
+versionCode128, same beta signer67a90d1b; v2/v3 and16KiB zip alignment verify.
+All12 native libraries and97 assets are byte-identical to public126. Effective manifest
+diff is only versionCode/versionName; no profile, routing, MESH or AWG setting changes.
+Bounded history survives the tested new-process/readiness/save/export sequence without
+changing attempt/timestamps; physical class is per-sample or UNKNOWN.40 JVM checks pass
+against the actual compiled capsule classes;58 source/packaging checks pass. The CI
+historical-source pin refusal is reproduced and closed by reversing a separately pinned
+diagnostic delta before the unchanged historical checks, not rewriting accepted hashes.
+
+APK is privately signed, NOT published or installed. ADB remains empty; real Android
+handshake/DNS/HTTPS and connected/disconnected/restarted export acceptance NOT_RUN.
+Only device action remains: connect/authorize the own Android for a same-signer in-place
+update and one normal NL1/AWG test. Public beta126/catalog9 and production remain unchanged.
+Last strict is still14:10:49, CRL27642/expiry17:53:14UTC; no new strict claimed.
+See [package, checksums and device procedure](releases/2026-12-21-android-awg-diagnostics.md#private-diagnostic-beta128-package).
+
 ## Current21December14:35 — AWG history restart fix; diagnostic packaging in progress
 
 New-process initialization restores only bounded allowlisted AWG observations before

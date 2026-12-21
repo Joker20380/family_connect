@@ -1,0 +1,376 @@
+diff --git a/clients/android/app/src/main/java/com/familyconnect/app/AwgDiagnosticSample.java b/clients/android/app/src/main/java/com/familyconnect/app/AwgDiagnosticSample.java
+new file mode 100644
+index 00000000..578d7d10
+--- /dev/null
++++ b/clients/android/app/src/main/java/com/familyconnect/app/AwgDiagnosticSample.java
+@@ -0,0 +1,105 @@
++package com.familyconnect.app;
++
++import com.google.gson.JsonArray;
++import com.google.gson.JsonObject;
++import java.util.Arrays;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.UUID;
++
++final class AwgDiagnosticSample {
++    private final String peer;
++    private final String attempt=UUID.randomUUID().toString();
++    private long sequence,previousRx=-1,previousTx=-1,previousMono=-1;
++    AwgDiagnosticSample(String peer){this.peer=peer;}
++    static String choice(String value,String... choices){return Arrays.asList(choices).contains(value)?value:"UNKNOWN";}
++    static boolean address(String value){
++        if(value==null||value.length()>45)return false;
++        if(value.contains(":")){
++            if(!value.matches("[0-9a-fA-F:]+"))return false;
++            String[] halves=value.split("::",-1);if(halves.length>2)return false;int groups=0;
++            for(String half:halves){if(half.isEmpty())continue;for(String group:half.split(":",-1)){if(!group.matches("[0-9a-fA-F]{1,4}"))return false;groups++;}}
++            return halves.length==2?groups<8:groups==8;
++        }
++        String[] parts=value.split("\\.",-1);if(parts.length!=4)return false;
++        for(String part:parts)try{if(!part.matches("[0-9]{1,3}")||Integer.parseInt(part)>255)return false;}catch(NumberFormatException invalid){return false;}
++        return true;
++    }
++    static boolean endpoint(String value){
++        if(value==null||value.length()>54)return false;
++        int separator=value.lastIndexOf(':');if(separator<1)return false;
++        String host=value.substring(0,separator),port=value.substring(separator+1);
++        if(host.startsWith("[")&&host.endsWith("]"))host=host.substring(1,host.length()-1);
++        try{return address(host)&&port.matches("[0-9]{1,5}")&&Integer.parseInt(port)>0&&Integer.parseInt(port)<=65535;}catch(NumberFormatException invalid){return false;}
++    }
++    private static long number(Map<String,String> values,String key){
++        String value=values.get(key);if(value==null||!value.matches("[0-9]{1,16}"))throw new IllegalArgumentException();
++        long result=Long.parseLong(value);if(result>9007199254740991L)throw new IllegalArgumentException();return result;
++    }
++    synchronized JsonObject sample(String raw,long wall,long monotonic,boolean active){
++        JsonObject result=new JsonObject();result.addProperty("schema",1);result.addProperty("attempt",attempt);
++        result.addProperty("sequence",++sequence);result.addProperty("observed_at_ms",wall);result.addProperty("elapsed_realtime_ms",monotonic);
++        result.addProperty("backend_state",active?"UP":"DOWN");result.addProperty("status","UNAVAILABLE");
++        try{
++            if(!active||raw==null||raw.length()>131072)throw new IllegalArgumentException();
++            Map<String,String> values=new HashMap<>();boolean inPeer=false;
++            for(String line:raw.split("\n")){
++                int separator=line.indexOf('=');if(separator<0)continue;
++                String key=line.substring(0,separator),value=line.substring(separator+1);
++                if(key.equals("public_key")){if(inPeer||!peer.equals(value))throw new IllegalArgumentException();inPeer=true;}
++                if(inPeer&&Arrays.asList("endpoint","rx_bytes","tx_bytes","last_handshake_time_sec","last_handshake_time_nsec").contains(key))
++                    if(values.put(key,value)!=null)throw new IllegalArgumentException();
++            }
++            if(!inPeer||!endpoint(values.get("endpoint")))throw new IllegalArgumentException();
++            long rx=number(values,"rx_bytes"),tx=number(values,"tx_bytes"),seconds=number(values,"last_handshake_time_sec"),nanos=number(values,"last_handshake_time_nsec");
++            if(nanos>=1000000000L||seconds>9007199254740L)throw new IllegalArgumentException();
++            result.addProperty("status","OBSERVED");result.addProperty("endpoint",values.get("endpoint"));
++            result.addProperty("rx_bytes",rx);result.addProperty("tx_bytes",tx);
++            result.addProperty("last_handshake_ms",seconds*1000+nanos/1000000);
++            if(previousMono>=0&&monotonic>previousMono&&rx>=previousRx&&tx>=previousTx){
++                result.addProperty("delta_rx_bytes",rx-previousRx);result.addProperty("delta_tx_bytes",tx-previousTx);
++                result.addProperty("delta_elapsed_ms",monotonic-previousMono);
++            }
++            previousRx=rx;previousTx=tx;previousMono=monotonic;
++        }catch(RuntimeException invalid){previousRx=previousTx=previousMono=-1;}
++        return result;
++    }
++    static JsonArray networkValues(Iterable<String> values,boolean routes){
++        JsonArray result=new JsonArray();int count=0;
++        for(String value:values){
++            if(++count>16)break;
++            String[] parts=value.split("/",-1);
++            if(!routes&&parts.length==1&&address(value))result.add(value);
++            if(routes&&parts.length==2&&address(parts[0]))try{
++                int prefix=Integer.parseInt(parts[1]);if(prefix>=0&&prefix<=(parts[0].contains(":")?128:32))result.add(value);
++            }catch(NumberFormatException invalid){}
++        }
++        return result;
++    }
++    static JsonObject safe(JsonObject input){
++        JsonObject result=new JsonObject();result.addProperty("schema",1);
++        if(input==null)return result;
++        for(String key:new String[]{"sequence","observed_at_ms","elapsed_realtime_ms","rx_bytes","tx_bytes","last_handshake_ms","delta_rx_bytes","delta_tx_bytes","delta_elapsed_ms","physical_network_observed_at_ms","physical_network_elapsed_realtime_ms"}){
++            try{var value=input.get(key);if(value!=null&&value.isJsonPrimitive()&&value.getAsJsonPrimitive().isNumber()){
++                long number=value.getAsBigDecimal().longValueExact();if(number>=0&&number<=9007199254740991L)result.addProperty(key,number);
++            }}catch(RuntimeException invalid){}
++        }
++        for(String[] field:new String[][]{{"status","OBSERVED","UNAVAILABLE"},{"backend_state","UP","DOWN"},
++                {"phase","STARTED","HEALTH","BEFORE_CLOSE"},{"gateway","gateway-ru","nl-amsterdam-1","nl-amsterdam-2"},
++                {"dns_health","ok","unavailable","checking","off"},{"vpn_network_status","OBSERVED","UNAVAILABLE","CHANGED"},
++                {"record_origin","CAPTURED_IN_PROCESS","RESTORED_HISTORY"},{"physical_network_status","OBSERVED","UNKNOWN"},
++                {"physical_network_class","WIFI","CELLULAR","ETHERNET","UNKNOWN"},{"physical_network_source","VPN_CAPABILITIES","UNKNOWN"}}){
++            var value=input.get(field[0]);String text=value!=null&&value.isJsonPrimitive()&&value.getAsJsonPrimitive().isString()?value.getAsString():null;
++            result.addProperty(field[0],choice(text,Arrays.copyOfRange(field,1,field.length)));
++        }
++        var attempt=input.get("attempt");if(attempt!=null&&attempt.isJsonPrimitive()&&attempt.getAsJsonPrimitive().isString()&&attempt.getAsString().matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"))result.add("attempt",attempt);
++        var endpoint=input.get("endpoint");if(endpoint!=null&&endpoint.isJsonPrimitive()&&endpoint.getAsJsonPrimitive().isString()&&endpoint(endpoint.getAsString()))result.add("endpoint",endpoint);
++        for(String key:new String[]{"vpn_routes","vpn_dns"}){
++            var values=input.get(key);if(values==null||!values.isJsonArray())continue;
++            java.util.List<String> strings=new java.util.ArrayList<>();int count=0;
++            for(var value:values.getAsJsonArray()){if(++count>16)break;if(value.isJsonPrimitive()&&value.getAsJsonPrimitive().isString())strings.add(value.getAsString());}
++            result.add(key,networkValues(strings,key.equals("vpn_routes")));
++        }
++        return result;
++    }
++}
+diff --git a/clients/android/app/src/main/java/com/familyconnect/app/AwgNetworkObservation.java b/clients/android/app/src/main/java/com/familyconnect/app/AwgNetworkObservation.java
+new file mode 100644
+index 00000000..8148d367
+--- /dev/null
++++ b/clients/android/app/src/main/java/com/familyconnect/app/AwgNetworkObservation.java
+@@ -0,0 +1,15 @@
++package com.familyconnect.app;
++
++import com.google.gson.JsonObject;
++
++final class AwgNetworkObservation {
++    static void attach(JsonObject sample,boolean ownVpn,boolean stable,int physicalMask,long wall,long monotonic){
++        sample.addProperty("physical_network_observed_at_ms",wall);
++        sample.addProperty("physical_network_elapsed_realtime_ms",monotonic);
++        String kind=physicalMask==1?"WIFI":physicalMask==2?"CELLULAR":physicalMask==4?"ETHERNET":"UNKNOWN";
++        boolean observed=ownVpn&&stable&&!kind.equals("UNKNOWN");
++        sample.addProperty("physical_network_class",observed?kind:"UNKNOWN");
++        sample.addProperty("physical_network_status",observed?"OBSERVED":"UNKNOWN");
++        sample.addProperty("physical_network_source",observed?"VPN_CAPABILITIES":"UNKNOWN");
++    }
++}
+diff --git a/clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java b/clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java
+index 672fa5df..0bffe509 100644
+--- a/clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java
++++ b/clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java
+@@ -185,6 +185,7 @@ public final class ConnectionService extends Service {
+     private void cancel(){interruptWork();ConnectionTerminal.VPN.end(terminalAttempt,failed?ConnectionTerminal.Stage.FAILED:ConnectionTerminal.Stage.CANCELLED,false);status="disconnecting";healthStatus="off";}
+     private void schedule(Runnable action,int seconds){if(!stopping&&!closing)pending=worker.schedule(()->owned(action),seconds,TimeUnit.SECONDS);}
+     private boolean cleanup(){
++        sampleAwg("BEFORE_CLOSE");
+         managedExpiry=0;Runnable lease=leaseTask;if(lease!=null){main.removeCallbacks(lease);leaseTask=null;}ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();
+         ++generation;sessionId=sessionCounter.incrementAndGet();vpnSource=null;healthStatus="off";if(pending!=null)pending.cancel(false);if(health!=null){health.cancel();health=null;}
+         try{if(engine!=null){engine.down();engine=null;}automaticConnection=null;
+@@ -235,6 +236,7 @@ public final class ConnectionService extends Service {
+         observedGateway=TechnicalMetadataSnapshot.gateway(connectionGateway);
+         if(stopping||closing){stopConnection();return;}
+         health=new VpnHealth(this,applications.routesOwnUid()?null:engine::probeDns);if(!controlApplying)schedule(()->probe(token),1);
++        sampleAwg("STARTED");
+         if(!automatic&&!controlApplying){status="on";ConnectionTerminal.VPN.end(terminalAttempt,ConnectionTerminal.Stage.VPN_READY,true);main.post(this::notifyState);}
+     }
+     private void startRestricted(String control)throws Exception{
+@@ -263,10 +265,46 @@ public final class ConnectionService extends Service {
+         boolean good=health.check(source);
+         if(token!=generation||stopping||closing)return;
+         healthStatus=good?"ok":"unavailable";
++        sampleAwg("HEALTH");
+         status="on";
+         main.post(this::notifyState);
+         schedule(()->probe(token),good?15:5);
+     }
++    private void sampleAwg(String phase){
++        try{
++            if(engine==null||!"awg".equals(activeTransport))return;
++            com.google.gson.JsonObject sample=engine.awgDiagnostic(System.currentTimeMillis(),android.os.SystemClock.elapsedRealtime());
++            if(sample==null)return;
++            sample.addProperty("phase",AwgDiagnosticSample.choice(phase,"STARTED","HEALTH","BEFORE_CLOSE"));
++            sample.addProperty("gateway",TechnicalMetadataSnapshot.gateway(connectionGateway));
++            sample.addProperty("dns_health",AwgDiagnosticSample.choice(healthStatus,"ok","unavailable","checking","off"));
++            sample.addProperty("vpn_network_status","UNAVAILABLE");
++            AwgNetworkObservation.attach(sample,false,false,0,System.currentTimeMillis(),android.os.SystemClock.elapsedRealtime());
++            try{
++                android.net.Network network=health==null?null:health.find(source);
++                android.net.ConnectivityManager manager=getSystemService(android.net.ConnectivityManager.class);
++                android.net.NetworkCapabilities before=network==null?null:manager.getNetworkCapabilities(network);
++                android.net.LinkProperties links=network==null?null:manager.getLinkProperties(network);
++                if(links!=null){
++                    java.util.List<String> routes=new java.util.ArrayList<>(),dns=new java.util.ArrayList<>();
++                    for(android.net.RouteInfo entry:links.getRoutes())routes.add(entry.getDestination().toString());
++                    for(java.net.InetAddress entry:links.getDnsServers())dns.add(entry.getHostAddress());
++                    if(network.equals(health.find(source))){
++                        sample.add("vpn_routes",AwgDiagnosticSample.networkValues(routes,true));sample.add("vpn_dns",AwgDiagnosticSample.networkValues(dns,false));
++                        sample.addProperty("vpn_network_status","OBSERVED");
++                    }else sample.addProperty("vpn_network_status","CHANGED");
++                }
++                android.net.NetworkCapabilities after=network==null?null:manager.getNetworkCapabilities(network);
++                boolean own=before!=null&&before.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN);
++                boolean stable=own&&before.equals(after)&&network.equals(health.find(source));
++                int mask=before==null?0:(before.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)?1:0)
++                    |(before.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)?2:0)
++                    |(before.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)?4:0);
++                AwgNetworkObservation.attach(sample,own,stable,mask,System.currentTimeMillis(),android.os.SystemClock.elapsedRealtime());
++            }catch(Exception unavailable){}
++            Diagnostics.awg(this,sample);
++        }catch(Exception|LinkageError unavailable){}
++    }
+     private void armLease(long expiry){
+         Runnable previous=leaseTask;if(previous!=null)main.removeCallbacks(previous);
+         leaseTask=null;if(expiry==0)return;final long token=generation;
+diff --git a/clients/android/app/src/main/java/com/familyconnect/app/DiagnosticRecordBudget.java b/clients/android/app/src/main/java/com/familyconnect/app/DiagnosticRecordBudget.java
+index ffe7c4f8..b71fdd04 100644
+--- a/clients/android/app/src/main/java/com/familyconnect/app/DiagnosticRecordBudget.java
++++ b/clients/android/app/src/main/java/com/familyconnect/app/DiagnosticRecordBudget.java
+@@ -25,6 +25,7 @@ final class DiagnosticRecordBudget {
+         JsonObject current=record.getAsJsonObject("restricted_session");
+         if(current!=null)budget.session(current,"restricted_session");
+         budget.trim(record,"events","events");
++        budget.trim(record,"awg_history","awg_history");
+         return record;
+     }
+     private void session(JsonObject session,String path){
+diff --git a/clients/android/app/src/main/java/com/familyconnect/app/DiagnosticRing.java b/clients/android/app/src/main/java/com/familyconnect/app/DiagnosticRing.java
+index 7a325cd3..8cb80943 100644
+--- a/clients/android/app/src/main/java/com/familyconnect/app/DiagnosticRing.java
++++ b/clients/android/app/src/main/java/com/familyconnect/app/DiagnosticRing.java
+@@ -26,6 +26,32 @@ final class DiagnosticRing {
+     private JsonObject restrictedStartup=new JsonObject();
+     private long connectStartedAt;
+     private final ArrayDeque<JsonObject> restrictedHistory=new ArrayDeque<>();
++    private final ArrayDeque<JsonObject> awgHistory=new ArrayDeque<>();
++    private long awgOmitted;
++    synchronized void awg(JsonObject sample){
++        if(sample==null||sample.toString().length()>8192)return;
++        JsonObject safe=AwgDiagnosticSample.safe(sample);safe.addProperty("record_origin","CAPTURED_IN_PROCESS");
++        awgHistory.addLast(safe);while(awgHistory.size()>16){awgHistory.removeFirst();awgOmitted++;}
++    }
++    synchronized void restoreAwg(byte[] raw)throws IOException{
++        if(raw.length>RECORD_LIMIT||!awgHistory.isEmpty())throw new IOException("Diagnostic restore bound");
++        try{
++            JsonObject record=JsonParser.parseString(new String(raw,StandardCharsets.UTF_8)).getAsJsonObject();
++            ArrayDeque<JsonObject> restored=new ArrayDeque<>();long omitted=0;
++            if(record.has("awg_omitted_samples"))omitted=record.get("awg_omitted_samples").getAsBigDecimal().longValueExact();
++            if(omitted<0)throw new IllegalArgumentException();
++            if(record.has("awg_history")){
++                JsonArray history=record.getAsJsonArray("awg_history");if(history.size()>16)throw new IllegalArgumentException();
++                for(JsonElement entry:history){
++                    JsonObject safe=AwgDiagnosticSample.safe(entry.getAsJsonObject());
++                    for(String key:new String[]{"attempt","sequence","observed_at_ms","elapsed_realtime_ms"})
++                        if(!safe.has(key))throw new IllegalArgumentException();
++                    safe.addProperty("record_origin","RESTORED_HISTORY");restored.addLast(safe);
++                }
++            }
++            awgHistory.addAll(restored);awgOmitted=omitted;
++        }catch(RuntimeException invalid){throw new IOException("Diagnostic restore invalid",invalid);}
++    }
+     private String connectionId=UUID.randomUUID().toString(),incidentId=UUID.randomUUID().toString();
+     private String state="DISCONNECTED",network="UNKNOWN",readiness="UNKNOWN",bootstrap="UNKNOWN";
+     private boolean vpn;
+@@ -210,6 +236,8 @@ final class DiagnosticRing {
+         result.add("restricted_session",restrictedSession.deepCopy());
+         result.add("restricted_startup",restrictedStartup.deepCopy());
+         result.add("readiness_fetch",readinessFetch.deepCopy());
++        JsonArray awg=new JsonArray();for(JsonObject sample:awgHistory)awg.add(sample.deepCopy());result.add("awg_history",awg);
++        result.addProperty("awg_omitted_samples",awgOmitted);
+         JsonArray history=new JsonArray();for(JsonObject session:restrictedHistory)history.add(session.deepCopy());result.add("restricted_history",history);
+         JsonArray recent=new JsonArray();for(JsonObject event:events)recent.add(event.deepCopy());result.add("events",recent);return DiagnosticRecordBudget.apply(result);
+     }
+diff --git a/clients/android/app/src/main/java/com/familyconnect/app/Diagnostics.java b/clients/android/app/src/main/java/com/familyconnect/app/Diagnostics.java
+index e218650c..09dea496 100644
+--- a/clients/android/app/src/main/java/com/familyconnect/app/Diagnostics.java
++++ b/clients/android/app/src/main/java/com/familyconnect/app/Diagnostics.java
+@@ -16,6 +16,9 @@ final class Diagnostics {
+     private Diagnostics(Context context){
+         this.context=context.getApplicationContext();String support=DeviceSupport.cached(context);
+         ring=new DiagnosticRing(support,BuildConfig.VERSION_NAME,BuildConfig.VERSION_CODE,Build.VERSION.SDK_INT);
++        try{ring.restoreAwg(read(file("ring")));}
++        catch(FileNotFoundException missing){}
++        catch(IOException invalid){throw new IllegalStateException("Diagnostic history unavailable",invalid);}
+     }
+     private static synchronized Diagnostics get(Context context){if(instance==null)instance=new Diagnostics(context);return instance;}
+     static void event(Context context,ConnectivityOrchestrator.Event event){
+@@ -25,6 +28,9 @@ final class Diagnostics {
+     static void readinessResult(Context context,ReadinessImportResult.Code code){try{Diagnostics store=get(context);synchronized(store){store.ring.readinessResult(code,System.currentTimeMillis());store.save(false);}}catch(Exception ignored){}}
+     static void vpn(Context context,boolean open){try{Diagnostics store=get(context);synchronized(store){store.ring.vpn(open,System.currentTimeMillis());store.save(false);}}catch(Exception ignored){}}
+     static void dns(Context context,boolean good){try{Diagnostics store=get(context);synchronized(store){store.ring.dns(good,System.currentTimeMillis());store.save(false);}}catch(Exception ignored){}}
++    static void awg(Context context,JsonObject sample){
++        try{Diagnostics store=get(context);synchronized(store){store.ring.awg(sample);store.save(false);}}catch(Exception ignored){}
++    }
+     static void dnsProgress(Context context){try{Diagnostics store=get(context);synchronized(store){store.ring.dnsProgress(System.currentTimeMillis());store.save(false);}}catch(Exception ignored){}}
+     static void cleanup(Context context,boolean success){try{Diagnostics store=get(context);synchronized(store){store.ring.cleanup(success,System.currentTimeMillis());store.save(false);}}catch(Exception ignored){}}
+     static String readinessConnection(Context context){try{return get(context).ring.readinessConnection();}catch(Exception failure){return "";}}
+@@ -62,6 +68,16 @@ final class Diagnostics {
+         ring.network(caps==null?"NONE":caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)?"CELLULAR":caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)?"WIFI":caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)?"VPN":caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)?"ETHERNET":"UNKNOWN");
+     }
+     private AtomicFile file(String name){return new AtomicFile(new File(context.getNoBackupFilesDir(),"diag-"+name+".json"));}
++    private static byte[] read(AtomicFile file)throws IOException{
++        try(java.io.FileInputStream input=file.openRead();java.io.ByteArrayOutputStream output=new java.io.ByteArrayOutputStream()){
++            byte[] buffer=new byte[4096];int count;
++            while((count=input.read(buffer))!=-1){
++                if(output.size()+count>DiagnosticRing.RECORD_LIMIT)throw new IOException("Diagnostic bound");
++                output.write(buffer,0,count);
++            }
++            return output.toByteArray();
++        }
++    }
+     private void save(boolean incident)throws IOException{
+         ring.support(DeviceSupport.observed());
+         byte[] raw=ring.snapshot().toString().getBytes(StandardCharsets.UTF_8);write(file("ring"),raw);if(incident)write(file("incident"),raw);
+@@ -78,8 +94,9 @@ final class Diagnostics {
+             .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.diagnostics_send,(dialog,which)->{
+                 try{Diagnostics store=get(activity);String support=DeviceSupport.cached(activity);JsonObject bundle=new JsonObject();String filename="diagnostics-"+UUID.randomUUID().toString().replace("-","")+".json";synchronized(store){
+                     store.ring.support(support);
++                    store.save(false);
+                     for(String name:new String[]{"ring","incident"}){
+-                        try{DiagnosticRing.exportRecord(bundle,name,store.file(name).readFully(),support);}
++                        try{DiagnosticRing.exportRecord(bundle,name,read(store.file(name)),support);}
+                         catch(FileNotFoundException missing){if(name.equals("ring"))bundle.add(name,store.ring.snapshot());}
+                     }
+                     File[] previous=activity.getCacheDir().listFiles((directory,name)->name.matches("diagnostics-[0-9a-f]{32}\\.json"));
+diff --git a/clients/android/app/src/main/java/com/familyconnect/app/TunnelEngine.java b/clients/android/app/src/main/java/com/familyconnect/app/TunnelEngine.java
+index 240625be..35e72a2b 100644
+--- a/clients/android/app/src/main/java/com/familyconnect/app/TunnelEngine.java
++++ b/clients/android/app/src/main/java/com/familyconnect/app/TunnelEngine.java
+@@ -6,6 +6,7 @@ interface TunnelEngine {
+     void up(String profile)throws Exception;
+     void down()throws Exception;
+     default String probeDns(String query,int budgetMillis){return null;}
++    default com.google.gson.JsonObject awgDiagnostic(long wall,long monotonic){return null;}
+     static TunnelEngine create(Context context,Transport type,java.util.function.Consumer<Boolean> state){
+         return create(context,type,state,new AppVpnAndroid(context,AppVpnPolicy.all()));
+     }
+@@ -13,6 +14,7 @@ interface TunnelEngine {
+         if(type==Transport.TCP)return new TcpTunnelEngine(context,state,applications);
+         return new TunnelEngine(){
+             String source;
++            AwgDiagnosticSample diagnostic;
+             final org.amnezia.awg.backend.GoBackend backend=new org.amnezia.awg.backend.GoBackend(context);
+             final org.amnezia.awg.backend.Tunnel tunnel=new org.amnezia.awg.backend.Tunnel(){
+                 public String getName(){return type==Transport.WG?"fc-android":"fc-android-awg";}
+@@ -20,6 +22,7 @@ interface TunnelEngine {
+             };
+             public void up(String profile)throws Exception{
+                 org.amnezia.awg.config.Config config=applications.awg(org.amnezia.awg.config.Config.parse(new ByteArrayInputStream(profile.getBytes(StandardCharsets.UTF_8))));
++                if(type==Transport.AWG&&config.getPeers().size()==1)diagnostic=new AwgDiagnosticSample(config.getPeers().get(0).getPublicKey().toHex());
+                 source=config.getInterface().getAddresses().stream().filter(address->address.getAddress() instanceof java.net.Inet4Address).findFirst().orElseThrow().getAddress().getHostAddress();
+                 backend.setState(tunnel,org.amnezia.awg.backend.Tunnel.State.UP,config);
+                 try{applications.validate();}catch(Exception changed){down();throw changed;}
+@@ -29,6 +32,12 @@ interface TunnelEngine {
+                     return NativeTcp.awgDns(backend.ownedHandle(),source,query,budgetMillis);
+                 }catch(Exception unavailable){return null;}
+             }
++            public com.google.gson.JsonObject awgDiagnostic(long wall,long monotonic){
++                if(diagnostic==null)return null;
++                int handle=backend.ownedHandle();String raw=null;
++                try{if(handle>=0)raw=org.amnezia.awg.GoBackend.awgGetConfig(handle);}catch(Exception|LinkageError unavailable){}
++                return diagnostic.sample(raw,wall,monotonic,handle>=0);
++            }
+             public void down()throws Exception{backend.setState(tunnel,org.amnezia.awg.backend.Tunnel.State.DOWN,null);backend.awaitShutdown();}
+         };
+     }
+diff --git a/clients/android/app/src/main/res/values-ru/strings.xml b/clients/android/app/src/main/res/values-ru/strings.xml
+index 0b50307f..192ce790 100644
+--- a/clients/android/app/src/main/res/values-ru/strings.xml
++++ b/clients/android/app/src/main/res/values-ru/strings.xml
+@@ -306,7 +306,7 @@
+     <string name="support_copied">Support ID скопирован</string>
+     <string name="support_refresh">Обновить Support ID</string>
+     <string name="diagnostics_send">Отправить диагностику</string>
+-    <string name="diagnostics_privacy">Передайте выбранному получателю недавние состояния подключения, коды ошибок, версию и случайные идентификаторы поддержки. История сайтов, сообщения, адреса и ключи не включены. Автоматической отправки нет.</string>
++    <string name="diagnostics_privacy">Передайте выбранному получателю недавние состояния подключения, коды ошибок, версию и случайные идентификаторы поддержки. Диагностика AWG может включать адрес VPN-сервера, время handshake, счётчики обмена, маршруты и DNS VPN, наблюдаемый тип Wi-Fi/мобильной сети. Сэмплы прежних попыток сохраняют исходное время. Посещённые сайты, сообщения, приватные ключи и полные профили не включены. Этот экспорт не отправляется автоматически.</string>
+     <string name="diagnostics_failed">Не удалось экспортировать диагностику. Подключение не изменилось.</string>
+     <string name="app_vpn_unsaved">Изменения не сохранены. Сохраните их для следующего подключения.</string>
+ </resources>
+diff --git a/clients/android/app/src/main/res/values/strings.xml b/clients/android/app/src/main/res/values/strings.xml
+index 7afbb13b..f1760599 100644
+--- a/clients/android/app/src/main/res/values/strings.xml
++++ b/clients/android/app/src/main/res/values/strings.xml
+@@ -306,7 +306,7 @@
+     <string name="support_copied">Support ID copied</string>
+     <string name="support_refresh">Refresh Support ID</string>
+     <string name="diagnostics_send">Send diagnostics</string>
+-    <string name="diagnostics_privacy">Share recent connection states, failure codes, app version and random support identifiers with someone you choose. No browsing history, messages, destinations or credentials are included. Nothing is uploaded automatically.</string>
++    <string name="diagnostics_privacy">Share recent connection states, failure codes, app version and random support identifiers with someone you choose. AWG diagnostics can include the VPN server endpoint, handshake time, traffic counters, VPN routes, DNS settings and the observed Wi-Fi/mobile network type. Earlier attempt samples retain their original times. No browsing destinations, messages, private keys or full profiles are included. This export is not uploaded automatically.</string>
+     <string name="diagnostics_failed">Diagnostics could not be exported. Your connection is unchanged.</string>
+     <string name="app_vpn_unsaved">Unsaved changes. Save to use them on the next connection.</string>
+ </resources>

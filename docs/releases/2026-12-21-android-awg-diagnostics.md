@@ -3,6 +3,87 @@
 Date:2026-12-21. Parent checkpoint:b6d55407. SOURCE/OFFLINE qualification only;
 Russian client/network incident OPEN. Relay/R2/staging remain paused.
 
+## Private diagnostic beta128 package
+
+Current21December14:47UTC: **SIGNED_PRIVATE_DIAGNOSTIC / OWN_DEVICE_NOT_RUN**.
+This is not a public release or a claim that the Russian incident is repaired.
+The earlier source-only results below remain historical, not overwritten acceptance.
+
+| Item | Exact binding / result |
+| --- | --- |
+| Baseline source | ba3e93703d407c945350c1187e3738d25a3c9eab, published archive3bcf9a6f |
+| Diagnostic Java/resources | e3fa304a54fe4da2718b321f722c2bd59c0791ab; not the unrelated127 source tree |
+| Source delta SHA256 | d5e1ea458fbc473e2ed13d86b98095828aa7443be067e7b23aa86148d6614c00 |
+| Exact capsule manifest | dd95fada7450247222e26cf1a54b62f2b6e82c280d12041389e88d794e4d3461 |
+| Package / version | com.familyconnect.app.friends / code128 /0.1.18-beta128; ARM64/API27+ |
+| Signed APK SHA256 | 65ac3934db8e724851047b6a614f02213228cd0e06a072af910a9498dee6ef37 |
+| Signed APK length | 50,482,592 bytes |
+| Signer SHA256 | 67a90d1bfcd5a2c0666f0cff1b0ac5e43aaa661ca1196f89e879aa39fe20848a |
+| AWG native SHA256 | 5d7f6f4a2858b28ccf6a4f0a12f442ac7288a8fea02f3c72bea5a92eddce8d8b |
+| Other runtime payloads | All12 native libraries and97 assets match public126 byte-for-byte |
+| APK checks | v2/v3 signatures, same beta certificate,16KiB alignment, package/version/ABI, diagnostic Dex fields |
+| Phone installation / live acceptance | NOT_RUN: no attached ADB device |
+
+Full sanitized bindings: [package manifest](android-awg-diagnostic128.manifest.json).
+Private canonical APK is `FamilyConnect-AWG-Diagnostic-beta128.apk` under
+`android-awg-diagnostic-20261221T1445Z` in the existing private work root. It is not on
+the public server, invitation pages or update catalog. The published126 remains immutable.
+
+### Reproducible scope and qualification
+
+The capsule preparer checks the accepted source archive/APK hashes and baseline source
+preimages; copies only seven named Java files and two consent strings files. Two Java
+files are new. The build-only delta sets private code128/name and substitutes an exact
+capsule input gate for the Git-checkout gate. Frozen restricted verify_generated and
+native-source equality against the accepted baseline are checked before preparation;
+the capsule manifest is supplied by its hash and checked before/after compilation.
+No production/frozen source verifier or native code is changed.
+
+All other original archive files remain equal. The merged Android manifest differs only
+in versionCode/versionName. All22 generated AWG Java files were independently regenerated
+from pinned Android revision5420011143 and the accepted Java-producing builder section;
+they match the reused inputs exactly. No native engine was rebuilt.
+
+Gradle assembleFriends succeeds. The host Python3.14 emits a bytecode-compilation warning;
+the deliverable does **not** ship that newly generated Python payload. Final packaging
+preserves every accepted126 asset and native library, including the original Python,
+MESH/audio/TCP payloads; all97 asset/12 library hashes are checked again after signing.
+This is explicit minimal Java/resource repackaging, not a new native/Python acceptance.
+Offline signing used the existing local vault/memfd procedure and pinned beta certificate;
+no signing secret enters source, logs, Git, server or CI.
+
+40 targeted JVM checks pass on the actual compiled capsule classes, with the documented
+Build/InetAddresses shims: restart persistence, readiness/save/manual export, preserved
+attempt/time/network sample, independent new attempt, bounds/privacy and AWG profiles.
+58 source/packaging tests pass, including the real zipalign packaging fixture and immutable
+output/hash refusals. Real Android AtomicFile, JNI, VPN network capabilities and radio paths
+remain untested until a handset is attached.
+
+The first source push's Android CI stopped in restricted/readiness contracts. The exact
+historical-source pin refusal for DiagnosticRecordBudget is independently reproduced.
+A separately pinned reversible diagnostic patch restores the old bytes for that historical
+comparison; accepted hashes are unchanged. The addressed test now passes locally. CI was
+read without waiting or restarting; this private APK is not represented as a platform-CI
+release. Initial capsule setup refusals and a ZipInfo reuse packaging refusal are retained;
+the finalizer copies ZipInfo and the final package verification passes.
+
+### Own-device gate, then one Russian attempt
+
+Connect the own Android by USB and authorize this computer. Verify the installed package,
+signer, version and supported ARM64/API level; update the exact signed APK in place.
+Never uninstall, clear data, import someone else's profile or use a downgrade flag.
+Preserve the device identity/settings and check its Support ID before/after. An automatic
+downgrade to public126 is not provided; a later return requires an appropriate same-signer
+versioned update, not deleting identity to make installation succeed.
+
+On that own device select NL1/AWG normally, correlate its exact own server peer and fresh
+handshake/RX/TX, verify app DNS plus HTTPS/expected NL1 egress through an included app.
+Export while connected, after disconnect and after a new app process/readiness/save.
+Compare original attempt/sequence/timestamps, RESTORED_HISTORY marking and per-sample
+physical class/UNKNOWN. This is the only remaining package-to-device action, not another
+server build/matrix. The Russian one-attempt procedure below follows only after this gate;
+it must preserve separate device identities and not attribute another peer by time alone.
+
 ## Continuation from556eddaf: persistence and per-sample network
 
 Confirmed source defect: the Diagnostics singleton recreated an empty ring and its first

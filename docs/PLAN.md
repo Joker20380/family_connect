@@ -23,6 +23,18 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+### AWG diagnostic beta128 — current21December14:47UTC, OWN_DEVICE gate
+
+The selected source/persistence/network work and private same-signer APK packaging are
+complete. Exact beta126-derived source capsule dd95fada, signed APK65ac3934, native/assets
+unchanged.40 checks against compiled capsule classes and58 source/packaging checks pass.
+No connected Android. Next permitted action is the own Android in-place installation
+and ordinary NL1/AWG attempt, with handshake/server-peer correlation and exports while
+connected, disconnected and after app restart/readiness. Do not copy customer profiles,
+erase app data or treat JVM results as phone acceptance. No public catalog/release change.
+After own-device acceptance, use the documented one-attempt Russian procedure. Relay/R2,
+production changes and another native server matrix remain outside this block.
+
 ### AWG diagnostic APK — current21December14:35UTC
 
 Selected scope: preserve previous attempts through process restart/readiness/save/export,

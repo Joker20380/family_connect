@@ -1,5 +1,14 @@
 # Client installation
 
+**21 December — private diagnostic Android beta128, NOT a public release.**
+Signed APK65ac3934 retains the package and beta certificate; native/assets126 are
+unchanged. Own-Android validation is NOT_RUN: connect USB/ADB and update in place,
+without uninstalling or clearing data. One normal NL1/AWG attempt requires manual
+exports while connected, after disconnect and after app restart. Historical attempts
+retain their original times; unavailable physical-network observations stay UNKNOWN.
+Do not treat packaging checks as phone acceptance. Public catalog remains126.
+[Exact package, checksum and procedure](releases/2026-12-21-android-awg-diagnostics.md#private-diagnostic-beta128-package).
+
 **10 December — NL1 migration candidates, NOT published or installed.** Linux0.2.12
 and Windows0.2.17 reserve new versions; native platform CI and downloaded artifact checks pass.
 Linux packages are0.2.12~ci.preview.1 (application0.2.12); Windows0.2.17 is unsigned.

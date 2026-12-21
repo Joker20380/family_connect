@@ -240,6 +240,18 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     for filename, digest in metadata_overlay.items():
         assert hashlib.sha256((tmp_path / 'clients/android/app/src/main/java/com/familyconnect/app' / filename).read_bytes()).hexdigest() == digest
     subprocess.run(['git', 'apply', '--reverse', str(patch)], cwd=tmp_path, check=True, capture_output=True)
+    diagnostic_patch = ROOT / 'tests/fixtures/awg_diagnostics/beta126-to-diagnostic128.patch'
+    assert hashlib.sha256(diagnostic_patch.read_bytes()).hexdigest() == 'd5e1ea458fbc473e2ed13d86b98095828aa7443be067e7b23aa86148d6614c00'
+    diagnostic_paths = ['clients/android/app/src/main/java/com/familyconnect/app/' + name + '.java'
+                        for name in ('AwgDiagnosticSample', 'AwgNetworkObservation', 'DiagnosticRing', 'Diagnostics',
+                                     'DiagnosticRecordBudget', 'ConnectionService', 'TunnelEngine')]
+    diagnostic_paths += ['clients/android/app/src/main/res/' + locale + '/strings.xml' for locale in ('values', 'values-ru')]
+    for name in diagnostic_paths:
+        destination = tmp_path / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes((ROOT / name).read_bytes())
+    subprocess.run(['git', 'apply', '--reverse', str(diagnostic_patch)], cwd=tmp_path, check=True, capture_output=True)
+    restored.update({name: tmp_path / name for name in diagnostic_paths if (tmp_path / name).is_file()})
     reference = json.loads((ROOT / 'clients/shared/android106-reference.json').read_text())
     reviewed_ui109 = {
         'ConnectionTerminal.java': '6aedb6c35dd9119d9005e5e6f328ef7b7c23eb1d9e0e6f2e007a34ce0913d582',

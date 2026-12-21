@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "status": "SIGNED_PRIVATE_DIAGNOSTIC_DEVICE_NOT_RUN",
+  "version": "0.1.18-beta128",
+  "version_code": 128,
+  "package": "com.familyconnect.app.friends",
+  "apk_sha256": "65ac3934db8e724851047b6a614f02213228cd0e06a072af910a9498dee6ef37",
+  "apk_bytes": 50482592,
+  "signer_sha256": "67a90d1bfcd5a2c0666f0cff1b0ac5e43aaa661ca1196f89e879aa39fe20848a",
+  "baseline_source": "ba3e93703d407c945350c1187e3738d25a3c9eab",
+  "source_checkpoint": "e3fa304a54fe4da2718b321f722c2bd59c0791ab",
+  "baseline_apk_sha256": "4f288cbb107ac46c8c99ec0e274f57a5e1e8164796796781c4a2c275b57e2134",
+  "baseline_archive_sha256": "3bcf9a6ff44e8d65b80cf8f3c6436c873040bbebaec4cbfe016d78b4079d764e",
+  "capsule_manifest_sha256": "dd95fada7450247222e26cf1a54b62f2b6e82c280d12041389e88d794e4d3461",
+  "source_delta_sha256": "d5e1ea458fbc473e2ed13d86b98095828aa7443be067e7b23aa86148d6614c00",
+  "preparer_sha256": "698e0aca496b7bb3b099ad610a12ae5399acdb5a075870651d406e32134c7e0d",
+  "finalizer_sha256": "99eec415dfbd6042c1c2460599d282ced69a1e44eadc9479ef15d24316fa3f55",
+  "generated_java_proof_sha256": "80a6a798e9b35eb146bf9aeef175947dfa6a937b03903ea5718ebba8589334b1",
+  "native_libraries": {
+    "lib/arm64-v8a/libchaquopy_java.so": "9733e423b6c82a6ef2432fc650c26323e1c898c5039ccfbfda8691359539c1f5",
+    "lib/arm64-v8a/libcodec2.so": "0a0fcf28801c088471c7a82ef7fe256288330bde73b9a28a68eed14e52d8ec84",
+    "lib/arm64-v8a/libcrypto_chaquopy.so": "e316322aafee29c518084f478c1f84fb6048dc489dd5aad8d0822fbece416483",
+    "lib/arm64-v8a/libcrypto_python.so": "c6b20b0ed4be44731123a4e0ccb0958abb14d467826a42a1999e0cdbf9c7afd7",
+    "lib/arm64-v8a/libexit_audio.so": "c29ac883e25ef4c0d21fcdcdaef5db29a571568b6dc3995f8fb631f412a27a57",
+    "lib/arm64-v8a/libfc-awg.so": "5d7f6f4a2858b28ccf6a4f0a12f442ac7288a8fea02f3c72bea5a92eddce8d8b",
+    "lib/arm64-v8a/libfc_restricted.so": "c55d8a158204534e2f90c319ccfdba8eb680f13591c95e12c6ec9377a9946e3c",
+    "lib/arm64-v8a/libpython3.10.so": "194781d8bba9ad0db34725390957bb73a71c0ab2c9c1d449b94cd80680bb149e",
+    "lib/arm64-v8a/libsqlite3_chaquopy.so": "626ef9b3e6eb661df9513f7f79f6a0d197bcfb0b43f813663ed9d5e7fcace172",
+    "lib/arm64-v8a/libsqlite3_python.so": "fa355dda67c86b62f67026b7b5a8ec17732ee30e9e8280b86362b4e2a886548b",
+    "lib/arm64-v8a/libssl_chaquopy.so": "70b94a18ae17a1b103cc0f52b3f5fa3f7740c6899eddb6fa3b1f16ba8051025b",
+    "lib/arm64-v8a/libssl_python.so": "6c780070647187d8e4fca72f46e7be90ddb0e38000d2f5681c218fe12583ce5c"
+  },
+  "preserved_assets": 97,
+  "manifest_changes_only": [
+    "versionCode",
+    "versionName"
+  ],
+  "public_catalog_unchanged": true,
+  "installed": false,
+  "own_android_acceptance": "NOT_RUN",
+  "russian_acceptance": "NOT_RUN"
+}
