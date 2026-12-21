@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**21 December18:01UTC — ANDROID126-SOURCE-IP-AUDIT-20261221: host-policy readback complete; source IPv4 missing.**
+Saved phone/support/user evidence has no VPN-off public IPv4; endpoint/MESH/laptop IPs
+are not substituted. Current NL1 ingress accepts TCP443/UDP51823 without source filters;
+fail2ban set addr-set-sshd affects TCP22 only. NL2 has no fail2ban or listener source-ban
+rules. Inner-interface destination restrictions are not outer-phone source bans. Both
+hosts have default eth0 routes, standard policy rules, loose RPF and no applicable
+systemd/cgroup address filters. Hosting-side policy remains unverified without panel/API
+access. Current rules do not prove historical delivery. Exact IP/subnet/return-route and
+capture comparison await a provenance-labelled VPN-off IPv4; shared NAT remains ambiguous.
+Future attribution requires verified phone-side LAN observation plus server correlation;
+router access is not established, so no test invitation. No new VPN attempt or changes.
+[Host rules, evidence gap and gated attribution method](releases/2026-12-21-android126-source-ip-audit.md).
+
 **21 December — ANDROID126-TCP-ATTEMPT-20261221: one TCP attempt; user reports VPN/sites unavailable, boundary UNPROVEN.**
 Owner selects one NL1/TCP attempt on the same beta126/physical network after the confirmed
 AWG failure; phone identity/screen clarification is complete and is not requested again.

@@ -2,6 +2,18 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID126-SOURCE-IP-AUDIT-20261221 — user-selected; HOST_POLICY_READ / PENDING_SOURCE_IPV4.**
+Dependencies/gate: confirmed device preserved; provenance-labelled VPN-off IPv4, matching
+prefix/set/rule applicability for TCP443/UDP51823, return path and candidate-only capture
+comparison. Saved incident observations lack that IPv4. NL1/NL2 current host-policy and
+source-restriction reads complete18:01UTC; no applicable public-source listener ban found,
+NL1 fail2ban only SSH22, NL2 absent. Hosting policy not accessible. Do not infer the old
+address from a new observation or use MESH egress. Exact address checks remain pending.
+Device-side LAN capture/NAT or same-ClientHello correlation is documented for future
+attribution; router access/capture readiness must be established before any invitation.
+No new attempt, unban, configuration change, APK, restart or rollback; other work paused.
+[Findings and remaining prerequisites](releases/2026-12-21-android126-source-ip-audit.md).
+
 **ANDROID126-TCP-ATTEMPT-20261221 — user-selected; USER_REPORTED_VPN_AND_SITE_FAILURE / BOUNDARY_UNPROVEN.**
 Dependencies/gate: retain confirmed phone/TCP identity, fresh issued endpoint and actual
 listener/runtime admission, bounded observation, disclose limits before one same-network

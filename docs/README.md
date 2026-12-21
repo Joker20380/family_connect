@@ -1,5 +1,7 @@
 # Documentation
 
+[ANDROID126-SOURCE-IP-AUDIT-20261221 · 21 December: current NL host policy read; VPN-off phone IPv4 missing, hosting policy unverified, future device-attribution gate documented](releases/2026-12-21-android126-source-ip-audit.md).
+
 [ANDROID126-TCP-ATTEMPT-20261221 · 21 December: one TCP attempt, owner reports VPN/sites unavailable; target flow attribution and failure boundary unproven; fresh post-rollback issuance and20:37:49UTC expiry](releases/2026-12-21-android126-tcp-attempt.md).
 
 [ANDROID126-AWG-ATTEMPT-20261221 · 21 December: bounded observation complete and cleaned up; owner reports no connectivity, target handshake/counters unchanged, packet attribution and failure boundary unproven](releases/2026-12-21-android126-awg-attempt.md).
