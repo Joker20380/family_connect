@@ -90,6 +90,30 @@ OWNER failure or server admission denial is established by this observation.
 Separate TCP testing was **not performed**. First clarify what the phone displayed
 during this same attempt; do not silently repeat it or change configuration.
 
+### Phone-screen clarification and fresh readback
+
+Owner subsequently reports **tunnel on**, with **AWG / no VPN response** below it.
+This is retained as a user-observed screen state, not replaced by the server's
+DISCONNECTED report. Screen observation time and physical Support ID are still
+unconfirmed; the earlier wording that screen state is pending is superseded here.
+
+Read-only inspection of the published beta126 source
+ba3e93703d407c945350c1187e3738d25a3c9eab distinguishes these indicators:
+ConnectionService.start marks the explicit transport on after engine.up;
+ConnectionService.probe keeps status on while mapping VpnHealth.check failure to
+health unavailable. VpnHealth checks DNS through the VPN or engine probe path;
+failure also includes unavailable network/probe errors, not only a received timeout.
+Therefore this UI does not establish a fresh server handshake or phone UDP emission.
+This inspection does not resume Android development or change installed software.
+
+A separately retained authenticated source sample17:17:21.993UTC still reports
+AWG preference, Wi-Fi, DISCONNECTED/attempt NONE. Source metadata maps on to CONNECTED,
+so this is not merely the normal representation of on-but-unhealthy. The available
+screen report and sampled state remain unreconciled in time/device correspondence;
+neither a specific client bug nor a different device is asserted. The old CANCELLED
+and support source-event times remain unchanged. No new capture, connection attempt,
+TCP test, configuration change or restart is performed for this follow-up.
+
 ## Cleanup and preservation readback
 
 Observer final receipt17:10:34.796UTC: normal deadline exit, no stop signal,

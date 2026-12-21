@@ -12,8 +12,11 @@ verified. User start notification observed17:06:19UTC; subsequent outcome: no co
 delta. Listener traffic is not attributable to target; fresh phone reports show AWG preference
 but DISCONNECTED/attempt NONE, without fresh transmission proof. Do not equate this with a
 proven IP/network block. Canonical production units and five selected file hashes preserved.
-Remaining: clarify phone-screen ID/state and actual tap/stop/site details of this same attempt;
-no automatic repeat. Source-event ages take precedence over report receipt time. Optional TCP
+Follow-up screen report: tunnel on / AWG no VPN response. Exact126 source distinguishes
+engine-on from VPN DNS health; fresh17:17:21UTC metadata still says DISCONNECTED. Remaining:
+confirm screen Support ID and reconcile observation/tap/stop/site timing, without assuming
+the screen and report describe the same instant or declaring a telemetry bug; no automatic
+repeat. Source-event ages take precedence over report receipt time. Optional TCP
 remains separate and unperformed; no production edits/restarts/new rollback or resumed development.
 [Observation outcome and evidence boundaries](releases/2026-12-21-android126-awg-attempt.md).
 

@@ -13,8 +13,12 @@ No proof of phone transmission, network blocking or a specific failure boundary 
 Observer exits normally17:10:34UTC; independent readback confirms inactive/collected unit
 and both PIDs absent. Five production file hashes and canonical AWG/TCP/paid-watch unit
 invocations/PIDs/statuses are unchanged. No production edits/restarts/rollback or TCP attempt.
-Remaining: phone-screen ID/state, exact start/end and specific site result; clarify the
-existing attempt without automatically starting another one. Android development/relay paused.
+Owner follow-up: screen says tunnel on, AWG no VPN response. Exact beta126 source separates
+local engine-on from DNS-over-VPN health; this is not authenticated server-handshake evidence.
+Fresh source sample17:17:21UTC still reports DISCONNECTED; screen/report timing or device
+correspondence remains unresolved, not diagnosed as a telemetry bug. Remaining: confirm
+phone-screen Support ID and observation/start/end/site details without another attempt.
+Android development/relay paused.
 [Saved observation, user outcome and evidence limits](releases/2026-12-21-android126-awg-attempt.md).
 
 **21 December16:20–16:36UTC — OWNER-INCIDENT-20261221: current transport verified; interruption cause unproven.**
