@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+**21 December19:41UTC — ANDROID126-AWG-SOURCE-20261221: corrected window closed; user reports no connectivity, VPN boundary UNPROVEN.**
+Fresh human-ready message accepted with its terminal typo preserved privately. Corrected
+observer starts19:36:48UTC only after that message; actual listening/owned-child readiness
+confirmed before the immediate Connect notice. Window ends19:40:58UTC.85 target samples
+show unchanged handshake, RX/TX delta0, matching identity and allowed/registered/applied
+state. Immediate-mode exact candidate-source/UDP endpoint capture reports0 captured,
+0 received-by-filter,0 kernel drops; child remains live throughout sampled window, exits0.
+No matching incoming UDP or outgoing response observed under this filter; accepted HTTPS
+source is not proof of the phone's current AWG source. User says connected/no connectivity;
+messages processed after closure, exact receipt/tap times unavailable, window overlap
+unconfirmed. Site outcome not separately reported. Earlier19:13 window stays NOT_ATTEMPTED.
+Cleanup19:41:00UTC independently confirms both PIDs/cgroup gone, unit inactive; peer readback
+agrees, admission differs only by observed_at; seven production hashes unchanged.
+No production changes or automatic retry. Exactly one missing observation: device-bound,
+timestamped AWG emission trace correlated with the server window; no operator-block claim.
+[Corrected window, result and limits](releases/2026-12-21-android126-awg-source-window.md).
+
 **21 December19:32UTC — ANDROID126-AWG-SOURCE-20261221: NOT_ATTEMPTED; corrected observer PREPARED_NOT_STARTED.**
 Accepted18:48UTC HTTPS source is used privately as a current candidate, not a historical
 AWG/TCP identity. NL1/NL2 fresh source/set/prefix checks find no normal outer VPN source

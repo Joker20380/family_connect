@@ -2,6 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID126-AWG-SOURCE-20261221 — current gate: CORRECTED_WINDOW_CLOSED / USER_REPORTED_NO_CONNECTIVITY / EMISSION_CORRELATION_MISSING.**
+Fresh human-ready message gates one corrected window19:36:48–19:40:58UTC; immediate Connect
+notice follows actual listening/child readiness.85 peer samples retain identity/admission,
+no fresh handshake or RX/TX increment. Exact candidate-source capture:0 captured/0 filter/
+0 kernel drops; independent cleanup19:41:00UTC confirms both PIDs/cgroup gone. Seven hashes
+unchanged. User reports connection attempt/no connectivity, but exact tap/message receipt
+times and overlap with window are unconfirmed; sites not separately reported. Historical
+19:13–19:17UTC remains NOT_ATTEMPTED, address audit/capture defect retained separately.
+No new attempt authorized implicitly. Missing next evidence is one device-bound timestamped
+AWG emission trace correlated with server observation; source change/client/delivery remain
+open alternatives. No operator-block attribution, production change or automatic next task.
+
+Preparation checkpoint below is historical; its human-ready gate was consumed once.
+
 **ANDROID126-AWG-SOURCE-20261221 — user-selected; ADDRESS_CHECKED / NOT_ATTEMPTED / OBSERVER_PREPARED_NOT_STARTED / AWAIT_HUMAN_READY.**
 Dependencies: confirmed device, checkpoint eb5a9409 and private accepted HTTPS-source
 receipt. Address-specific live chains/sets/prefixes, sourced return routes and namespaces

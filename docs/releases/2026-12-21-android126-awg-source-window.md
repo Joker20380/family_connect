@@ -169,3 +169,56 @@ Private preparation: `state-client-build/awg-source-window-20261221-prepared/`.
 Preparation manifest SHA256 `3f4dce057fd5e9f68941600f6ccffc1e8dc5f863a73800ec68cba1fe041d5800`.
 Activation receipt, launch claim and live ready/final receipts are absent. Next action is
 waiting for the fresh human-ready message, not starting capture or another VPN attempt.
+
+## Corrected live window after fresh human readiness
+
+The preceding preparation state is historical. The owner subsequently sends explicit
+human-ready intent, with a missing final letter in the requested phrase. Raw wording and
+the typo normalization are both retained in the private activation receipt; local processing
+time is not represented as a phone tap time. The gate is consumed once, with no replay.
+
+Preflight selected hashes, process namespaces, sourced route/interface, target identity
+and applied admission pass; eight offline filter checks pass on NL1. Actual tcpdump
+listening, active own unit and owned live child are confirmed. The immediate notice is
+«Нажимайте Подключить: NL1 → AWG», requesting one60s attempt/site check on the prior Wi-Fi.
+
+Window **19:36:48.304–19:40:58.368UTC**, actual ready **19:36:48.422UTC**. The reused
+observer runs with immediate mode and the qualified bidirectional candidate/exact UDP
+endpoint filter on eth0.85 target samples cover before/during/after; all identity and
+allowed/registered/applied checks pass, peer reads succeed, capture is alive in every
+window sample. Target handshake stays unchanged, RX/TX deltas both0.
+
+Capture exits0: **0 captured,0 received by filter,0 kernel drops**, no metadata lines.
+Thus neither incoming candidate UDP nor a corresponding outgoing response is observed
+in this window/filter. Unlike the first window, no filter-versus-decoded discrepancy is
+observed. This does not prove phone emission, unchanged AWG source, packet absence outside
+the filter, or an operator block. The source remains the accepted18:48UTC HTTPS candidate.
+
+User messages «подключил» and «не было связи. все так же» are processed after closure,
+preserved in order in a separate private receipt. Exact message-receipt timestamps are
+not exposed; processing time is recorded, not substituted for receipt/tap time. Classification:
+**USER_REPORTED_ATTEMPT_TIMING_UNCONFIRMED**, result **NO_CONNECTIVITY_UNCHANGED**. Actual
+tap time/window overlap is unconfirmed; sites are not separately reported for this attempt.
+Do not reclassify the earlier19:13–19:17UTC NOT_ATTEMPTED window.
+
+Independent cleanup **19:41:00.103UTC** confirms both own PIDs absent, cgroup absent,
+unit not-found/inactive/dead, MainPID0. Independent target peer read matches the final
+sample; admission remains allowed/registered/applied with unchanged decision, differing
+only in applied.observed_at. Seven selected production hashes remain unchanged. No
+production service restart, configuration/firewall/permission/identity/registration change,
+APK, rollback or further attempt is performed. Existing OWNER/consumer/RU/MESH bindings
+are not modified; this is not a new full MESH functionality qualification.
+
+- Applicable local source prohibition/return-route error: none found in the retained
+  source-specific audit; startup sourced route/interface check also passes.
+- Incoming candidate UDP / corresponding outgoing response: not observed under the filter.
+- Fresh target handshake / peer RX or TX increase: none.
+- Phone connectivity: user reports no connection; site result not separately confirmed.
+
+First defective VPN boundary remains unproven. Exactly one missing observation is a
+**device-bound, timestamped trace of actual AWG emission correlated with the server window**.
+No automatic repeat is scheduled. Final private receipt SHA256:
+`12648d5f2c45ea604a749c976fb75c84a2ab7fac00aca4610d5b7a642d938e87`.
+Evidence remains in `state-client-build/awg-source-window-20261221-prepared/`, including
+separate activation, ready notice, original final receipt, user result, analysis and
+independent admission readback. Addresses, identities and raw network metadata stay private.
