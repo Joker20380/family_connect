@@ -1,5 +1,24 @@
 # Текущее состояние / Current state
 
+**21 December20:54UTC — MESH-EMERGENCY-20261221: fresh public NL1 MESH PASS; maintenance current, no repair mutation required.**
+Owner reports MESH unavailable; Russian phone is no longer accessible. AWG/TCP investigation,
+Android and relay/R2 remain paused. Historical20:37:49 expiry is superseded by actual issuance
+19:22:58UTC, operation scheduled-1797880933-77ee366f9d4ffba0, CRL27644, leaf/CRL expiry23:22:58.
+Independent strict current verification: COMMITTED/CLEANED3/3, first_cause null, owners absent,
+trust/signatures/floors/directories valid; installed RU/NL source remains e9fd3175 baseline.
+Current OWNER/actual agent identity, two same-session RU listeners/socket pairs, four consumer
+namespaces and both bounded consumer-adapter reads pass. No transport replacement or restart.
+First public own-identity NL1 client authenticates and passes HTTPS4/4 but times out on one
+AAAA query (DNS2/3). Same-namespace resolver A/AAAA reads succeed; focused fresh NL1 repeat
+20:50:59–20:51:32UTC passes profile/bootstrap/authentication, DNS3/3, HTTPS4/4, mux, expected
+egress and unchanged identity, exit0. First timeout is retained, cause unresolved; not a
+claim of a proven repair or Russian-phone recovery. No administration tunnel substitutes.
+Renewal20:52:17–20:52:28 and directory20:53:18–20:53:23 exit0; both timers enabled/active.
+Installed-policy read20:53:46 returns NOOP/due=[], next leaf/CRL threshold21:52:58UTC.
+No operator issuance, holds, production edits or remaining own workers; NL1 gateway invocation
+unchanged. OWNER remains finite through22December07:53:59UTC; laptop-off autonomy not proved.
+[Emergency checks, first DNS timeout and fresh public acceptance](releases/2026-12-21-mesh-emergency.md).
+
 **21 December19:41UTC — ANDROID126-AWG-SOURCE-20261221: corrected window closed; user reports no connectivity, VPN boundary UNPROVEN.**
 Fresh human-ready message accepted with its terminal typo preserved privately. Corrected
 observer starts19:36:48UTC only after that message; actual listening/owned-child readiness

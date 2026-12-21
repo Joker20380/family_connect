@@ -2,6 +2,22 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-EMERGENCY-20261221 — user-selected; PUBLIC_NL1_PASS / MAINTENANCE_CURRENT / FIRST_DNS_TIMEOUT_RETAINED.**
+Gate: fresh actual control/material/terminal checks, applicable repair if required, then own
+existing-identity public NL1 profile/bootstrap/authentication/DNS/HTTPS/egress acceptance.
+Complete20:54UTC without repair mutations: actual CRL27644 issuance19:22:58 supersedes old
+expiry; valid through23:22:58, policy due21:52:58. Strict current CLEANED3/3/trust/directory,
+actual OWNER agent/listeners/consumer path and enabled/active timers verified. Public client
+first has one AAAA timeout despite authentication/HTTPS4/4; focused second pass DNS3/3,
+HTTPS4/4/expected egress, unchanged identity, exit0. First transient cause remains unresolved,
+not relabelled PASS; Russian phone unavailable/unverified. No new issuance/restart/config
+change or claimed causal repair. Native busy reads refused during normal maintenance; no
+lock bypass or replay. Own workers ended, no holds created. Next due issuance not yet observed.
+AWG/TCP, Android, relay staging/R2 and other queued work remain paused; no automatic next task.
+[Fresh results and remaining limits](releases/2026-12-21-mesh-emergency.md).
+
+AWG/TCP checkpoints below are paused historical work, not the current execution queue.
+
 **ANDROID126-AWG-SOURCE-20261221 — current gate: CORRECTED_WINDOW_CLOSED / USER_REPORTED_NO_CONNECTIVITY / EMISSION_CORRELATION_MISSING.**
 Fresh human-ready message gates one corrected window19:36:48–19:40:58UTC; immediate Connect
 notice follows actual listening/child readiness.85 peer samples retain identity/admission,
