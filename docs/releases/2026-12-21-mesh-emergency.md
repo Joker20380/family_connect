@@ -1,5 +1,60 @@
 # 21 December — emergency MESH service verification
 
+## Current owner registration verified — 23:48UTC
+
+The owner supplies the personal invitation link copied from the current installation.
+The investigator does not fetch, redeem or publish it. Its digest resolves read-only in
+the actual RU registry to the authenticated referral sponsor. This is the current owner
+device, not either Russian device or the test identity. It differs from the historical
+owner registration established by the retained physical-owner receipts. The same-phone
+history rests on those receipts and the owner's explicit data-clear/re-registration account,
+not an IP/model/name match or a claimed cryptographic lineage across erased app data.
+The raw invitation capability is not added to local evidence or Git; its digest and exact
+device binding remain in ignored private evidence.
+
+| Check | Fresh result |
+|---|---|
+| Enrollment timing | Incoming referral claim21December22:04:13UTC; active by successful challenge22:37:36. Registry has no exact activation timestamp. |
+| Activation/invitation | Device and assigned invitation exist, neither revoked; Support ID allocated, no accepted Support refresh metadata recorded for this identity. |
+| Effective admission | Actual all_activated policy; absent restricted_grants row is valid. No paid-cohort subscription row, hence no paid-cohort denial. Native `_grant` passes. |
+| Latest readiness | Challenge22:37:36, fetch22:37:37, ACK22:37:38UTC; beta126 READY/import, provisioning/bootstrap PRESENT_VALID, usable=true, failure_reason=NONE. Primary/NL1 binding. |
+| Current issued recipient | Stored certificate signature, device subject, identity URI, public key, family/revision/role and non-revocation all verified for the newly bound device. |
+| Validity | Leaf and CRL expire22December02:08:06UTC; revision1, CRL27645. Native installed trust and current directory checks pass. |
+| Actual gateways | Both use family-connect-restricted-bootstrap.service, accepted binary70e6c0fc..., PIDs3139992/103957, NRestarts0. Live authority/CRL/family match RU and both floors permit this material. |
+| Exact device Family authentication | UNKNOWN, not FAIL: no retained authenticated device/session-tag correlation is available. |
+
+Native functional verification uses the running HTTP archive58c5fde9... and its actual
+`friends-access/venv/bin/python`, with SQLite mode=ro/query_only and only `_grant`, `_trust`
+and directory validation. It does not call challenge, fetch, ACK, enrollment or issuance.
+Private issuer key remains on RU and is loaded only by the installed trust-check routine;
+it is never exported. No new proof/nonce, modifying RPC or service operation is performed.
+The first reader stopped on an absent optional online-delivery.json; the first native
+check used system Python without RNS. Both tool failures are retained and are not reported
+as production faults. The subsequent actual-runtime checks pass.
+
+Gateway journal inspection is bounded and filters device/serial matches in memory, saving
+only target projections and unattributed aggregate event counts. NL1 hits6000 records
+(coverage begins after the readiness event); NL2 returns273. Neither contains a target
+marker, but this is not evidence that the phone never authenticated. The retained accepted
+gateway binary matches the live binary; its ordinary event/trace schemas do not expose a
+device-to-session mapping. Research peer/admission observers are not enabled in the actual
+arguments and are not enabled here. The exact device has no retained diagnostics correlation
+record. Do not assign other sessions, successes or rejections by time alone.
+
+No inconsistent registration or material issuance is demonstrated, so no repair, restart,
+revocation, replacement identity or grant is applied. Existing OWNER remains active with
+NRestarts1 and an SSH child; its real agent socket responds to a read-only identity listing.
+No phone, ADB, APK, new Android collection, VPN connection or generic test identity check.
+The remaining specific observation is an authenticated current-device-to-session-tag binding
+needed to attribute its gateway Family authentication outcome. The MESH incident stays open.
+
+Private evidence: `state-client-build/owner-registration-20261222/`, especially
+`current-owner-second.private.json`, `current-admission-final.private.json`,
+`gateway-material-comparison.private.json`, both `*-current-binding.private.json` files and
+`owner-preserved-final.private.json`. No production build/deployment/rollback; existing
+RU baseline is not changed. Validation: native read-only checks, both live profile comparisons,
+accepted gateway artifact hash and docs whitespace/diff review.
+
 ## Current activation label and alternative binding
 
 Owner confirms the current Settings action is Invite a friend. This is evidence of the

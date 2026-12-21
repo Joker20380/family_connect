@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**21 December23:48UTC — current owner identity bound; MESH admission verified, session attribution OPEN.**
+Owner's freshly copied personal referral link resolves to a different device from the
+retained historical owner binding. Incoming claim22:04:13, successful readiness challenge
+22:37:36, delivery22:37:37 and beta126 READY ACK22:37:38; exact activation timestamp is not
+stored. Device/invite are active, all_activated permits the absent grant, no paid-cohort
+restriction. Actual installed HTTP code/venv read-only checks pass native admission,
+trust/directory and certificate signature/recipient/public-key/family/revision/revocation.
+Current certificate/CRL expiry22December02:08:06UTC; both live NL gateway profiles agree
+on authority/CRL/family and permit revision1/CRL27645. No registration repair predicate.
+Gateway authentication of this exact device remains UNKNOWN: no retained device-bound
+session tag; journal successes/failures are not attributable by time. Bounded NL1 journal
+read is truncated at6000 records; NL2 returns273. Neither absence of matches nor another
+identity's auth is a verdict for this phone. OWNER/agent/SSH child preserved; no service,
+identity, permission, VPN or Android action. Link is not fetched/redeemed or published.
+[Current registration verification](releases/2026-12-21-mesh-emergency.md).
+
 **Owner registration continuation — Invite a friend label confirmed.**
 The current app reports its local activated flag as true; exact production identity and
 MESH admission remain unbound. Read-only inspection of the running HTTP archive confirms

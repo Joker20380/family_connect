@@ -2,7 +2,18 @@
 
 ## Current engineering priority / Текущий critical path
 
-**OWNER-REGISTRATION-20261221 — user-selected; OPEN / CURRENT_DEVICE_UNBOUND.**
+**OWNER-REGISTRATION-20261221 — user-selected; OPEN / CURRENT_ADMISSION_VERIFIED / DEVICE_SESSION_UNATTRIBUTED.**
+23:48UTC: freshly copied personal referral link binds the current registration, different
+from retained historical owner identity. Incoming claim22:04:13 bounds enrollment before
+the successful22:37:36 challenge; exact activation time unavailable. Native installed-code
+admission/trust/directory and certificate recipient checks pass. Beta126 READY ACK22:37:38,
+material expiry22December02:08:06UTC, matching both actual NL gateway profiles/floors.
+No registration/issuance mismatch demonstrated; do not revoke or re-enroll. Missing gate:
+authenticated binding of this device to a gateway session tag, then that session's Family
+authentication outcome. Existing device diagnostics have no retained correlation record;
+gateway ordinary events omit device identity. NL1 bounded journal cap retained explicitly.
+No new phone diagnostics/VPN attempt or generic test identity substitute. OWNER preserved.
+Earlier observations below are superseded where they describe the current binding as unknown.
 Latest: user confirms Invite a friend, hence local activated=true, not independently
 verified current server admission. Installed referral contract verified read-only. Next
 obtain the personal link freshly through this installation, with disclosure that opening
