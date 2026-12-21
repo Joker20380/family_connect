@@ -1,5 +1,33 @@
 # Текущее состояние / Current state
 
+## Current21December11:37 — authorized relay staging stopped; NL1 prepared residual
+
+One authorized attempt of manifest125e6e29 / plan8cf35528 / sourceceb3008e ran inside the
+11:30–12:00UTC window. Bootstrap RU/NL1 and NL1_prepare completed with independent readback.
+RU_prepare failed11:30:34, exit1, in fresh → checked_file: PARENT_CUSTODY for
+`/opt/apps/family_connect/friends-awg/known_hosts`; ancestor `/opt/apps/family_connect` is
+UID1000/GID1000/mode0775. Rejection precedes RU native intent/account/grant/drop-in/reload.
+No activation, nft install, listeners, application RPC, consumer cutover or replay occurred.
+
+NL1 retains the receipt-bound seven files (including server-generated transport key and disabled
+unit), directory and fc-relay-stage-src61020:61020. No service/UID processes, session or listeners;
+no nft table. Qualified cleanup cannot handle this prepared-only state: it unconditionally requires
+the absent NL1-activate.receipt.json. It was not invoked to manufacture another failure/intent;
+activation or a fabricated receipt to enable cleanup is forbidden. Cleanup remains NOT_RUN,
+residual is independently enumerated, not falsely declared removed. Exact recovery scope
+4a5730bdd9da613a6f891b5623c243c7c96d8afa0ca5e80d681173150e60c673 is specified privately,
+not an executable/authorized recovery package. Review sources/inputs/intents/receipts are retained.
+
+Fresh strict11:13:15 and after-refusal11:33:08 confirm natural candidate issuance
+scheduled-1797851261-fe13eb49f9f366ac, CRL27641, COMMITTED/CLEANED3/3/no owners,
+leaf/CRL expiry21December15:08:20. Real invocation11:07:40–11:09:01UTC exits0.
+Four effective argv/UID/mount bindings, definitions, HTTP/load sockets/processes, OWNER and
+both timer definitions/enablement are preserved. Independent root/unrelated SSH policies and
+direct admin access remain unchanged. No new NL1 client proof; NL2 trafficFAIL/observer UNKNOWN
+remain separate. OWNER22December07:53:59/cutoff05:53:59. Next policy due is not independently
+asserted here; supplemental bounded journal read timed out and does not replace the strict proof.
+See [staging attempt](releases/2026-12-21-server-relay-staging-attempt.md).
+
 ## Current21December10:45 — relay staging commands qualified in isolation
 
 Same selected FC-SERVER-RELAY-INTEGRATION-STAGING-R1; production transport NOT_INSTALLED,

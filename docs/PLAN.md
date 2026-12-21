@@ -23,6 +23,32 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+### Authorized transport-only staging — stopped21December11:30:34UTC
+
+The owner's explicit approval superseded the earlier review-only restriction solely for sealed
+manifest125e6e29 / plan8cf35528 / sourceceb3008e / operationserver-relay-staging-20261221-r1,
+11:30–12:00UTC, and its qualified cleanup. This attempt is consumed; do not retry bootstrap,
+prepare or activate. No consumer cutover/reboot/OWNER-off/R2 permission follows from it.
+
+Actual gate: RU fresh → checked_file rejects existing known_hosts ancestor UID1000/mode0775.
+Preflight compared file bindings but did not check the complete parent custody chain before
+NL1 effects. The isolated protected-file fixture did not cover this production ancestor. Preserve
+the rejection; do not relax root custody, chmod the application tree or remove a predicate to pass.
+Before any future staging, qualify exact per-role preimages/custody admission before its first effect.
+
+Immediate residual: NL1 prepared account61020/group and seven receipt-bound files, disabled unit,
+no processes/nft/listeners. RU has review/evidence only, no staging account/grant/drop-in or native
+prepare intent. Existing cleanup requires activation receipt and is NOT applicable. The specified
+prepare-only recovery scope4a5730bd requires a separately qualified guarded entrypoint: bind original
+plan/intent/receipt, fresh independent RU/NL1 no-activation/no-grant/no-process facts, exact file/UID
+custody, durable cleanup intent, remove only prepared own files/account, daemon-reload/readback.
+No activation/RPC/nft mutation/RU sshd change; never fabricate the missing receipt. Current task
+does not authorize an arbitrary deletion or automatic new staging. Preserve all original evidence.
+
+Fresh production issuance CRL27641/expiry15:08:20 and unchanged current transport are independently
+confirmed. Restore/cleanup must not be reported complete while these inactive residuals remain.
+R2 and laptop-off acceptance remain NOT_ACCEPTED. See the current staging-attempt report.
+
 ### FC-SERVER-RELAY-INTEGRATION-STAGING-R1 — selected21December09:30UTC
 
 Continue retained-RU authority/server-relay decision, not R2. Work sequentially in the existing
