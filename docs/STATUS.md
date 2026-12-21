@@ -1,5 +1,28 @@
 # Текущее состояние / Current state
 
+## Current21December11:55 — production client incident remains OPEN
+
+One fresh own-identity public probe per node confirms a client traffic refusal, not merely an
+active-service observation. NL1 11:49:10–11:50:20UTC: profile/challenge200, native import current
+CRL27641, telemost-webrtc bootstrap and Family authentication pass; four TCP opens and end-site
+TLS checks pass, HTTPS1/4, client exit1 `HTTPS response invalid`. First failed event11:50:18.839.
+Sequential NL2 fresh delivery and first traffic invocation also authenticate, HTTPS3/4, exit1;
+first failed event11:53:17.183. DNS/egress are NOT_REACHED on both: the accepted probe checks
+HTTPS first and returns on its failure. Neither client result is PASS. Both process exits/absence
+and unchanged identity are confirmed. No new identity, retry-to-green, renewal or restart.
+
+Exact observed boundary: pinned probe tcpHTTPS → http.ReadResponse, after verified TLS.
+The probe replaces the underlying parser/read error with a generic message, so EOF/timeout/
+malformed-response/transport root cause remains UNKNOWN. NL1 own-identity paid enforcement is
+enabled, registered/applied/allowed, noncohort, not prepared; no lease rejection is observed.
+This does not establish entitlement or reachability for Russian customers. RUSSIA_CLIENT_PATH_UNKNOWN;
+request one attempt's time/timezone, operator/network, node/transport, error and internet without VPN.
+
+Reuse strict11:33 as material proof, not a new strict: expiry21December15:08:20, OWNER
+22December07:53:59. No qualified recovery matches the proven traffic boundary yet; no speculative
+repair. Relay development/staging/prepared-only cleanup remain paused; inactive residual untouched.
+See [client incident](releases/2026-12-21-production-client-incident.md).
+
 ## Current21December11:37 — authorized relay staging stopped; NL1 prepared residual
 
 One authorized attempt of manifest125e6e29 / plan8cf35528 / sourceceb3008e ran inside the

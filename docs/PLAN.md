@@ -23,6 +23,23 @@ successor admission; do not start HA/support75 or declare the whole transfer acc
 
 ## Current engineering priority / Текущий critical path
 
+### PRODUCTION CLIENT INCIDENT — selected21December11:48UTC, OPEN
+
+Suspend relay development, new staging and prepared-only cleanup. Preserve the consumed staging
+operation, inactive NL1 resources, PARENT_CUSTODY guard, OWNER and current consumers.
+Fresh public own-identity probes now reproduce HTTPS response-read refusal after successful
+bootstrap/Family authentication/end-site TLS on NL1 and NL2. DNS/egress are NOT_REACHED, not
+failed DNS proofs. No client PASS or Russia-wide cause is established; strict11:33 remains only
+the existing material proof. Exact pinned tcpHTTPS masks the underlying http.ReadResponse error;
+do not infer transport loss, censorship or paid denial from the generic message or timing alone.
+
+Next evidence gate: one Russian attempt's time/timezone, operator/network, node/transport, error
+and internet-without-VPN result, correlated with available diagnostics; no keys/private profile.
+Deeper recovery requires evidence distinguishing the HTTP read failure from a probe/transport/
+remote response issue. No currently qualified recovery is shown applicable: do not renew, restart,
+repeat probes to green or resume development automatically. Existing own processes exited; retain
+private evidence and the earlier staging residual. See the production-client-incident report.
+
 ### Authorized transport-only staging — stopped21December11:30:34UTC
 
 The owner's explicit approval superseded the earlier review-only restriction solely for sealed
