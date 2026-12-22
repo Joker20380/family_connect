@@ -2,13 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
-**MESH-RECOVERY-20261222 — user-selected immediate repair; OPEN / STORAGE_BLOCKED / NOT_RESTORED.**
+**MESH-RECOVERY-20261222 — user-selected immediate repair; OPEN / STORAGE_CLEARED / NOT_RESTORED.**
+22December13:15UTC owner-authorized old-installer/stateless-container cleanup freed3.02GB;
+work-volume headroom13.16GiB now passes the unchanged12GiB gate. Current task proceeds to
+fresh planning and expired-material recovery qualification; cleanup is not MESH acceptance.
 This takes precedence over handover: owner says MESH is unavailable and asks to fix it here.
 Fresh22December13:03–13:08UTC reads establish expired OWNER transport, absent RU sockets,
 renewal/directory226 failures, expired leaf/CRL27648 and two failed MESH gateways. Three
 terminal archives remain verified CLEANED; strict material acceptance fails. The retained
-finite recovery builder refuses work-volume space below12GiB; no new plan or production
-effect exists. Dependency: at least2GiB additional safe free space, fresh pinned prestate,
+finite recovery builder initially refused work-volume space below12GiB; that blocker is
+now resolved without weakening it. Dependencies: rechecked free space, fresh pinned prestate,
 unchanged authority/source custody and an expired-material recovery procedure qualified
 before effects. A live-successor or directory-only recipe cannot close this incident.
 Gate: bounded new management path, all consumer namespaces verified, normal authenticated

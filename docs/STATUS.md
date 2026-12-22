@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**22 December13:15UTC — MESH recovery storage blocker cleared; availability still unaccepted.**
+Owner authorized deleting old app versions/containers. Removed54 old generated local APK/
+Linux installers (3,019,968,732 bytes) and four stopped stateless MESH test-origin containers.
+Current installers, frozen source/evidence, keys, volumes and three running containers remain.
+Six root-owned installers were skipped after a permission refusal; no privilege workaround.
+Work-volume free space is now13.16GiB; retained finite bundle build passes its storage gate.
+No production recovery effect yet. Fresh read-only planning and expired-material recovery
+qualification continue; historical STORAGE_BLOCKED below is superseded, not MESH acceptance.
+[Cleanup receipt and continuation](releases/2026-12-22-mesh-outage.md#authorized-storage-cleanup).
+
 **22 December13:08UTC — MESH-RECOVERY-20261222: current outage confirmed; NOT RESTORED.**
 Owner selected repair here, superseding handover execution. Fresh pinned reads show the
 OWNER lease ended07:53:59UTC (exit78), both associated RU sockets absent, renewal and

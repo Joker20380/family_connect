@@ -80,3 +80,35 @@ strict check failed as recorded. Local builder admission failed as recorded. MES
 phone acceptance, fresh-environment onboarding, release and deployment checks NOT_RUN.
 Documentation target links, whitespace and public-source/public-document guards pass;
 no application tests or operational acceptance are implied.
+
+## Authorized storage cleanup
+
+Owner explicitly authorized deleting old application versions and old containers.
+22December13:15:47UTC final cleanup receipt records54 removed generated artifacts,
+3,019,968,732 bytes:28 older Android build outputs and26 older Linux installers.
+The immutable private manifest records paths, versions, sizes and SHA256 before deletion.
+Sources, build metadata, evidence and current/rollback candidates were not removed.
+A frozen-source output was excluded. APK selection used existing output metadata
+for `com.familyconnect.app.friends`, versions60–118; Linux selection was generated
+`0.2.12~l03.2.1` through`l03.2.9` installers, not installed`l03.2.13`.
+
+The first deletion pass stopped on a root-owned output directory after28 files.
+Independent reconciliation confirmed exactly those absences; a separate guarded pass
+deleted26 still-matching writable files. Six root-owned installers remain; noninteractive
+sudo was unavailable and no privilege workaround was attempted. Cleanup did not replay
+the first deletion intent or remove directories recursively.
+
+Four stopped, six-week-old test-origin containers were removed without force or volume
+removal: `fc-mesh-android-gpu35-origin`, `fc-mesh-android-gpu27-origin`,
+`fc-mesh-android-partial-origin`, `fc-mesh-android-routed-origin`. Their writable diffs
+contained only mountpoint entries; logs and selected metadata were retained privately.
+All bind sources, images, volumes and the three running control-plane containers remain.
+Stopped composition containers containing receiver/key/state material were not selected.
+Docker is on the root filesystem; installer deletion freed the required work volume.
+
+Private cleanup receipts: ignored `state-client-build/cleanup-20261222/`.
+Work-volume readback:14,130,794,496 available bytes (13.16GiB). The unchanged finite
+builder then completed locally, still explicitly NOT_AUTHORIZED_OR_QUALIFIED; no remote
+effects are implied. Deleted generated copies require rebuilding or retrieving matching
+retained release artifacts if needed; historical reports no longer imply these local
+build-output paths exist. Public releases/catalogs and installed application are unchanged.
