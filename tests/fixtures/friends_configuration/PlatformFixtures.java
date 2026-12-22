@@ -54,9 +54,10 @@ final class FriendsIdentityVault {
 }
 
 final class FriendsConfigurationVault {
-    static byte[] saved;
+    static volatile byte[] saved;
     static boolean failRead, failWrite;
-    static int writes;
+    static volatile int writes;
+    static int failAfter=-1;
     FriendsConfigurationVault(Context context) {}
     FriendsConfigurationVault(Context context, boolean explicit) {}
     byte[] read() throws IOException {
@@ -65,7 +66,7 @@ final class FriendsConfigurationVault {
     }
     void create(byte[] raw) throws IOException { write(raw); }
     void write(byte[] raw) throws IOException {
-        if(failWrite)throw new IOException("Synthetic storage write failure");
+        if(failWrite||failAfter>=0&&writes>=failAfter)throw new IOException("Synthetic storage write failure");
         saved=raw.clone();writes++;
     }
 }

@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+**22 December20:55UTC — VPN-RELIABILITY-20261222: background configuration source checkpoint; Н1/У2 platform gate OPEN.**
+Session-owned bounded worker returns validated cache after at most3s foreground waiting;
+locally verified cache younger than24h returns immediately. Fresh results persist for the
+next session; late401/403 reaches the owning Auto/manual session and cancellation prevents
+old-session callbacks. Durable encrypted request intents block cache after an interrupted
+exchange or failed denial write/restart; fresh verified response restores eligibility while
+retaining shared floors. Network I/O no longer holds the control-journal monitor. Manual
+Friends AWG/TCP starts its terminal attempt before fetching configuration in ConnectionService.
+Tests28 adapter/refresh and44 Python pass. Full local Gradle compile initially blocked by
+missing offline AGP8.9.2; online resolution succeeded, then source-cleanliness gate stopped the dirty tree. First checkpoint c548e696 pushed and
+remote verified; Android CI51165819237 passed control/cache/race/contracts, native/build/
+runtime still pending. No APK129 bump/install/publication. Н3/diagnostics and physical gates
+remain open; genuine renewal still pending. [Record](releases/2026-12-22-vpn-reliability.md).
+
 **22 December20:46UTC — VPN-RELIABILITY-20261222: Android configuration/Auto source checkpoint; VR-1 OPEN.**
 Actual Android configuration adapter regressions first reproduced5 failures; fixed tests16/16
 pass, related JVM104/104 plus physical-underlay selection fixtures pass, Python44 pass.

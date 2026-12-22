@@ -1,5 +1,39 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Background configuration source checkpoint — 20:55UTC
+
+Н1/У2 source implementation continues, not release acceptance. A bounded single-worker queue
+owns each refresh. Foreground waiting uses a monotonic3s budget; a verified cache checked
+less than24h ago returns immediately. Its age does not otherwise expire it. Fresh validated
+results are stored for the next connection; the selected session map is immutable. Late
+401/403 persists refusal and notifies only the still-owned session. Manual mode cancels its
+active service; Auto interrupts AUTH and uses its normal guarded cleanup/polling path.
+Disconnect cancels owned HTTP/future and prevents a late callback affecting a replacement.
+
+Before the exchange, an encrypted unique pending intent is committed. A failed refusal write
+therefore leaves a durable indeterminate marker; process restart cannot reuse that cache.
+A failed intent write prevents any request. Network errors preserve an older unresolved
+intent; only a fresh verified response clears it. Device identity and current shared floor
+are re-read before saving. Network I/O runs outside ControlJournal.OWNER; private identity
+copies are closed by the owning worker. Existing encrypted cache is migrated in place.
+Manual Friends configuration now runs inside ConnectionService after terminal begin,
+removing the pre-service generic-error blind spot. Detailed diagnostic schema/stages and
+manual verified-connected behavior remain the next work; no claim that Д1/Н3 is complete.
+
+Checks:28 actual adapter/pure worker tests and44 Python contracts pass. Tests include
+bounded real waiting, immediate fresh cache, unchanged active profile after background
+success, late denial, cancellation/old-owner isolation, intent write failure, indeterminate
+restart, denial write failure plus process-memory loss, same identity and cross-node floors.
+The first async test iteration exposed a test cancellation race (task had not started);
+explicit entered synchronization now tests an actually late result. Compile-only fixture
+missing throws declaration was corrected; original logs retained. Initial full local Gradle
+compile cannot resolve offline AGP8.9.2; online resolution succeeds, then the native provenance
+source-cleanliness gate correctly rejects uncommitted changes. This is not compile PASS.
+First source checkpoint `c548e69654ab3f7c15f6c1ba5628c92ce177f6f3` is pushed/remote verified.
+CI run51165819237 has passed control/cache/race/contracts; full native/runtime result pending.
+No version bump, APK, release/catalog, installed app or server policy change. Source rollback
+is an ordinary revert; never reset device identity or publish checkpoint binaries as129.
+
 ## Android source checkpoint — 20:46UTC
 
 User explicitly continued the same specification. Source checkpoint only; VR-1 is not

@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.security.cert.Certificate;
 import java.util.*;
+import java.util.concurrent.*;
 import javax.net.ssl.HttpsURLConnection;
 import org.bouncycastle.crypto.params.Ed25519PrivateKeyParameters;
 import org.bouncycastle.crypto.signers.Ed25519Signer;
@@ -23,6 +24,7 @@ public final class ConfigurationAccessTest {
     static int calls, maximumTimeout;
     static boolean failConfigurationOnly;
     static JsonObject response;
+    static CountDownLatch blockedRelease,blockedEntered;
     static byte[] anchor(){return signer.generatePublicKey().getEncoded();}
     final Context context=new Context(new File(System.getProperty("fixture.state")));
 
@@ -59,6 +61,10 @@ public final class ConfigurationAccessTest {
                     public void setConnectTimeout(int value){super.setConnectTimeout(value);maximumTimeout=Math.max(maximumTimeout,value);}
                     public void setReadTimeout(int value){super.setReadTimeout(value);maximumTimeout=Math.max(maximumTimeout,value);}
                     public OutputStream getOutputStream()throws IOException{
+                        if(blockedRelease!=null&&url.getPath().contains("gateway-configuration")){
+                            blockedEntered.countDown();
+                            try{blockedRelease.await();}catch(InterruptedException interrupted){throw new java.io.InterruptedIOException();}
+                        }
                         if(failure.equals("NETWORK"))throw new IOException("Synthetic unavailable network");
                         if(failure.equals("TIMEOUT")){
                             android.os.SystemClock.now+=getConnectTimeout();
@@ -89,7 +95,8 @@ public final class ConfigurationAccessTest {
 
     @Before public void reset(){
         FriendsIdentityVault.reset();try(ControlIdentity identity=new FriendsIdentityVault(context).create()){}
-        FriendsConfigurationVault.saved=null;FriendsConfigurationVault.failRead=false;FriendsConfigurationVault.failWrite=false;FriendsConfigurationVault.writes=0;
+        FriendsConfigurationVault.saved=null;FriendsConfigurationVault.failRead=false;FriendsConfigurationVault.failWrite=false;FriendsConfigurationVault.writes=0;FriendsConfigurationVault.failAfter=-1;
+        blockedRelease=blockedEntered=null;
         calls=maximumTimeout=0;failConfigurationOnly=false;failure="NETWORK";target="nl-amsterdam-1";android.os.SystemClock.now=1000;
         response=reply(target,2);
     }
@@ -130,7 +137,7 @@ public final class ConfigurationAccessTest {
             String profile=new FriendsAccessAndroid(context).profile(node,transport);
             assertTrue(profile.contains(node.endsWith("1")?"192.0.2.10":"198.51.100.10"));
         }
-        assertArrayEquals(identity,FriendsIdentityVault.saved);assertArrayEquals(cache,FriendsConfigurationVault.saved);assertEquals(0,FriendsConfigurationVault.writes);
+        assertArrayEquals(identity,FriendsIdentityVault.saved);assertArrayEquals(cache,FriendsConfigurationVault.saved);
     }
     @Test public void bothNodesAndTransportsUseVerifiedCacheOnNetworkFailure()throws Exception{
         for(String node:ControlFriendsCatalog.GATEWAYS)selected(node,"NETWORK");
@@ -163,20 +170,20 @@ public final class ConfigurationAccessTest {
         assertArrayEquals(identity,FriendsIdentityVault.saved);
     }
     @Test public void denialMarkerDoesNotDiscardOtherNodesSequenceFloor(){
-        save(reply(target,2),reply("nl-amsterdam-2",3));failure="403";
+        save(reply(target,3),reply("nl-amsterdam-2",3));failure="403";
         assertThrows(FriendsAccessAndroid.Denied.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
         failure="OK";assertThrows(IllegalArgumentException.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
     }
     @Test public void failedDenialWriteStillRefusesCacheInTheCurrentProcess(){
-        save(response);FriendsConfigurationVault.failWrite=true;failure="403";
+        save(response);FriendsConfigurationVault.failAfter=1;failure="403";
         assertThrows(FriendsAccessAndroid.Denied.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
-        FriendsConfigurationVault.failWrite=false;failure="NETWORK";
+        FriendsConfigurationVault.failAfter=-1;failure="NETWORK";
         assertThrows(FriendsAccessAndroid.Denied.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
     }
     @Test public void freshHigherSequenceIsVerifiedAndSavedWithoutReplacingIdentity()throws Exception{
         save(reply(target,1));byte[] identity=FriendsIdentityVault.saved.clone();failure="OK";
         assertTrue(new FriendsAccessAndroid(context).profile(target,"tcp").contains("192.0.2.10"));
-        assertEquals(1,FriendsConfigurationVault.writes);assertArrayEquals(identity,FriendsIdentityVault.saved);
+        assertEquals(2,FriendsConfigurationVault.writes);assertArrayEquals(identity,FriendsIdentityVault.saved);
         failure="NETWORK";assertTrue(new FriendsAccessAndroid(context).profile(target,"awg").contains("192.0.2.10"));
     }
     @Test public void badRequestIsServiceFailureInsteadOfAccessDenial(){
@@ -193,7 +200,11 @@ public final class ConfigurationAccessTest {
     }
     @Test public void lowerSequenceCacheCannotBypassOtherNodesAcceptedFloor(){
         save(reply(target,2),reply("nl-amsterdam-2",3));
-        assertThrows(IllegalArgumentException.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
+        assertThrows(IOException.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
+    }
+    @Test public void lowerSequenceCacheCanBeReplacedByFreshAcceptedSequence()throws Exception{
+        save(reply(target,2),reply("nl-amsterdam-2",3));failure="OK";response=reply(target,3);
+        assertTrue(new FriendsAccessAndroid(context).profile(target,"tcp").contains("192.0.2.10"));
     }
     @Test public void cancellationNeverStartsFromCache(){
         save(response);FriendsAccessAndroid access=new FriendsAccessAndroid(context);access.cancel();
@@ -207,5 +218,55 @@ public final class ConfigurationAccessTest {
         save(response);failure="TIMEOUT";
         assertThrows(IOException.class,()->new FriendsAccessAndroid(context,1500).normalProfiles(target));
         assertEquals(1500,android.os.SystemClock.now);
+    }
+    @Test public void unresolvedRefreshAfterRestartCannotUseCache()throws Exception{
+        save(response);JsonObject cache=ControlJson.parse(FriendsConfigurationVault.saved).getAsJsonObject();
+        JsonObject pending=new JsonObject();pending.addProperty(target,UUID.randomUUID().toString());cache.add("_pending",pending);
+        FriendsConfigurationVault.saved=cache.toString().getBytes(StandardCharsets.UTF_8);failure="NETWORK";
+        assertThrows(IOException.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
+        assertTrue(ControlJson.parse(FriendsConfigurationVault.saved).getAsJsonObject().has("_pending"));
+        failure="OK";assertTrue(new FriendsAccessAndroid(context).profile(target,"tcp").contains("192.0.2.10"));
+        assertFalse(ControlJson.parse(FriendsConfigurationVault.saved).getAsJsonObject().has("_pending"));
+    }
+    @Test public void failedDenialWriteRemainsBlockedAfterProcessMemoryLoss()throws Exception{
+        save(response);FriendsConfigurationVault.failAfter=1;failure="403";
+        assertThrows(FriendsAccessAndroid.Denied.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
+        var refusals=FriendsAccessAndroid.class.getDeclaredField("configurationRefusals");refusals.setAccessible(true);
+        ((Set<?>)refusals.get(null)).clear();FriendsConfigurationVault.failAfter=-1;failure="NETWORK";
+        assertThrows(IOException.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
+        assertTrue(ControlJson.parse(FriendsConfigurationVault.saved).getAsJsonObject().has("_pending"));
+    }
+    @Test public void failedIntentPersistenceStopsBeforeNetwork(){
+        save(response);FriendsConfigurationVault.failWrite=true;
+        assertThrows(IOException.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));assertEquals(0,calls);
+    }
+    void freshCache()throws Exception{
+        save(response);JsonObject cache=ControlJson.parse(FriendsConfigurationVault.saved).getAsJsonObject();
+        JsonObject checked=new JsonObject();checked.addProperty(target,System.currentTimeMillis()/1000);cache.add("_checked_at",checked);
+        FriendsConfigurationVault.saved=cache.toString().getBytes(StandardCharsets.UTF_8);
+    }
+    @Test public void freshCacheReturnsImmediatelyAndLateDenialReachesSession()throws Exception{
+        freshCache();failure="403";failConfigurationOnly=true;blockedRelease=new CountDownLatch(1);blockedEntered=new CountDownLatch(1);
+        CountDownLatch refused=new CountDownLatch(1);FriendsAccessAndroid access=new FriendsAccessAndroid(context,61000);
+        try{
+            long start=System.nanoTime();assertEquals(2,access.sessionProfiles(target,refused::countDown).size());
+            assertTrue(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start)<1000);assertTrue(blockedEntered.await(2,TimeUnit.SECONDS));
+            blockedRelease.countDown();assertTrue(refused.await(2,TimeUnit.SECONDS));
+            failure="NETWORK";assertThrows(FriendsAccessAndroid.Denied.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
+        }finally{blockedRelease.countDown();access.cancel();}
+    }
+    @Test public void slowRefreshDoesNotChangeTheSelectedSessionProfiles()throws Exception{
+        save(response);failure="OK";response=reply(target,3);response.addProperty("tcp_id","22222222-2222-4222-8222-222222222222");
+        blockedRelease=new CountDownLatch(1);blockedEntered=new CountDownLatch(1);FriendsAccessAndroid access=new FriendsAccessAndroid(context,61000);
+        try{
+            long start=System.nanoTime();var selected=access.sessionProfiles(target,()->{throw new AssertionError();});
+            long elapsed=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start);
+            assertTrue(elapsed>=2900&&elapsed<4000);assertTrue(selected.get(Transport.TCP).contains("11111111-1111-4111-8111-111111111111"));
+            assertTrue(blockedEntered.await(2,TimeUnit.SECONDS));blockedRelease.countDown();
+            long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(2);while(FriendsConfigurationVault.writes<2&&System.nanoTime()<until)Thread.sleep(5);
+            assertEquals(2,FriendsConfigurationVault.writes);
+            assertTrue(selected.get(Transport.TCP).contains("11111111-1111-4111-8111-111111111111"));
+            failure="NETWORK";assertTrue(new FriendsAccessAndroid(context).profile(target,"tcp").contains("22222222-2222-4222-8222-222222222222"));
+        }finally{blockedRelease.countDown();access.cancel();}
     }
 }

@@ -21,6 +21,7 @@ public final class ConnectionService extends Service {
     static volatile String observedGateway="UNKNOWN";
     private String connectionGateway;
     private volatile AutomaticConnection automaticConnection;
+    private volatile FriendsAccessAndroid configurationAccess;
     private final ScheduledExecutorService rnsWorker=Executors.newSingleThreadScheduledExecutor();
     private volatile ControlRnsAndroid rnsCarrier;
     private volatile boolean rnsEnabled;
@@ -181,10 +182,11 @@ public final class ConnectionService extends Service {
         try{ControlOperations.APP.session(operationOwner,action);}
         catch(ControlOperations.Stale ignored){/* Late callback belongs to a released service. */}
     }
-    private void interruptWork(){stopping=true;AutomaticConnection connection=automaticConnection;if(connection!=null)connection.interrupt(ConnectivityOrchestrator.Failure.CANCELLED);rnsEnabled=false;ControlRnsAndroid transport=rnsCarrier;if(transport!=null)transport.cancel();VpnHealth h=health;if(h!=null)h.cancel();ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();}
+    private void interruptWork(){stopping=true;FriendsAccessAndroid configuration=configurationAccess;if(configuration!=null)configuration.cancel();AutomaticConnection connection=automaticConnection;if(connection!=null)connection.interrupt(ConnectivityOrchestrator.Failure.CANCELLED);rnsEnabled=false;ControlRnsAndroid transport=rnsCarrier;if(transport!=null)transport.cancel();VpnHealth h=health;if(h!=null)h.cancel();ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();}
     private void cancel(){interruptWork();ConnectionTerminal.VPN.end(terminalAttempt,failed?ConnectionTerminal.Stage.FAILED:ConnectionTerminal.Stage.CANCELLED,false);status="disconnecting";healthStatus="off";}
     private void schedule(Runnable action,int seconds){if(!stopping&&!closing)pending=worker.schedule(()->owned(action),seconds,TimeUnit.SECONDS);}
     private boolean cleanup(){
+        FriendsAccessAndroid configuration=configurationAccess;if(configuration!=null)configuration.cancel();configurationAccess=null;
         managedExpiry=0;Runnable lease=leaseTask;if(lease!=null){main.removeCallbacks(lease);leaseTask=null;}ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();
         ++generation;sessionId=sessionCounter.incrementAndGet();vpnSource=null;healthStatus="off";if(pending!=null)pending.cancel(false);if(health!=null){health.cancel();health=null;}
         try{if(engine!=null){engine.down();engine=null;}automaticConnection=null;
@@ -225,7 +227,12 @@ public final class ConnectionService extends Service {
     }
     private void start(Transport type)throws Exception{
         ConnectionTerminal.VPN.add(terminalAttempt,ConnectionTerminal.transport(type.id));
-        String profile=ProfileValidator.validate(new ProfileStore(this,type).load(),type);
+        String raw;
+        if(!controlApplying&&connectionGateway!=null&&(type==Transport.AWG||type==Transport.TCP)){
+            FriendsAccessAndroid request=new FriendsAccessAndroid(this,SystemClock.elapsedRealtime()+30000);configurationAccess=request;
+            raw=request.sessionProfiles(connectionGateway,()->configurationDenied(request)).get(type);
+        }else raw=new ProfileStore(this,type).load();
+        String profile=ProfileValidator.validate(raw,type);
         if(stopping||closing){stopConnection();return;}
         activeTransport=type.id;status="connecting";main.post(this::notifyState);
         source=type==Transport.TCP?"10.79.0.2":org.amnezia.awg.config.Config.parse(new java.io.ByteArrayInputStream(profile.getBytes(java.nio.charset.StandardCharsets.UTF_8))).getInterface().getAddresses().stream().filter(a->a.getAddress() instanceof java.net.Inet4Address).findFirst().orElseThrow(()->new IllegalArgumentException("IPv4 required")).getAddress().getHostAddress();
@@ -236,6 +243,12 @@ public final class ConnectionService extends Service {
         if(stopping||closing){stopConnection();return;}
         health=new VpnHealth(this,applications.routesOwnUid()?null:engine::probeDns);if(!controlApplying)schedule(()->probe(token),1);
         if(!automatic&&!controlApplying){status="on";ConnectionTerminal.VPN.end(terminalAttempt,ConnectionTerminal.Stage.VPN_READY,true);main.post(this::notifyState);}
+    }
+    private void configurationDenied(FriendsAccessAndroid request){
+        if(configurationAccess!=request||stopping||closing)return;
+        failed=true;forgetRequest(this);ConnectionTerminal.VPN.end(terminalAttempt,ConnectionTerminal.Stage.AUTH,false);
+        interruptWork();status="failed";healthStatus="unavailable";main.post(this::notifyState);
+        try{worker.execute(()->owned(this::stopConnection));}catch(RejectedExecutionException closed){}
     }
     private void startRestricted(String control)throws Exception{
         ConnectionTerminal.VPN.add(terminalAttempt,ConnectionTerminal.Stage.TELEMOST);

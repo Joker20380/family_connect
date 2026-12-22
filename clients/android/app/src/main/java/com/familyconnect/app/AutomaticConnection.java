@@ -67,9 +67,8 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         if(restrictedOnly)return List.of();
         if(country!=null) {
             access=new FriendsAccessAndroid(context,deadline);
-            try { profiles.putAll(access.normalProfiles(country)); }
+            try { profiles.putAll(access.sessionProfiles(country,()->interrupt(ConnectivityOrchestrator.Failure.AUTH))); }
             catch(FriendsAccessAndroid.Denied denied) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.AUTH); }
-            finally { access=null; }
         } else {
             for(Transport type:Transport.values()) {
                 ProfileStore store=new ProfileStore(context,type);
@@ -154,7 +153,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             if(blocked!=null)throw blocked;
         }
     }
-    public void release() throws Exception { owner.close();ownerOpen=false;profiles.clear(); }
+    public void release() throws Exception { FriendsAccessAndroid request=access;if(request!=null)request.cancel();access=null;owner.close();ownerOpen=false;profiles.clear(); }
     public void down() throws Exception {
         orchestrator.disconnect();
         if(ownerOpen)throw new IllegalStateException("Owner cleanup required");

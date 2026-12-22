@@ -368,21 +368,10 @@ public final class FriendsActivity extends LocalizedActivity {
     }
     private void connectNow(){
         if(!GatewayPicker.available(country,transport)){detail.setText(R.string.gateway_mesh_unavailable);render();return;}
-        if("auto".equals(transport)||"telemost".equals(transport)){
-            activeCountry=country;getPreferences(MODE_PRIVATE).edit().putString("session_country",country).apply();
-            ConnectionService.status="connecting";ConnectionService.failed=false;
-            startForegroundService(new Intent(this,ConnectionService.class).setAction("connect").putExtra("transport",transport).putExtra("country",country));render();return;
-        }
-        busy=true;ConnectionService.failed=false;detail.setText(R.string.checking);render();final String chosen=country,chosenTransport=transport;
-        worker.execute(()->{
-            boolean ready=false;
-            try{String raw=new FriendsAccessAndroid(this).profile(chosen,chosenTransport);if(raw==null)throw new IOException();new ProfileStore(this,Transport.parse(chosenTransport)).save(raw);ready=true;}catch(Exception failure){}
-            final boolean result=ready;runOnUiThread(()->{
-                if(isDestroyed())return;busy=false;if(!result){detail.setText(R.string.friends_unavailable);render();return;}
-                activeCountry=chosen;getPreferences(MODE_PRIVATE).edit().putString("session_country",chosen).apply();detail.setText("");ConnectionService.status="connecting";ConnectionService.activeTransport=chosenTransport;ConnectionService.requestedTransport=chosenTransport;
-                startForegroundService(new Intent(this,ConnectionService.class).setAction("connect").putExtra("transport",chosenTransport).putExtra("country",chosen));render();
-            });
-        });
+        activeCountry=country;getPreferences(MODE_PRIVATE).edit().putString("session_country",country).apply();
+        ConnectionService.status="connecting";ConnectionService.failed=false;
+        ConnectionService.requestedTransport=transport;
+        startForegroundService(new Intent(this,ConnectionService.class).setAction("connect").putExtra("transport",transport).putExtra("country",country));render();
     }
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==11){if(result==RESULT_OK)prepareConnect();else detail.setText(R.string.permission_denied);}}
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);if(request==31&&routeLocation!=null)routeLocation.start();if(request==12)connectNow();}

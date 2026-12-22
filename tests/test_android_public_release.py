@@ -215,11 +215,11 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'FriendsAccessAndroid.java': '97e21b93387a9a48616d291e6ab3fcce7f24eb1f72643776a7e6a29d8cc7ab39',
     }
     reliability_patch = ROOT / 'tests/fixtures/friends_configuration/cache-fallback.patch'
-    assert hashlib.sha256(reliability_patch.read_bytes()).hexdigest() == '374dba1ce373b77c14b150523ef90b4c75a02aec28a0db98079b2d691bfaa16b'
+    assert hashlib.sha256(reliability_patch.read_bytes()).hexdigest() == '8d201670559ebf479a63a9bbcedfaae6b56eb8c8bde0bcf0dcb3b3c285901f38'
     restored = {}
     for filename, digest in metadata_overlay.items():
         name = 'clients/android/app/src/main/java/com/familyconnect/app/' + filename
-        expected = '430e3559bb11752aae252d5013c06b8df04626a85779209ee84633c9831e08d1' if filename == 'FriendsAccessAndroid.java' else digest
+        expected = 'c8fae8c1d5d27781f55be6add67d4189565690709524a1617e8b1ea6f4212a28' if filename == 'FriendsAccessAndroid.java' else digest
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -329,7 +329,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     }
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         assert hashlib.sha256((ROOT / 'clients/android/app/src/main/java/com/familyconnect/app' / filename).read_bytes()).hexdigest() == digest
-    reviewed_reliability_source_only_20261222 = {'AutomaticConnection.java': 'aa287ef098fd71f062cacecfde7b2044f39e7fd819c62eeb9db142b0c718e6e5', 'ConnectivityOrchestrator.java': '3ae0bdde7c7d80e7cbb01062c25acc7a3eb8a749786e82c7d4b47efc7ed1795c'}
+    reviewed_reliability_source_only_20261222 = {'AutomaticConnection.java': 'e47a2e04a3d20a443353af4d50275a6bb1a8e06b535cb353b0857ab633b694b3', 'ConnectivityOrchestrator.java': '3ae0bdde7c7d80e7cbb01062c25acc7a3eb8a749786e82c7d4b47efc7ed1795c'}
     reviewed_handlers = {**reviewed_ui109, **reviewed_gateway_selection, **reviewed_android81,
                          **reviewed_gateway_readiness, **reviewed_slow_link_recovery,
                          **reviewed_idle_ack_recovery, **reviewed_signaling_read_diagnostics,

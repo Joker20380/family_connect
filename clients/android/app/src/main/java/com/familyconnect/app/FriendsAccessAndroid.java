@@ -25,6 +25,7 @@ final class FriendsAccessAndroid {
     private volatile ControlRnsAndroid readinessRelay;
     private volatile ProvisioningCarrier provisioningCarrier;
     private ReadinessFetchTrace fetchTrace;
+    private volatile ConfigurationRefresh<?> configurationRefresh;
     static final class Denied extends FriendsReadinessProtocol.AuthorizationFailure {}
     static final class Conflict extends Exception {}
     static final class SupportRateLimited extends IOException {}
@@ -37,7 +38,7 @@ final class FriendsAccessAndroid {
     FriendsAccessAndroid(Context context,long deadline){this(context,true);this.deadline=deadline;}
     FriendsAccessAndroid(Context context,long deadline,ReadinessFetchTrace trace){this(context,deadline);fetchTrace=trace;}
     FriendsAccessAndroid(Context context,ChatCarrier carrier){this(context,true);this.chatCarrier=carrier;this.deadline=android.os.SystemClock.elapsedRealtime()+60000;}
-    void cancel(){cancelled=true;HttpsURLConnection connection=pending;if(connection!=null)connection.disconnect();ControlRnsAndroid relay=readinessRelay;if(relay!=null)relay.cancel();ProvisioningCarrier carrier=provisioningCarrier;if(carrier!=null)carrier.close();}
+    void cancel(){cancelled=true;ConfigurationRefresh<?> refresh=configurationRefresh;if(refresh!=null)refresh.cancel();HttpsURLConnection connection=pending;if(connection!=null)connection.disconnect();ControlRnsAndroid relay=readinessRelay;if(relay!=null)relay.cancel();ProvisioningCarrier carrier=provisioningCarrier;if(carrier!=null)carrier.close();}
     boolean usedProvisioning(){return provisioningCarrier!=null;}
     private int remaining(int maximum)throws IOException{
         long remaining=deadline-android.os.SystemClock.elapsedRealtime();
@@ -364,81 +365,165 @@ final class FriendsAccessAndroid {
     private static void writeConfiguration(FriendsConfigurationVault vault,boolean exists,JsonObject cache,Set<String> denied)throws Exception{
         if(denied.isEmpty())cache.remove("_denied");
         else{JsonArray values=new JsonArray();for(String target:denied)values.add(target);cache.add("_denied",values);}
+        for(String key:List.of("_pending","_checked_at"))if(cache.has(key)&&cache.getAsJsonObject(key).size()==0)cache.remove(key);
         byte[] raw=cache.toString().getBytes(StandardCharsets.UTF_8);
         try{if(exists)vault.write(raw);else vault.create(raw);}finally{Arrays.fill(raw,(byte)0);}
     }
-    String profile(String country,String transport)throws Exception{
-        boolean explicit=ControlFriendsCatalog.explicit(country);
-        require(country.equals("ru")||country.equals("nl")||explicit);require(transport.equals("awg")||transport.equals("tcp"));
-        synchronized(ControlJournal.OWNER){
-        try(ControlIdentity identity=identity(false)){
-            FriendsConfigurationVault vault=new FriendsConfigurationVault(context,explicit);boolean exists=present(explicit?"friends-gateway-configuration.enc":"friends-configuration.enc",explicit?"family-connect-friends-gateway-configuration-v1":"family-connect-friends-configuration-v1");
-            byte[] savedBytes=exists?vault.read():null;
-            JsonObject cache;try{cache=exists?parse(savedBytes).getAsJsonObject():new JsonObject();}finally{if(savedBytes!=null)Arrays.fill(savedBytes,(byte)0);}
-            JsonObject prior=cache.has(country)?cache.getAsJsonObject(country):null;
-            Set<String> denied=configurationDenials(cache,explicit);
-            String refusalKey=identity.reference()+":"+country;
-            if(configurationRefusals.contains(refusalKey))denied.add(country);
-            long floor=0;
-            String previousHash=null;
-            if(explicit){
-                require(cache.size()<=(cache.has("_denied")?3:2));
-                for(String target:cache.keySet()){
-                    if(target.equals("_denied"))continue;
-                    require(ControlFriendsCatalog.explicit(target));
-                    JsonObject saved=cache.getAsJsonObject(target);materialize(saved,identity,target,transport,0);
-                    var verified=ControlFriendsCatalog.verify(saved.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8),ControlTrust.anchor(context),0,3);
-                    if(verified.sequence>floor){floor=verified.sequence;previousHash=verified.digest;}
-                    else if(verified.sequence==floor)require(verified.digest.equals(previousHash));
+    private final class Configuration {
+        final FriendsConfigurationVault vault;
+        final boolean exists,explicit;
+        final JsonObject cache,prior,pending,checked;
+        final Set<String> denied;
+        long floor,checkedAt;
+        String digest;
+        Configuration(ControlIdentity identity,String country)throws Exception{
+            explicit=ControlFriendsCatalog.explicit(country);
+            require(explicit||country.equals("ru")||country.equals("nl"));
+            vault=new FriendsConfigurationVault(context,explicit);
+            exists=present(explicit?"friends-gateway-configuration.enc":"friends-configuration.enc",explicit?"family-connect-friends-gateway-configuration-v1":"family-connect-friends-configuration-v1");
+            byte[] raw=exists?vault.read():null;
+            try{cache=exists?parse(raw).getAsJsonObject():new JsonObject();}finally{if(raw!=null)Arrays.fill(raw,(byte)0);}
+            prior=cache.has(country)?cache.getAsJsonObject(country):null;
+            denied=configurationDenials(cache,explicit);
+            if(configurationRefusals.contains(identity.reference()+":"+country))denied.add(country);
+            pending=cache.has("_pending")?cache.getAsJsonObject("_pending"):new JsonObject();
+            checked=cache.has("_checked_at")?cache.getAsJsonObject("_checked_at"):new JsonObject();
+            for(JsonObject metadata:List.of(pending,checked)){
+                require(metadata.size()<=2);
+                for(String node:metadata.keySet()){
+                    require(explicit?ControlFriendsCatalog.explicit(node):node.equals("ru")||node.equals("nl"));
+                    if(metadata==pending)require(text(metadata.get(node)).matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"));
+                    else integer(metadata.get(node),1);
                 }
-            }else if(prior!=null){materialize(prior,identity,country,transport,0);floor=ControlFriendsCatalog.verify(prior.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8),ControlTrust.anchor(context),0).sequence;}
-            JsonObject reply;
-            long originalDeadline=deadline;
-            deadline=Math.min(deadline,android.os.SystemClock.elapsedRealtime()+CONFIGURATION_BUDGET_MS);
-            try{reply=post((explicit?"/friends/gateway-configuration/":"/friends/configuration/")+country,proof(identity,explicit?"gateway:"+country:country,""));}
-            catch(Denied rejected){
-                // Retain signed entries/floors, but never resurrect a denied cache during a later outage.
-                denied.add(country);configurationRefusals.add(refusalKey);
-                try{writeConfiguration(vault,exists,cache,denied);}catch(Exception storageFailure){rejected.addSuppressed(storageFailure);}
-                throw rejected;
             }
-            catch(IOException unavailable){
-                if(denied.contains(country))throw new Denied();
-                // A failed exchange cannot erase an accepted identity or relax the shared sequence floor.
-                boolean transientFailure=!(unavailable instanceof ConfigurationUnavailable)
-                    ||((ConfigurationUnavailable)unavailable).status>=500&&((ConfigurationUnavailable)unavailable).status<=599;
-                if(!cancelled&&!Thread.currentThread().isInterrupted()&&android.os.SystemClock.elapsedRealtime()<originalDeadline&&transientFailure&&prior!=null){
-                    if(explicit)ControlFriendsCatalog.verifySelection(prior,ControlTrust.anchor(context),identity.reference(),country,floor,previousHash);
-                    return materialize(prior,identity,country,transport,floor);
+            if(checked.has(country))checkedAt=integer(checked.get(country),1);
+            int entries=0;
+            for(String target:cache.keySet()){
+                if(List.of("_denied","_pending","_checked_at").contains(target))continue;
+                require(explicit?ControlFriendsCatalog.explicit(target):target.equals("ru")||target.equals("nl"));require(++entries<=2);
+                JsonObject saved=cache.getAsJsonObject(target);
+                materialize(saved,identity,target,"awg",0);materialize(saved,identity,target,"tcp",0);
+                var verified=ControlFriendsCatalog.verify(saved.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8),ControlTrust.anchor(context),0,explicit?3:2);
+                if(explicit||target.equals(country)){
+                    if(verified.sequence>floor){floor=verified.sequence;digest=verified.digest;}
+                    else if(verified.sequence==floor)require(verified.digest.equals(digest));
                 }
-                throw unavailable;
-            }finally{deadline=originalDeadline;}
-            remaining(1);
-            if(explicit){
-                ControlFriendsCatalog.verifySelection(reply,ControlTrust.anchor(context),identity.reference(),country,floor,previousHash);
             }
-            String profile=materialize(reply,identity,country,transport,floor);cache.add(country,reply);
-            denied.remove(country);writeConfiguration(vault,exists,cache,denied);
-            configurationRefusals.remove(refusalKey);
-            if(!explicit)FriendsRestricted.prewarm(context);
-            return profile;
         }
+        Map<Transport,String> profiles(JsonObject reply,ControlIdentity identity,String country)throws Exception{
+            if(explicit)ControlFriendsCatalog.verifySelection(reply,ControlTrust.anchor(context),identity.reference(),country,floor,digest);
+            Map<Transport,String> result=new LinkedHashMap<>();
+            result.put(Transport.AWG,materialize(reply,identity,country,"awg",floor));
+            result.put(Transport.TCP,materialize(reply,identity,country,"tcp",floor));
+            return Collections.unmodifiableMap(result);
+        }
+        Map<Transport,String> cached(ControlIdentity identity,String country)throws Exception{
+            if(denied.contains(country))throw new Denied();
+            // An unfinished exchange may have received a refusal before a process/storage failure.
+            if(prior==null||pending.has(country))return null;
+            if(ControlFriendsCatalog.verify(prior.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8),ControlTrust.anchor(context),0,explicit?3:2).sequence<floor)return null;
+            return profiles(prior,identity,country);
+        }
+        void save()throws Exception{
+            cache.add("_pending",pending);cache.add("_checked_at",checked);
+            writeConfiguration(vault,exists,cache,denied);
         }
     }
-    boolean cachedProvisioningUsable() throws Exception {
-        try(ControlIdentity identity=identity(false)) {
-            byte[] raw=new FriendsConfigurationVault(context).read();
-            try {
-                JsonObject cache=parse(raw).getAsJsonObject();
-                Set<String> denied=configurationDenials(cache,false);
-                for(String country:new String[]{"ru","nl"}) {
-                    if(cache.has(country)&&!denied.contains(country)) {
-                        materialize(cache.getAsJsonObject(country),identity,country,"tcp",0);
-                        return true;
-                    }
+    private void sameConfigurationIdentity(ControlIdentity identity)throws Exception{
+        try(ControlIdentity current=identity(false)){
+            require(current.reference().equals(identity.reference())&&current.wireguardPublicKey().equals(identity.wireguardPublicKey()));
+        }
+    }
+    private static boolean configurationTransient(Throwable failure){
+        return failure instanceof IOException&&(!(failure instanceof ConfigurationUnavailable)
+            ||((ConfigurationUnavailable)failure).status>=500&&((ConfigurationUnavailable)failure).status<=599);
+    }
+    private Map<Transport,String> fetchConfiguration(String country,boolean allowFallback,long fallbackDeadline)throws Exception{
+        try(ControlIdentity identity=identity(false)){
+            Configuration initial;
+            String request=UUID.randomUUID().toString();
+            String previousRequest;
+            Map<Transport,String> fallback=null;
+            synchronized(ControlJournal.OWNER){
+                remaining(1);initial=new Configuration(identity,country);
+                if(allowFallback)try{fallback=initial.cached(identity,country);}catch(Denied known){}
+                previousRequest=initial.pending.has(country)?text(initial.pending.get(country)):null;
+                initial.pending.addProperty(country,request);initial.save();
+            }
+            JsonObject reply;
+            try{reply=post((initial.explicit?"/friends/gateway-configuration/":"/friends/configuration/")+country,proof(identity,initial.explicit?"gateway:"+country:country,""));}
+            catch(Denied rejected){
+                synchronized(ControlJournal.OWNER){
+                    configurationRefusals.add(identity.reference()+":"+country);
+                    try{
+                        sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
+                        current.denied.add(country);
+                        if(current.pending.has(country)&&text(current.pending.get(country)).equals(request))current.pending.remove(country);
+                        current.save();
+                    }catch(Exception storageFailure){rejected.addSuppressed(storageFailure);}
+                }
+                throw rejected;
+            }
+            catch(Exception unavailable){
+                synchronized(ControlJournal.OWNER){
+                    sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
+                    if(current.denied.contains(country))throw new Denied();
+                    require(current.pending.has(country)&&text(current.pending.get(country)).equals(request));
+                    // Do not clear an older indeterminate request on a mere network error.
+                    if(previousRequest!=null)current.pending.addProperty(country,previousRequest);else current.pending.remove(country);
+                    current.save();
+                    if(allowFallback&&fallback!=null&&configurationTransient(unavailable)&&!cancelled&&!Thread.currentThread().isInterrupted()&&android.os.SystemClock.elapsedRealtime()<fallbackDeadline)
+                        return current.profiles(current.prior,identity,country);
+                }
+                throw unavailable;
+            }
+            synchronized(ControlJournal.OWNER){
+                remaining(1);sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
+                require(current.pending.has(country)&&text(current.pending.get(country)).equals(request));
+                Map<Transport,String> result=current.profiles(reply,identity,country);
+                current.cache.add(country,reply);current.denied.remove(country);current.pending.remove(country);
+                current.checked.addProperty(country,System.currentTimeMillis()/1000);current.save();
+                configurationRefusals.remove(identity.reference()+":"+country);
+                return result;
+            }
+        }
+    }
+    String profile(String country,String transport)throws Exception{
+        require(transport.equals("awg")||transport.equals("tcp"));
+        long original=deadline;
+        deadline=Math.min(original,android.os.SystemClock.elapsedRealtime()+CONFIGURATION_BUDGET_MS);
+        try{return fetchConfiguration(country,true,original).get(Transport.parse(transport));}
+        finally{deadline=original;}
+    }
+    Map<Transport,String> sessionProfiles(String country,Runnable denied)throws Exception{
+        long started=System.nanoTime();
+        remaining(1);
+        Map<Transport,String> cached=null;long checked=0;
+        synchronized(ControlJournal.OWNER){
+            try(ControlIdentity identity=identity(false)){
+                Configuration saved=new Configuration(identity,country);
+                try{cached=saved.cached(identity,country);}catch(Denied known){}
+                checked=saved.checkedAt;
+            }
+        }
+        FriendsAccessAndroid request=new FriendsAccessAndroid(context,Math.min(deadline,android.os.SystemClock.elapsedRealtime()+30000));
+        ConfigurationRefresh<Map<Transport,String>> refresh=new ConfigurationRefresh<>(()->request.fetchConfiguration(country,false,Long.MAX_VALUE),request::cancel,
+            failure->{if(failure instanceof Denied)denied.run();},FriendsAccessAndroid::configurationTransient);
+        configurationRefresh=refresh;
+        if(cancelled){refresh.cancel();throw new IOException("Cancelled");}
+        long age=System.currentTimeMillis()/1000-checked;
+        long budget=Math.min(remaining(CONFIGURATION_BUDGET_MS),Math.max(0,CONFIGURATION_BUDGET_MS-(System.nanoTime()-started)/1_000_000));
+        return refresh.select(cached,checked>0&&age>=0&&age<ConfigurationRefresh.FRESH_SECONDS,budget).value;
+    }
+    boolean cachedProvisioningUsable()throws Exception{
+        synchronized(ControlJournal.OWNER){
+            try(ControlIdentity identity=identity(false)){
+                for(String country:List.of("ru","nl")){
+                    Configuration saved=new Configuration(identity,country);
+                    try{if(saved.cached(identity,country)!=null)return true;}catch(Denied rejected){}
                 }
                 return false;
-            } finally { Arrays.fill(raw,(byte)0); }
+            }
         }
     }
     Map<Transport,String> normalProfiles(String country)throws Exception{

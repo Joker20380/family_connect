@@ -25,8 +25,10 @@ through the new route is pending; current leaf/CRL27651 expires22December23:06:4
 Н1/Н2 first source checkpoint: verified cache/network/5xx fallback,3s I/O budget,400/401/403
 classification, denial tombstones and shared floor; Auto logs skipped normals and uses12s
 normal deadlines. Tests16 adapter +104 related JVM +2 network fixtures +44 Python pass.
-Next: hard wall-clock/background refresh with late-denial cancellation,24h fast cache,
-durable denial on storage failure/restart, Н3 readiness and Д1–Д4 diagnostic lifecycle.
+Next source slice implemented: bounded foreground wait/background refresh,24h fast cache,
+session-owned late-denial cancellation and durable pending intents for storage-failure/restart;
+manual configuration starts after terminal begin. Tests28 adapter/refresh +44 Python pass.
+Next: Н3 verified readiness and Д1–Д4 diagnostic lifecycle, plus full native/platform gate.
 Full Android/native/physical acceptance remains required; no Android129 bump/build/install/
 publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
 [Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
