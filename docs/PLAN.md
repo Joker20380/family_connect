@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-1_SERVER_CANDIDATE_QUALIFIED / VR-0_NEW_RENEWAL_OBSERVED.**
+**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-1_DIAGNOSTICS_INSTALLED_READBACK_IN_PROGRESS / VR-0_NEW_RENEWAL_OBSERVED.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
 Selected first task **VR-0 / OWNER continuity** depends on current finite-plan/strict-pin
 bindings, fresh RU/NL1/NL2/OWNER prestate, accepted successor primitives and owned rollback/
@@ -49,8 +49,11 @@ outcome/byte fields; it cannot change connection status.53 adapter/JVM,523 Andro
 native route support, two-origin stall classification/10min policy remain later gates.
 Compatible diagnostics-only overlay now qualified against actual serving archive58c5fde9;
 candidatecc04e4d5 preserves capture-gated retention/draining absent from main.65 source/overlay,
-60 exact-runtime and real HTTP old/new/replay/capture checks pass. NOT_DEPLOYED. Next: checked
-bounded installation/rollback/readback, both-node post-renewal traffic and full Android CI.
+60 exact-runtime and real HTTP old/new/replay/capture checks pass. Validator installed22:07:17
+in a separate archive with original retained. Independent loaded-archive and live public
+new-report200/replay403 checks pass22:08. Next: legacy live report, both-node post-renewal
+traffic/monitor readback and corrected full Android CI. Initial802bf262 CI failed missing
+DataTransferProbe control-project inclusion; corrected list and225 tests/goldenClasspath pass.
 Initial install admission refused historical pending markers before effects; independent
 read confirms old HTTP. Graceful HTTP drain with preserved history qualified separately;
 full HA capture remains refused and is not part of this validator transition.

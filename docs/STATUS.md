@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**22 December22:08UTC — VPN-RELIABILITY-20261222: compatible diagnostic validator INSTALLED; live new-report/replay check passes.**
+HTTP-only transition22:07:17 uses separate archivecc04e4d5, exact prior58c5fde9 preserved;
+normal drain completed cleanly and old uncertainty markers remain. Independent22:08:05
+loaded-argv/archive readback matches; public existing-lab-identity report129 accepted200,
+replay403, no phone identity/version change. Initial historical-marker and active-writer
+admissions refused before effects and remain recorded. Post-transition all-six short
+traffic checks and ordinary monitor readback in progress.802bf262 hosted Android/control
+wire failed because DataTransferProbe was absent from the control-tests source list;
+fixed source list plus mandatory data tests now pass225 control-project tests/goldenClasspath.
+Linux/Windows/Windows compatibility and paid release compatibility passed. Full corrected
+Android CI remains required; Android129 not built/signed/installed/distributed.
+[Installed boundary and pending checks](releases/2026-12-22-vpn-reliability.md).
+
 **22 December22:04UTC — diagnostics install admission refused before effects; prior HTTP remains active.**
 Historical pending markers retained; bounded read confirms old PID/archive and no install/
 drain. Exact runtime60 tests plus real HTTP prove graceful thread drain preserves these

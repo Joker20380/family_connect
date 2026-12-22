@@ -1,5 +1,41 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## HTTP validator installed; post-transition checks in progress — 22:08UTC
+
+22:07:17UTC: HTTP-only graceful drain completed with success/exit0; installed a distinct
+archive at `/opt/apps/family_connect/private-attempt-diagnostics-20261222-cc04e4d5/friends-http.pyz`,
+SHA256 `cc04e4d54271bc30fa154fc27d325062a41e8540f914bf02b727866ae4a3de06`. A dedicated unit
+drop-in changes only the archive argument. Capture path, bound wrappers/sockets, user/group
+and runtime bound are unchanged. Original58c5fde9 archive remains byte-identical; historical
+uncertain marker sample is unchanged. No deletion/replay, issuer/transport/enforcement
+restart, database restore or full HA capture acceptance. Source856f4183 pushed/remote verified.
+
+22:08:05 independent actual argv/archive readback confirms the candidate; empty report403.
+22:08:06 public HTTPS challenge200/new129 report200/replay403 succeeds with the existing
+lab identity, keys unchanged. This is a synthetic compatibility canary, not an installed
+Android129 or phone diagnostic measurement. Legacy live report, ordinary monitor and all-six
+post-renewal/post-transition traffic checks are still in progress at this checkpoint.
+
+First admission refused historical pending markers before any remote install intent.
+Second distinct admission refused MATERIAL_WRITER_ACTIVE before effects during a normal
+scheduler cycle. Independent read confirms both material writers inactive/success and the
+same old HTTP process; third admission used that fresh quiet state. All refusals/intents/
+receipts remain in the private task root. No failed effect was replayed.
+
+Recovery uses the preserved prior artifact plus removal of only the exact owned drop-in
+after a checked successful HTTP drain, daemon reload/start and independent old-argv/hash
+readback. `diagnostics_install.py rollback` in the private task directory has a one-use
+intent and exact-content guards; do not invoke after uncertain effects without fresh
+reconciliation. It does not restore databases or remove pending markers. The staged source
+and both serving archives remain available. No public catalog/signing/version change.
+
+Hosted802bf262 readiness wire51179458827 and Client builds51179458838 failed at the JVM
+control-project compilation: its explicit source list omitted new DataTransferProbe, while
+the full Android project and adapter runner had included it. Added the pure source and its
+8 tests to that project; exact `test goldenClasspath` now passes225 tests, zero skips/failures.
+Evidence data-control-project-1.log. Linux, Windows, Windows compatibility and paid release
+compatibility jobs passed; full corrected Android/native/runtime CI remains OPEN.
+
 ## Genuine renewal and compatible diagnostics candidate — 21:59UTC
 
 Independent strict observation21:56:20UTC confirms **COMMITTED_CLEANED_CURRENT** for new
