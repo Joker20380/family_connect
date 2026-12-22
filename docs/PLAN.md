@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**VPN-RELIABILITY-20261222 — owner-selected supplied specification; STAGE_0_STARTED.**
+**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_CONTINUITY_AND_SHORT_TRAFFIC_PASS / RENEWAL_OBSERVATION_PENDING.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
 Selected first task **VR-0 / OWNER continuity** depends on current finite-plan/strict-pin
 bindings, fresh RU/NL1/NL2/OWNER prestate, accepted successor primitives and owned rollback/
@@ -14,11 +14,16 @@ below describe their own historical slices, not a prohibition on this new select
 Then follow the specification's order: VR-1 Н1–Н3/Д1–Д4/У1–У2; VR-2 Н4/Н5 and Russian
 field evidence; VR-3 С1–С3/С5 then С4; VR-4 measured У3–У9; VR-5 С6 only on filtering
 evidence. Each keeps its dependency, regression, native/platform and field gates.
-Before permanent custody migration obtain the owner's storage decision; before a new APK
-obtain its unused version number. Field access/operator/device, cache maximum age and
-second-host budget remain explicit specification decisions, not assumed acceptance.
-Current checkpoint: OWNER active, unchanged; live-successor applicability being checked.
-No deployment/release, permanent lease, cryptographic lifetime change or HA-03 cutover.
+Owner selected Android129 and approved valid cached configurations without an age limit;
+signature/device/server/floor/denial checks remain mandatory. Permanent key location,
+field access/operator/device and second-host budget remain explicit owner decisions.
+Completed20:23–20:30: distinct finite OWNER through23December20:09:59UTC, four actual
+consumers qualified/rebound, strict material and owned timer restoration; both signed
+configuration APIs and all six bounded AWG/TCP/MESH data checks pass. Original predecessor,
+NL VPN/enforcement processes and identities preserved. Next actual scheduled issuance
+through the new route is pending; current leaf/CRL27651 expires22December23:06:41UTC.
+Next development slice is Н1/Н2 regression and configuration handling; no Android129
+build/install/publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
 [Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
 
 **AWG-TCP-RU-20261222 — owner-selected provisioning checks; CONTROL_PATH_PASS / NL2_SSH_THROTTLING / FIELD_PENDING.**

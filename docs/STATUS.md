@@ -1,14 +1,19 @@
 # Текущее состояние / Current state
 
-**22 December — VPN-RELIABILITY-20261222: owner supplied implementation specification; STAGE_0_STARTED.**
-[Original specification](vpn-reliability-spec-2026-12-22.ru.md) is now the selected work.
-First gate: new finite OWNER admission before23December12:59:59UTC, both-node configuration,
-normal MESH renewal and actual AWG/TCP/MESH traffic. Fresh local read confirms current
-OWNER active/PID2175096/zero restarts; it does not establish traffic acceptance or renewal.
-Preparing the existing live-successor procedure with preserved predecessor and strict pins;
-no production effects, application/version change or acceptance claimed at this checkpoint.
-Pre-existing untracked SSH-admission work is preserved separately. Android implementation,
-field validation, permanent key custody and performance work remain ahead of their gates.
+**22 December20:30UTC — VPN-RELIABILITY-20261222: finite OWNER successor installed; SIX_SHORT_TRAFFIC_CHECKS_PASS.**
+[Original specification](vpn-reliability-spec-2026-12-22.ru.md) is selected. New finite OWNER
+expires23December20:09:59UTC/transport20:10UTC, PID2694518/zero restarts; predecessor remains
+unchanged. Four actual consumers qualified/rebound, strict current material passes and own
+timer holds are returned. Both configuration APIs200 with verified profiles; both NL AWG
+fresh handshake/DNS/HTTPS/egress, TCP HTTPS/egress and MESH auth/DNS3/3/HTTPS4/4/egress pass.
+No device/long-session/performance acceptance. Material remains scheduled19:06 generation,
+CRL27651/expiry23:06:41UTC; next genuine issuance through the new route remains to observe.
+Native sources, paid enforcement, NL transport processes,68/16 peers and43 local pins remain.
+Initial local preparation refusals and NL2 summary-field mismatch are retained; original
+NL2 egress was independently reconciled without repeating traffic. All test probes stopped.
+Owner assigns Android129 and approves verified cache without an age limit; no APK/version/
+public release change yet. Android source work is next; permanent custody and field gates remain.
+Pre-existing untracked SSH-admission work is preserved separately.
 [Execution record, versions and remaining checks](releases/2026-12-22-vpn-reliability.md).
 
 **22 December20:00UTC — AWG-TCP-RU-20261222: current configuration path PASS; NL2 SSH throttling observed, affected Android unavailable.**

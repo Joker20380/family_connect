@@ -1,5 +1,74 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Current result — 20:30UTC
+
+**Finite continuity and all six short traffic checks PASS; full specification OPEN.**
+New OWNER expires **23December20:09:59UTC**, transport/grants20:10UTC; HTTP stops dispatch
+at20:09:30UTC. Operation `recovery-20261222-202003-6d0d28a6`, plan SHA256
+`f265585a7d8b3466482fe0d7c7cb23f5ffebd704cbaeb7d4898120fcdb98a05c`.
+This remains a finite laptop/agent-dependent path, not permanent management or R2.
+The initial checkpoint below is historical; this section records subsequent authorized effects.
+
+Fresh strict admission20:23:28–31 verified COMMITTED/CLEANED current material, quiet writers,
+absence of operation owners, exact prestate,43 local pins and live unchanged predecessor.
+Seven effect/read/cleanup programs match the retained procedure after only port substitution;
+consumer/verifier bytes are identical. Wrong predecessor/hash/ports/schema and expired/
+oversized windows all refuse. Actual pre-cutover API/TCP/MESH checks were retained.
+
+20:23:40–52: installed distinct route/grants and new OWNER, independently verified it.
+20:24:06–58: staged and qualified all four real consumers across both NLs.
+20:25:51–20:26:43: held only own timers, drained/rebound consumers, independently observed
+CONSUMERS_REBOUND.20:27:12: unchanged strict verification passed and own timers restored.
+20:28:22–30: independent actual HTTP/load mount/socket/wrapper and all four declared
+bindings verify; timers active, public server-load200, current OWNER PID2694518/zero restarts.
+Old OWNER PID2175096/invocation/expiry/cleanup unchanged. NL AWG/TCP/paid-watch invocations,
+enforcement dependencies, gateway/source bytes,68/16 peer rows and43 local pins preserved.
+
+| Post-cutover check | NL1 | NL2 |
+| --- | --- | --- |
+| Fresh configuration, signed catalog/profile/device binding |200,1.678s |200,1.454s |
+| AWG, isolated Docker client with existing identity |fresh handshake, DNS2/2, HTTPS2/2, expected egress |same |
+| TCP, pinned Xray/loopback SOCKS with remote hostname resolution |HTTPS2/2, expected egress |same |
+| MESH, existing public bootstrap/native importer |Family auth, DNS3/3, HTTPS4/4, expected egress;57s |same;66s |
+
+AWG checks use separate network namespaces, exact native hashes and only the existing test
+identity. Host routes/rules and both identity keys are unchanged; own containers absent.
+TCP processes/listeners and both MESH probe processes exited. No physical phone, Russian
+network, sustained-session, throughput, battery or leak-matrix acceptance is claimed.
+
+Current credential operation remains `scheduled-1797966371-c865a3874b0ff7e6`;
+CRL27651/leaf expiry22December23:06:41UTC. A successful strict proof or scheduled NOOP is
+not a new issuance. Observe the next genuine scheduled renewal via the new route; the
+normal90-minute threshold would first be reached21:36:41UTC, with actual timer eligibility
+and prestate checked then. Do not force earlier issuance, alter clocks/TTLs or bypass gates.
+Earlier long-session MESH failures, unavailable Russian Android and dual-underlay delivery
+remain separate open work.
+
+Owner decisions in this session: **Android versionCode129**; **allow verified cached
+AWG/TCP configuration without an age limit until denial/revocation**, preserving signature,
+identity/selected-node/version floors and401/403 refusal. No129 build/version bump yet.
+
+### Retained failures and recovery boundaries
+
+Initial plan collection refused OWNER_ROUTE_SCOPE before creating a plan: the retained
+function's default argument still referred to its original owner. Explicit current-owner
+input succeeded without changing that guard. First local applicability script failed on
+its old bundle pathname; the corrected separate reader passed. Neither caused remote effects.
+The pre-cutover MESH wrapper initially rejected NL2 egress because its binary emits
+`mesh2_probe_egress/expected_ams2_egress`, while the wrapper assumed NL1's field names.
+Independent parsing of the original authenticated events verifies TLS and expected egress;
+original failure is retained, no traffic retry. Post-cutover observer uses explicit per-node
+event/field mappings and both checks pass. No production effect was replayed.
+
+Private plans, original scripts/provenance, failure receipts, API bodies and raw evidence:
+`/mnt/data/family-connect-work/vpn-reliability-20261222T2025Z/` (directory name is an identifier,
+not an effect timestamp). Single-use intents and receipts are retained. The bounded
+successor was installed using the already qualified finite primitives, not new product code.
+Before a future operation re-read actual state; the old route is valid only until its
+original deadline and is not an automatic rollback target. After any uncertain cutover,
+independently reconcile ownership/current state before scoped forward recovery. Never
+restore old DB/materials or delete uncertain intents. No signing/private keys entered Git.
+
 ## Selected work and initial checkpoint
 
 **VPN-RELIABILITY-20261222 / VR-0: STARTED, not accepted or released.**
@@ -34,8 +103,8 @@ this initial checkpoint. No production effect has yet occurred.
    VR-4: one measured performance change at a time; VR-5: new ingress only after evidence.
 
 Owner decisions still needed at their dependent gates: permanent service-key location,
-affected-network test device/operator/person, maximum cached-configuration age, second
-hosting budget and unused Android version. The current finite procedure's maximum24-hour
+affected-network test device/operator/person and second hosting budget. Cache policy and
+Android129 were selected above. The current finite procedure's maximum24-hour
 window is preserved; no permanent-management acceptance is inferred from renewal.
 
 ## Versions, validation and recovery
