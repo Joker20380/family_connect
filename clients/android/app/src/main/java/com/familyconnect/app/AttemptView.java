@@ -54,6 +54,7 @@ final class AttemptView {
             text.append(" · ").append(event.get("duration_ms").getAsLong()).append(" ms");
             if(event.get("http_status").getAsInt()!=0)text.append(" · HTTP ").append(event.get("http_status").getAsInt());
             if(event.has("actor"))text.append(" · ").append(activity.getResources().getStringArray(R.array.attempt_actors)[ConnectionAttempts.Actor.valueOf(event.get("actor").getAsString()).ordinal()]);
+            if(event.has("data_outcome"))text.append(" · ").append(event.get("data_bytes").getAsLong()).append(" / 65536 B · ").append(activity.getResources().getStringArray(R.array.attempt_data_outcomes)[DataTransferProbe.Outcome.valueOf(event.get("data_outcome").getAsString()).ordinal()]);
             if(eventCode!=ConnectionAttempts.Code.NONE)text.append("\n").append(eventCode.name()).append(" · ").append(activity.getString(message(eventCode)));
             text.append('\n');
         }

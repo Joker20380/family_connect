@@ -38,6 +38,9 @@ final class Diagnostics {
     static void attemptState(Context context,String id,String state){
         try{Diagnostics store=get(context);synchronized(store){store.attempts.state(id,state);store.saveAttempts();}}catch(Exception unavailable){}
     }
+    static void dataAttempt(Context context,String id,String mode,DataTransferProbe.Result result){
+        try{Diagnostics store=get(context);synchronized(store){store.attempts.data(id,mode,store.physicalNetwork(),result,System.currentTimeMillis());store.saveAttempts();}SupportAutomation.tick(context);}catch(Exception unavailable){}
+    }
     static void readinessAttempt(Context context,String id,JsonObject trace,long waiting){
         try{Diagnostics store=get(context);synchronized(store){store.attempts.readiness(id,trace,store.physicalNetwork(),System.currentTimeMillis(),waiting);store.saveAttempts();}}catch(Exception unavailable){}
     }

@@ -65,8 +65,15 @@ def validate_attempt(attempt):
                'network': ATTEMPT_NETWORKS, 'result': {'STARTED', 'OK', 'SKIPPED', 'FAILED', 'CANCELLED'},
                'code': ATTEMPT_CODES, 'source': {'NONE', 'SERVER', 'CACHE'}}
     for event in events:
-        if not isinstance(event, dict) or not required_event <= set(event) <= required_event | counters | {'actor'}:
+        if not isinstance(event, dict) or not required_event <= set(event) <= required_event | counters | {'actor', 'data_bytes', 'data_outcome'}:
             raise ValueError('Attempt event contract')
+        if 'data_bytes' in event or 'data_outcome' in event:
+            if (event['stage'] != 'DATA' or type(event.get('data_bytes')) is not int
+                    or not 0 <= event['data_bytes'] <= 65536
+                    or not isinstance(event.get('data_outcome'), str)
+                    or event['data_outcome'] not in {'COMPLETE', 'INCOMPLETE', 'UNAVAILABLE',
+                        'CANCELLED', 'NETWORK_CHANGED', 'ROUTE_UNAVAILABLE'}):
+                raise ValueError('Attempt data measurement')
         if 'actor' in event and (event['stage'] != 'TERMINATED' or not isinstance(event['actor'], str)
                                 or event['actor'] not in {'USER', 'SYSTEM', 'SERVICE', 'ACCESS', 'UNKNOWN'}):
             raise ValueError('Attempt termination actor')

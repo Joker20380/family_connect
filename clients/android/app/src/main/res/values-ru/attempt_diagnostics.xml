@@ -24,4 +24,5 @@
     </string-array>
     <string-array name="attempt_results"><item>Начат</item><item>Готово</item><item>Пропущен</item><item>Ошибка</item><item>Отменён</item></string-array>
     <string-array name="attempt_actors"><item>Остановлено пользователем</item><item>Остановлено Android</item><item>Остановлено приложением</item><item>Доступ отозван</item><item>Источник остановки неизвестен</item></string-array>
+    <string-array name="attempt_data_outcomes"><item>Передача завершена</item><item>Передача не завершена</item><item>Проверочный ресурс недоступен</item><item>Проверка отменена</item><item>Сеть VPN изменилась</item><item>Маршрут проверки недоступен</item></string-array>
 </resources>

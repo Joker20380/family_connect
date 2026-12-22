@@ -40,6 +40,7 @@ def main():
     inputs = [*sorted(fixtures.glob('*.java')), *selected,
               source / 'clients/android/app/src/test/java/com/familyconnect/app/ConfigurationRefreshTest.java',
               source / 'clients/android/app/src/test/java/com/familyconnect/app/NormalReadinessTest.java',
+              source / 'clients/android/app/src/test/java/com/familyconnect/app/DataTransferProbeTest.java',
               source / 'clients/android/app/src/test/java/com/familyconnect/app/ConnectionAttemptsTest.java']
     commands = [
         [executables['javac'], '-J-Xmx256m', '-J-XX:ActiveProcessorCount=2', '-sourcepath', str(java),
@@ -47,7 +48,7 @@ def main():
         [executables['java'], '-Xmx128m', '-XX:ActiveProcessorCount=2', '-Dfixture.state=' + str(state), '-Dfixture.attempt.report=' + str(output / 'attempt-report.json'),
          '-cp', str(classes) + os.pathsep + classpath, 'org.junit.runner.JUnitCore',
          'com.familyconnect.app.ConfigurationAccessTest', 'com.familyconnect.app.ConfigurationRefreshTest',
-         'com.familyconnect.app.NormalReadinessTest', 'com.familyconnect.app.ConnectionAttemptsTest'],
+         'com.familyconnect.app.NormalReadinessTest', 'com.familyconnect.app.DataTransferProbeTest', 'com.familyconnect.app.ConnectionAttemptsTest'],
     ]
     receipt = {'scope': 'Actual adapter/signature/profile logic; synthetic Android storage, clock and HTTPS',
                'source_inventory': {str(p.relative_to(source)): hashlib.sha256(p.read_bytes()).hexdigest() for p in selected},

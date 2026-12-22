@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+**22 December21:51UTC — VPN-RELIABILITY-20261222: bounded DATA measurement implemented; source-only.**
+After readiness, one session-owned64KiB HTTPS measurement uses only the exact VPN Network;
+15s deadline/cancellation closes its socket, no default-route retry or status/mode change.
+Fixed outcome/byte fields and RU/EN rendering distinguish unavailable resource/route from
+partial transfer; excluded own UID is explicitly skipped pending native support.53 adapter/
+JVM,523 Android unit and143 Python checks pass; debug app/instrumentation compile/lint pass.
+Initial Cloudflare resource403 retained; selected httpbin resource200/exact65536bytes on
+local network, not VPN/device acceptance. Server contract still NOT_DEPLOYED. Full native/
+runtime CI, two-origin stall policy, excluded-UID measurement and physical gates remain.
+b3d610b9 pushed/remote verified; hosted wire/paid compatibility and Linux/Windows build
+jobs passed, Android native job in progress. Strict21:48:12 still prior current generation;
+genuine scheduled issuance pending. Android129 not built/distributed.
+[Evidence and limits](releases/2026-12-22-vpn-reliability.md).
+
 **22 December21:40UTC — VPN-RELIABILITY-20261222: termination origin implemented; source-only.**
 Journal distinguishes USER/SYSTEM/SERVICE/ACCESS/UNKNOWN without overwriting first cause;
 manual/Auto cancellation, OS teardown and denial keep the owning attempt. Optional strict

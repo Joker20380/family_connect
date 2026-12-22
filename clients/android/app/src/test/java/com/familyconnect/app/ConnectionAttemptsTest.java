@@ -7,6 +7,16 @@ import static org.junit.Assert.*;
 import static com.familyconnect.app.ConnectionAttempts.*;
 
 public final class ConnectionAttemptsTest {
+    @Test public void singleDataFailureNeverMarksVpnFailedOrReplacesCause()throws Exception{
+        ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("tcp","nl-amsterdam-1","WIFI",1000);
+        history.state(id,"CONNECTED");history.data(id,"tcp","WIFI",new DataTransferProbe.Result(DataTransferProbe.Outcome.INCOMPLETE,16384,200,15000),16000);
+        JsonObject entry=history.latest(16000);assertEquals("CONNECTED",entry.get("state").getAsString());assertEquals("NONE",entry.get("first_error").getAsString());
+        JsonObject event=entry.getAsJsonArray("events").get(1).getAsJsonObject();assertEquals(16384,event.get("data_bytes").getAsInt());assertEquals("INCOMPLETE",event.get("data_outcome").getAsString());
+        ConnectionAttempts restored=new ConnectionAttempts();restored.restore(history.encode(16000),16000);assertEquals(entry,restored.latest(16000));
+        event.addProperty("stage","DNS");assertThrows(IllegalArgumentException.class,()->online(entry));
+        String newer=history.begin("awg","nl-amsterdam-2","WIFI",17000);history.data(id,"tcp","WIFI",new DataTransferProbe.Result(DataTransferProbe.Outcome.COMPLETE,65536,200,100),18000);
+        assertEquals(newer,history.latest(18000).get("id").getAsString());assertEquals(1,history.latest(18000).getAsJsonArray("events").size());
+    }
     @Test public void terminationActorIsBoundedAndIndependentOfFirstCause(){
         ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("tcp","nl-amsterdam-1","WIFI",1000);
         history.event(id,Stage.HANDSHAKE,"tcp","WIFI",Result.FAILED,Code.TLS_FAILED,Source.NONE,0,1100,100,null);
@@ -69,6 +79,7 @@ public final class ConnectionAttemptsTest {
         ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("auto","nl-amsterdam-1","CELLULAR",1000000);
         for(int index=0;index<32;index++)history.event(id,Stage.HANDSHAKE,"awg","CELLULAR",Result.OK,Code.NONE,Source.CACHE,200,1000100+index,100,
             Map.of("handshake_at_ms",MAX_NUMBER,"rx_bytes",MAX_NUMBER,"tx_bytes",MAX_NUMBER));
+        history.data(id,"awg","CELLULAR",new DataTransferProbe.Result(DataTransferProbe.Outcome.COMPLETE,65536,200,1234),1000800);
         JsonObject ring=new JsonObject();ring.add("connection_attempt",history.latest(1001000));
         assertFalse(SupportSnapshot.project(ring,126,1001000).has("attempt"));
         JsonObject report=SupportSnapshot.project(ring,129,1001000);assertTrue(report.has("attempt"));

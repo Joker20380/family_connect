@@ -45,6 +45,8 @@ public final class ConnectionService extends Service {
     private volatile ConnectionAttempts.Actor diagnosticActor=ConnectionAttempts.Actor.UNKNOWN;
     private final java.util.concurrent.atomic.AtomicBoolean selectingGateway=new java.util.concurrent.atomic.AtomicBoolean();
     private volatile VpnHealth health;
+    private volatile VpnDataProbe dataProbe;
+    private long dataSession=-1;
     private ScheduledFuture<?> pending;
     private String source;
     @Override public void onCreate(){super.onCreate();ControlOperations.APP.beginAttempt(operationOwner);TechnicalMetadataUpload.start(this);}
@@ -117,7 +119,7 @@ public final class ConnectionService extends Service {
                 automatic="auto".equals(requestedTransport)||"telemost".equals(requestedTransport);
                 terminalAttempt=ConnectionTerminal.VPN.begin(ConnectionTerminal.Stage.PREPARING);
                 diagnosticStarted=SystemClock.elapsedRealtime();diagnosticFailure=ConnectionAttempts.Code.NONE;
-                diagnosticAttempt=Diagnostics.beginAttempt(this,requestedTransport,connectionGateway);
+                diagnosticAttempt=connectRequested?Diagnostics.beginAttempt(this,requestedTransport,connectionGateway):"";
                 if(connectRequested){
                     boolean retain=ConnectionResume.allowed(true,true,requestedTransport);
                     if(!getSharedPreferences("connection-request",MODE_PRIVATE).edit().putBoolean("requested",retain)
@@ -192,7 +194,22 @@ public final class ConnectionService extends Service {
         try{ControlOperations.APP.session(operationOwner,action);}
         catch(ControlOperations.Stale ignored){/* Late callback belongs to a released service. */}
     }
-    private void interruptWork(){stopping=true;FriendsAccessAndroid configuration=configurationAccess;if(configuration!=null)configuration.cancel();AutomaticConnection connection=automaticConnection;if(connection!=null){connection.stopActor(diagnosticActor);connection.interrupt(ConnectivityOrchestrator.Failure.CANCELLED);}rnsEnabled=false;ControlRnsAndroid transport=rnsCarrier;if(transport!=null)transport.cancel();VpnHealth h=health;if(h!=null)h.cancel();ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();}
+    private void interruptWork(){stopping=true;cancelDataProbe();FriendsAccessAndroid configuration=configurationAccess;if(configuration!=null)configuration.cancel();AutomaticConnection connection=automaticConnection;if(connection!=null){connection.stopActor(diagnosticActor);connection.interrupt(ConnectivityOrchestrator.Failure.CANCELLED);}rnsEnabled=false;ControlRnsAndroid transport=rnsCarrier;if(transport!=null)transport.cancel();VpnHealth h=health;if(h!=null)h.cancel();ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();}
+    private void cancelDataProbe(){VpnDataProbe probe=dataProbe;dataProbe=null;if(probe!=null)probe.close();}
+    private void measureData(){
+        if(stopping||closing||engine==null||diagnosticAttempt.isEmpty()||dataSession==sessionId)return;
+        cancelDataProbe();final long token=sessionId;dataSession=token;
+        final String attempt=diagnosticAttempt,mode=activeTransport;
+        try{
+        final VpnDataProbe probe=new VpnDataProbe(this,vpnSource,applications.routesOwnUid());dataProbe=probe;
+        if(stopping||closing||sessionId!=token){cancelDataProbe();return;}
+        Diagnostics.attempt(this,attempt,ConnectionAttempts.Stage.DATA,mode,ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,0);
+        probe.start(result->{try{worker.execute(()->owned(()->{
+            if(dataProbe!=probe||sessionId!=token||stopping||closing||!"on".equals(status))return;
+            Diagnostics.dataAttempt(this,attempt,mode,result);dataProbe=null;
+        }));}catch(RejectedExecutionException closed){}});
+        }catch(Exception unavailable){Diagnostics.dataAttempt(this,attempt,mode,new DataTransferProbe.Result(DataTransferProbe.Outcome.ROUTE_UNAVAILABLE,0,0,0));}
+    }
     private void cancel(){
         if(failed&&diagnosticFailure==ConnectionAttempts.Code.NONE)diagnosticFailure=ConnectionAttempts.Code.INTERNAL;
         Diagnostics.terminated(this,diagnosticAttempt,activeTransport,failed?ConnectionAttempts.Result.FAILED:ConnectionAttempts.Result.CANCELLED,failed?diagnosticFailure:ConnectionAttempts.Code.CANCELLED,diagnosticActor,SystemClock.elapsedRealtime()-diagnosticStarted);
@@ -202,6 +219,7 @@ public final class ConnectionService extends Service {
     }
     private void schedule(Runnable action,int seconds){if(!stopping&&!closing)pending=worker.schedule(()->owned(action),seconds,TimeUnit.SECONDS);}
     private boolean cleanup(){
+        cancelDataProbe();
         FriendsAccessAndroid configuration=configurationAccess;if(configuration!=null)configuration.cancel();configurationAccess=null;
         managedExpiry=0;Runnable lease=leaseTask;if(lease!=null){main.removeCallbacks(lease);leaseTask=null;}ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();
         ++generation;sessionId=sessionCounter.incrementAndGet();vpnSource=null;healthStatus="off";if(pending!=null)pending.cancel(false);if(health!=null){health.cancel();health=null;}
@@ -220,8 +238,9 @@ public final class ConnectionService extends Service {
                 ConnectionTerminal.VPN.event(terminalAttempt,event);
             }
             if("restoration_attempted".equals(event.name)){sessionId=sessionCounter.incrementAndGet();vpnSource=null;}
+            if(event.state!=ConnectivityOrchestrator.State.CONNECTED)cancelDataProbe();
             switch(event.state){
-                case CONNECTED:observedGateway=TechnicalMetadataSnapshot.gateway(country);status="on";healthStatus="ok";break;
+                case CONNECTED:observedGateway=TechnicalMetadataSnapshot.gateway(country);status="on";healthStatus="ok";measureData();break;
                 case RESTORING:status="restoring";healthStatus="checking";break;
                 case FAILED:status="failed";healthStatus="unavailable";failed=true;failureMessage=AttemptView.message(AttemptView.reason(Diagnostics.latestAttempt(this)));forgetRequest(this);break;
                 case DISCONNECTED:status="disconnecting";healthStatus="off";break;
@@ -285,6 +304,7 @@ public final class ConnectionService extends Service {
             Diagnostics.attemptState(this,diagnosticAttempt,"CONNECTED");
             Diagnostics.event(this,new ConnectivityOrchestrator.Event("candidate_succeeded",type.id,null,ConnectivityOrchestrator.State.CONNECTED,SystemClock.elapsedRealtime()-diagnosticStarted));
             status="on";healthStatus="ok";ConnectionTerminal.VPN.end(terminalAttempt,ConnectionTerminal.Stage.VPN_READY,true);main.post(this::notifyState);
+            measureData();
         }
         if(!controlApplying)schedule(()->probe(token),15);
     }
@@ -308,7 +328,9 @@ public final class ConnectionService extends Service {
         if(refresh&&(control==null||!control.startsWith("https://")))throw new IllegalArgumentException("Preparation endpoint required");
         restricted.up(refresh?control:"");
         if(refresh||stopping||closing){stopConnection();return;}
+        vpnSource="10.79.0.2";
         status="on";healthStatus="ok";ConnectionTerminal.VPN.end(terminalAttempt,ConnectionTerminal.Stage.VPN_READY,true);main.post(this::notifyState);
+        measureData();
         schedule(()->restrictedHealth(token,restricted),5);
     }
     private void restrictedHealth(long token,RestrictedTunnelEngine restricted){

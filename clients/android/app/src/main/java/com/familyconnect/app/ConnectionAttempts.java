@@ -49,6 +49,16 @@ final class ConnectionAttempts {
         if(result==Result.FAILED&&code!=Code.NONE&&code!=Code.CONFIG_CACHED&&code!=Code.CANCELLED&&text(entry.get("first_error")).equals("NONE"))entry.addProperty("first_error",code.name());
     }
     synchronized void state(String id,String state){JsonObject entry=current(id);if(entry!=null)entry.addProperty("state",STATES.contains(state)?state:"UNKNOWN");}
+    synchronized void data(String id,String mode,String network,DataTransferProbe.Result result,long now){
+        Result outcome=result.outcome==DataTransferProbe.Outcome.COMPLETE?Result.OK:
+            result.outcome==DataTransferProbe.Outcome.CANCELLED?Result.CANCELLED:
+            result.outcome==DataTransferProbe.Outcome.INCOMPLETE?Result.FAILED:Result.SKIPPED;
+        event(id,Stage.DATA,mode,network,outcome,Code.NONE,Source.NONE,result.http,now,result.duration,null);
+        JsonObject entry=current(id);if(entry==null)return;
+        JsonArray events=entry.getAsJsonArray("events");JsonObject event=events.get(events.size()-1).getAsJsonObject();
+        event.addProperty("data_bytes",Math.max(0,Math.min(DataTransferProbe.BYTES,result.bytes)));
+        event.addProperty("data_outcome",result.outcome.name());
+    }
     synchronized void terminated(String id,String mode,String network,Result result,Code code,Actor actor,long now,long duration){
         event(id,Stage.TERMINATED,mode,network,result,code,Source.NONE,0,now,duration,null);
         JsonObject entry=current(id);if(entry!=null&&actor!=Actor.UNKNOWN){JsonArray events=entry.getAsJsonArray("events");events.get(events.size()-1).getAsJsonObject().addProperty("actor",actor.name());}
@@ -105,6 +115,10 @@ final class ConnectionAttempts {
         for(JsonElement raw:events){
             JsonObject event=raw.getAsJsonObject();String extra="";for(String key:List.of("handshake_at_ms","rx_bytes","tx_bytes"))if(event.has(key)){numeric(event,key,MAX_NUMBER);extra+=" "+key;}
             if(event.has("actor")){require(text(event.get("stage")).equals("TERMINATED"));Actor.valueOf(text(event.get("actor")));extra+=" actor";}
+            if(event.has("data_bytes")||event.has("data_outcome")){
+                require(text(event.get("stage")).equals("DATA"));numeric(event,"data_bytes",DataTransferProbe.BYTES);
+                DataTransferProbe.Outcome.valueOf(text(event.get("data_outcome")));extra+=" data_bytes data_outcome";
+            }
             fields(event,"stage at_ms duration_ms transport gateway network result code source http_status"+extra);
             Stage.valueOf(text(event.get("stage")));Result.valueOf(text(event.get("result")));Code.valueOf(text(event.get("code")));Source.valueOf(text(event.get("source")));
             choice(event,"transport",MODES);choice(event,"gateway",GATEWAYS);choice(event,"network",NETWORKS);

@@ -40,7 +40,12 @@ Python checks pass. Selected MESH trace/stage detail and measured normal readine
 implemented;43 adapter/JVM,513 Android unit,120 Python checks and Java/lint pass. Next DATA
 probe, compatible server rollout/readback and full CI. Termination actor detail implemented;
 44 adapter/JVM,514 Android unit and128 Python checks pass. Physical
-baseline/Н3/native/platform/field gate remains open.
+baseline/Н3/native/platform/field gate remains open. DATA measurement now records bounded64KiB
+transfer on exact VPN Network after readiness with15s deadline, cancellation and fixed
+outcome/byte fields; it cannot change connection status.53 adapter/JVM,523 Android unit,
+143 Python checks and Java/lint pass. Own UID excluded from VPN is explicitly skipped;
+native route support, two-origin stall classification/10min policy remain later gates.
+Next: compatible diagnostics-only server overlay, full CI and genuine renewal observation.
 Full Android/native/physical acceptance remains required; no Android129 bump/build/install/
 publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
 [Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).

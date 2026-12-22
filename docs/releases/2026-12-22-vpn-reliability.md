@@ -1,5 +1,40 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Bounded DATA measurement checkpoint — 21:51UTC
+
+One64KiB HTTPS measurement starts after connected readiness, without delaying VPN_READY.
+It uses the exact assigned-source VPN Network, disables redirects/cache/compression and
+has a15s total deadline plus cancellation socket closure. One process-wide worker with no
+queue bounds stuck work; late results cannot enter another service/session/attempt. Missing
+VPN Network or own UID excluded by per-app policy records ROUTE_UNAVAILABLE, never a
+physical/default-route request. This boundary is explicit: native excluded-UID HTTP support
+and full physical/network/runtime acceptance are still open.
+
+Fixed DATA outcome and byte count join the bounded journal, online schema and RU/EN view.
+An incomplete measurement or missing test resource does not mark the VPN failed, replace
+its first cause or change modes. Two independent origins plus fresh DNS,10-minute repeat
+policy and Auto/manual stall handling remain Н4 work. Cold control-only requests no longer
+create a spurious VPN attempt. Existing control operation/transport behavior is unchanged.
+
+Checks53 actual adapter/readiness/journal/data,523 Android JVM and143 Python pass
+(2 Windows deselected); debug app/instrumentation compile/lint pass. Regressions cover16KiB
+then timeout, trickle deadline, blocked-read cancellation/expiry, route loss, redirect/404/
+503/wrong size/encoding and a larger stream bounded at65536bytes. Cross-language report
+now includes DATA. Evidence data-java-1, data-android-1, data-python-1 in the ignored task
+root. Initial candidate Cloudflare resource returns403 on the local network and is retained
+as an unavailable resource; selected https://httpbin.org/bytes/65536 returns200/exact65536
+bytes632ms. Independent httpbingo probe also returns200/exact65536bytes1276ms. These are
+local resource checks, not tunnel or physical-phone performance acceptance.
+
+b3d610b9d5616eec221bf7fabdf968ba3408c8ae pushed and remote verified. Hosted readiness wire
+51177159319 and paid compatibility51177159606 pass; Client builds51177159385 Linux/Windows
+jobs pass and Android native compilation is in progress. No full Android acceptance yet.
+Read-only21:48:12 strict current still operation scheduled-1797966371-c865a3874b0ff7e6,
+headroom4709s/expiry23:06:41UTC; next genuine issuance has not been observed. No operational
+effects, APK129/version change, signing, install or public delivery in this source slice.
+Optional server DATA schema remains NOT_DEPLOYED; compatible server installation/readback
+precedes129 delivery. Source rollback is ordinary revert before distribution.
+
 ## Termination attribution checkpoint — 21:40UTC
 
 Terminal events now optionally identify USER, SYSTEM, SERVICE, ACCESS or UNKNOWN. User

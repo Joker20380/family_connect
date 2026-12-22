@@ -24,4 +24,5 @@
     </string-array>
     <string-array name="attempt_results"><item>Started</item><item>OK</item><item>Skipped</item><item>Failed</item><item>Cancelled</item></string-array>
     <string-array name="attempt_actors"><item>Stopped by user</item><item>Stopped by Android</item><item>Stopped by app</item><item>Access revoked</item><item>Stop source unknown</item></string-array>
+    <string-array name="attempt_data_outcomes"><item>Transfer complete</item><item>Transfer incomplete</item><item>Test resource unavailable</item><item>Test cancelled</item><item>VPN network changed</item><item>Test route unavailable</item></string-array>
 </resources>

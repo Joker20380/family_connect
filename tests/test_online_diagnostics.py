@@ -49,6 +49,33 @@ def test_optional_normal_attempt_is_authenticated_and_retains_first_cause(setup)
     assert saved == value and saved['first_error'] == 'CONFIG_SERVICE'
 
 
+@pytest.mark.parametrize('outcome', ['COMPLETE', 'INCOMPLETE', 'UNAVAILABLE', 'CANCELLED', 'NETWORK_CHANGED', 'ROUTE_UNAVAILABLE'])
+def test_data_measurement_is_bounded_and_authenticated(setup, outcome):
+    value = attempt()
+    value['events'][0].update(stage='DATA', data_bytes=16384, data_outcome=outcome, code='NONE')
+    submit(setup, report(version_code=129, attempt=value))
+    assert diagnostics.read(setup[3], setup[2], 1000)['report']['attempt'] == value
+
+
+@pytest.mark.parametrize('changes', [dict(data_bytes=-1), dict(data_bytes=65537), dict(data_bytes=True),
+    dict(data_bytes='123'), dict(data_outcome='private.example'), dict(data_outcome=1), dict(stage='DNS')])
+def test_data_measurement_rejects_private_or_malformed_fields(setup, changes):
+    value = attempt()
+    value['events'][0].update(stage='DATA', data_bytes=16384, data_outcome='INCOMPLETE', code='NONE')
+    value['events'][0].update(changes)
+    with pytest.raises(ValueError):
+        submit(setup, report(version_code=129, attempt=value))
+
+
+@pytest.mark.parametrize('missing', ['data_bytes', 'data_outcome'])
+def test_data_measurement_requires_both_fields(setup, missing):
+    value = attempt()
+    value['events'][0].update(stage='DATA', data_bytes=0, data_outcome='UNAVAILABLE')
+    del value['events'][0][missing]
+    with pytest.raises(ValueError):
+        submit(setup, report(version_code=129, attempt=value))
+
+
 @pytest.mark.parametrize('code', ['SERVER_NO_REPLY', 'CONNECTION_RESET', 'CONNECTION_REFUSED', 'TLS_FAILED'])
 def test_native_tcp_cause_keeps_authenticated_fixed_code(setup, code):
     value = attempt()
