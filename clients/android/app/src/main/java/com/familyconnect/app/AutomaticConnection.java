@@ -108,6 +108,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             },deadline);}catch(java.io.IOException unavailable){
                 if(interrupted==null){
                     ConnectionAttempts.Code code=transport!=Transport.TCP&&normal.handshakeConfirmed()?ConnectionAttempts.Code.DNS_FAILED:ConnectionAttempts.Code.SERVER_NO_REPLY;
+                    ConnectionAttempts.Code nativeCode=normal.normalFailure();if(nativeCode!=ConnectionAttempts.Code.NONE)code=nativeCode;
                     Diagnostics.attempt(context,diagnosticAttempt,code==ConnectionAttempts.Code.DNS_FAILED?ConnectionAttempts.Stage.DNS:ConnectionAttempts.Stage.HANDSHAKE,id,ConnectionAttempts.Result.FAILED,code,ConnectionAttempts.Source.NONE,0,now()-readinessStarted,normal.normalStats());
                     candidateFailureRecorded=true;
                 }

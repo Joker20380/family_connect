@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**22 December21:26UTC — VPN-RELIABILITY-20261222: session-bound TCP causes implemented; native Android gate OPEN.**
+Native bridge retains fixed timeout/reset/refused/TLS codes from its own socket and exposes
+only the exact current handle. Pinned Xray patch reports existing handshake failures without
+changing verification/retries/returned errors; late closed-session errors are ignored. Java,
+RU/EN and strict server schema map the codes. Mandatory builder now runs host race checks;
+patch hash and packaged MPL patch are checked.8 host Go race tests pass (real timeout/reset/
+refused socket and untrusted TLS refusal),40 adapter/JVM,510 Android unit and89 Python pass;
+Java/instrumentation compile/lint pass. Full JNI/ABI/runtime CI and affected phone remain.
+Journal2505762d pushed/remote verified; CI51172747431 control/cache passed, full run pending.
+Server contract remains NOT_DEPLOYED; Android129 not built or distributed. Next: exact stage
+timing/MESH journal completeness and compatible diagnostic server installation/readback.
+[Evidence and remaining gates](releases/2026-12-22-vpn-reliability.md).
+
 **22 December21:19UTC — VPN-RELIABILITY-20261222: bounded attempt journal and RU/EN diagnostics source checkpoint.**
 All service connection attempts now receive an ID before configuration; local history keeps
 20 attempts/7 days with fixed technical fields, first cause, source/HTTP/stages and safe AWG

@@ -10,6 +10,7 @@ struct fcString{const char *str;long n;};
 extern int64_t fcTcpStart(int32_t fd,struct fcString config,uintptr_t owner);
 extern int32_t fcTcpStop(int64_t handle);
 extern int32_t fcTcpConnections(int64_t handle);
+extern int32_t fcTcpFailure(int64_t handle);
 JNIEXPORT jlong JNICALL Java_com_familyconnect_app_NativeTcp_start(JNIEnv *env,jclass cls,jint fd,jstring profile,jobject service){
  if(!profile||!service)return 0;const char *p=(*env)->GetStringUTFChars(env,profile,NULL);if(!p)return 0;
  jobject owner=(*env)->NewGlobalRef(env,service);int64_t result=0;if(owner)result=fcTcpStart(fd,(struct fcString){p,(*env)->GetStringUTFLength(env,profile)},(uintptr_t)owner);
@@ -17,6 +18,7 @@ JNIEXPORT jlong JNICALL Java_com_familyconnect_app_NativeTcp_start(JNIEnv *env,j
 }
 JNIEXPORT jboolean JNICALL Java_com_familyconnect_app_NativeTcp_stop(JNIEnv *env,jclass cls,jlong id){return fcTcpStop(id)!=0;}
 JNIEXPORT jint JNICALL Java_com_familyconnect_app_NativeTcp_connections(JNIEnv *env,jclass cls,jlong id){return fcTcpConnections(id);}
+JNIEXPORT jint JNICALL Java_com_familyconnect_app_NativeTcp_failure(JNIEnv *env,jclass cls,jlong id){return fcTcpFailure(id);}
 extern char *fcTcpDns(int64_t handle,struct fcString query,int32_t millis);
 extern char *fcAwgDns(int32_t handle,struct fcString source,struct fcString query,int32_t millis);
 JNIEXPORT jstring JNICALL Java_com_familyconnect_app_NativeTcp_tcpDns(JNIEnv *env,jclass cls,jlong id,jstring query,jint millis){

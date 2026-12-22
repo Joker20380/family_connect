@@ -11,6 +11,7 @@
     <string name="attempt_storage_failed">Could not read or save settings on this phone.</string>
     <string name="attempt_server_no_reply">The server is not responding on this network. Try another mode.</string>
     <string name="attempt_connection_reset">The network or server interrupted the connection.</string>
+    <string name="attempt_connection_refused">The server refused the network connection. Try another mode.</string>
     <string name="attempt_tls_failed">Could not establish a secure connection.</string>
     <string name="attempt_dns_failed">The VPN started, but DNS is not responding.</string>
     <string name="attempt_data_stalled">Data transfer stalled. Try another mode.</string>

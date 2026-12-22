@@ -12,6 +12,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--core', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--tests-only', action='store_true')
     args = parser.parse_args()
     core = args.core.resolve(); output = args.output.resolve()
     revision = subprocess.check_output(['git','-C',str(core),'rev-parse','HEAD'],text=True).strip()
@@ -20,13 +21,20 @@ def main():
     if subprocess.check_output(['git','-C',str(core),'status','--porcelain','--untracked-files=no']):
         raise SystemExit('Xray checkout modified')
     output.mkdir(mode=0o700)  # New directory only, no existing build outputs overwritten.
-    for name in ('main.go','protect.c','profile_test.go'):
+    patched = output / 'xray'
+    subprocess.run(['git','clone','--quiet','--shared','--no-checkout',str(core),str(patched)],check=True)
+    subprocess.run(['git','checkout','--quiet','--detach',PIN],cwd=patched,check=True)
+    subprocess.run(['git','apply','--check',str(ROOT/'pilot/android-tcp/xray-connection-diagnostics.patch')],cwd=patched,check=True)
+    subprocess.run(['git','apply',str(ROOT/'pilot/android-tcp/xray-connection-diagnostics.patch')],cwd=patched,check=True)
+    for name in ('main.go','protect.c','profile_test.go','diagnostics_test.go'):
         shutil.copy2(Path(__file__).parent/name, output/name)
     shutil.copy2(ROOT/'pilot/android-tcp/tcp-android.go',output/'tcp-android.go')
     # Quote filesystem path as a Go module string (JSON is the same grammar here).
     import json
-    (output/'go.mod').write_text('module family-connect-xhttp-host-check\n\ngo 1.26\n\nrequire github.com/xtls/xray-core v0.0.0\nreplace github.com/xtls/xray-core => '+json.dumps(str(core))+'\n')
-    for command in (['go','mod','tidy'], ['go','test','./...'], ['go','build','-o','android-host-driver','.']):
+    (output/'go.mod').write_text('module family-connect-xhttp-host-check\n\ngo 1.26\n\nrequire github.com/xtls/xray-core v0.0.0\nreplace github.com/xtls/xray-core => '+json.dumps(str(patched))+'\n')
+    commands=[['go','mod','tidy'], ['go','test','-race','-count=1','-timeout=90s','./...']]
+    if not args.tests_only:commands.append(['go','build','-o','android-host-driver','.'])
+    for command in commands:
         subprocess.run(command,cwd=output,check=True)
 
 

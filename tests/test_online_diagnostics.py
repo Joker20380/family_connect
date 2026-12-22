@@ -49,6 +49,15 @@ def test_optional_normal_attempt_is_authenticated_and_retains_first_cause(setup)
     assert saved == value and saved['first_error'] == 'CONFIG_SERVICE'
 
 
+@pytest.mark.parametrize('code', ['SERVER_NO_REPLY', 'CONNECTION_RESET', 'CONNECTION_REFUSED', 'TLS_FAILED'])
+def test_native_tcp_cause_keeps_authenticated_fixed_code(setup, code):
+    value = attempt()
+    value.update(mode='tcp', first_error=code)
+    value['events'][0].update(stage='HANDSHAKE', transport='tcp', code=code, source='NONE', http_status=0)
+    submit(setup, report(version_code=129, attempt=value))
+    assert diagnostics.read(setup[3], setup[2], 1000)['report']['attempt'] == value
+
+
 @pytest.mark.parametrize('field,value', [('id', '192.0.2.1'), ('mode', 'custom'),
     ('gateway', '192.0.2.1'), ('network', 'private-wifi-name'), ('first_error', 'arbitrary text'),
     ('started_at_ms', True), ('events', []), ('events', [attempt()['events'][0]]*9)])

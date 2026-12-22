@@ -11,6 +11,7 @@
     <string name="attempt_storage_failed">Не удалось прочитать или сохранить настройки на телефоне.</string>
     <string name="attempt_server_no_reply">Сервер не отвечает в этой сети. Попробуйте другой режим.</string>
     <string name="attempt_connection_reset">Соединение прервано сетью или сервером.</string>
+    <string name="attempt_connection_refused">Сервер отклонил сетевое соединение. Попробуйте другой режим.</string>
     <string name="attempt_tls_failed">Не удалось установить защищённое соединение.</string>
     <string name="attempt_dns_failed">VPN запущен, но DNS не отвечает.</string>
     <string name="attempt_data_stalled">Передача данных остановилась. Попробуйте другой режим.</string>

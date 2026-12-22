@@ -34,8 +34,10 @@ acceptance; server optional attempt contract implemented (33 locked-environment 
 not deployed. Android20-attempt/7-day journal, RU/EN last-attempt UI, explicit mode choice,
 consented export and129-gated online projection implemented. Tests39 adapter/journal,
 509 Android JVM,76 Python and Java/instrumentation compile/lint pass. Runtime UI added to
-API27/API35 CI, pending. Next exact TCP native causes and MESH stage detail, compatible
-server rollout/readback; full Н3/native/platform/physical gate remains open.
+API27/API35 CI, pending. TCP session-bound native timeout/reset/refused/TLS causes now
+implemented;8 real-socket/strict-TLS Go race tests,40 adapter/JVM,510 Android unit and89
+Python checks pass. Next exact stage timing/MESH detail and compatible server rollout/readback;
+full Н3/native/platform/physical gate remains open.
 Full Android/native/physical acceptance remains required; no Android129 bump/build/install/
 publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
 [Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).

@@ -60,8 +60,26 @@ type tcpSession struct {
  closing bool
  dials sync.WaitGroup
  conns map[*tcpConn]bool
+ failure atomic.Int32 // First fixed diagnostic code, never native error text.
 }
 type tcpConn struct {net.Conn;s *tcpSession}
+const(tcpNoFailure int32=iota;tcpTimeout;tcpReset;tcpRefused;tcpTLS)
+func tcpFailureCode(err error,tls bool)int32{
+ if err==nil||errors.Is(err,context.Canceled)||errors.Is(err,net.ErrClosed){return tcpNoFailure}
+ if errors.Is(err,syscall.ECONNRESET)||errors.Is(err,syscall.EPIPE){return tcpReset}
+ if errors.Is(err,syscall.ECONNREFUSED){return tcpRefused}
+ var timeout net.Error
+ if errors.Is(err,context.DeadlineExceeded)||(errors.As(err,&timeout)&&timeout.Timeout()){return tcpTimeout}
+ if tls{return tcpTLS};return tcpNoFailure
+}
+func(s *tcpSession)observeFailure(err error,tls bool){
+ code:=tcpFailureCode(err,tls);if code==tcpNoFailure{return}
+ s.mu.Lock();defer s.mu.Unlock();if !s.closing&&s.ctx.Err()==nil{s.failure.CompareAndSwap(tcpNoFailure,code)}
+}
+func(c *tcpConn)Read(p []byte)(int,error){n,err:=c.Conn.Read(p);c.s.observeFailure(err,false);return n,err}
+func(c *tcpConn)Write(p []byte)(int,error){n,err:=c.Conn.Write(p);c.s.observeFailure(err,false);return n,err}
+// Called only by the pinned transport adapter at an actual TLS handshake failure.
+func(c *tcpConn)TLSFailure(err error){c.s.observeFailure(err,true)}
 func(c *tcpConn)Close()error{err:=c.Conn.Close();c.s.mu.Lock();delete(c.s.conns,c);c.s.mu.Unlock();return err}
 type protectedDialer struct{}
 func(protectedDialer)DestIpAddress()xnet.IP{return nil}
@@ -75,7 +93,7 @@ func(protectedDialer)Dial(ctx context.Context,_ xnet.Address,dest xnet.Destinati
   if err:=raw.Control(func(fd uintptr){if C.fcProtect(s.owner,C.int(fd))!=0{protectErr=nil}});err!=nil{return err}
   return protectErr
  }}
- conn,err:=d.DialContext(dialCtx,"tcp",s.endpoint);if err!=nil{return nil,denied}
+ conn,err:=d.DialContext(dialCtx,"tcp",s.endpoint);if err!=nil{s.observeFailure(err,false);return nil,denied}
  s.mu.Lock();defer s.mu.Unlock();if s.closing{conn.Close();return nil,denied}
  tracked:=&tcpConn{Conn:conn,s:s};s.conns[tracked]=true;return tracked,nil
 }
@@ -140,6 +158,12 @@ func fcTcpStop(id int64)int32{
 func fcTcpConnections(id int64)int32{
  tcpMu.Lock();defer tcpMu.Unlock();if tcpCurrent==nil{return 0};if id!=0&&id!=tcpCurrent.id{return -1}
  tcpCurrent.mu.Lock();defer tcpCurrent.mu.Unlock();return int32(len(tcpCurrent.conns))
+}
+
+//export fcTcpFailure
+func fcTcpFailure(id int64)int32{
+ if !tcpMu.TryLock(){return tcpNoFailure};defer tcpMu.Unlock()
+ if tcpCurrent==nil||tcpCurrent.id!=id{return tcpNoFailure};return tcpCurrent.failure.Load()
 }
 
 //export fcTcpDns

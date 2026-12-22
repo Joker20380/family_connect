@@ -17,7 +17,7 @@ with zipfile.ZipFile(apk) as z:
  assert manifest['engine_patch_sha256']==hashlib.sha256((root/'pilot/awg31/patches/0001-refresh-s4-after-tun-read.patch').read_bytes()).hexdigest()
  assert manifest['interface_patch_sha256']==hashlib.sha256((root/'pilot/android-awg/awg31-interface.patch').read_bytes()).hexdigest()
  assert expected <= set(manifest['abis']) <= {'arm64-v8a','armeabi-v7a','x86','x86_64'}
- for field,path in [('tcp_source_sha256','pilot/android-tcp/tcp-android.go'),('tcp_jni_sha256','pilot/android-tcp/tcp-jni.c')]:
+ for field,path in [('tcp_source_sha256','pilot/android-tcp/tcp-android.go'),('tcp_jni_sha256','pilot/android-tcp/tcp-jni.c'),('tcp_diagnostics_patch_sha256','pilot/android-tcp/xray-connection-diagnostics.patch')]:
   assert manifest[field]==hashlib.sha256((root/path).read_bytes()).hexdigest(), field
  actual={n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
  assert actual==expected, (actual,expected)
@@ -26,6 +26,7 @@ with zipfile.ZipFile(apk) as z:
   assert hashlib.sha256(z.read('lib/'+abi+'/libfc-awg.so')).hexdigest()==digest
   assert 'lib/'+abi+'/libwg-go.so' not in z.namelist()
  for name in ('Android.txt','Engine.txt','Xray.txt','gVisor.txt'):assert z.read('assets/awg-licenses/'+name)
+ assert z.read('assets/awg-licenses/xray-connection-diagnostics.patch')==(root/'pilot/android-tcp/xray-connection-diagnostics.patch').read_bytes()
  assert not any('peer-fixture' in n or 'xray-peer' in n for n in z.namelist())
  for name in ('BouncyCastle.txt','Gson.txt','Reticulum.txt','PySerial.txt','Chaquopy.txt','LXMF.txt','ZXing.txt'):assert z.read('assets/control-licenses/'+name)
  # Embedded carrier and pinned bootstrap must be present in the real APK.

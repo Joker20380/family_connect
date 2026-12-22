@@ -14,6 +14,7 @@ final class AttemptView {
             case STORAGE_FAILED:return R.string.attempt_storage_failed;
             case SERVER_NO_REPLY:return R.string.attempt_server_no_reply;
             case CONNECTION_RESET:return R.string.attempt_connection_reset;
+            case CONNECTION_REFUSED:return R.string.attempt_connection_refused;
             case TLS_FAILED:return R.string.attempt_tls_failed;
             case DNS_FAILED:return R.string.attempt_dns_failed;
             case DATA_STALLED:return R.string.attempt_data_stalled;

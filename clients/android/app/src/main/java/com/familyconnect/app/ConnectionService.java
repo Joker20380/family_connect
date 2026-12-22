@@ -271,6 +271,7 @@ public final class ConnectionService extends Service {
             },readinessDeadline);}catch(java.io.IOException unavailable){
                 if(!stopping&&!closing){
                     diagnosticFailure=type!=Transport.TCP&&engine.handshakeConfirmed()?ConnectionAttempts.Code.DNS_FAILED:ConnectionAttempts.Code.SERVER_NO_REPLY;
+                    ConnectionAttempts.Code nativeCode=engine.normalFailure();if(nativeCode!=ConnectionAttempts.Code.NONE)diagnosticFailure=nativeCode;
                     Diagnostics.attempt(this,diagnosticAttempt,diagnosticFailure==ConnectionAttempts.Code.DNS_FAILED?ConnectionAttempts.Stage.DNS:ConnectionAttempts.Stage.HANDSHAKE,type.id,ConnectionAttempts.Result.FAILED,diagnosticFailure,ConnectionAttempts.Source.NONE,0,SystemClock.elapsedRealtime()-(readinessDeadline-NormalReadiness.MANUAL_TIMEOUT_MS),engine.normalStats());
                 }
                 throw unavailable;

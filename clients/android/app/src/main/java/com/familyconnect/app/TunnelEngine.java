@@ -7,6 +7,7 @@ interface TunnelEngine {
     void down()throws Exception;
     default String probeDns(String query,int budgetMillis){return null;}
     default boolean handshakeConfirmed(){return true;}
+    default ConnectionAttempts.Code normalFailure(){return ConnectionAttempts.Code.NONE;}
     default java.util.Map<String,Long> normalStats(){return java.util.Collections.emptyMap();}
     static TunnelEngine create(Context context,Transport type,java.util.function.Consumer<Boolean> state){
         return create(context,type,state,new AppVpnAndroid(context,AppVpnPolicy.all()));

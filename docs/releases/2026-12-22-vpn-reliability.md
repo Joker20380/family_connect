@@ -1,5 +1,35 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Native TCP failure source checkpoint — 21:26UTC
+
+The existing protected native TCP socket records only a fixed first cause: timeout, reset,
+refused connection or actual TLS handshake failure. No native error strings/addresses are
+exported. JNI lookup requires the exact current handle; cancellation/closed-session failures
+cannot reach a new session. Read/write wrappers observe returned errors without altering
+transport behavior. The pinned Xray patch notifies the owning socket at existing raw TLS,
+Reality and configured XHTTP/uTLS failure returns; certificate validation, protocol behavior,
+returned errors and retry rules are unchanged. No global log parser or new dependency.
+Manual and Auto map native codes to the journal/RU/EN messages; CONNECTION_REFUSED is a new
+strict server enum, distinct from access revocation. Server schema is still NOT_DEPLOYED.
+
+Mandatory native builder runs the same host adapter race suite before platform compilation.
+The patch is included with the existing MPL notice, hash-pinned in the native manifest and
+verified in APK/physical provenance. Local8 Go race tests pass: wrapped classification,
+first-cause retention/concurrency, cancelled-old-session isolation, exact handle, real refused
+TCP, real read timeout/reset and actual pinned-Xray rejection of an untrusted TLS certificate,
+plus existing profile/unsafe-option cases (8 test functions total). Initial fixture compile
+used ParseDestination as a single-return function; corrected to check its returned error.
+40 adapter/Java,510 Android JVM and89 Python checks pass;2 Windows cases deselected.
+Debug app/instrumentation Java compilation and lint pass. Evidence remains ignored in the
+same task directory (tcp-host-1/2 logs, tcp-java-1, tcp-python-1, tcp-android-1).
+
+These host tests do not qualify Android VpnService/JNI or physical network operation. No
+local native replacement or APK produced, no server install, version bump, signing or public
+change. Full Android ABI/native runtime CI remains required. Journal commit2505762dd87791e282146d9e67032ccebef24700
+is pushed and remote verified; CI51172747431 passed control/cache, remaining gates pending.
+Rollback before delivery is an ordinary source revert; installed clients/servers unchanged.
+Next: separate stage timing, MESH attempt completeness and compatible server rollout/readback.
+
 ## Attempt journal and presentation source checkpoint — 21:19UTC
 
 All ConnectionService attempts receive a random ID before configuration. The durable atomic

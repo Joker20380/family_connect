@@ -11,7 +11,7 @@ final class ConnectionAttempts {
     static final long RETENTION_MS=7L*86400000, MAX_NUMBER=9007199254740991L;
     enum Stage { CONFIG_FETCH, CONFIG_VERIFY, CONFIG_SAVE, ENGINE, HANDSHAKE, DNS, DATA, TERMINATED }
     enum Code { NONE, CONFIG_NETWORK, CONFIG_SERVICE, CONFIG_CACHED, ACCESS_DENIED, CONFIG_INVALID,
-        STORAGE_FAILED, SERVER_NO_REPLY, CONNECTION_RESET, TLS_FAILED, DNS_FAILED, DATA_STALLED,
+        STORAGE_FAILED, SERVER_NO_REPLY, CONNECTION_RESET, CONNECTION_REFUSED, TLS_FAILED, DNS_FAILED, DATA_STALLED,
         NETWORK_CHANGED, CANCELLED, INTERNAL }
     enum Result { STARTED, OK, SKIPPED, FAILED, CANCELLED }
     enum Source { NONE, SERVER, CACHE }
@@ -24,6 +24,8 @@ final class ConnectionAttempts {
     static String gateway(String value){return GATEWAYS.contains(value==null?"":value)?value:"UNKNOWN";}
     static String network(String value){return NETWORKS.contains(value==null?"":value)?value:"UNKNOWN";}
     static long number(long value){return Math.max(0,Math.min(MAX_NUMBER,value));}
+    // Fixed JNI codes from tcp-android.go; unknown native values never become text.
+    static Code tcpFailure(int code){switch(code){case 1:return Code.SERVER_NO_REPLY;case 2:return Code.CONNECTION_RESET;case 3:return Code.CONNECTION_REFUSED;case 4:return Code.TLS_FAILED;default:return Code.NONE;}}
     synchronized String begin(String mode,String gateway,String network,long now){
         prune(now);JsonObject entry=new JsonObject();String id=UUID.randomUUID().toString().replace("-","");
         entry.addProperty("id",id);entry.addProperty("started_at_ms",number(now));entry.addProperty("mode",mode(mode));

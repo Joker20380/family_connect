@@ -326,3 +326,13 @@ x/net/x/sys/x/crypto pins and production carrier dependencies are unchanged.
 No custom cryptography or QUIC library modifications. Dependency verification
 passed; notices accompany the disposable NL laboratory binary. This is neither
 product dependency admission nor permission for new provider use or distribution.
+
+## Android TCP diagnostic adapter — 22 December 2026
+
+Existing pinned Xray d2758a023cd7f4174a5a5fa4ff66e487d4342ba0 receives the small
+pilot/android-tcp/xray-connection-diagnostics.patch. It forwards existing handshake errors
+to the owning socket without changing validation or transport results. Modified Xray files
+and the new surrounding adapter remain MPL-2.0; the patch is packaged beside Xray.txt and
+hash-checked in the APK/native manifest. Keep corresponding modified source available with
+any later binary distribution. No new dependency/version, public artifact or relicensing;
+this note does not replace the existing transitive license/release gates.

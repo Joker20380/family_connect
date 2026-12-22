@@ -1,0 +1,65 @@
+diff --git a/transport/internet/tcp/dialer.go b/transport/internet/tcp/dialer.go
+--- a/transport/internet/tcp/dialer.go
++++ b/transport/internet/tcp/dialer.go
+@@ -23,6 +23,8 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++
++	diagnosticConnection := conn
+ 
+ 	if streamSettings.TcpmaskManager != nil {
+ 		newConn, err := streamSettings.TcpmaskManager.WrapConnClient(conn)
+@@ -85,6 +87,7 @@
+ 			err = conn.(*tls.Conn).HandshakeContext(ctx)
+ 		}
+ 		if err != nil {
++			internet.ReportTLSFailure(diagnosticConnection, err)
+ 			if isFromMitmVerify {
+ 				return nil, errors.New("MITM freedom RAW TLS: failed to verify Domain Fronting certificate from " + mitmServerName).Base(err).AtWarning()
+ 			}
+@@ -97,6 +100,7 @@
+ 		}
+ 	} else if config := reality.ConfigFromStreamSettings(streamSettings); config != nil {
+ 		if conn, err = reality.UClient(conn, config, ctx, dest); err != nil {
++			internet.ReportTLSFailure(diagnosticConnection, err)
+ 			return nil, err
+ 		}
+ 	}
+diff --git a/transport/internet/splithttp/dialer.go b/transport/internet/splithttp/dialer.go
+--- a/transport/internet/splithttp/dialer.go
++++ b/transport/internet/splithttp/dialer.go
+@@ -121,6 +121,8 @@
+ 			return nil, err
+ 		}
+ 
++		diagnosticConnection := conn
++
+ 		if streamSettings.TcpmaskManager != nil {
+ 			newConn, err := streamSettings.TcpmaskManager.WrapConnClient(conn)
+ 			if err != nil {
+@@ -138,6 +140,7 @@
+ 			if fingerprint := tls.GetFingerprint(tlsConfig.Fingerprint); fingerprint != nil {
+ 				conn = tls.UClient(conn, gotlsConfig, fingerprint)
+ 				if err := conn.(*tls.UConn).HandshakeContext(ctxInner); err != nil {
++					internet.ReportTLSFailure(diagnosticConnection, err)
+ 					return nil, err
+ 				}
+ 			} else {
+diff --git a/transport/internet/connection_failure.go b/transport/internet/connection_failure.go
+new file mode 100644
+--- /dev/null
++++ b/transport/internet/connection_failure.go
+@@ -0,0 +1,12 @@
++// Family Connect diagnostic adapter. MPL-2.0, like the surrounding Xray sources.
++package internet
++
++import "net"
++
++// ReportTLSFailure passes an existing failure only to its owning socket adapter.
++// It does not change validation, return values, retry behavior or logging.
++func ReportTLSFailure(conn net.Conn, err error) {
++	if observer, ok := conn.(interface{ TLSFailure(error) }); ok && err != nil {
++		observer.TLSFailure(err)
++	}
++}

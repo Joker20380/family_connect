@@ -7,6 +7,11 @@ import static org.junit.Assert.*;
 import static com.familyconnect.app.ConnectionAttempts.*;
 
 public final class ConnectionAttemptsTest {
+    @Test public void nativeTcpCodesHaveDistinctSafeMeaning(){
+        assertEquals(Code.NONE,tcpFailure(0));assertEquals(Code.NONE,tcpFailure(-1));assertEquals(Code.NONE,tcpFailure(999));
+        assertEquals(Code.SERVER_NO_REPLY,tcpFailure(1));assertEquals(Code.CONNECTION_RESET,tcpFailure(2));
+        assertEquals(Code.CONNECTION_REFUSED,tcpFailure(3));assertEquals(Code.TLS_FAILED,tcpFailure(4));
+    }
     @Test public void beginPrecedesConfigurationAndNewModeDoesNotInheritMesh(){
         ConnectionAttempts history=new ConnectionAttempts();String old=history.begin("telemost","nl-amsterdam-1","WIFI",1000);
         history.event(old,Stage.ENGINE,"restricted","WIFI",Result.FAILED,Code.SERVER_NO_REPLY,Source.NONE,0,1100,100,null);
