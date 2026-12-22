@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**22 December — VPN-RELIABILITY-20261222: owner supplied implementation specification; STAGE_0_STARTED.**
+[Original specification](vpn-reliability-spec-2026-12-22.ru.md) is now the selected work.
+First gate: new finite OWNER admission before23December12:59:59UTC, both-node configuration,
+normal MESH renewal and actual AWG/TCP/MESH traffic. Fresh local read confirms current
+OWNER active/PID2175096/zero restarts; it does not establish traffic acceptance or renewal.
+Preparing the existing live-successor procedure with preserved predecessor and strict pins;
+no production effects, application/version change or acceptance claimed at this checkpoint.
+Pre-existing untracked SSH-admission work is preserved separately. Android implementation,
+field validation, permanent key custody and performance work remain ahead of their gates.
+[Execution record, versions and remaining checks](releases/2026-12-22-vpn-reliability.md).
+
 **22 December20:00UTC — AWG-TCP-RU-20261222: current configuration path PASS; NL2 SSH throttling observed, affected Android unavailable.**
 Owner authorized checks and identifies Android/configuration-server-list failure, but
 cannot access that device now. Fresh existing-test-identity challenge/configuration200

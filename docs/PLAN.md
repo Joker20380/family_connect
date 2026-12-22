@@ -2,6 +2,25 @@
 
 ## Current engineering priority / Текущий critical path
 
+**VPN-RELIABILITY-20261222 — owner-selected supplied specification; STAGE_0_STARTED.**
+Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
+Selected first task **VR-0 / OWNER continuity** depends on current finite-plan/strict-pin
+bindings, fresh RU/NL1/NL2/OWNER prestate, accepted successor primitives and owned rollback/
+forward recovery. Gate: new deadline independently verified, both configuration APIs,
+normal authenticated MESH renewal and real AWG/TCP/MESH traffic on both NLs. Active units
+alone do not pass it; retain all first failures and the sustained MESH incident.
+The source request authorizes starting this work; prior audit/handover NOT_STARTED entries
+below describe their own historical slices, not a prohibition on this new selection.
+Then follow the specification's order: VR-1 Н1–Н3/Д1–Д4/У1–У2; VR-2 Н4/Н5 and Russian
+field evidence; VR-3 С1–С3/С5 then С4; VR-4 measured У3–У9; VR-5 С6 only on filtering
+evidence. Each keeps its dependency, regression, native/platform and field gates.
+Before permanent custody migration obtain the owner's storage decision; before a new APK
+obtain its unused version number. Field access/operator/device, cache maximum age and
+second-host budget remain explicit specification decisions, not assumed acceptance.
+Current checkpoint: OWNER active, unchanged; live-successor applicability being checked.
+No deployment/release, permanent lease, cryptographic lifetime change or HA-03 cutover.
+[Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
+
 **AWG-TCP-RU-20261222 — owner-selected provisioning checks; CONTROL_PATH_PASS / NL2_SSH_THROTTLING / FIELD_PENDING.**
 Dependencies: current OWNER/HTTP consumer bindings, strict pinned RU/NL access, existing
 test identity and both selected-node catalogs. Gate for this diagnostic slice: fresh
