@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**22 December22:54UTC — physical Android connected; exact published126 verified;129 runtime gate pending.**
+One authorized physical USB Android12/API31 is available. Installed126 APK SHA4f288cbb and
+accepted signer67a90d1b match the published artifact; no installation/reset/key export.
+Fresh read-only public UI captures cover home/settings/contact-list/subscription, not full
+history/database or complete identity-preservation acceptance. A single verified navigation
+tap is denied by MIUI INJECT_EVENTS; further input attempts stopped, owner decision pending.
+Temporary in-app USB support is disabled; consent/settings unchanged. Current129 source
+91a8af34 CI Python tests and readiness wire pass; full Android runtime/failover still run.
+Independent22:41 strict/consumer/pin and recovered NL process checks pass. Bounded prior
+watchdog evidence shows simultaneous30.66–31.78s progress gaps without real/monotonic jump;
+cause remains unproven, no recovery-policy change. MESH intermittency and baseline stay OPEN.
+[Phone prestate, timing evidence and remaining gates](releases/2026-12-22-vpn-reliability.md).
+
 **22 December22:39UTC — VR-1: physical baseline tooling prepared; phone owner agreed, measurements NOT_RUN.**
 Android129 checkpoint91a8af34 pushed/remote verified; fresh Client builds51187722995 is
 running. Owner will connect a physical Android by USB; last ADB inventory contained0 devices.

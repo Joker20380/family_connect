@@ -1,5 +1,56 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Physical prestate and bounded watchdog timing — 22:54UTC
+
+One authorized physical USB Android12/API31 connected22:42. Installed package
+`com.familyconnect.app.friends` is0.1.18-beta126/code126. Pulled installed bytes are
+50,478,496bytes/SHA256`4f288cbb107ac46c8c99ec0e274f57a5e1e8164796796781c4a2c275b57e2134`,
+matching the published126 artifact. Actual certificate SHA256 is
+`67a90d1bfcd5a2c0666f0cff1b0ac5e43aaa661ca1196f89e879aa39fe20848a`.
+The first local verifier launch lacked Java on PATH and did not verify anything; the
+distinct trusted-JDK invocation passed. This was a tool-environment failure, not a bad APK.
+Battery59%/33.4°C with external power; Wi-Fi/mobile-data settings both enabled, which does
+not establish the active physical underlay or a valid battery-discharge baseline.
+
+The preexisting permissionless read-only probe matches its accepted SHA
+`ce146d0edea882d9cea5e96edea7c8abc201f3adfdcf699ee25abbb7ba5063bb`. It was neither replaced
+nor removed. Fresh `captured_read_only` receipts precede each public UI capture: home35,
+settings45, contact-list17 and subscription16 nodes. Normal exported navigation extras only;
+screen resource checks pass. One Support ID is visible privately. This is bounded visible
+prestate, not full history/database, pinned-key equality or completed activation/identity
+preservation. Private identifiers/text remain outside Git and command output.
+
+One harmless settings-navigation tap used its freshly observed public bounds and failed
+with exit255/INJECT_EVENTS. Further injected actions stopped. Owner was asked to enable
+MIUI's separate security-debugging permission or perform required actions manually; no
+reply/permission is inferred. The temporary in-app USB support status read is denied because
+its grant is disabled. No bypass, consent toggle, profile change, installation, clear-data,
+key export or production APK replacement. Private evidence lives under ignored
+`state-client-build/android-reliability-20261222/physical-preflight-1/`.
+
+Read-only server checks22:41 retain current27652/expiry23December01:51:43UTC, actual four
+consumer bindings/timers,43 local pins and independently accepted recovered NL processes.
+Bounded old watchdog timing reads20:59:30–21:02:00: NL1 last completed progress21:01:04.346731
+to watchdog timeout21:01:36.127345 is31.780614s wall/31.780613s monotonic; NL2
+21:01:05.393215–21:01:36.049968 is30.656753s in both clocks. Prior reported progress gaps
+were below4s. No real/monotonic jump is observed in those pairs. Bounded kernel query found
+no matching clock/OOM/blocked/stall record; absence there does not rule out a host issue.
+The simultaneous gap does not prove a scheduler, hypervisor or network cause. Current
+watchers retain recovered invocations/zero restarts and12s watchdog; no policy/unit changes.
+An initial reader had a local helper-name collision and failed without effects; corrected
+separate evidence retained under `watchdog-timing-2/`, original failure under `-1/`.
+
+Source/tool checkpointf929d065196ce36101b55e84a9d2b2f6151fe7dd pushed and remote-main SHA
+verified. At this checkpoint91a8af34 readiness wire and phase0 Python job pass; complete
+Android runtime and isolated failover still run.129 remains source-only: no accepted APK,
+signature, installation or distribution. Exact signed129 paid-policy compatibility is also
+required: current release descriptors end at126; preserve legacy/replay/deny behavior and
+qualify actual serving archives before an exact-hash addition. Existing active access is
+version-independent; do not insert an unsigned/placeholder hash or relax payment eligibility.
+MESH intermittency, physical baseline, data preservation and all later specified gates
+remain open. Phone needs no rollback because installed126 is unchanged; existing bounded
+server recovery paths below remain applicable only after fresh ownership reconciliation.
+
 ## Baseline preparation and phone availability — 22:39UTC
 
 Owner explicitly agreed to connect the physical Android over USB for installation/testing

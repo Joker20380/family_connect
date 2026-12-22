@@ -1,7 +1,8 @@
 # Physical-phone VPN baseline / Базовый замер на телефоне
 
-**Prepared, NOT_RUN.** The owner agreed to connect an Android over USB. No physical
-device was attached at22December22:35UTC; APK129/full CI are still pending. This document
+**Prepared, NOT_RUN.** One physical USB Android12/API31 is connected; installed126 matches
+its published APK and signer. MIUI denied the verified shell navigation tap, so automatic
+input is unavailable pending owner action. APK129/full CI are still pending. This document
 and the generated blank matrix contain no performance result. The affected Russian phone
 remains unavailable. Follow the [selected specification](vpn-reliability-spec-2026-12-22.ru.md)
 and [current execution record](releases/2026-12-22-vpn-reliability.md).
