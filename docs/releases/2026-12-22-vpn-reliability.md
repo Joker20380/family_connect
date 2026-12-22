@@ -1,5 +1,51 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Genuine renewal and compatible diagnostics candidate — 21:59UTC
+
+Independent strict observation21:56:20UTC confirms **COMMITTED_CLEANED_CURRENT** for new
+operation `scheduled-1797976275-8ee6fd1426a0c67b`, CRL27652, leaf/CRL expiry
+**23December01:51:43UTC**, headroom14123s. This is a genuine scheduled issuance through the
+new OWNER route, not a NOOP or manual/forced renewal. Both-node post-renewal data checks
+remain before closing the operational gate; earlier six short checks retain their scope.
+
+Actual HTTP archive: `/opt/apps/family_connect/private-ha02-receiver-0d181404201b8d27/activation/friends-http.pyz`,
+SHA256 `58c5fde9b91a8997a2ebe2c881c43d8032eb82899d1d3c510390dd61efdab627`,46 members.
+Its diagnostics module30d25321 contains accepted capture-gated, non-daemon retention
+absent from main. A wholesale main replacement would remove that lifecycle behavior.
+[Overlay builder](../../scripts/package_attempt_diagnostics_overlay.py) pins both actual
+archive and old member, applies the validator-only patch and preserves every other member,
+authentication/database/retention suffix, ZIP metadata/comment and executable prefix.
+
+Qualified candidate SHA256
+`cc04e4d54271bc30fa154fc27d325062a41e8540f914bf02b727866ae4a3de06`;
+patch SHA256 `39df3ce97e7aa325574f4129f8796b8cfd3bef6d0297241cf351f5c8b7742ecb`.
+65 source/overlay tests pass. [Exact runtime checker](../../tests/check_attempt_diagnostics_runtime.py)
+runs60 authenticated diagnostics tests using candidate modules, validates the2636-byte
+Java-produced report and exercises retained retention admission/non-daemon termination.
+Real loopback HTTP accepts old126 and new129 reports, persists identical data, refuses replay
+and absent proof403, returns503 under the real capture lock, then drains all request threads.
+Initial harness attempts failed on operator-only imports deliberately absent from the ZIP;
+only the existing two enrollment/proof fixture functions are now loaded, production imports
+remain pinned to the candidate. Original failures retained. Private archive/manifest/readback
+and logs stay in the task evidence directories; none are added to Git.
+
+The actual readonly-monitor unit uses the separate collector-runtime tree. Both private
+subscription and metadata sources currently pin `/opt/apps/family_connect/private-paid-transport-v2/friends-http.pyz`,
+SHA2564e2df679, a separate unchanged collector module source. They do not pin the serving
+58c5fde9 archive. Preserve them and verify ordinary collector results after installation;
+blindly updating them would alter an unrelated accepted dependency. HTTP stop timeout is
+infinite to drain admitted writers: any deployment must use bounded observation and stop
+on uncertain drain, never kill writers or silently extend deadlines.
+
+**NOT_DEPLOYED**: this checkpoint qualifies the one-member candidate only. Before install,
+re-read actual PID/archive/capture/material state, preserve rollback bytes, perform only a
+bounded HTTP service transition, verify live old/new diagnostics and independent control/
+transport/monitor readbacks. No VPN/enforcement/issuer restart, DB restoration or policy
+change is authorized by this source checkpoint. Android129 remains unbuilt/unpublished.
+802bf262ca387431422ccb0021a9f09c50a094fb is pushed/remote verified; source rollback is an
+ordinary revert. After installation, rollback must preserve accepted data and restore only
+the exact prior HTTP archive after an independently checked drain.
+
 ## Bounded DATA measurement checkpoint — 21:51UTC
 
 One64KiB HTTPS measurement starts after connected readiness, without delaying VPN_READY.

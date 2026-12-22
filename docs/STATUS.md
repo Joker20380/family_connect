@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**22 December21:59UTC — VPN-RELIABILITY-20261222: genuine scheduled renewal observed; diagnostic server candidate qualified, NOT_DEPLOYED.**
+Strict21:56:20 verifies new operation scheduled-1797976275-8ee6fd1426a0c67b,
+CRL27652/leaf expiry23December01:51:43UTC through the successor route. No forced issuance;
+post-renewal traffic remains to check. Exact serving HTTP archive58c5fde9 inspected;
+candidatecc04e4d5 changes only diagnostics validator and preserves installed capture-gated
+retention/drain behavior absent from main.65 source/overlay checks,60 exact-runtime tests,
+real loopback HTTP old/new report acceptance, replay403/capture503 and retention join pass.
+Both monitor sources pin a separate unchanged legacy archive; do not blindly repoint them.
+Data checkpoint802bf262 pushed/remote verified. Next: bounded HTTP installation/readback
+with checked rollback, both-node post-renewal traffic, full Android CI and physical gates.
+Android129 still not built, signed, installed or distributed.
+[Candidate provenance and boundaries](releases/2026-12-22-vpn-reliability.md).
+
 **22 December21:51UTC — VPN-RELIABILITY-20261222: bounded DATA measurement implemented; source-only.**
 After readiness, one session-owned64KiB HTTPS measurement uses only the exact VPN Network;
 15s deadline/cancellation closes its socket, no default-route retry or status/mode change.
@@ -5019,7 +5032,7 @@ its final assertion omitted the new narrow PASS enum. That assertion is fixed wi
 targeted21 PASS; the original exit/log remain unmodified. API35 runs sequentially on
 NVIDIA/KVM. No A acceptance, split tunneling, production or publication change.
 
-**22:00UTC API27 and API35 positive delivery PASS, full A still open.** Sequential
+**21:59UTC API27 and API35 positive delivery PASS, full A still open.** Sequential
 NVIDIA/KVM runs650s and669s now both prove HTTP/cache → normal service owner → renewed
 native credentials after real partial publication/cooldown, without reconnect. Both
 AVDs and their server stands are stopped with normal cleanup. Exact identities/bounds:

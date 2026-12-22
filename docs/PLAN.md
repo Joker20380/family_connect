@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-1_SOURCE_CHECKPOINT / VR-0_RENEWAL_OBSERVATION_PENDING.**
+**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-1_SERVER_CANDIDATE_QUALIFIED / VR-0_NEW_RENEWAL_OBSERVED.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
 Selected first task **VR-0 / OWNER continuity** depends on current finite-plan/strict-pin
 bindings, fresh RU/NL1/NL2/OWNER prestate, accepted successor primitives and owned rollback/
@@ -20,8 +20,10 @@ field access/operator/device and second-host budget remain explicit owner decisi
 Completed20:23–20:30: distinct finite OWNER through23December20:09:59UTC, four actual
 consumers qualified/rebound, strict material and owned timer restoration; both signed
 configuration APIs and all six bounded AWG/TCP/MESH data checks pass. Original predecessor,
-NL VPN/enforcement processes and identities preserved. Next actual scheduled issuance
-through the new route is pending; current leaf/CRL27651 expires22December23:06:41UTC.
+NL VPN/enforcement processes and identities preserved. Next actual scheduled issuance through the new route observed21:56:20: strict
+COMMITTED_CLEANED_CURRENT operation scheduled-1797976275-8ee6fd1426a0c67b, CRL27652/leaf
+expiry23December01:51:43UTC. Post-renewal traffic readback remains. Initial generation
+CRL27651/expiry22December23:06:41UTC is historical.
 Н1/Н2 first source checkpoint: verified cache/network/5xx fallback,3s I/O budget,400/401/403
 classification, denial tombstones and shared floor; Auto logs skipped normals and uses12s
 normal deadlines. Tests16 adapter +104 related JVM +2 network fixtures +44 Python pass.
@@ -45,7 +47,10 @@ transfer on exact VPN Network after readiness with15s deadline, cancellation and
 outcome/byte fields; it cannot change connection status.53 adapter/JVM,523 Android unit,
 143 Python checks and Java/lint pass. Own UID excluded from VPN is explicitly skipped;
 native route support, two-origin stall classification/10min policy remain later gates.
-Next: compatible diagnostics-only server overlay, full CI and genuine renewal observation.
+Compatible diagnostics-only overlay now qualified against actual serving archive58c5fde9;
+candidatecc04e4d5 preserves capture-gated retention/draining absent from main.65 source/overlay,
+60 exact-runtime and real HTTP old/new/replay/capture checks pass. NOT_DEPLOYED. Next: checked
+bounded installation/rollback/readback, both-node post-renewal traffic and full Android CI.
 Full Android/native/physical acceptance remains required; no Android129 bump/build/install/
 publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
 [Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
