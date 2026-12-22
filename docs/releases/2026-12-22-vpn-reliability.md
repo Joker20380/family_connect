@@ -1,5 +1,21 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Server diagnostic contract checkpoint — 21:02UTC
+
+Optional `attempt` added to existing schema1 support reports. Exact fields and enums permit
+only attempt ID, selected logical gateway/mode/network class, state/first cause and at most
+8 stage records with bounded numeric duration/time/HTTP/handshake/byte counters. No arbitrary
+text, keys/profiles, websites, user IPs or packet content. Existing4096-byte report cap,
+consent, authenticated proof binding, replay/rate limit and7-day server retention unchanged.
+Old reports remain accepted. Tests33 pass in a fresh environment installed from control and
+identity lockfiles. Initial system Python lacked RNS; support operational venv lacked pytest;
+neither was modified. Separate ignored test venv was created and all pinned dependencies
+installed. This is source validation only; server rollout and compatible live readback are
+required before app129 emits the field. No deployment, new version or public artifact.
+Readiness source8b8f9a79 pushed/remote verified; Android journal/UI remain in progress.
+Rollback before app emission: ordinary source revert. Once clients emit the field, retain
+backward-compatible server acceptance rather than rolling back to unknown-field rejection.
+
 ## Verified-readiness source checkpoint — 20:59UTC
 
 Manual normal engines no longer report VPN_READY immediately after engine start. A fresh

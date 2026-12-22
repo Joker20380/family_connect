@@ -31,6 +31,52 @@ ENUMS = {
                         'MUX_PROTOCOL', 'RELIABLE_PROTOCOL', 'FAMILY_REJECTED', 'DEADLINE',
                         'NETWORK_TIMEOUT', 'UNKNOWN'},
 }
+ATTEMPT_CODES = frozenset(('NONE', 'CONFIG_NETWORK', 'CONFIG_SERVICE', 'CONFIG_CACHED',
+    'ACCESS_DENIED', 'CONFIG_INVALID', 'STORAGE_FAILED', 'SERVER_NO_REPLY',
+    'CONNECTION_RESET', 'TLS_FAILED', 'DNS_FAILED', 'DATA_STALLED', 'NETWORK_CHANGED',
+    'CANCELLED', 'INTERNAL'))
+ATTEMPT_MODES = frozenset(('auto', 'wg', 'awg', 'tcp', 'restricted', 'none'))
+ATTEMPT_GATEWAYS = frozenset(('nl-amsterdam-1', 'nl-amsterdam-2', 'ru', 'nl', 'UNKNOWN'))
+ATTEMPT_NETWORKS = ENUMS['network']
+ATTEMPT_STAGES = frozenset(('CONFIG_FETCH', 'CONFIG_VERIFY', 'CONFIG_SAVE', 'ENGINE',
+    'HANDSHAKE', 'DNS', 'DATA', 'TERMINATED'))
+
+
+def validate_attempt(attempt):
+    required = {'id', 'started_at_ms', 'mode', 'gateway', 'network', 'state', 'first_error', 'events'}
+    if not isinstance(attempt, dict) or set(attempt) != required:
+        raise ValueError('Attempt contract')
+    if not isinstance(attempt['id'], str) or not re.fullmatch('[0-9a-f]{32}', attempt['id']):
+        raise ValueError('Attempt ID')
+    choices = {'mode': ATTEMPT_MODES, 'gateway': ATTEMPT_GATEWAYS, 'network': ATTEMPT_NETWORKS,
+               'state': ENUMS['state'], 'first_error': ATTEMPT_CODES}
+    for key, allowed in choices.items():
+        if not isinstance(attempt[key], str) or attempt[key] not in allowed:
+            raise ValueError('Attempt enum')
+    if type(attempt['started_at_ms']) is not int or not 0 <= attempt['started_at_ms'] <= 2**53-1:
+        raise ValueError('Attempt time')
+    events = attempt['events']
+    if not isinstance(events, list) or not 1 <= len(events) <= 8:
+        raise ValueError('Attempt event bound')
+    required_event = {'stage', 'at_ms', 'duration_ms', 'transport', 'gateway', 'network',
+                      'result', 'code', 'source', 'http_status'}
+    counters = {'handshake_at_ms', 'rx_bytes', 'tx_bytes'}
+    choices = {'stage': ATTEMPT_STAGES, 'transport': ATTEMPT_MODES, 'gateway': ATTEMPT_GATEWAYS,
+               'network': ATTEMPT_NETWORKS, 'result': {'STARTED', 'OK', 'SKIPPED', 'FAILED', 'CANCELLED'},
+               'code': ATTEMPT_CODES, 'source': {'NONE', 'SERVER', 'CACHE'}}
+    for event in events:
+        if not isinstance(event, dict) or not required_event <= set(event) <= required_event | counters:
+            raise ValueError('Attempt event contract')
+        for key, allowed in choices.items():
+            if not isinstance(event[key], str) or event[key] not in allowed:
+                raise ValueError('Attempt event enum')
+        for key in ('at_ms', 'duration_ms', 'http_status', *counters.intersection(event)):
+            if type(event[key]) is not int or not 0 <= event[key] <= 2**53-1:
+                raise ValueError('Attempt event integer')
+        if event['http_status'] != 0 and not 100 <= event['http_status'] <= 599:
+            raise ValueError('Attempt HTTP status')
+        if event['duration_ms'] > 86400000:
+            raise ValueError('Attempt duration')
 
 
 def unique(pairs):
@@ -47,7 +93,7 @@ def validate(raw):
         raise ValueError('Report bound')
     report = json.loads(raw, object_pairs_hook=unique)
     required = {'schema', 'report_id', 'platform', 'version_code', 'sampled_at_ms', 'consent', 'metrics'}
-    if not isinstance(report, dict) or set(report) != required or type(report['schema']) is not int or report['schema'] != 1 or report['consent'] is not True:
+    if not isinstance(report, dict) or not required <= set(report) <= required | {'attempt'} or type(report['schema']) is not int or report['schema'] != 1 or report['consent'] is not True:
         raise ValueError('Report contract')
     if not isinstance(report['report_id'], str) or not re.fullmatch('[0-9a-f]{32}', report['report_id']):
         raise ValueError('Report ID')
@@ -70,6 +116,8 @@ def validate(raw):
             valid = type(value) is bool
         if not valid:
             raise ValueError('Metric contract')
+    if 'attempt' in report:
+        validate_attempt(report['attempt'])
     return report
 
 

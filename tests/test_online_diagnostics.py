@@ -33,6 +33,44 @@ def submit(setup, raw):
     return diagnostics.request(access, path, dict(report=raw, proof=proof(access, device, purpose)))
 
 
+def attempt():
+    return dict(id='c'*32, started_at_ms=1000000, mode='awg', gateway='nl-amsterdam-1',
+                network='CELLULAR', state='FAILED', first_error='CONFIG_SERVICE', events=[
+                    dict(stage='CONFIG_FETCH', at_ms=1000300, duration_ms=300, transport='awg',
+                         gateway='nl-amsterdam-1', network='CELLULAR', result='FAILED',
+                         code='CONFIG_SERVICE', source='SERVER', http_status=503)])
+
+
+def test_optional_normal_attempt_is_authenticated_and_retains_first_cause(setup):
+    value = attempt()
+    value['events'].append(dict(value['events'][0], stage='TERMINATED', code='CANCELLED', result='CANCELLED'))
+    submit(setup, report(version_code=129, attempt=value))
+    saved = diagnostics.read(setup[3], setup[2], 1000)['report']['attempt']
+    assert saved == value and saved['first_error'] == 'CONFIG_SERVICE'
+
+
+@pytest.mark.parametrize('field,value', [('id', '192.0.2.1'), ('mode', 'custom'),
+    ('gateway', '192.0.2.1'), ('network', 'private-wifi-name'), ('first_error', 'arbitrary text'),
+    ('started_at_ms', True), ('events', []), ('events', [attempt()['events'][0]]*9)])
+def test_attempt_rejects_unbounded_or_private_fields(setup, field, value):
+    entry = attempt()
+    entry[field] = value
+    with pytest.raises(ValueError):
+        submit(setup, report(attempt=entry))
+    assert not setup[3].exists()
+
+
+@pytest.mark.parametrize('field,value', [('profile', 'private'), ('site', 'private.example'),
+    ('code', 'DPI_BLOCKING'), ('duration_ms', 86400001), ('http_status', 999),
+    ('rx_bytes', True), ('tx_bytes', -1), ('handshake_at_ms', 2**53)])
+def test_attempt_events_are_strict_and_numeric(setup, field, value):
+    entry = attempt()
+    entry['events'][0][field] = value
+    with pytest.raises(ValueError):
+        submit(setup, report(attempt=entry))
+    assert not setup[3].exists()
+
+
 def test_authenticated_bounded_idempotent_and_private(setup):
     result = submit(setup, report())
     assert result == submit(setup, report())

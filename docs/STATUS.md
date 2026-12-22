@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**22 December21:02UTC — VPN-RELIABILITY-20261222: optional attempt report server contract implemented; NOT_DEPLOYED.**
+Existing diagnostics schema1 accepts one optional strict attempt: bounded8 events, fixed
+stage/result/source/error/mode/gateway/network enums, numeric timing/HTTP/AWG counters;
+unknown/private fields remain rejected,4096-byte bound/consent/identity binding/7-day
+retention unchanged. Locked control+identity environment:33 tests pass. Old reports remain
+compatible. Server rollout/readback is required before Android129 sends the new field;
+no server/app deployment or version change here. Readiness checkpoint8b8f9a79 pushed and
+remote verified. Next: Android bounded20-attempt journal and RU/EN presentation.
+[Progress and rollout boundary](releases/2026-12-22-vpn-reliability.md).
+
 **22 December20:59UTC — VPN-RELIABILITY-20261222: verified-readiness source checkpoint; native/field acceptance pending.**
 Manual VPN stays connecting until fresh tunnel-bound DNS; AWG additionally checks the native
 handshake belongs to the current engine start. Manual deadline15s, Auto12s; cancellation or

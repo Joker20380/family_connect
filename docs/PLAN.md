@@ -30,7 +30,9 @@ session-owned late-denial cancellation and durable pending intents for storage-f
 manual configuration starts after terminal begin. Tests28 adapter/refresh +44 Python pass.
 Н3 readiness predicate implemented/tested: fresh DNS and current AWG handshake,15s manual/12s
 Auto, cancellation/deadline guards. Next: Д1–Д4 journal, codes/UI/native reasons and server
-acceptance; full Н3/native/platform/physical gate remains open.
+acceptance; server optional attempt contract implemented (33 locked-environment tests),
+not deployed. Next Android20-attempt journal and RU/EN UI; full Н3/native/platform/physical
+gate remains open.
 Full Android/native/physical acceptance remains required; no Android129 bump/build/install/
 publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
 [Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
