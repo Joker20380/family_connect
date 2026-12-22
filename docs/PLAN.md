@@ -2,7 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
-**OWNER-REGISTRATION-20261221 — user-selected; OPEN / CURRENT_ADMISSION_VERIFIED / DEVICE_SESSION_UNATTRIBUTED.**
+**OWNER-REGISTRATION-20261221 — user-selected; OPEN / CURRENT_ADMISSION_VERIFIED / EXPORTED_PREAUTH_FAILURE.**
+23:59UTC supplied export preserves SEED_CONNECT deadline23:10:29 after valid cache/directory;
+its directory fingerprint matches fresh NL1. Null Support ID/no tag limit attribution to
+the owner's supplied file, not authenticated session correlation. Readiness HTTPS chooses
+CELLULAR and fails before HTTP despite WIFI active-network observation. Published126 source
+confirms first-eligible selection; do not claim that this proves the carrier's actual DNS
+choice or root cause. Next proposed user probe: temporarily Wi-Fi only, one Support ID
+refresh, then read the current registration's support row. No new MESH attempt yet, no APK,
+code change or server restart. Baseline last_seen remains null. Missing tag is now explained
+by the exported pre-descriptor failure, not proof of missing server entitlement.
 23:53UTC narrow user-approved online-report exception completed: one accepted current-device
 snapshot saved, no session_tag, disconnected/Wi-Fi. The bounded reader exited; user asked
 to disable online diagnostics, not claimed disabled remotely. No new VPN attempt authorized

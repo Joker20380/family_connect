@@ -1,5 +1,59 @@
 # 21 December — emergency MESH service verification
 
+## Owner-supplied saved incident — 23:59UTC
+
+The owner voluntarily provides a local diagnostic JSON. Its selected file is copied into
+private evidence with digest/provenance; neither the private path, identifiers nor raw
+diagnostics are published. Both ring and incident are beta126 with null Support ID fields.
+There is no session tag or exact match to the retained current-device challenge/fetch IDs.
+The user's file attribution is retained; no authenticated device/session binding is invented.
+
+The preserved failed attempt starts21December23:10:13.484UTC and completes at23:10:29.002:
+
+- Cached provisioning validates READY, including certificate/CRL/directory. Selected source
+  is CACHE despite an unsuccessful refresh. Later ring FETCH_FAILED does not mean the cached
+  material was rejected or expired during this attempt.
+- Startup fails at SEED_CONNECT with DEADLINE after15518ms. At observation the outer context
+  is LIVE and local stop is NONE; CLEANUP follows the failure. No Family authentication or
+  dedicated-session descriptor is reached in this reported attempt.
+- Native protect counters are3 accepted/0 denied. They do not prove successful DNS, correct
+  physical-network selection, Telemost connection or receipt at the gateway.
+- Readiness HTTPS_UNDERLAY explicitly selects CELLULAR, reaches CONNECT_TLS_WRITE, then
+  reports SOCKET/http_status0. The fallback RNS route is unavailable. The coarse temporary
+  challenge-failure code is not an observed HTTP503 or proof of a server-side denial.
+- The overall app snapshot observes WIFI. That observation and per-request CELLULAR are
+  different scopes, not a basis to rewrite either as a phone source address.
+
+Canonical Go directory serialization of the retained NL1 directory matches the exported
+startup fingerprint; a fresh actual-process read confirms the same current NL1 directory,
+PID3139992 and accepted70e6c0fc... binary, expiry22December02:08:40.307178204UTC. The NL2
+directory does not match. This binds the shared bootstrap configuration, not the user or a
+particular gateway authentication event. No extra MESH client test is run.
+
+Review is pinned to published beta126 sourceba3e93703d407c945350c1187e3738d25a3c9eab from its
+publication receipt. All11 relevant reviewed Java/Go/C files match that source. Direct
+readiness and Support ID refresh use `ChatNetworkAndroid.openHttps`, which takes the first
+INTERNET+NOT_VPN network, without active/Wi-Fi preference or VALIDATED requirement. Referral
+and online diagnostic requests normally use the default network, explaining why their
+success does not establish health of the forced-underlay route. The MESH resolver is also
+selected from the first eligible network, while native sockets use VpnService.protect rather
+than binding to that Network. The export does not expose the resolver address; a wrong-network
+resolver causing SEED_CONNECT timeout remains a concrete hypothesis, not a proven diagnosis.
+
+No registration repair, service restart, production configuration or Android code change
+is justified by these observations. The minimal proposed discriminating probe is to retain
+the same Wi-Fi, temporarily disable mobile data, and refresh Support ID exactly once before
+any new MESH attempt. No ID copying is required; the actual current-device row can be read
+server-side. Baseline23:59 has last_seen/observation_source unset. User action/result remain
+pending; mobile-data disable is not claimed to have happened or to guarantee Wi-Fi-only
+network enumeration. No repeat-until-PASS, APK, ADB, gateway restart or new VPN test.
+
+Evidence remains under `state-client-build/owner-registration-20261222/`:
+`owner-shared-diagnostics.private.json`, its intake receipt, `shared-export-assessment.private.json`,
+`published126-source-comparison.private.json`, `shared-export-nl1-directory.private.json`
+and `before-wifi-only-support.private.json`. Native source and directory correspondence plus
+documentation checks only; no build/deployment/rollback or broad suites.
+
 ## One authorized online report — 23:53UTC
 
 After the investigator requested a narrow exception to the no-Android-diagnostics scope,

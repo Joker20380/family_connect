@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**21 December23:59UTC — owner export localizes historical failure before Family authentication.**
+Voluntarily supplied beta126 export preserves23:10:13–23:10:29UTC startup: valid cached
+material/directory, SEED_CONNECT/DEADLINE after15518ms, context LIVE, then CLEANUP. No session
+tag; Support ID fields are null, so this is user-supplied evidence, not an authenticated
+device/session binding. Its directory fingerprint matches the actual current NL1 export.
+Readiness HTTPS explicitly selected CELLULAR and failed SOCKET before any HTTP response,
+while the app's active-network observation was WIFI; RNS fallback was unavailable.
+Published126 source confirms first-eligible network selection without Wi-Fi preference and
+an independently selected resolver. That suggests an underlay-selection issue, not yet a
+proven cause of the carrier timeout. No server repair predicate or restart. Next one bounded
+user probe: leave Wi-Fi on, disable mobile data temporarily, refresh Support ID once; no
+MESH attempt yet. Current-device support readback baseline23:59 still has no last_seen.
+
 **21 December23:53UTC — one authorized owner online report accepted; no session tag.**
 Owner explicitly enabled online diagnostics for this bounded exception. The single saved
 authenticated report belongs to the newly bound device/Support ID, beta126: DISCONNECTED,
