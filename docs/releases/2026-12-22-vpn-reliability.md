@@ -46,6 +46,18 @@ change is authorized by this source checkpoint. Android129 remains unbuilt/unpub
 ordinary revert. After installation, rollback must preserve accepted data and restore only
 the exact prior HTTP archive after an independently checked drain.
 
+Initial install admission at22:02UTC refused HTTP_PENDING_WORK **before** remote install
+intent, drain or drop-in creation. Independent read confirms old archive/PID3018151 and
+original invocation, no service effect. A subsequent unbounded marker inventory reader
+timed out; retained. Bounded eight-entry read22:04:14 finds36-byte historical markers aged
+roughly4.7–19.9days. These are retained uncertain operations, not evidence of live threads.
+The HTTP lifecycle's normal graceful shutdown waits for admitted requests independently
+of full HA capture acceptance. Exact candidate runtime60 tests plus HTTP check now prove
+that shutdown joins threads while preserving old markers, and Gate.drain still refuses
+UNSETTLED_OPERATION. No marker deletion, request replay, capture acceptance or guard change.
+A distinct checked transition may use that normal graceful drain, requiring successful
+process exit and unchanged historical marker sample; the initial refusal remains recorded.
+
 ## Bounded DATA measurement checkpoint — 21:51UTC
 
 One64KiB HTTPS measurement starts after connected readiness, without delaying VPN_READY.

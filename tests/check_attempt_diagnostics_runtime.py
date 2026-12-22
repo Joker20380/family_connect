@@ -63,12 +63,15 @@ def main():
         assert not worker.worker.is_alive()
     assert sys.modules['control.friends.http_lifecycle'].__file__.startswith(str(archive) + '/')
     import friends_http
-    from control.capture_gate import Gate as RuntimeGate, initialize
+    from control.capture_gate import Gate as RuntimeGate, GateError, initialize
     from control.friends.http_lifecycle import DrainingHTTPServer
     assert friends_http.__file__.startswith(str(archive) + '/')
     with tempfile.TemporaryDirectory() as temporary:
         directory = Path(temporary)
         initialize(directory / 'gate')
+        retained = directory / 'gate/pending' / ('a' * 32)
+        retained.write_bytes(b'prior uncertain operation; preserve\n')
+        retained.chmod(0o600)
         friends_http.ROOT = directory
         friends_http.access = access.Access(directory / 'access.db')
         friends_http.access.initialize()
@@ -105,15 +108,20 @@ def main():
             with (directory / 'gate/operations.lock').open('rb') as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 assert post('/friends/device/diagnostics', {})[0] == 503
-            assert list((directory / 'gate/pending').iterdir()) == []
+            assert list((directory / 'gate/pending').iterdir()) == [retained]
+            with pytest.raises(GateError, match='UNSETTLED_OPERATION'):
+                with friends_http.capture_gate.drain(1):
+                    raise AssertionError('Historical uncertainty cannot qualify a capture')
         finally:
             server.shutdown()
             thread.join(3)
             server.server_close()
         assert not thread.is_alive()
+        assert retained.read_bytes() == b'prior uncertain operation; preserve\n'
     print(json.dumps(dict(candidate_sha256=args.expected_sha256, pytest_exit=code,
                          exact_runtime_modules=True, java_report=True, capture_retention_join=True,
-                         http_old_new_acceptance_replay_and_capture_gate=True)))
+                         http_old_new_acceptance_replay_and_capture_gate=True,
+                         graceful_http_drain_preserves_uncertain_history=True)))
     raise SystemExit(code)
 
 

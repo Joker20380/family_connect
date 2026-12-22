@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**22 December22:04UTC — diagnostics install admission refused before effects; prior HTTP remains active.**
+Historical pending markers retained; bounded read confirms old PID/archive and no install/
+drain. Exact runtime60 tests plus real HTTP prove graceful thread drain preserves these
+markers while full capture remains refused. Distinct bounded HTTP transition remains;
+no deletion/replay or production policy change.845e064a pushed/remote verified.
+
 **22 December21:59UTC — VPN-RELIABILITY-20261222: genuine scheduled renewal observed; diagnostic server candidate qualified, NOT_DEPLOYED.**
 Strict21:56:20 verifies new operation scheduled-1797976275-8ee6fd1426a0c67b,
 CRL27652/leaf expiry23December01:51:43UTC through the successor route. No forced issuance;

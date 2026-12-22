@@ -51,6 +51,9 @@ Compatible diagnostics-only overlay now qualified against actual serving archive
 candidatecc04e4d5 preserves capture-gated retention/draining absent from main.65 source/overlay,
 60 exact-runtime and real HTTP old/new/replay/capture checks pass. NOT_DEPLOYED. Next: checked
 bounded installation/rollback/readback, both-node post-renewal traffic and full Android CI.
+Initial install admission refused historical pending markers before effects; independent
+read confirms old HTTP. Graceful HTTP drain with preserved history qualified separately;
+full HA capture remains refused and is not part of this validator transition.
 Full Android/native/physical acceptance remains required; no Android129 bump/build/install/
 publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
 [Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
