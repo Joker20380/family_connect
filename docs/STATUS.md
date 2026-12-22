@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**22 December18:13UTC — LAPTOP-CLEANUP-20261222: resumed at owner request; inventoried cleanup COMPLETE, 236.32GiB net freed.**
+After owner-confirmed service recovery, removed another71 old build artifacts (34 APK,
+37 ZIP), five privileged archive remnants (66,512 files), eight old installers and15
+explicitly disabled Snap revisions. Local sudo authentication supplied by owner; initial
+Snap locale check stopped safely, corrected continuation completed. All23 active Snap
+revisions unchanged. Free space: root63.08GiB; work192.87GiB, an additional14.24GiB
+since17:50. Three healthy running containers, two stopped rollback containers,24 volumes,
+OWNER PID2175096/zero restarts and43 protected local pins preserved. Both authenticated
+configuration APIs200, public server-list200 and both TCP HTTPS/expected-egress checks
+pass. NL accepted service invocations, eight protected files per node and68/16 peer rows
+unchanged. No restart, deployment, code/policy/version change during resumed cleanup;
+installed Linux0.2.12~l03.2.13 and recorded public Android126 unchanged. Prior MESH
+latency/field acceptance and watchdog cause remain open; no engineering queue resumed.
+[Final measurements, checks and irreversible evidence retirement](releases/2026-12-22-laptop-storage-cleanup.md#resumed-cleanup--1813utc).
+
 **22 December18:03UTC — CLEANUP-SERVICE-20261222: configuration API and NL transports restored; OWNER_CONFIRMED.**
 Authenticated configuration failed503 on both NLs. Journals place the original paid-watch
 watchdog/engine shutdown at15:01UTC, before this cleanup. NL1 existing AWG/TCP start and

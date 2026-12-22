@@ -2,6 +2,24 @@
 
 ## Current engineering priority / Текущий critical path
 
+**LAPTOP-CLEANUP-20261222 — user-resumed local maintenance; INVENTORIED_CLEANUP_COMPLETE.**
+Dependencies/gate: current process/mount/container inventory, preservation of active OWNER,
+product volumes, credentials, installed apps and recovery sources; bounded inventoried
+removal, measured space, functional service checks and explicit raw-evidence retirement.
+Final18:13UTC:236.32GiB net recovered since initial inventory; root63.08GiB and work192.87GiB
+free. Initial213 stopped test containers/102 image tags/463 APKs and archived trials plus
+resumed71 build artifacts, five privileged archive remnants, eight old installers and15
+disabled Snap revisions removed. Owner provided local sudo authentication; localized Snap
+status refusal corrected without deleting active revisions. All23 active Snap revisions,
+three healthy running containers, two stopped rollback containers,24 volumes, OWNER and43
+local pins retained. Gate passes: both configuration APIs200, public server-list200, both
+TCP HTTPS/expected-egress checks, unchanged accepted remote invocations/code/config and
+68/16 peer rows. No version, deployment, policy or service restart in resumed cleanup.
+No remaining item in the selected deletion manifest. Current/rollback artifacts, source
+and private state intentionally retained. Raw archives are retired irreversibly; Git docs
+preserve conclusions, not deleted bytes. No automatic engineering task continuation.
+[Cleanup result and evidence](releases/2026-12-22-laptop-storage-cleanup.md#resumed-cleanup--1813utc).
+
 **CLEANUP-SERVICE-20261222 — user-selected immediate recovery; RESTORED / OWNER_CONFIRMED.**
 Observed public configuration503 on both NLs; original paid-watch watchdog/engine stop
 at15:01UTC predates cleanup. Checked existing-unit recovery restores both APIs200 and
@@ -13,22 +31,8 @@ Gate met for this outage: real API/data checks plus owner confirmation. Underlyi
 stall/automatic dependent restart and earlier sustained MESH latency remain separate open
 issues, not an automatic implementation task. Bounded fresh MESH: NL1 passes; NL2
 auth succeeds but HTTPS2/4 and no DNS/egress acceptance. No repeat until PASS and
-no claim of full MESH repair. Cleanup stays paused.
+no claim of full MESH repair. Owner subsequently resumed cleanup; see completed task above.
 [Recovery and evidence](releases/2026-12-22-service-restoration.md).
-
-**LAPTOP-CLEANUP-20261222 — user-selected local maintenance; ACCESSIBLE_CLEANUP_COMPLETE / ROOT_CLEANUP_PENDING.**
-Owner expanded old-version/container cleanup to retired test archives. Dependencies:
-current process/mount/container inventory and preservation of active OWNER, product
-volumes, credentials, installed apps and non-test recovery sources. Gate: bounded
-inventoried deletion, measured free space, unchanged retained runtime and documented
-irreversible retirement of raw test evidence. Result17:50UTC:222.08GiB net recovered;
-213 test containers,102 image tags,463 old APKs and archived trials removed. Root now
-60.91GiB free; work180.80GiB. Three healthy running containers, two stopped rollback
-containers and all24 volumes retained; OWNER unchanged. Remaining: privileged remnants
-and15 disabled Snap revisions; noninteractive sudo unavailable. No version/deployment
-change, remote acceptance or automatic engineering continuation. Historical evidence
-paths retired by this task must not be used as if still present.
-[Cleanup result and remaining gate](releases/2026-12-22-laptop-storage-cleanup.md).
 
 **MESH-RECOVERY-20261222 — user-selected repair; OPEN / CONTROL_RECOVERED / DATA_DEGRADED.**
 22December13:15 owner-authorized cleanup freed3.02GB and cleared the unchanged storage gate.
