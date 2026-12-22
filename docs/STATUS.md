@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**22 December19:21UTC — VPN-VAULT-HANDOVER-20261222: separate VPN KDBX PREPARED_NOT_SENT.**
+Owner selected all VPN-related vault contents and manual delivery. Local scope review
+accepted the project database; a separate copy with a new owner-entered password contains
+10 entries and preserved history/attachments. Native open/new-password and old-password
+refusal pass; independent source inode/hash unchanged, package hash and0700/0600 modes pass.
+Initial comparison refusal retained; incomplete copy deleted, internal save metadata
+handling qualified before successful continuation. No passwords/entries/KDBX in Git or chat;
+no service credentials rotated, account grants, deployment or device/version changes.
+Recipient opening and manual delivery remain unconfirmed. Recorded public Android126,
+Linux0.2.11/owner0.2.12~l03.2.13 and Windows0.2.16 unchanged; VPN incident/HA gates remain.
+[Scope, verification and delivery/rollback](releases/2026-12-22-vpn-vault-handover.md).
+
 **22 December — AWG-TCP-RU-20261222: owner clarifies affected modes; laptop-block hypothesis UNPROVEN.**
 Owner reports only AWG/TCP fail in the affected Russian network and asks whether the
 laptop management path is blocked. This does not independently establish MESH success.

@@ -2,6 +2,18 @@
 
 ## Current engineering priority / Текущий critical path
 
+**VPN-VAULT-HANDOVER-20261222 — user-selected all-VPN vault copy; PREPARED_NOT_SENT.**
+Dependencies: owner-controlled local unlock, project-only scope review, existing KeePassXC,
+new independent delivery password. Gate met19:21UTC: separate encrypted KDBX,10 entries,
+semantic entry/history/attachment equality, new-password open/old-password refusal,
+unchanged source inode/hash, independent package checksum and private permissions.
+Initial native metadata comparison refusal retained; incomplete artifact removed and
+delayed-save/changed-content negative checks completed before successful continuation.
+Owner will send the file personally. Remaining: delivery, recipient open and private
+recipient/scope register. No email send, production/identity/key rotation, deployment,
+release or engineering queue continuation. This explicit scope applies to this handover,
+not automatic enlargement of every H1–H4 assignment. [Receipt](releases/2026-12-22-vpn-vault-handover.md).
+
 **MESH-PHONE-20261222 — user-selected phone incident; WIFI_ONLY_RECOVERY / OWNER_CONFIRMED.**
 Dependencies/gate: fresh server control/material check, exact Support-ID device binding,
 consented diagnostic read, current readiness/admission and actual owner connection result.
