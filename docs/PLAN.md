@@ -2,14 +2,19 @@
 
 ## Current engineering priority / Текущий critical path
 
-**CLEANUP-SERVICE-20261222 — user-selected immediate verification/recovery; OPEN.**
-Owner reports service interruption after cleanup. Stop deletions. Dependencies: fresh
-RU/NL1/NL2 unit/material/transaction/renewal evidence, local current dependency pins
-and attribution against the deletion inventories. Gate: repair a proven missing or
-failed dependency through the existing guarded recovery path, preserve credentials,
-product state and enforcement, verify actual public service traffic and document
-remaining limits. Healthy processes alone are insufficient. No speculative rollback
-of expired profiles or replay of uncertain operations.
+**CLEANUP-SERVICE-20261222 — user-selected immediate recovery; RESTORED / OWNER_CONFIRMED.**
+Observed public configuration503 on both NLs; original paid-watch watchdog/engine stop
+at15:01UTC predates cleanup. Checked existing-unit recovery restores both APIs200 and
+both NL public TCP HTTPS/expected egress. Failed first NL2 start retained; coordinated
+watcher/dependent restart accepted. Final invocations,68/16 peer rows, protected code/
+config and43 local pins verify; strict MESH COMMITTED/CLEANED, material until20:06:32UTC.
+Owner confirms everything works. No code/config/policy/version/identity/OWNER change.
+Gate met for this outage: real API/data checks plus owner confirmation. Underlying watchdog
+stall/automatic dependent restart and earlier sustained MESH latency remain separate open
+issues, not an automatic implementation task. Bounded fresh MESH: NL1 passes; NL2
+auth succeeds but HTTPS2/4 and no DNS/egress acceptance. No repeat until PASS and
+no claim of full MESH repair. Cleanup stays paused.
+[Recovery and evidence](releases/2026-12-22-service-restoration.md).
 
 **LAPTOP-CLEANUP-20261222 — user-selected local maintenance; ACCESSIBLE_CLEANUP_COMPLETE / ROOT_CLEANUP_PENDING.**
 Owner expanded old-version/container cleanup to retired test archives. Dependencies:

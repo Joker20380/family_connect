@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+**22 December18:03UTC — CLEANUP-SERVICE-20261222: configuration API and NL transports restored; OWNER_CONFIRMED.**
+Authenticated configuration failed503 on both NLs. Journals place the original paid-watch
+watchdog/engine shutdown at15:01UTC, before this cleanup. NL1 existing AWG/TCP start and
+NL2 coordinated watcher/engine restart restore200 delivery. Initial NL2 start lost a race
+with the old watcher startup deadline; failed attempt retained. Both public TCP HTTPS/
+expected-egress checks pass; owner confirms “работает все”. Final active units/invocations,
+68/16 peer rows, eight protected files per node,43 local pins and strict MESH proof pass.
+Scheduled CRL27650/leaf expiry20:06:32UTC; no issuance, code/config/paid-policy, OWNER,
+registration, installed Linux0.2.12~l03.2.13 or public Android126 change. Watchdog stall
+cause remains open. Fresh MESH check: NL1 DNS3/3+HTTPS4/4+egress pass; NL2 auth
+passes but HTTPS2/4 fails the gate, DNS/egress not reached. Prior MESH degradation
+remains OPEN, without retries or gateway changes. Cleanup is paused.
+[Verified recovery, initial failure and remaining limits](releases/2026-12-22-service-restoration.md).
+
 **22 December17:51UTC — CLEANUP-SERVICE-20261222: owner reports service interruption; INVESTIGATING.**
 Owner requested immediate verification and recovery after laptop cleanup. Deletion is
 stopped. The previous healthy-container/OWNER check proves process continuity only,

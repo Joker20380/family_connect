@@ -110,3 +110,12 @@ recovery. Further deletion stopped. The local process checks above are not an en
 availability result. Fresh pinned server/material/renewal checks and comparison with
 deleted dependencies are in progress. A cleanup cause is neither established nor ruled
 out at this checkpoint; no restoration is claimed.
+
+### Follow-up outcome — 18:01 UTC
+
+[Fresh service verification and recovery](2026-12-22-service-restoration.md) reproduced
+configuration503 on both NLs and established a paid-watch/engine failure beginning15:01UTC,
+before this cleanup. Existing-unit recovery restored both configuration APIs and both
+public TCP data checks; the owner confirms everything works. Current source/config pins
+were present; no deleted archive was needed for this recovery. The original process-only
+check remains explicitly insufficient. Further cleanup stays paused.
