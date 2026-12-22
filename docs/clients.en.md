@@ -1,5 +1,13 @@
 # Client installation
 
+**22 December — beta129 is a source candidate, not released.**
+The candidate adds verified saved-configuration startup for AWG/TCP, connection checks
+and an attempt journal. The server accepts its new diagnostic fields. Full CI, downloaded
+APK verification, signing and physical-device acceptance remain required; no129 APK or
+checksum is available yet. The Wi-Fi/mobile selection fix is included in source but has
+not been qualified in a new installed APK. Public downloads and the invitation page remain
+on126. [Current state and limits](releases/2026-12-22-vpn-reliability.md).
+
 **16 November — beta126 technical information is PUBLIC / optional catalog9.**
 The same accepted signed APK4f288cbb is available through invitations and Check for
 updates; full HTTPS/signature/Range and discovery checks pass. Compatible server,

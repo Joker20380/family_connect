@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_MESH_NL2_FAILED / VR-1_DIAGNOSTICS_INSTALLED_PLATFORM_PENDING.**
+**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_MESH_INTERMITTENCY_OPEN / VR-1_ANDROID129_SOURCE_CANDIDATE.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
 Selected first task **VR-0 / OWNER continuity** depends on current finite-plan/strict-pin
 bindings, fresh RU/NL1/NL2/OWNER prestate, accepted successor primitives and owned rollback/
@@ -55,13 +55,22 @@ Original archive/uncertain history remain; a premature legacy canary rate-limit 
 retained. Full HA capture remains refused and is not part of this graceful code transition.
 Strict22:25 verifies current27652 generation; actual consumers, recovered NL invocations,
 68/16 peer rows and43 local pins preserved. Corrected readiness wire CI51182743067 passes;
-full native Android/runtime CI51182743084 remains in progress. Initial802bf262 failed the
+full native Android/runtime CI51182743084 failed its new API35 dialog fixture's synchronous
+click assertion. Wait-for-main-queue correction preserves behavior checks; fresh full CI is
+required. Initial802bf262 failed the
 control-project source list, now corrected with the required data tests included.
 
-Next: attribute retained NL2 MESH failure, finish full Android/native runtime CI, then
-prepare selected129 with exact release provenance and mandatory physical/field acceptance.
+One distinct correlated NL2 diagnostic session22:28:50–22:30:54 passes initial traffic and
+18/18 continuation checks; exact-tag server evidence has zero DNS/open/admission errors
+but5 terminal protocol errors of unproven timing/cause. No service changes. Initial
+2/4 failure lacks a retained session tag and cannot be retrospectively bound by time alone.
+Intermittency/sustained gate stays OPEN; a successful different session is not a repair.
+Selected129 is now0.1.18-beta129/code129 in source; RU/EN candidate guides updated.26 release
+contracts and instrumentation compile pass. Next: fresh full Android/native runtime CI,
+downloaded-artifact verification and mandatory physical/field acceptance, with MESH
+intermittency retained as an explicit release limitation/gate.
 VR-1 У1 physical baseline, excluded-UID DATA route and VR-2 Н4/Н5 remain open; VR-3 permanent
-custody needs the owner's explicit location decision before work. No129 bump/build/install/
+custody needs the owner's explicit location decision before work. No129 APK/signing/install/
 publication, permanent lease, cryptographic lifetime change or HA-03 cutover is claimed.
 [Execution, rollout/rollback and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
 

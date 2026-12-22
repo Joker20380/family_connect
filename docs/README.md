@@ -1,6 +1,6 @@
 # Documentation
 
-[Надёжность VPN · 22December: OWNER продлён до23December20:09:59UTC; настройки и короткие проверки AWG/TCP/MESH проходят на обоих NL; Android129 назначен, следующая штатная выдача сертификатов и полевые gates остаются](releases/2026-12-22-vpn-reliability.md) · [Исходное ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
+[Надёжность VPN · 22December: OWNER до23December20:09:59UTC, штатное продление подтверждено; AWG/TCP восстановлены, новый приёмник диагностики установлен; перемежающийся сбой MESH NL2 открыт; Android129 — исходники кандидата, CI и полевая приёмка впереди](releases/2026-12-22-vpn-reliability.md) · [Исходное ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
 
 [AWG/TCP в российской сети · 22 December20:00UTC: оба API выдают проверенные конфигурации через текущий OWNER; на NL2 обнаружены отказы новых SSH по MaxStartups; проблемный Android недоступен, причина его ошибки ещё не установлена](releases/2026-12-22-ru-provisioning-check.md).
 

@@ -48,7 +48,7 @@ anti-recursion and path changes; IPv4 DNS/TCP, IPv6/UDP containment, trust failu
 then real Telemost/whitelist trials. No unattended follow-on task is selected.
 IPv6-only/DNS64/NAT64 is unsupported. `includeAllNetworks`/`enforceRoutes` are rejected
 pending a different qualified routing strategy. A scoped bind is not leak-proof
-VPN evidence. [Detailed public API rationale and checklist](../../clients/ios/README.md#next-signed-iphone-prerequisites).
+VPN evidence. [Detailed public API rationale and checklist](../../clients/ios/README.md#development-signing-and-installation--owner-mac-only).
 
 Rollout/rollback: no installation/distribution here; artifacts are technical-only.
 Revert the source change/disable its laboratory workflow to roll it back. Existing

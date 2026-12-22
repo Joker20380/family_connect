@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**22 December22:34UTC — VPN-RELIABILITY-20261222: Android129 SOURCE_CANDIDATE; full runtime gate remains OPEN.**
+Version0.1.18-beta129/code129 now selected in Gradle; public/installed/invitation126 unchanged.
+No129 APK, checksum, signing or distribution yet. Server new/legacy diagnostics acceptance
+is installed. Previous c9f7f7d2 native/build/unit checks pass, but API35 runtime fails the
+new dialog test: AlertDialog posts its click listener, while the assertion ran synchronously.
+The test now waits for the main queue and retains explicit-click/first-cause/RU/EN checks;
+instrumentation compile and26 release-contract tests pass. Fresh complete CI remains required.
+One distinct correlated NL2 MESH diagnostic session22:28:50–22:30:54 passes initial traffic
+and18/18 continuation checks; exact-tag server records show no DNS/open/admission errors.
+The earlier2/4 failure has no retained session tag and remains unresolved; no repair or
+unconditional stability PASS is inferred. Checkpoint2dd59429 pushed/remote verified.
+[Candidate provenance, failed gate and remaining work](releases/2026-12-22-vpn-reliability.md).
+
 **22 December22:26UTC — VPN-RELIABILITY-20261222: AWG/TCP restored; compatible diagnostic receiver installed; MESH NL2 gate FAILED.**
 Checked coordinated recovery completed22:14:35 NL1/22:15:43 NL2 with existing enforcement,
 unit sources, timeouts, keys and databases preserved. Both signed configuration APIs200,

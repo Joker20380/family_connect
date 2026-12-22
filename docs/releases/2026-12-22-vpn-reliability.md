@@ -1,5 +1,59 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Android129 source candidate and correlated NL2 observation — 22:34UTC
+
+Gradle now selects **0.1.18-beta129/versionCode129**, the owner's chosen number. Package
+`com.familyconnect.app.friends`, intended ARM64 Android8.1+ distribution; no129 APK has
+yet been built/downloaded/verified/signed/installed/published. Size/SHA256 are unavailable,
+not copied from126. Existing signer remains required. Public/installed/invitation Android
+126/catalog9 and all desktop versions remain unchanged. RU/EN client guides distinguish
+the source candidate; public URLs/catalogs/checksums are unchanged. Serving diagnostics
+candidatecc04e4d5 already accepts both formats, independently verified above/below.
+
+Previous c9f7f7d2 Client builds51182743084 **FAILED** at API35 Friends runtime. The summary
+contains101 instrumentation cases and one failure: ConnectionAttemptsRuntimeTest line37
+asserted the mode-choice callback immediately inside the UI-thread `performClick()` call.
+Android AlertDialog queues that listener through its handler. The corrected test clicks
+the same actual button, exits the UI callback, waits for main-loop idle, then requires the
+callback. It still checks RU/EN messages, first CONFIG_SERVICE cause, HTTP503, send/choice
+labels and no mode change before explicit choice. No assertion is removed or test skipped.
+Earlier native compilation/provenance, control/cache/race, Java/unit/lint and transport
+lifecycle steps passed; full runtime/legacy/API28/API31/release payload gates remain required.
+
+Local129 checks:26 Android release contracts pass; debug app/instrumentation compilation
+passes (version129-python-1.log, version129-android-1.log in ignored task evidence). These
+are not runtime PASS. All-docs gate initially found one preexisting stale iOS historical
+link; its destination is corrected to the existing development-signing section, with no
+iOS implementation change. Fresh full CI must run from the committed candidate. Before
+signing, download/check exact artifacts, native/ABI/source provenance and package/version;
+preserve the accepted unsigned input. Device installation preserves identity/data. Public
+publication requires its remaining gates and immutable new assets/catalog sequence; no
+automatic publication follows this checkpoint. Source rollback is ordinary revert before
+distribution; installed126 needs no rollback. Never relabel a126 artifact as129.
+
+The initial22:18:36 NL2 failure has no descriptor/session tag in its old observer output;
+no server session is assigned by timestamp alone. One distinct diagnostic session uses
+the already qualified observeradf9708c and unchanged existing identity, fresh public
+challenge/delivery200, native import0 and no administrative forwarding.22:28:50–22:30:54:
+Family authentication, initial HTTPS4/4, DNS3/3, expected egress, continuation DNS6/6,
+same persistent HTTPS6/6 and new HTTPS6/6 pass, exit0. New-connection latency6151–7922ms
+in some rounds remains material; the result does not establish a performance target.
+
+Bounded `journalctl --all` retains only this descriptor-derived tag:138 trace records,
+one session profile and one terminal record. LEGACY64 unchanged, DNS9 responses/0 errors,
+TCP-open/admission errors0. Terminal snapshot also contains5 protocol errors; their timing
+and cause are unproven and retained, not erased by client PASS. Terminal IO_CLOSED at
+22:31:15 occurs after client shutdown. No gateway
+restart, counter-window change or repair was performed. The earlier failed2/4 session and
+historical sustained failures remain; this different successful session establishes
+intermittency, not unconditional restoration/stability acceptance. Private evidence:
+`mesh-nl2-correlation-1/` under the task root; no profile/key/session tag enters Git.
+
+Documentation checkpoint2dd59429c4b927d15f3d5c4556255bb322c80461 was pushed and its remote
+main SHA verified. Mandatory remaining work: exact129 full native/runtime CI and artifacts,
+physical underlay/affected-network matrix, baseline measurements, excluded-UID DATA route,
+Н4 two-origin stall policy, durable С2 recovery and approved permanent custody under С1.
+
 ## Normal transports restored; diagnostics returned; NL2 MESH failed — 22:26UTC
 
 Existing watcher/AWG/TCP coordinated recovery completed NL1 22:13:59–22:14:35 and NL2
