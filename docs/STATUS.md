@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**22 December20:59UTC — VPN-RELIABILITY-20261222: verified-readiness source checkpoint; native/field acceptance pending.**
+Manual VPN stays connecting until fresh tunnel-bound DNS; AWG additionally checks the native
+handshake belongs to the current engine start. Manual deadline15s, Auto12s; cancellation or
+late reply cannot produce VPN_READY. No automatic mode change in manual mode. Tests33
+configuration/refresh/readiness pass; debug Java compilation passes after restoring the
+exact existing generated ownedHandle accessor from the pinned builder. Local native binaries
+were not rebuilt/accepted; no APK built. UI-specific failure messages/action and full Н3/Д
+acceptance remain open. Checkpoint d0473e20 pushed and remote verified. Android129 remains
+reserved, public126 unchanged; next genuine OWNER renewal still pending.
+[Validation and remaining work](releases/2026-12-22-vpn-reliability.md).
+
 **22 December20:55UTC — VPN-RELIABILITY-20261222: background configuration source checkpoint; Н1/У2 platform gate OPEN.**
 Session-owned bounded worker returns validated cache after at most3s foreground waiting;
 locally verified cache younger than24h returns immediately. Fresh results persist for the

@@ -238,11 +238,22 @@ public final class ConnectionService extends Service {
         source=type==Transport.TCP?"10.79.0.2":org.amnezia.awg.config.Config.parse(new java.io.ByteArrayInputStream(profile.getBytes(java.nio.charset.StandardCharsets.UTF_8))).getInterface().getAddresses().stream().filter(a->a.getAddress() instanceof java.net.Inet4Address).findFirst().orElseThrow(()->new IllegalArgumentException("IPv4 required")).getAddress().getHostAddress();
         final long token=++generation;sessionId=sessionCounter.incrementAndGet();vpnSource=source;healthStatus="checking";
         engine=TunnelEngine.create(this,type,up->{if(!up&&token==generation&&!stopping&&!closing){cancel();worker.execute(()->owned(this::stopConnection));}},applications);
+        final long readinessDeadline=SystemClock.elapsedRealtime()+NormalReadiness.MANUAL_TIMEOUT_MS;
         engine.up(profile);
         observedGateway=TechnicalMetadataSnapshot.gateway(connectionGateway);
         if(stopping||closing){stopConnection();return;}
-        health=new VpnHealth(this,applications.routesOwnUid()?null:engine::probeDns);if(!controlApplying)schedule(()->probe(token),1);
-        if(!automatic&&!controlApplying){status="on";ConnectionTerminal.VPN.end(terminalAttempt,ConnectionTerminal.Stage.VPN_READY,true);main.post(this::notifyState);}
+        health=new VpnHealth(this,applications.routesOwnUid()?null:engine::probeDns);
+        if(!automatic&&!controlApplying){
+            NormalReadiness.await(new NormalReadiness.Probe(){
+                public long now(){return SystemClock.elapsedRealtime();}
+                public boolean cancelled(){return token!=generation||stopping||closing;}
+                public boolean dns(long until){boolean good=health.check(source,until);Diagnostics.dns(ConnectionService.this,good);return good;}
+                public boolean handshake(){return engine.handshakeConfirmed();}
+                public void pause(long millis)throws InterruptedException{Thread.sleep(millis);}
+            },readinessDeadline);
+            status="on";healthStatus="ok";ConnectionTerminal.VPN.end(terminalAttempt,ConnectionTerminal.Stage.VPN_READY,true);main.post(this::notifyState);
+        }
+        if(!controlApplying)schedule(()->probe(token),15);
     }
     private void configurationDenied(FriendsAccessAndroid request){
         if(configurationAccess!=request||stopping||closing)return;

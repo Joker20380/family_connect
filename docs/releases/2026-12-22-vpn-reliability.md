@@ -1,5 +1,28 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Verified-readiness source checkpoint — 20:59UTC
+
+Manual normal engines no longer report VPN_READY immediately after engine start. A fresh
+randomized DNS response through the actual VPN is required; AWG also checks the current
+native handle's handshake timestamp against this engine start. The same predicate applies
+to Auto, with its12s candidate budget; manual deadline is15s including engine startup.
+Cancellation and late responses cannot pass. TCP's fresh tunnel DNS response establishes
+server acceptance; local engine/handle creation alone cannot pass. Manual mode stays selected.
+The specific no-reply message/action and diagnostic lifecycle are still pending, so full Н3
+acceptance is not claimed. Existing long-session failures remain open.
+
+Tests33 adapter/refresh/readiness and58 Python contracts pass. One local Xray executable
+fixture is skipped (mandatory in Client builds); one Windows-only test deselected. Debug
+Java compilation succeeds. Earlier local
+compile failure identified a stale ignored generated GoBackend without ownedHandle, already
+required by prior app-VPN code. Only the exact existing accessor in pilot/android-awg/build.py
+was applied to that local generated Java, with before/after hashes and backup in ignored
+local evidence; native binaries/manifests unchanged and not accepted for a release. This is
+Java compilation, not a platform/native build, emulator run or phone acceptance. No local
+emulator started. Checkpoint d0473e20a761cac0a5a58932213fe489a5629fcd pushed/remote verified.
+Version129 remains reserved, no bump/APK/install/publication. Source rollback is an ordinary
+revert before distribution; server/installed clients unchanged.
+
 ## Background configuration source checkpoint — 20:55UTC
 
 Н1/У2 source implementation continues, not release acceptance. A bounded single-worker queue

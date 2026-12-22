@@ -91,12 +91,13 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             AutomaticNormalEngine normal=new AutomaticNormalEngine(context,owner,transport);
             candidate=normal;normal.up(profiles.get(transport));ConnectionService.vpnSource=normal.source;
             health=new VpnHealth(context,applicationUsesVpn?null:normal::probeDns);
-            while(true) {
-                orchestrator.check(deadline);
-                boolean good=health.check(normal.source,deadline);Diagnostics.dns(context,good);
-                if(good)break;
-                pause(100);
-            }
+            NormalReadiness.await(new NormalReadiness.Probe(){
+                public long now(){return AutomaticConnection.this.now();}
+                public boolean cancelled(){return interrupted!=null;}
+                public boolean dns(long until){boolean good=health.check(normal.source,until);Diagnostics.dns(context,good);return good;}
+                public boolean handshake(){return normal.handshakeConfirmed();}
+                public void pause(long millis)throws InterruptedException{AutomaticConnection.this.pause(millis);}
+            },deadline);
         }
         orchestrator.check(deadline);unhealthy=0;nextHealth=0;restrictedHealth=new RestrictedHealthPolicy();
         if(health==null)health=new VpnHealth(context,applicationUsesVpn?null:candidate::probeDns);

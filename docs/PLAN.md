@@ -28,7 +28,9 @@ normal deadlines. Tests16 adapter +104 related JVM +2 network fixtures +44 Pytho
 Next source slice implemented: bounded foreground wait/background refresh,24h fast cache,
 session-owned late-denial cancellation and durable pending intents for storage-failure/restart;
 manual configuration starts after terminal begin. Tests28 adapter/refresh +44 Python pass.
-Next: Н3 verified readiness and Д1–Д4 diagnostic lifecycle, plus full native/platform gate.
+Н3 readiness predicate implemented/tested: fresh DNS and current AWG handshake,15s manual/12s
+Auto, cancellation/deadline guards. Next: Д1–Д4 journal, codes/UI/native reasons and server
+acceptance; full Н3/native/platform/physical gate remains open.
 Full Android/native/physical acceptance remains required; no Android129 bump/build/install/
 publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
 [Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).

@@ -12,6 +12,7 @@ final class TcpTunnelEngine implements TunnelEngine {
     TcpTunnelEngine(Context context,Consumer<Boolean> state){this(context,state,new AppVpnAndroid(context,AppVpnPolicy.all()));}
     TcpTunnelEngine(Context context,Consumer<Boolean> state,AppVpnAndroid applications){this.context=context;this.state=state;this.applications=applications;}
     public String probeDns(String query,int budgetMillis){return handle>0?NativeTcp.tcpDns(handle,query,budgetMillis):null;}
+    public boolean handshakeConfirmed(){return handle>0&&!revoked;}
     public void up(String raw)throws Exception{
         String profile=TcpProfile.validate(raw);if(VpnService.prepare(context)!=null)throw new IllegalStateException("VPN permission required");
         NativeTcp.load(context);

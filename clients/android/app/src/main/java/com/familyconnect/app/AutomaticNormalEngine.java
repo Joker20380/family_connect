@@ -15,6 +15,7 @@ final class AutomaticNormalEngine implements TunnelEngine {
     private final Transport transport;
     private int awg=-1;
     private long tcp;
+    private long startedSeconds;
     String source;
     AutomaticNormalEngine(Context context,AutomaticVpnOwner owner,Transport transport) {
         this.context=context;this.owner=owner;this.transport=transport;
@@ -22,6 +23,9 @@ final class AutomaticNormalEngine implements TunnelEngine {
     public String probeDns(String query,int budgetMillis){
         if(tcp>0)return NativeTcp.tcpDns(tcp,query,budgetMillis);
         return awg>=0?NativeTcp.awgDns(awg,source,query,budgetMillis):null;
+    }
+    public boolean handshakeConfirmed(){
+        return transport==Transport.TCP?tcp>0:awg>=0&&NormalReadiness.freshHandshake(GoBackend.awgGetConfig(awg),startedSeconds);
     }
     public void up(String raw) throws Exception {
         String profile=ProfileValidator.validate(raw,transport);
@@ -48,6 +52,7 @@ final class AutomaticNormalEngine implements TunnelEngine {
         for(java.net.InetAddress address:config.getInterface().getDnsServers())builder.addDnsServer(address.getHostAddress());
         String settings=config.toAwgUserspaceString();
         ParcelFileDescriptor descriptor=owner.replace(builder);
+        startedSeconds=System.currentTimeMillis()/1000;
         awg=GoBackend.awgTurnOn("fc-auto",ParcelFileDescriptor.dup(descriptor.getFileDescriptor()).detachFd(),settings);
         if(awg<0)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.INTERNAL);
         int socket4=GoBackend.awgGetSocketV4(awg),socket6=GoBackend.awgGetSocketV6(awg);

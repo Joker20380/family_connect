@@ -329,7 +329,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     }
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         assert hashlib.sha256((ROOT / 'clients/android/app/src/main/java/com/familyconnect/app' / filename).read_bytes()).hexdigest() == digest
-    reviewed_reliability_source_only_20261222 = {'AutomaticConnection.java': 'e47a2e04a3d20a443353af4d50275a6bb1a8e06b535cb353b0857ab633b694b3', 'ConnectivityOrchestrator.java': '3ae0bdde7c7d80e7cbb01062c25acc7a3eb8a749786e82c7d4b47efc7ed1795c'}
+    reviewed_reliability_source_only_20261222 = {'AutomaticConnection.java': 'dcc4aeaebf70e817d13795693c3c104790e9e1630100dc1445cf1254d9fce0d1', 'ConnectivityOrchestrator.java': '3ae0bdde7c7d80e7cbb01062c25acc7a3eb8a749786e82c7d4b47efc7ed1795c', 'AutomaticNormalEngine.java': '497c10e6a86980d0790859261d9724a5e3ba6eff6a49d10dbfea4e9d19a3a1c3', 'TunnelEngine.java': '4e00eda53e197326559a918addd2bb29bcbbacd0d4b0c55c96fe80264ccaa5e8', 'TcpTunnelEngine.java': '8f709dc8d5a0de35dbdaccae92241840eecdbfff54edcad5e41f9fcf72fe7cdd'}
     reviewed_handlers = {**reviewed_ui109, **reviewed_gateway_selection, **reviewed_android81,
                          **reviewed_gateway_readiness, **reviewed_slow_link_recovery,
                          **reviewed_idle_ack_recovery, **reviewed_signaling_read_diagnostics,

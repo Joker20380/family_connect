@@ -14,6 +14,8 @@ sourceSets.main.java.include '**/ReadinessBootstrapRoute.java'
 sourceSets.test.java.include '**/ReadinessBootstrapRouteTest.java'
 sourceSets.main.java.include '**/ConfigurationRefresh.java'
 sourceSets.test.java.include '**/ConfigurationRefreshTest.java'
+sourceSets.main.java.include '**/NormalReadiness.java'
+sourceSets.test.java.include '**/NormalReadinessTest.java'
 test { testLogging { events 'passed', 'failed'; showStandardStreams = true } }
 tasks.register('goldenClasspath') {
     dependsOn testClasses
