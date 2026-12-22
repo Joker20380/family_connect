@@ -19,6 +19,18 @@ last8+first_failure через существующий `DiagnosticRing`; `scrip
 
 ## Android
 
+### Underlay selection —22 December source-only fix
+
+`UnderlayAndroid` orders eligible physical networks by validation, active-network status,
+then Ethernet/Wi-Fi/other/cellular preference with stable handle tie-breaking. Absence of
+validation does not forbid restricted-network provisioning. HTTPS, RNS and provisioning
+use this ordering without replaying a failed request on another network. `AutomaticVpnOwner`
+retains the selected network before the TUN; `RestrictedTunnelEngine` uses its resolver and
+the same `UnderlayAndroid.protect(int)` for native sockets (VPN protection then network bind).
+Lost pinned networks fail closed; a new owner/session can select afresh. Native JNI still
+uses the existing `protect(I)Z` callback; authentication, carrier and wire formats are unchanged.
+[Tests, source-only status and physical gate](../releases/2026-12-22-android-underlay-selection.md).
+
 ### Protected ICE route — Android117 source candidate
 
 `carrier/underlay.Network.RouteIPv4` derives the protected UDP source address without

@@ -311,13 +311,24 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     reviewed_support_candidate_beta125 = {
         'FriendsAccessAndroid.java': 'ccc24fb4d9236773227e1e26a9ae812812ab47f1c455a2f97b0ba5830c60259a',
     }
+    reviewed_underlay_source_only_20261222 = {
+        'AutomaticVpnOwner.java': 'f849d5adfc998e254c565bd9e053992abc6f093519d17163afe635e88d5847d9',
+        'ChatNetworkAndroid.java': '5ac70296f866397154029f70f3d34e5baf8993c2af0fe7978d956e9ea0d0bac2',
+        'ControlRnsAndroid.java': '38b54bad1bb2a9a0ddac57219cfcdae60171f59d196cfb2f53bff9deabc85171',
+        'NativeRestricted.java': 'de4611e53d6dd9f354de91b88e47360d74fa8b20cf461cc6df4f6294123655d7',
+        'RestrictedTunnelEngine.java': '0af0262fd8098036367e89c37356a443f3e78f4b01d8b6d4da7acbbec3301a03',
+        'UnderlayAndroid.java': 'a1cd2e04c2b4522e88e4be5ab63e25975fac09acd9ffbb539467f3eee297c59a',
+    }
+    for filename, digest in reviewed_underlay_source_only_20261222.items():
+        assert hashlib.sha256((ROOT / 'clients/android/app/src/main/java/com/familyconnect/app' / filename).read_bytes()).hexdigest() == digest
     reviewed_handlers = {**reviewed_ui109, **reviewed_gateway_selection, **reviewed_android81,
                          **reviewed_gateway_readiness, **reviewed_slow_link_recovery,
                          **reviewed_idle_ack_recovery, **reviewed_signaling_read_diagnostics,
                          **reviewed_subscription_beta119, **reviewed_inherited_renewal_beta119,
                          **reviewed_cold_candidate_9bf02724, **reviewed_consolidated_beta121,
                          **reviewed_app_vpn_beta122, **reviewed_app_vpn_recovery_beta123,
-                         **reviewed_support_candidate_beta124, **reviewed_support_candidate_beta125}
+                         **reviewed_support_candidate_beta124, **reviewed_support_candidate_beta125,
+                         **reviewed_underlay_source_only_20261222}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',

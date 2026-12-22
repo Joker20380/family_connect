@@ -27,14 +27,14 @@ final class ControlRnsAndroid implements ControlCarrier.Wire,AutoCloseable {
         public boolean bindSocket(int fd){
             if(cancelled())return false;
             ConnectivityManager manager=context.getSystemService(ConnectivityManager.class);
-            for(Network network:manager.getAllNetworks()){
+            for(Network network:UnderlayAndroid.ordered(manager)){
                 NetworkCapabilities caps=manager.getNetworkCapabilities(network);
                 if(caps==null||!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)||!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))continue;
                 try(ParcelFileDescriptor socket=ParcelFileDescriptor.fromFd(fd)){
                     network.bindSocket(socket.getFileDescriptor());
                     if(trace!=null)trace.network(caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)?"CELLULAR":caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)?"WIFI":caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)?"ETHERNET":"OTHER",network.getNetworkHandle());
                     return !cancelled();
-                }catch(IOException unavailable){}
+                }catch(IOException|SecurityException unavailable){return false;}
             }
             if(trace!=null)trace.network("NONE",0);
             return false; // Never fall back into the VPN whose config is being recovered.

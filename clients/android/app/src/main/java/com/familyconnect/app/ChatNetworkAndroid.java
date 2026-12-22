@@ -24,7 +24,7 @@ public final class ChatNetworkAndroid {
     boolean available() {
         ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
         if (manager == null) return false;
-        for (Network network : manager.getAllNetworks()) {
+        for (Network network : UnderlayAndroid.ordered(manager)) {
             NetworkCapabilities caps = manager.getNetworkCapabilities(network);
             if (caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
                     && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return true;
@@ -37,7 +37,7 @@ public final class ChatNetworkAndroid {
     }
     javax.net.ssl.HttpsURLConnection openHttps(String url,ReadinessFetchTrace trace)throws IOException {
         ConnectivityManager manager=context.getSystemService(ConnectivityManager.class);
-        if(manager!=null)for(Network network:manager.getAllNetworks()){
+        if(manager!=null)for(Network network:UnderlayAndroid.ordered(manager)){
             NetworkCapabilities caps=manager.getNetworkCapabilities(network);
             if(caps!=null&&caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)&&caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)){
                 if(trace!=null)trace.network(caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)?"CELLULAR":caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)?"WIFI":caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)?"ETHERNET":"OTHER",network.getNetworkHandle());
@@ -71,14 +71,14 @@ public final class ChatNetworkAndroid {
             }
             catch(SecurityException unavailable){bindResult="SECURITY";bindError="SECURITY";return false;}
         }
-        for (Network network : manager.getAllNetworks()) {
+        for (Network network : UnderlayAndroid.ordered(manager)) {
             NetworkCapabilities caps = manager.getNetworkCapabilities(network);
             if (caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
                     || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue;
             try (ParcelFileDescriptor socket = ParcelFileDescriptor.fromFd(fd)) {
                 network.bindSocket(socket.getFileDescriptor());
                 return true;
-            } catch (IOException | SecurityException unavailable) { /* Try another underlying network. */ }
+            } catch (IOException | SecurityException unavailable) { return false; }
         }
         return false;
     }
@@ -100,7 +100,7 @@ public final class ChatNetworkAndroid {
 
     synchronized String provisioningResolver()throws IOException{
         ConnectivityManager manager=context.getSystemService(ConnectivityManager.class);
-        if(manager!=null)for(Network network:manager.getAllNetworks()){
+        if(manager!=null)for(Network network:UnderlayAndroid.ordered(manager)){
             NetworkCapabilities caps=manager.getNetworkCapabilities(network);
             android.net.LinkProperties link=manager.getLinkProperties(network);
             if(!provisioningEligible(caps)||link==null)continue;

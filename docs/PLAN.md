@@ -2,6 +2,22 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID-UNDERLAY-20261222 — user-selected; SOURCE_COMPLETE / DEVICE_GATE_PENDING.**
+Dependencies: current owner admission already verified; owner-supplied beta126 failure and
+reported recovery after mobile-data-off; published126 first-network selection reproduced.
+Scope: shared physical-network preference for HTTPS/RNS/provisioning, pre-TUN MESH network
+retained for resolver and native socket protection/binding. No request replay, policy,
+identity, artifact or production change. Gate passed: old HTTPS behavior fails the new
+fixture; corrected network fixtures,101 JVM tests,51 Python contract checks, Android35 SDK
+compile of network/JNI declarations. Legacy full pipeline fixture has baseline stub errors;
+full app compilation and physical Wi-Fi+cellular/handoff remain unqualified. Do not publish
+these sources under the existing126 version. No APK build/install requested in this block.
+Next delivery requires a new version, applicable platform/native CI, same-device dual-network
+and Wi-Fi-only/cellular-only/loss checks before distribution. No automatic server, relay/R2,
+AWG/TCP investigation or phone action. This supersedes the pending Wi-Fi-only probe below;
+the separate generic sustained-MESH-latency incident is not closed by this source fix.
+[Result and qualification boundary](releases/2026-12-22-android-underlay-selection.md).
+
 **OWNER-REGISTRATION-20261221 — user-selected; OPEN / CURRENT_ADMISSION_VERIFIED / EXPORTED_PREAUTH_FAILURE.**
 23:59UTC supplied export preserves SEED_CONNECT deadline23:10:29 after valid cache/directory;
 its directory fingerprint matches fresh NL1. Null Support ID/no tag limit attribution to

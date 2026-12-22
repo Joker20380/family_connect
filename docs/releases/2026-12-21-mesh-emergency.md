@@ -1,5 +1,14 @@
 # 21 December — emergency MESH service verification
 
+## Follow-up22 December — owner workaround and source fix
+
+The owner reports everything working after the proposed Wi-Fi-only workaround. No new
+authenticated session readback is claimed. The first-network HTTPS defect reproduces in
+isolation and a source-only underlay fix is tested; installed/public beta126 is unchanged.
+See [22 December follow-up](2026-12-22-android-underlay-selection.md) for precise checks,
+legacy fixture limitations and pending physical dual-network qualification. This does not
+erase the earlier sustained-latency failures or claim a production gateway repair.
+
 ## Owner-supplied saved incident — 23:59UTC
 
 The owner voluntarily provides a local diagnostic JSON. Its selected file is copied into

@@ -12,6 +12,7 @@ def main():
     parser.add_argument('--tools', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--pipeline', action='store_true')
+    parser.add_argument('--network-only', action='store_true')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[3]
     tools, output = args.tools.resolve(), args.output.resolve()
@@ -41,12 +42,16 @@ def main():
                      '-d', str(classes), *map(str, sorted(fixture.glob('*.java'))),
                      *[str(java / 'com/familyconnect/app' / (name + '.java')) for name in selected]]]
     else:
+        if args.network_only:
+            commands = []
         network = Path(__file__).resolve().parent / 'network_fixture'
         network_classes = output / 'network-classes'
         network_classes.mkdir()
         commands += [[str(tools / 'jdk/bin/javac'), '-J-Xmx128m', '-cp', classpath, '-d', str(network_classes),
-                      *map(str, sorted(network.glob('*.java'))), str(java / 'com/familyconnect/app/ChatNetworkAndroid.java')],
-                     [str(tools / 'jdk/bin/java'), '-Xmx64m', '-cp', str(network_classes)+os.pathsep+classpath, 'com.familyconnect.app.NetworkProbe']]
+                      *map(str, sorted(network.glob('*.java'))),
+                      *[str(java / 'com/familyconnect/app' / (name + '.java')) for name in ('ChatNetworkAndroid', 'UnderlayAndroid')]],
+                     *[[str(tools / 'jdk/bin/java'), '-Xmx64m', '-cp', str(network_classes)+os.pathsep+classpath, 'com.familyconnect.app.' + name]
+                       for name in ('NetworkProbe', 'UnderlayProbe')]]
     receipts = []
     for index, command in enumerate(commands):
         log = output / f'check-{index}.log'

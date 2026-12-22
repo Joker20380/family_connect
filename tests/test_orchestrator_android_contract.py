@@ -60,6 +60,39 @@ def test_only_existing_service_owns_automatic_tuns():
     assert 'tcp==-2?ConnectivityOrchestrator.Failure.CONFIGURATION:ConnectivityOrchestrator.Failure.INTERNAL' in engine
 
 
+def test_mesh_uses_one_pre_tun_underlay_for_dns_and_all_native_sockets():
+    owner = source('AutomaticVpnOwner')
+    opened = owner.split('void open(', 1)[1].split('TcpVpnService service()', 1)[0]
+    assert opened.index('TRANSPORT_VPN') < opened.index('UnderlayAndroid.select(manager)') < opened.index('context.startService(')
+    assert 'new UnderlayAndroid(context.getSystemService(ConnectivityManager.class),underlay,service)' in owner
+    assert 'getAllNetworks' not in owner
+    assert 'underlay=null;' in owner.split('void close()', 1)[1]
+    engine = source('RestrictedTunnelEngine')
+    assert 'automaticOwner.meshUnderlay():new UnderlayAndroid(manager,selected,service)' in engine
+    assert 'resolver=underlay.resolver()' in engine
+    assert 'NativeRestricted.beginReady(response,material,ControlTrust.anchor(context),resolver,deadline-SystemClock.elapsedRealtime(),underlay,' in engine
+    assert 'NativeRestricted.begin(directory.getAbsolutePath(),automaticOwner==null?control:"auto",resolver,deadline-SystemClock.elapsedRealtime(),underlay)' in engine
+    native = source('NativeRestricted')
+    assert native.count('long budgetMillis, Object protector') == 2
+    bridge = (ROOT / 'pilot/android-restricted/native/bridge.c').read_text()
+    assert 'GetMethodID(env,cls,"protect","(I)Z")' in bridge
+    underlay = source('UnderlayAndroid')
+    assert 'public final class UnderlayAndroid' in underlay
+    assert 'public boolean protect(int descriptor)' in underlay
+    assert underlay.index('service.protect(descriptor)') < underlay.index('network.bindSocket(')
+
+
+def test_readiness_routes_share_underlay_order_without_replaying_failed_requests():
+    chat = source('ChatNetworkAndroid')
+    rns = source('ControlRnsAndroid')
+    assert 'getAllNetworks()' not in chat and 'getAllNetworks()' not in rns
+    assert chat.count('UnderlayAndroid.ordered(manager)') == 4
+    assert 'UnderlayAndroid.ordered(manager)' in rns
+    https = chat.split('openHttps(String url,ReadinessFetchTrace trace)', 1)[1].split('public synchronized boolean bindSocket', 1)[0]
+    assert 'return (javax.net.ssl.HttpsURLConnection)network.openConnection' in https
+    assert 'catch(' not in https and 'catch (' not in https
+
+
 def test_failed_guard_precedes_engine_cleanup_and_does_not_skip_it():
     host = source('AutomaticConnection')
     close = host.split('public void closeCandidate()', 1)[1].split('public void release()', 1)[0]

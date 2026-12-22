@@ -32,12 +32,12 @@ final class NativeRestricted {
     static String provisionClose(long handle){call("close");return null;}
     static int validationCode(byte[] raw,byte[] identity,byte[] anchor){return call("validate","raw",raw,"identity",identity,"anchor",anchor).get("code").getAsInt();}
     static boolean validateDelivery(byte[] raw,byte[] identity,byte[] anchor){return validationCode(raw,identity,anchor)==0;}
-    static long beginReady(byte[] raw,byte[] identity,byte[] anchor,String resolver,long budget,android.net.VpnService service,int profile){begins++;return call("begin","raw",raw,"identity",identity,"anchor",anchor).get("handle").getAsLong();}
+    static long beginReady(byte[] raw,byte[] identity,byte[] anchor,String resolver,long budget,Object service,int profile){begins++;return call("begin","raw",raw,"identity",identity,"anchor",anchor).get("handle").getAsLong();}
     static int state(long handle){return call("state").get("state").getAsInt();}
     static boolean attach(long handle,int descriptor){return call("attach").get("accepted").getAsBoolean();}
     static boolean stop(long handle){return call("stop").get("stopped").getAsBoolean();}
     static String stats(long handle){return call("stats").toString();}
-    static long begin(String directory,String control,String resolver,long budget,android.net.VpnService protector){throw new AssertionError("Diagnostic provisioning forbidden");}
+    static long begin(String directory,String control,String resolver,long budget,Object protector){throw new AssertionError("Diagnostic provisioning forbidden");}
     static boolean renew(long handle,byte[] raw,byte[] identity){throw new AssertionError("No renewal in cold test");}
 }
 final class TcpVpnService extends android.net.VpnService {

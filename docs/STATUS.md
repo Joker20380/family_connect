@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**22 December00:13UTC — Android underlay source fix; owner reports Wi-Fi-only recovery.**
+The owner reports everything working after the proposed mobile-data-off workaround. This
+supersedes the pending probe below, but is not an independently correlated MESH acceptance
+or evidence that Wi-Fi+cellular now works on installed126. Source fixes first-enumerated
+network selection and pins MESH DNS/protected sockets to the same pre-TUN network. Old
+HTTPS selection fails the new regression; candidate passes101 JVM tests,51 Python contract
+checks, network fixtures for API27/28/35 and Android35 SDK compilation of the network/JNI
+declarations. Legacy pipeline compilation remains blocked by pre-existing platform stubs;
+no full app build or physical qualification claimed. No APK/version/public catalog or
+production/OWNER/material change. Next gate is a separately qualified new Android artifact
+and physical dual-network acceptance, not another server repair or registration reset.
+[Scope, evidence and remaining gates](releases/2026-12-22-android-underlay-selection.md).
+
 **21 December23:59UTC — owner export localizes historical failure before Family authentication.**
 Voluntarily supplied beta126 export preserves23:10:13–23:10:29UTC startup: valid cached
 material/directory, SEED_CONNECT/DEADLINE after15518ms, context LIVE, then CLEANUP. No session

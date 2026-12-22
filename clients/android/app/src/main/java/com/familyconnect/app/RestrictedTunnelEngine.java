@@ -12,8 +12,6 @@ import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.net.Inet4Address;
-import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
@@ -71,10 +69,7 @@ final class RestrictedTunnelEngine implements TunnelEngine {
         LinkProperties link=manager.getLinkProperties(manager.getActiveNetwork());
         if (automaticOwner==null && (capabilities==null || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) || link==null))
             throw new IllegalStateException("Direct underlay required");
-        String resolver=null;
-        if(automaticOwner!=null)resolver=automaticOwner.resolver();
-        else for (InetAddress address:link.getDnsServers()) if (address instanceof Inet4Address) { resolver=address.getHostAddress()+":53"; break; }
-        if (resolver==null) throw new IllegalStateException("IPv4 underlay resolver required");
+        android.net.Network selected=automaticOwner==null?UnderlayAndroid.select(manager):null;
         try { NativeRestricted.load(); }
         catch(UnsatisfiedLinkError absent) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE); }
         if(automaticOwner!=null)service=automaticOwner.service();
@@ -83,6 +78,10 @@ final class RestrictedTunnelEngine implements TunnelEngine {
             service=TcpVpnService.ready.get(3,TimeUnit.SECONDS);
             service.revoked=()->{revoked=true; state.accept(false);};
         }
+        UnderlayAndroid underlay=automaticOwner!=null?automaticOwner.meshUnderlay():new UnderlayAndroid(manager,selected,service);
+        String resolver;
+        try { resolver=underlay.resolver(); }
+        catch(java.io.IOException unavailable) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE); }
         File directory=new File(context.getNoBackupFilesDir(),"restricted");
         long deadline=Math.min(connectDeadline,SystemClock.elapsedRealtime()+200000);
         if(context.getPackageName().equals("com.familyconnect.app.friends")) {
@@ -94,13 +93,13 @@ final class RestrictedTunnelEngine implements TunnelEngine {
                 Diagnostics.readiness(context,response!=null);
                 if(response==null)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE);
                 byte[] full=identity.material(),material=java.util.Arrays.copyOf(full,64);java.util.Arrays.fill(full,(byte)0);
-                try{checkAccess();startupStage="NATIVE_BEGIN_READY";handle=NativeRestricted.beginReady(response,material,ControlTrust.anchor(context),resolver,deadline-SystemClock.elapsedRealtime(),service,SpeedProfile.read(context));}
+                try{checkAccess();startupStage="NATIVE_BEGIN_READY";handle=NativeRestricted.beginReady(response,material,ControlTrust.anchor(context),resolver,deadline-SystemClock.elapsedRealtime(),underlay,SpeedProfile.read(context));}
                 finally{java.util.Arrays.fill(material,(byte)0);java.util.Arrays.fill(response,(byte)0);}
             }
         } else {
             if (!directory.isDirectory()) throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE);
             checkAccess();
-            handle=NativeRestricted.begin(directory.getAbsolutePath(),automaticOwner==null?control:"auto",resolver,deadline-SystemClock.elapsedRealtime(),service);
+            handle=NativeRestricted.begin(directory.getAbsolutePath(),automaticOwner==null?control:"auto",resolver,deadline-SystemClock.elapsedRealtime(),underlay);
         }
         if (handle<=0) throw new IllegalStateException("Restricted startup rejected");
         startupStage="NATIVE_HANDLE";

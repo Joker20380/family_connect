@@ -60,7 +60,24 @@ python3 tests/fixtures/mobile_bootstrap/check_blocked_paths.py \
 ```
 
 The output directory must not exist; previous logs/receipts are never overwritten.
-The runner pins the actual FriendsAccessAndroid, ChatCarrier, readiness route/protocol,
+
+For the current-source22 December underlay regression only:
+
+```sh
+python3 tests/fixtures/mobile_bootstrap/check_provisioning.py \
+  --tools "$TOOLS" --output state-client-build/underlay-network-check --network-only
+```
+
+This compiles actual `ChatNetworkAndroid`/`UnderlayAndroid` with bounded Android stubs and
+runs `NetworkProbe`/`UnderlayProbe` for API27/28/35. It covers enumeration permutations,
+active/validated preference, cellular-only, VPN-default exclusion, unvalidated fallback,
+same-network DNS/socket binding, denial/loss, no retry after HTTPS/bind failure, and fresh
+selection for a new session. No external connection, phone, emulator or production access.
+Without `--network-only`, the existing101 JVM regressions also run. These are not physical
+connectivity proofs. The separate historical `--pipeline` fixture still lacks current
+AppVpn/PackageManager/AWG and support/DNS stubs; it is not a passing full-app gate.
+
+The blocked-paths runner pins the actual FriendsAccessAndroid, ChatCarrier, readiness route/protocol,
 cache/bootstrap and release-disabled provisioning gate to113. Other Java dependencies
 come from that snapshot, not current application source. Cached tools must contain
 `jdk/bin/{java,javac}` and Gson2.13.2/JUnit4.13.2/Hamcrest1.3/BouncyCastle1.85.2 jars
