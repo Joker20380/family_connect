@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**22 December — AWG-TCP-RU-20261222: owner clarifies affected modes; laptop-block hypothesis UNPROVEN.**
+Owner reports only AWG/TCP fail in the affected Russian network and asks whether the
+laptop management path is blocked. This does not independently establish MESH success.
+Documentation/source review distinguishes direct client-to-NL VPN traffic from RU
+configuration registration through OWNER and MESH material renewal. A management failure
+can affect configuration delivery; a cached working profile elsewhere would not exclude it.
+Owner then identifies the symptom as inability to obtain configuration/server list.
+Exact endpoint/HTTP outcome and API reachability versus backend failure remain unknown;
+neither laptop blocking nor protocol filtering is established. No fresh runtime/device/network
+probe or production change; H4 remains NOT_STARTED pending its existing field gates.
+[Clarification, evidence limits and unchanged versions](releases/2026-12-22-employee-handover.md#laptop-management-hypothesis--owner-clarification).
+
 **22 December 18:28 UTC — MESH-PHONE-20261222: phone connection restored with Wi-Fi-only workaround; OWNER_CONFIRMED.**
 Owner reports MESH does not connect on phone, enables online diagnostics and supplies the
 current Support ID privately. Exact registration binding matches; latest accepted snapshot

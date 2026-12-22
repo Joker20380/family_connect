@@ -82,3 +82,34 @@ PASS claimed. Rollback is a normal
 documentation revert, not restoration of production state. Remaining owner inputs:
 assignee, affected/control client versions and networks/operator, selected node, tester
 consent and bounded windows; private-channel setup only if evidence must be shared.
+
+## Laptop management hypothesis — owner clarification
+
+Later22December the owner clarifies that only AWG/TCP fail in the affected Russian
+network and asks whether the laptop is blocked. This is a question and field report,
+not evidence of filtering or an independently measured MESH success. Source/document
+review at4533ed6e separates the ordinary client-to-NL VPN path from management.
+
+The [OWNER incident](2026-12-21-owner-transport-incident.md#ru-forwarding-and-current-consumers)
+documents HTTP/registration consumers using RU-to-OWNER-to-NL transport. The
+[latest recovery](2026-12-22-service-restoration.md) records configuration503→200
+and actual TCP traffic on both NLs; those are historical checks, not fresh health.
+Current source `deploy/friends/access-api.py` performs gateway registration before
+returning a configuration. Thus a management failure can prevent configuration
+delivery even when engines run. A previously cached working profile elsewhere
+does not exclude that failure. Once a valid profile is available, direct VPN
+handshake/data failure needs its own client/server evidence; it does not identify
+the laptop or prove DPI. Existing MESH renewal dependence is a separate known risk.
+
+The owner subsequently identifies the symptom as failure to obtain configuration
+or the server list. This prioritizes provisioning diagnosis; the UI description
+does not identify the exact endpoint, HTTP status or failing hop. Missing evidence
+is client-to-API request outcome versus server-side registration failure, correlated
+to the affected device. H4 dependencies and field acceptance
+remain unchanged; implementation/live windows have not started. No SSH, device
+action, capture, service restart, deployment, key/DB/policy or version change.
+Recorded public Android0.1.18-beta126/catalog9, Linux0.2.11/catalog9,
+Windows0.2.16/catalog12 and owner Linux0.2.12~l03.2.13 are unchanged and not reverified.
+Validation is documentation content/links/whitespace and staged publication review;
+no application tests or new availability PASS. Delivery is documentation only;
+rollback is an ordinary documentation revert, with no production rollback.

@@ -87,6 +87,13 @@ paid enforcement, public artifacts and device registration remain unchanged.
 [Recovery and remaining gates](releases/2026-12-22-mesh-outage.md).
 
 **AWG-TCP-RU-20261222 — owner-requested employee task; SPEC_READY / ASSIGNMENT_PENDING / NOT_STARTED.**
+Later22December clarification: affected modes are AWG/TCP; the owner suspects blocking
+of laptop management. Review establishes a configuration-registration dependency through
+OWNER, distinct from direct client-to-NL VPN traffic; blocking is unproven. Owner then
+reports configuration/server-list failure. Next missing observation is the exact request
+outcome: client-to-API reachability versus backend registration failure. Cached success in
+the control network does not exclude a shared provisioning failure. No new live window,
+implementation, MESH acceptance or HA/relay continuation follows this discussion.
 [H4](handover/TASKS.md#h4--восстановить-awg-и-tcp-в-затронутой-российской-сети) takes priority
 for handover: restore both AWG and TCP in the affected Russian network while preserving
 the owner's working control network. Owner confirms server blocking excluded; selective
