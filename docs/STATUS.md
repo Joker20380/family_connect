@@ -1,5 +1,24 @@
 # Текущее состояние / Current state
 
+**22 December17:51UTC — CLEANUP-SERVICE-20261222: owner reports service interruption; INVESTIGATING.**
+Owner requested immediate verification and recovery after laptop cleanup. Deletion is
+stopped. The previous healthy-container/OWNER check proves process continuity only,
+not service availability. Cause and relation to deletion are unproven. Fresh pinned
+RU/NL1/NL2 service/material/renewal checks are in progress; no repair or restoration
+claimed. Current OWNER package, three running containers and product volumes remain.
+
+**22 December17:50UTC — LAPTOP-CLEANUP-20261222: 222.08GiB freed; ROOT_CLEANUP_PENDING.**
+Owner explicitly included old test archives. Removed213 stopped test/build containers,
+102 old image tags,463 old APK copies and retired VM/AVD/test archives. Free space:
+root6.48→60.91GiB, work13.16→180.80GiB. Three running containers remain healthy with
+unchanged IDs/config/mounts/PIDs/restarts; two stopped rollback containers and all24
+volumes retained. OWNER PID2175096 remains active without restart. Installed Linux
+0.2.12~l03.2.13, public Android126 and other releases/catalogs unchanged; no remote action.
+Root-owned archive/APK/installer remnants and15 disabled Snap revisions require local
+administrator authentication. Raw test evidence has been intentionally retired; historical
+reports do not imply those local files remain available. No MESH acceptance or queue resume.
+[Scope, exact measurements, preservation and remaining work](releases/2026-12-22-laptop-storage-cleanup.md).
+
 **22 December13:43UTC — MESH control/material recovered; data-plane acceptance still OPEN.**
 Finite recovery `recovery-20261222-131628-6b4a648e` restores OWNER/control paths and four
 consumer namespaces. Normal authenticated renewal is COMMITTED/CLEANED on all three nodes;

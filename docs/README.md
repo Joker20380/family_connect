@@ -1,5 +1,7 @@
 # Documentation
 
+[Очистка ноутбука · 22 December: освобождено222.08GiB; старые тестовые контейнеры, APK и архивы удалены, рабочие службы сохранены; остатки с правами root требуют локальной авторизации](releases/2026-12-22-laptop-storage-cleanup.md).
+
 [Передача задач сотруднику · 22 December: приоритетная H4 по восстановлению AWG/TCP в российской сети и три прежних предложения; карта состояния, окружение, минимальные доступы и offboarding; получатель не назначен, production не изменён](handover/README.md).
 
 [MESH-EMERGENCY-20261221 · 21 December22:55UTC: incident OPEN; full own-session journal and stream counters localize reverse MESH delivery delay; NL1 continuation16/18 FAIL, initial DNS/HTTPS/egress pass; diagnostic settings restored, maintenance healthy, no service repair claimed](releases/2026-12-21-mesh-emergency.md).

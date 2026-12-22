@@ -2,6 +2,29 @@
 
 ## Current engineering priority / Текущий critical path
 
+**CLEANUP-SERVICE-20261222 — user-selected immediate verification/recovery; OPEN.**
+Owner reports service interruption after cleanup. Stop deletions. Dependencies: fresh
+RU/NL1/NL2 unit/material/transaction/renewal evidence, local current dependency pins
+and attribution against the deletion inventories. Gate: repair a proven missing or
+failed dependency through the existing guarded recovery path, preserve credentials,
+product state and enforcement, verify actual public service traffic and document
+remaining limits. Healthy processes alone are insufficient. No speculative rollback
+of expired profiles or replay of uncertain operations.
+
+**LAPTOP-CLEANUP-20261222 — user-selected local maintenance; ACCESSIBLE_CLEANUP_COMPLETE / ROOT_CLEANUP_PENDING.**
+Owner expanded old-version/container cleanup to retired test archives. Dependencies:
+current process/mount/container inventory and preservation of active OWNER, product
+volumes, credentials, installed apps and non-test recovery sources. Gate: bounded
+inventoried deletion, measured free space, unchanged retained runtime and documented
+irreversible retirement of raw test evidence. Result17:50UTC:222.08GiB net recovered;
+213 test containers,102 image tags,463 old APKs and archived trials removed. Root now
+60.91GiB free; work180.80GiB. Three healthy running containers, two stopped rollback
+containers and all24 volumes retained; OWNER unchanged. Remaining: privileged remnants
+and15 disabled Snap revisions; noninteractive sudo unavailable. No version/deployment
+change, remote acceptance or automatic engineering continuation. Historical evidence
+paths retired by this task must not be used as if still present.
+[Cleanup result and remaining gate](releases/2026-12-22-laptop-storage-cleanup.md).
+
 **MESH-RECOVERY-20261222 — user-selected repair; OPEN / CONTROL_RECOVERED / DATA_DEGRADED.**
 22December13:15 owner-authorized cleanup freed3.02GB and cleared the unchanged storage gate.
 Fresh admission and bounded expired-material recovery then restored OWNER/control paths,
