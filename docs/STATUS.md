@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**22 December 18:28 UTC — MESH-PHONE-20261222: phone connection restored with Wi-Fi-only workaround; OWNER_CONFIRMED.**
+Owner reports MESH does not connect on phone, enables online diagnostics and supplies the
+current Support ID privately. Exact registration binding matches; latest accepted snapshot
+at18:23:53 shows beta126/WIFI/DISCONNECTED/NOT_READY, no session tag. Its last readiness
+was07:21:17, expired10:38:05; current admission/trust/directory pass. Server control remains
+healthy, strict COMMITTED_CLEANED_CURRENT; both bounded test clients pass auth, DNS3/3,
+HTTPS4/4 and expected egress. After requested mobile-data-off/Wi-Fi/NL1 attempt, phone
+fetch18:26:38 and READY/usable ACK18:26:39 arrive; new recipient certificate passes all12
+native admission/binding checks, valid until20:06:32. Owner confirms “Подключилось”.
+No newer online snapshot/session attribution obtained; connection recovery is owner-reported,
+not a measured phone traffic matrix. No server restart/deployment, registration reset or
+APK/version change. Android underlay candidate remains source-only; dual-network behavior
+and sustained MESH acceptance stay OPEN. Online reader stopped; owner can disable diagnostics.
+[Evidence, workaround and remaining delivery gate](releases/2026-12-22-phone-mesh-readiness.md).
+
 **22 December — VPN-REVIEW-20261222: повторное инженерное ревью; DOCUMENTED, implementation not started.**
 [Аудит VPN](vpn-system-review-2026-12-22.ru.md) фиксирует15 точек улучшения с evidence,
 приоритетом, зависимостями и gates: конечный OWNER, watcher recovery/storage latency,

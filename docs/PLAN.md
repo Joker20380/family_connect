@@ -2,6 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-PHONE-20261222 — user-selected phone incident; WIFI_ONLY_RECOVERY / OWNER_CONFIRMED.**
+Dependencies/gate: fresh server control/material check, exact Support-ID device binding,
+consented diagnostic read, current readiness/admission and actual owner connection result.
+Latest18:23:53 snapshot was NOT_READY; last prior readiness expired10:38:05. Both gateways
+and strict current control pass; bounded independent clients pass auth/DNS/HTTPS/egress.
+Requested Wi-Fi-only NL1 attempt produces fresh18:26:38 fetch and18:26:39 READY ACK;
+all12 current native admission/certificate checks pass. Owner reports connected.
+No newer online session snapshot obtained; no phone traffic/performance acceptance claimed.
+No server, registration, installed/public beta126 or Linux version changes. No persistent
+collector left. Gate met for workaround restoration only; dual-underlay candidate remains
+source-only and its platform/native CI, new-version delivery and physical matrix are still
+required. No automatic release or continuation of sustained-latency/engineering tasks.
+[Phone incident and preservation](releases/2026-12-22-phone-mesh-readiness.md).
+
 **VPN-REVIEW-20261222 — user-selected повторный анализ VPN; DOCUMENTED / implementation NOT_STARTED.**
 Dependencies: current STATUS/PLAN, exact source base e6db3dc1, relevant architecture,
 Android/fleet maps and last recovery/release evidence; no live state assumed from Git.
