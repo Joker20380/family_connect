@@ -242,3 +242,70 @@ func TestNetworkChangeReplacesConnectionsButKeepsSession(t *testing.T) {
 	}
 	fresh.Close()
 }
+
+// An HTTP/3 session owns exactly one kind of outer socket: UDP to its endpoint.
+func TestQuicSessionPacketContainment(t *testing.T) {
+	peer, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer peer.Close()
+	other, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	s, ctx := testSession(t, peer.LocalAddr().String())
+	s.quic = true
+	s.packets = map[*tcpPacket]bool{}
+	endpoint, _ := xnet.ParseDestination("udp:" + peer.LocalAddr().String())
+	if _, err := (protectedDialer{}).Dial(ctx, nil, xnet.Destination{Network: xnet.Network_TCP, Address: endpoint.Address, Port: endpoint.Port}, nil); err == nil {
+		t.Fatal("HTTP/3 session opened TCP")
+	}
+	foreign, _ := xnet.ParseDestination("udp:" + other.LocalAddr().String())
+	if _, err := (protectedDialer{}).Dial(ctx, nil, foreign, nil); err == nil {
+		t.Fatal("HTTP/3 session dialed a foreign endpoint")
+	}
+	conn, err := (protectedDialer{}).Dial(ctx, nil, endpoint, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrapper, ok := conn.(*internet.PacketConnWrapper)
+	if !ok {
+		t.Fatal("QUIC needs the packet interface")
+	}
+	packet := wrapper.PacketConn.(*tcpPacket)
+	if _, err := packet.WriteTo([]byte("x"), other.LocalAddr()); err == nil {
+		t.Fatal("datagram left the session endpoint")
+	}
+	if _, _, err := packet.WriteMsgUDP([]byte("x"), nil, other.LocalAddr().(*net.UDPAddr)); err == nil {
+		t.Fatal("batched datagram left the session endpoint")
+	}
+	if _, err := packet.WriteTo([]byte("ok"), peer.LocalAddr()); err != nil {
+		t.Fatal(err)
+	}
+	buffer := make([]byte, 8)
+	peer.SetReadDeadline(time.Now().Add(2 * time.Second))
+	if n, _, err := peer.ReadFrom(buffer); err != nil || string(buffer[:n]) != "ok" {
+		t.Fatal("endpoint datagram lost")
+	}
+	s.mu.Lock()
+	tracked := len(s.packets)
+	s.mu.Unlock()
+	if tracked != 1 {
+		t.Fatal("socket not owned by the session")
+	}
+	packet.Close()
+	s.mu.Lock()
+	tracked = len(s.packets)
+	s.mu.Unlock()
+	if tracked != 0 {
+		t.Fatal("closed socket still tracked")
+	}
+	// A TCP profile session must never obtain a UDP socket.
+	plain, plainCtx := testSession(t, peer.LocalAddr().String())
+	_ = plain
+	if _, err := (protectedDialer{}).Dial(plainCtx, nil, endpoint, nil); err == nil {
+		t.Fatal("TCP session opened UDP")
+	}
+}

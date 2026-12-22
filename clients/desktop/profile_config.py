@@ -12,6 +12,12 @@ FIELDS={'Interface':{'PrivateKey','Address','DNS','MTU','ListenPort'},
 
 AWG31_FIELDS=set("HeaderProtectionKey ContentPaddingAddition RandomTrailers DisableCookies".split())
 AWG_FIELDS=set("Jc Jmin Jmax S1 S2 S3 S4 H1 H2 H3 H4 I1 I2 I3 I4 I5".split())
+# HTTP tunnel profiles. tls-v1 is the original HTTP/2 packet-up contract and stays
+# byte-for-byte compatible; h2-v1 is HTTP/2 over TLS and h3-v1 is HTTP/3 over QUIC,
+# both able to use one bidirectional stream (stream-one) instead of split requests.
+XHTTP_MODES={'vless-xhttp-tls-v1':('packet-up',),
+             'vless-xhttp-h2-v1':('stream-one','packet-up'),
+             'vless-xhttp-h3-v1':('stream-one','packet-up')}
 
 
 def parse_tcp(text):
@@ -26,8 +32,9 @@ def parse_tcp(text):
     p=json.loads(text,object_pairs_hook=unique)
     common={'type','server','port','id','server_name'}
     kind=p.get('type') if isinstance(p,dict) else None
-    fields=common|({'path','mode'} if kind=='vless-xhttp-tls-v1' else {'public_key','short_id'})
-    if not isinstance(p,dict) or set(p)!=fields or kind not in ('vless-reality-v1','vless-xhttp-tls-v1'):
+    xhttp=isinstance(kind,str) and kind in XHTTP_MODES
+    fields=common|({'path','mode'} if xhttp else {'public_key','short_id'})
+    if not isinstance(p,dict) or set(p)!=fields or not (xhttp or kind=='vless-reality-v1'):
         raise ValueError('Unsupported TCP profile')
     if not all(isinstance(p[k],str) for k in fields-{'port'}):raise ValueError('Invalid TCP field')
     if type(p['port']) is not int or not 1<=p['port']<=65535:raise ValueError('Invalid TCP port')
@@ -37,8 +44,8 @@ def parse_tcp(text):
     if str(uuid.UUID(p['id']))!=p['id'] or uuid.UUID(p['id']).int==0:raise ValueError('Invalid TCP identity')
     if not re.fullmatch(r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}',p['server_name']) or len(p['server_name'])>253:
         raise ValueError('Invalid TLS server name')
-    if kind=='vless-xhttp-tls-v1':
-        if p['mode']!='packet-up' or not re.fullmatch(r'/[A-Za-z0-9_-]{16,128}/',p['path']):
+    if xhttp:
+        if p['mode'] not in XHTTP_MODES[kind] or not re.fullmatch(r'/[A-Za-z0-9_-]{16,128}/',p['path']):
             raise ValueError('Invalid XHTTP route')
     else:
         key=p['public_key']
@@ -52,9 +59,11 @@ def tcp_config(profile, interface):
     p=parse_tcp(json.dumps(profile))
     if not re.fullmatch(r'fctcp[0-9a-f]{8}',interface):raise ValueError('Invalid TCP interface')
     user={'id':p['id'],'encryption':'none'}
-    if p['type']=='vless-xhttp-tls-v1':
-        stream={'network':'xhttp','security':'tls',
-            'tlsSettings':{'serverName':p['server_name'],'fingerprint':'chrome','alpn':['h2']},
+    if p['type'] in XHTTP_MODES:
+        # QUIC has no uTLS fingerprint; ALPN alone selects HTTP/3 over UDP in the pinned core.
+        tls={'serverName':p['server_name'],'alpn':['h3']} if p['type']=='vless-xhttp-h3-v1' else \
+            {'serverName':p['server_name'],'fingerprint':'chrome','alpn':['h2']}
+        stream={'network':'xhttp','security':'tls','tlsSettings':tls,
             'xhttpSettings':{'host':p['server_name'],'path':p['path'],'mode':p['mode']}}
     else:
         user['flow']='xtls-rprx-vision'

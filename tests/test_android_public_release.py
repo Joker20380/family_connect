@@ -344,6 +344,10 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)
         assert hashlib.sha256((ROOT / 'clients/android/app/src/main/java/com/familyconnect/app' / filename).read_bytes()).hexdigest() == digest
+    # HTTP/2 stream and HTTP/3 QUIC profile types; source only, not part of published beta129.
+    reviewed_http_tunnel_source_only_20261223 = {
+        'TcpProfile.java': '1bc48698675cb9247410d82b692fb292f5df42253bd9dc3e5b49be0ad66ea91e',
+    }
     reviewed_handlers = {**reviewed_ui109, **reviewed_gateway_selection, **reviewed_android81,
                          **reviewed_gateway_readiness, **reviewed_slow_link_recovery,
                          **reviewed_idle_ack_recovery, **reviewed_signaling_read_diagnostics,
@@ -352,7 +356,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_app_vpn_beta122, **reviewed_app_vpn_recovery_beta123,
                          **reviewed_support_candidate_beta124, **reviewed_support_candidate_beta125,
                          **reviewed_underlay_source_only_20261222, **reviewed_reliability_source_only_20261222,
-                         **reviewed_transfer_source_only_20261222}
+                         **reviewed_transfer_source_only_20261222,
+                         **reviewed_http_tunnel_source_only_20261223}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',
