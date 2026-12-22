@@ -1,0 +1,94 @@
+# Доступы и секреты
+
+## Принцип и фактическая модель
+
+Администратор/владелец ресурсов — владелец Family Connect (`Joker20380` для GitHub);
+исполнитель ещё не указан. Назначение разработки не передаёт ownership,
+deployment, authority, offline signing или OWNER session.
+
+GitHub API22 декабря подтвердил **public repository личного аккаунта**, не organization.
+Для чтения/fork достаточно публичного доступа. Для PR нужна собственная учётная
+запись сотрудника. У personal repository нет отдельной приглашаемой collaborator
+роли read-only: collaborator означает write. Поэтому **рекомендуется fork + PR без
+приглашения**. Более широкий collaborator/write — только отдельное решение владельца,
+не автоматическая выдача ради чтения CI. Текущие branch protection/rulesets и права
+будущего сотрудника не проверены; нельзя обещать технический запрет direct push.
+Репозиторий в organization не переносится.
+
+## План «кому → ресурс → право → задача → срок → проверка → отзыв»
+
+`Сотрудник TBD` в таблице не placeholder-аккаунт для API. Все сроки ниже — предложение
+от момента назначения, не уже выданные grants. Для каждой фактической выдачи владелец
+в закрытом реестре записывает дату, recipient, ресурс, scope, expires/review, проверку,
+реальное vault item reference (если есть) и revocation result. Значений секретов нет.
+
+| Кому / ресурс и среда | Задача и точные операции | Аутентификация / хранение / владелец | Срок и проверка | Отзыв |
+| --- | --- | --- | --- | --- |
+| TBD → GitHub public source + свой fork (dev) | H1–H3: clone, branch, push в **свой** fork, PR в main; без upstream write | Личный GitHub+MFA, личный credential helper/SSH key; секрет только у сотрудника; upstream Joker20380 | До завершения задач, review через14 дней; clone exact SHA и открытие draft PR | Закрыть незавершённый PR, остановить собственные runs; public clone/read отозвать невозможно |
+| TBD → GitHub Actions / artifacts (test) | H2: смотреть approved run и скачать его artifact; H1/H3 — relevant PR checks | Личный GitHub login; владелец одобряет необходимый upstream run. Сначала проверить фактическую доступность UI/download без выдачи write | Review14 дней/конец задачи; exact run SHA, no-secrets permissions, safe artifact download | Отозвать отдельно выданные grants/tokens, отменить собственные pending jobs; если приглашали collaborator — удалить его |
+| TBD → Maven/Google SDK/Go modules/public release assets (dev) | H1/H2: скачать pinned зависимости и публичные baseline bytes | Публичный HTTPS, без product token; checksum/source pins из Git; владелец dependency pin — maintainer | На задачу; hash/version/provenance readback | Частных grants нет; удалить только собственный disposable cache по правилам хранения |
+| TBD → отдельное проектное vault/evidence хранилище, **условно** | Только если H3 потребует минимальный фрагмент, который нельзя публиковать; не default | Личный vault account либо отдельная KDBX с **только** одобренными записями; продукт/адрес/item IDs пока не подтверждены. Владелец выдаёт доступ | Предложение7 дней или сдача, что раньше; проверить только разрешённую запись без экспорта | Удалить share/account; отдельно решить ротацию реально раскрытых общих секретов и удаление копий |
+
+CI из fork может требовать owner approval; изменение workflow не запускать на
+привилегированном runner и не давать fork-коду production secrets. Если артефакт
+недоступен, владелец выгружает **проверенный безопасный artifact**, а не передаёт
+свой token/session. Не создавать общий PAT. Повышение permissions workflow — отдельный review.
+
+### Проверенные категории: не выдавать автоматически
+
+| Ресурс | Решение для H1–H3 / причина | Что нужно при будущем изменении scope |
+| --- | --- | --- |
+| RU/NL1/NL2 production SSH, OWNER, SSH-agent | **Нет доступа**; задачи offline/build | Новая карточка, fresh prestate, конкретные команды, отдельный account/forced-command и независимые pins; обычный SSH shell сам по себе не read-only |
+| Админ-панель / support / logs | **Нет**: персональные записи, управляющие действия; Support ID не даёт прав | Подтвердить реальную модель permissions; до этого owner-curated sanitized extract, не выдуманная viewer-role |
+| Friends/Product/console DB, backups, authority/journals | **Нет**; production копии не fixtures | Только отдельное разрешение/минимальный export; нельзя заменять базы или сбрасывать floors/intents |
+| Container registry / production images | **Нет**; source/public dependencies достаточны | Если появится private build dependency, отдельный repo-scoped pull credential с expiry, без push/admin |
+| Hosting/provider console, DNS/registrar | **Нет**, не нужны ни для сборки, ни для офлайн-теста | Отдельная operational задача, фактические provider roles, владелец approve |
+| Telemost OAuth / внешние API / payments | **Нет**; synthetic carrier/events | Отдельная service/test account, bounded scopes/quotas и nonproduction endpoint; не общий production token |
+| APK keystore, update signing, authority private keys, MFA recovery | **Не передавать**; H2 выдаёт unsigned artifact | Подпись делает владелец по существующему runbook; admin права сотрудника не решают этот gate |
+| Test/staging | Отдельный постоянный staging в этом handover не подтверждён | Disposable local fixtures/непривилегированные CI runners. Не называть production test/staging |
+
+## Защищённая передача
+
+[Политика](../secrets-and-recovery.ru.md) описывает offline encrypted custody;
+[Android signing](../android-vault-signing.ru.md) подтверждает существующий workflow
+KeePassXC. Это **не подтверждение** настроенного совместного vault или его URL.
+Полный signing/recovery vault не выдаётся: приложение KeePassXC не предоставляет
+отзыва уже скопированного master password/KDBX или серверных per-entry ACL.
+
+Для текущих H1/H2/H3 **секреты вообще не нужны**. Если изменится scope:
+
+1. Сначала владелец выбирает существующее подходящее проектное хранилище и подтверждает
+   его правила; записывает реальные record IDs только в закрытом реестре.
+2. При отсутствии совместного хранилища: отдельная проектная KDBX только с одобренными
+   task-specific записями, не копия master vault; encrypted file через согласованный
+   private канал, пароль и проверка получателя по независимому каналу (например,
+   подтверждённый звонок). Ничего не отправлять в этот чат/Git/email body.
+   Это вариант для согласования, сейчас ни файл с секретами, ни share не создаются.
+3. Для сервисов предпочтительны личные accounts/scoped expiring tokens. Если сервис
+   допускает лишь общий пароль, явно записать это и перечень получателей/потребителей:
+   выданный пароль может быть скопирован; требуется ротация при offboarding.
+4. Не менять текущие ключи/пароли/token сейчас: они могут обслуживать OWNER/CI/серверы.
+   Не выводить `.env`, cookie, `printenv`, private keys, профили, базы или MFA codes.
+
+## SSH, только при отдельном назначении
+
+Сотрудник создаёт passphrase-protected ключ **на своей машине**, передаёт только `.pub`;
+владелец сверяет public fingerprint по независимому каналу. Private key не покидает
+машину сотрудника. Не копировать `~/.ssh`, не предоставлять OWNER agent, не включать
+agent forwarding. Pins берутся из принятого owner inventory, а не доверяются первому
+`ssh-keyscan`. `StrictHostKeyChecking=yes`; mismatch — STOP, без удаления known_hosts.
+Публичный ключ сейчас не нужен и не запрашивается для предложенных offline задач.
+
+## Завершение доступа
+
+Владелец сверяет **фактически выданный** реестр, а не все категории таблицы:
+GitHub collaborator/team/token/App grants, CI dispatch/self-hosted runner grants,
+SSH authorized_keys/accounts/sessions, API tokens, vault shares и evidence links.
+Отдельно аннулирует каждый применимый grant и проверяет отказ **без публикации секретов**.
+Завершить собственные CI/jobs/SSH sessions; простое удаление SSH key не завершает
+уже открытые sessions. Владелец сохраняет audit receipt, work/result и protected evidence.
+Попросить удаление разрешённых временных копий с подтверждением, но не обещать
+технически доказуемое исчезновение public clone или уже скачанного файла.
+Общие пароли/секреты, которые действительно раскрывались, ротировать согласованно
+с dependent services и rollback; удаление vault share не делает известный пароль
+недействительным. В этой подготовке ничего не отзывается и не ротируется.

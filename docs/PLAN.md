@@ -2,6 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
+**HANDOVER-20261222 — user-selected documentation preparation; PACKAGE_READY / ASSIGNMENT_PENDING.**
+Dependencies: current source/runtime/release distinctions and existing access/custody rules.
+Gate: usable five-document [handover](handover/README.md), bounded H1/H2/H3 task cards,
+clean-environment instructions, least-privilege access/revocation, links and staged
+publication guard; no secrets/production changes. H1/H2 are proposed slices of
+ANDROID-UNDERLAY-20261222; H3 is offline evidence work for MESH-EMERGENCY-20261221.
+They are NOT assigned or started. Next for this handover: owner selects recipient,
+task/base and CI permissions. No automatic implementation, relay/R2, HA, phone or
+release work; existing engineering gates below remain unchanged.
+
 **ANDROID-UNDERLAY-20261222 — user-selected; SOURCE_COMPLETE / DEVICE_GATE_PENDING.**
 Dependencies: current owner admission already verified; owner-supplied beta126 failure and
 reported recovery after mobile-data-off; published126 first-network selection reproduced.

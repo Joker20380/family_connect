@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**22 December — HANDOVER-20261222: documentation package prepared; assignment pending.**
+[Employee handover](handover/README.md) provides state/source distinctions, proposed
+H1/H2 Android qualification and H3 offline MESH correlation tasks, environment,
+access/secrets rules and offboarding. Initial main57214f06 and remote matched;
+public artifact HEAD checks10:45UTC pass, not full hash/signature/live rollout checks.
+No implementation task started, production/OWNER/phone action, invitation, key/token
+issuance, version/catalog/signing change or secret transfer. Recipient/task/CI scope
+remain owner decisions; employee-machine onboarding NOT_RUN. Underlay device gate,
+MESH incident and relay/R2 uncertainty below remain open, not accepted by handover.
+[Scope, validation and rollback](releases/2026-12-22-employee-handover.md).
+
 **22 December00:13UTC — Android underlay source fix; owner reports Wi-Fi-only recovery.**
 The owner reports everything working after the proposed mobile-data-off workaround. This
 supersedes the pending probe below, but is not an independently correlated MESH acceptance
