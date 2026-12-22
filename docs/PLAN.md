@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_NL_WATCHDOG_RECOVERY / VR-1_DIAGNOSTICS_ROLLED_BACK.**
+**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_MESH_NL2_FAILED / VR-1_DIAGNOSTICS_INSTALLED_PLATFORM_PENDING.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
 Selected first task **VR-0 / OWNER continuity** depends on current finite-plan/strict-pin
 bindings, fresh RU/NL1/NL2/OWNER prestate, accepted successor primitives and owned rollback/
@@ -22,50 +22,48 @@ consumers qualified/rebound, strict material and owned timer restoration; both s
 configuration APIs and all six bounded AWG/TCP/MESH data checks pass. Original predecessor,
 NL VPN/enforcement processes and identities preserved. Next actual scheduled issuance through the new route observed21:56:20: strict
 COMMITTED_CLEANED_CURRENT operation scheduled-1797976275-8ee6fd1426a0c67b, CRL27652/leaf
-expiry23December01:51:43UTC. Post-renewal traffic readback remains. Initial generation
+expiry23December01:51:43UTC. Post-renewal NL2 MESH traffic gate failed (details below). Initial generation
 CRL27651/expiry22December23:06:41UTC is historical.
-Н1/Н2 first source checkpoint: verified cache/network/5xx fallback,3s I/O budget,400/401/403
-classification, denial tombstones and shared floor; Auto logs skipped normals and uses12s
-normal deadlines. Tests16 adapter +104 related JVM +2 network fixtures +44 Python pass.
-Next source slice implemented: bounded foreground wait/background refresh,24h fast cache,
-session-owned late-denial cancellation and durable pending intents for storage-failure/restart;
-manual configuration starts after terminal begin. Tests28 adapter/refresh +44 Python pass.
-Н3 readiness predicate implemented/tested: fresh DNS and current AWG handshake,15s manual/12s
-Auto, cancellation/deadline guards. Next: Д1–Д4 journal, codes/UI/native reasons and server
-acceptance; server optional attempt contract implemented (33 locked-environment tests),
-not deployed. Android20-attempt/7-day journal, RU/EN last-attempt UI, explicit mode choice,
-consented export and129-gated online projection implemented. Tests39 adapter/journal,
-509 Android JVM,76 Python and Java/instrumentation compile/lint pass. Runtime UI added to
-API27/API35 CI, pending. TCP session-bound native timeout/reset/refused/TLS causes now
-implemented;8 real-socket/strict-TLS Go race tests,40 adapter/JVM,510 Android unit and89
-Python checks pass. Selected MESH trace/stage detail and measured normal readiness timings
-implemented;43 adapter/JVM,513 Android unit,120 Python checks and Java/lint pass. Next DATA
-probe, compatible server rollout/readback and full CI. Termination actor detail implemented;
-44 adapter/JVM,514 Android unit and128 Python checks pass. Physical
-baseline/Н3/native/platform/field gate remains open. DATA measurement now records bounded64KiB
-transfer on exact VPN Network after readiness with15s deadline, cancellation and fixed
-outcome/byte fields; it cannot change connection status.53 adapter/JVM,523 Android unit,
-143 Python checks and Java/lint pass. Own UID excluded from VPN is explicitly skipped;
-native route support, two-origin stall classification/10min policy remain later gates.
-Compatible diagnostics-only overlay now qualified against actual serving archive58c5fde9;
-candidatecc04e4d5 preserves capture-gated retention/draining absent from main.65 source/overlay,
-60 exact-runtime and real HTTP old/new/replay/capture checks pass. Validator installed22:07:17
-in a separate archive with original retained. Independent loaded-archive and live public
-new-report200/replay403 checks pass22:08. Next: legacy live report, both-node post-renewal
-traffic/monitor readback and corrected full Android CI. Initial802bf262 CI failed missing
-DataTransferProbe control-project inclusion; corrected list and225 tests/goldenClasspath pass.
-Post-install both configuration APIs503 halted the traffic gate; exact old HTTP restored
-22:09:49 and verified, but both APIs remain503. NL units/journal independently locate both
-AWG/TCP stops and12s watchdog failures at21:01UTC, before HTTP work. Cause of simultaneous
-stall unproven. Current priority: checked coordinated recovery of existing watcher/AWG/TCP
-with protected source/unit/deny/database checks, then both APIs and traffic. Compatible
-validator is currently ROLLED_BACK; qualify its return only after a working control baseline.
-Initial install admission refused historical pending markers before effects; independent
-read confirms old HTTP. Graceful HTTP drain with preserved history qualified separately;
-full HA capture remains refused and is not part of this validator transition.
-Full Android/native/physical acceptance remains required; no Android129 bump/build/install/
-publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
-[Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
+Н1/Н2 source: verified encrypted per-node cache without age expiry, bounded3s foreground
+wait/background refresh, immediate locally verified cache younger than24h, durable pending
+intents/denial tombstones/shared floors and session-owned late401/403 cancellation. Auto
+records failed/skipped normals, uses last successful normal first and12s normal deadlines.
+Н3 source: current AWG handshake plus fresh tunnel DNS; TCP fresh tunnel DNS; manual15s,
+Auto12s, ownership/cancellation guards and explicit manual choice. No device acceptance yet.
+Д1–Д4 source: bounded20-attempt/7-day journal, stage/source/HTTP/timing, fixed native TCP
+causes and safe AWG counters, selected MESH trace, termination actor, RU/EN last-attempt UI,
+consented export and129-gated online fields. One bounded64KiB DATA measurement uses only
+its VPN Network with15s deadline. Excluded own UID is explicitly skipped pending native
+support; two-origin DATA_STALLED/10-minute/Auto policy belongs to the still-open Н4 gate.
+Latest local checks:53 adapter/JVM,523 Android unit,143 Python; Java/instrumentation
+compile/lint and exact control project225 tests/goldenClasspath pass. Native TCP8 real
+socket/strict-TLS race tests pass. Full runtime and physical gates remain mandatory.
+
+Compatible diagnostics-only overlaycc04e4d5 preserves actual58c5fde9 capture-gated retention.
+65 source/overlay,60 exact-runtime and real HTTP old/new/replay/capture checks pass. Initial
+HTTP installation was rolled back after both configuration APIs503; both remained503 under
+old HTTP. Independent journal locates both NL watchdog/AWG/TCP stops at21:01 before HTTP
+work; simultaneous stall cause remains unproven. Distinct checked recovery of existing
+watcher/AWG/TCP completed22:14:35 NL1/22:15:43 NL2, preserving code/unit/deny/database checks,
+12s watchdog and all policies. Both configuration APIs and both AWG/TCP traffic checks pass.
+MESH NL1 passes; NL2 authenticates but only2/4 HTTPS streams pass. DNS/egress stages were not
+reached. Retain the FAILED gate and attribute it without blind restart/retry-until-PASS.
+
+A distinct HTTP validator return completed22:21:05. Loaded archive, new129/legacy126 report
+200/replay403, both configuration APIs200 and ordinary monitor imports verify independently.
+Original archive/uncertain history remain; a premature legacy canary rate-limit refusal is
+retained. Full HA capture remains refused and is not part of this graceful code transition.
+Strict22:25 verifies current27652 generation; actual consumers, recovered NL invocations,
+68/16 peer rows and43 local pins preserved. Corrected readiness wire CI51182743067 passes;
+full native Android/runtime CI51182743084 remains in progress. Initial802bf262 failed the
+control-project source list, now corrected with the required data tests included.
+
+Next: attribute retained NL2 MESH failure, finish full Android/native runtime CI, then
+prepare selected129 with exact release provenance and mandatory physical/field acceptance.
+VR-1 У1 physical baseline, excluded-UID DATA route and VR-2 Н4/Н5 remain open; VR-3 permanent
+custody needs the owner's explicit location decision before work. No129 bump/build/install/
+publication, permanent lease, cryptographic lifetime change or HA-03 cutover is claimed.
+[Execution, rollout/rollback and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
 
 **AWG-TCP-RU-20261222 — owner-selected provisioning checks; CONTROL_PATH_PASS / NL2_SSH_THROTTLING / FIELD_PENDING.**
 Dependencies: current OWNER/HTTP consumer bindings, strict pinned RU/NL access, existing

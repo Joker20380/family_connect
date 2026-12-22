@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**22 December22:26UTC — VPN-RELIABILITY-20261222: AWG/TCP restored; compatible diagnostic receiver installed; MESH NL2 gate FAILED.**
+Checked coordinated recovery completed22:14:35 NL1/22:15:43 NL2 with existing enforcement,
+unit sources, timeouts, keys and databases preserved. Both signed configuration APIs200,
+both AWG fresh-handshake/DNS/HTTPS/egress and both TCP HTTPS/egress checks pass. MESH NL1
+passes; NL2 authenticates but only2/4 HTTPS streams pass. Its DNS/egress stages were not
+reached, so no DNS failure is inferred. No retry-until-PASS or MESH restart performed.
+Diagnostic candidatecc04e4d5 returned22:21:05 with exact old archive retained; independent
+readback, new129/legacy126 report200/replay403, both configuration APIs200 and ordinary
+monitor imports pass. One premature legacy canary hit the existing rate limit; retained,
+then distinct canary after the required interval passed. Strict22:25 current27652 material,
+actual consumer bindings, both recovered NL invocations/68+16 peers and43 local pins pass.
+Corrected c9f7f7d2 readiness wire CI passes; full Android runtime CI remains in progress.
+Android129 still not built/signed/installed/distributed; public126 unchanged. Next: attribute
+the retained NL2 MESH failure and complete Android/native/physical gates.
+[Current evidence and recovery paths](releases/2026-12-22-vpn-reliability.md).
+
 **22 December22:13UTC — VPN-RELIABILITY-20261222: new HTTP validator ROLLED_BACK; separate NL watchdog outage confirmed, recovery underway.**
 Post-install configuration503 on both NLs stopped traffic checks. HTTP rolled back22:09:49
 to exact58c5fde9; PID3035949/zero restarts, owned drop-in removed, historical markers retained.

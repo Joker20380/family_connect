@@ -1,5 +1,65 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Normal transports restored; diagnostics returned; NL2 MESH failed — 22:26UTC
+
+Existing watcher/AWG/TCP coordinated recovery completed NL1 22:13:59–22:14:35 and NL2
+22:15:07–22:15:43. Each passed18 two-second observations and independent22:17 readback.
+Exact accepted source/native/unit bytes,12s watchdog, enforcement dependencies, denial
+checks, identity and healthy68/16 peer rows are preserved. No timeout increase or new
+recovery policy was installed; the repeated-watchdog root cause and С2 remain open.
+
+| Post-recovery check | NL1 | NL2 |
+| --- | --- | --- |
+| Fresh signed configuration22:16:39–43 |200;1.486s |200;1.827s |
+| AWG22:17:33–34 |fresh handshake, DNS2/2, HTTPS2/2, expected egress |same |
+| TCP |HTTPS2/2, expected egress |same |
+| MESH22:17:36–22:19:51 |authentication, HTTPS4/4, DNS3/3, egress PASS |authentication; HTTPS2/4; gate FAILED |
+
+NL2's first two HTTPS streams received zero application bytes and reached remote half-close;
+the other two completed. Its mux result is FAIL, DNSRequests/DNSResponses both0: subsequent
+DNS/egress stages were not reached, not observed DNS timeouts. No causal filtering conclusion,
+blind MESH restart or retry-until-PASS. Original traces and failure remain under private
+`post-recovery/client-after/`; VR-0 and sustained MESH acceptance stay OPEN. The AWG harness
+first refused its public worker file0600 before any network probe; a distinct run corrected
+only that unchanged public worker to0644. Profiles remained0600, failed evidence retained,
+own containers absent and host routes/rules unchanged.
+
+A distinct HTTP return staged the identical candidate, then completed a successful graceful
+drain/install22:21:05. Serving archive:
+`/opt/apps/family_connect/private-attempt-diagnostics-20261222-cc04e4d5-return1/friends-http.pyz`,
+SHA256 `cc04e4d54271bc30fa154fc27d325062a41e8540f914bf02b727866ae4a3de06`.
+PID3047497/invocation429d902128b8485ab67fabe1714241e2/zero restarts. Independent22:24:47
+readback verifies loaded argv/hash, exact owned drop-in, prior58c5fde9 unchanged and empty
+diagnostic403. Capture path, bound wrappers/sockets, user/group and runtime bounds unchanged;
+historical uncertain markers preserved. This is component acceptance, not full MESH/HA PASS.
+
+Existing-lab-identity synthetic new129 report accepted200/replay403 at22:24:53; both signed
+configuration APIs200 at22:24:54–58 (1.992s/1.660s), keys unchanged. Legacy canary sent only
+31.5s later hit the existing rate limit; original response retained. Distinct legacy canary
+after71.7s accepted200/replay403 at22:26:05. No phone/new registration was used. Ordinary
+monitor22:25:55 imports RU/NL1/NL2 and technical metadata without errors or production writes;
+its two source pins still reference separate unchanged4e2df679 collector archive.
+
+Independent strict22:25 read verifies COMMITTED_CLEANED_CURRENT scheduled operation
+`scheduled-1797976275-8ee6fd1426a0c67b`, expiry23December01:51:43UTC. Four actual consumer
+bindings, timers, recovered NL invocations/native/code/peer rows and43 local pins pass.
+OWNER remains PID2694518/zero restarts, deadline23December20:09:59UTC; predecessor unchanged.
+The reader explicitly uses independently accepted recovery and scheduled MESH invocations,
+not the obsolete pre-recovery PID pins. Private evidence: `diagnostics-return-1/`,
+`diagnostics-return-live-*`, `transport-recovery-1/`, `*-return-final-*` in the task root.
+
+HTTP rollback remains a checked successful drain followed by removal of only the exact
+return1 drop-in and start/readback of preserved58c5fde9. The private `diagnostics_return.py`
+rollback has exact preimage/one-use guards; reconcile any uncertainty before invoking it.
+Do not replay earlier install/rollback intents, restore databases or erase pending history.
+
+Corrected c9f7f7d2 readiness wire run51182743067 passes. Android run51182743084 passed control,
+cache/race/contracts, native builds, Java/unit/lint, APK provenance and TCP fixture gates;
+emulator runtime/full completion is still pending. Source0316a80c was pushed/remote verified.
+Android129 remains reserved, not version-bumped/built/signed/installed/distributed. Public
+Android126/catalog9, Linux0.2.11/catalog9 (owner0.2.12~l03.2.13), Windows0.2.16/catalog12 and
+invitation links remain unchanged. No physical/Russian-network or performance acceptance.
+
 ## HTTP rollback and independent NL watchdog outage — 22:13UTC
 
 Post-transition22:08:32–35 both configuration challenges200 but deliveries503. The all-six
