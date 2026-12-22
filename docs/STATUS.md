@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**22 December23:15UTC / 23 December local — owner selected publication129 before further phone tests.**
+Owner: «хватит проверок. публикуй новую версию. потом протестируем все это». Physical UI,
+underlay and performance checks stopped; their unfinished results remain DEFERRED, not PASS.
+Current task is REL-ANDROID129-20261223: prepare signed immutable129 APK/source/audio,
+exact paid compatibility, optional increasing Android catalog and invitation delivery.
+Source2e802782c1d28f8eaf93d89799933a3eca491af1 pushed/remote verified; fresh Client builds
+51193785055 is building native payload. No accepted129 APK or signature yet. Public126/
+catalog9 and installed126 remain unchanged. No further phone actions are required now.
+[Publication preparation and deferred acceptance](releases/2026-12-23-android129-publication.md).
+
 **22 December23:06UTC — VR-1 journal write-failure correction; fresh runtime gate required.**
 An initial diagnostic write failure could return an empty attempt ID and detach subsequent
 events. The ID now survives in memory; failed legacy-ring persistence does not prevent the
