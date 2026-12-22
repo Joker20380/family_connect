@@ -2,26 +2,28 @@
 
 ## Current engineering priority / Текущий critical path
 
-**MESH-RECOVERY-20261222 — user-selected immediate repair; OPEN / STORAGE_CLEARED / NOT_RESTORED.**
-22December13:15UTC owner-authorized old-installer/stateless-container cleanup freed3.02GB;
-work-volume headroom13.16GiB now passes the unchanged12GiB gate. Current task proceeds to
-fresh planning and expired-material recovery qualification; cleanup is not MESH acceptance.
-This takes precedence over handover: owner says MESH is unavailable and asks to fix it here.
-Fresh22December13:03–13:08UTC reads establish expired OWNER transport, absent RU sockets,
-renewal/directory226 failures, expired leaf/CRL27648 and two failed MESH gateways. Three
-terminal archives remain verified CLEANED; strict material acceptance fails. The retained
-finite recovery builder initially refused work-volume space below12GiB; that blocker is
-now resolved without weakening it. Dependencies: rechecked free space, fresh pinned prestate,
-unchanged authority/source custody and an expired-material recovery procedure qualified
-before effects. A live-successor or directory-only recipe cannot close this incident.
-Gate: bounded new management path, all consumer namespaces verified, normal authenticated
-material renewal and current signed directories, strict three-node acceptance, both gateway
-services and fresh attributable MESH DNS/HTTPS/egress/continuity. Preserve own timer-hold
-ownership and reconcile UNKNOWN rather than replay. No expired-predecessor rollback,
-security-gate bypass, protected evidence deletion, AWG/TCP change or automatic relay/R2.
-Phone acceptance remains separate; no attached ADB device. See
-[incident checkpoint](releases/2026-12-22-mesh-outage.md). Older handover/source states below
-are not evidence of present availability.
+**MESH-RECOVERY-20261222 — user-selected repair; OPEN / CONTROL_RECOVERED / DATA_DEGRADED.**
+22December13:15 owner-authorized cleanup freed3.02GB and cleared the unchanged storage gate.
+Fresh admission and bounded expired-material recovery then restored OWNER/control paths,
+all four consumer namespaces and normal authenticated issuance. At13:35–13:37 the new
+operation is COMMITTED/CLEANED, strict current proof passes, both gateways run unchanged
+code, protected product rows match; own publishers retired and own timer holds restored.
+CRL27649/leaf expiry22December17:29:08UTC; scheduled timer runs return0 without new issuance.
+The original13:08 expired state is historical, not the current material state.
+Initial NL1 traffic passes DNS3/3/HTTPS4/4/expected egress; NL2 auth succeeds but HTTPS0/4.
+Full-window initial checks pass on both nodes, but sustained gates fail9/18 on NL1 and
+15/18 on NL2; do not retry until PASS, enlarge budgets or restart blindly.
+Remaining gate: attributable causal correction for the post-auth HTTPS failure/latency,
+both nodes' DNS/HTTPS/egress and same-session continuity, then physical-phone acceptance.
+Dependencies: retained exact-session/stream evidence, gateway-side upstream read/write
+progress before the client deadline, current source/config custody and a safe correction
+qualified before deployment. Direct egress200 is not MESH acceptance. No attached phone.
+**OWNER expires23December12:59:59UTC; transport13:00UTC.** A checked new finite plan or
+separately accepted persistent management solution is needed before expiry; no automatic
+R2, lease extension, expired-predecessor restore or unrelated queued work. Preserve all
+failed-attempt evidence, transaction first cause and UNKNOWN/no-replay rules. AWG/TCP,
+paid enforcement, public artifacts and device registration remain unchanged.
+[Recovery and remaining gates](releases/2026-12-22-mesh-outage.md).
 
 **AWG-TCP-RU-20261222 — owner-requested employee task; SPEC_READY / ASSIGNMENT_PENDING / NOT_STARTED.**
 [H4](handover/TASKS.md#h4--восстановить-awg-и-tcp-в-затронутой-российской-сети) takes priority

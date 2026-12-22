@@ -1,5 +1,25 @@
 # Текущее состояние / Current state
 
+**22 December13:43UTC — MESH control/material recovered; data-plane acceptance still OPEN.**
+Finite recovery `recovery-20261222-131628-6b4a648e` restores OWNER/control paths and four
+consumer namespaces. Normal authenticated renewal is COMMITTED/CLEANED on all three nodes;
+strict current proof passes, CRL27649/leaf expiry22December17:29:08UTC, protected product
+rows unchanged. Both gateways active, executable/source unchanged; own temporary publishers
+retired and timer holds restored. Scheduled renewal/directory subsequently exit0, not proof
+of a second issuance. Initial worker import collision was proven pre-controller and safely
+continued with Python`-P`; the committed transaction retains its directory-readiness cause.
+Fresh public NL1 auth/DNS3/3/HTTPS4/4/expected egress pass. NL2 authenticates but its first
+traffic attempt fails HTTPS0/4 (DNS/egress not reached). Full-window initial checks then
+pass on both nodes, but sustained windows fail: NL1 9/18, NL2 15/18. On NL1 the first
+persistent-HTTPS timeout closes that test connection; later errors are cascading.
+Direct same-host HTTPS returns200 in25–113ms; no blanket claim of tunnel filtering or
+server egress blocking. Full MESH repair and physical-phone acceptance remain unachieved.
+**OWNER deadline23December12:59:59UTC; transport13:00UTC.** Laptop/agent dependency and
+unfinished relay/R2 remain; this is not a permanent management fix. AWG/TCP invocations,
+paid enforcement, registration, public Android126 and installed Linux remain unchanged.
+Final13:43:13–15 strict/unit readback confirms this control state; own live probes absent.
+[Recovery receipts, limits and failure handling](releases/2026-12-22-mesh-outage.md#bounded-production-recovery--13191337utc).
+
 **22 December13:15UTC — MESH recovery storage blocker cleared; availability still unaccepted.**
 Owner authorized deleting old app versions/containers. Removed54 old generated local APK/
 Linux installers (3,019,968,732 bytes) and four stopped stateless MESH test-origin containers.
