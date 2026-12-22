@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**22 December22:39UTC — VR-1: physical baseline tooling prepared; phone owner agreed, measurements NOT_RUN.**
+Android129 checkpoint91a8af34 pushed/remote verified; fresh Client builds51187722995 is
+running. Owner will connect a physical Android by USB; last ADB inventory contained0 devices.
+The new offline helper prepares70 rotated trials/14 conditions and reports all outcomes,
+sample counts, medians/p05/p95 without converting missing values to zero or hiding failures.
+17 parser/statistics/private-output tests pass. Generated blank matrix reports INCOMPLETE;
+no fabricated baseline, speed gain, phone installation or Russian-network acceptance.
+[Bilingual measurement procedure](vpn-baseline-2026-12-22.md).
+
 **22 December22:34UTC — VPN-RELIABILITY-20261222: Android129 SOURCE_CANDIDATE; full runtime gate remains OPEN.**
 Version0.1.18-beta129/code129 now selected in Gradle; public/installed/invitation126 unchanged.
 No129 APK, checksum, signing or distribution yet. Server new/legacy diagnostics acceptance

@@ -1,5 +1,31 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Baseline preparation and phone availability — 22:39UTC
+
+Owner explicitly agreed to connect the physical Android over USB for installation/testing
+after APK preparation. Last ADB read found0 devices; no phone command, installation, test,
+data reset or real baseline has run. The affected Russian Android remains unavailable.
+Android129 source91a8af349d48378e40296a9b3660c750e102339e is pushed and remote-main SHA
+verified. Fresh Client builds51187722995 is running; no129 release artifact accepted yet.
+
+[Offline matrix/report helper](../../scripts/vpn_baseline_report.py) prepares five rotated
+rounds for Wi-Fi/cellular, no VPN and AWG/TCP/MESH on both NLs:70 trials/14 conditions.
+Fixed technical fields cover all specified baseline metrics and interruptions/exposure.
+It rejects duplicate/mixed-device/private-shaped/invalid/nonfinite/contradictory inputs,
+preserves failed/aborted attempts in the denominator and report, and leaves missing values
+missing. Median/p05/p95 use explicit nearest rank and per-metric counts; five samples are
+observed extremes, not precise tail estimates. Numeric completeness is not release or
+optimization acceptance. The helper has no network/device/server actions and cannot choose
+a tuning change; matched before/after15%/5% decision remains a separate evidence gate.
+
+17 tests pass (baseline-report-python-3.log). Actual generated blank baseline-template-1.csv
+and baseline-not-run-1 report under ignored task evidence correctly say INCOMPLETE,0 attempts,
+70 NOT_RUN. No performance number is invented. [Bilingual procedure](../vpn-baseline-2026-12-22.md)
+defines fixed conditions, private raw evidence, retained failures and comparison limits.
+The version task's all-docs gate passes916 documents/5921 links after the recorded historical
+anchor correction. No new APK/checksum/signature/catalog/installed or invitation version.
+Tool/source rollback is ordinary revert; measured/private evidence, once captured, is retained.
+
 ## Android129 source candidate and correlated NL2 observation — 22:34UTC
 
 Gradle now selects **0.1.18-beta129/versionCode129**, the owner's chosen number. Package

@@ -72,6 +72,12 @@ intermittency retained as an explicit release limitation/gate.
 VR-1 У1 physical baseline, excluded-UID DATA route and VR-2 Н4/Н5 remain open; VR-3 permanent
 custody needs the owner's explicit location decision before work. No129 APK/signing/install/
 publication, permanent lease, cryptographic lifetime change or HA-03 cutover is claimed.
+Owner agreed to connect a physical Android over USB; actual device is not yet attached.
+У1 offline matrix/report helper and bilingual procedure prepared:70 rotated trials,
+14 conditions, retained failed/aborted attempts and explicit missing data;17 tests pass.
+Blank generated report is INCOMPLETE/NOT_RUN.129 source91a8af34 pushed/remote verified,
+fresh full Client builds51187722995 running. Do not substitute server probes for this
+[physical baseline](vpn-baseline-2026-12-22.md) or infer acceptance from the template.
 [Execution, rollout/rollback and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
 
 **AWG-TCP-RU-20261222 — owner-selected provisioning checks; CONTROL_PATH_PASS / NL2_SSH_THROTTLING / FIELD_PENDING.**
