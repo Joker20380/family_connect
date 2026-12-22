@@ -12,6 +12,8 @@ final class ConnectionTerminalView extends LinearLayout {
     private final ConnectionTerminal model;
     private final boolean chat;
     private final Button title,cancel;
+    private Runnable retryAction;
+    void retry(Runnable action){retryAction=action;}
     private final TextView output;
     private final ScrollView scroll;
     private boolean expanded;
@@ -28,9 +30,10 @@ final class ConnectionTerminalView extends LinearLayout {
         output=new TextView(context);TerminalUi.textStyle(output,13,TerminalUi.MINT);output.setTypeface(Typeface.MONOSPACE);int padding=TerminalUi.dp(context,8);output.setPadding(padding,padding,padding,padding);output.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_NONE);
         if(embedded){title.setVisibility(GONE);output.setIncludeFontPadding(false);output.setPadding(padding,TerminalUi.dp(context,2),padding,TerminalUi.dp(context,2));addView(output,new LayoutParams(-1,0,1));output.setGravity(android.view.Gravity.BOTTOM);output.setOnClickListener(view->showHistory());}
         else{scroll.addView(output);addView(scroll,new LayoutParams(-1,-2));}
-        cancel=new Button(context);TerminalUi.actionStyle(cancel);cancel.setText(android.R.string.cancel);cancel.setOnClickListener(view->cancelAction.run());addView(cancel,new LayoutParams(-1,-2));refresh();
+        cancel=new Button(context);TerminalUi.actionStyle(cancel);cancel.setText(android.R.string.cancel);cancel.setOnClickListener(view->{if(retryAction!=null&&model.snapshot().finished)retryAction.run();else cancelAction.run();});addView(cancel,new LayoutParams(-1,-2));refresh();
     }
     void showHistory(){
+        if(!chat&&getContext() instanceof android.app.Activity&&Diagnostics.latestAttempt(getContext())!=null){AttemptView.show((android.app.Activity)getContext(),retryAction);return;}
         ConnectionTerminal.Snapshot current=model.snapshot();if(current.attempt==0)return;
         StringBuilder history=new StringBuilder();
         for(ConnectionTerminal.Stage stage:current.lines){if(history.length()>0)history.append('\n');history.append(getResources().getStringArray(R.array.connection_terminal_stages)[stage.ordinal()]);}
@@ -58,7 +61,9 @@ final class ConnectionTerminalView extends LinearLayout {
             text.append(value);
         }
         if(!text.toString().contentEquals(output.getText())){output.setText(text);if(!embedded)scroll.post(()->{if(isShown())scroll.fullScroll(FOCUS_DOWN);});}
-        scroll.setVisibility(!snapshot.finished||!snapshot.success||expanded?VISIBLE:GONE);output.setTextColor(snapshot.finished&&!snapshot.success?TerminalUi.AMBER:TerminalUi.MINT);cancel.setVisibility(embedded||snapshot.finished?GONE:VISIBLE);
+        scroll.setVisibility(!snapshot.finished||!snapshot.success||expanded?VISIBLE:GONE);output.setTextColor(snapshot.finished&&!snapshot.success?TerminalUi.AMBER:TerminalUi.MINT);
+        boolean retry=retryAction!=null&&snapshot.finished&&!snapshot.success&&!snapshot.lines.contains(ConnectionTerminal.Stage.CANCELLED)&&!snapshot.lines.contains(ConnectionTerminal.Stage.AUTH);
+        cancel.setText(retry?R.string.attempt_other_mode:android.R.string.cancel);cancel.setVisibility(retry?VISIBLE:embedded||snapshot.finished?GONE:VISIBLE);
     }
     @Override protected void onSizeChanged(int width,int height,int oldWidth,int oldHeight){super.onSizeChanged(width,height,oldWidth,oldHeight);if(embedded)post(this::refresh);}
     private String line(ConnectionTerminal.Stage stage){return getResources().getStringArray(embedded?R.array.connection_terminal_compact:R.array.connection_terminal_stages)[stage.ordinal()];}

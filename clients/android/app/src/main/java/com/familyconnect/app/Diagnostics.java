@@ -13,11 +13,44 @@ final class Diagnostics {
     private static Diagnostics instance;
     private final Context context;
     private final DiagnosticRing ring;
+    private final ConnectionAttempts attempts=new ConnectionAttempts();
     private Diagnostics(Context context){
         this.context=context.getApplicationContext();String support=DeviceSupport.cached(context);
         ring=new DiagnosticRing(support,BuildConfig.VERSION_NAME,BuildConfig.VERSION_CODE,Build.VERSION.SDK_INT);
+        try{attempts.restore(file("attempts").readFully(),System.currentTimeMillis());}catch(Exception unavailable){}
     }
     private static synchronized Diagnostics get(Context context){if(instance==null)instance=new Diagnostics(context);return instance;}
+    static String beginAttempt(Context context,String mode,String gateway){
+        try{Diagnostics store=get(context);synchronized(store){
+            String id=store.attempts.begin(mode,gateway,store.physicalNetwork(),System.currentTimeMillis());
+            if(!"auto".equals(mode)&&!"telemost".equals(mode)){
+                store.ring.event(new ConnectivityOrchestrator.Event("connect_requested",mode,null,ConnectivityOrchestrator.State.CONNECTING,0),System.currentTimeMillis());store.save(false);
+            }
+            store.saveAttempts();return id;
+        }}catch(Exception unavailable){return "";}
+    }
+    static void attempt(Context context,String id,ConnectionAttempts.Stage stage,String transport,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Source source,int status,long duration){
+        attempt(context,id,stage,transport,result,code,source,status,duration,null);
+    }
+    static void attempt(Context context,String id,ConnectionAttempts.Stage stage,String transport,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Source source,int status,long duration,java.util.Map<String,Long> counters){
+        try{Diagnostics store=get(context);synchronized(store){store.attempts.event(id,stage,transport,store.physicalNetwork(),result,code,source,status,System.currentTimeMillis(),duration,counters);store.saveAttempts();}SupportAutomation.tick(context);}catch(Exception unavailable){}
+    }
+    static void attemptState(Context context,String id,String state){
+        try{Diagnostics store=get(context);synchronized(store){store.attempts.state(id,state);store.saveAttempts();}}catch(Exception unavailable){}
+    }
+    static JsonObject latestAttempt(Context context){try{Diagnostics store=get(context);synchronized(store){return store.attempts.latest(System.currentTimeMillis());}}catch(Exception unavailable){return null;}}
+    private void saveAttempts()throws IOException{write(file("attempts"),attempts.encode(System.currentTimeMillis()));}
+    private String physicalNetwork(){
+        ConnectivityManager manager=context.getSystemService(ConnectivityManager.class);
+        if(manager==null)return "NONE";
+        for(Network network:UnderlayAndroid.ordered(manager)){
+            NetworkCapabilities caps=manager.getNetworkCapabilities(network);if(caps==null)continue;
+            if(caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR))return "CELLULAR";
+            if(caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))return "WIFI";
+            if(caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))return "ETHERNET";
+        }
+        return "NONE";
+    }
     static void event(Context context,ConnectivityOrchestrator.Event event){
         try{Diagnostics store=get(context);synchronized(store){store.network();boolean incident=store.ring.event(event,System.currentTimeMillis());store.save(incident);}}catch(Exception ignored){}
     }
@@ -71,7 +104,7 @@ final class Diagnostics {
         try{output.write(raw);file.finishWrite(output);}catch(IOException failure){file.failWrite(output);throw failure;}
     }
     static JsonObject supportSnapshot(Context context){
-        Diagnostics store=get(context);synchronized(store){store.network();return store.ring.snapshot();}
+        Diagnostics store=get(context);synchronized(store){store.network();JsonObject result=store.ring.snapshot();JsonObject latest=store.attempts.latest(System.currentTimeMillis());if(latest!=null)result.add("connection_attempt",latest);return result;}
     }
     static void share(android.app.Activity activity){
         new android.app.AlertDialog.Builder(activity).setTitle(R.string.diagnostics_send).setMessage(R.string.diagnostics_privacy)
@@ -82,6 +115,7 @@ final class Diagnostics {
                         try{DiagnosticRing.exportRecord(bundle,name,store.file(name).readFully(),support);}
                         catch(FileNotFoundException missing){if(name.equals("ring"))bundle.add(name,store.ring.snapshot());}
                     }
+                    bundle.add("attempts",store.attempts.snapshot(System.currentTimeMillis()));
                     File[] previous=activity.getCacheDir().listFiles((directory,name)->name.matches("diagnostics-[0-9a-f]{32}\\.json"));
                     if(previous!=null)for(File file:previous){
                         activity.revokeUriPermission(Uri.parse("content://"+activity.getPackageName()+".diagnostics/"+file.getName()),Intent.FLAG_GRANT_READ_URI_PERMISSION);

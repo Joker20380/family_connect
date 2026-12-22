@@ -1,0 +1,83 @@
+package com.familyconnect.app;
+
+import com.google.gson.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import static com.familyconnect.app.ControlJson.*;
+
+/** Local bounded technical history. All strings are enums or random attempt IDs. */
+final class ConnectionAttempts {
+    static final int LIMIT=20, EVENTS=32, BYTES=256*1024;
+    static final long RETENTION_MS=7L*86400000, MAX_NUMBER=9007199254740991L;
+    enum Stage { CONFIG_FETCH, CONFIG_VERIFY, CONFIG_SAVE, ENGINE, HANDSHAKE, DNS, DATA, TERMINATED }
+    enum Code { NONE, CONFIG_NETWORK, CONFIG_SERVICE, CONFIG_CACHED, ACCESS_DENIED, CONFIG_INVALID,
+        STORAGE_FAILED, SERVER_NO_REPLY, CONNECTION_RESET, TLS_FAILED, DNS_FAILED, DATA_STALLED,
+        NETWORK_CHANGED, CANCELLED, INTERNAL }
+    enum Result { STARTED, OK, SKIPPED, FAILED, CANCELLED }
+    enum Source { NONE, SERVER, CACHE }
+    static final Set<String> MODES=Set.of("auto","wg","awg","tcp","restricted","none");
+    static final Set<String> GATEWAYS=Set.of("nl-amsterdam-1","nl-amsterdam-2","ru","nl","UNKNOWN");
+    static final Set<String> NETWORKS=Set.of("WIFI","CELLULAR","ETHERNET","VPN","NONE","UNKNOWN");
+    static final Set<String> STATES=Set.of("DISCONNECTED","CONNECTING","CONNECTED","RESTORING","FAILED","STOPPING","UNKNOWN");
+    private final ArrayDeque<JsonObject> attempts=new ArrayDeque<>();
+    static String mode(String value){return "telemost".equals(value)?"restricted":MODES.contains(value==null?"":value)?value:"none";}
+    static String gateway(String value){return GATEWAYS.contains(value==null?"":value)?value:"UNKNOWN";}
+    static String network(String value){return NETWORKS.contains(value==null?"":value)?value:"UNKNOWN";}
+    static long number(long value){return Math.max(0,Math.min(MAX_NUMBER,value));}
+    synchronized String begin(String mode,String gateway,String network,long now){
+        prune(now);JsonObject entry=new JsonObject();String id=UUID.randomUUID().toString().replace("-","");
+        entry.addProperty("id",id);entry.addProperty("started_at_ms",number(now));entry.addProperty("mode",mode(mode));
+        entry.addProperty("gateway",gateway(gateway));entry.addProperty("network",network(network));
+        entry.addProperty("state","CONNECTING");entry.addProperty("first_error","NONE");entry.add("events",new JsonArray());
+        if(attempts.size()==LIMIT)attempts.removeFirst();attempts.addLast(entry);
+        event(id,Stage.CONFIG_FETCH,mode,network,Result.STARTED,Code.NONE,Source.NONE,0,now,0,null);
+        return id;
+    }
+    private JsonObject current(String id){return !attempts.isEmpty()&&text(attempts.getLast().get("id")).equals(id)?attempts.getLast():null;}
+    synchronized void event(String id,Stage stage,String transport,String network,Result result,Code code,Source source,int http,long now,long duration,Map<String,Long> counters){
+        JsonObject entry=current(id);if(entry==null)return;
+        JsonObject event=new JsonObject();event.addProperty("stage",stage.name());event.addProperty("at_ms",number(now));
+        event.addProperty("duration_ms",Math.max(0,Math.min(86400000,duration)));event.addProperty("transport",mode(transport));
+        event.add("gateway",entry.get("gateway"));event.addProperty("network",network(network));event.addProperty("result",result.name());
+        event.addProperty("code",code.name());event.addProperty("source",source.name());event.addProperty("http_status",http>=100&&http<=599?http:0);
+        if(counters!=null)for(String key:List.of("handshake_at_ms","rx_bytes","tx_bytes"))if(counters.containsKey(key)&&counters.get(key)!=null&&counters.get(key)>=0)event.addProperty(key,number(counters.get(key)));
+        JsonArray events=entry.getAsJsonArray("events");if(events.size()==EVENTS)events.remove(0);events.add(event);
+        if(result==Result.FAILED&&code!=Code.NONE&&code!=Code.CONFIG_CACHED&&code!=Code.CANCELLED&&text(entry.get("first_error")).equals("NONE"))entry.addProperty("first_error",code.name());
+    }
+    synchronized void state(String id,String state){JsonObject entry=current(id);if(entry!=null)entry.addProperty("state",STATES.contains(state)?state:"UNKNOWN");}
+    private void prune(long now){attempts.removeIf(entry->{long at=entry.get("started_at_ms").getAsLong();return at<now-RETENTION_MS||at>now+300000;});}
+    synchronized JsonObject latest(long now){prune(now);return attempts.isEmpty()?null:attempts.getLast().deepCopy();}
+    synchronized JsonObject snapshot(long now){
+        prune(now);JsonObject result=new JsonObject();result.addProperty("schema",1);JsonArray records=new JsonArray();
+        for(JsonObject entry:attempts)records.add(entry.deepCopy());result.add("attempts",records);return result;
+    }
+    synchronized byte[] encode(long now){
+        byte[] raw=snapshot(now).toString().getBytes(StandardCharsets.UTF_8);require(raw.length<=BYTES);return raw;
+    }
+    synchronized void restore(byte[] raw,long now)throws Exception{
+        require(raw.length<=BYTES);JsonObject root=parse(raw).getAsJsonObject();fields(root,"schema attempts");require(integer(root.get("schema"),1)==1);
+        JsonArray records=root.getAsJsonArray("attempts");require(records.size()<=LIMIT);ArrayDeque<JsonObject> accepted=new ArrayDeque<>();Set<String> ids=new HashSet<>();
+        for(JsonElement record:records){JsonObject safe=validate(record.getAsJsonObject(),EVENTS);require(ids.add(text(safe.get("id"))));accepted.addLast(safe);}
+        attempts.clear();attempts.addAll(accepted);prune(now);
+    }
+    private static void choice(JsonObject object,String field,Set<String> allowed){require(allowed.contains(text(object.get(field))));}
+    private static void numeric(JsonObject object,String field,long maximum){long value=integer(object.get(field),0);require(value<=maximum);}
+    static JsonObject validate(JsonObject entry,int maximumEvents){
+        fields(entry,"id started_at_ms mode gateway network state first_error events");require(text(entry.get("id")).matches("[0-9a-f]{32}"));
+        numeric(entry,"started_at_ms",MAX_NUMBER);choice(entry,"mode",MODES);choice(entry,"gateway",GATEWAYS);choice(entry,"network",NETWORKS);choice(entry,"state",STATES);Code.valueOf(text(entry.get("first_error")));
+        JsonArray events=entry.getAsJsonArray("events");require(events.size()>0&&events.size()<=maximumEvents);
+        for(JsonElement raw:events){
+            JsonObject event=raw.getAsJsonObject();String extra="";for(String key:List.of("handshake_at_ms","rx_bytes","tx_bytes"))if(event.has(key)){numeric(event,key,MAX_NUMBER);extra+=" "+key;}
+            fields(event,"stage at_ms duration_ms transport gateway network result code source http_status"+extra);
+            Stage.valueOf(text(event.get("stage")));Result.valueOf(text(event.get("result")));Code.valueOf(text(event.get("code")));Source.valueOf(text(event.get("source")));
+            choice(event,"transport",MODES);choice(event,"gateway",GATEWAYS);choice(event,"network",NETWORKS);
+            numeric(event,"at_ms",MAX_NUMBER);numeric(event,"duration_ms",86400000);numeric(event,"http_status",599);
+            long status=integer(event.get("http_status"),0);require(status==0||status>=100);
+        }
+        return entry.deepCopy();
+    }
+    static JsonObject online(JsonObject entry){
+        if(entry==null)return null;
+        JsonObject safe=validate(entry,EVENTS);JsonArray events=safe.getAsJsonArray("events");while(events.size()>8)events.remove(0);return safe;
+    }
+}

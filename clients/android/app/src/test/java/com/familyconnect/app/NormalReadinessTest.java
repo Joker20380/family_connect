@@ -39,4 +39,9 @@ public final class NormalReadinessTest {
             "last_handshake_time_sec=100\nlast_handshake_time_sec=100\n", "last_handshake_time_sec=-1\n", "last_handshake_time_sec=9999999999999999999\n"})
             assertFalse(NormalReadiness.freshHandshake(raw,100));
     }
+    @Test public void onlyWhitelistedNativeCountersLeaveTheEngine(){
+        var stats=NormalReadiness.counters("private_key=private\nendpoint=192.0.2.1:51823\nlast_handshake_time_sec=100\nrx_bytes=32\ntx_bytes=64\n");
+        assertEquals(java.util.Map.of("handshake_at_ms",100000L,"rx_bytes",32L,"tx_bytes",64L),stats);
+        for(String malformed:new String[]{"rx_bytes=-1\n","rx_bytes=1\nrx_bytes=2\n","last_handshake_time_sec=9999999999999999999\n"})assertTrue(NormalReadiness.counters(malformed).isEmpty());
+    }
 }

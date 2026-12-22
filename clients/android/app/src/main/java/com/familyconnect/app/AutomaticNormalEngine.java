@@ -27,6 +27,7 @@ final class AutomaticNormalEngine implements TunnelEngine {
     public boolean handshakeConfirmed(){
         return transport==Transport.TCP?tcp>0:awg>=0&&NormalReadiness.freshHandshake(GoBackend.awgGetConfig(awg),startedSeconds);
     }
+    public java.util.Map<String,Long> normalStats(){return awg>=0?NormalReadiness.counters(GoBackend.awgGetConfig(awg)):java.util.Collections.emptyMap();}
     public void up(String raw) throws Exception {
         String profile=ProfileValidator.validate(raw,transport);
         NativeTcp.load(context);

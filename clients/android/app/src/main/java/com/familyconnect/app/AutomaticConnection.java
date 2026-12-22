@@ -32,6 +32,10 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     private final boolean debug;
     private final boolean restrictedOnly;
     private final boolean applicationUsesVpn;
+    private String diagnosticAttempt="";
+    private long candidateStarted;
+    private boolean candidateFailureRecorded;
+    AutomaticConnection observed(String attempt){diagnosticAttempt=attempt;return this;}
     AutomaticConnection(Context context,String country,Consumer<ConnectivityOrchestrator.Event> changed) {
         this(context,country,false,changed);
     }
@@ -66,7 +70,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         orchestrator.check(deadline);
         if(restrictedOnly)return List.of();
         if(country!=null) {
-            access=new FriendsAccessAndroid(context,deadline);
+            access=new FriendsAccessAndroid(context,deadline).observed(diagnosticAttempt,"auto");
             try { profiles.putAll(access.sessionProfiles(country,()->interrupt(ConnectivityOrchestrator.Failure.AUTH))); }
             catch(FriendsAccessAndroid.Denied denied) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.AUTH); }
         } else {
@@ -84,20 +88,33 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             if(!GatewayPicker.meshSupported(country))throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE);
             RestrictedTunnelEngine restricted=new RestrictedTunnelEngine(context,()->interrupted!=null,up->{},owner,deadline,orchestrator.state()==ConnectivityOrchestrator.State.RESTORING,country!=null&&ControlFriendsCatalog.explicit(country)?country:null);
             candidate=restricted;restricted.up("");ConnectionService.vpnSource="10.79.0.2";
+            engineReady(id);
         } else {
             if(debug&&context.getSharedPreferences("orchestrator-diagnostic",Context.MODE_PRIVATE).getBoolean("deny_"+id,false))
                 throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE);
             Transport transport=Transport.parse(id);
             AutomaticNormalEngine normal=new AutomaticNormalEngine(context,owner,transport);
             candidate=normal;normal.up(profiles.get(transport));ConnectionService.vpnSource=normal.source;
+            engineReady(id);
             health=new VpnHealth(context,applicationUsesVpn?null:normal::probeDns);
-            NormalReadiness.await(new NormalReadiness.Probe(){
+            final long readinessStarted=now();
+            Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.HANDSHAKE,id,ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,0);
+            try{NormalReadiness.await(new NormalReadiness.Probe(){
                 public long now(){return AutomaticConnection.this.now();}
                 public boolean cancelled(){return interrupted!=null;}
                 public boolean dns(long until){boolean good=health.check(normal.source,until);Diagnostics.dns(context,good);return good;}
                 public boolean handshake(){return normal.handshakeConfirmed();}
                 public void pause(long millis)throws InterruptedException{AutomaticConnection.this.pause(millis);}
-            },deadline);
+            },deadline);}catch(java.io.IOException unavailable){
+                if(interrupted==null){
+                    ConnectionAttempts.Code code=transport!=Transport.TCP&&normal.handshakeConfirmed()?ConnectionAttempts.Code.DNS_FAILED:ConnectionAttempts.Code.SERVER_NO_REPLY;
+                    Diagnostics.attempt(context,diagnosticAttempt,code==ConnectionAttempts.Code.DNS_FAILED?ConnectionAttempts.Stage.DNS:ConnectionAttempts.Stage.HANDSHAKE,id,ConnectionAttempts.Result.FAILED,code,ConnectionAttempts.Source.NONE,0,now()-readinessStarted,normal.normalStats());
+                    candidateFailureRecorded=true;
+                }
+                throw unavailable;
+            }
+            Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.HANDSHAKE,id,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,now()-readinessStarted,normal.normalStats());
+            Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.DNS,id,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,now()-readinessStarted);
         }
         orchestrator.check(deadline);unhealthy=0;nextHealth=0;restrictedHealth=new RestrictedHealthPolicy();
         if(health==null)health=new VpnHealth(context,applicationUsesVpn?null:candidate::probeDns);
@@ -162,7 +179,27 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     public void remember(String id) {
         Transport.parse(id);context.getSharedPreferences("connectivity",Context.MODE_PRIVATE).edit().putString("normal_hint",id).apply();
     }
+    private void engineReady(String id){
+        Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.ENGINE,id,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,now()-candidateStarted);
+    }
+    private static ConnectionAttempts.Code failureCode(ConnectivityOrchestrator.Failure failure){
+        if(failure==ConnectivityOrchestrator.Failure.AUTH)return ConnectionAttempts.Code.ACCESS_DENIED;
+        if(failure==ConnectivityOrchestrator.Failure.CANCELLED)return ConnectionAttempts.Code.CANCELLED;
+        if(failure==ConnectivityOrchestrator.Failure.CONFIGURATION)return ConnectionAttempts.Code.CONFIG_INVALID;
+        if(failure==ConnectivityOrchestrator.Failure.INTERNAL)return ConnectionAttempts.Code.INTERNAL;
+        return ConnectionAttempts.Code.SERVER_NO_REPLY;
+    }
     public void event(ConnectivityOrchestrator.Event event) {
+        Diagnostics.attemptState(context,diagnosticAttempt,event.state==ConnectivityOrchestrator.State.DISCONNECTING?"STOPPING":event.state.name());
+        if("candidate_attempted".equals(event.name)){
+            candidateStarted=now();candidateFailureRecorded=false;Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.ENGINE,event.candidate,ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,0);
+        }
+        if("candidate_skipped".equals(event.name))Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.ENGINE,event.candidate,ConnectionAttempts.Result.SKIPPED,ConnectionAttempts.Code.CONFIG_NETWORK,ConnectionAttempts.Source.NONE,0,0);
+        if("candidate_failed".equals(event.name)&&!candidateFailureRecorded)Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.ENGINE,event.candidate,event.failure==ConnectivityOrchestrator.Failure.CANCELLED?ConnectionAttempts.Result.CANCELLED:ConnectionAttempts.Result.FAILED,failureCode(event.failure),ConnectionAttempts.Source.NONE,0,now()-candidateStarted);
+        if("connect_failed".equals(event.name)||"restoration_failed".equals(event.name)||"disconnected".equals(event.name)){
+            ConnectionAttempts.Code code=failureCode(event.failure);
+            Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.TERMINATED,event.candidate,event.failure==ConnectivityOrchestrator.Failure.CANCELLED?ConnectionAttempts.Result.CANCELLED:ConnectionAttempts.Result.FAILED,code,ConnectionAttempts.Source.NONE,0,event.elapsedMs);
+        }
         Diagnostics.event(context,event);
         if(event.failure==ConnectivityOrchestrator.Failure.AUTH||event.failure==ConnectivityOrchestrator.Failure.CONFIGURATION)
             context.getSharedPreferences("connectivity",Context.MODE_PRIVATE).edit().remove("normal_hint").apply();

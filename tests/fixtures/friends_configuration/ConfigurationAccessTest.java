@@ -200,7 +200,7 @@ public final class ConfigurationAccessTest {
     }
     @Test public void lowerSequenceCacheCannotBypassOtherNodesAcceptedFloor(){
         save(reply(target,2),reply("nl-amsterdam-2",3));
-        assertThrows(IOException.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
+        assertThrows(IllegalArgumentException.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
     }
     @Test public void lowerSequenceCacheCanBeReplacedByFreshAcceptedSequence()throws Exception{
         save(reply(target,2),reply("nl-amsterdam-2",3));failure="OK";response=reply(target,3);

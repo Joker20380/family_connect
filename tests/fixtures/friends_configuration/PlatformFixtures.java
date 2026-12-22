@@ -9,6 +9,9 @@ import javax.net.ssl.HttpsURLConnection;
 final class ConnectionService {
     static String status = "off", healthStatus = "off";
 }
+final class Diagnostics {
+    static void attempt(Context context,String id,ConnectionAttempts.Stage stage,String transport,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Source source,int status,long duration){}
+}
 
 final class ChatNetworkAndroid {
     ChatNetworkAndroid(Context context) {}

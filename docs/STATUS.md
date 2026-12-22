@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**22 December21:19UTC — VPN-RELIABILITY-20261222: bounded attempt journal and RU/EN diagnostics source checkpoint.**
+All service connection attempts now receive an ID before configuration; local history keeps
+20 attempts/7 days with fixed technical fields, first cause, source/HTTP/stages and safe AWG
+handshake/byte counters. Last-attempt view, consented export and explicit alternative-mode
+action implemented. Manual attempts reset stale MESH presentation. Online attempt projection
+is gated to129; server acceptance remains NOT_DEPLOYED. Tests39 adapter/journal/readiness,
+509 Android JVM and76 Python pass; debug app/instrumentation Java compile and lint pass
+(93 warnings, no errors). RU/EN runtime test added to API27/API35 CI, not yet executed.
+Full native/platform/phone acceptance, exact TCP native causes and MESH stage detail remain
+open. No version bump/APK/install/publication. Genuine OWNER renewal pending, earliest
+threshold21:36:41UTC. Server source5f15baaf pushed/remote verified.
+[Evidence, deployment boundary and remaining gates](releases/2026-12-22-vpn-reliability.md).
+
 **22 December21:02UTC — VPN-RELIABILITY-20261222: optional attempt report server contract implemented; NOT_DEPLOYED.**
 Existing diagnostics schema1 accepts one optional strict attempt: bounded8 events, fixed
 stage/result/source/error/mode/gateway/network enums, numeric timing/HTTP/AWG counters;

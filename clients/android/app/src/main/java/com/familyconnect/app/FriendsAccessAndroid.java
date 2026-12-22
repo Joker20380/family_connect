@@ -26,12 +26,28 @@ final class FriendsAccessAndroid {
     private volatile ProvisioningCarrier provisioningCarrier;
     private ReadinessFetchTrace fetchTrace;
     private volatile ConfigurationRefresh<?> configurationRefresh;
+    private String diagnosticId="",diagnosticMode="none";
+    private volatile int configurationStatus;
     static final class Denied extends FriendsReadinessProtocol.AuthorizationFailure {}
     static final class Conflict extends Exception {}
     static final class SupportRateLimited extends IOException {}
     static final class ConfigurationUnavailable extends IOException {
         final int status;
         ConfigurationUnavailable(int status){super("Configuration service unavailable");this.status=status;}
+    }
+    static final class ConfigurationStorage extends IOException { ConfigurationStorage(Exception cause){super("Configuration storage unavailable",cause);} }
+    FriendsAccessAndroid observed(String id,String mode){diagnosticId=id;diagnosticMode=mode;return this;}
+    static ConnectionAttempts.Code configurationCode(Throwable failure){
+        if(failure instanceof Denied)return ConnectionAttempts.Code.ACCESS_DENIED;
+        if(failure instanceof ConfigurationStorage)return ConnectionAttempts.Code.STORAGE_FAILED;
+        if(failure instanceof ConfigurationUnavailable)return ConnectionAttempts.Code.CONFIG_SERVICE;
+        if(failure instanceof IllegalArgumentException||failure instanceof SecurityException)return ConnectionAttempts.Code.CONFIG_INVALID;
+        if(failure instanceof IOException)return ConnectionAttempts.Code.CONFIG_NETWORK;
+        if(failure instanceof InterruptedException)return ConnectionAttempts.Code.CANCELLED;
+        return ConnectionAttempts.Code.INTERNAL;
+    }
+    private void configurationNote(ConnectionAttempts.Stage stage,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Source source,long duration){
+        if(!diagnosticId.isEmpty())Diagnostics.attempt(context,diagnosticId,stage,diagnosticMode,result,code,source,configurationStatus,duration);
     }
     FriendsAccessAndroid(Context context){this(context,false);}
     FriendsAccessAndroid(Context context,boolean direct){this.context=context;this.direct=direct;}
@@ -87,6 +103,7 @@ final class FriendsAccessAndroid {
             connection.setReadTimeout(remaining(15000));int status=connection.getResponseCode();SubscriptionRequest.status(path,status);if((path.equals("/friends/device/diagnostics")||path.equals("/friends/device/technical-metadata/v1"))&&status==429)throw new SupportRateLimited();if(fetchTrace!=null)fetchTrace.status(status);if(path.equals("/friends/restricted-readiness/challenge"))FriendsReadinessProtocol.challengeStatus(status);if(status==409)throw new Conflict();
             boolean configuration=path.startsWith("/friends/gateway-configuration/")||path.startsWith("/friends/configuration/")
                 ||path.equals("/friends/challenge")&&body.has("purpose")&&(body.get("purpose").getAsString().startsWith("gateway:")||body.get("purpose").getAsString().matches("ru|nl"));
+            if(configuration)configurationStatus=status;
             if(status==401||status==403||status==400&&!configuration&&!path.startsWith("/friends/restricted-readiness"))throw new Denied();
             if(configuration&&status!=200)throw new ConfigurationUnavailable(status);
             if(path.equals("/friends/restricted-readiness")&&(status==429||status>=500&&status<=599))throw new FriendsReadinessProtocol.Unavailable();if(status!=200)throw new IOException("Test access unavailable");
@@ -381,7 +398,8 @@ final class FriendsAccessAndroid {
             require(explicit||country.equals("ru")||country.equals("nl"));
             vault=new FriendsConfigurationVault(context,explicit);
             exists=present(explicit?"friends-gateway-configuration.enc":"friends-configuration.enc",explicit?"family-connect-friends-gateway-configuration-v1":"family-connect-friends-configuration-v1");
-            byte[] raw=exists?vault.read():null;
+            byte[] raw;
+            try{raw=exists?vault.read():null;}catch(Exception storage){throw new ConfigurationStorage(storage);}
             try{cache=exists?parse(raw).getAsJsonObject():new JsonObject();}finally{if(raw!=null)Arrays.fill(raw,(byte)0);}
             prior=cache.has(country)?cache.getAsJsonObject(country):null;
             denied=configurationDenials(cache,explicit);
@@ -421,12 +439,16 @@ final class FriendsAccessAndroid {
             if(denied.contains(country))throw new Denied();
             // An unfinished exchange may have received a refusal before a process/storage failure.
             if(prior==null||pending.has(country))return null;
-            if(ControlFriendsCatalog.verify(prior.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8),ControlTrust.anchor(context),0,explicit?3:2).sequence<floor)return null;
+            if(olderThanFloor())return null;
             return profiles(prior,identity,country);
         }
+        boolean olderThanFloor()throws Exception{return prior!=null&&ControlFriendsCatalog.verify(prior.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8),ControlTrust.anchor(context),0,explicit?3:2).sequence<floor;}
         void save()throws Exception{
             cache.add("_pending",pending);cache.add("_checked_at",checked);
-            writeConfiguration(vault,exists,cache,denied);
+            try{writeConfiguration(vault,exists,cache,denied);}catch(Exception storage){
+                configurationNote(ConnectionAttempts.Stage.CONFIG_SAVE,ConnectionAttempts.Result.FAILED,ConnectionAttempts.Code.STORAGE_FAILED,ConnectionAttempts.Source.NONE,0);
+                throw new ConfigurationStorage(storage);
+            }
         }
     }
     private void sameConfigurationIdentity(ControlIdentity identity)throws Exception{
@@ -435,10 +457,12 @@ final class FriendsAccessAndroid {
         }
     }
     private static boolean configurationTransient(Throwable failure){
-        return failure instanceof IOException&&(!(failure instanceof ConfigurationUnavailable)
+        return failure instanceof IOException&&!(failure instanceof ConfigurationStorage)&&(!(failure instanceof ConfigurationUnavailable)
             ||((ConfigurationUnavailable)failure).status>=500&&((ConfigurationUnavailable)failure).status<=599);
     }
     private Map<Transport,String> fetchConfiguration(String country,boolean allowFallback,long fallbackDeadline)throws Exception{
+        long fetchStarted=android.os.SystemClock.elapsedRealtime();
+        configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,0);
         try(ControlIdentity identity=identity(false)){
             Configuration initial;
             String request=UUID.randomUUID().toString();
@@ -453,6 +477,7 @@ final class FriendsAccessAndroid {
             JsonObject reply;
             try{reply=post((initial.explicit?"/friends/gateway-configuration/":"/friends/configuration/")+country,proof(identity,initial.explicit?"gateway:"+country:country,""));}
             catch(Denied rejected){
+                configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.FAILED,ConnectionAttempts.Code.ACCESS_DENIED,ConnectionAttempts.Source.SERVER,android.os.SystemClock.elapsedRealtime()-fetchStarted);
                 synchronized(ControlJournal.OWNER){
                     configurationRefusals.add(identity.reference()+":"+country);
                     try{
@@ -472,17 +497,21 @@ final class FriendsAccessAndroid {
                     // Do not clear an older indeterminate request on a mere network error.
                     if(previousRequest!=null)current.pending.addProperty(country,previousRequest);else current.pending.remove(country);
                     current.save();
+                    if(current.olderThanFloor())throw new IllegalArgumentException("Configuration below accepted floor");
                     if(allowFallback&&fallback!=null&&configurationTransient(unavailable)&&!cancelled&&!Thread.currentThread().isInterrupted()&&android.os.SystemClock.elapsedRealtime()<fallbackDeadline)
                         return current.profiles(current.prior,identity,country);
                 }
                 throw unavailable;
             }
+            configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,android.os.SystemClock.elapsedRealtime()-fetchStarted);
             synchronized(ControlJournal.OWNER){
                 remaining(1);sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
                 require(current.pending.has(country)&&text(current.pending.get(country)).equals(request));
                 Map<Transport,String> result=current.profiles(reply,identity,country);
+                configurationNote(ConnectionAttempts.Stage.CONFIG_VERIFY,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,0);
                 current.cache.add(country,reply);current.denied.remove(country);current.pending.remove(country);
                 current.checked.addProperty(country,System.currentTimeMillis()/1000);current.save();
+                configurationNote(ConnectionAttempts.Stage.CONFIG_SAVE,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,0);
                 configurationRefusals.remove(identity.reference()+":"+country);
                 return result;
             }
@@ -497,6 +526,7 @@ final class FriendsAccessAndroid {
     }
     Map<Transport,String> sessionProfiles(String country,Runnable denied)throws Exception{
         long started=System.nanoTime();
+        try{
         remaining(1);
         Map<Transport,String> cached=null;long checked=0;
         synchronized(ControlJournal.OWNER){
@@ -506,14 +536,22 @@ final class FriendsAccessAndroid {
                 checked=saved.checkedAt;
             }
         }
-        FriendsAccessAndroid request=new FriendsAccessAndroid(context,Math.min(deadline,android.os.SystemClock.elapsedRealtime()+30000));
+        if(cached!=null)configurationNote(ConnectionAttempts.Stage.CONFIG_VERIFY,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.CACHE,(System.nanoTime()-started)/1_000_000);
+        FriendsAccessAndroid request=new FriendsAccessAndroid(context,Math.min(deadline,android.os.SystemClock.elapsedRealtime()+30000)).observed(diagnosticId,diagnosticMode);
         ConfigurationRefresh<Map<Transport,String>> refresh=new ConfigurationRefresh<>(()->request.fetchConfiguration(country,false,Long.MAX_VALUE),request::cancel,
-            failure->{if(failure instanceof Denied)denied.run();},FriendsAccessAndroid::configurationTransient);
+            failure->{request.configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.FAILED,configurationCode(failure),ConnectionAttempts.Source.SERVER,(System.nanoTime()-started)/1_000_000);if(failure instanceof Denied)denied.run();},FriendsAccessAndroid::configurationTransient);
         configurationRefresh=refresh;
         if(cancelled){refresh.cancel();throw new IOException("Cancelled");}
         long age=System.currentTimeMillis()/1000-checked;
         long budget=Math.min(remaining(CONFIGURATION_BUDGET_MS),Math.max(0,CONFIGURATION_BUDGET_MS-(System.nanoTime()-started)/1_000_000));
-        return refresh.select(cached,checked>0&&age>=0&&age<ConfigurationRefresh.FRESH_SECONDS,budget).value;
+        var selected=refresh.select(cached,checked>0&&age>=0&&age<ConfigurationRefresh.FRESH_SECONDS,budget);
+        configurationStatus=request.configurationStatus;
+        configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.OK,selected.cached?ConnectionAttempts.Code.CONFIG_CACHED:ConnectionAttempts.Code.NONE,selected.cached?ConnectionAttempts.Source.CACHE:ConnectionAttempts.Source.SERVER,(System.nanoTime()-started)/1_000_000);
+        return selected.value;
+        }catch(Exception failure){
+            boolean stopped=cancelled||Thread.currentThread().isInterrupted();
+            configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,stopped?ConnectionAttempts.Result.CANCELLED:ConnectionAttempts.Result.FAILED,stopped?ConnectionAttempts.Code.CANCELLED:configurationCode(failure),ConnectionAttempts.Source.NONE,(System.nanoTime()-started)/1_000_000);throw failure;
+        }
     }
     boolean cachedProvisioningUsable()throws Exception{
         synchronized(ControlJournal.OWNER){

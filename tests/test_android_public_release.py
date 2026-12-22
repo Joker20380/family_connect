@@ -215,11 +215,11 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'FriendsAccessAndroid.java': '97e21b93387a9a48616d291e6ab3fcce7f24eb1f72643776a7e6a29d8cc7ab39',
     }
     reliability_patch = ROOT / 'tests/fixtures/friends_configuration/cache-fallback.patch'
-    assert hashlib.sha256(reliability_patch.read_bytes()).hexdigest() == '8d201670559ebf479a63a9bbcedfaae6b56eb8c8bde0bcf0dcb3b3c285901f38'
+    assert hashlib.sha256(reliability_patch.read_bytes()).hexdigest() == '42f41119d15a75ded4f4fbb874323c9cbcb891aa8cca3107779b2ba4ee2fe8ea'
     restored = {}
     for filename, digest in metadata_overlay.items():
         name = 'clients/android/app/src/main/java/com/familyconnect/app/' + filename
-        expected = 'c8fae8c1d5d27781f55be6add67d4189565690709524a1617e8b1ea6f4212a28' if filename == 'FriendsAccessAndroid.java' else digest
+        expected = '3f13770fe50cd047f3d9fe0ae87d665f9ff2318b7ce13f2febc6d5f268f0d670' if filename == 'FriendsAccessAndroid.java' else digest
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -329,7 +329,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     }
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         assert hashlib.sha256((ROOT / 'clients/android/app/src/main/java/com/familyconnect/app' / filename).read_bytes()).hexdigest() == digest
-    reviewed_reliability_source_only_20261222 = {'AutomaticConnection.java': 'dcc4aeaebf70e817d13795693c3c104790e9e1630100dc1445cf1254d9fce0d1', 'ConnectivityOrchestrator.java': '3ae0bdde7c7d80e7cbb01062c25acc7a3eb8a749786e82c7d4b47efc7ed1795c', 'AutomaticNormalEngine.java': '497c10e6a86980d0790859261d9724a5e3ba6eff6a49d10dbfea4e9d19a3a1c3', 'TunnelEngine.java': '4e00eda53e197326559a918addd2bb29bcbbacd0d4b0c55c96fe80264ccaa5e8', 'TcpTunnelEngine.java': '8f709dc8d5a0de35dbdaccae92241840eecdbfff54edcad5e41f9fcf72fe7cdd'}
+    reviewed_reliability_source_only_20261222 = {'AutomaticConnection.java': '15430030919b75a0aa7b02df32089a0e01f0f1f9d9ad350253b370cb7523b48f', 'ConnectivityOrchestrator.java': '3ae0bdde7c7d80e7cbb01062c25acc7a3eb8a749786e82c7d4b47efc7ed1795c', 'AutomaticNormalEngine.java': '78a804088aedca78d381efa6c63c2b2a43cdb473aa82f6bfa5a7dc3f0e300c8c', 'TunnelEngine.java': 'a62e344a006a5d27483bd64957c58b04f6ad60a990f55dd7acf6bd8f93bc3fb6', 'TcpTunnelEngine.java': '8f709dc8d5a0de35dbdaccae92241840eecdbfff54edcad5e41f9fcf72fe7cdd', 'DiagnosticRing.java': 'c00ffe04827ec78752dffa4d7d4b86f5203d4d85cb37e44cad2e420d3169dc89', 'ConnectionTerminalView.java': 'e7dbdbd793f4f2e2d5372e2d7629270ff45d3dd7ed2f679ac427ee7fbbc189cf', 'Diagnostics.java': '37371869f823a2f96bae55f51b209603e71271c32f8a3078bc1180b45c4a8957', 'SupportSnapshot.java': '9dbcdb54d9f0977260dabe42e0114fb2b8347e6e9e72fbac23056a5af2108785'}
     reviewed_handlers = {**reviewed_ui109, **reviewed_gateway_selection, **reviewed_android81,
                          **reviewed_gateway_readiness, **reviewed_slow_link_recovery,
                          **reviewed_idle_ack_recovery, **reviewed_signaling_read_diagnostics,

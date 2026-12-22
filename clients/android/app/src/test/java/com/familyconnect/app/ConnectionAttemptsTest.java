@@ -1,0 +1,52 @@
+package com.familyconnect.app;
+
+import com.google.gson.*;
+import java.util.*;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import static com.familyconnect.app.ConnectionAttempts.*;
+
+public final class ConnectionAttemptsTest {
+    @Test public void beginPrecedesConfigurationAndNewModeDoesNotInheritMesh(){
+        ConnectionAttempts history=new ConnectionAttempts();String old=history.begin("telemost","nl-amsterdam-1","WIFI",1000);
+        history.event(old,Stage.ENGINE,"restricted","WIFI",Result.FAILED,Code.SERVER_NO_REPLY,Source.NONE,0,1100,100,null);
+        String current=history.begin("awg","nl-amsterdam-2","CELLULAR",1200);
+        history.event(old,Stage.TERMINATED,"restricted","WIFI",Result.FAILED,Code.INTERNAL,Source.NONE,0,1300,100,null);
+        JsonObject latest=history.latest(1300);assertEquals(current,latest.get("id").getAsString());
+        assertEquals("awg",latest.get("mode").getAsString());assertEquals("NONE",latest.get("first_error").getAsString());
+        assertEquals(1,latest.getAsJsonArray("events").size());assertEquals("CONFIG_FETCH",latest.getAsJsonArray("events").get(0).getAsJsonObject().get("stage").getAsString());
+    }
+    @Test public void firstCauseSurvivesCleanupAndCancellation(){
+        ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("auto","nl-amsterdam-1","WIFI",1000);
+        history.event(id,Stage.CONFIG_FETCH,"auto","WIFI",Result.FAILED,Code.CONFIG_SERVICE,Source.SERVER,503,1200,200,null);
+        history.event(id,Stage.TERMINATED,"auto","WIFI",Result.FAILED,Code.INTERNAL,Source.NONE,0,1300,100,null);
+        history.event(id,Stage.TERMINATED,"auto","WIFI",Result.CANCELLED,Code.CANCELLED,Source.NONE,0,1400,0,null);
+        assertEquals("CONFIG_SERVICE",history.latest(1400).get("first_error").getAsString());
+    }
+    @Test public void twentyAttemptsSevenDaysAndBoundedStagesSurviveRestore()throws Exception{
+        ConnectionAttempts history=new ConnectionAttempts();String id="";
+        for(int index=0;index<25;index++)id=history.begin("tcp","nl-amsterdam-1","WIFI",1000+index);
+        for(int index=0;index<100;index++)history.event(id,Stage.DNS,"tcp","WIFI",Result.OK,Code.NONE,Source.NONE,0,2000+index,100,Map.of("rx_bytes",(long)index));
+        assertEquals(20,history.snapshot(2200).getAsJsonArray("attempts").size());assertEquals(EVENTS,history.latest(2200).getAsJsonArray("events").size());
+        ConnectionAttempts copy=new ConnectionAttempts();copy.restore(history.encode(2200),2200);assertEquals(history.snapshot(2200),copy.snapshot(2200));
+        assertNull(copy.latest(RETENTION_MS+3000));
+    }
+    @Test public void unknownFieldsPrivateTextAndCorruptStorageCannotBeExported()throws Exception{
+        ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("private-profile","192.0.2.1","private-wifi",1000);
+        history.event(id,Stage.HANDSHAKE,"tcp","WIFI",Result.OK,Code.NONE,Source.NONE,0,1100,0,Map.of("site",123L,"rx_bytes",20L));
+        String encoded=history.snapshot(1200).toString();assertFalse(encoded.contains("private"));assertFalse(encoded.contains("192.0.2.1"));assertFalse(encoded.contains("site"));
+        JsonObject poisoned=history.latest(1200);poisoned.addProperty("profile","secret");assertThrows(IllegalArgumentException.class,()->online(poisoned));
+        JsonObject event=history.latest(1200);event.getAsJsonArray("events").get(0).getAsJsonObject().addProperty("code","private.example");assertThrows(IllegalArgumentException.class,()->online(event));
+        assertThrows(Exception.class,()->history.restore(new byte[]{1,2,3},1200));
+    }
+    @Test public void onlineProjectionIsBoundedAndOldVersionKeepsLegacyContract()throws Exception{
+        ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("auto","nl-amsterdam-1","CELLULAR",1000000);
+        for(int index=0;index<32;index++)history.event(id,Stage.HANDSHAKE,"awg","CELLULAR",Result.OK,Code.NONE,Source.CACHE,200,1000100+index,100,
+            Map.of("handshake_at_ms",MAX_NUMBER,"rx_bytes",MAX_NUMBER,"tx_bytes",MAX_NUMBER));
+        JsonObject ring=new JsonObject();ring.add("connection_attempt",history.latest(1001000));
+        assertFalse(SupportSnapshot.project(ring,126,1001000).has("attempt"));
+        JsonObject report=SupportSnapshot.project(ring,129,1001000);assertTrue(report.has("attempt"));
+        assertTrue(report.getAsJsonObject("attempt").getAsJsonArray("events").size()<=8);assertTrue(report.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=4096);
+        String output=System.getProperty("fixture.attempt.report");if(output!=null)java.nio.file.Files.write(new java.io.File(output).toPath(),report.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+}

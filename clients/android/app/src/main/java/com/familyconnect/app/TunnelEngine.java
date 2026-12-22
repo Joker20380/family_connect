@@ -7,6 +7,7 @@ interface TunnelEngine {
     void down()throws Exception;
     default String probeDns(String query,int budgetMillis){return null;}
     default boolean handshakeConfirmed(){return true;}
+    default java.util.Map<String,Long> normalStats(){return java.util.Collections.emptyMap();}
     static TunnelEngine create(Context context,Transport type,java.util.function.Consumer<Boolean> state){
         return create(context,type,state,new AppVpnAndroid(context,AppVpnPolicy.all()));
     }
@@ -30,6 +31,10 @@ interface TunnelEngine {
             public boolean handshakeConfirmed(){
                 try{return NormalReadiness.freshHandshake(org.amnezia.awg.GoBackend.awgGetConfig(backend.ownedHandle()),startedSeconds);}
                 catch(Exception unavailable){return false;}
+            }
+            public java.util.Map<String,Long> normalStats(){
+                try{return NormalReadiness.counters(org.amnezia.awg.GoBackend.awgGetConfig(backend.ownedHandle()));}
+                catch(Exception unavailable){return java.util.Collections.emptyMap();}
             }
             public String probeDns(String query,int budgetMillis){
                 try{

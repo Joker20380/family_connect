@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="attempt_last">Последняя попытка подключения</string>
+    <string name="attempt_none">Попыток подключения пока нет.</string>
+    <string name="attempt_other_mode">Попробовать другой режим</string>
+    <string name="attempt_config_network">Не удалось связаться с сервером настроек. Попробуйте MESH.</string>
+    <string name="attempt_config_service">Сервер настроек временно не работает. Повторите позже.</string>
+    <string name="attempt_config_cached">Используются сохранённые настройки.</string>
+    <string name="attempt_access_denied">Доступ для этого устройства закрыт. Обратитесь к администратору.</string>
+    <string name="attempt_config_invalid">Настройки не прошли проверку. Отправьте диагностику.</string>
+    <string name="attempt_storage_failed">Не удалось прочитать или сохранить настройки на телефоне.</string>
+    <string name="attempt_server_no_reply">Сервер не отвечает в этой сети. Попробуйте другой режим.</string>
+    <string name="attempt_connection_reset">Соединение прервано сетью или сервером.</string>
+    <string name="attempt_tls_failed">Не удалось установить защищённое соединение.</string>
+    <string name="attempt_dns_failed">VPN запущен, но DNS не отвечает.</string>
+    <string name="attempt_data_stalled">Передача данных остановилась. Попробуйте другой режим.</string>
+    <string name="attempt_network_changed">Сеть изменилась. Восстанавливаем соединение.</string>
+    <string name="attempt_cancelled">Подключение остановлено.</string>
+    <string name="attempt_success">Этап завершён.</string>
+    <string-array name="attempt_stages">
+        <item>Получение настроек</item><item>Проверка настроек</item><item>Сохранение настроек</item><item>Запуск VPN</item>
+        <item>Ответ сервера</item><item>DNS через VPN</item><item>Передача данных</item><item>Завершение</item>
+    </string-array>
+    <string-array name="attempt_results"><item>Начат</item><item>Готово</item><item>Пропущен</item><item>Ошибка</item><item>Отменён</item></string-array>
+</resources>

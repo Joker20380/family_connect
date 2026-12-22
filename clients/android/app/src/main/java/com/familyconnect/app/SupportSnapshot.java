@@ -34,6 +34,14 @@ final class SupportSnapshot {
         String[][] names={{"local_send","send_window"},{"local_receive","receive_window"},{"peer_receive","peer_receive_window"},{"effective_send","effective_send_window"}};
         for(String[] pair:names){JsonObject selected=new JsonObject();number(limits,selected,pair[0]);if(selected.has(pair[0]))metrics.add(pair[1],selected.get(pair[0]));}
         JsonObject reasons=object(session,"protocol_error_reasons");for(String key:REASONS)number(reasons,metrics,key);
-        result.add("metrics",metrics);return result;
+        result.add("metrics",metrics);
+        // Server acceptance must be deployed before the selected129 release.
+        if(version>=129&&ring.has("connection_attempt"))try{
+            JsonObject attempt=ConnectionAttempts.online(ring.getAsJsonObject("connection_attempt"));result.add("attempt",attempt);
+            JsonArray events=attempt.getAsJsonArray("events");
+            while(result.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length>4096&&events.size()>1)events.remove(0);
+            if(result.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length>4096)result.remove("attempt");
+        }catch(Exception invalid){}
+        return result;
     }
 }

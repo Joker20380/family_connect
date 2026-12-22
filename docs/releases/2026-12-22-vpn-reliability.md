@@ -1,5 +1,43 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Attempt journal and presentation source checkpoint — 21:19UTC
+
+All ConnectionService attempts receive a random ID before configuration. The durable atomic
+journal retains20 attempts for7 days, at most32 events each and256KiB; stale session callbacks
+cannot append to a replacement attempt. Strict enums/numeric fields include selected logical
+node, physical network class, mode, stage/source/result/HTTP/duration, first failure and only
+whitelisted native AWG handshake/byte counters. Keys, profiles, destinations and arbitrary
+native error text are excluded. Manual attempts reset the old MESH diagnostic presentation.
+First failure survives cleanup/Auto fallback; late access denial remains the displayed cause.
+RU/EN last-attempt dialog and existing explicit-consent sharing include history. The alternate
+mode action opens a choice and changes the mode only after the user's selection. No DPI claim.
+
+Online projection adds at most8 events within the existing4096-byte bound only for version129
+or later. Current126 source checkpoints keep the old report contract. Server source5f15baaf
+is pushed and remote verified, but compatible production acceptance is still required before
+app129 delivery. No server deployment, version bump, APK, installation, public asset/catalog
+or signing operation occurred. Rollback before distribution is an ordinary source revert;
+never reset client identity/cache to resolve a failure. Existing installed/public versions
+and finite OWNER deadlines remain as recorded below.
+
+Validation:39 actual configuration/worker/readiness/journal JVM tests;509 Android unit tests,
+zero failures/skips;76 Python release/orchestrator/diagnostic contracts,2 Windows deselected.
+Debug app and instrumentation Java compilation and lint pass (93 warnings, no errors).
+An initial test compile used Files.writeString unavailable in Android's API surface; changed
+to the supported Files.write call. Initial Python selection named a nonexistent test file;
+no tests ran, then the correct selection passed. Original logs retained locally. A synthetic
+Java129 report (8 events,2687 bytes) passes the actual Python server validator, now also a
+mandatory CI cross-language check. Local evidence remains ignored under
+state-client-build/android-reliability-20261222/. RU/EN actual dialog instrumentation was
+added to Friends API27/API35 CI; compilation is not runtime acceptance. No local emulator.
+
+Remaining Д/Н gates: exact session-bound native TCP timeout/reset/refused/TLS reasons;
+MESH stage timing/detail; full native/platform CI and physical Russian-network/dual-underlay
+qualification. DNS/handshake are measured together during the current normal readiness
+window; finer per-stage timing is still pending. Н4 bounded data probes and actual speed
+baseline remain later work. No full VR-1 or release acceptance is claimed. Genuine scheduled
+renewal through the new OWNER remains to observe at/after21:36:41UTC without forcing issuance.
+
 ## Server diagnostic contract checkpoint — 21:02UTC
 
 Optional `attempt` added to existing schema1 support reports. Exact fields and enums permit

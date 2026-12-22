@@ -128,6 +128,7 @@ public final class FriendsActivity extends LocalizedActivity {
         detail=TerminalUi.compactLabel(panel,"",12,TerminalUi.MUTED);detail.setMaxLines(2);detail.setVisibility(android.view.View.GONE);
         detail.setEllipsize(android.text.TextUtils.TruncateAt.END);detail.setGravity(Gravity.CENTER);
         vpnTerminal=new ConnectionTerminalView(this,ConnectionTerminal.VPN,false,this::disconnect,true);connectionWorkspace.addView(vpnTerminal,new LinearLayout.LayoutParams(-1,-1));
+        vpnTerminal.retry(this::chooseMode);
         status.setOnClickListener(view->vpnTerminal.showHistory());status.setTooltipText(getString(R.string.connection_terminal_vpn));
         chatTerminal=new ConnectionTerminalView(this,ConnectionTerminal.CHAT,true,()->{ConnectionTerminal.CHAT.end(ConnectionTerminal.CHAT.snapshot().attempt,ConnectionTerminal.Stage.CANCELLED,false);stopService(new Intent(this,ChatDeliveryService.class));ChatRuntime.stop();},true);connectionWorkspace.addView(chatTerminal,new LinearLayout.LayoutParams(-1,-1));
         detail.addTextChangedListener(new android.text.TextWatcher(){
@@ -236,6 +237,7 @@ public final class FriendsActivity extends LocalizedActivity {
         appUpdate.attach(panel);
         SupportAutomation.controls(this,panel);
         TechnicalMetadataUpload.controls(this,panel);
+        TerminalUi.button(panel,R.string.attempt_last,()->AttemptView.show(this,this::chooseMode));
         TerminalUi.button(panel,R.string.diagnostics_send,()->Diagnostics.share(this));
         TerminalUi.label(panel,getString(R.string.friends_hint),12,TerminalUi.MUTED);
         attach(panel,activate);
@@ -290,7 +292,7 @@ public final class FriendsActivity extends LocalizedActivity {
         chatTerminal.setVisibility(connectionPane==2?android.view.View.VISIBLE:android.view.View.GONE);
         text(messageRoute,getString(R.string.message_configured_route,ChatRuntime.configuredRoute()));
         dial.update(value,ConnectionService.healthStatus);dial.setEnabled(!busy);
-        text(status,getString(Ui60Presentation.status(value,ConnectionService.failed)));
+        text(status,getString(ConnectionService.failed?ConnectionService.failureMessage:Ui60Presentation.status(value,false)));
         text(connect,getString(Ui60Presentation.action(value)));connect.setChecked(on);connect.setPending(Ui60Presentation.pending(value));boolean enabled=getPreferences(MODE_PRIVATE).getBoolean("activated",false);connect.setEnabled(!busy);text(activate,getString(enabled?R.string.referral_title:R.string.friends_activate));activate.setEnabled(!busy);
         String shownCountry=off?country:activeCountry;
         String shownTransport=off?transport:ConnectionService.activeTransport;
@@ -372,6 +374,14 @@ public final class FriendsActivity extends LocalizedActivity {
         ConnectionService.status="connecting";ConnectionService.failed=false;
         ConnectionService.requestedTransport=transport;
         startForegroundService(new Intent(this,ConnectionService.class).setAction("connect").putExtra("transport",transport).putExtra("country",country));render();
+    }
+    private void chooseMode(){
+        String[] labels=new String[TRANSPORTS.length];for(int index=0;index<labels.length;index++)labels[index]=TRANSPORTS[index][1];
+        new android.app.AlertDialog.Builder(this).setTitle(R.string.attempt_other_mode).setItems(labels,(dialog,index)->{
+            transport=TRANSPORTS[index][0];configureGatewayPicker();saveRoute();transports.setSelection(index);
+            if(!"off".equals(ConnectionService.status)){reconnect=true;disconnect();}else prepareConnect();
+            render();
+        }).setNegativeButton(android.R.string.cancel,null).show();
     }
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==11){if(result==RESULT_OK)prepareConnect();else detail.setText(R.string.permission_denied);}}
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);if(request==31&&routeLocation!=null)routeLocation.start();if(request==12)connectNow();}
