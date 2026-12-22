@@ -1,9 +1,138 @@
-# Предлагаемые задачи сотруднику
+# Задачи сотруднику
 
-Статус всех карточек: **PROPOSED / NOT ASSIGNED / NOT STARTED**.
+**H4 — задача, запрошенная владельцем22 декабря; приоритет передачи.** Исполнитель
+не назначен, выполнение не начато. H1–H3 остаются **PROPOSED / NOT ASSIGNED / NOT STARTED**.
 Это ограниченные подзадачи действующего [PLAN](../PLAN.md), не новые разрешения на
-production. `H1/H2/H3` — локальные номера handover; исходные task IDs указаны ниже.
+production. `H1/H2/H3/H4` — локальные номера handover; исходные task IDs указаны ниже.
 Владелец выбирает одну или несколько, фиксирует исполнителя, base SHA и write set.
+
+## H4 — Восстановить AWG и TCP в затронутой российской сети
+
+**Task ID: `AWG-TCP-RU-20261222`. OWNER_REQUESTED / ASSIGNMENT_PENDING / NOT_STARTED.**
+Пользовательский результат: существующий пользователь в той российской сети,
+где сейчас происходит отказ, подключается **отдельно через AWG и через TCP**,
+получает рабочие DNS/HTTPS и устойчивый обмен. Работа только в сети владельца,
+зелёный интерфейс или переключение на MESH не являются выполнением этой задачи.
+Не обобщать наблюдение на всех операторов и всю Россию.
+
+### Исходные факты и гипотезы
+
+- **Новое сообщение владельца22 декабря:** AWG/TCP в России не работают, в его
+  собственной сети работают; отсутствие блокировок серверов подтверждено.
+  Это исходное условие задачи, не повод снова вслепую проверять весь firewall или
+  менять IP. Привязку проведённой проверки к сети/узлу/времени/типу блокировки
+  сохранить в закрытом receipt при назначении; handover новых сетевых проверок
+  не выполнял. Сеть/оператор/клиент работающей контрольной точки ещё не указаны.
+- **Гипотеза, не диагноз:** возможна избирательная фильтрация UDP/AWG либо TCP
+  VPN-handshake/профиля трафика, в том числе DPI. Доступность сервера/IP, HTTP,
+  SSH или даже TCP connect не означает успешную передачу именно VPN-сеанса.
+  Она также не доказывает наличие фильтрации. Нельзя смешивать server-side ban,
+  provider ACL, transit loss и фильтрацию конкретного протокола на пути клиента.
+- Альтернативы проверять по стадии отказа: клиент не отправляет трафик/выбирает
+  другую physical network; профиль/endpoint/совместимость native engine; session
+  authentication/параметры TCP REALITY; обратный путь/NAT/UDP loss; после handshake —
+  TUN/routes, DNS, MTU/PMTUD. Underlay source fix для MESH не считается исправлением
+  AWG/TCP и не доставлен в опубликованный126.
+- [AWG окно21 декабря](../releases/2026-12-21-android126-awg-source-window.md):
+  19:36:48–19:40:58UTC, нет candidate UDP/нового peer handshake/counter progress;
+  пользователь сообщил попытку/нет связи, но exact device emission и tap/window
+  correlation отсутствуют. Это не доказательство блокировки пакетов оператором.
+- [TCP окно21 декабря](../releases/2026-12-21-android126-tcp-attempt.md):
+  TCP exchanges на listener есть, однако принадлежность потока телефону,
+  authentication и пользовательские данные не установлены. Агрегаты и общий NAT
+  не заменяют device-bound trace. [Проверка адреса](../releases/2026-12-21-android126-source-ip-audit.md)
+  — исторический источник с собственными limits, не новый country-wide verdict.
+
+### Модули, границы и зависимости
+
+Первый этап — чтение и локальное воспроизведение. Точки входа:
+`clients/android/app/src/main/java/com/familyconnect/app/`:
+`ConnectionService.java`, `TunnelEngine.java`, `TcpTunnelEngine.java`,
+`NativeTcp.java`, `TcpVpnService.java`, `TcpProfile.java`, `ProfileValidator.java`,
+`AutomaticVpnOwner.java`, `UnderlayAndroid.java`, `FriendsAccessAndroid.java`.
+Native/build/fixtures: `pilot/android-awg/build.py`, `run.py`, `friends_ci.py`,
+`pilot/android-tcp/readiness.py`, `tests/test_awg31_vectors.py`,
+`tests/test_android_tcp_fixture.py`; Java tests в `clients/android/app/src/test/java/`
+— `Awg31ProfileTest`, `ControlAwg31Test`, `TcpProfileTest`, `ProfileValidatorTest`.
+TCP Python fixture проверяет ownership/readiness стенда, не реальный REALITY tunnel.
+Серверные reference entrypoints: `deploy/friends/awg-gateway.py`,
+`deploy/friends/install-awg.py`, `deploy/friends/install-tcp.py` и соответствующий
+[runbook](../../deploy/friends/README.md). Install-скрипты **не запускать** как диагностику.
+Если затронутый клиент не Android — сначала уточнить платформу и изменить write set,
+не переносить Android-выводы на другую реализацию.
+
+После локализации — минимальный исправляющий patch в **подтверждённом** компоненте
+и regression test на воспроизведённый отказ. До правки согласовать конкретный write
+set с владельцем; source PR не разрешает production apply. Нельзя ослаблять
+authentication/encryption/deny, менять private identity, очищать app data или
+перерегистрировать пользователя; запрещены массовые рестарты, смена endpoint/port
+наугад, HA/relay/R2, transfer authority и общая перестройка VPN.
+
+H4 не требует завершения H1/H2/H3 для анализа существующего126. При необходимости
+нового APK — отдельная version reservation, применимые H1/H2/platform gates,
+owner signing/installation. База постановки: `0251ab4f`; точный implementation
+base фиксировать после назначения, без автоматического merge других кандидатов.
+
+### План воспроизведения и доказательства
+
+1. Зафиксировать приватно: затронутую сеть/оператора и Wi-Fi/mobile, устройство/OS,
+   exact client version/ABI, выбранный узел, actual endpoint/transport, свежую
+   admission/profile consistency и VPN-off обычную связность. Для рабочей точки
+   владельца — те же поля. Private profiles/keys не копировать между устройствами;
+   сравнивать безопасные manifests/параметры, сохранять существующие identities.
+2. Локально воспроизвести relevant adapter/profile/routing cases на synthetic
+   fixtures. Выбрать минимальную **двустороннюю** наблюдаемость до live попытки:
+   клиентская emission/receive и серверный exact peer/flow, clocks и limits.
+   Если штатная диагностика этого не даёт — сначала предложить bounded
+   instrumentation/разрешённую точку наблюдения, а не ещё одно слепое окно.
+3. После отдельного согласования владельца и тестера: один узел, одна реальная
+   проблемная сеть, последовательно AWG и TCP, одно заранее объявленное окно на
+   протокол. Подтвердить готовность reader/capture **до** просьбы нажать Connect;
+   записать actual tap/start/stop и проверить принадлежность потока устройству.
+   CGNAT/public IP/time alone недостаточны. Нет emission или неверный overlap —
+   результат UNATTRIBUTED/NOT_ATTEMPTED, не «оператор режет». Ошибка — stop/readout,
+   не бесконечные retries. Время/объём каждого окна и cleanup согласовать заранее.
+4. Для **AWG** отдельно установить: client UDP emit → server receive → ответ/
+   authenticated handshake → client receive → tunnel TX/RX → DNS/HTTPS.
+   Для **TCP**: SYN/connect → transport authentication/handshake → tunnel data
+   → DNS/HTTPS. SYN-ACK — не успех REALITY; TCP FIN/RST без привязки и причины
+   не доказывает DPI. Metadata достаточно; secret profile и payload не собирать.
+5. Контроль в рабочей сети владельца: сопоставимые version/protocol/node/settings
+   и те же разрешённые test targets. Если доступны согласованные same-device
+   Wi-Fi/mobile пробы — менять по одной переменной. Разные устройства/версии
+   явно учитывать; работа за пределами проблемной сети — контроль, не её acceptance.
+6. По первой доказанной границе выбрать исправление и negative regression.
+   Если наблюдения только с endpoints не различают filtering/loss/middlebox,
+   записать точный факт/UNKNOWN, не выдавать сетевую гипотезу за причину. Если
+   восстановление протокола в этой сети пока не достигнуто — задача OPEN/BLOCKED
+   с конкретным следующим необходимым доказательством/решением владельца, не PASS.
+
+### Доступы, сдача и критерии готовности
+
+- **Доступы:** source/fork/PR и local synthetic fixtures. Live evidence по умолчанию
+  собирает владелец, сотрудник получает минимальный обезличенный набор. Персональный
+  bounded diagnostic доступ — только отдельная выдача по [ACCESS](ACCESS.md#h4--условный-доступ-к-диагностике),
+  не root/OWNER agent. Phone/router consent обязателен, credential sharing не нужен.
+- **Проверки:** focused Python AWG vectors/TCP fixture из RUNBOOK, regression
+  затронутого Java/native компонента и его platform CI; schema/redaction/cleanup
+  для диагностического patch. Нельзя принять серверное исправление только по JVM
+  либо unit tests; ошибку из проблемной сети подтверждать там же.
+- **Поведенческий gate:** на том же затронутом российском подключении каждый режим
+  отдельно даёт подтверждённый peer/session, успешные DNS и HTTPS через VPN с
+  ожидаемым egress, а не direct bypass. После исправления — три последовательных
+  штатных подключения/отключения и один10-минутный bounded data session на каждый
+  протокол, без необъяснённых stalls/handshake loops; интервалы согласовать до теста.
+  Контрольная рабочая сеть не регрессирует, identity/profile и enforcement сохранены.
+  Пропущенный gate — NOT_RUN; это не гарантия всех сетей России.
+- **Сдача:** ветка `handover/h4-awg-tcp-ru`, PR, before/after stage table для **обоих**
+  протоколов/сетей, causality limits, safe synthetic reproduction, exact command/SHA/
+  test results, artifact/config diff при необходимости, rollback и cleanup receipts.
+  Raw captures, tuple/device IDs, профили, keys/DB — только закрытый owner inventory.
+  Если есть только diagnosis/proposal — это промежуточный результат, не решение.
+- **Ревью/apply:** владелец проверяет и принимает исправление. Только владелец
+  разрешает и выполняет production apply, подпись/phone install и организует
+  реальную приёмку с российским тестером. Переход на MESH/другой транспорт может
+  быть отдельным согласованным workaround, но не закрывает восстановление AWG/TCP.
 
 ## H1 — Воспроизводимая Android provisioning fixture
 
@@ -123,3 +252,10 @@ H3 может идти отдельно только после явного н�
 общего файла, согласовать очередь; существующую работу не reset/clean/stash.
 Fleet ONB, HA-02 capture, HA-03 cutover, server relay/R2, signing, paid-watch/deny,
 Android phone probes и production repair **не входят** в эти карточки.
+
+Последнее ограничение относится к самостоятельным действиям сотрудника: H4 требует
+отдельно согласованных owner-run наблюдений/приёмки и, при необходимости, apply.
+H4 имеет приоритет передачи перед предложенными H1–H3, но ещё не запущена.
+Пересечения H4 с H1/H2: Android owner/network/service классы, native build,
+версия APK и physical phone. Не назначать одновременные правки этих файлов или
+телефонные окна; сначала согласовать диагноз и минимальный patch/write set.

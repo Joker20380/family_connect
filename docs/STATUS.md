@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**22 December — AWG-TCP-RU-20261222: employee task specified, not started.**
+Owner reports AWG/TCP unavailable in the affected Russian network but working in the
+owner's own network, and confirms server blocking excluded. This is the new owner-supplied
+baseline, not a fresh network measurement by this session; selective protocol/tunnel
+filtering is a hypothesis alongside client/profile/route/MTU causes. [H4 task](handover/TASKS.md#h4--восстановить-awg-и-tcp-в-затронутой-российской-сети)
+requires attributed two-sided evidence, minimal correction and both protocols' real field
+acceptance, not only diagnostics or MESH fallback. Recipient/testing windows remain pending.
+No production/OWNER/device/version/config/access changes. Older AWG/TCP observations retain
+their attribution limits. [Handover follow-up](releases/2026-12-22-employee-handover.md#awg-tcp-follow-up--owner-requested-task).
+
 **22 December — HANDOVER-20261222: documentation package prepared; assignment pending.**
 [Employee handover](handover/README.md) provides state/source distinctions, proposed
 H1/H2 Android qualification and H3 offline MESH correlation tasks, environment,

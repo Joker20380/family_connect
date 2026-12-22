@@ -54,3 +54,31 @@ Owner actions: choose recipient/task/base, confirm fork/CI and reviewer, resolve
 conditional private channel, reserve a new version only for H2, then separately
 authorize physical/signing/deployment gates if needed. No invitations or secrets
 are issued before those decisions.
+
+## AWG TCP follow-up — owner-requested task
+
+Later22December owner requests an employee task to resolve AWG/TCP failure in Russia:
+both work in the owner's network, and server blocking has been excluded by the owner.
+Source baseline for this addition: clean main0251ab4f. These are attributed owner
+observations; this turn does not repeat host/provider/network checks or infer a
+country-wide result. Selective VPN protocol filtering/DPI is a hypothesis, not an
+established cause. Historical21December missing device emission/flow attribution
+is preserved rather than rewritten as proof of blocking.
+
+Added priority H4 / `AWG-TCP-RU-20261222`: exact failed/control baseline, attributed
+bidirectional observation, correction in the demonstrated component, real DNS/HTTPS/
+expected egress/continuity/reconnect acceptance for both modes in the affected network.
+An analysis report or MESH workaround alone is not completion. Updated all five handover
+documents with conditional owner-run field evidence, access boundaries, local fixture
+entrypoints and conflicts with Android work. H1–H3 remain proposals; H4 is requested,
+but recipient and windows are pending and implementation has not started.
+
+No tests against production or devices, captures, grants, signing, version/config changes
+or deployment. Previously recorded public/installed baselines are not reverified here.
+Documentation-only validation: nine changed documents /1227 links, zero link/anchor
+errors; whitespace passes. Staged publication guard checks4171 entries with zero
+blocked files; reviewed diff contains documentation only. No product test/build
+PASS claimed. Rollback is a normal
+documentation revert, not restoration of production state. Remaining owner inputs:
+assignee, affected/control client versions and networks/operator, selected node, tester
+consent and bounded windows; private-channel setup only if evidence must be shared.

@@ -146,6 +146,51 @@ hosted CI либо отдельную согласованную test machine. �
 Наличие/восстановимость внешнего recovery media и общий vault здесь не проверены.
 Никакого архива ноутбука, VM, CAS или полного evidence массива не создаётся.
 
+## H4: локальный старт и согласованный field gate
+
+Начать с [карточки H4](TASKS.md#h4--восстановить-awg-и-tcp-в-затронутой-российской-сети),
+[AWG source window](../releases/2026-12-21-android126-awg-source-window.md),
+[TCP attempt](../releases/2026-12-21-android126-tcp-attempt.md) и точной client version.
+Рабочий fork branch — `handover/h4-awg-tcp-ru`. H1/H2 build setup применяется только
+если нужен Android patch, не как повод немедленно собирать/устанавливать новый APK.
+В lockfile venv для начального source/fixture baseline:
+
+TCP fixture требует Linux `/proc`, создаёт дочерние процессы и listeners, включая
+wildcard/fixed ports. Запускать только в собственном disposable namespace/container
+без внешней сети, с заранее установленным venv, не в host network OWNER или production.
+Пропуск на другой OS не считать PASS. Этот test проверяет стенд, не session REALITY.
+
+```bash
+python -m pytest -q tests/test_awg31_vectors.py tests/test_android_tcp_fixture.py
+```
+
+Это локальные проверки, не доказательство работы в российской сети; в handover
+они не запускались. Native/emulator scripts могут менять сеть/создавать процессы:
+не запускать `pilot/android-awg/run.py` или `friends_ci.py` на рабочей машине без
+прочтения их scope и согласованной disposable среды. Production install scripts
+не использовать как тесты. Подготовить synthetic regression по выявленной стадии.
+
+Для live этапа заранее согласовать узел, affected network/operator, устройство,
+версию, протокол, clocks, точный способ device-to-flow attribution, test targets,
+длительность/лимит capture, кто нажимает Connect и кто читает сервер. Default —
+владелец/тестер собирают evidence, сотрудник не получает SSH. Убедиться в двухсторонней
+готовности, только потом один старт; при first failure завершить окно и разобрать
+результат. Не добавлять diagnostic VPNService, который заменит исследуемый VPN.
+Маршрутизатор/AP/phone logs — только с разрешением владельца этих устройств;
+недоступная точка наблюдения остаётся ограничением, а не причиной расширять capture.
+
+Safe отчёт: alias попытки/узла/сети, UTC/погрешность часов, version/protocol,
+last confirmed stage/first missing stage, directions/counts, принадлежность потока,
+DNS/HTTPS/egress result и evidence limitations. Raw addresses, identifiers и bytes —
+только private owner inventory, без payload/ключей/профилей/полного массива logs.
+Не сопоставлять телефон с серверным потоком лишь по public IP или близкому времени.
+
+Исправление/rollback согласовывается после diagnosis. Приёмка каждого режима в
+исходной проблемной сети и сохранность работающей контрольной сети обязательны;
+точная последовательность — в TASKS. Исполнитель сдаёт PR/результаты, владелец
+выполняет отдельно разрешённые production apply/signing/install. Cleanup и
+offboarding — общие правила ниже и [H4 access](ACCESS.md#h4--условный-доступ-к-диагностике).
+
 ## Рабочие правила, production и инцидент
 
 - Самостоятельно: выбранный source/test/doc write set, собственные synthetic tests,

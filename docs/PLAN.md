@@ -2,6 +2,18 @@
 
 ## Current engineering priority / Текущий critical path
 
+**AWG-TCP-RU-20261222 — owner-requested employee task; SPEC_READY / ASSIGNMENT_PENDING / NOT_STARTED.**
+[H4](handover/TASKS.md#h4--восстановить-awg-и-tcp-в-затронутой-российской-сети) takes priority
+for handover: restore both AWG and TCP in the affected Russian network while preserving
+the owner's working control network. Owner confirms server blocking excluded; selective
+tunnel/protocol filtering remains a hypothesis, not a diagnosis. Dependencies: exact
+client/network/node baseline, attributed bidirectional attempt evidence, consented tester
+and bounded owner-run field windows. Gate: demonstrated failure boundary, reviewed minimal
+correction, both protocols' real DNS/HTTPS/egress/continuity and reconnect acceptance in
+the affected network, control non-regression and cleanup. Source/unit PASS or MESH fallback
+does not close this task. This turn specifies work only: no live probe, production apply,
+phone action or access grant. H1–H3 remain proposals, not automatic prerequisites/execution.
+
 **HANDOVER-20261222 — user-selected documentation preparation; PACKAGE_READY / ASSIGNMENT_PENDING.**
 Dependencies: current source/runtime/release distinctions and existing access/custody rules.
 Gate: usable five-document [handover](handover/README.md), bounded H1/H2/H3 task cards,

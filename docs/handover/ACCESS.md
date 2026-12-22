@@ -47,6 +47,33 @@ CI из fork может требовать owner approval; изменение wo
 | APK keystore, update signing, authority private keys, MFA recovery | **Не передавать**; H2 выдаёт unsigned artifact | Подпись делает владелец по существующему runbook; admin права сотрудника не решают этот gate |
 | Test/staging | Отдельный постоянный staging в этом handover не подтверждён | Disposable local fixtures/непривилегированные CI runners. Не называть production test/staging |
 
+## H4 — условный доступ к диагностике
+
+`AWG-TCP-RU-20261222` требует сопоставления двух сторон **конкретной** попытки,
+но это не разрешение сотруднику на административный SSH. Рекомендованный маршрут:
+владелец выполняет согласованные bounded production reads, российский тестер
+явно согласует phone/network observation; сотрудник получает минимальный
+обезличенный набор и работает с source/fixtures в своём fork. Raw tuples/device
+IDs и captures остаются в закрытом inventory; профиль/ключи не передаются.
+
+| Кому / ресурс и среда | Задача / операции | Аутентификация, custody и владелец | Срок / проверка | Отзыв |
+| --- | --- | --- | --- | --- |
+| TBD → public source/fork/CI (dev/test) | H4: analysis, regression, PR; CI только relevant patch | Та же личная GitHub-модель, что H1–H3; без upstream admin/production secrets | На назначенную задачу, review14 дней; clean fixture run и PR | Отозвать только реальные grants, public read неотзываем |
+| TBD → обезличенные attempt receipts (private test evidence) | H4: client/server correlation, без browsing payload/ключей/полного журнала | Owner-curated export через подтверждённый private channel из раздела ниже; vault references пока не заданы | Предложение7 дней/конец анализа; проверить schema/redaction/attempt ID | Закрыть share, удалить разрешённые рабочие копии с подтверждением; originals сохраняет владелец |
+| Владелец + согласившийся тестер → текущий node/device (production/field) | H4: один заранее согласованный bounded read/attempt на протокол, затем отдельная приёмка | Их существующие персональные средства доступа; сотруднику owner SSH-agent/root/phone account не выдаются | Только согласованное окно; готовность обеих точек до Connect, UTC/flow provenance и cleanup | Остановить собственные readers/captures, проверить отсутствие PIDs/units; не менять работающие services |
+
+Если owner-run evidence недостаточно и нужен прямой доступ сотруднику, сначала
+отдельное решение: точный node и read operation allowlist, личный public SSH key,
+проверенные pins, ограниченная учётная запись/forced-command, закрытый журнал выдачи,
+автоматическое истечение не позже конца окна. Обычный shell/root/tcpdump privilege
+не является read-only ролью; не обещать готовый RBAC, которого нет. Владелец сначала
+проверяет доступность разрешённых операций и отказ остальных, потом выдаёт grant.
+Отзыв: account/key/forced-command grant и действующие sessions; проверка отказа.
+Ротация общих секретов нужна лишь при реальной передаче. Сейчас никаких grants нет.
+
+Production apply, APK подпись/установка, замена профилей, server configs и firewall
+не входят в diagnostic grant и остаются отдельным owner decision после review.
+
 ## Защищённая передача
 
 [Политика](../secrets-and-recovery.ru.md) описывает offline encrypted custody;
