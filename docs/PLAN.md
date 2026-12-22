@@ -38,6 +38,9 @@ support; two-origin DATA_STALLED/10-minute/Auto policy belongs to the still-open
 Latest local checks:53 adapter/JVM,523 Android unit,143 Python; Java/instrumentation
 compile/lint and exact control project225 tests/goldenClasspath pass. Native TCP8 real
 socket/strict-TLS race tests pass. Full runtime and physical gates remain mandatory.
+Additional journal correction retains the owning attempt ID after disk-write failure and
+keeps legacy-ring IO independent of journal IO. New actual Android filesystem regression
+covers four selection modes, first cause and recovery; mandatory fresh runtime CI pending.
 
 Compatible diagnostics-only overlaycc04e4d5 preserves actual58c5fde9 capture-gated retention.
 65 source/overlay,60 exact-runtime and real HTTP old/new/replay/capture checks pass. Initial
@@ -80,11 +83,17 @@ permission/manual-navigation decision is pending; existing USB support remains d
 У1 offline matrix/report helper and bilingual procedure prepared:70 rotated trials,
 14 conditions, retained failed/aborted attempts and explicit missing data;17 tests pass.
 Blank generated report is INCOMPLETE/NOT_RUN.129 source91a8af34 pushed/remote verified,
-fresh full Client builds51187722995 running; Python job/readiness wire pass, Android runtime
-and failover pending. Strict22:41/actual consumers and recovered NL invocations pass; bounded
+Client builds51187722995 passed API35 and entered API27 for the earlier source; it does not
+qualify the additional journal fix. Fresh complete CI remains required. Python job/readiness
+wire pass; isolated failover still pending at observation. Strict22:41/actual consumers and recovered NL invocations pass; bounded
 old watchdog gaps30.66–31.78s do not establish cause or authorize changing enforcement.
 Do not substitute server probes for this
 [physical baseline](vpn-baseline-2026-12-22.md) or infer acceptance from the template.
+Exact paid129 preparation: serving HTTP/operator/reconciler paid modules match main; only a
+verified final signed APK hash may be added. Normal reconciler cycles apply both NLs but
+gateway-ru is unavailable; retain this degraded result and diagnose without forced replay.
+Bounded canonical prestate matches the currently visible phone Support ID, registration not
+revoked/noncohort; this is not a fresh phone authentication or full local data comparison.
 [Execution, rollout/rollback and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
 
 **AWG-TCP-RU-20261222 — owner-selected provisioning checks; CONTROL_PATH_PASS / NL2_SSH_THROTTLING / FIELD_PENDING.**

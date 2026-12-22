@@ -1,5 +1,66 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Journal storage correction and paid-layer readback — 23:06UTC
+
+Code inspection found a concrete diagnostic-loss path: `beginAttempt` created an in-memory
+record, then returned an empty ID if writing the legacy ring or journal failed. All later
+events using that empty ID were ignored. The created ID now survives a persistence failure;
+legacy-ring IO failure is caught independently so the attempt journal still gets its own
+write. Transport/access decisions and the report schema are unchanged. This preserves an
+in-memory record while storage is unavailable; it cannot promise durability across process
+death when the filesystem refuses writes.
+
+The mandatory Friends runtime class adds a real Android filesystem regression: a regular
+file occupies the no-backup directory path; AWG/TCP/Auto/MESH attempts must keep distinct
+IDs, later stages/state and original CONFIG_SERVICE cause despite failed writes. Removing
+that owned obstruction restores persistence; reloading the actual AtomicFile must retain
+all four attempts and the original cause. Disposable emulator test data only, prior static
+store restored, no production identity/profile/consent changes. The test is selected in
+both API35 and API27 Friends gates; compilation alone is not runtime acceptance.
+
+86 release/online diagnostic Python checks pass (journal-storage-python-1.log). Local
+app/instrumentation compilation,523 unit checks (zero failures/skips) and lint pass in39s
+(journal-storage-android-1.log). Earlier source91a8af34
+CI51187722995 has passed the API35 lifecycle/Friends/consolidated/per-app step and entered
+API27. Its Python job reports6092 passed/277 skipped/356 deselected plus258 and98 focused
+checks; these figures retain the suite's explicit skips/selections. A fresh complete run
+is required for the additional source change. No129 APK/signature/install/distribution.
+The isolated91a8af34 source checkout is retained privately as previous candidate provenance.
+
+Read-only paid-layer inventory22:56 verifies actual HTTPcc04e4d5, operator19efd0b4 and
+reconcilerff4601aa. All contain exact main paid-module SHA
+`fa15713bc9a7e8d1dedc19824508bdee61ff948239eb1b3e2c2fc563bd486e76`; future exact129 descriptor
+can therefore be qualified as a one-member delta after signing. The root-owned operator
+current symlink still resolves to19efd0b4; a separate historical paused symlink is dangling
+and was preserved. No archive replacement or source-pin update. Collector remains on its
+separate4e2df679 archive. An initial inventory reader refused the dangling path; distinct
+bounded read classified it without modifying it.
+
+The paid-reconcile timer remains active, but observed runs exit1. Two retained23:01 active
+journal cycles show gateway-ru unavailable and both nl-amsterdam-1/nl-amsterdam-2 applied.
+Do not call this an all-node outage or an all-node PASS. Earlier whole-journal reads timed
+out; the read-only remote timeout has no intended mutation. A subsequent independent read
+found zero remaining journal readers, unchanged HTTP PID/invocation/zero restarts and
+5,333,229,568bytes free. IO-pressure avg60 was some34.44%/full27.54%, one bounded observation,
+not an established root cause or resource-upgrade threshold. Restricting the read to the
+current system journal returned the above cycles promptly. No forced reconciliation,
+restart, paid-watch change, new lease or denial bypass. Private evidence: paid129-preparation-*,
+paid129-active-journal-1 and ru-read-health-1 under the task root.
+
+At23:01 the current visible phone Support ID was mapped read-only to one canonical device:
+registration/invitation not revoked, version126 previously observed, no paid record/events.
+Public identity/binding values and subscription prestate are kept privately for later
+comparison. Last support observation is older; no retained used support challenge is
+present. This is not fresh phone authorization or proof of local key/history preservation.
+Initial reader refused its wrong argv-based registry-path assumption without querying;
+the corrected reader validates the exact loaded archive's fixed ROOT before opening the
+registry query-only. No DB export, write, registration or synthetic payment occurred.
+
+Remaining: fresh complete129 CI/artifact/signing/exact paid compatibility, phone input and
+authorization/data-preservation gates, real baseline/field tests, RU reconcile diagnosis and
+the retained MESH intermittency gate. Source rollback is ordinary revert before distribution;
+installed126 and server archives are unchanged by this checkpoint.
+
 ## Physical prestate and bounded watchdog timing — 22:54UTC
 
 One authorized physical USB Android12/API31 connected22:42. Installed package

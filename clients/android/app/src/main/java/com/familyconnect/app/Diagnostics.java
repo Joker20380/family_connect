@@ -21,13 +21,17 @@ final class Diagnostics {
     }
     private static synchronized Diagnostics get(Context context){if(instance==null)instance=new Diagnostics(context);return instance;}
     static String beginAttempt(Context context,String mode,String gateway){
+        String id="";
         try{Diagnostics store=get(context);synchronized(store){
-            String id=store.attempts.begin(mode,gateway,store.physicalNetwork(),System.currentTimeMillis());
+            id=store.attempts.begin(mode,gateway,store.physicalNetwork(),System.currentTimeMillis());
             if(!"auto".equals(mode)&&!"telemost".equals(mode)){
-                store.ring.event(new ConnectivityOrchestrator.Event("connect_requested",mode,null,ConnectivityOrchestrator.State.CONNECTING,0),System.currentTimeMillis());store.save(false);
+                store.ring.event(new ConnectivityOrchestrator.Event("connect_requested",mode,null,ConnectivityOrchestrator.State.CONNECTING,0),System.currentTimeMillis());
+                try{store.save(false);}catch(IOException unavailable){}
             }
-            store.saveAttempts();return id;
-        }}catch(Exception unavailable){return "";}
+            store.saveAttempts();
+        }}catch(Exception unavailable){}
+        // Persistence failure must not detach later events from the in-memory attempt.
+        return id;
     }
     static void attempt(Context context,String id,ConnectionAttempts.Stage stage,String transport,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Source source,int status,long duration){
         attempt(context,id,stage,transport,result,code,source,status,duration,null);

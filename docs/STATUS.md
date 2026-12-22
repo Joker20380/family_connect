@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**22 December23:06UTC — VR-1 journal write-failure correction; fresh runtime gate required.**
+An initial diagnostic write failure could return an empty attempt ID and detach subsequent
+events. The ID now survives in memory; failed legacy-ring persistence does not prevent the
+attempt-journal write. Android filesystem regression covers AWG/TCP/Auto/MESH, first cause,
+later events and persistence after storage recovers.86 Python/523 Android unit checks pass;
+app/instrumentation compile and lint pass, new device runtime case not yet run. Earlier129
+CI51187722995 passed API35 and entered API27; it cannot qualify this additional source fix.
+Read-only paid-layer inventory matches current source in actual HTTP/operator/reconciler.
+Recent normal cycles apply both NLs but report gateway-ru unavailable; no forced cycle or
+policy change. Phone canonical prestate saved; fresh phone authorization/full UI comparison,
+129 artifact/signing/install, physical baseline and MESH intermittency remain OPEN.
+[Correction, exact evidence and remaining work](releases/2026-12-22-vpn-reliability.md).
+
 **22 December22:54UTC — physical Android connected; exact published126 verified;129 runtime gate pending.**
 One authorized physical USB Android12/API31 is available. Installed126 APK SHA4f288cbb and
 accepted signer67a90d1b match the published artifact; no installation/reset/key export.
