@@ -2,6 +2,21 @@
 
 ## Current engineering priority / Текущий critical path
 
+**VPN-REVIEW-20261222 — user-selected повторный анализ VPN; DOCUMENTED / implementation NOT_STARTED.**
+Dependencies: current STATUS/PLAN, exact source base e6db3dc1, relevant architecture,
+Android/fleet maps and last recovery/release evidence; no live state assumed from Git.
+Gate: [15 evidence-linked findings](vpn-system-review-2026-12-22.ru.md), confidence/impact,
+priorities, concrete changes and acceptance gates; source/public/installed distinctions,
+documentation checks and safe commit/push. [Audit receipt](releases/2026-12-22-vpn-system-review.md).
+Recommended next selection: R01 management continuity before recorded23December12:59:59UTC;
+R10 tracked Linux catalog expiry25December14:33:17UTC; then watcher/storage/health,
+Android underlay delivery and causal MESH/AWG/TCP field work per the audit dependencies.
+R01 needs fresh prestate; audit does not renew OWNER or approve unfinished relay/R2.
+R02–R15 are proposed improvements, not newly started implementation tasks. Existing
+ANDROID-UNDERLAY/H1/H2, MESH-RECOVERY, AWG-TCP-RU/H4 and HA-02 retain their IDs/gates;
+H4 handover priority is unchanged. No automatic queue continuation, deployment, release,
+DB cutover or device work follows this documentation task. Runtime/version state unchanged.
+
 **LAPTOP-CLEANUP-20261222 — user-resumed local maintenance; INVENTORIED_CLEANUP_COMPLETE.**
 Dependencies/gate: current process/mount/container inventory, preservation of active OWNER,
 product volumes, credentials, installed apps and recovery sources; bounded inventoried

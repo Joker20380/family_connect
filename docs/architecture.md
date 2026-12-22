@@ -1,5 +1,20 @@
 # Architecture map / Карта архитектуры
 
+## Актуальность и инженерное ревью — 22 декабря 2026
+
+[Повторное ревью VPN](vpn-system-review-2026-12-22.ru.md) сопоставляет эту модель
+с текущим main, client/gateway/maintenance кодом и последними incident reports.
+В нём отдельно разобраны management expiry, watcher recovery, health, MESH data
+continuity, Android underlay/IPv6/CI и поставка;15 рекомендаций имеют свои gates.
+Это source/documentation audit, без нового deployment или runtime acceptance.
+
+Нижние датированные checkpoints и platform versions сохраняют исторический scope;
+их слова «current», «not deployed» и порядок5N не заменяют актуальные
+[STATUS](STATUS.md) и [PLAN](PLAN.md). В частности, public Android126,
+Linux0.2.11/owner0.2.12~l03.2.13 и Windows0.2.16 различаются, а source-only underlay
+fix ещё не подтверждён в новом установленном APK. Логическая MESH-модель ниже
+сохраняется; свежая карта уровней и границ — в ревью.
+
 ## MESH product model
 
 Decision18.10.2026: **MESH — Media Encapsulated Secure Hop** is the product-facing

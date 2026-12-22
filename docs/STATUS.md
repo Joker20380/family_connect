@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+**22 December — VPN-REVIEW-20261222: повторное инженерное ревью; DOCUMENTED, implementation not started.**
+[Аудит VPN](vpn-system-review-2026-12-22.ru.md) фиксирует15 точек улучшения с evidence,
+приоритетом, зависимостями и gates: конечный OWNER, watcher recovery/storage latency,
+health по уровням, MESH continuity, Android underlay delivery/CI/IPv6, AWG/TCP field,
+catalog expiry, runtime inventory, HA recovery, UI, документация и capacity.
+Локально подтверждены границы controller-health, пропуск platform jobs для network
+fixture-only changes и срок tracked Linux catalog:25December14:33:17UTC. Последний
+записанный OWNER deadline23December12:59:59UTC/transport13:00UTC требует отдельного
+продолжения по свежему prestate. Это анализ кода и отчётов, не fresh runtime health.
+Последняя эксплуатационная база — cleanup18:13 ниже; installed Linux0.2.12~l03.2.13,
+public Android126/catalog9, Linux0.2.11/catalog9 и Windows0.2.16/catalog12 не менялись.
+Runtime, releases, keys, DB и телефон не затрагивались; существующие incident/device/
+HA gates открыты. [Проверки, ограничения и rollback](releases/2026-12-22-vpn-system-review.md).
+
 **22 December18:13UTC — LAPTOP-CLEANUP-20261222: resumed at owner request; inventoried cleanup COMPLETE, 236.32GiB net freed.**
 After owner-confirmed service recovery, removed another71 old build artifacts (34 APK,
 37 ZIP), five privileged archive remnants (66,512 files), eight old installers and15
