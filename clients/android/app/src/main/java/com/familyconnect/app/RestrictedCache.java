@@ -9,6 +9,7 @@ final class RestrictedCache {
     interface Storage { byte[] read() throws Exception; void write(byte[] raw) throws Exception; }
     interface Validator { boolean valid(byte[] response) throws Exception; }
     interface DetailedValidator { ReadinessImportResult.Code validate(byte[] response) throws Exception; }
+    interface ImportObserver { void stage(boolean saving,ReadinessImportResult.Code result,long duration); }
     static final class PersistenceFailure extends java.io.IOException {}
     static final class ImportFailure extends IllegalArgumentException {
         final ReadinessImportResult.Code code;
@@ -17,6 +18,9 @@ final class RestrictedCache {
     private final Storage storage;
     private final Validator validator;
     private DetailedValidator detailed;
+    private ImportObserver observer;
+    RestrictedCache observed(ImportObserver value){observer=value;return this;}
+    private void note(boolean saving,ReadinessImportResult.Code code,long started){try{if(observer!=null)observer.stage(saving,code,Math.max(0,(System.nanoTime()-started)/1_000_000));}catch(Exception ignored){}}
     RestrictedCache(Storage storage, Validator validator) { this.storage=storage;this.validator=validator;detailed=raw->validator.valid(raw)?ReadinessImportResult.Code.READY:ReadinessImportResult.Code.NATIVE_VALIDATION_FAILED; }
     static RestrictedCache detailed(Storage storage,DetailedValidator validator){RestrictedCache cache=new RestrictedCache(storage,raw->validator.validate(raw)==ReadinessImportResult.Code.READY);cache.detailed=validator;return cache;}
     private JsonObject state() throws Exception {
@@ -69,9 +73,11 @@ final class RestrictedCache {
         byte[] raw=bytes(value.get("response"));return validator.valid(raw)?raw:null;
     }
     byte[] usable(long now)throws Exception{
+        long started=System.nanoTime();
         JsonObject value=state();if(value.get("denied").getAsBoolean()||value.get("response").isJsonNull())return null;
         byte[] raw=bytes(value.get("response"));
-        if(validation(raw,now)==ReadinessImportResult.Code.READY)return raw;
+        ReadinessImportResult.Code code=validation(raw,now);note(false,code,started);
+        if(code==ReadinessImportResult.Code.READY)return raw;
         java.util.Arrays.fill(raw,(byte)0);return null;
     }
     boolean refreshable(long now)throws Exception{
@@ -135,12 +141,15 @@ final class RestrictedCache {
         value.add("response",incoming);value.addProperty("denied",false);save(value);
     }
     void importProduct(byte[] raw,OwnerPrewarmReceipt attempt,long now)throws Exception{
+        long started=System.nanoTime();boolean[] verified={false};
         ReadinessImportResult.Code code;
-        try{code=validation(raw,now);}catch(Exception | LinkageError failure){throw new ImportFailure(ReadinessImportResult.Code.NATIVE_VALIDATION_FAILED);}
-        if(code!=ReadinessImportResult.Code.READY)throw new ImportFailure(code);
+        try{code=validation(raw,now);}catch(Exception | LinkageError failure){note(false,ReadinessImportResult.Code.NATIVE_VALIDATION_FAILED,started);throw new ImportFailure(ReadinessImportResult.Code.NATIVE_VALIDATION_FAILED);}
+        if(code!=ReadinessImportResult.Code.READY){note(false,code,started);throw new ImportFailure(code);}
         Storage transaction=new Storage(){
             public byte[] read()throws Exception{return storage.read();}
             public void write(byte[] next)throws Exception{
+                verified[0]=true;note(false,ReadinessImportResult.Code.READY,started);long saving=System.nanoTime();
+                try{
                 JsonObject value=parse(next).getAsJsonObject(),context=new JsonObject();
                 context.addProperty("challenge_id",attempt.challengeId);context.addProperty("fetch_id",attempt.fetchId);value.add("receipt_context",context);
                 byte[] encoded=bytes(value);
@@ -150,12 +159,14 @@ final class RestrictedCache {
                 try{persisted=storage.read();}catch(Exception failure){throw new ImportFailure(ReadinessImportResult.Code.PERSISTENCE_FAILED);}
                 try{if(!java.util.Arrays.equals(encoded,persisted))throw new ImportFailure(ReadinessImportResult.Code.PERSISTENCE_FAILED);}
                 finally{if(persisted!=null)java.util.Arrays.fill(persisted,(byte)0);java.util.Arrays.fill(encoded,(byte)0);}
+                note(true,ReadinessImportResult.Code.READY,saving);
+                }catch(ImportFailure failure){note(true,failure.code,saving);throw failure;}
             }
         };
         try{new RestrictedCache(transaction,validator).accept(raw);}
-        catch(ImportFailure failure){throw failure;}
-        catch(IllegalArgumentException failure){throw new ImportFailure(ReadinessImportResult.Code.STALE_STATE);}
-        catch(Exception failure){throw new ImportFailure(ReadinessImportResult.Code.PERSISTENCE_FAILED);}
+        catch(ImportFailure failure){if(!verified[0])note(false,failure.code,started);throw failure;}
+        catch(IllegalArgumentException failure){if(!verified[0])note(false,ReadinessImportResult.Code.STALE_STATE,started);throw new ImportFailure(ReadinessImportResult.Code.STALE_STATE);}
+        catch(Exception failure){if(!verified[0])note(false,ReadinessImportResult.Code.PERSISTENCE_FAILED,started);throw new ImportFailure(ReadinessImportResult.Code.PERSISTENCE_FAILED);}
     }
     private static JsonObject issuer(JsonObject value)throws Exception{return parse(Base64.getDecoder().decode(text(value.getAsJsonObject("issuer").get("payload")))).getAsJsonObject();}
     String summary() {

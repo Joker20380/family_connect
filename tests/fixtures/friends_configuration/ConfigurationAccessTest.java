@@ -65,7 +65,7 @@ public final class ConfigurationAccessTest {
                             blockedEntered.countDown();
                             try{blockedRelease.await();}catch(InterruptedException interrupted){throw new java.io.InterruptedIOException();}
                         }
-                        if(failure.equals("NETWORK"))throw new IOException("Synthetic unavailable network");
+                        if(failure.equals("NETWORK")&&(!failConfigurationOnly||url.getPath().contains("gateway-configuration")))throw new IOException("Synthetic unavailable network");
                         if(failure.equals("TIMEOUT")){
                             android.os.SystemClock.now+=getConnectTimeout();
                             throw new SocketTimeoutException("Synthetic timeout");
@@ -94,6 +94,7 @@ public final class ConfigurationAccessTest {
     }
 
     @Before public void reset(){
+        Diagnostics.events.clear();
         FriendsIdentityVault.reset();try(ControlIdentity identity=new FriendsIdentityVault(context).create()){}
         FriendsConfigurationVault.saved=null;FriendsConfigurationVault.failRead=false;FriendsConfigurationVault.failWrite=false;FriendsConfigurationVault.writes=0;FriendsConfigurationVault.failAfter=-1;
         blockedRelease=blockedEntered=null;
@@ -141,6 +142,14 @@ public final class ConfigurationAccessTest {
     }
     @Test public void bothNodesAndTransportsUseVerifiedCacheOnNetworkFailure()throws Exception{
         for(String node:ControlFriendsCatalog.GATEWAYS)selected(node,"NETWORK");
+    }
+    @Test public void challengeHttpSuccessDoesNotMaskMissingConfigurationResponse()throws Exception{
+        failConfigurationOnly=true;failure="NETWORK";
+        FriendsAccessAndroid request=new FriendsAccessAndroid(context,31000).observed("status-test","tcp");
+        try{assertThrows(IOException.class,()->request.sessionProfiles(target,()->{}));
+            assertEquals(2,calls);assertTrue(Diagnostics.events.stream().anyMatch(value->value.equals("status-test:CONFIG_FETCH:CONFIG_NETWORK:0")));
+            assertFalse(Diagnostics.events.stream().anyMatch(value->value.equals("status-test:CONFIG_FETCH:CONFIG_NETWORK:200")));
+        }finally{request.cancel();}
     }
     @Test public void bothNodesAndTransportsUseVerifiedCacheOn503()throws Exception{
         for(String node:ControlFriendsCatalog.GATEWAYS)selected(node,"503");

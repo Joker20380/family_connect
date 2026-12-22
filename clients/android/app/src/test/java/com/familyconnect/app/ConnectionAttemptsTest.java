@@ -12,6 +12,18 @@ public final class ConnectionAttemptsTest {
         assertEquals(Code.SERVER_NO_REPLY,tcpFailure(1));assertEquals(Code.CONNECTION_RESET,tcpFailure(2));
         assertEquals(Code.CONNECTION_REFUSED,tcpFailure(3));assertEquals(Code.TLS_FAILED,tcpFailure(4));
     }
+    @Test public void selectedMeshTraceRetainsSourceHttpAndImportCause(){
+        ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("auto","nl-amsterdam-1","WIFI",1000);
+        JsonObject trace=JsonParser.parseString("{\"refresh_result\":\"FETCH_FAILED\",\"selected_source\":\"CACHE\",\"http_status\":503,\"private_key\":\"never copied\",\"import_stages\":[{\"stage\":\"CONFIG_VERIFY\",\"result\":\"READY\",\"at_ms\":1100,\"duration_ms\":13}]}").getAsJsonObject();
+        history.readiness(id,trace,"WIFI",1200,200);JsonObject entry=history.latest(1200);
+        assertEquals("CONFIG_SERVICE",entry.get("first_error").getAsString());assertFalse(entry.toString().contains("never copied"));
+        JsonArray events=entry.getAsJsonArray("events");assertEquals("CONFIG_CACHED",events.get(2).getAsJsonObject().get("code").getAsString());
+        assertEquals(13,events.get(3).getAsJsonObject().get("duration_ms").getAsInt());
+        String newer=history.begin("tcp","nl-amsterdam-2","CELLULAR",1300);history.readiness(id,trace,"WIFI",1400,300);
+        assertEquals(newer,history.latest(1400).get("id").getAsString());assertEquals(1,history.latest(1400).getAsJsonArray("events").size());
+        trace.addProperty("refresh_result","PERSISTENCE_FAILED");trace.addProperty("selected_source","NONE");trace.addProperty("http_status",200);
+        history.readiness(newer,trace,"CELLULAR",1500,100);assertEquals("STORAGE_FAILED",history.latest(1500).get("first_error").getAsString());
+    }
     @Test public void beginPrecedesConfigurationAndNewModeDoesNotInheritMesh(){
         ConnectionAttempts history=new ConnectionAttempts();String old=history.begin("telemost","nl-amsterdam-1","WIFI",1000);
         history.event(old,Stage.ENGINE,"restricted","WIFI",Result.FAILED,Code.SERVER_NO_REPLY,Source.NONE,0,1100,100,null);

@@ -34,6 +34,12 @@ final class RestrictedTunnelEngine implements TunnelEngine {
     private CredentialRefresh credentials;
     private volatile String startupStage="NOT_STARTED";
     private AppVpnAndroid applications;
+    private String diagnosticAttempt="";
+    private ConnectionAttempts.Stage diagnosticStage=ConnectionAttempts.Stage.ENGINE;
+    private long diagnosticStarted;
+    RestrictedTunnelEngine observed(String attempt){diagnosticAttempt=attempt;return this;}
+    private void stage(ConnectionAttempts.Stage next){diagnosticStage=next;diagnosticStarted=SystemClock.elapsedRealtime();note(ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NONE);}
+    private void note(ConnectionAttempts.Result result,ConnectionAttempts.Code code){Diagnostics.attempt(context,diagnosticAttempt,diagnosticStage,"restricted",result,code,ConnectionAttempts.Source.NONE,0,SystemClock.elapsedRealtime()-diagnosticStarted);}
 
     RestrictedTunnelEngine(Context context, BooleanSupplier cancelled, Consumer<Boolean> state) {
         this(context,cancelled,state,null,Long.MAX_VALUE);
@@ -60,6 +66,14 @@ final class RestrictedTunnelEngine implements TunnelEngine {
     }
 
     public void up(String control) throws Exception {
+        diagnosticStarted=SystemClock.elapsedRealtime();
+        try{start(control);}catch(Exception|LinkageError failure){
+            ConnectivityOrchestrator.Failure reason=ConnectivityOrchestrator.classify(failure);
+            ConnectionAttempts.Code code=reason==ConnectivityOrchestrator.Failure.AUTH?ConnectionAttempts.Code.ACCESS_DENIED:reason==ConnectivityOrchestrator.Failure.CANCELLED?ConnectionAttempts.Code.CANCELLED:reason==ConnectivityOrchestrator.Failure.CONFIGURATION?ConnectionAttempts.Code.CONFIG_INVALID:reason==ConnectivityOrchestrator.Failure.INTERNAL?ConnectionAttempts.Code.INTERNAL:ConnectionAttempts.Code.SERVER_NO_REPLY;
+            note(code==ConnectionAttempts.Code.CANCELLED?ConnectionAttempts.Result.CANCELLED:ConnectionAttempts.Result.FAILED,code);throw failure;
+        }
+    }
+    private void start(String control)throws Exception{
         checkAccess();
         if (automaticOwner==null && (context.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE)==0)
             throw new IllegalStateException("Diagnostic only");
@@ -88,20 +102,23 @@ final class RestrictedTunnelEngine implements TunnelEngine {
             try(ControlIdentity identity=new FriendsIdentityVault(context).load()) {
                 byte[] response;
                 startupStage="READINESS_WAIT";
-                response=FriendsRestricted.ready(context,identity,connectDeadline,cancelled,restoring,gateway);
+                stage(ConnectionAttempts.Stage.CONFIG_FETCH);
+                response=FriendsRestricted.ready(context,identity,connectDeadline,cancelled,restoring,gateway,diagnosticAttempt);
                 startupStage="READINESS_RETURNED";
                 Diagnostics.readiness(context,response!=null);
                 if(response==null)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE);
                 byte[] full=identity.material(),material=java.util.Arrays.copyOf(full,64);java.util.Arrays.fill(full,(byte)0);
-                try{checkAccess();startupStage="NATIVE_BEGIN_READY";handle=NativeRestricted.beginReady(response,material,ControlTrust.anchor(context),resolver,deadline-SystemClock.elapsedRealtime(),underlay,SpeedProfile.read(context));}
+                try{checkAccess();stage(ConnectionAttempts.Stage.ENGINE);startupStage="NATIVE_BEGIN_READY";handle=NativeRestricted.beginReady(response,material,ControlTrust.anchor(context),resolver,deadline-SystemClock.elapsedRealtime(),underlay,SpeedProfile.read(context));}
                 finally{java.util.Arrays.fill(material,(byte)0);java.util.Arrays.fill(response,(byte)0);}
             }
         } else {
             if (!directory.isDirectory()) throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE);
             checkAccess();
+            stage(ConnectionAttempts.Stage.ENGINE);
             handle=NativeRestricted.begin(directory.getAbsolutePath(),automaticOwner==null?control:"auto",resolver,deadline-SystemClock.elapsedRealtime(),underlay);
         }
         if (handle<=0) throw new IllegalStateException("Restricted startup rejected");
+        note(ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE);stage(ConnectionAttempts.Stage.HANDSHAKE);
         startupStage="NATIVE_HANDLE";
         StartupDiagnostics.begin(context,handle);
         int phase;
@@ -116,7 +133,9 @@ final class RestrictedTunnelEngine implements TunnelEngine {
             if(original.getCause()!=null)failure.initCause(original.getCause());
             throw failure;
         }
+        note(ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE);
         startupStage="TUN_ATTACH";
+        stage(ConnectionAttempts.Stage.ENGINE);
         if(automaticOwner!=null)tun=establishOwnedTun(automaticOwner);
         else tun=applications.establish(service.new Builder().setSession("Family restricted diagnostic").setMtu(1280)
             .addAddress("10.79.0.2",32).addAddress("fd79:fc::2",128)
@@ -124,6 +143,7 @@ final class RestrictedTunnelEngine implements TunnelEngine {
             .setBlocking(false));
         if (tun==null || revoked || !NativeRestricted.attach(handle,tun.getFd())) throw new IllegalStateException("Packet attachment failed");
         evidence();
+        note(ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE);
         state.accept(true);
         startupStage="READY";
     }

@@ -47,6 +47,34 @@ final class ConnectionAttempts {
         if(result==Result.FAILED&&code!=Code.NONE&&code!=Code.CONFIG_CACHED&&code!=Code.CANCELLED&&text(entry.get("first_error")).equals("NONE"))entry.addProperty("first_error",code.name());
     }
     synchronized void state(String id,String state){JsonObject entry=current(id);if(entry!=null)entry.addProperty("state",STATES.contains(state)?state:"UNKNOWN");}
+    static Code readinessCode(String value,int http){
+        switch(value){
+            case "READY":return Code.NONE;
+            case "AUTHORIZATION_REJECTED":return Code.ACCESS_DENIED;
+            case "ATOMIC_IMPORT_FAILED":case "PERSISTENCE_FAILED":return Code.STORAGE_FAILED;
+            case "NATIVE_VALIDATION_FAILED":case "BOOTSTRAP_VALIDATION_FAILED":case "EXPIRED_ON_IMPORT":case "STALE_STATE":case "ORCHESTRATOR_NOT_USABLE":return Code.CONFIG_INVALID;
+            case "FETCH_FAILED":return http==401||http==403?Code.ACCESS_DENIED:http>=400?Code.CONFIG_SERVICE:Code.CONFIG_NETWORK;
+            default:return Code.INTERNAL;
+        }
+    }
+    synchronized void readiness(String id,JsonObject trace,String network,long now,long waiting){
+        if(current(id)==null)return;
+        String outcome=trace.has("refresh_result")?text(trace.get("refresh_result")):"INTERNAL_ERROR";
+        int http=trace.has("http_status")?trace.get("http_status").getAsInt():0;
+        String selected=trace.has("selected_source")?text(trace.get("selected_source")):"NONE";
+        Source source="CACHE".equals(selected)?Source.CACHE:"REFRESH".equals(selected)||http!=0?Source.SERVER:Source.NONE;
+        boolean failedFetch="FETCH_FAILED".equals(outcome)||"AUTHORIZATION_REJECTED".equals(outcome)||"INTERNAL_ERROR".equals(outcome);
+        event(id,Stage.CONFIG_FETCH,"restricted",network,failedFetch?Result.FAILED:Result.OK,failedFetch?readinessCode(outcome,http):Code.NONE,Source.SERVER,http,now,waiting,null);
+        if(source==Source.CACHE)event(id,Stage.CONFIG_FETCH,"restricted",network,Result.OK,Code.CONFIG_CACHED,source,0,now,waiting,null);
+        if(trace.has("import_stages"))for(JsonElement raw:trace.getAsJsonArray("import_stages")){
+            JsonObject item=raw.getAsJsonObject();String stage=text(item.get("stage"));if(!stage.equals("CONFIG_VERIFY")&&!stage.equals("CONFIG_SAVE"))continue;
+            Code code=readinessCode(text(item.get("result")),0);
+            event(id,Stage.valueOf(stage),"restricted",network,code==Code.NONE?Result.OK:Result.FAILED,code,source,0,item.get("at_ms").getAsLong(),item.get("duration_ms").getAsLong(),null);
+        }
+        if(!failedFetch&&!outcome.equals("READY")){
+            Code code=readinessCode(outcome,http);event(id,code==Code.STORAGE_FAILED?Stage.CONFIG_SAVE:Stage.CONFIG_VERIFY,"restricted",network,Result.FAILED,code,source,0,now,0,null);
+        }
+    }
     private void prune(long now){attempts.removeIf(entry->{long at=entry.get("started_at_ms").getAsLong();return at<now-RETENTION_MS||at>now+300000;});}
     synchronized JsonObject latest(long now){prune(now);return attempts.isEmpty()?null:attempts.getLast().deepCopy();}
     synchronized JsonObject snapshot(long now){

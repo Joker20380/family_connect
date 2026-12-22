@@ -11,22 +11,31 @@ final class NormalReadiness {
         boolean cancelled();
         boolean dns(long deadline);
         boolean handshake();
+        default boolean handshakeNeedsDns(){return false;}
+        default void dnsStarted(){}
+        default void dnsResult(boolean good,long duration){}
+        default void accepted(long duration){}
         void pause(long millis)throws InterruptedException;
     }
     static void await(Probe probe,long deadline)throws IOException,InterruptedException{
+        long started=probe.now();boolean reported=false,dnsReported=false,dnsStarted=false;
         while(probe.now()<deadline){
             if(probe.cancelled())throw new InterruptedIOException("Connection cancelled");
+            if(!dnsStarted){probe.dnsStarted();dnsStarted=true;}
             boolean dns=probe.dns(deadline);
             if(probe.cancelled())throw new InterruptedIOException("Connection cancelled");
-            if(probe.now()>=deadline)break;
+            long observed=probe.now();if(dns&&observed<deadline&&!dnsReported){probe.dnsResult(true,observed-started);dnsReported=true;}
+            if(observed>=deadline)break;
             // A fresh tunnel-bound DNS reply also proves TCP server acceptance.
             // AWG additionally requires the native handshake from this engine start.
-            boolean accepted=dns&&probe.handshake();
+            boolean accepted=probe.handshake()&&(dns||!probe.handshakeNeedsDns());
             if(probe.cancelled())throw new InterruptedIOException("Connection cancelled");
             long remaining=deadline-probe.now();if(remaining<=0)break;
-            if(accepted)return;
+            if(accepted&&!reported){probe.accepted(probe.now()-started);reported=true;}
+            if(dns&&accepted){if(probe.cancelled())throw new InterruptedIOException("Connection cancelled");if(probe.now()>=deadline)break;return;}
             probe.pause(Math.min(100,remaining));
         }
+        if(!dnsReported)probe.dnsResult(false,probe.now()-started);
         throw new java.net.SocketTimeoutException("VPN response unavailable");
     }
     static boolean freshHandshake(String nativeConfig,long startedSeconds){

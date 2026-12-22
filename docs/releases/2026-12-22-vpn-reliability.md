@@ -1,5 +1,39 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Selected MESH stages and timing checkpoint — 21:35UTC
+
+MESH returns the immutable diagnostic trace alongside the exact selected readiness result.
+This prevents a later prewarm/renewal from being attributed to an earlier connection.
+Only fixed source/result/HTTP/stage values and numeric timings enter the common journal;
+raw trace fields are not copied. Native validation/floor checks and atomic save/readback
+are observed at their existing boundaries. The optional observer cannot change import
+success/failure. Tests preserve stale-input rejection, storage failure classification and
+accepted material even when the observer itself fails. Cached fallback retains the original
+fetch failure and records CONFIG_CACHED. Engine start, Family handshake/TUN attachment and
+DNS outcome transitions are now attached to the same MESH attempt.
+
+Normal readiness records the first observed current handshake and bounded DNS stage duration
+without flooding the journal on every retry. A TCP handle cannot become handshake evidence
+until fresh tunnel DNS succeeds. Cancellation/deadline are checked again after callbacks.
+Configuration requests reset their own HTTP observation before opening the request, so a
+successful challenge cannot turn a subsequent transport failure into HTTP200. Signature
+verification and successful profile-save durations are measured independently.
+
+Checks43 actual adapter/worker/readiness/journal,513 Android JVM and120 Python contracts
+pass (2 Windows cases deselected); debug app/instrumentation Java compile/lint pass.
+Initial Python provenance assertion still checked the prior underlay-only engine hash;
+its historical pin is retained and the reviewed diagnostic overlay now applies to that
+check. The existing access-before-native-start source guard was updated for the intervening
+diagnostic stage call, preserving its safety assertion. Native TCP86ac48e2dfe6cf407e65c8a381525ea63bf4113a
+is pushed/remote verified. Local evidence: stages-java-1/2, stages-android-1 and
+stages-python-1/2 in the ignored task directory. No local emulator or native rebuild.
+
+Still open: bounded64KiB DATA measurement and stop-actor detail, compatible diagnostic server
+rollout/readback before129, full native/platform CI, actual same-phone performance baseline
+and Russian/dual-underlay field checks. Genuine scheduled issuance through the new OWNER is
+pending. No version bump, APK, installation, signing, public artifact or server change.
+Source rollback before delivery is an ordinary revert; preserve installed identities/cache.
+
 ## Native TCP failure source checkpoint — 21:26UTC
 
 The existing protected native TCP socket records only a fixed first cause: timeout, reset,

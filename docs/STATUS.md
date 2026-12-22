@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**22 December21:35UTC — VPN-RELIABILITY-20261222: selected MESH stages and measured normal readiness journal checkpoint.**
+Selected MESH fetch trace is copied with its result, never read from a later shared fetch;
+source/HTTP, verification/save timing, native start/handshake and DNS transitions enter the
+same attempt. Cache observer failure cannot alter import acceptance. Normal handshake and
+DNS durations are independently observed, TCP acceptance still requires fresh DNS, and
+cancellation/deadline are rechecked after diagnostic callbacks. A challenge200 no longer
+masks missing configuration HTTP response.43 adapter/readiness/journal,513 Android JVM and
+120 Python tests pass; debug app/instrumentation compile/lint pass. Native TCP86ac48e2 pushed
+and remote verified. DATA64KiB probe, termination actor detail, compatible server install,
+full platform/runtime CI, physical baseline and field gates remain;129 not built/distributed.
+Genuine scheduled OWNER renewal remains pending. [Record](releases/2026-12-22-vpn-reliability.md).
+
 **22 December21:26UTC — VPN-RELIABILITY-20261222: session-bound TCP causes implemented; native Android gate OPEN.**
 Native bridge retains fixed timeout/reset/refused/TLS codes from its own socket and exposes
 only the exact current handle. Pinned Xray patch reports existing handshake failures without

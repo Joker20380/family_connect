@@ -88,6 +88,9 @@ final class FriendsAccessAndroid {
         catch(Exception failure){if(fetchTrace!=null)fetchTrace.failed(failure);throw failure;}
     }
     private JsonObject directPostObserved(String path,JsonObject body,String requestId)throws Exception{
+        boolean configuration=path.startsWith("/friends/gateway-configuration/")||path.startsWith("/friends/configuration/")
+            ||path.equals("/friends/challenge")&&body.has("purpose")&&(body.get("purpose").getAsString().startsWith("gateway:")||body.get("purpose").getAsString().matches("ru|nl"));
+        if(configuration)configurationStatus=0;
         remaining(5000);
         require(path.matches("/friends/(challenge|activate|restricted-readiness(/(challenge|ack-challenge|ack))?|configuration/(ru|nl)|gateway-configuration/nl-amsterdam-[12]|chat/(challenge|register)|referral/(issue|claim)|device/(status|subscription|support|diagnostics)|notices/device/(role|publish|list|edit))")||path.equals("/friends/device/technical-metadata/v1"));
         boolean viaVpn=ReadinessBootstrapRoute.allowed(path)&&"on".equals(ConnectionService.status)&&"ok".equals(ConnectionService.healthStatus);
@@ -101,8 +104,6 @@ final class FriendsAccessAndroid {
             if(fetchTrace!=null)fetchTrace.stage(ReadinessFetchTrace.Stage.CONNECT_TLS_WRITE);
             try(OutputStream out=connection.getOutputStream()){out.write(raw);}finally{Arrays.fill(raw,(byte)0);}
             connection.setReadTimeout(remaining(15000));int status=connection.getResponseCode();SubscriptionRequest.status(path,status);if((path.equals("/friends/device/diagnostics")||path.equals("/friends/device/technical-metadata/v1"))&&status==429)throw new SupportRateLimited();if(fetchTrace!=null)fetchTrace.status(status);if(path.equals("/friends/restricted-readiness/challenge"))FriendsReadinessProtocol.challengeStatus(status);if(status==409)throw new Conflict();
-            boolean configuration=path.startsWith("/friends/gateway-configuration/")||path.startsWith("/friends/configuration/")
-                ||path.equals("/friends/challenge")&&body.has("purpose")&&(body.get("purpose").getAsString().startsWith("gateway:")||body.get("purpose").getAsString().matches("ru|nl"));
             if(configuration)configurationStatus=status;
             if(status==401||status==403||status==400&&!configuration&&!path.startsWith("/friends/restricted-readiness"))throw new Denied();
             if(configuration&&status!=200)throw new ConfigurationUnavailable(status);
@@ -507,11 +508,13 @@ final class FriendsAccessAndroid {
             synchronized(ControlJournal.OWNER){
                 remaining(1);sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
                 require(current.pending.has(country)&&text(current.pending.get(country)).equals(request));
-                Map<Transport,String> result=current.profiles(reply,identity,country);
-                configurationNote(ConnectionAttempts.Stage.CONFIG_VERIFY,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,0);
+                long verified=System.nanoTime();Map<Transport,String> result;
+                try{result=current.profiles(reply,identity,country);}
+                catch(Exception invalid){configurationNote(ConnectionAttempts.Stage.CONFIG_VERIFY,ConnectionAttempts.Result.FAILED,configurationCode(invalid),ConnectionAttempts.Source.SERVER,(System.nanoTime()-verified)/1_000_000);throw invalid;}
+                configurationNote(ConnectionAttempts.Stage.CONFIG_VERIFY,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,(System.nanoTime()-verified)/1_000_000);
                 current.cache.add(country,reply);current.denied.remove(country);current.pending.remove(country);
-                current.checked.addProperty(country,System.currentTimeMillis()/1000);current.save();
-                configurationNote(ConnectionAttempts.Stage.CONFIG_SAVE,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,0);
+                current.checked.addProperty(country,System.currentTimeMillis()/1000);long saved=System.nanoTime();current.save();
+                configurationNote(ConnectionAttempts.Stage.CONFIG_SAVE,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,(System.nanoTime()-saved)/1_000_000);
                 configurationRefusals.remove(identity.reference()+":"+country);
                 return result;
             }

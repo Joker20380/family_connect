@@ -7,6 +7,19 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ReadinessProductTest {
+    @Test public void importObservationRetainsValidationAndPersistenceSemantics()throws Exception{
+        Memory vault=new Memory();java.util.List<String> stages=new java.util.ArrayList<>();
+        RestrictedCache cache=cache(vault).observed((saving,result,duration)->{assertTrue(duration>=0);stages.add((saving?"save:":"verify:")+result);});
+        ReadinessProduct product=product(cache,new Memory());
+        assertEquals(ReadinessImportResult.Code.READY,product.imported(response(1000,2000),new OwnerPrewarmReceipt(),1100).code());
+        assertEquals(java.util.List.of("verify:READY","save:READY"),stages);stages.clear();
+        assertEquals(ReadinessImportResult.Code.STALE_STATE,product.imported(response(999,2000),new OwnerPrewarmReceipt(),1100).code());
+        assertEquals(java.util.List.of("verify:STALE_STATE"),stages);stages.clear();vault.fail=true;
+        assertEquals(ReadinessImportResult.Code.ATOMIC_IMPORT_FAILED,product.imported(response(1001,2000),new OwnerPrewarmReceipt(),1100).code());
+        assertEquals(java.util.List.of("verify:READY","save:ATOMIC_IMPORT_FAILED"),stages);
+        vault.fail=false;cache.observed((saving,result,duration)->{throw new IllegalStateException("observer unavailable");});
+        assertEquals(ReadinessImportResult.Code.READY,product.imported(response(1002,2000),new OwnerPrewarmReceipt(),1100).code());
+    }
     static class Memory implements RestrictedCache.Storage {
         byte[] raw;boolean fail,corrupt;
         public byte[] read(){return raw==null?null:raw.clone();}

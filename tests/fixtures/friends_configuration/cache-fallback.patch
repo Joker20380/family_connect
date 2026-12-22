@@ -1,5 +1,5 @@
 diff --git a/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java b/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java
-index ba092bb9..5fce4d9b 100644
+index ba092bb9..9dd3b492 100644
 --- a/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java
 +++ b/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java
 @@ -12,6 +12,10 @@ import static com.familyconnect.app.ControlJson.*;
@@ -56,14 +56,22 @@ index ba092bb9..5fce4d9b 100644
          if(remaining<=0)throw new java.net.SocketTimeoutException("Expired");
          return (int)Math.min(maximum,remaining);
      }
-@@ -75,7 +100,13 @@ final class FriendsAccessAndroid {
+@@ -63,6 +88,9 @@ final class FriendsAccessAndroid {
+         catch(Exception failure){if(fetchTrace!=null)fetchTrace.failed(failure);throw failure;}
+     }
+     private JsonObject directPostObserved(String path,JsonObject body,String requestId)throws Exception{
++        boolean configuration=path.startsWith("/friends/gateway-configuration/")||path.startsWith("/friends/configuration/")
++            ||path.equals("/friends/challenge")&&body.has("purpose")&&(body.get("purpose").getAsString().startsWith("gateway:")||body.get("purpose").getAsString().matches("ru|nl"));
++        if(configuration)configurationStatus=0;
+         remaining(5000);
+         require(path.matches("/friends/(challenge|activate|restricted-readiness(/(challenge|ack-challenge|ack))?|configuration/(ru|nl)|gateway-configuration/nl-amsterdam-[12]|chat/(challenge|register)|referral/(issue|claim)|device/(status|subscription|support|diagnostics)|notices/device/(role|publish|list|edit))")||path.equals("/friends/device/technical-metadata/v1"));
+         boolean viaVpn=ReadinessBootstrapRoute.allowed(path)&&"on".equals(ConnectionService.status)&&"ok".equals(ConnectionService.healthStatus);
+@@ -75,7 +103,11 @@ final class FriendsAccessAndroid {
              byte[] raw=FriendsReadinessProtocol.wireBytes(body);require(raw.length<=((path.equals("/friends/notices/device/publish")||path.equals("/friends/notices/device/edit"))?32768:8192));connection.setFixedLengthStreamingMode(raw.length);
              if(fetchTrace!=null)fetchTrace.stage(ReadinessFetchTrace.Stage.CONNECT_TLS_WRITE);
              try(OutputStream out=connection.getOutputStream()){out.write(raw);}finally{Arrays.fill(raw,(byte)0);}
 -            connection.setReadTimeout(remaining(15000));int status=connection.getResponseCode();SubscriptionRequest.status(path,status);if((path.equals("/friends/device/diagnostics")||path.equals("/friends/device/technical-metadata/v1"))&&status==429)throw new SupportRateLimited();if(fetchTrace!=null)fetchTrace.status(status);if(path.equals("/friends/restricted-readiness/challenge"))FriendsReadinessProtocol.challengeStatus(status);if(status==409)throw new Conflict();if((status==400&&!path.startsWith("/friends/restricted-readiness"))||status==401||status==403)throw new Denied();if(path.equals("/friends/restricted-readiness")&&(status==429||status>=500&&status<=599))throw new FriendsReadinessProtocol.Unavailable();if(status!=200)throw new IOException("Test access unavailable");
 +            connection.setReadTimeout(remaining(15000));int status=connection.getResponseCode();SubscriptionRequest.status(path,status);if((path.equals("/friends/device/diagnostics")||path.equals("/friends/device/technical-metadata/v1"))&&status==429)throw new SupportRateLimited();if(fetchTrace!=null)fetchTrace.status(status);if(path.equals("/friends/restricted-readiness/challenge"))FriendsReadinessProtocol.challengeStatus(status);if(status==409)throw new Conflict();
-+            boolean configuration=path.startsWith("/friends/gateway-configuration/")||path.startsWith("/friends/configuration/")
-+                ||path.equals("/friends/challenge")&&body.has("purpose")&&(body.get("purpose").getAsString().startsWith("gateway:")||body.get("purpose").getAsString().matches("ru|nl"));
 +            if(configuration)configurationStatus=status;
 +            if(status==401||status==403||status==400&&!configuration&&!path.startsWith("/friends/restricted-readiness"))throw new Denied();
 +            if(configuration&&status!=200)throw new ConfigurationUnavailable(status);
@@ -71,7 +79,7 @@ index ba092bb9..5fce4d9b 100644
              ByteArrayOutputStream bytes=new ByteArrayOutputStream();long deadline=System.nanoTime()+20_000_000_000L;
              if(fetchTrace!=null)fetchTrace.stage(ReadinessFetchTrace.Stage.READ_BODY);
              try(InputStream input=connection.getInputStream()){byte[] buffer=new byte[1024];while(true){connection.setReadTimeout(remaining(15000));int count=input.read(buffer);if(count==-1)break;
-@@ -340,51 +371,197 @@ final class FriendsAccessAndroid {
+@@ -340,51 +372,199 @@ final class FriendsAccessAndroid {
          require(!(parts[2].equals("0")&&(parts[3].equals("0")||parts[3].equals("1")))&&!(parts[2].equals("255")&&parts[3].equals("255")));
          byte[] key=identity.wireguardPrivateKey();try{return ProfileValidator.validate(catalog.awgProfiles.get(country).replace("LOCAL_DEVICE_KEY",Base64.getEncoder().encodeToString(key)).replace("ASSIGNED_ADDRESS",address),Transport.AWG);}finally{Arrays.fill(key,(byte)0);}
      }
@@ -233,11 +241,13 @@ index ba092bb9..5fce4d9b 100644
 +            synchronized(ControlJournal.OWNER){
 +                remaining(1);sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
 +                require(current.pending.has(country)&&text(current.pending.get(country)).equals(request));
-+                Map<Transport,String> result=current.profiles(reply,identity,country);
-+                configurationNote(ConnectionAttempts.Stage.CONFIG_VERIFY,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,0);
++                long verified=System.nanoTime();Map<Transport,String> result;
++                try{result=current.profiles(reply,identity,country);}
++                catch(Exception invalid){configurationNote(ConnectionAttempts.Stage.CONFIG_VERIFY,ConnectionAttempts.Result.FAILED,configurationCode(invalid),ConnectionAttempts.Source.SERVER,(System.nanoTime()-verified)/1_000_000);throw invalid;}
++                configurationNote(ConnectionAttempts.Stage.CONFIG_VERIFY,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,(System.nanoTime()-verified)/1_000_000);
 +                current.cache.add(country,reply);current.denied.remove(country);current.pending.remove(country);
-+                current.checked.addProperty(country,System.currentTimeMillis()/1000);current.save();
-+                configurationNote(ConnectionAttempts.Stage.CONFIG_SAVE,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,0);
++                current.checked.addProperty(country,System.currentTimeMillis()/1000);long saved=System.nanoTime();current.save();
++                configurationNote(ConnectionAttempts.Stage.CONFIG_SAVE,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,(System.nanoTime()-saved)/1_000_000);
 +                configurationRefusals.remove(identity.reference()+":"+country);
 +                return result;
              }

@@ -12,7 +12,8 @@ final class FriendsRestricted {
         final boolean attempted;
         private final byte[] response;
         private final boolean availabilityFailure;
-        Selection(boolean attempted,byte[] response,boolean availabilityFailure){this.attempted=attempted;this.response=response==null?null:response.clone();this.availabilityFailure=availabilityFailure;}
+        private final com.google.gson.JsonObject diagnostic;
+        Selection(boolean attempted,byte[] response,boolean availabilityFailure,ReadinessFetchTrace trace){this.attempted=attempted;this.response=response==null?null:response.clone();this.availabilityFailure=availabilityFailure;diagnostic=trace.json();}
         byte[] copy(boolean restoring)throws ConnectivityOrchestrator.Rejected{return RestrictedBootstrap.select(response,availabilityFailure,restoring);}
     }
     private static final class Scope {
@@ -40,12 +41,18 @@ final class FriendsRestricted {
         return ready(context,identity,deadline,cancelled,restoring,null);
     }
     static byte[] ready(Context context,ControlIdentity identity,long deadline,java.util.function.BooleanSupplier cancelled,boolean restoring,String gateway)throws Exception{
+        return ready(context,identity,deadline,cancelled,restoring,gateway,"");
+    }
+    static byte[] ready(Context context,ControlIdentity identity,long deadline,java.util.function.BooleanSupplier cancelled,boolean restoring,String gateway,String attempt)throws Exception{
+        long started=android.os.SystemClock.elapsedRealtime();
         Scope current=scope(gateway);
         check(deadline,cancelled,current);
         Selection selected=await(start(context,true,gateway),deadline,cancelled,current);
+        if(selected.attempted)Diagnostics.readinessAttempt(context,attempt,selected.diagnostic,android.os.SystemClock.elapsedRealtime()-started);
         check(deadline,cancelled,current);
         if(!selected.attempted){
             selected=await(start(context,true,gateway),deadline,cancelled,current);
+            if(selected.attempted)Diagnostics.readinessAttempt(context,attempt,selected.diagnostic,android.os.SystemClock.elapsedRealtime()-started);
             check(deadline,cancelled,current);
         }
         return selected.copy(restoring);
@@ -90,7 +97,7 @@ final class FriendsRestricted {
             ReadinessProduct product=null;
             try(ProvisioningTestGate.Permit permit=ProvisioningTestGate.enter(context);
                     ControlIdentity identity=new FriendsIdentityVault(context).load()){
-                RestrictedCache cache=cache(context,identity,gateway);
+                RestrictedCache cache=cache(context,identity,gateway).observed(trace::importStage);
                 product=new ReadinessProduct(cache,new ReadinessReceiptStore(context,gateway),BuildConfig.VERSION_NAME,BuildConfig.VERSION_CODE);
                 boolean coldProvisioning=false;
                 if(ProvisioningCarrier.configured(context,gateway))synchronized(RestrictedVault.LOCK){byte[] usable=cache.usable(System.currentTimeMillis()/1000);coldProvisioning=usable==null;if(usable!=null)Arrays.fill(usable,(byte)0);}
@@ -129,7 +136,7 @@ final class FriendsRestricted {
                 if(product==null)product=new ReadinessProduct(null,new ReadinessReceiptStore(context,gateway),BuildConfig.VERSION_NAME,BuildConfig.VERSION_CODE);
                 product.record(result);Diagnostics.readinessResult(context,result.code());
             }
-            finally{pending.complete(new Selection(attempted,selected,availabilityFailure));if(selected!=null)Arrays.fill(selected,(byte)0);}
+            finally{pending.complete(new Selection(attempted,selected,availabilityFailure,trace));if(selected!=null)Arrays.fill(selected,(byte)0);}
         },"friends-readiness").start();
         return pending;
     }

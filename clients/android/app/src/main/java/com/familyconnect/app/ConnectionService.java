@@ -267,6 +267,10 @@ public final class ConnectionService extends Service {
                 public boolean cancelled(){return token!=generation||stopping||closing;}
                 public boolean dns(long until){boolean good=health.check(source,until);Diagnostics.dns(ConnectionService.this,good);return good;}
                 public boolean handshake(){return engine.handshakeConfirmed();}
+                public boolean handshakeNeedsDns(){return type==Transport.TCP;}
+                public void dnsStarted(){Diagnostics.attempt(ConnectionService.this,diagnosticAttempt,ConnectionAttempts.Stage.DNS,type.id,ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,0);}
+                public void dnsResult(boolean good,long duration){Diagnostics.attempt(ConnectionService.this,diagnosticAttempt,ConnectionAttempts.Stage.DNS,type.id,good?ConnectionAttempts.Result.OK:ConnectionAttempts.Result.FAILED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,duration);}
+                public void accepted(long duration){Diagnostics.attempt(ConnectionService.this,diagnosticAttempt,ConnectionAttempts.Stage.HANDSHAKE,type.id,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,duration,engine.normalStats());}
                 public void pause(long millis)throws InterruptedException{Thread.sleep(millis);}
             },readinessDeadline);}catch(java.io.IOException unavailable){
                 if(!stopping&&!closing){
@@ -276,8 +280,6 @@ public final class ConnectionService extends Service {
                 }
                 throw unavailable;
             }
-            Diagnostics.attempt(this,diagnosticAttempt,ConnectionAttempts.Stage.HANDSHAKE,type.id,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,0,engine.normalStats());
-            Diagnostics.attempt(this,diagnosticAttempt,ConnectionAttempts.Stage.DNS,type.id,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,SystemClock.elapsedRealtime()-(readinessDeadline-NormalReadiness.MANUAL_TIMEOUT_MS));
             Diagnostics.attemptState(this,diagnosticAttempt,"CONNECTED");
             Diagnostics.event(this,new ConnectivityOrchestrator.Event("candidate_succeeded",type.id,null,ConnectivityOrchestrator.State.CONNECTED,SystemClock.elapsedRealtime()-diagnosticStarted));
             status="on";healthStatus="ok";ConnectionTerminal.VPN.end(terminalAttempt,ConnectionTerminal.Stage.VPN_READY,true);main.post(this::notifyState);
@@ -298,7 +300,7 @@ public final class ConnectionService extends Service {
         final long token=++generation;sessionId=sessionCounter.incrementAndGet();activeTransport="restricted";
         RestrictedTunnelEngine restricted=new RestrictedTunnelEngine(this,()->stopping||closing,up->{
             if(!up&&token==generation&&!stopping&&!closing){cancel();worker.execute(()->owned(this::stopConnection));}
-        },applications);
+        },applications).observed(diagnosticAttempt);
         engine=restricted;
         boolean refresh="restricted-refresh".equals(requestedTransport);
         if(refresh&&(control==null||!control.startsWith("https://")))throw new IllegalArgumentException("Preparation endpoint required");

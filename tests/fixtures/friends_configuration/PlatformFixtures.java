@@ -10,7 +10,8 @@ final class ConnectionService {
     static String status = "off", healthStatus = "off";
 }
 final class Diagnostics {
-    static void attempt(Context context,String id,ConnectionAttempts.Stage stage,String transport,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Source source,int status,long duration){}
+    static final java.util.List<String> events=new java.util.concurrent.CopyOnWriteArrayList<>();
+    static void attempt(Context context,String id,ConnectionAttempts.Stage stage,String transport,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Source source,int status,long duration){events.add(id+":"+stage+":"+code+":"+status);}
 }
 
 final class ChatNetworkAndroid {

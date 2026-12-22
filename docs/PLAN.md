@@ -36,8 +36,10 @@ consented export and129-gated online projection implemented. Tests39 adapter/jou
 509 Android JVM,76 Python and Java/instrumentation compile/lint pass. Runtime UI added to
 API27/API35 CI, pending. TCP session-bound native timeout/reset/refused/TLS causes now
 implemented;8 real-socket/strict-TLS Go race tests,40 adapter/JVM,510 Android unit and89
-Python checks pass. Next exact stage timing/MESH detail and compatible server rollout/readback;
-full Н3/native/platform/physical gate remains open.
+Python checks pass. Selected MESH trace/stage detail and measured normal readiness timings
+implemented;43 adapter/JVM,513 Android unit,120 Python checks and Java/lint pass. Next DATA
+probe/termination actor detail, compatible server rollout/readback and full CI. Physical
+baseline/Н3/native/platform/field gate remains open.
 Full Android/native/physical acceptance remains required; no Android129 bump/build/install/
 publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
 [Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).

@@ -11,6 +11,12 @@ final class ReadinessFetchTrace {
     private final JsonObject value=new JsonObject();
     private final JsonArray failures=new JsonArray();
     private final JsonArray stages=new JsonArray();
+    private final JsonArray imports=new JsonArray();
+    synchronized void importStage(boolean saving,ReadinessImportResult.Code result,long duration){
+        JsonObject item=new JsonObject();item.addProperty("stage",saving?"CONFIG_SAVE":"CONFIG_VERIFY");item.addProperty("result",result.name());
+        item.addProperty("duration_ms",Math.max(0,Math.min(86400000,duration)));item.addProperty("at_ms",System.currentTimeMillis());
+        if(imports.size()==4)imports.remove(0);imports.add(item);
+    }
     private long budgetNanos;
     private Operation operation=Operation.UNKNOWN;
     private Stage stage=Stage.LOCAL;
@@ -86,6 +92,7 @@ final class ReadinessFetchTrace {
         value.addProperty("refresh_result",result.name());value.addProperty("selected_source",selected?(refreshed?"REFRESH":"CACHE"):"NONE");
         value.addProperty("finished_at",finished);value.addProperty("operation",operation.name());value.addProperty("stage",stage.name());
         value.addProperty("duration_ms",Math.max(0,(System.nanoTime()-startedNanos)/1000000));
+        value.addProperty("http_status",httpStatus);
     }
-    synchronized JsonObject json(){JsonObject copy=value.deepCopy();copy.add("failures",failures.deepCopy());copy.add("stages",stages.deepCopy());return copy;}
+    synchronized JsonObject json(){JsonObject copy=value.deepCopy();copy.add("failures",failures.deepCopy());copy.add("stages",stages.deepCopy());copy.add("import_stages",imports.deepCopy());return copy;}
 }
