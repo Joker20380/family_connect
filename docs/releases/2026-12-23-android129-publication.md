@@ -1,5 +1,14 @@
 # Android129 publication — 23 December 2026
 
+**22 December 23:56UTC — SIGNED_NOT_PUBLIC.** Exact source2e802782 Android CI51193785055 passes.
+Downloaded ARM64/code129/minSDK27/non-debuggable APK, native/audio/source provenance and
+16KiB alignment verified. Same67a90d1b signer. Signed APK`44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2`,50515459bytes;
+unsigned SHA`86359824539a6a642d71e230c6eab55678a9e2e9630a27ccf99b6fe15441485d`. New paid129 descriptor is additive; all five old
+releases remain. Runtime loading/public discovery still pending. Phone remains126;
+physical/field/performance checks deferred by owner.198 focused paid-policy/package/126
+compatibility checks pass, including129 signed-vs-unsigned hashes and retained old releases.
+All four exact-source hosted workflows pass. Preparation entries below are historical.
+
 **PREPARING, NOT_PUBLIC.** Owner explicitly changed the order at22December23:12UTC
 (23December local): «хватит проверок. публикуй новую версию. потом протестируем все это».
 Further physical-phone, field and baseline checks are deferred until after publication.

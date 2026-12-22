@@ -2,14 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
-**REL-ANDROID129-20261223 — owner-selected public delivery; PREPARING.**
+**REL-ANDROID129-20261223 — SIGNED_NOT_PUBLIC; exact paid compatibility prepared.**
 Latest instruction: «хватит проверок. публикуй новую версию. потом протестируем все это».
 Stop further phone/field/baseline testing and deliver129 first; do not ask for those gates
 again before publication. This supersedes their previous pre-publication ordering, not
 their results: unrun/failed acceptance remains explicit. Current source2e802782 is pushed
-and remote verified; Android CI51193785055 is producing the required artifact. Dependencies:
-actual downloaded APK/provenance, existing offline signer, exact signed paid descriptor,
-immutable APK/full-source/audio assets, increasing optional catalog and matching invitation.
+and remote verified; Android CI51193785055 passed; exact APK is downloaded and signed.
+Remaining: load exact paid129 compatibility, stage immutable APK/full-source/audio assets,
+then publish the increasing optional catalog and matching invitation.
 Completion: verify the public artifact and discovery, report exact SHA/version and deferred
 tests. Preserve original126 assets, device data and server rollback boundaries. Do not
 resume VR-2/server tuning or phone actions automatically after this publication.

@@ -26,9 +26,10 @@ def test_exact_signed_release_descriptors_only():
         ('android', '0.1.18-beta123', 123, 'ae011307b4afc58ea211ea6c5cd27c28bc472bda6af9b19892de400a3d3de15d'),
         ('android', '0.1.18-beta125', 125, 'f1c5bf578a5ca1e8e864a60fa9ab33249807e22c4552b5da984d126720e5740c'),
         ('android', '0.1.18-beta126', 126, '4f288cbb107ac46c8c99ec0e274f57a5e1e8164796796781c4a2c275b57e2134'),
+        ('android', '0.1.18-beta129', 129, '44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2'),
     ]
     assert paid_beta.LEGACY_ANDROID_RELEASE == paid_beta.PAID_ANDROID_RELEASES[0]
-    assert paid_beta.policy()['policy'] == 'android-paid-108-119-123-125-126-v2'
+    assert paid_beta.policy()['policy'] == 'android-paid-108-119-123-125-126-129-v1'
 
 
 @pytest.mark.parametrize('release', paid_beta.PAID_ANDROID_RELEASES)
@@ -42,7 +43,8 @@ def test_new_payment_and_grace_match_explicit_release(registry, release):
     assert all(before[name] == after[name] for name in ('devices', 'invites', 'device_support'))
 
 
-@pytest.mark.parametrize('code,apk', [(108, paid_beta.PAID_ANDROID_RELEASES[1].apk_sha256),
+@pytest.mark.parametrize('code,apk', [(129, '86359824539a6a642d71e230c6eab55678a9e2e9630a27ccf99b6fe15441485d'),
+    (129, '4f288cbb107ac46c8c99ec0e274f57a5e1e8164796796781c4a2c275b57e2134'), (108, paid_beta.PAID_ANDROID_RELEASES[1].apk_sha256),
     (119, paid_beta.PAID_ANDROID_APK_SHA256), (120, paid_beta.PAID_ANDROID_RELEASES[1].apk_sha256),
     (123, '96a4eaed68ab31313d2d5ace3136998880d2d2fb8a803bde2d30cc17816efcae'),
     (123, paid_beta.PAID_ANDROID_APK_SHA256), (123, paid_beta.PAID_ANDROID_RELEASES[1].apk_sha256),
@@ -57,7 +59,7 @@ def test_wrong_release_hash_or_unknown_version_rejects_without_write(registry, c
 
 
 @pytest.mark.parametrize('kind', ['payment', 'grace'])
-@pytest.mark.parametrize('codes', list(itertools.permutations((108, 119, 123, 125, 126), 2)))
+@pytest.mark.parametrize('codes', list(itertools.permutations((108, 119, 123, 125, 126, 129), 2)))
 @pytest.mark.parametrize('source', ['support_ack', 'two_acks'])
 def test_equally_latest_allowed_versions_conflict(paid_setup, kind, codes, source):
     service, device, support, now = paid_setup

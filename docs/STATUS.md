@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**22 December 23:56UTC — REL-ANDROID129-20261223: SIGNED_NOT_PUBLIC; exact paid descriptor prepared.**
+Source2e802782/Android CI51193785055 passed; downloaded unsigned ARM64 payload/provenance,
+package/API27+/16KiB alignment verified. Signed129 uses the existing67a90d1b signer;
+APK SHA44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2,50515459bytes. Exact descriptor added with all old releases retained;
+focused compatibility evidence recorded in the publication report. Runtime paid loading,
+public HTTPS assets/catalog10/invitations still pending. Phone remains126 and all further
+physical/field/performance tests remain DEFERRED_BY_OWNER.
+[Delivery record](releases/2026-12-23-android129-publication.md).
+
 **22 December23:15UTC / 23 December local — owner selected publication129 before further phone tests.**
 Owner: «хватит проверок. публикуй новую версию. потом протестируем все это». Physical UI,
 underlay and performance checks stopped; their unfinished results remain DEFERRED, not PASS.
