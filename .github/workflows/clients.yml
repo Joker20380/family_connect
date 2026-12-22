@@ -3,9 +3,9 @@ on:
   push:
     branches: ['**']
     tags: ['v*', 'diag-owner-*']
-    paths: ['clients/**', 'carrier/**', 'pilot/android-restricted/**', 'pilot/android-app-vpn/**', '.github/workflows/clients.yml', 'tests/test_android_public_release.py', 'tests/android-consolidated/**', 'tests/fixtures/mobile_bootstrap/go_dispatch_test.c', 'scripts/ci_desktop_env.sh', 'control/requirements.lock', 'provisioning/requirements.lock', 'device_identity/requirements.lock', 'messenger/requirements.lock', 'scripts/ci_release_fixtures.py', 'scripts/package_desktop.py', 'scripts/package_linux.py', 'scripts/fetch_appimage_tools.py', 'tests/test_fetch_appimage_tools.py', 'tests/test_ci_appimage_tool.py', 'packaging/**', 'VERSION', 'pilot/windows-tcp/build.ps1', 'pilot/windows-awg/**', 'pilot/android-awg/**', 'pilot/awg31/patches/**', 'pilot/android-tcp/**', 'tests/test_android_tcp_fixture.py', 'tests/test_app_vpn_fixture.py', 'tests/test_app_vpn_dns.py']
+    paths: ['clients/**', 'carrier/**', 'pilot/android-restricted/**', 'pilot/android-app-vpn/**', '.github/workflows/clients.yml', 'tests/test_android_public_release.py', 'tests/android-consolidated/**', 'tests/fixtures/mobile_bootstrap/go_dispatch_test.c', 'tests/check_friends_configuration_android.py', 'tests/fixtures/friends_configuration/**', 'scripts/ci_desktop_env.sh', 'control/requirements.lock', 'provisioning/requirements.lock', 'device_identity/requirements.lock', 'messenger/requirements.lock', 'scripts/ci_release_fixtures.py', 'scripts/package_desktop.py', 'scripts/package_linux.py', 'scripts/fetch_appimage_tools.py', 'tests/test_fetch_appimage_tools.py', 'tests/test_ci_appimage_tool.py', 'packaging/**', 'VERSION', 'pilot/windows-tcp/build.ps1', 'pilot/windows-awg/**', 'pilot/android-awg/**', 'pilot/awg31/patches/**', 'pilot/android-tcp/**', 'tests/test_android_tcp_fixture.py', 'tests/test_app_vpn_fixture.py', 'tests/test_app_vpn_dns.py']
   pull_request:
-    paths: ['clients/**', 'carrier/**', 'pilot/android-restricted/**', 'pilot/android-app-vpn/**', '.github/workflows/clients.yml', 'tests/test_android_public_release.py', 'tests/android-consolidated/**', 'tests/fixtures/mobile_bootstrap/go_dispatch_test.c', 'scripts/ci_desktop_env.sh', 'control/requirements.lock', 'provisioning/requirements.lock', 'device_identity/requirements.lock', 'messenger/requirements.lock', 'scripts/ci_release_fixtures.py', 'scripts/package_desktop.py', 'scripts/package_linux.py', 'scripts/fetch_appimage_tools.py', 'tests/test_fetch_appimage_tools.py', 'tests/test_ci_appimage_tool.py', 'packaging/**', 'VERSION', 'pilot/windows-tcp/build.ps1', 'pilot/windows-awg/**', 'pilot/android-awg/**', 'pilot/awg31/patches/**', 'pilot/android-tcp/**', 'tests/test_android_tcp_fixture.py', 'tests/test_app_vpn_fixture.py', 'tests/test_app_vpn_dns.py']
+    paths: ['clients/**', 'carrier/**', 'pilot/android-restricted/**', 'pilot/android-app-vpn/**', '.github/workflows/clients.yml', 'tests/test_android_public_release.py', 'tests/android-consolidated/**', 'tests/fixtures/mobile_bootstrap/go_dispatch_test.c', 'tests/check_friends_configuration_android.py', 'tests/fixtures/friends_configuration/**', 'scripts/ci_desktop_env.sh', 'control/requirements.lock', 'provisioning/requirements.lock', 'device_identity/requirements.lock', 'messenger/requirements.lock', 'scripts/ci_release_fixtures.py', 'scripts/package_desktop.py', 'scripts/package_linux.py', 'scripts/fetch_appimage_tools.py', 'tests/test_fetch_appimage_tools.py', 'tests/test_ci_appimage_tool.py', 'packaging/**', 'VERSION', 'pilot/windows-tcp/build.ps1', 'pilot/windows-awg/**', 'pilot/android-awg/**', 'pilot/awg31/patches/**', 'pilot/android-tcp/**', 'tests/test_android_tcp_fixture.py', 'tests/test_app_vpn_fixture.py', 'tests/test_app_vpn_dns.py']
   workflow_dispatch:
 concurrency:
   group: family-connect-clients-${{ github.ref }}
@@ -54,6 +54,8 @@ jobs:
       - name: JVM control conformance
         run: gradle --no-daemon test
         working-directory: clients/android/control-tests
+      - name: Android configuration cache regressions
+        run: python3 tests/check_friends_configuration_android.py --output "$RUNNER_TEMP/friends-config-regressions"
       - name: Restricted carrier race regression
         shell: bash
         run: |
@@ -247,6 +249,8 @@ jobs:
             android-tcp-peer-result.json
             restricted-carrier-race.log
             restricted-contracts.log
+            ${{ runner.temp }}/friends-config-regressions/*.log
+            ${{ runner.temp }}/friends-config-regressions/receipt.json
   windows:
     needs: scope
     if: needs.scope.outputs.windows == 'true'

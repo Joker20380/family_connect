@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**22 December20:46UTC — VPN-RELIABILITY-20261222: Android configuration/Auto source checkpoint; VR-1 OPEN.**
+Actual Android configuration adapter regressions first reproduced5 failures; fixed tests16/16
+pass, related JVM104/104 plus physical-underlay selection fixtures pass, Python44 pass.
+Explicit NL1/NL2 AWG/TCP may use verified encrypted cache after network/5xx failures;
+exchange I/O budget3s, retained shared sequence floor/device/node/signature validation,
+HTTP400 service failure and401/403 refusal. Denial tombstones preserve signed entries and
+floors; a failed tombstone write also denies in the current process. Auto logs unavailable
+configuration and skipped normals, proceeds to MESH, retains terminal auth/cancel/invalid
+configuration behavior and uses12s normal-attempt deadlines. New adapter fixture is mandatory
+in Android CI, including fixture-only changes. No129 bump/build/install/release yet.
+Remaining before Н1/Н2 acceptance: hard wall-clock/background refresh and late-denial lifecycle,
+24h fast path, durable refusal under storage-failure/restart, detailed diagnostics, native/
+platform and physical gates. Latest strict20:37 still current; genuine scheduled renewal via
+new OWNER pending, earliest threshold21:36:41UTC. [Checks and limits](releases/2026-12-22-vpn-reliability.md).
+
 **22 December20:30UTC — VPN-RELIABILITY-20261222: finite OWNER successor installed; SIX_SHORT_TRAFFIC_CHECKS_PASS.**
 [Original specification](vpn-reliability-spec-2026-12-22.ru.md) is selected. New finite OWNER
 expires23December20:09:59UTC/transport20:10UTC, PID2694518/zero restarts; predecessor remains
@@ -3243,7 +3258,7 @@ API stages are skipped; this is not a full Android CI PASS. Phase0 push/PR now P
 No Android/native/workflow change exists between selected source61 and e977; retain
 both failed attempts, unchanged assertions and the previously qualified frozen APK.
 
-**15 November20:48UTC — selected beta126 SIGNED, not installed/published.**
+**15 November20:46UTC — selected beta126 SIGNED, not installed/published.**
 The existing operator vault was located by bounded filename-only discovery and
 selected locally; after the owner explicitly retried an accidental cancellation,
 the local password workflow signed the unchanged source61 candidate. Final APK:

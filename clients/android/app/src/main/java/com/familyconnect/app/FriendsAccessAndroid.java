@@ -12,6 +12,10 @@ import static com.familyconnect.app.ControlJson.*;
 
 /** One-use invitation activation; later requests prove the persisted device identity. */
 final class FriendsAccessAndroid {
+    static final int CONFIGURATION_BUDGET_MS=3000;
+    // Also retain a known refusal if Android cannot persist its encrypted tombstone.
+    // Access is serialized with the configuration vault by ControlJournal.OWNER.
+    private static final Set<String> configurationRefusals=new HashSet<>();
     private final Context context;
     private final boolean direct;
     private ChatCarrier chatCarrier;
@@ -24,6 +28,10 @@ final class FriendsAccessAndroid {
     static final class Denied extends FriendsReadinessProtocol.AuthorizationFailure {}
     static final class Conflict extends Exception {}
     static final class SupportRateLimited extends IOException {}
+    static final class ConfigurationUnavailable extends IOException {
+        final int status;
+        ConfigurationUnavailable(int status){super("Configuration service unavailable");this.status=status;}
+    }
     FriendsAccessAndroid(Context context){this(context,false);}
     FriendsAccessAndroid(Context context,boolean direct){this.context=context;this.direct=direct;}
     FriendsAccessAndroid(Context context,long deadline){this(context,true);this.deadline=deadline;}
@@ -33,7 +41,7 @@ final class FriendsAccessAndroid {
     boolean usedProvisioning(){return provisioningCarrier!=null;}
     private int remaining(int maximum)throws IOException{
         long remaining=deadline-android.os.SystemClock.elapsedRealtime();
-        if(cancelled)throw new IOException("Cancelled");
+        if(cancelled||Thread.currentThread().isInterrupted())throw new IOException("Cancelled");
         if(remaining<=0)throw new java.net.SocketTimeoutException("Expired");
         return (int)Math.min(maximum,remaining);
     }
@@ -75,7 +83,12 @@ final class FriendsAccessAndroid {
             byte[] raw=FriendsReadinessProtocol.wireBytes(body);require(raw.length<=((path.equals("/friends/notices/device/publish")||path.equals("/friends/notices/device/edit"))?32768:8192));connection.setFixedLengthStreamingMode(raw.length);
             if(fetchTrace!=null)fetchTrace.stage(ReadinessFetchTrace.Stage.CONNECT_TLS_WRITE);
             try(OutputStream out=connection.getOutputStream()){out.write(raw);}finally{Arrays.fill(raw,(byte)0);}
-            connection.setReadTimeout(remaining(15000));int status=connection.getResponseCode();SubscriptionRequest.status(path,status);if((path.equals("/friends/device/diagnostics")||path.equals("/friends/device/technical-metadata/v1"))&&status==429)throw new SupportRateLimited();if(fetchTrace!=null)fetchTrace.status(status);if(path.equals("/friends/restricted-readiness/challenge"))FriendsReadinessProtocol.challengeStatus(status);if(status==409)throw new Conflict();if((status==400&&!path.startsWith("/friends/restricted-readiness"))||status==401||status==403)throw new Denied();if(path.equals("/friends/restricted-readiness")&&(status==429||status>=500&&status<=599))throw new FriendsReadinessProtocol.Unavailable();if(status!=200)throw new IOException("Test access unavailable");
+            connection.setReadTimeout(remaining(15000));int status=connection.getResponseCode();SubscriptionRequest.status(path,status);if((path.equals("/friends/device/diagnostics")||path.equals("/friends/device/technical-metadata/v1"))&&status==429)throw new SupportRateLimited();if(fetchTrace!=null)fetchTrace.status(status);if(path.equals("/friends/restricted-readiness/challenge"))FriendsReadinessProtocol.challengeStatus(status);if(status==409)throw new Conflict();
+            boolean configuration=path.startsWith("/friends/gateway-configuration/")||path.startsWith("/friends/configuration/")
+                ||path.equals("/friends/challenge")&&body.has("purpose")&&(body.get("purpose").getAsString().startsWith("gateway:")||body.get("purpose").getAsString().matches("ru|nl"));
+            if(status==401||status==403||status==400&&!configuration&&!path.startsWith("/friends/restricted-readiness"))throw new Denied();
+            if(configuration&&status!=200)throw new ConfigurationUnavailable(status);
+            if(path.equals("/friends/restricted-readiness")&&(status==429||status>=500&&status<=599))throw new FriendsReadinessProtocol.Unavailable();if(status!=200)throw new IOException("Test access unavailable");
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();long deadline=System.nanoTime()+20_000_000_000L;
             if(fetchTrace!=null)fetchTrace.stage(ReadinessFetchTrace.Stage.READ_BODY);
             try(InputStream input=connection.getInputStream()){byte[] buffer=new byte[1024];while(true){connection.setReadTimeout(remaining(15000));int count=input.read(buffer);if(count==-1)break;
@@ -340,18 +353,38 @@ final class FriendsAccessAndroid {
         require(!(parts[2].equals("0")&&(parts[3].equals("0")||parts[3].equals("1")))&&!(parts[2].equals("255")&&parts[3].equals("255")));
         byte[] key=identity.wireguardPrivateKey();try{return ProfileValidator.validate(catalog.awgProfiles.get(country).replace("LOCAL_DEVICE_KEY",Base64.getEncoder().encodeToString(key)).replace("ASSIGNED_ADDRESS",address),Transport.AWG);}finally{Arrays.fill(key,(byte)0);}
     }
+    private static Set<String> configurationDenials(JsonObject cache,boolean explicit){
+        Set<String> denied=new LinkedHashSet<>();
+        if(cache.has("_denied")){
+            JsonArray stored=cache.getAsJsonArray("_denied");require(stored.size()<=2);
+            for(JsonElement item:stored){String target=text(item);require(explicit?ControlFriendsCatalog.explicit(target):target.equals("ru")||target.equals("nl"));require(denied.add(target));}
+        }
+        return denied;
+    }
+    private static void writeConfiguration(FriendsConfigurationVault vault,boolean exists,JsonObject cache,Set<String> denied)throws Exception{
+        if(denied.isEmpty())cache.remove("_denied");
+        else{JsonArray values=new JsonArray();for(String target:denied)values.add(target);cache.add("_denied",values);}
+        byte[] raw=cache.toString().getBytes(StandardCharsets.UTF_8);
+        try{if(exists)vault.write(raw);else vault.create(raw);}finally{Arrays.fill(raw,(byte)0);}
+    }
     String profile(String country,String transport)throws Exception{
         boolean explicit=ControlFriendsCatalog.explicit(country);
         require(country.equals("ru")||country.equals("nl")||explicit);require(transport.equals("awg")||transport.equals("tcp"));
         synchronized(ControlJournal.OWNER){
         try(ControlIdentity identity=identity(false)){
             FriendsConfigurationVault vault=new FriendsConfigurationVault(context,explicit);boolean exists=present(explicit?"friends-gateway-configuration.enc":"friends-configuration.enc",explicit?"family-connect-friends-gateway-configuration-v1":"family-connect-friends-configuration-v1");
-            JsonObject cache=exists?parse(vault.read()).getAsJsonObject():new JsonObject();JsonObject prior=cache.has(country)?cache.getAsJsonObject(country):null;
+            byte[] savedBytes=exists?vault.read():null;
+            JsonObject cache;try{cache=exists?parse(savedBytes).getAsJsonObject():new JsonObject();}finally{if(savedBytes!=null)Arrays.fill(savedBytes,(byte)0);}
+            JsonObject prior=cache.has(country)?cache.getAsJsonObject(country):null;
+            Set<String> denied=configurationDenials(cache,explicit);
+            String refusalKey=identity.reference()+":"+country;
+            if(configurationRefusals.contains(refusalKey))denied.add(country);
             long floor=0;
             String previousHash=null;
             if(explicit){
-                require(cache.size()<=2);
+                require(cache.size()<=(cache.has("_denied")?3:2));
                 for(String target:cache.keySet()){
+                    if(target.equals("_denied"))continue;
                     require(ControlFriendsCatalog.explicit(target));
                     JsonObject saved=cache.getAsJsonObject(target);materialize(saved,identity,target,transport,0);
                     var verified=ControlFriendsCatalog.verify(saved.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8),ControlTrust.anchor(context),0,3);
@@ -360,13 +393,33 @@ final class FriendsAccessAndroid {
                 }
             }else if(prior!=null){materialize(prior,identity,country,transport,0);floor=ControlFriendsCatalog.verify(prior.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8),ControlTrust.anchor(context),0).sequence;}
             JsonObject reply;
+            long originalDeadline=deadline;
+            deadline=Math.min(deadline,android.os.SystemClock.elapsedRealtime()+CONFIGURATION_BUDGET_MS);
             try{reply=post((explicit?"/friends/gateway-configuration/":"/friends/configuration/")+country,proof(identity,explicit?"gateway:"+country:country,""));}
-            catch(IOException unavailable){if(!explicit&&prior!=null)return materialize(prior,identity,country,transport,floor);throw unavailable;}
+            catch(Denied rejected){
+                // Retain signed entries/floors, but never resurrect a denied cache during a later outage.
+                denied.add(country);configurationRefusals.add(refusalKey);
+                try{writeConfiguration(vault,exists,cache,denied);}catch(Exception storageFailure){rejected.addSuppressed(storageFailure);}
+                throw rejected;
+            }
+            catch(IOException unavailable){
+                if(denied.contains(country))throw new Denied();
+                // A failed exchange cannot erase an accepted identity or relax the shared sequence floor.
+                boolean transientFailure=!(unavailable instanceof ConfigurationUnavailable)
+                    ||((ConfigurationUnavailable)unavailable).status>=500&&((ConfigurationUnavailable)unavailable).status<=599;
+                if(!cancelled&&!Thread.currentThread().isInterrupted()&&android.os.SystemClock.elapsedRealtime()<originalDeadline&&transientFailure&&prior!=null){
+                    if(explicit)ControlFriendsCatalog.verifySelection(prior,ControlTrust.anchor(context),identity.reference(),country,floor,previousHash);
+                    return materialize(prior,identity,country,transport,floor);
+                }
+                throw unavailable;
+            }finally{deadline=originalDeadline;}
+            remaining(1);
             if(explicit){
                 ControlFriendsCatalog.verifySelection(reply,ControlTrust.anchor(context),identity.reference(),country,floor,previousHash);
             }
             String profile=materialize(reply,identity,country,transport,floor);cache.add(country,reply);
-            byte[] raw=cache.toString().getBytes(StandardCharsets.UTF_8);try{if(exists)vault.write(raw);else vault.create(raw);}finally{Arrays.fill(raw,(byte)0);}
+            denied.remove(country);writeConfiguration(vault,exists,cache,denied);
+            configurationRefusals.remove(refusalKey);
             if(!explicit)FriendsRestricted.prewarm(context);
             return profile;
         }
@@ -377,8 +430,9 @@ final class FriendsAccessAndroid {
             byte[] raw=new FriendsConfigurationVault(context).read();
             try {
                 JsonObject cache=parse(raw).getAsJsonObject();
+                Set<String> denied=configurationDenials(cache,false);
                 for(String country:new String[]{"ru","nl"}) {
-                    if(cache.has(country)) {
+                    if(cache.has(country)&&!denied.contains(country)) {
                         materialize(cache.getAsJsonObject(country),identity,country,"tcp",0);
                         return true;
                     }

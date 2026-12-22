@@ -26,6 +26,8 @@ def test_android_changes_do_not_start_desktop_suites():
         'android': True, 'windows': False, 'linux': False}
     assert all(platforms(['carrier/wholedevice/session.go']).values())
     assert not any(platforms(['docs/STATUS.md']).values())
+    for path in ('tests/check_friends_configuration_android.py', 'tests/fixtures/friends_configuration/ConfigurationAccessTest.java'):
+        assert platforms([path]) == {'android': True, 'windows': False, 'linux': False}
 
 
 def test_android126_candidate_keeps_test_seam_disabled_and_requires_native_provenance():
@@ -212,14 +214,20 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'ConnectionTerminal.java': '008f6aa25ff16fec0e49746dfe74a884e6db3b0ef47f2a804d739196478eb17a',
         'FriendsAccessAndroid.java': '97e21b93387a9a48616d291e6ab3fcce7f24eb1f72643776a7e6a29d8cc7ab39',
     }
+    reliability_patch = ROOT / 'tests/fixtures/friends_configuration/cache-fallback.patch'
+    assert hashlib.sha256(reliability_patch.read_bytes()).hexdigest() == '374dba1ce373b77c14b150523ef90b4c75a02aec28a0db98079b2d691bfaa16b'
     restored = {}
     for filename, digest in metadata_overlay.items():
         name = 'clients/android/app/src/main/java/com/familyconnect/app/' + filename
-        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest
+        expected = '430e3559bb11752aae252d5013c06b8df04626a85779209ee84633c9831e08d1' if filename == 'FriendsAccessAndroid.java' else digest
+        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, destination)
         restored[name] = destination
+    subprocess.run(['git', 'apply', '--reverse', str(reliability_patch)], cwd=tmp_path, check=True, capture_output=True)
+    for filename, digest in metadata_overlay.items():
+        assert hashlib.sha256((tmp_path / 'clients/android/app/src/main/java/com/familyconnect/app' / filename).read_bytes()).hexdigest() == digest
     subprocess.run(['git', 'apply', '--reverse', str(patch)], cwd=tmp_path, check=True, capture_output=True)
     reference = json.loads((ROOT / 'clients/shared/android106-reference.json').read_text())
     reviewed_ui109 = {
@@ -321,6 +329,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     }
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         assert hashlib.sha256((ROOT / 'clients/android/app/src/main/java/com/familyconnect/app' / filename).read_bytes()).hexdigest() == digest
+    reviewed_reliability_source_only_20261222 = {'AutomaticConnection.java': 'aa287ef098fd71f062cacecfde7b2044f39e7fd819c62eeb9db142b0c718e6e5', 'ConnectivityOrchestrator.java': '3ae0bdde7c7d80e7cbb01062c25acc7a3eb8a749786e82c7d4b47efc7ed1795c'}
     reviewed_handlers = {**reviewed_ui109, **reviewed_gateway_selection, **reviewed_android81,
                          **reviewed_gateway_readiness, **reviewed_slow_link_recovery,
                          **reviewed_idle_ack_recovery, **reviewed_signaling_read_diagnostics,
@@ -328,7 +337,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_cold_candidate_9bf02724, **reviewed_consolidated_beta121,
                          **reviewed_app_vpn_beta122, **reviewed_app_vpn_recovery_beta123,
                          **reviewed_support_candidate_beta124, **reviewed_support_candidate_beta125,
-                         **reviewed_underlay_source_only_20261222}
+                         **reviewed_underlay_source_only_20261222, **reviewed_reliability_source_only_20261222}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',

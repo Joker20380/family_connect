@@ -18,13 +18,14 @@ public class ConnectivityOrchestratorTest {
         boolean guard=true,cleanupFailure;
         String hint,cancelCandidate,cancelPhase;
         Failure pauseInterruption;
+        Exception configurationFailure;
         final List<String> attempts=new ArrayList<>(),phases=new ArrayList<>();
         final Map<String,Failure> failures=new HashMap<>();
         final Map<String,Long> deadlines=new HashMap<>();
         Failure observedBeforeCleanup;
         final ConnectivityOrchestrator core=new ConnectivityOrchestrator(this);
         public long now(){return time;}
-        public List<String> configure(List<String> configured,long deadline){guard=true;return configured;}
+        public List<String> configure(List<String> configured,long deadline)throws Exception{guard=true;if(configurationFailure!=null)throw configurationFailure;return configured;}
         public void pause(long millis){assertTrue(guard);time+=millis;if(pauseInterruption!=null)core.interrupt(pauseInterruption);}
         public void open(String candidate,long deadline)throws Exception{
             deadlines.put(candidate,deadline);
@@ -43,6 +44,24 @@ public class ConnectivityOrchestratorTest {
         public void event(Event event){if(event.name.equals("candidate_failed")&&active==1)observedBeforeCleanup=event.failure;}
         void connect(){core.connect(Arrays.asList("awg","tcp"),"awg",hint);}
         long count(String name){return core.events().stream().filter(event->event.name.equals(name)).count();}
+    }
+    @Test public void unavailableConfigurationRecordsSkippedNormalsAndAttemptsMesh(){
+        Fixture fixture=new Fixture();fixture.configurationFailure=new java.io.IOException();fixture.connect();
+        assertEquals(List.of(RESTRICTED),fixture.attempts);assertEquals(State.CONNECTED,fixture.core.state());
+        assertEquals(1,fixture.count("configuration_failed"));assertEquals(2,fixture.count("candidate_skipped"));
+        assertTrue(fixture.core.events().stream().filter(e->e.name.equals("candidate_skipped")).allMatch(e->e.failure==Failure.NETWORK));
+        assertTrue(fixture.guard);assertEquals(1,fixture.peak);
+    }
+    @Test public void configurationDenialCancellationAndCorruptionNeverFallBack(){
+        for(Failure reason:List.of(Failure.AUTH,Failure.CANCELLED,Failure.CONFIGURATION,Failure.INTERNAL)){
+            Fixture fixture=new Fixture();fixture.configurationFailure=new Rejected(reason);fixture.connect();
+            assertTrue(fixture.attempts.isEmpty());assertEquals(0,fixture.count("candidate_skipped"));
+            assertEquals(reason==Failure.CANCELLED?State.DISCONNECTED:State.FAILED,fixture.core.state());
+        }
+    }
+    @Test public void normalDeadlineIsTwelveSecondsAndLastSuccessLeads(){
+        Fixture fixture=new Fixture();fixture.hint="tcp";fixture.connect();
+        assertEquals(List.of("tcp"),fixture.attempts);assertEquals(Long.valueOf(12000),fixture.deadlines.get("tcp"));
     }
     @Test public void restrictedCandidateGetsProductionDeadlineNotReadinessBudget(){
         Fixture fixture=new Fixture();fixture.time=123456;

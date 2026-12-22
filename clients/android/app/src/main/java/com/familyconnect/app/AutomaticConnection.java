@@ -69,7 +69,6 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             access=new FriendsAccessAndroid(context,deadline);
             try { profiles.putAll(access.normalProfiles(country)); }
             catch(FriendsAccessAndroid.Denied denied) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.AUTH); }
-            catch(java.io.IOException unavailable) { orchestrator.check(Long.MAX_VALUE); }
             finally { access=null; }
         } else {
             for(Transport type:Transport.values()) {

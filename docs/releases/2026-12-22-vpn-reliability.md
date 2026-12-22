@@ -1,5 +1,43 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Android source checkpoint — 20:46UTC
+
+User explicitly continued the same specification. Source checkpoint only; VR-1 is not
+accepted and Android129 is reserved, not built or distributed. Public/installed Android126,
+Linux0.2.11/owner0.2.12~l03.2.13 and Windows0.2.16 remain unchanged.
+
+Actual `FriendsAccessAndroid` now accepts verified explicit-node cache on network/5xx failure,
+with3s request I/O budget, unchanged signature/device/node/shared-floor checks and no age
+expiry. HTTP400 is a service failure;401/403 remain terminal. Encrypted denial tombstones
+preserve signed entries/floors and prevent later outage fallback until fresh verified success.
+Failed tombstone persistence retains process-local refusal; restart durability under that
+storage-failure case is still a release gate. No identity regeneration or cache reset occurs.
+Auto records configuration failure and skipped AWG/TCP before trying MESH, keeps auth/cancel/
+invalid configuration terminal, and gives normal candidates12s. Cleanup/guard ownership and
+MESH budget are unchanged. Existing metadata/UI provenance test now reverses a pinned safe
+source patch before checking the unchanged beta126/beta125 baseline; it is not deleted.
+
+Tests use actual adapter, identity, signature, catalog/profile validation and synthetic
+Android storage/HTTPS/clock. Initial10-test run reproduced5 failures; subsequent16/16 pass.
+Initial related104-test run reproduced2 Auto defects; final104/104 plus both actual Java
+network/underlay fixtures pass. Python release/orchestrator contracts44 pass (Windows-only
+case deselected). Initial Python provenance failure identified the intentionally changed
+source hash; the pinned reversible overlay preserves previous acceptance hashes.
+CI now runs the adapter fixture and saves its logs/receipt, with fixture-only path routing.
+Local evidence: `state-client-build/android-reliability-20261222/` (ignored); baseline
+compile-only refusal for omitted disabled ProvisioningTestGate was fixed before behavioral
+reproduction. No local emulator or native/platform acceptance is implied by these JVM tests.
+
+Still required: a hard wall-clock deadline with background refresh and generation-bound late
+401/403 cancellation; fresh-under24h immediate path; denial persistence failure/restart gate;
+Н3 actual readiness; Д1–Д4 diagnostics and server schema acceptance before app delivery;
+full Android CI/native runtime and owner-device/Russian network matrix. Source rollback is
+an ordinary revert before distribution; no server or installed-client rollback is needed.
+No APK, release tag, update catalog, public link/checksum or server policy changed here.
+
+Strict read20:37:33 verifies the same COMMITTED/CLEANED generation through the new OWNER;
+new scheduled issuance has not yet occurred. Observe normally at/after21:36:41UTC threshold.
+
 ## Current result — 20:30UTC
 
 **Finite continuity and all six short traffic checks PASS; full specification OPEN.**

@@ -13,6 +13,7 @@ def platforms(paths):
     return {
         'android': any(path.startswith(COMMON + ('clients/android/', 'pilot/android-', 'pilot/awg31/',
                                                 '.github/workflows/clients.yml', 'tests/test_android_public_release.py',
+                                                'tests/check_friends_configuration_android.py', 'tests/fixtures/friends_configuration/',
                                                 'tests/android-consolidated/', 'tests/fixtures/mobile_bootstrap/go_dispatch_test.c',
                                                 'tests/test_android_tcp_fixture.py', 'tests/test_app_vpn_fixture.py',
                                                 'tests/test_app_vpn_dns.py')) for path in paths),

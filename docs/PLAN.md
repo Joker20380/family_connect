@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_CONTINUITY_AND_SHORT_TRAFFIC_PASS / RENEWAL_OBSERVATION_PENDING.**
+**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-1_SOURCE_CHECKPOINT / VR-0_RENEWAL_OBSERVATION_PENDING.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
 Selected first task **VR-0 / OWNER continuity** depends on current finite-plan/strict-pin
 bindings, fresh RU/NL1/NL2/OWNER prestate, accepted successor primitives and owned rollback/
@@ -22,8 +22,13 @@ consumers qualified/rebound, strict material and owned timer restoration; both s
 configuration APIs and all six bounded AWG/TCP/MESH data checks pass. Original predecessor,
 NL VPN/enforcement processes and identities preserved. Next actual scheduled issuance
 through the new route is pending; current leaf/CRL27651 expires22December23:06:41UTC.
-Next development slice is Н1/Н2 regression and configuration handling; no Android129
-build/install/publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
+Н1/Н2 first source checkpoint: verified cache/network/5xx fallback,3s I/O budget,400/401/403
+classification, denial tombstones and shared floor; Auto logs skipped normals and uses12s
+normal deadlines. Tests16 adapter +104 related JVM +2 network fixtures +44 Python pass.
+Next: hard wall-clock/background refresh with late-denial cancellation,24h fast cache,
+durable denial on storage failure/restart, Н3 readiness and Д1–Д4 diagnostic lifecycle.
+Full Android/native/physical acceptance remains required; no Android129 bump/build/install/
+publication, permanent lease, cryptographic lifetime change or HA-03 cutover.
 [Execution and exact remaining gates](releases/2026-12-22-vpn-reliability.md).
 
 **AWG-TCP-RU-20261222 — owner-selected provisioning checks; CONTROL_PATH_PASS / NL2_SSH_THROTTLING / FIELD_PENDING.**

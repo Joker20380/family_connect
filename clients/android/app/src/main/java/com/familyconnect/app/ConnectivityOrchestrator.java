@@ -9,7 +9,7 @@ import java.util.List;
 final class ConnectivityOrchestrator {
     enum State { DISCONNECTED, CONNECTING, CONNECTED, RESTORING, FAILED, DISCONNECTING }
     enum Failure { CANCELLED, AUTH, CONFIGURATION, NETWORK, TRANSPORT_UNAVAILABLE, BOOTSTRAP_UNAVAILABLE, INTERNAL }
-    static final long NORMAL_TIMEOUT_MS=20000, RESTRICTED_TIMEOUT_MS=200000, CONNECT_TIMEOUT_MS=300000;
+    static final long NORMAL_TIMEOUT_MS=12000, RESTRICTED_TIMEOUT_MS=200000, CONNECT_TIMEOUT_MS=300000;
     static final int MAX_EVENTS=128, MAX_RESTORATIONS=1;
     static final int MAX_BOOTSTRAP_RECOVERIES=2;
     static final long RECOVERY_BACKOFF_MS=30000, MAX_RECOVERY_BACKOFF_MS=120000;
@@ -81,7 +81,13 @@ final class ConnectivityOrchestrator {
         if(state!=State.DISCONNECTED)return;
         started=host.now();restorations=0;failedSeries=0;bootstrapRecoveries=0;retryAt=0;requested=true;state=State.CONNECTING;emit("connect_requested",null,null);
         try { candidates=order(host.configure(configured,started+30000),preferred,lastGood);check(started+CONNECT_TIMEOUT_MS); }
-        catch(Exception|LinkageError failure) { finish(interrupted!=null?interrupted:classify(failure),false);return; }
+        catch(Exception|LinkageError failure) {
+            Failure reason=interrupted!=null?interrupted:classify(failure);
+            emit("configuration_failed",null,reason);
+            if(reason!=Failure.NETWORK){finish(reason,false);return;}
+            for(String normal:List.of("awg","tcp"))emit("candidate_skipped",normal,reason);
+            candidates=order(Collections.emptyList(),preferred,lastGood);
+        }
         run(false);
     }
     void interrupt(Failure reason) {
