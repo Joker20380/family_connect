@@ -7,6 +7,15 @@ import static org.junit.Assert.*;
 import static com.familyconnect.app.ConnectionAttempts.*;
 
 public final class ConnectionAttemptsTest {
+    @Test public void terminationActorIsBoundedAndIndependentOfFirstCause(){
+        ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("tcp","nl-amsterdam-1","WIFI",1000);
+        history.event(id,Stage.HANDSHAKE,"tcp","WIFI",Result.FAILED,Code.TLS_FAILED,Source.NONE,0,1100,100,null);
+        history.terminated(id,"tcp","WIFI",Result.CANCELLED,Code.CANCELLED,Actor.USER,1200,200);
+        JsonObject entry=history.latest(1200);assertEquals("TLS_FAILED",entry.get("first_error").getAsString());
+        assertEquals("USER",entry.getAsJsonArray("events").get(2).getAsJsonObject().get("actor").getAsString());
+        assertNotNull(online(entry));entry.getAsJsonArray("events").get(0).getAsJsonObject().addProperty("actor","USER");
+        assertThrows(IllegalArgumentException.class,()->online(entry));
+    }
     @Test public void nativeTcpCodesHaveDistinctSafeMeaning(){
         assertEquals(Code.NONE,tcpFailure(0));assertEquals(Code.NONE,tcpFailure(-1));assertEquals(Code.NONE,tcpFailure(999));
         assertEquals(Code.SERVER_NO_REPLY,tcpFailure(1));assertEquals(Code.CONNECTION_RESET,tcpFailure(2));

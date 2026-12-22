@@ -58,6 +58,22 @@ def test_native_tcp_cause_keeps_authenticated_fixed_code(setup, code):
     assert diagnostics.read(setup[3], setup[2], 1000)['report']['attempt'] == value
 
 
+@pytest.mark.parametrize('actor', ['USER', 'SYSTEM', 'SERVICE', 'ACCESS', 'UNKNOWN'])
+def test_termination_actor_is_optional_and_strict(setup, actor):
+    value = attempt()
+    value['events'][0].update(stage='TERMINATED', actor=actor)
+    submit(setup, report(version_code=129, attempt=value))
+    assert diagnostics.read(setup[3], setup[2], 1000)['report']['attempt'] == value
+
+
+@pytest.mark.parametrize('stage,actor', [('ENGINE', 'USER'), ('TERMINATED', 'private-device'), ('TERMINATED', 1)])
+def test_unknown_or_misplaced_actor_is_rejected(setup, stage, actor):
+    value = attempt()
+    value['events'][0].update(stage=stage, actor=actor)
+    with pytest.raises(ValueError):
+        submit(setup, report(version_code=129, attempt=value))
+
+
 @pytest.mark.parametrize('field,value', [('id', '192.0.2.1'), ('mode', 'custom'),
     ('gateway', '192.0.2.1'), ('network', 'private-wifi-name'), ('first_error', 'arbitrary text'),
     ('started_at_ms', True), ('events', []), ('events', [attempt()['events'][0]]*9)])

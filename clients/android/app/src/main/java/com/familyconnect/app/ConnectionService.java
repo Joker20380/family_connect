@@ -42,6 +42,7 @@ public final class ConnectionService extends Service {
     private String diagnosticAttempt="";
     private long diagnosticStarted;
     private ConnectionAttempts.Code diagnosticFailure=ConnectionAttempts.Code.NONE;
+    private volatile ConnectionAttempts.Actor diagnosticActor=ConnectionAttempts.Actor.UNKNOWN;
     private final java.util.concurrent.atomic.AtomicBoolean selectingGateway=new java.util.concurrent.atomic.AtomicBoolean();
     private volatile VpnHealth health;
     private ScheduledFuture<?> pending;
@@ -68,6 +69,7 @@ public final class ConnectionService extends Service {
         if(intent==null){stopSelf();return START_NOT_STICKY;}
         startForeground(1,notification());
         if("disconnect".equals(intent.getAction())){
+            diagnosticActor=ConnectionAttempts.Actor.USER;
             interruptWork();
             if(!claimed)ControlOperations.APP.unclaimed(operationOwner,()->{forgetRequest(this);status="off";});
             if(!started){stopSelf();return START_NOT_STICKY;}
@@ -190,10 +192,10 @@ public final class ConnectionService extends Service {
         try{ControlOperations.APP.session(operationOwner,action);}
         catch(ControlOperations.Stale ignored){/* Late callback belongs to a released service. */}
     }
-    private void interruptWork(){stopping=true;FriendsAccessAndroid configuration=configurationAccess;if(configuration!=null)configuration.cancel();AutomaticConnection connection=automaticConnection;if(connection!=null)connection.interrupt(ConnectivityOrchestrator.Failure.CANCELLED);rnsEnabled=false;ControlRnsAndroid transport=rnsCarrier;if(transport!=null)transport.cancel();VpnHealth h=health;if(h!=null)h.cancel();ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();}
+    private void interruptWork(){stopping=true;FriendsAccessAndroid configuration=configurationAccess;if(configuration!=null)configuration.cancel();AutomaticConnection connection=automaticConnection;if(connection!=null){connection.stopActor(diagnosticActor);connection.interrupt(ConnectivityOrchestrator.Failure.CANCELLED);}rnsEnabled=false;ControlRnsAndroid transport=rnsCarrier;if(transport!=null)transport.cancel();VpnHealth h=health;if(h!=null)h.cancel();ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();}
     private void cancel(){
         if(failed&&diagnosticFailure==ConnectionAttempts.Code.NONE)diagnosticFailure=ConnectionAttempts.Code.INTERNAL;
-        Diagnostics.attempt(this,diagnosticAttempt,ConnectionAttempts.Stage.TERMINATED,activeTransport,failed?ConnectionAttempts.Result.FAILED:ConnectionAttempts.Result.CANCELLED,failed?diagnosticFailure:ConnectionAttempts.Code.CANCELLED,ConnectionAttempts.Source.NONE,0,SystemClock.elapsedRealtime()-diagnosticStarted);
+        Diagnostics.terminated(this,diagnosticAttempt,activeTransport,failed?ConnectionAttempts.Result.FAILED:ConnectionAttempts.Result.CANCELLED,failed?diagnosticFailure:ConnectionAttempts.Code.CANCELLED,diagnosticActor,SystemClock.elapsedRealtime()-diagnosticStarted);
         Diagnostics.attemptState(this,diagnosticAttempt,failed?"FAILED":"DISCONNECTED");
         if(!automatic)Diagnostics.event(this,new ConnectivityOrchestrator.Event(failed?"connect_failed":"disconnected",requestedTransport,failed?(diagnosticFailure==ConnectionAttempts.Code.ACCESS_DENIED?ConnectivityOrchestrator.Failure.AUTH:ConnectivityOrchestrator.Failure.NETWORK):ConnectivityOrchestrator.Failure.CANCELLED,failed?ConnectivityOrchestrator.State.FAILED:ConnectivityOrchestrator.State.DISCONNECTED,SystemClock.elapsedRealtime()-diagnosticStarted));
         interruptWork();ConnectionTerminal.VPN.end(terminalAttempt,failed?ConnectionTerminal.Stage.FAILED:ConnectionTerminal.Stage.CANCELLED,false);status="disconnecting";healthStatus="off";
@@ -428,6 +430,7 @@ public final class ConnectionService extends Service {
     }
     private void notifyState(){TechnicalMetadataUpload.changed(this);if(!closing)getSystemService(NotificationManager.class).notify(1,notification());}
     @Override public void onDestroy(){
+        if(engine!=null&&!stopping&&!closing)diagnosticActor=ConnectionAttempts.Actor.SYSTEM;
         closing=true;rnsEnabled=false;ControlRnsAndroid transport=rnsCarrier;if(transport!=null)transport.cancel();rnsWorker.shutdownNow();
         interruptWork();
         worker.execute(()->{

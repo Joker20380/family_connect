@@ -23,4 +23,5 @@
         <item>Server response</item><item>DNS through VPN</item><item>Data transfer</item><item>Finish</item>
     </string-array>
     <string-array name="attempt_results"><item>Started</item><item>OK</item><item>Skipped</item><item>Failed</item><item>Cancelled</item></string-array>
+    <string-array name="attempt_actors"><item>Stopped by user</item><item>Stopped by Android</item><item>Stopped by app</item><item>Access revoked</item><item>Stop source unknown</item></string-array>
 </resources>

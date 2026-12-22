@@ -1,5 +1,39 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## Termination attribution checkpoint — 21:40UTC
+
+Terminal events now optionally identify USER, SYSTEM, SERVICE, ACCESS or UNKNOWN. User
+notification/UI stop, observed Android revocation/destruction and access refusal preserve
+the owning attempt; the cause remains a separate fixed code and its original first failure
+is retained. Unknown cancellation is not guessed to be a user action. The strict server
+validator accepts this optional field only on TERMINATED; old reports/journals remain
+compatible. RU/EN last-attempt rendering includes the stop origin.
+
+44 actual adapter/Java,514 Android JVM and128 Python checks pass (2 Windows deselected),
+including strict actor values/placement and first-cause retention. Debug app/instrumentation
+compile/lint pass. Evidence: actors-java-1, actors-android-1, actors-python-1 under the ignored
+task directory.18aad534f1734e7fb18bf1e42eda79b682d3a905 pushed/remote verified; hosted
+readiness wire51175789110 passed, Client builds51175789191 reached native compilation.
+No APK129, version bump, install, signing, public distribution or server schema deployment.
+Source rollback before distribution remains an ordinary revert; installed state is untouched.
+
+Read-only strict observations21:36:29 and21:37:30UTC remain COMMITTED_CLEANED_CURRENT on
+scheduled-1797966371-c865a3874b0ff7e6; latter headroom5351s, current expiry23:06:41UTC.
+These are continuity checks, not a new renewal. No forced issuance, clock/lifetime change,
+service restart or replay. Next genuine scheduler operation remains to observe.
+
+## Linux/Windows configuration defect review
+
+The same online dependency exists in reviewed source. Linux FriendsOwner.configuration
+always calls FriendsConfigurationStore.accept with an authenticated fetch; its normal Auto
+owner explicitly persists only catalog floors, not reusable device configuration. Existing
+cached-catalog regression refuses NETWORK failure. Windows FriendsOwner likewise always
+invokes the supplied fetch inside FriendsConfigurationVault.Accept before returning a grant;
+existing vault tests explicitly reject network failure with both legacy and explicit-node
+cache while preserving the encrypted bytes/floor. This is source/test evidence, not a fresh
+installed desktop outage. No desktop implementation, artifact, version or rollout is changed;
+the specification requests this separate check, while its repair scope is Android.
+
 ## Selected MESH stages and timing checkpoint — 21:35UTC
 
 MESH returns the immutable diagnostic trace alongside the exact selected readiness result.

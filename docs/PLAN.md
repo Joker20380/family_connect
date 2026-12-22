@@ -38,7 +38,8 @@ API27/API35 CI, pending. TCP session-bound native timeout/reset/refused/TLS caus
 implemented;8 real-socket/strict-TLS Go race tests,40 adapter/JVM,510 Android unit and89
 Python checks pass. Selected MESH trace/stage detail and measured normal readiness timings
 implemented;43 adapter/JVM,513 Android unit,120 Python checks and Java/lint pass. Next DATA
-probe/termination actor detail, compatible server rollout/readback and full CI. Physical
+probe, compatible server rollout/readback and full CI. Termination actor detail implemented;
+44 adapter/JVM,514 Android unit and128 Python checks pass. Physical
 baseline/Н3/native/platform/field gate remains open.
 Full Android/native/physical acceptance remains required; no Android129 bump/build/install/
 publication, permanent lease, cryptographic lifetime change or HA-03 cutover.

@@ -15,6 +15,7 @@ final class ConnectionAttempts {
         NETWORK_CHANGED, CANCELLED, INTERNAL }
     enum Result { STARTED, OK, SKIPPED, FAILED, CANCELLED }
     enum Source { NONE, SERVER, CACHE }
+    enum Actor { USER, SYSTEM, SERVICE, ACCESS, UNKNOWN }
     static final Set<String> MODES=Set.of("auto","wg","awg","tcp","restricted","none");
     static final Set<String> GATEWAYS=Set.of("nl-amsterdam-1","nl-amsterdam-2","ru","nl","UNKNOWN");
     static final Set<String> NETWORKS=Set.of("WIFI","CELLULAR","ETHERNET","VPN","NONE","UNKNOWN");
@@ -42,11 +43,16 @@ final class ConnectionAttempts {
         event.addProperty("duration_ms",Math.max(0,Math.min(86400000,duration)));event.addProperty("transport",mode(transport));
         event.add("gateway",entry.get("gateway"));event.addProperty("network",network(network));event.addProperty("result",result.name());
         event.addProperty("code",code.name());event.addProperty("source",source.name());event.addProperty("http_status",http>=100&&http<=599?http:0);
+        if(stage==Stage.TERMINATED)event.addProperty("actor",(code==Code.ACCESS_DENIED?Actor.ACCESS:code==Code.CANCELLED?Actor.UNKNOWN:Actor.SERVICE).name());
         if(counters!=null)for(String key:List.of("handshake_at_ms","rx_bytes","tx_bytes"))if(counters.containsKey(key)&&counters.get(key)!=null&&counters.get(key)>=0)event.addProperty(key,number(counters.get(key)));
         JsonArray events=entry.getAsJsonArray("events");if(events.size()==EVENTS)events.remove(0);events.add(event);
         if(result==Result.FAILED&&code!=Code.NONE&&code!=Code.CONFIG_CACHED&&code!=Code.CANCELLED&&text(entry.get("first_error")).equals("NONE"))entry.addProperty("first_error",code.name());
     }
     synchronized void state(String id,String state){JsonObject entry=current(id);if(entry!=null)entry.addProperty("state",STATES.contains(state)?state:"UNKNOWN");}
+    synchronized void terminated(String id,String mode,String network,Result result,Code code,Actor actor,long now,long duration){
+        event(id,Stage.TERMINATED,mode,network,result,code,Source.NONE,0,now,duration,null);
+        JsonObject entry=current(id);if(entry!=null&&actor!=Actor.UNKNOWN){JsonArray events=entry.getAsJsonArray("events");events.get(events.size()-1).getAsJsonObject().addProperty("actor",actor.name());}
+    }
     static Code readinessCode(String value,int http){
         switch(value){
             case "READY":return Code.NONE;
@@ -98,6 +104,7 @@ final class ConnectionAttempts {
         JsonArray events=entry.getAsJsonArray("events");require(events.size()>0&&events.size()<=maximumEvents);
         for(JsonElement raw:events){
             JsonObject event=raw.getAsJsonObject();String extra="";for(String key:List.of("handshake_at_ms","rx_bytes","tx_bytes"))if(event.has(key)){numeric(event,key,MAX_NUMBER);extra+=" "+key;}
+            if(event.has("actor")){require(text(event.get("stage")).equals("TERMINATED"));Actor.valueOf(text(event.get("actor")));extra+=" actor";}
             fields(event,"stage at_ms duration_ms transport gateway network result code source http_status"+extra);
             Stage.valueOf(text(event.get("stage")));Result.valueOf(text(event.get("result")));Code.valueOf(text(event.get("code")));Source.valueOf(text(event.get("source")));
             choice(event,"transport",MODES);choice(event,"gateway",GATEWAYS);choice(event,"network",NETWORKS);

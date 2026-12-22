@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**22 December21:40UTC — VPN-RELIABILITY-20261222: termination origin implemented; source-only.**
+Journal distinguishes USER/SYSTEM/SERVICE/ACCESS/UNKNOWN without overwriting first cause;
+manual/Auto cancellation, OS teardown and denial keep the owning attempt. Optional strict
+server field and RU/EN rendering implemented.44 adapter/JVM,514 Android unit and128 Python
+checks pass, debug app/instrumentation compile/lint pass.18aad534 pushed/remote verified;
+its hosted readiness wire contract passed, full Android native CI was in progress.
+Read-only21:37 strict material still COMMITTED_CLEANED_CURRENT, expiry23:06:41UTC;
+new scheduled operation not yet observed. DATA probe/server compatible installation and
+physical/full-CI gates remain. Android129 not built, current distribution unchanged.
+[Progress and desktop cache review](releases/2026-12-22-vpn-reliability.md).
+
 **22 December21:35UTC — VPN-RELIABILITY-20261222: selected MESH stages and measured normal readiness journal checkpoint.**
 Selected MESH fetch trace is copied with its result, never read from a later shared fetch;
 source/HTTP, verification/save timing, native start/handshake and DNS transitions enter the

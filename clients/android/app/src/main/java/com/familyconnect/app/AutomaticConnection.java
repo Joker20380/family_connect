@@ -36,6 +36,8 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     private long candidateStarted;
     private boolean candidateFailureRecorded;
     private Boolean restrictedDns;
+    private volatile ConnectionAttempts.Actor diagnosticActor=ConnectionAttempts.Actor.UNKNOWN;
+    void stopActor(ConnectionAttempts.Actor actor){if(actor!=ConnectionAttempts.Actor.UNKNOWN)diagnosticActor=actor;}
     AutomaticConnection observed(String attempt){diagnosticAttempt=attempt;return this;}
     AutomaticConnection(Context context,String country,Consumer<ConnectivityOrchestrator.Event> changed) {
         this(context,country,false,changed);
@@ -67,7 +69,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     public void pause(long millis) throws InterruptedException { Thread.sleep(millis); }
     public List<String> configure(List<String> ignored,long deadline) throws Exception {
         orchestrator.check(deadline);
-        owner.open(()->interrupt(ConnectivityOrchestrator.Failure.AUTH));ownerOpen=true;
+        owner.open(()->{diagnosticActor=ConnectionAttempts.Actor.SYSTEM;interrupt(ConnectivityOrchestrator.Failure.AUTH);});ownerOpen=true;
         orchestrator.check(deadline);
         if(restrictedOnly)return List.of();
         if(country!=null) {
@@ -203,7 +205,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         if("candidate_failed".equals(event.name)&&!candidateFailureRecorded)Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.ENGINE,event.candidate,event.failure==ConnectivityOrchestrator.Failure.CANCELLED?ConnectionAttempts.Result.CANCELLED:ConnectionAttempts.Result.FAILED,failureCode(event.failure),ConnectionAttempts.Source.NONE,0,now()-candidateStarted);
         if("connect_failed".equals(event.name)||"restoration_failed".equals(event.name)||"disconnected".equals(event.name)){
             ConnectionAttempts.Code code=failureCode(event.failure);
-            Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.TERMINATED,event.candidate,event.failure==ConnectivityOrchestrator.Failure.CANCELLED?ConnectionAttempts.Result.CANCELLED:ConnectionAttempts.Result.FAILED,code,ConnectionAttempts.Source.NONE,0,event.elapsedMs);
+            Diagnostics.terminated(context,diagnosticAttempt,event.candidate,event.failure==ConnectivityOrchestrator.Failure.CANCELLED?ConnectionAttempts.Result.CANCELLED:ConnectionAttempts.Result.FAILED,code,diagnosticActor,event.elapsedMs);
         }
         Diagnostics.event(context,event);
         if(event.failure==ConnectivityOrchestrator.Failure.AUTH||event.failure==ConnectivityOrchestrator.Failure.CONFIGURATION)

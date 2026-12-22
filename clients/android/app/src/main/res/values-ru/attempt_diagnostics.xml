@@ -23,4 +23,5 @@
         <item>Ответ сервера</item><item>DNS через VPN</item><item>Передача данных</item><item>Завершение</item>
     </string-array>
     <string-array name="attempt_results"><item>Начат</item><item>Готово</item><item>Пропущен</item><item>Ошибка</item><item>Отменён</item></string-array>
+    <string-array name="attempt_actors"><item>Остановлено пользователем</item><item>Остановлено Android</item><item>Остановлено приложением</item><item>Доступ отозван</item><item>Источник остановки неизвестен</item></string-array>
 </resources>

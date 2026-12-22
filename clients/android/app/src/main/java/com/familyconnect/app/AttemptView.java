@@ -53,6 +53,7 @@ final class AttemptView {
             text.append(" · ").append(event.get("transport").getAsString().toUpperCase(java.util.Locale.ROOT)).append(" · ").append(results[ConnectionAttempts.Result.valueOf(event.get("result").getAsString()).ordinal()]);
             text.append(" · ").append(event.get("duration_ms").getAsLong()).append(" ms");
             if(event.get("http_status").getAsInt()!=0)text.append(" · HTTP ").append(event.get("http_status").getAsInt());
+            if(event.has("actor"))text.append(" · ").append(activity.getResources().getStringArray(R.array.attempt_actors)[ConnectionAttempts.Actor.valueOf(event.get("actor").getAsString()).ordinal()]);
             if(eventCode!=ConnectionAttempts.Code.NONE)text.append("\n").append(eventCode.name()).append(" · ").append(activity.getString(message(eventCode)));
             text.append('\n');
         }

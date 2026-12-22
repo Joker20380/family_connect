@@ -41,6 +41,9 @@ final class Diagnostics {
     static void readinessAttempt(Context context,String id,JsonObject trace,long waiting){
         try{Diagnostics store=get(context);synchronized(store){store.attempts.readiness(id,trace,store.physicalNetwork(),System.currentTimeMillis(),waiting);store.saveAttempts();}}catch(Exception unavailable){}
     }
+    static void terminated(Context context,String id,String mode,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Actor actor,long duration){
+        try{Diagnostics store=get(context);synchronized(store){store.attempts.terminated(id,mode,store.physicalNetwork(),result,code,actor,System.currentTimeMillis(),duration);store.saveAttempts();}SupportAutomation.tick(context);}catch(Exception unavailable){}
+    }
     static JsonObject latestAttempt(Context context){try{Diagnostics store=get(context);synchronized(store){return store.attempts.latest(System.currentTimeMillis());}}catch(Exception unavailable){return null;}}
     private void saveAttempts()throws IOException{write(file("attempts"),attempts.encode(System.currentTimeMillis()));}
     private String physicalNetwork(){

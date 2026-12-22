@@ -65,8 +65,11 @@ def validate_attempt(attempt):
                'network': ATTEMPT_NETWORKS, 'result': {'STARTED', 'OK', 'SKIPPED', 'FAILED', 'CANCELLED'},
                'code': ATTEMPT_CODES, 'source': {'NONE', 'SERVER', 'CACHE'}}
     for event in events:
-        if not isinstance(event, dict) or not required_event <= set(event) <= required_event | counters:
+        if not isinstance(event, dict) or not required_event <= set(event) <= required_event | counters | {'actor'}:
             raise ValueError('Attempt event contract')
+        if 'actor' in event and (event['stage'] != 'TERMINATED' or not isinstance(event['actor'], str)
+                                or event['actor'] not in {'USER', 'SYSTEM', 'SERVICE', 'ACCESS', 'UNKNOWN'}):
+            raise ValueError('Attempt termination actor')
         for key, allowed in choices.items():
             if not isinstance(event[key], str) or event[key] not in allowed:
                 raise ValueError('Attempt event enum')
