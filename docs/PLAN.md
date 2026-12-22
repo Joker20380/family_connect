@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-1_DIAGNOSTICS_INSTALLED_READBACK_IN_PROGRESS / VR-0_NEW_RENEWAL_OBSERVED.**
+**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_NL_WATCHDOG_RECOVERY / VR-1_DIAGNOSTICS_ROLLED_BACK.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
 Selected first task **VR-0 / OWNER continuity** depends on current finite-plan/strict-pin
 bindings, fresh RU/NL1/NL2/OWNER prestate, accepted successor primitives and owned rollback/
@@ -54,6 +54,12 @@ in a separate archive with original retained. Independent loaded-archive and liv
 new-report200/replay403 checks pass22:08. Next: legacy live report, both-node post-renewal
 traffic/monitor readback and corrected full Android CI. Initial802bf262 CI failed missing
 DataTransferProbe control-project inclusion; corrected list and225 tests/goldenClasspath pass.
+Post-install both configuration APIs503 halted the traffic gate; exact old HTTP restored
+22:09:49 and verified, but both APIs remain503. NL units/journal independently locate both
+AWG/TCP stops and12s watchdog failures at21:01UTC, before HTTP work. Cause of simultaneous
+stall unproven. Current priority: checked coordinated recovery of existing watcher/AWG/TCP
+with protected source/unit/deny/database checks, then both APIs and traffic. Compatible
+validator is currently ROLLED_BACK; qualify its return only after a working control baseline.
 Initial install admission refused historical pending markers before effects; independent
 read confirms old HTTP. Graceful HTTP drain with preserved history qualified separately;
 full HA capture remains refused and is not part of this validator transition.

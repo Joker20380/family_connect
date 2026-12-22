@@ -1,5 +1,39 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+## HTTP rollback and independent NL watchdog outage — 22:13UTC
+
+Post-transition22:08:32–35 both configuration challenges200 but deliveries503. The all-six
+traffic driver stopped before starting any VPN probes, preserving first failures. HTTP
+rollback22:09:49 completed a successful graceful drain, removed only the exact owned drop-in
+and restarted original58c5fde9. Independent22:10:22 argv/hash read confirms rollback, PID
+3035949/invocation4b7b5629663b4fcaa9865a6ae9ff668c/zero restarts. Original archive and pending
+history retained. Old126 synthetic diagnostic canary200/replay403 passes22:10:27. Both
+configuration APIs remain503 after rollback; no new-validator deployment acceptance.
+
+Fresh NL service state identifies AWG/TCP exit21:01:16–22UTC, **before** the22:07 HTTP
+transition. Bounded20:59:30–21:02:30 journal windows show both paid-watch12s watchdog failures,
+followed by dependent engine shutdown and repeated watcher startup failures. The underlying
+simultaneous stall is unproven. HTTP source rollback cannot repair stopped VPN dependencies.
+Do not attribute the outage to the validator or claim rollback restored configuration.
+The earlier final-read comparison correctly refused NL_SERVICE_CHANGED; RU actual consumer
+mounts/sockets and active timers pass. MESH bootstrap restarted during the observed normal
+renewal21:52, so older process pins are historical, not a basis for a false preservation PASS.
+
+Fresh transport preflight independently verifies accepted gateway69f32dbf, paid archive
+f7571bd4, actual unit sources/conditions/BindsTo, immutable config/native hashes and healthy
+peer databases68 NL1/16 NL2. RuntimeMax is infinite; watchdog remains12s, no timeout increase.
+A distinct coordinated existing-unit recovery uses the retained qualified primitive with
+additional exact unit-source hashes and new one-use intents. It refuses failure latches or
+changed bytes/prestate; no replay, policy/dependency change, new code, credential rotation,
+registration reset or database restore. Recovery and subsequent configuration/real traffic
+acceptance are **in progress**, not PASS. Evidence transport-recovery-1 under the private task
+root; original failed post-diagnostics and rollback-api directories remain unchanged.
+
+The validator candidate remains staged for a later checked return after a working baseline.
+Current serving archive is the old58c5fde9, new optional attempt schema is NOT_INSTALLED.
+Android129 remains unbuilt/unsigned/uninstalled/unpublished; c9f7f7d2 source pushed/verified,
+corrected Android CI still pending. No new public links/checksums/catalogs.
+
 ## HTTP validator installed; post-transition checks in progress — 22:08UTC
 
 22:07:17UTC: HTTP-only graceful drain completed with success/exit0; installed a distinct

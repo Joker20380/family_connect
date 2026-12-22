@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**22 December22:13UTC — VPN-RELIABILITY-20261222: new HTTP validator ROLLED_BACK; separate NL watchdog outage confirmed, recovery underway.**
+Post-install configuration503 on both NLs stopped traffic checks. HTTP rolled back22:09:49
+to exact58c5fde9; PID3035949/zero restarts, owned drop-in removed, historical markers retained.
+Old126 diagnostics200/replay403 passes; both configuration APIs still503 after rollback.
+Fresh NL evidence shows AWG/TCP stopped21:01UTC, before HTTP work; both watchdog12s failures
+are recorded and watchers are in restart loops. Cause of simultaneous watchdog stall remains
+unproven; rollback did not fix that dependency outage. Preflight checks exact accepted node/
+gateway bytes, unit/dependency sources, DB quick-check and68/16 peers. Distinct coordinated
+recovery of existing watcher/AWG/TCP is underway, with deny checks and all policies intact.
+No transport traffic PASS, full Android CI or129 release claimed. c9f7f7d2 pushed/verified.
+[Failures, rollback and recovery](releases/2026-12-22-vpn-reliability.md).
+
 **22 December22:08UTC — VPN-RELIABILITY-20261222: compatible diagnostic validator INSTALLED; live new-report/replay check passes.**
 HTTP-only transition22:07:17 uses separate archivecc04e4d5, exact prior58c5fde9 preserved;
 normal drain completed cleanly and old uncertainty markers remain. Independent22:08:05
