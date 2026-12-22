@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**22 December20:00UTC — AWG-TCP-RU-20261222: current configuration path PASS; NL2 SSH throttling observed, affected Android unavailable.**
+Owner authorized checks and identifies Android/configuration-server-list failure, but
+cannot access that device now. Fresh existing-test-identity challenge/configuration200
+on both NLs; signed catalogs/profiles and expected endpoints verify, configuration1.478s/
+1.569s. Public status200/JSON, current HTTP wrapper/socket bindings through OWNER, both
+NL transports/enforcement and68/16 peer rows verify. OWNER unchanged/zero restarts.
+Separate direct NL2 admin SSH reset at19:57:29 matches a same-source server MaxStartups
+drop; a seven-record bounded window confirms local throttling without truncation.
+Effective10:30:100 limits new unauthenticated SSH sessions; this may affect registration
+through the same SSH ingress, but the affected phone's failure remains uncorrelated.
+Subsequent independent NL2 read confirms unchanged services; initial failed read retained.
+No phone/network acceptance, persistent-block or DPI diagnosis, repair, policy/restart/
+version change. OWNER still finite until23December13:00UTC. Field check and SSH-pressure
+cause/correction remain OPEN; employee assignment/implementation have not started.
+[Evidence, exact boundaries and remaining checks](releases/2026-12-22-ru-provisioning-check.md).
+
 **22 December19:21UTC — VPN-VAULT-HANDOVER-20261222: separate VPN KDBX PREPARED_NOT_SENT.**
 Owner selected all VPN-related vault contents and manual delivery. Local scope review
 accepted the project database; a separate copy with a new owner-entered password contains

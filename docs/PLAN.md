@@ -2,6 +2,26 @@
 
 ## Current engineering priority / Текущий critical path
 
+**AWG-TCP-RU-20261222 — owner-selected provisioning checks; CONTROL_PATH_PASS / NL2_SSH_THROTTLING / FIELD_PENDING.**
+Dependencies: current OWNER/HTTP consumer bindings, strict pinned RU/NL access, existing
+test identity and both selected-node catalogs. Gate for this diagnostic slice: fresh
+authenticated configuration requests, actual mounted channel attribution, service/identity
+preservation and a separate statement of affected-device evidence. Completed19:54–20:00UTC:
+both challenge/configuration200 and signed profiles pass; public status200, current HTTP
+OWNER sockets/wrapper and unchanged processes/68/16 peers verify. Initial NL2 admin SSH
+read fails before authentication; bounded journal confirms same-source MaxStartups drop
+at19:57:29, effective10:30:100. Follow-up read succeeds with unchanged services; failure kept.
+This establishes local SSH admission throttling, not the cause of the Russian Android
+error. User currently has no access to that Android; actual network/node/version and
+request outcome remain missing. Next: affected-client API/underlay/request attribution
+when available, and separately qualify the observed SSH pressure/correction before any
+policy change. No automatic repair, SSH-limit change, HA/relay or release follows.
+[Evidence and limits](releases/2026-12-22-ru-provisioning-check.md).
+[H4](handover/TASKS.md#h4--восстановить-awg-и-tcp-в-затронутой-российской-сети)
+employee assignment and implementation remain pending. Full gate remains attributable
+correction plus both protocols' real DNS/HTTPS/egress/continuity/reconnect acceptance in
+the affected network and control non-regression; configuration PASS alone does not close it.
+
 **VPN-VAULT-HANDOVER-20261222 — user-selected all-VPN vault copy; PREPARED_NOT_SENT.**
 Dependencies: owner-controlled local unlock, project-only scope review, existing KeePassXC,
 new independent delivery password. Gate met19:21UTC: separate encrypted KDBX,10 entries,
@@ -97,25 +117,6 @@ R2, lease extension, expired-predecessor restore or unrelated queued work. Prese
 failed-attempt evidence, transaction first cause and UNKNOWN/no-replay rules. AWG/TCP,
 paid enforcement, public artifacts and device registration remain unchanged.
 [Recovery and remaining gates](releases/2026-12-22-mesh-outage.md).
-
-**AWG-TCP-RU-20261222 — owner-requested employee task; SPEC_READY / ASSIGNMENT_PENDING / NOT_STARTED.**
-Later22December clarification: affected modes are AWG/TCP; the owner suspects blocking
-of laptop management. Review establishes a configuration-registration dependency through
-OWNER, distinct from direct client-to-NL VPN traffic; blocking is unproven. Owner then
-reports configuration/server-list failure. Next missing observation is the exact request
-outcome: client-to-API reachability versus backend registration failure. Cached success in
-the control network does not exclude a shared provisioning failure. No new live window,
-implementation, MESH acceptance or HA/relay continuation follows this discussion.
-[H4](handover/TASKS.md#h4--восстановить-awg-и-tcp-в-затронутой-российской-сети) takes priority
-for handover: restore both AWG and TCP in the affected Russian network while preserving
-the owner's working control network. Owner confirms server blocking excluded; selective
-tunnel/protocol filtering remains a hypothesis, not a diagnosis. Dependencies: exact
-client/network/node baseline, attributed bidirectional attempt evidence, consented tester
-and bounded owner-run field windows. Gate: demonstrated failure boundary, reviewed minimal
-correction, both protocols' real DNS/HTTPS/egress/continuity and reconnect acceptance in
-the affected network, control non-regression and cleanup. Source/unit PASS or MESH fallback
-does not close this task. This turn specifies work only: no live probe, production apply,
-phone action or access grant. H1–H3 remain proposals, not automatic prerequisites/execution.
 
 **HANDOVER-20261222 — user-selected documentation preparation; PACKAGE_READY / ASSIGNMENT_PENDING.**
 Dependencies: current source/runtime/release distinctions and existing access/custody rules.
