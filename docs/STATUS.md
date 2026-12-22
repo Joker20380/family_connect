@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**22 December13:08UTC — MESH-RECOVERY-20261222: current outage confirmed; NOT RESTORED.**
+Owner selected repair here, superseding handover execution. Fresh pinned reads show the
+OWNER lease ended07:53:59UTC (exit78), both associated RU sockets absent, renewal and
+directory-sync failing226/NAMESPACE, and both NL MESH gateways failed since10:41UTC.
+Current leaf certificates and CRL27648 expired10:38:05UTC; both directories expired
+10:38UTC. Current scheduled transaction is COMMITTED/CLEANED on all three nodes, no
+node owner; this does not make expired material usable. Unchanged strict verifier refuses
+LEAF_EXPIRED_OR_FUTURE. Local finite recovery bundle construction stopped at
+STORAGE_ADMISSION before creating a plan or applying any remote change: about10.35GiB
+available on the work volume versus the retained12GiB minimum. No gate bypass, expired
+lease extension, restart, issuance, deletion or credential change. Next: provide at least
+2GiB additional work-volume space without deleting protected state, then recheck current
+prestate and qualify expired-material recovery; transport recovery alone is insufficient.
+[Diagnosis, evidence and continuation gates](releases/2026-12-22-mesh-outage.md).
+
 **22 December — AWG-TCP-RU-20261222: employee task specified, not started.**
 Owner reports AWG/TCP unavailable in the affected Russian network but working in the
 owner's own network, and confirms server blocking excluded. This is the new owner-supplied

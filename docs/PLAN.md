@@ -2,6 +2,24 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-RECOVERY-20261222 — user-selected immediate repair; OPEN / STORAGE_BLOCKED / NOT_RESTORED.**
+This takes precedence over handover: owner says MESH is unavailable and asks to fix it here.
+Fresh22December13:03–13:08UTC reads establish expired OWNER transport, absent RU sockets,
+renewal/directory226 failures, expired leaf/CRL27648 and two failed MESH gateways. Three
+terminal archives remain verified CLEANED; strict material acceptance fails. The retained
+finite recovery builder refuses work-volume space below12GiB; no new plan or production
+effect exists. Dependency: at least2GiB additional safe free space, fresh pinned prestate,
+unchanged authority/source custody and an expired-material recovery procedure qualified
+before effects. A live-successor or directory-only recipe cannot close this incident.
+Gate: bounded new management path, all consumer namespaces verified, normal authenticated
+material renewal and current signed directories, strict three-node acceptance, both gateway
+services and fresh attributable MESH DNS/HTTPS/egress/continuity. Preserve own timer-hold
+ownership and reconcile UNKNOWN rather than replay. No expired-predecessor rollback,
+security-gate bypass, protected evidence deletion, AWG/TCP change or automatic relay/R2.
+Phone acceptance remains separate; no attached ADB device. See
+[incident checkpoint](releases/2026-12-22-mesh-outage.md). Older handover/source states below
+are not evidence of present availability.
+
 **AWG-TCP-RU-20261222 — owner-requested employee task; SPEC_READY / ASSIGNMENT_PENDING / NOT_STARTED.**
 [H4](handover/TASKS.md#h4--восстановить-awg-и-tcp-в-затронутой-российской-сети) takes priority
 for handover: restore both AWG and TCP in the affected Russian network while preserving
