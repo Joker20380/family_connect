@@ -9,7 +9,8 @@ protected UDP socket restricted to the profile endpoint and replaced on network 
 Pinned-Xray loopback acceptance passes for all5 variants ×5 cases plus network-change recovery
 through the real Android bridge host driver;100 Python,11 Java profile and12 Go race tests pass.
 Not in public129: no server, catalog, APK, publication or device change; no phone or real-network
-result. [Contract, evidence and remaining work](xhttp-implementation.ru.md).
+result. The Linux system reference is advanced only for the changed desktop profile parser; the
+accepted native closure is unchanged. [Contract, evidence and remaining work](xhttp-implementation.ru.md).
 
 **23 December00:04UTC — GITHUB-WRITE-HANDOVER-20261223: INVITED_AWAITING_ACCEPTANCE.**
 Owner-selected employee invited to the main repository with write; pending invitation
