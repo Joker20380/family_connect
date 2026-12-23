@@ -48,3 +48,8 @@ Before the service is involved, `clients/windows/Tests` runs the service's acces
 owner, pipes and supervisor against the stand-in (`FC_MESH_STAND_IN=<path>`), on any
 platform. A failure there is the stand-in's; a failure only in `session_check.py` is
 the service's or Windows'.
+
+Whether the adapter is gone is asked the way the service's cleanup asks: `Get-NetAdapter`
+from a process started for the question. A process that listed the adapter while it existed
+kept listing it as Down for 30 and for 90 seconds after Windows had removed it (measured on
+the GitHub Windows runner through .NET `NetworkInterface`); a process started later did not.

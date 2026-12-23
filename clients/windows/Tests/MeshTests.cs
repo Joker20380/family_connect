@@ -937,17 +937,16 @@ internal static class MeshTests
                 while (Listed() && clock.Elapsed < limit) await Task.Delay(100);
                 var removal = clock.Elapsed - returned;
                 bool left = Listed();
-                // The interface list of this process, which saw the adapter while it existed, and
-                // the same list read by a process started now.
+                // A process that listed the adapter while it existed can keep listing it as Down long
+                // after Windows removed it (measured on Windows Server: for 30 and for 90 seconds),
+                // while a process started later does not list it. So neither this check nor the
+                // service takes a process's own interface list as proof that the adapter is gone.
                 string own = Own();
                 string fresh = OperatingSystem.IsWindows()
                     ? Windows("@([Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() | Where-Object {$_.Name -eq '" + MeshWire.Interface +
                         "'} | ForEach-Object {$_.OperationalStatus.ToString()+'/'+$_.NetworkInterfaceType+'/'+$_.Id}) -join ','")
                     : own;
-                var lingering = clock.Elapsed;
-                limit = lingering + TimeSpan.FromSeconds(30);
-                while (Adapter() && clock.Elapsed < limit) await Task.Delay(250);
-                string views = $"this process listed it as [{during}] while connected, as [{own}] once the adapter was reported gone and as [{Own()}] {(clock.Elapsed - lingering).TotalMilliseconds:F0} ms after that; a process started then listed [{fresh}]";
+                string views = $"this process listed it as [{during}] while connected and as [{own}] once it was reported gone; a process started then listed [{fresh}]";
                 int engines;
                 try { engines = Process.GetProcesses().Count(process => process.ProcessName.StartsWith("xray", StringComparison.OrdinalIgnoreCase)); }
                 catch (Exception) { engines = -1; }
