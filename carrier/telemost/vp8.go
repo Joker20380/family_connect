@@ -2,6 +2,7 @@ package telemost
 
 import (
 	"bytes"
+	"encoding/binary"
 	"github.com/pion/webrtc/v4"
 )
 
@@ -12,7 +13,8 @@ var (
 		0x10, 0x00, 0x00, 0x47, 0x08, 0x85, 0x85, 0x88,
 		0x99, 0x84, 0x88, 0xfc,
 	}
-	// vp8Interframe is a minimal decodable VP8 interframe (17 bytes).
+	// vp8Interframe is a minimal decodable VP8 interframe (17 bytes). It heads
+	// every data frame; alone it carries nothing and receivers ignore it.
 	vp8Interframe = []byte{
 		0xb1, 0x01, 0x00, 0x08, 0x11, 0x18, 0x00, 0x18,
 		0x00, 0x18, 0x58, 0x2f, 0xf4, 0x00, 0x08, 0x00,
@@ -44,6 +46,23 @@ func decodeVP8Frame(frame []byte) ([]byte, bool) {
 	default:
 		return nil, false
 	}
+}
+
+// requestsKeyframe reports whether a compound RTCP packet carries a picture
+// loss indication (RFC 4585) or a full intra request (RFC 5104).
+func requestsKeyframe(compound []byte) bool {
+	for len(compound) >= 4 {
+		format, kind := compound[0]&0x1f, compound[1]
+		if kind == 206 && (format == 1 || format == 4) {
+			return true
+		}
+		size := 4 * (int(binary.BigEndian.Uint16(compound[2:])) + 1)
+		if size > len(compound) {
+			return false
+		}
+		compound = compound[size:]
+	}
+	return false
 }
 
 // newVP8Track creates the local VP8 track published by the carrier.
