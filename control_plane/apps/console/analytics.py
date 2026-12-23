@@ -75,7 +75,9 @@ def presence(now):
 
 
 def meter(name, value, detail='', warn=75, bad=90):
-    return dict(name=name, value=value, width=min(200, round(2 * value)) if value is not None else 0, detail=detail,
+    return dict(name=name, value=value, detail=detail,
+        # Ten blocks, a started one is lit: the same scale as the server list of the application.
+        blocks=[dict(x=index * 20, on=value is not None and value > index * 10) for index in range(10)],
         state='unknown' if value is None else 'bad' if value >= bad else 'warn' if value >= warn else 'good',
         word='нет данных' if value is None else 'критично' if value >= bad else 'высоко' if value >= warn else 'норма')
 
@@ -295,7 +297,13 @@ def live(request):
     newest = {}
     for row in recent:
         newest.setdefault(row.source, row.observed_at)
-    places = [row for row in recent if row.observed_at == newest[row.source]]
+    # The same city on two servers is one row.
+    merged = Counter()
+    for row in recent:
+        if row.observed_at == newest[row.source]:
+            merged[row.city, row.country, row.region, row.organization, row.transport] += row.clients
+    places = [dict(zip(('city', 'country', 'region', 'organization', 'transport'), key), clients=value)
+              for key, value in merged.most_common()]
     graphs = cached('live', 60, lambda: [connection_history(now, '24h'), *node_history(now, '24h')[:2]])
     return render(request, 'console/live.html', dict(section='live', production_page=True, observed_now=now, live=current,
         places=places, graphs=graphs, sources=SOURCES))

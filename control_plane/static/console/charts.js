@@ -4,7 +4,7 @@
   document.querySelectorAll('[data-epoch]').forEach(element => { element.textContent = formatTime(Number(element.dataset.epoch)) + ' UTC'; });
   if (!source) return;
   const charts = JSON.parse(source.textContent);
-  const colors = ['#0aa5c2', '#a98600', '#e23d96'];
+  const colors = ['#3fb592', '#c98a2b', '#5b8fd6'];
   const namespace = 'http://www.w3.org/2000/svg';
   function node(name, attrs, text) {
     const element = document.createElementNS(namespace, name);

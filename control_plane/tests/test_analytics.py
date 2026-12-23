@@ -133,3 +133,16 @@ def test_missing_transport_marks_the_total_as_partial(console, client):
     page = client.get('/live/')
     assert page.context['live']['total'] == 5 and page.context['live']['partial'] is True
     assert 'Неполно' in page.content.decode()
+
+
+def test_one_city_on_two_servers_is_one_row(console, client):
+    for source in ('nl-amsterdam-1', 'nl-amsterdam-2'):
+        activity.ingest(sample(source))
+    client.force_login(console)
+    places = client.get('/live/').context['places']
+    assert len(places) == 1 and places[0]['clients'] == 4
+
+
+def test_load_scale_lights_started_blocks():
+    lit = lambda value: sum(block['on'] for block in analytics.meter('Диск', value)['blocks'])
+    assert [lit(value) for value in (None, 0, 24, 58, 100)] == [0, 0, 3, 6, 10]

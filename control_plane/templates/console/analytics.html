@@ -1,5 +1,5 @@
 {% extends 'console/base.html' %}{% block title %}Аналитика{% endblock %}{% block content %}
-<div class="page-heading"><div><p class="eyebrow">СВОДКА ПО СЕТИ</p><h1>Аналитика</h1><p class="subtitle">Регионы, виды связи, нагрузка и устройства.</p></div><nav class="segments" aria-label="Период">{% for value,option in periods.items %}<a href="?period={{ value }}" {% if period == value %}aria-current="true"{% endif %}>{{ option.0 }}</a>{% endfor %}</nav></div>
+<div class="page-heading"><div><h1>Аналитика</h1><p class="subtitle">Регионы, виды связи, нагрузка и устройства.</p></div><nav class="segments" aria-label="Период">{% for value,option in periods.items %}<a href="?period={{ value }}" {% if period == value %}aria-current="true"{% endif %}>{{ option.0 }}</a>{% endfor %}</nav></div>
 <nav class="object-tabs" aria-label="Разделы"><a href="#regions">Регионы</a><a href="#links">Виды связи</a><a href="#load">Нагрузка</a><a href="#hours">Часы пик</a><a href="#fleet">Устройства</a></nav>
 <div class="section-heading" id="regions"><h2>Регионы и провайдеры</h2><span class="muted">Среднее число подключений одновременно · AWG и TCP</span></div>
 {% if regions.first and regions.first > regions.since %}<p class="notice">Города собираются с {{ regions.first|date:'d.m.Y H:i' }} UTC. Более ранних данных нет.</p>{% endif %}
