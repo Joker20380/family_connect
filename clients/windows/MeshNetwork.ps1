@@ -59,6 +59,7 @@ switch($p.operation){
   @{ready=$true} | ConvertTo-Json -Compress
  }
  'cleanup' {
+  $failure=$null
   foreach($rule in @(Get-DnsClientNrptRule | Where-Object {$_.DisplayName -eq $label})){
    if(@($rule.Namespace).Count -ne 1 -or @($rule.Namespace)[0] -ne $namespace -or (@($rule.NameServers) -join ',') -ne ($dns -join ',')){throw 'DNS rule ownership conflict'}
    Remove-DnsClientNrptRule -Name $rule.Name -Force
@@ -66,14 +67,18 @@ switch($p.operation){
   $adapter=Adapter
   if($adapter){
    $index=$adapter.ifIndex
+   # Windows may still be removing the adapter of a worker that has just ended, and its settings go
+   # with it. A failed step is therefore judged below, by whether the adapter is gone.
+   try {
    foreach($prefix in $routes){Get-NetRoute -InterfaceIndex $index -DestinationPrefix $prefix -ErrorAction SilentlyContinue | Remove-NetRoute -Confirm:$false}
    Get-NetIPAddress -InterfaceIndex $index -ErrorAction SilentlyContinue | Where-Object {$_.IPAddress -in @($local4,$local6)} | Remove-NetIPAddress -Confirm:$false
    Set-DnsClientServerAddress -InterfaceIndex $index -ResetServerAddresses
+   } catch {$failure=$_}
   }
   # The worker owns the adapter and has been stopped before this call.
   $deadline=[DateTime]::UtcNow.AddSeconds(15)
   while((Adapter) -and [DateTime]::UtcNow -lt $deadline){Start-Sleep -Milliseconds 200}
-  if(Adapter){throw 'adapter remains'}
+  if(Adapter){if($failure){throw $failure};throw 'adapter remains'}
   @{clean=$true} | ConvertTo-Json -Compress
  }
  default {throw 'invalid operation'}

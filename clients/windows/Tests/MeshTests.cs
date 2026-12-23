@@ -637,6 +637,67 @@ internal static class MeshTests
         await supervisor.Run(material, default);
         Check(supervisor.Status == ("pending", "mesh-cleanup-required", "PACKET_OR_IPC_FAILED", null), "an unexpected fault never leaves the session reported as cleanly off");
 
+        // The network drops between the uplink check and the worker's start.
+        (platform, native, supervisor) = Session();
+        using (var cancel = new CancellationTokenSource())
+        {
+            platform.Scripts.Enqueue(worker => worker.Replies.Enqueue(new(false, "DISCONNECTED", "UNDERLAY_UNAVAILABLE", null, null)));
+            platform.Scripts.Enqueue(Healthy);
+            platform.Tick = _ => { if (supervisor.Status.State == "on") cancel.Cancel(); return Task.CompletedTask; };
+            await supervisor.Run(material, cancel.Token);
+            Check(platform.Workers.Count == 2 && platform.Delays[0] == 2 && supervisor.Status == ("off", null, null, null), "an uplink lost before the worker starts is retried");
+        }
+        // The transport ends while the routes are being set: the next status names the reason.
+        foreach (var (reason, retried) in new[] { ("REMOTE_RESET", true), ("FAMILY_REJECTED", false) })
+        {
+            (platform, native, supervisor) = Session();
+            platform.Scripts.Enqueue(worker =>
+            {
+                foreach (var reply in new[] { Connecting, Packet, new(false, "FAILED", "ROUTE_ACK_REJECTED", null, null), Failed(reason) }) worker.Replies.Enqueue(reply);
+            });
+            platform.Scripts.Enqueue(worker => worker.Replies.Enqueue(Failed("RELIABLE_PROTOCOL")));
+            await supervisor.Run(material, default);
+            Check(platform.Workers.Count == (retried ? 2 : 1) && supervisor.Status.Detail == (retried ? "RELIABLE_PROTOCOL" : reason), "a transport lost during route setup keeps its own reason: " + reason);
+        }
+        (platform, native, supervisor) = Session();
+        platform.Scripts.Enqueue(worker => { worker.Replies.Enqueue(Packet); worker.Replies.Enqueue(Packet with { Ok = false, Error = "ROUTE_ACK_REJECTED" }); });
+        await supervisor.Run(material, default);
+        Check(supervisor.Status.Detail == "WORKER_PROTOCOL_REJECTED" && platform.Workers.Count == 1, "a live worker that refuses its routes is still a protocol violation");
+
+        // The worker keeps a cooldown even for a failed fetch and answers MISSING when a refresh is not required.
+        (platform, native, supervisor) = Session();
+        native.Answers["refresh"] = request => request.GetProperty("required").GetBoolean() ? Reply(1, "CHALLENGE_TEMPORARY_SERVER_FAILURE", ok: false) : Reply(1, "MISSING", ok: false);
+        await supervisor.Run(material, default);
+        Check(supervisor.Status == ("off", "mesh-recovery-exhausted", "CHALLENGE_TEMPORARY_SERVER_FAILURE", null) && platform.Delays.SequenceEqual(new double[] { 2, 4, 8, 16 }),
+            "a gateway that cannot be reached is asked in all five attempts and its reason is kept");
+
+        // The clock runs on while the computer sleeps. The sleep is not time spent waiting.
+        (platform, native, supervisor) = Session();
+        using (var cancel = new CancellationTokenSource())
+        {
+            platform.Scripts.Enqueue(Healthy);
+            platform.Scripts.Enqueue(Healthy);
+            bool linked = true;
+            int checks = 0;
+            platform.Alive = () => linked;
+            platform.Tick = current =>
+            {
+                if (current.Workers.Count == 1 && supervisor.Status.State == "on") { linked = false; current.PrepareFault = new MeshFailure("UNDERLAY_UNAVAILABLE"); }
+                else if (current.Workers.Count == 1 && supervisor.Status.Detail == "UNDERLAY_UNAVAILABLE")
+                {
+                    checks++;
+                    if (checks == 9) current.Clock += TimeSpan.FromHours(1);
+                    if (checks == 12) { linked = true; current.PrepareFault = null; }
+                }
+                else if (current.Workers.Count == 2 && supervisor.Status.State == "on") cancel.Cancel();
+                return Task.CompletedTask;
+            };
+            await supervisor.Run(material, cancel.Token);
+            var pauses = platform.Delays.Where(delay => delay != 1).Skip(1).ToArray();
+            Check(platform.Workers.Count == 2 && supervisor.Status == ("off", null, null, null) && pauses.SequenceEqual(new double[] { 2, 4, 8, 16, 30, 30, 30, 30, 30, 2, 4, 8 }),
+                "a session that slept for an hour gets its waiting time again: " + string.Join(",", pauses));
+        }
+
         Check(MeshSupervisor.IsTransient("WORKER_EXITED") && !MeshSupervisor.IsTransient("AUTHORIZATION_REJECTED"), "transient classification");
     }
 

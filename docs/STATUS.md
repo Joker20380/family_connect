@@ -14,7 +14,8 @@ with the real Telemost or a phone.
 
 **23 December 23:05 UTC — WIN-HTTP-MESH-20261223: Windows 0.2.17 with HTTP/2, HTTP/3 and MESH is MERGED to main; not built from main, signed or released.**
 Owner accepted PR 56 (head `18f25d28`) and approved publication to all Windows users on 24 December. Code review found
-eight reliability faults in the new modes, all open; none is a security fault or changes AWG, TCP or Auto. Before
+eight reliability faults in the new modes: six fixed in source, two kept open on purpose (replacing an unreadable
+HTTP profile or MESH access cache would drop rollback protection); none is a security fault or changes AWG, TCP or Auto. Before
 publication: Client builds on the merge commit, the downloaded installer checked, release `windows-v0.2.17`, catalog 13.
 Employee request: rework the Windows client, HTTP protocols and MESH first. Exact source `ffd5cb06`, branch
 `claude/project-thread-03k9f6`, PR 56. Signed activation version 3 with one protected slot
