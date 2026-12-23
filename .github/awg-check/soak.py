@@ -15,7 +15,7 @@ ROUNDS, PASSES = sys.argv[4], int(sys.argv[5])
 ADB = ['adb', '-s', 'emulator-5554']
 PILOT = 'com.familyconnect.app.pilot'
 PACKET = re.compile(r'^(\d+\.\d+) .*?IP6? (\S+)\.(\d+) > (\S+)\.(\d+): (.*)$')
-RESOLVER = re.compile(r'alidat|TCP Handshake|TLS Handshake|over TLS|TLS query result|No usable|DoT query|DnsTls|Socket failed')
+RESOLVER = re.compile(r'validat|TCP Handshake|TLS Handshake|No usable|Socket failed|1\.1\.1\.1')
 
 spec = importlib.util.spec_from_file_location('routing', ROOT/'pilot/android-app-vpn/run.py')
 routing = importlib.util.module_from_spec(spec)
@@ -60,10 +60,13 @@ def explain(log, wire):
     count = collections.Counter()
     for line in wire:
         packet = PACKET.match(line)
-        if packet and packet.group(5) in ('53', '853'):
-            count[('outside' if outside(packet.group(2)) else 'tunnel')+packet.group(5)] += 1
-    results = [re.sub(r'^.*?: ', '', line) for line in log if re.search(r'validateDnsTlsServer returned|Validation (success|failed)', line)]
-    return f'wire={dict(count)} validation={collections.Counter(results).most_common(4)}'
+        if packet and packet.group(4) == '1.1.1.1':
+            count[('ordinary' if outside(packet.group(2)) else 'tunnel')+packet.group(5)] += 1
+        # Nobody but the new layer resets a connection of the ordinary address: the real 1.1.1.1 answers there.
+        if packet and packet.group(2) == '1.1.1.1' and packet.group(3) == '853' and outside(packet.group(4)) and 'R' in packet.group(6).split(']')[0]:
+            count['resets853'] += 1
+    validated = any(re.search(r'validateDnsTlsServer returned 1 for 1\.1\.1\.1|Validation success', line) for line in log)
+    return f'wire={dict(count)} validated_outside={validated}'
 
 
 def main():
@@ -82,7 +85,7 @@ def main():
     wire = capture('wire.txt', ADB+['shell', 'su', '0', 'tcpdump', '-i', 'any', '-nn', '-tt', '-l', '-s', '120', 'port', '853', 'or', 'port', '53'])
     table, shown = collections.defaultdict(list), 0
     for number in range(PASSES):
-        for variant in ('before', 'after'):
+        for variant in ('after', 'refuse'):
             for package in (PILOT+'.test', PILOT):
                 adb('uninstall', package)
             for apk in ('app-debug.apk', 'app-debug-androidTest.apk'):
@@ -112,12 +115,16 @@ def main():
                 if fields.get('resolver', '').startswith('silent') and shown < 3:
                     shown += 1
                     print('SILENT SESSION, the phone\'s own log', *[line[:230] for line in part if RESOLVER.search(line) or re.search(r'FCSOAK +: (START|SILENT|RESULT)|Adding iface|Removing iface|Setting DNS servers', line)][:90], sep='\n  ')
-                    print('SILENT SESSION, port 853', *[line[:170] for line in seen if PACKET.match(line).group(5) == '853' or PACKET.match(line).group(3) == '853'][:60], sep='\n  ')
-                    print('SILENT SESSION, port 53', *[line[:150] for line in seen if '853' not in (PACKET.match(line).group(5), PACKET.match(line).group(3))][:40], sep='\n  ')
+                    print('SILENT SESSION, port 853', *[line[:170] for line in seen if '1.1.1.1.853' in line][:70], sep='\n  ')
+                    print('SILENT SESSION, port 53', *[line[:150] for line in seen if '1.1.1.1.53:' in line][:40], sep='\n  ')
                     print('SILENT SESSION, resolver state', *[line.split('DUMP ', 1)[1][:200] for line in part if 'DUMP ' in line][:140], sep='\n  ', flush=True)
     for (mode, load, variant), rows in sorted(table.items(), key=str):
         handshakes = [int(row['handshake_ms']) for row in rows if 'handshake_ms' in row]
         silent = [int(row['silent_ms']) for row in rows if row.get('resolver', '').startswith('silent')]
+        if mode.endswith('-start'):
+            print(f'SUMMARY api={API} mode={mode} variant={variant} starts={len(rows)} errors={sum("error" in row for row in rows)} connected_ms={sorted(handshakes)} '
+                  + ' '.join(f'{name}={[row.get(name) for row in rows]}' for name in ('during', 'hung', 'failed', 'longest_ms', 'fresh', 'repeated')), flush=True)
+            continue
         print(f'SUMMARY api={API} mode={mode} load={load} variant={variant} sessions={len(rows)} errors={sum("error" in row for row in rows)} '
               f'handshake_ms median={statistics.median(handshakes) if handshakes else None} max={max(handshakes, default=None)} '
               f'dns_silent={len(silent)} silent_ms={silent}', flush=True)

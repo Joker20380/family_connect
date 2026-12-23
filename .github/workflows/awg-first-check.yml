@@ -16,15 +16,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [before, after]
+        variant: [after, refuse]
     steps:
       - uses: actions/checkout@v4
-      - name: The start of AWG as it is in main
-        if: matrix.variant == 'before'
+      - name: Without the layer that refuses old connections
+        if: matrix.variant == 'after'
         run: |
-          git fetch --quiet --depth 1 origin 64defed7baca079ecaba67f94148dae428b1cae5
-          git checkout --quiet FETCH_HEAD -- pilot/android-awg/build.py clients/android/app/src/main/java/com/familyconnect/app/AutomaticNormalEngine.java
-          git -c user.name=check -c user.email=noreply@anthropic.com commit --quiet -m 'The start of AWG as it is in main'
+          git fetch --quiet --depth 1 origin 1ef022c2840d53370aa5f762e87ff9535622e884
+          git checkout --quiet FETCH_HEAD -- pilot/android-awg/build.py pilot/android-restricted/provenance.py clients/android/app/src/main/java/com/familyconnect/app/AutomaticNormalEngine.java
+          git -c user.name=check -c user.email=noreply@anthropic.com commit --quiet -m 'Without the layer that refuses old connections'
           git show --stat --format=%s HEAD
       - uses: actions/setup-java@v4
         with:
@@ -70,8 +70,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: 27, target: default}
-          - {api: 28, target: default}
           - {api: 29, target: google_apis}
           - {api: 30, target: google_apis}
           - {api: 31, target: google_apis}
@@ -105,4 +103,4 @@ jobs:
           target: ${{ matrix.target }}
           disable-animations: true
           emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -dns-server 1.1.1.1
-          script: python3 -u .github/awg-check/soak.py ${{ matrix.api }} "$RUNNER_TEMP/builds" "$RUNNER_TEMP/soak" 5 2
+          script: python3 -u .github/awg-check/soak.py ${{ matrix.api }} "$RUNNER_TEMP/builds" "$RUNNER_TEMP/soak" 41 2
