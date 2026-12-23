@@ -36,10 +36,17 @@ final class WaitingDns {
     private static final int WORKERS=8,TRIES=4,FIRST_MS=1000,PROBE_MS=2500,MAX_ANSWER=1232;
     private static final byte[] SERVER={10,79,0,1};
     private final LongSupplier clock;
+    private final boolean ipv4Only;
     private final Map<List<Byte>,Question> questions=new LinkedHashMap<>();
     private Thread reader;
     private FileDescriptor stop,stopped;
-    WaitingDns(LongSupplier clock){this.clock=clock;}
+    /**
+     * Before version 9 Android makes a new network of every interface, and it asks for the IPv4 address of a name only after
+     * the answer about the IPv6 one. If that answer comes from the tunnel, the network of the question is already gone and
+     * the application is left without the IPv4 address. With {@code ipv4Only} such a phone hears at once that a name has no
+     * IPv6 address, so that the question for the IPv4 one is there when the tunnel begins to answer.
+     */
+    WaitingDns(LongSupplier clock,boolean ipv4Only){this.clock=clock;this.ipv4Only=ipv4Only;}
 
     /** Reads the blocking interface until {@link #finish}; whatever is not a question is dropped, as before. */
     void listen(FileDescriptor tun){
@@ -56,7 +63,8 @@ final class WaitingDns {
                     if(end.revents!=0||(traffic.revents&OsConstants.POLLIN)==0)return;
                     int length=0;
                     try{length=Os.read(tun,packet,0,packet.length);}catch(ErrnoException failed){if(failed.errno!=OsConstants.EAGAIN)return;}
-                    keep(packet,length);
+                    byte[] immediate=keep(packet,length);
+                    if(immediate!=null)Os.write(tun,immediate,0,immediate.length);
                 }
             }catch(ErrnoException|IOException gone){}
         },"fc-waiting-dns");
@@ -73,16 +81,27 @@ final class WaitingDns {
     }
     private static void close(FileDescriptor descriptor){try{Os.close(descriptor);}catch(ErrnoException gone){}}
 
-    synchronized void keep(byte[] packet,int length){
-        if(length<28+17||length>28+512||packet[0]!=0x45||number(packet,2)!=length||(number(packet,6)&0x3fff)!=0||packet[9]!=17)return;
-        if(!Arrays.equals(Arrays.copyOfRange(packet,16,20),SERVER)||number(packet,22)!=53||number(packet,24)!=length-20)return;
+    /** Remembers a question. Returns the packet that answers it at once, if it does not have to wait. */
+    synchronized byte[] keep(byte[] packet,int length){
+        if(length<28+17||length>28+512||packet[0]!=0x45||number(packet,2)!=length||(number(packet,6)&0x3fff)!=0||packet[9]!=17)return null;
+        if(!Arrays.equals(Arrays.copyOfRange(packet,16,20),SERVER)||number(packet,22)!=53||number(packet,24)!=length-20)return null;
         // A single question, not an answer.
-        if((packet[30]&0x80)!=0||number(packet,32)!=1)return;
+        if((packet[30]&0x80)!=0||number(packet,32)!=1)return null;
         byte[] client={packet[12],packet[13],packet[14],packet[15],packet[20],packet[21]};
+        Question question=new Question(client,Arrays.copyOfRange(packet,28,length),clock.getAsLong());
+        if(ipv4Only){byte[] none=noIpv6(question.query);if(none!=null)return reply(question,none);}
         // Android repeats a question from the same port with the same number.
         List<Byte> key=new ArrayList<>();for(byte value:client)key.add(value);key.add(packet[28]);key.add(packet[29]);
         if(questions.size()>=LIMIT&&!questions.containsKey(key))questions.remove(questions.keySet().iterator().next());
-        questions.putIfAbsent(key,new Question(client,Arrays.copyOfRange(packet,28,length),clock.getAsLong()));
+        questions.putIfAbsent(key,question);return null;
+    }
+    /** The answer "this name has no such address" to a question for an IPv6 address, or nothing for any other question. */
+    private static byte[] noIpv6(byte[] query){
+        int name=12;while(name<query.length&&query[name]!=0)name+=1+(query[name]&255);
+        int end=name+5;if(end>query.length||number(query,name+1)!=28)return null;
+        byte[] answer=Arrays.copyOf(query,end);
+        answer[2]|=(byte)0x80;answer[3]=(byte)0x80; // An answer without an error, from a server that asks others.
+        Arrays.fill(answer,6,12,(byte)0);return answer;
     }
     /** The questions that somebody still waits for, the newest first. */
     private synchronized List<Question> take(){

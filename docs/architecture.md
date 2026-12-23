@@ -369,7 +369,9 @@ once, names of that fraction of a second still use the ordinary DNS. While Auto 
 the settings server, before MESH and after every failure the guard names `10.79.0.1`, and
 `WaitingDns` keeps up to 64 questions in memory for ten seconds until the first checked
 tunnel answers them. On Android 9 the guard names it from the start: a VPN whose first
-interface has no DNS server never gets one there. MESH attaches to that guard instead of
+interface has no DNS server never gets one there. Before Android 9 every interface is a new
+network and the IPv4 question follows the IPv6 answer, so `WaitingDns` answers IPv6 questions
+there at once with "no address". MESH attaches to that guard instead of
 replacing it. AWG and TCP read the interface only once they can carry its packets; what
 the phone sent earlier waits in the interface. `VpnHealth` repeats the first question of a
 start, because it can leave while Android still replaces the interface.
