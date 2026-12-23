@@ -3,6 +3,7 @@ from . import views
 from . import observability
 from . import objects
 from . import support
+from . import analytics
 from . import system_messages
 
 app_name = 'console'
@@ -19,6 +20,8 @@ urlpatterns = [
     path('observability/', observability.overview, name='observability'),
     path('inventory/', objects.devices, name='inventory'),
     path('inventory/<str:pseudonym>/', objects.device, name='inventory_device'),
+    path('live/', analytics.live, name='live'),
+    path('analytics/', analytics.analysis, name='analysis'),
     path('servers/', objects.servers, name='servers'),
     path('servers/<str:source>/', objects.server, name='server'),
     path('events/', objects.events, name='events'),

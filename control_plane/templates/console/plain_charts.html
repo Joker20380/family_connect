@@ -1,0 +1,2 @@
+{{ graphs|json_script:'charts-data' }}
+<div class="chart-grid">{% for graph in graphs %}<section class="panel chart-card"><div class="panel-heading"><h3>{{ graph.title }}</h3><span class="muted">{{ graph.unit }}</span></div><div class="chart" data-chart="{{ forloop.counter0 }}" role="group" aria-label="{{ graph.title }}"></div><p class="chart-tooltip" aria-live="polite">Наведите на график, чтобы увидеть значения.</p></section>{% endfor %}</div>

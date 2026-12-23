@@ -2,7 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
-**OWNER-SUCCESSOR-20261223 — owner-selected continuity; INSTALLED, deadline24December13:49:59UTC.**
+**PANEL-ANALYTICS-20261223 — owner-selected; INSTALLED on the owner laptop.**
+Dependencies: the local panel and read-only SSH pins. Gate: suite equal to the old image except new passing
+tests, backup restored, both pages answer on live data: MET. Remaining: first real city rows, owner review,
+scanner threshold on more TCP clients, application text about the city, console rebinding before HA-02 resumes.
+[Record](releases/2026-12-23-panel-analytics.md).
+
+**OWNER-SUCCESSOR-20261223-2 — owner-selected continuity; INSTALLED, deadline24December20:09:59UTC.**
+Gate: configuration, AWG and TCP on both NLs and MESH NL1 PASS; MESH NL2 first check FAILED and is
+retained, one declared window passed. Remaining: observe a scheduled renewal through the new route;
+another finite successor before the deadline or the owner's permanent custody decision; NL2 MESH
+loss needs its own selected task.
+[Record](releases/2026-12-23-owner-successor-2.md).
+
+**OWNER-SUCCESSOR-20261223 — owner-selected continuity; COMPLETE, SUPERSEDED by the second successor.**
 Dependencies met: live predecessor, strict current material, receipt-bound MESH pin transition.
 Gate: configuration, AWG and TCP on both NLs and a genuine scheduled renewal PASS; MESH NL1 PASS;
 MESH NL2 first check FAILED and is retained, a declared window passed with almost no latency margin.
@@ -33,7 +46,16 @@ physical tests remain owner-deferred. No additional queued work is automatically
 [Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·
 [Boot recovery procedure](operators/mesh-boot-recovery.md).
 
-**REL-ANDROID131-20261223 — owner-selected build with the AWG/TCP settings fix; SOURCE_CANDIDATE.**
+**REL-ANDROID132-20261223 — owner-selected build with PR54; TEST_LINK_PUBLIC, not advertised.**
+Done: PR54 reviewed and merged by the employee; exact-source Android CI; artifact and payload
+verified; local signing with the existing67a90d1b certificate. Do not sign these bytes again.
+Installed on the owner phone and downloadable by direct link since20:41UTC.
+Next: owner and outside testers: five AWG starts, ten minutes
+of sleep in AWG and TCP, one MESH start. The paid descriptor, catalog and
+invitations need their own selection after these results.
+[Candidate](releases/2026-12-23-android132-candidate.md).
+
+**REL-ANDROID131-20261223 — SUPERSEDED by132, do not sign; SOURCE_CANDIDATE.**
 Dependency met: PR52 reviewed, merged and green. Gate: exact-source Android CI; downloaded unsigned
 ARM64 APK matches its CI receipt, package/version/API27+/16KiB alignment verified; local signing with
 the existing67a90d1b certificate, payload unchanged. The owner enters the vault password locally.
