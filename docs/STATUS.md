@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+**23 December14:10UTC — REL-ANDROID131-20261223: SOURCE_CANDIDATE; not built, signed or public.**
+Version0.1.18-beta131/code131 on merged PR52 (main5f7f40ab, its CI passed): the AWG/TCP settings
+request that never left the phone in129/130 is fixed; all130 changes are included. The review found
+no path back to the old lock wait and no weakened TLS/device/signature/denial check.48 contract tests
+pass; the exact-source Android CI is required next. Candidate130 is superseded and should not be
+signed. Public/invitation129 and catalog10 unchanged; no phone result.
+[Candidate, review and next steps](releases/2026-12-23-android131-candidate.md).
+
 **23 December12:09UTC — MESH-BOOT-RECOVERY-20261223: RECOVERED / BOTH_NL_BOUNDED_DATA_PASS.**
 Both MESH units were disabled at boot; accepted units are now enabled and active.
 Qualified canonical frame build3730ca99/source8216779f is installed on NL2 and NL1,
@@ -47,8 +55,8 @@ Installed over the previous version on one API 33 phone, history kept. Four MESH
 does not explain them. Two AWG attempts on cached settings got no reply either; cause open. Separate app
 bug in both 129 and 130: the AWG/TCP settings request waits for a lock held by the connection attempt
 itself and never leaves the phone; correction in PR52.
-HTTP/2 and HTTP/3 are in main but not in 130. The next APK is code 131 and needs PR52. Public/invitation
-129 and catalog 10 unchanged.
+HTTP/2 and HTTP/3 are in main but not in 130. Superseded by 131 above; 130 was already signed when that entry
+was written. Public/invitation 129 and catalog 10 unchanged.
 [Candidate, signature and phone result](releases/2026-12-23-android130-candidate.md).
 
 **23 December11:35UTC — MESH-BOOT-RECOVERY-20261223: BOOT_FIXED / NL2_DATA_GATE_FAILED.**

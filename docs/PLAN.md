@@ -25,13 +25,20 @@ physical tests remain owner-deferred. No additional queued work is automatically
 [Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·
 [Boot recovery procedure](operators/mesh-boot-recovery.md).
 
-**REL-ANDROID130-20261223 — SIGNED_NOT_PUBLIC; phone acceptance FAILED, publication NOT selected.**
+**REL-ANDROID131-20261223 — owner-selected build with the AWG/TCP settings fix; SOURCE_CANDIDATE.**
+Dependency met: PR52 reviewed, merged and green. Gate: exact-source Android CI; downloaded unsigned
+ARM64 APK matches its CI receipt, package/version/API27+/16KiB alignment verified; local signing with
+the existing67a90d1b certificate, payload unchanged. The owner enters the vault password locally.
+Then a phone check of an AWG start without saved settings. Exact paid descriptor, public files,
+catalog and invitations need their own selection.
+[Candidate](releases/2026-12-23-android131-candidate.md).
+
+**REL-ANDROID130-20261223 — SIGNED_NOT_PUBLIC; phone acceptance FAILED; SUPERSEDED by 131, do not publish.**
 Signed locally with the existing 67a90d1b certificate, installed over the previous version on one phone.
 Gate not met: MESH and AWG got no server reply (causes open), and in both 129 and 130 the AWG/TCP settings
-request never leaves the phone. Do not publish 130. Next: PR52 for the settings request; attribution of
-the MESH failure, starting with a repeat against the restored NL1; then code 131 from main with its own CI
-receipt, signature and the same phone gate. The exact paid descriptor, public files/catalog/invitations and
-the PR46/PR49 server rollout need their own selection.
+request never leaves the phone (fixed in 131). Next: attribution of the MESH and AWG failures, starting with
+a repeat against the restored NL1; 131 has to pass the same phone gate. The exact paid descriptor, public
+files/catalog/invitations and the PR46/PR49 server rollout need their own selection.
 [Candidate and remaining checks](releases/2026-12-23-android130-candidate.md).
 
 **GITHUB-WRITE-HANDOVER-20261223 — invitation SENT; acceptance PENDING.**
