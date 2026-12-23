@@ -131,6 +131,29 @@ def test_refused_installation_is_not_repeated(tmp_path, monkeypatch, answer, err
     assert len(installs()) == 1
 
 
+def test_failed_instrumentation_is_explained_in_the_job_log(monkeypatch, capsys):
+    module = load('run')
+    test = 'serviceConnectPendingAndResumeUseDifferentSnapshots'
+    log = ['12-23 03:20:00.000 I/chatty  (  1): unrelated']*3
+    log += [f'12-23 03:21:{number % 60:02}.000 D/ConnectivityService(  500): event {number}' for number in range(300)]
+    log += [f'12-23 03:22:00.000 E/TestRunner( 900): failed: {test}(com.familyconnect.app.AppVpnRuntimeTest)',
+            '12-23 03:22:09.000 D/ConnectivityService(  500): after the failure']
+    monkeypatch.setattr(module, 'ask', lambda adb, query: '\n'.join(log))
+    module.report_failure(['adb'], f"""INSTRUMENTATION_STATUS: test={test}
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+There was 1 failure:
+1) {test}(com.familyconnect.app.AppVpnRuntimeTest)
+java.lang.AssertionError: State timeout: checking {'A'*80}
+FAILURES!!!
+INSTRUMENTATION_CODE: -1
+""")
+    report = capsys.readouterr().out
+    assert report.startswith('INSTRUMENTATION_RESULT:') and 'State timeout: checking [redacted]' in report
+    assert report.count(test) == 2 and 'event 299' in report
+    assert 'unrelated' not in report and 'event 100\n' not in report and 'after the failure' not in report
+
+
 def test_ci_retains_per_app_setup_and_service_failure_evidence():
     workflow = (ROOT/'.github/workflows/clients.yml').read_text()
     for api in (35, 27, 28, 31):
