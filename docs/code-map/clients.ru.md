@@ -214,6 +214,9 @@ stay terminal; runtime adapter samples evidence once before cleanup.
 `AutomaticConnection` — adapter/lifecycle host на existing ConnectionService worker;
 `AutomaticVpnOwner` — full-route guard и TUN handover в existing TcpVpnService;
 `AutomaticNormalEngine` — existing AWG JNI/NativeTcp без второго service owner.
+Общая библиотека AWG/TCP: `pilot/android-awg/build.py`; `protect-bind.go` выводит сокеты из-под VPN до
+первого пакета, `refuse-tun.go` сразу отклоняет пакеты с адресов вне профиля, `go-boottime.patch` — часы,
+которые идут во сне телефона. [Причины и измерения](../releases/2026-12-23-awg-start-and-sleep.ru.md).
 `RestrictedTunnelEngine` поддерживает shared-owner mode; native → `wholedevice.OpenCached`
 получает свежий BOOT-1 descriptor без fake control probe. Main/Friends default Auto,
 manual diagnostics и managed recovery сохранены. Private bounded events не содержат

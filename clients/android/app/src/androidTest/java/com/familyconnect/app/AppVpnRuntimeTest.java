@@ -100,6 +100,72 @@ public class AppVpnRuntimeTest {
             pair(AppVpnPolicy.Mode.INCLUDE,"VPN_TCP");
         }finally{engine.down();owner.close();helper.clean();receipt("owner-health");}
     }
+    /** Android gives this application to a new VPN some time after the start; its packets then leave from the address of that VPN. */
+    private void captured(String address)throws Exception{
+        String own="";long until=SystemClock.elapsedRealtime()+5000;
+        while(!own.equals(address)&&SystemClock.elapsedRealtime()<until){
+            // Connecting a datagram socket sends nothing: it only asks the system for the way.
+            try(java.net.DatagramSocket socket=new java.net.DatagramSocket()){socket.connect(new java.net.InetSocketAddress("1.1.1.1",53));own=socket.getLocalAddress().getHostAddress();}
+            catch(java.net.SocketException changing){own="";}
+            if(!own.equals(address))SystemClock.sleep(10);
+        }
+        assertEquals("Android did not give the application to the VPN",address,own);
+    }
+    /** AWG repeats a lost first handshake only after five seconds, so an answer before that belongs to the first one. */
+    private void firstHandshake(String start,TunnelEngine engine)throws Exception{
+        long started=SystemClock.elapsedRealtime();
+        while(!engine.handshakeConfirmed()&&SystemClock.elapsedRealtime()-started<4000)SystemClock.sleep(20);
+        boolean confirmed=engine.handshakeConfirmed();
+        results.put(new JSONObject().put("scope","first AWG handshake").put("start",start).put("confirmed",confirmed).put("elapsed_ms",SystemClock.elapsedRealtime()-started));
+        assertTrue("The first AWG handshake was lost: "+start,confirmed);
+    }
+    @Test public void awgConnectsWithItsFirstHandshake()throws Exception{
+        org.junit.Assume.assumeTrue("Dedicated fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
+        prepare();AppVpnAndroid everything=new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL));
+        String profile=ProfileValidator.validate(AwgRuntimeTest.profile(Transport.AWG),Transport.AWG);
+        try{
+            // Auto: the blocking VPN already captures this application when AWG starts, as after a request for the settings.
+            AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
+            AutomaticNormalEngine automatic=new AutomaticNormalEngine(context,owner,Transport.AWG);
+            try{owner.open(()->{});captured("10.79.0.2");automatic.up(profile);firstHandshake("auto",automatic);}finally{automatic.down();owner.close();helper.clean();}
+            // Manual: Android begins to capture it at some moment of the start.
+            TunnelEngine manual=TunnelEngine.create(context,Transport.AWG,up->{},everything);
+            try{manual.up(profile);firstHandshake("manual",manual);}finally{manual.down();helper.clean();}
+        }finally{receipt("awg-handshake");}
+    }
+    /** Sends from an address that the AWG server does not accept; the phone has to learn it at once, not after a timeout. */
+    private void refused(String start,java.net.InetAddress source,String destination)throws Exception{
+        for(boolean datagram:new boolean[]{false,true}){
+            long started=SystemClock.elapsedRealtime();String answer="none";
+            java.net.InetSocketAddress target=new java.net.InetSocketAddress(java.net.InetAddress.getByName(destination),853),own=new java.net.InetSocketAddress(source,0);
+            try{
+                if(datagram)try(java.net.DatagramSocket socket=new java.net.DatagramSocket(own)){
+                    socket.connect(target);socket.setSoTimeout(4000);socket.send(new java.net.DatagramPacket(new byte[]{1},1));socket.receive(new java.net.DatagramPacket(new byte[1],1));
+                }else try(java.net.Socket socket=new java.net.Socket()){socket.bind(own);socket.connect(target,4000);}
+                answer="connected";
+            }catch(java.net.PortUnreachableException|java.net.ConnectException immediate){answer="refused";}
+            catch(java.net.SocketTimeoutException silence){answer="silence";}
+            long elapsed=SystemClock.elapsedRealtime()-started;
+            results.put(new JSONObject().put("scope","AWG refuses what the server would drop").put("start",start).put("source",source==null?"IPv6":"ordinary network").put("udp",datagram).put("answer",answer).put("elapsed_ms",elapsed));
+            assertEquals(results.toString(),"refused",answer);assertTrue(results.toString(),elapsed<2000);
+        }
+    }
+    @Test public void awgRefusesOldConnectionsAtOnce()throws Exception{
+        org.junit.Assume.assumeTrue("Dedicated fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
+        prepare();AppVpnAndroid everything=new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL));
+        android.net.ConnectivityManager manager=context.getSystemService(android.net.ConnectivityManager.class);
+        java.net.InetAddress ordinary=manager.getLinkProperties(manager.getActiveNetwork()).getLinkAddresses().stream().map(android.net.LinkAddress::getAddress).filter(address->address instanceof java.net.Inet4Address).findFirst().get();
+        String profile=AwgRuntimeTest.profile(Transport.AWG),ipv4=profile.replace(", fd78:92::4/128","");assertNotEquals(profile,ipv4);
+        try{
+            AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
+            AutomaticNormalEngine automatic=new AutomaticNormalEngine(context,owner,Transport.AWG);
+            // The profile without an IPv6 address: the phone gets one in Auto, but the server knows nothing about it.
+            try{owner.open(()->{});automatic.up(ProfileValidator.validate(ipv4,Transport.AWG));captured("10.78.0.4");refused("auto",ordinary,"1.1.1.1");refused("auto",null,"2606:4700:4700::1111");}
+            finally{automatic.down();owner.close();helper.clean();}
+            TunnelEngine manual=TunnelEngine.create(context,Transport.AWG,up->{},everything);
+            try{manual.up(ProfileValidator.validate(profile,Transport.AWG));captured("10.78.0.4");refused("manual",ordinary,"1.1.1.1");}finally{manual.down();helper.clean();}
+        }finally{receipt("awg-refusal");}
+    }
     @Test public void independentUidsUseRealBuildersAndTraffic()throws Exception{
         org.junit.Assume.assumeTrue("Dedicated distinct-UID routing fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
         prepare();AppVpnStore settings=new AppVpnStore(context);AppVpnPolicy previous=settings.read();

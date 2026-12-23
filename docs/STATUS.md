@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**23 December 18:45UTC — AWG-START-SLEEP-20261223: three AWG faults of the Android application fixed, SOURCE + EMULATOR only.**
+The first handshake left before `VpnService.protect` and was lost in the application's own tunnel
+(37 of240 starts, five seconds each); now the native start protects its sockets before the first
+packet (1 of1464 lost). Connections of the ordinary address were dropped in silence by the AWG
+server, so Android's DNS over TLS hung for10 to over150 seconds (7 of652 manual starts); now they
+are refused at once (0 of492). The Go clock stood still while the phone slept, so AWG trusted an
+expired key and nothing loaded for15 seconds; AWG and TCP now use CLOCK_BOOTTIME (0.04 seconds
+in a virtual machine that really sleeps). This explains the red `independentUidsUseRealBuildersAndTraffic`
+on Android12. Access checks, encryption, key lifetime, servers and versions are unchanged. All
+versions up to131 have the faults. Not checked on a phone. Open: DNS asked in the first moment
+of Auto still waits5 to10 seconds. [Causes, figures and phone check](releases/2026-12-23-awg-start-and-sleep.ru.md).
+
 **23 December14:23UTC — OWNER-SUCCESSOR-20261223: INSTALLED; new deadline24December13:49:59UTC.**
 Finite successor `recovery-20261223-135827-d7e9c1eb` replaces the route expiring today20:09:59UTC;
 four consumers rebound, own timers restored, ordinary scheduled renewal through it succeeded

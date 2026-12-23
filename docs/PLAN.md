@@ -101,6 +101,13 @@ change, UDP-blocked fallback to h2); Auto ordering; QUIC failure causes in diagn
 activation version3; field measurement. Published129 and catalog10 are unchanged.
 [Contract and remaining work](xhttp-implementation.ru.md).
 
+**AWG-START-SLEEP-20261223 — first AWG handshake, DNS after the start and the sleep of the phone; SOURCE_CHECKPOINT, application build NOT_STARTED.**
+Next, each with its own gate: review; the application build after131; on a phone five AWG starts in a
+row that connect in a fraction of a second, then a page that opens at once after ten minutes with the
+screen off, in AWG and in TCP. A separate change has to answer DNS in the first moment of Auto, which
+waits5 to10 seconds. No server or catalog change. Rollback is the previous application build.
+[Causes, figures and phone check](releases/2026-12-23-awg-start-and-sleep.ru.md).
+
 **MESH-SEED-DIAGNOSTICS-20261223 — reason of an unanswered MESH start in the phone export; SOURCE_CHECKPOINT, application build NOT_STARTED.**
 Follows the failed phone check of130 on23 December. Next, each with its own gate: review; the
 application build after131; one MESH start on a phone with `seed_room.state` ANSWERED in its

@@ -77,7 +77,9 @@ def test_only_existing_service_owns_automatic_tuns():
     assert '.allowBypass(' not in policy
     engine = source('AutomaticNormalEngine')
     assert 'new GoBackend(' not in engine and 'GoBackend.awgTurnOn' in engine
-    assert 'ParcelFileDescriptor.dup' in engine and '.protect(socket4)' in engine
+    # The native start protects its sockets before the first packet (pilot/android-awg/protect-bind.go).
+    assert 'ParcelFileDescriptor.dup' in engine and '.detachFd(),settings,' in engine
+    assert 'TextUtils.join(",",config.getInterface().getAddresses()),owner.service());' in engine
     assert 'NativeTcp.start(owner.replace(builder).getFd(),profile,owner.service())' in engine
     assert 'stopSelf' not in engine
     assert 'if(awg<0)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.INTERNAL)' in engine
