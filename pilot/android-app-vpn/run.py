@@ -8,6 +8,35 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+INSTALL_TIMEOUT = 90
+
+
+def report_device(adb):
+    """Print what a hung installation left behind; every query is bounded because adb itself may be stuck."""
+    for query in (['shell', 'getprop', 'sys.boot_completed'], ['shell', 'dumpsys', 'package', 'installs'],
+                  ['logcat', '-d', 'PackageManager:V', 'PackageInstaller:V', 'DefContainer:V', 'installd:V',
+                   'dex2oat:V', 'ActivityManager:I', 'Watchdog:V', '*:S']):
+        try:
+            result = subprocess.run(adb+query, capture_output=True, text=True, errors='replace', timeout=20)
+            state = (result.stdout+result.stderr)[-6000:].strip()
+        except subprocess.TimeoutExpired:
+            state = 'no answer'
+        print(' '.join(['adb', *query[:4]])+':\n'+state, flush=True)
+
+
+def install(adb, apk, flags):
+    """Install one fixture APK. A refusal fails at once; only an attempt without any answer is repeated, once."""
+    for _ in range(2):
+        try:
+            answer = subprocess.check_output(adb+['install', *flags, str(apk)], text=True, timeout=INSTALL_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            print(f'adb install {apk.name}: no answer in {INSTALL_TIMEOUT} s', flush=True)
+            report_device(adb)
+            continue
+        if 'Success' not in answer:
+            raise RuntimeError('Fixture installation failed')
+        return
+    raise RuntimeError('Fixture installation hung twice; see the device state above')
 
 
 def collect_receipts(adb, output, names):
@@ -68,8 +97,7 @@ def main():
             apks[0] = args.baseline_apk.resolve(strict=True)
         for index, apk in enumerate(apks):
             flags = ['-r', '-d'] if args.baseline_apk and index == 0 else ['-r']
-            if 'Success' not in run(adb+['install', *flags, str(apk)], timeout=90):
-                raise RuntimeError('Fixture installation failed')
+            install(adb, apk, flags)
         run(adb+['push', str(apks[2]), '/data/local/tmp/fc-app-probe-alpha.apk'])
         selection = 'com.familyconnect.app.AppVpnRuntimeTest'+('#'+args.method if args.method else '#screenSavesRealRoutingAndPendingSelection' if args.visual_only else '')
         if args.method == 'rejection':
