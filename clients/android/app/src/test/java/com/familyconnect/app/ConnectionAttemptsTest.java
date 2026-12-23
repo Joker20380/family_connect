@@ -59,6 +59,20 @@ public final class ConnectionAttemptsTest {
         history.event(id,Stage.TERMINATED,"auto","WIFI",Result.CANCELLED,Code.CANCELLED,Source.NONE,0,1400,0,null);
         assertEquals("CONFIG_SERVICE",history.latest(1400).get("first_error").getAsString());
     }
+    @Test public void frozenTransferIsOfferedOnlyForTheModeAndNetworkThatAreStillInUse(){
+        ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("auto","nl-amsterdam-1","CELLULAR",1000);
+        assertFalse(transferStalled(null));assertFalse(transferStalled(history.latest(1000)));
+        history.event(id,Stage.DNS,"tcp","CELLULAR",Result.OK,Code.NONE,Source.NONE,0,1100,0,null);
+        history.event(id,Stage.DATA,"tcp","CELLULAR",Result.FAILED,Code.DATA_STALLED,Source.NONE,0,1200,0,null);
+        assertFalse(transferStalled(history.latest(1200)));
+        history.state(id,"CONNECTED");assertTrue(transferStalled(history.latest(1200)));assertEquals("DATA_STALLED",history.latest(1200).get("first_error").getAsString());
+        history.event(id,Stage.HANDSHAKE,"tcp","WIFI",Result.STARTED,Code.NETWORK_CHANGED,Source.NONE,0,1300,0,null);assertFalse(transferStalled(history.latest(1300)));
+        history.event(id,Stage.DATA,"tcp","WIFI",Result.FAILED,Code.DATA_STALLED,Source.NONE,0,1400,0,null);assertTrue(transferStalled(history.latest(1400)));
+        history.event(id,Stage.DATA,"tcp","WIFI",Result.STARTED,Code.NONE,Source.NONE,0,1450,0,null);
+        history.data(id,"tcp","WIFI",new DataTransferProbe.Result(DataTransferProbe.Outcome.INCOMPLETE,16384,206,5000,true),1460);assertTrue(transferStalled(history.latest(1460)));
+        history.data(id,"tcp","WIFI",new DataTransferProbe.Result(DataTransferProbe.Outcome.COMPLETE,65536,206,900),1500);assertFalse(transferStalled(history.latest(1500)));
+        history.state(id,"FAILED");assertFalse(transferStalled(history.latest(1500)));
+    }
     @Test public void twentyAttemptsSevenDaysAndBoundedStagesSurviveRestore()throws Exception{
         ConnectionAttempts history=new ConnectionAttempts();String id="";
         for(int index=0;index<25;index++)id=history.begin("tcp","nl-amsterdam-1","WIFI",1000+index);

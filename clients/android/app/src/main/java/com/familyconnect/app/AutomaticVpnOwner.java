@@ -36,6 +36,12 @@ final class AutomaticVpnOwner {
     UnderlayAndroid meshUnderlay() {
         return new UnderlayAndroid(context.getSystemService(ConnectivityManager.class),underlay,service);
     }
+    /** Every new MESH attempt starts on the current network instead of one that may have gone. */
+    void refreshUnderlay() throws ConnectivityOrchestrator.Rejected {
+        try { underlay=UnderlayAndroid.select(context.getSystemService(ConnectivityManager.class)); }
+        catch(java.io.IOException unavailable) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE); }
+    }
+    boolean underlayAvailable() { return underlay!=null&&meshUnderlay().available(); }
     String resolver() throws ConnectivityOrchestrator.Rejected {
         try { return meshUnderlay().resolver(); }
         catch(java.io.IOException unavailable) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE); }

@@ -47,6 +47,9 @@ public final class ConnectionService extends Service {
     private volatile VpnHealth health;
     private volatile VpnDataProbe dataProbe;
     private long dataSession=-1;
+    private DataHealth transfers=new DataHealth();
+    private boolean transferStalled;
+    private NetworkWatcher networkWatcher;
     private ScheduledFuture<?> pending;
     private String source;
     @Override public void onCreate(){super.onCreate();ControlOperations.APP.beginAttempt(operationOwner);TechnicalMetadataUpload.start(this);}
@@ -196,21 +199,40 @@ public final class ConnectionService extends Service {
     }
     private void interruptWork(){stopping=true;cancelDataProbe();FriendsAccessAndroid configuration=configurationAccess;if(configuration!=null)configuration.cancel();AutomaticConnection connection=automaticConnection;if(connection!=null){connection.stopActor(diagnosticActor);connection.interrupt(ConnectivityOrchestrator.Failure.CANCELLED);}rnsEnabled=false;ControlRnsAndroid transport=rnsCarrier;if(transport!=null)transport.cancel();VpnHealth h=health;if(h!=null)h.cancel();ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();}
     private void cancelDataProbe(){VpnDataProbe probe=dataProbe;dataProbe=null;if(probe!=null)probe.close();}
+    /** One check after connecting, later ones only on suspicion. The connection never waits for it. */
     private void measureData(){
-        if(stopping||closing||engine==null||diagnosticAttempt.isEmpty()||dataSession==sessionId)return;
-        cancelDataProbe();final long token=sessionId;dataSession=token;
-        final String attempt=diagnosticAttempt,mode=activeTransport;
+        if(stopping||closing||engine==null||diagnosticAttempt.isEmpty())return;
+        final long token=sessionId;
+        if(dataSession!=token){cancelDataProbe();dataSession=token;transfers=new DataHealth();}
+        transfers.failure(engine.normalFailure());
+        if(dataProbe!=null||!transfers.begin(SystemClock.elapsedRealtime()))return;
+        final String attempt=diagnosticAttempt,mode=activeTransport;final long begun=SystemClock.elapsedRealtime();
         try{
-        final VpnDataProbe probe=new VpnDataProbe(this,vpnSource,applications.routesOwnUid());dataProbe=probe;
+        final VpnDataProbe probe=new VpnDataProbe(this,vpnSource,applications.routesOwnUid(),DataHealth.addresses(connectionGateway,BuildConfig.VERSION_NAME));dataProbe=probe;
         if(stopping||closing||sessionId!=token){cancelDataProbe();return;}
         Diagnostics.attempt(this,attempt,ConnectionAttempts.Stage.DATA,mode,ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,0);
-        probe.start(result->{try{worker.execute(()->owned(()->{
-            if(dataProbe!=probe||sessionId!=token||stopping||closing||!"on".equals(status))return;
-            Diagnostics.dataAttempt(this,attempt,mode,result);dataProbe=null;
-        }));}catch(RejectedExecutionException closed){}});
-        }catch(Exception unavailable){Diagnostics.dataAttempt(this,attempt,mode,new DataTransferProbe.Result(DataTransferProbe.Outcome.ROUTE_UNAVAILABLE,0,0,0));}
+        if(!probe.start(result->measured(probe,token,()->Diagnostics.dataAttempt(this,attempt,mode,result)),
+            verdict->measured(probe,token,()->{dataProbe=null;dataChecked(attempt,mode,verdict,SystemClock.elapsedRealtime()-begun);}))){dataProbe=null;transfers.postpone();}
+        }catch(Exception unavailable){dataProbe=null;Diagnostics.dataAttempt(this,attempt,mode,new DataTransferProbe.Result(DataTransferProbe.Outcome.ROUTE_UNAVAILABLE,0,0,0));}
+    }
+    private void measured(VpnDataProbe probe,long token,Runnable action){
+        try{worker.execute(()->owned(()->{
+            if(dataProbe==probe&&sessionId==token&&!stopping&&!closing&&engine!=null&&"on".equals(status))action.run();
+        }));}catch(RejectedExecutionException closed){}
+    }
+    private void dataChecked(String attempt,String mode,DataHealth.Verdict verdict,long duration){
+        transfers.finish(verdict);
+        if(verdict==DataHealth.Verdict.INCONCLUSIVE)return;
+        boolean frozen=verdict==DataHealth.Verdict.STALLED;
+        if(frozen)Diagnostics.attempt(this,attempt,ConnectionAttempts.Stage.DATA,mode,ConnectionAttempts.Result.FAILED,ConnectionAttempts.Code.DATA_STALLED,ConnectionAttempts.Source.NONE,0,duration,engine.normalStats());
+        if(automaticConnection!=null){automaticConnection.transferChecked(frozen);return;}
+        if("restricted".equals(mode)||transferStalled==frozen)return;
+        transferWarning(frozen);healthStatus=frozen?"unavailable":"ok";main.post(this::notifyState);
     }
     private void cancel(){
+        // A frozen transfer was advice about the mode, not the reason why this session ends.
+        if(transferStalled&&diagnosticFailure==ConnectionAttempts.Code.NONE)failed=false;
+        transferStalled=false;
         if(failed&&diagnosticFailure==ConnectionAttempts.Code.NONE)diagnosticFailure=ConnectionAttempts.Code.INTERNAL;
         Diagnostics.terminated(this,diagnosticAttempt,activeTransport,failed?ConnectionAttempts.Result.FAILED:ConnectionAttempts.Result.CANCELLED,failed?diagnosticFailure:ConnectionAttempts.Code.CANCELLED,diagnosticActor,SystemClock.elapsedRealtime()-diagnosticStarted);
         Diagnostics.attemptState(this,diagnosticAttempt,failed?"FAILED":"DISCONNECTED");
@@ -219,7 +241,7 @@ public final class ConnectionService extends Service {
     }
     private void schedule(Runnable action,int seconds){if(!stopping&&!closing)pending=worker.schedule(()->owned(action),seconds,TimeUnit.SECONDS);}
     private boolean cleanup(){
-        cancelDataProbe();
+        cancelDataProbe();if(networkWatcher!=null){networkWatcher.stop();networkWatcher=null;}
         FriendsAccessAndroid configuration=configurationAccess;if(configuration!=null)configuration.cancel();configurationAccess=null;
         managedExpiry=0;Runnable lease=leaseTask;if(lease!=null){main.removeCallbacks(lease);leaseTask=null;}ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();
         ++generation;sessionId=sessionCounter.incrementAndGet();vpnSource=null;healthStatus="off";if(pending!=null)pending.cancel(false);if(health!=null){health.cancel();health=null;}
@@ -232,6 +254,7 @@ public final class ConnectionService extends Service {
         final long token=++generation;sessionId=sessionCounter.incrementAndGet();
         AutomaticConnection connection=new AutomaticConnection(this,country,"telemost".equals(requestedTransport),event->{
             if(token!=generation||closing)return;
+            transferWarning("transfer_stalled".equals(event.name));
             if("recovery_wait".equals(event.name))terminalAttempt=ConnectionTerminal.VPN.begin(ConnectionTerminal.Stage.RETRY_WAIT);
             if(token==generation&&!closing){
                 if("restoration_attempted".equals(event.name))terminalAttempt=ConnectionTerminal.VPN.begin(ConnectionTerminal.Stage.RESTORING);
@@ -240,7 +263,7 @@ public final class ConnectionService extends Service {
             if("restoration_attempted".equals(event.name)){sessionId=sessionCounter.incrementAndGet();vpnSource=null;}
             if(event.state!=ConnectivityOrchestrator.State.CONNECTED)cancelDataProbe();
             switch(event.state){
-                case CONNECTED:observedGateway=TechnicalMetadataSnapshot.gateway(country);status="on";healthStatus="ok";measureData();break;
+                case CONNECTED:observedGateway=TechnicalMetadataSnapshot.gateway(country);status="on";healthStatus=transferStalled?"unavailable":"ok";measureData();break;
                 case RESTORING:status="restoring";healthStatus="checking";break;
                 case FAILED:status="failed";healthStatus="unavailable";failed=true;failureMessage=AttemptView.message(AttemptView.reason(Diagnostics.latestAttempt(this)));forgetRequest(this);break;
                 case DISCONNECTED:status="disconnecting";healthStatus="off";break;
@@ -251,6 +274,7 @@ public final class ConnectionService extends Service {
         },applications).observed(diagnosticAttempt);
         automaticConnection=connection;engine=connection;
         if(stopping||closing)connection.interrupt(ConnectivityOrchestrator.Failure.CANCELLED);
+        watchNetwork(token);
         connection.up(getSharedPreferences("connectivity",MODE_PRIVATE).getString("preferred",null));
         if(stopping||closing){stopConnection();return;}
         if(connection.needsPolling())schedule(()->automaticHealth(token,connection),5);
@@ -258,6 +282,7 @@ public final class ConnectionService extends Service {
     private void automaticHealth(long token,AutomaticConnection connection){
         if(token!=generation||stopping||closing||engine!=connection)return;
         connection.poll();
+        if(connection.connected()){if(connection.answering())measureData();else transfers.suspect();}
         if(connection.needsPolling())schedule(()->automaticHealth(token,connection),5);
     }
     private void start(Transport type)throws Exception{
@@ -306,7 +331,45 @@ public final class ConnectionService extends Service {
             status="on";healthStatus="ok";ConnectionTerminal.VPN.end(terminalAttempt,ConnectionTerminal.Stage.VPN_READY,true);main.post(this::notifyState);
             measureData();
         }
-        if(!controlApplying)schedule(()->probe(token),15);
+        if(!controlApplying){watchNetwork(token);schedule(()->probe(token),15);}
+    }
+    private void watchNetwork(long token){
+        if(networkWatcher!=null)networkWatcher.stop();
+        networkWatcher=new NetworkWatcher(this,available->{
+            cancelDataProbe(); // It would still measure the previous network.
+            if(stopping||closing)return;
+            try{worker.execute(()->owned(()->networkChanged(token,available)));}catch(RejectedExecutionException closed){}
+        });
+        networkWatcher.start();
+    }
+    private void networkChanged(long token,boolean available){
+        if(token!=generation||stopping||closing||engine==null)return;
+        if(available)transfers.networkChanged();
+        if(automaticConnection!=null){automaticConnection.networkChanged(available);return;}
+        if(!available||health==null)return;
+        final long started=SystemClock.elapsedRealtime();
+        Diagnostics.attempt(this,diagnosticAttempt,ConnectionAttempts.Stage.HANDSHAKE,activeTransport,ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NETWORK_CHANGED,ConnectionAttempts.Source.NONE,0,0);
+        // The TUN stays up all the time, so nothing leaves the phone outside the VPN meanwhile.
+        engine.networkChanged();transferWarning(false);
+        healthStatus="checking";main.post(this::notifyState);
+        boolean recovered=true;
+        try{NormalReadiness.await(new NormalReadiness.Probe(){
+            public long now(){return SystemClock.elapsedRealtime();}
+            public boolean cancelled(){return token!=generation||stopping||closing;}
+            public boolean dns(long until){return health.check(source,until);}
+            public boolean handshake(){return true;} // The existing keys stay valid on another network.
+            public void pause(long millis)throws InterruptedException{Thread.sleep(millis);}
+        },started+NormalReadiness.MANUAL_TIMEOUT_MS);}
+        catch(java.io.IOException unavailable){recovered=false;}
+        catch(InterruptedException interrupted){Thread.currentThread().interrupt();return;}
+        if(token!=generation||stopping||closing)return;
+        Diagnostics.attempt(this,diagnosticAttempt,ConnectionAttempts.Stage.DNS,activeTransport,recovered?ConnectionAttempts.Result.OK:ConnectionAttempts.Result.FAILED,recovered?ConnectionAttempts.Code.NONE:ConnectionAttempts.Code.SERVER_NO_REPLY,ConnectionAttempts.Source.NONE,0,SystemClock.elapsedRealtime()-started,engine.normalStats());
+        healthStatus=recovered?"ok":"unavailable";main.post(this::notifyState);
+    }
+    /** Advice in the existing status text; the tunnel and the chosen mode stay as they are. */
+    private void transferWarning(boolean stalled){
+        if(stalled==transferStalled||stopping||diagnosticFailure!=ConnectionAttempts.Code.NONE)return;
+        transferStalled=stalled;failed=stalled;if(stalled)failureMessage=AttemptView.message(ConnectionAttempts.Code.DATA_STALLED);
     }
     private void configurationDenied(FriendsAccessAndroid request){
         if(configurationAccess!=request||stopping||closing)return;
@@ -344,7 +407,8 @@ public final class ConnectionService extends Service {
         if(managedExpiry>0&&System.currentTimeMillis()/1000>=managedExpiry){cancel();stopConnection();return;}
         boolean good=health.check(source);
         if(token!=generation||stopping||closing)return;
-        healthStatus=good?"ok":"unavailable";
+        if(good)measureData();else transfers.suspect();
+        healthStatus=good&&!transferStalled?"ok":"unavailable";
         status="on";
         main.post(this::notifyState);
         schedule(()->probe(token),good?15:5);

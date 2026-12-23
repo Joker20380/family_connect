@@ -9,6 +9,8 @@ interface TunnelEngine {
     default boolean handshakeConfirmed(){return true;}
     default ConnectionAttempts.Code normalFailure(){return ConnectionAttempts.Code.NONE;}
     default java.util.Map<String,Long> normalStats(){return java.util.Collections.emptyMap();}
+    /** AWG sends every packet over the current network by itself; TCP has to replace its connections. */
+    default void networkChanged(){}
     static TunnelEngine create(Context context,Transport type,java.util.function.Consumer<Boolean> state){
         return create(context,type,state,new AppVpnAndroid(context,AppVpnPolicy.all()));
     }

@@ -127,6 +127,23 @@ final class ConnectionAttempts {
         }
         return entry.deepCopy();
     }
+    /** DNS keeps working when transfers freeze, so such an attempt still counts as connected. */
+    static boolean transferStalled(JsonObject attempt){
+        if(attempt==null||!text(attempt.get("state")).equals("CONNECTED"))return false;
+        JsonArray events=attempt.getAsJsonArray("events");
+        for(int index=events.size()-1;index>=0;index--){
+            JsonObject event=events.get(index).getAsJsonObject();
+            switch(Stage.valueOf(text(event.get("stage")))){
+                case DATA:
+                    if(text(event.get("code")).equals(Code.DATA_STALLED.name()))return true;
+                    if(text(event.get("result")).equals(Result.OK.name()))return false;
+                    break; // One unfinished download says nothing yet.
+                case ENGINE:case HANDSHAKE:return false; // Another mode or network was started afterwards.
+                default:
+            }
+        }
+        return false;
+    }
     static JsonObject online(JsonObject entry){
         if(entry==null)return null;
         JsonObject safe=validate(entry,EVENTS);JsonArray events=safe.getAsJsonArray("events");while(events.size()>8)events.remove(0);return safe;

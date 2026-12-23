@@ -166,6 +166,16 @@ func fcTcpFailure(id int64)int32{
  if tcpCurrent==nil||tcpCurrent.id!=id{return tcpNoFailure};return tcpCurrent.failure.Load()
 }
 
+// Connections opened before a network change stay bound to the old network. Closing them lets
+// applications reconnect at once; the session, its TUN and the dial restrictions stay unchanged.
+//export fcTcpReconnect
+func fcTcpReconnect(id int64)int32{
+ if !tcpMu.TryLock(){return 0};s:=tcpCurrent;tcpMu.Unlock();if s==nil||s.id!=id{return 0}
+ s.mu.Lock();if s.closing{s.mu.Unlock();return 0};list:=make([]*tcpConn,0,len(s.conns));for c:=range s.conns{list=append(list,c)};s.mu.Unlock()
+ for _,c:=range list{c.Close()}
+ s.mu.Lock();defer s.mu.Unlock();s.failure.Store(tcpNoFailure);return int32(len(list))
+}
+
 //export fcTcpDns
 func fcTcpDns(id int64, encoded string, millis int32)*C.char{
  query,err:=base64.StdEncoding.DecodeString(encoded)
