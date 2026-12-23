@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+**23 December14:10UTC — REL-ANDROID131-20261223: SOURCE_CANDIDATE; not built, signed or public.**
+Version0.1.18-beta131/code131 on merged PR52 (main5f7f40ab, its CI passed): the AWG/TCP settings
+request that never left the phone in129/130 is fixed; all130 changes are included. The review found
+no path back to the old lock wait and no weakened TLS/device/signature/denial check.48 contract tests
+pass; the exact-source Android CI is required next. Candidate130 is superseded and should not be
+signed. Public/invitation129 and catalog10 unchanged; no phone result.
+[Candidate, review and next steps](releases/2026-12-23-android131-candidate.md).
+
 **23 December12:09UTC — MESH-BOOT-RECOVERY-20261223: RECOVERED / BOTH_NL_BOUNDED_DATA_PASS.**
 Both MESH units were disabled at boot; accepted units are now enabled and active.
 Qualified canonical frame build3730ca99/source8216779f is installed on NL2 and NL1,

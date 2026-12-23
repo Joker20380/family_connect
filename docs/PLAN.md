@@ -25,7 +25,15 @@ physical tests remain owner-deferred. No additional queued work is automatically
 [Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·
 [Boot recovery procedure](operators/mesh-boot-recovery.md).
 
-**REL-ANDROID130-20261223 — BUILT_UNSIGNED; signing requested, publication NOT selected.**
+**REL-ANDROID131-20261223 — owner-selected build with the AWG/TCP settings fix; SOURCE_CANDIDATE.**
+Dependency met: PR52 reviewed, merged and green. Gate: exact-source Android CI; downloaded unsigned
+ARM64 APK matches its CI receipt, package/version/API27+/16KiB alignment verified; local signing with
+the existing67a90d1b certificate, payload unchanged. The owner enters the vault password locally.
+Then a phone check of an AWG start without saved settings. Exact paid descriptor, public files,
+catalog and invitations need their own selection.
+[Candidate](releases/2026-12-23-android131-candidate.md).
+
+**REL-ANDROID130-20261223 — BUILT_UNSIGNED; SUPERSEDED by131, do not sign.**
 Android CI for the exact source3ab77fc8 is complete. Gate: downloaded
 unsigned ARM64 APK matches its CI receipt, package/version/API27+/16KiB alignment verified, signed
 locally with the existing67a90d1b certificate, payload unchanged. Phone acceptance, exact paid

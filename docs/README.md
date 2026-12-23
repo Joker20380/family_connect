@@ -1,5 +1,7 @@
 # Documentation
 
+[Android131 · кандидат в исходниках: исправлен запрос настроек AWG/TCP, включены правки130; APK ещё не принят и не подписан](releases/2026-12-23-android131-candidate.md).
+
 [MESH · 23 December12:09UTC: both NLs restored with boot enablement and qualified frame fix;
 panel, HTTPS/DNS/egress and18/18 continuation per node pass; sustained/phone gates remain open](releases/2026-12-23-mesh-boot-recovery.md).
 [Recovery and mandatory boot enablement](operators/mesh-boot-recovery.md).

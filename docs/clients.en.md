@@ -1,5 +1,9 @@
 # Client installation
 
+**23 December — beta131 is a source candidate, not released.** It fixes the AWG/TCP settings
+request that never left the phone in129 and130, and includes everything in130. No131 APK or
+checksum is available yet; keep using129. [Candidate and limits](releases/2026-12-23-android131-candidate.md).
+
 **23 December — beta130 is a source candidate, not released.** It adds the MESH delivery fix,
 detection of frozen transfers and recovery after a network change. No130 APK or checksum is
 available yet; keep using129. [Candidate and limits](releases/2026-12-23-android130-candidate.md).
