@@ -27,6 +27,24 @@ Public Android129/catalog10 unchanged, phone tests still deferred. No reboot tes
 RU transport repair or sustained MESH stability acceptance.
 [Recovery, evidence and remaining work](releases/2026-12-23-mesh-boot-recovery.md).
 
+**23 December 11:35UTC — SETTINGS-THROUGH-VPN-20261223: AWG/TCP settings request that never left the phone (129,130), SOURCE + SIMULATED_ANDROID only.**
+Since `d0473e20` the settings are requested on their own thread, which needs
+`ControlJournal.OWNER` for its first step, while the connection attempt holds that lock and waits
+for the answer. Both wait until the3s limit and nothing is sent. In published129 and candidate130
+AWG and TCP therefore cannot start on a node without a saved copy in any network, and a saved
+copy is renewed only after a successful connection. The journal of one phone with129 and130
+shows10 of10 requests ending at 3000-3001ms without an HTTP status, while the same server
+answered MESH directly on the same network36s after such a start; a test reproduces it. The saved
+settings now have their own lock, the first settings may take10s instead of3s, and a failed
+refresh no longer hides the real reason of a start from the saved copy. The same change renews
+the settings of the selected node inside a running VPN when they are absent, unusable or older
+than24 hours, for networks where the settings server is out of reach. TLS, device proof,
+signature, node, sequence and denial rules are unchanged. 75 adapter/JVM, 547 Android unit and48
+contract tests pass; the real service passes14 scenarios on simulated Android15. No phone or real
+settings server result; no server, catalog, APK, version or publication change. It does not help
+where the AWG or TCP traffic itself is blocked.
+[Behaviour, checks, limits and field check](releases/2026-12-23-settings-through-vpn.ru.md).
+
 **23 December 01:33UTC — REL-ANDROID130-20261223: BUILT_UNSIGNED; not signed, not public.**
 Version0.1.18-beta130/code130 selected on top of merged PR46 (main1d6d662c): MESH frame delivery,
 frozen-transfer detection and network-change recovery. The employee invited below accepted write

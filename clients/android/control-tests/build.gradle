@@ -12,8 +12,8 @@ dependencies {
 }
 sourceSets.main.java.include '**/ReadinessBootstrapRoute.java'
 sourceSets.test.java.include '**/ReadinessBootstrapRouteTest.java'
-sourceSets.main.java.include '**/ConfigurationRefresh.java'
-sourceSets.test.java.include '**/ConfigurationRefreshTest.java'
+sourceSets.main.java.include '**/ConfigurationRefresh.java', '**/ConfigurationRenewal.java'
+sourceSets.test.java.include '**/ConfigurationRefreshTest.java', '**/ConfigurationRenewalTest.java'
 sourceSets.main.java.include '**/NormalReadiness.java'
 sourceSets.test.java.include '**/NormalReadinessTest.java'
 sourceSets.main.java.include '**/ConnectionAttempts.java', '**/SupportSnapshot.java'
