@@ -17,4 +17,25 @@ public class ControlXhttpProfileTest {
         for(String mode:new String[]{"auto","stream-one","stream-up"})
             assertThrows(Exception.class,()->TcpProfile.validate(GOOD.replace("packet-up",mode)));
     }
+    @Test public void http2AndHttp3ProfilesRoundTrip()throws Exception {
+        for(String type:new String[]{"vless-xhttp-h2-v1","vless-xhttp-h3-v1"})for(String mode:new String[]{"stream-one","packet-up"}){
+            String profile=GOOD.replace("vless-xhttp-tls-v1",type).replace("packet-up",mode);
+            assertEquals(profile,TcpProfile.validate(profile));
+            assertEquals(profile,ProfileValidator.validate(profile,Transport.TCP));
+            assertEquals(type.equals("vless-xhttp-h3-v1"),TcpProfile.isQuic(TcpProfile.parse(profile)));
+        }
+        assertFalse(TcpProfile.isQuic(TcpProfile.parse(GOOD)));
+    }
+    @Test public void http2AndHttp3RefuseUnboundedOptions()throws Exception {
+        for(String type:new String[]{"vless-xhttp-h2-v1","vless-xhttp-h3-v1"}){
+            String profile=GOOD.replace("vless-xhttp-tls-v1",type);
+            for(String mode:new String[]{"auto","stream-up",""})
+                assertThrows(Exception.class,()->TcpProfile.validate(profile.replace("packet-up",mode)));
+            for(String extra:new String[]{"\"allowInsecure\":true,","\"alpn\":\"h3\",","\"public_key\":\"key\",","\"quicParams\":{},"})
+                assertThrows(Exception.class,()->TcpProfile.validate(profile.replace("{","{"+extra)));
+            assertThrows(Exception.class,()->TcpProfile.validate(profile.replace("192.0.2.1","127.0.0.1")));
+        }
+        for(String type:new String[]{"vless-xhttp-h1-v1","vless-xhttp-h3-v2","vless-xhttp-h3"})
+            assertThrows(Exception.class,()->TcpProfile.validate(GOOD.replace("vless-xhttp-tls-v1",type)));
+    }
 }

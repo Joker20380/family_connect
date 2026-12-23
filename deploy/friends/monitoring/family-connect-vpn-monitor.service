@@ -1,0 +1,15 @@
+[Unit]
+Description=Family Connect check of settings and real VPN traffic
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/apps/family_connect/monitoring/venv/bin/python -I /opt/apps/family_connect/monitoring/source/deploy/friends/monitoring/vpn-monitor.py
+StateDirectory=family-connect-vpn-monitor
+StateDirectoryMode=0700
+RuntimeDirectory=family-connect-vpn-monitor
+RuntimeDirectoryMode=0700
+TimeoutStartSec=900
+KillMode=control-group
+UMask=0077

@@ -33,9 +33,8 @@ def post(server, path, body):
         connection.close()
 
 
-@pytest.fixture
-def runtime(tmp_path):
-    spec = importlib.util.spec_from_file_location('subscription_test_handler', ROOT / 'deploy/friends/access-api.py')
+def started(tmp_path, handler=ROOT / 'deploy/friends/access-api.py'):
+    spec = importlib.util.spec_from_file_location('subscription_test_handler', handler)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     now = [NOW]
@@ -62,6 +61,11 @@ def runtime(tmp_path):
     server.server_close()
     thread.join(2)
     assert not thread.is_alive()
+
+
+@pytest.fixture
+def runtime(tmp_path):
+    yield from started(tmp_path)
 
 
 def proof(runtime, index=0, purpose='subscription'):

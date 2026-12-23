@@ -18,8 +18,8 @@ sourceSets.main.java.include '**/NormalReadiness.java'
 sourceSets.test.java.include '**/NormalReadinessTest.java'
 sourceSets.main.java.include '**/ConnectionAttempts.java', '**/SupportSnapshot.java'
 sourceSets.test.java.include '**/ConnectionAttemptsTest.java'
-sourceSets.main.java.include '**/DataTransferProbe.java'
-sourceSets.test.java.include '**/DataTransferProbeTest.java'
+sourceSets.main.java.include '**/DataTransferProbe.java', '**/DataHealth.java'
+sourceSets.test.java.include '**/DataTransferProbeTest.java', '**/DataHealthTest.java'
 test { testLogging { events 'passed', 'failed'; showStandardStreams = true } }
 tasks.register('goldenClasspath') {
     dependsOn testClasses

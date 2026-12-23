@@ -14,6 +14,7 @@ final class TcpTunnelEngine implements TunnelEngine {
     public String probeDns(String query,int budgetMillis){return handle>0?NativeTcp.tcpDns(handle,query,budgetMillis):null;}
     public boolean handshakeConfirmed(){return handle>0&&!revoked;}
     public ConnectionAttempts.Code normalFailure(){return handle>0?ConnectionAttempts.tcpFailure(NativeTcp.failure(handle)):ConnectionAttempts.Code.NONE;}
+    public void networkChanged(){if(handle>0)NativeTcp.networkChanged(handle);}
     public void up(String raw)throws Exception{
         String profile=TcpProfile.validate(raw);if(VpnService.prepare(context)!=null)throw new IllegalStateException("VPN permission required");
         NativeTcp.load(context);

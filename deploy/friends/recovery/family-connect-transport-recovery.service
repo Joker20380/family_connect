@@ -1,0 +1,13 @@
+[Unit]
+Description=Family Connect AWG and TCP recovery after a watcher failure
+After=network-online.target time-sync.target
+ConditionPathExists=!/run/family-connect-transport-recovery.hold
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/apps/family_connect/recovery/transport-recovery.py
+StateDirectory=family-connect-transport-recovery
+StateDirectoryMode=0700
+TimeoutStartSec=180
+KillMode=control-group
+UMask=0077

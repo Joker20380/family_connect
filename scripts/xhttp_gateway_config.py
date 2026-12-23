@@ -7,6 +7,43 @@ from pathlib import Path
 from clients.desktop.profile_config import parse_tcp
 
 
+BLOCKED = ['0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8',
+    '169.254.0.0/16', '172.16.0.0/12', '192.168.0.0/16', '224.0.0.0/4', '240.0.0.0/4',
+    '::/128', '::1/128', 'fc00::/7', 'fe80::/10', 'ff00::/8', '::ffff:0:0/96']
+TLS_FILES = {'certificateFile': '/etc/family-connect/xhttp/tls/fullchain.pem',
+             'keyFile': '/etc/family-connect/xhttp/tls/privkey.pem'}
+ALPN = {'vless-xhttp-h2-v1': 'h2', 'vless-xhttp-h3-v1': 'h3'}
+
+
+def direct_config(profiles, listen='0.0.0.0'):
+    """Core-terminated TLS edge: HTTP/2 over TLS (TCP) and/or HTTP/3 over QUIC (UDP).
+
+    One inbound per profile. The two may share a port number because one is TCP and
+    the other UDP. No reverse proxy is involved, so stream-one stays a single duplex
+    stream. Certificates are read from fixed private paths, never from the profile."""
+    import ipaddress
+    if not isinstance(profiles, (list, tuple)) or not 1 <= len(profiles) <= 2:
+        raise ValueError('Invalid direct XHTTP edge')
+    if str(ipaddress.ip_address(listen)) != listen: raise ValueError('Invalid listen address')
+    inbounds, seen = [], set()
+    for profile in profiles:
+        p = parse_tcp(json.dumps(profile))
+        alpn = ALPN.get(p['type'])
+        if alpn is None or alpn in seen: raise ValueError('Invalid direct XHTTP edge')
+        seen.add(alpn)
+        inbounds.append({'tag': 'xhttp-'+alpn, 'listen': listen, 'port': p['port'],
+            'protocol': 'vless', 'settings': {'clients': [{'id': p['id']}], 'decryption': 'none'},
+            'streamSettings': {'network': 'xhttp', 'security': 'tls',
+                'tlsSettings': {'serverName': p['server_name'], 'alpn': [alpn],
+                    'minVersion': '1.3', 'certificates': [dict(TLS_FILES)]},
+                # The server accepts exactly the mode issued in the profile.
+                'xhttpSettings': {'host': p['server_name'], 'path': p['path'], 'mode': p['mode']}}})
+    return {'log': {'loglevel': 'none'}, 'inbounds': inbounds,
+        'outbounds': [{'tag': 'internet', 'protocol': 'freedom'}, {'tag': 'blocked', 'protocol': 'blackhole'}],
+        'routing': {'domainStrategy': 'IPIfNonMatch', 'rules': [
+            {'type': 'field', 'ip': list(BLOCKED), 'outboundTag': 'blocked'}]}}
+
+
 def origin_config(profile, port=18080):
     p = parse_tcp(json.dumps(profile))
     if p['type'] != 'vless-xhttp-tls-v1' or type(port) is not int or not 1024 <= port <= 65535:
@@ -55,15 +92,23 @@ def nginx_config(profile, port=18080):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--profile', type=Path, required=True)
+    parser.add_argument('--profile', type=Path, required=True, action='append',
+                        help='Repeat once to render HTTP/2 and HTTP/3 together (direct edge only)')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--port', type=int, default=18080)
     args = parser.parse_args()
-    with args.profile.open('rb') as source:
-        raw = source.read(16385)
-    profile = parse_tcp(raw.decode('utf-8'))
-    outputs = {'origin.json': json.dumps(origin_config(profile, args.port)),
-               'nginx.conf': nginx_config(profile, args.port)}
+    profiles = []
+    for path in args.profile:
+        with path.open('rb') as source:
+            raw = source.read(16385)
+        profiles.append(parse_tcp(raw.decode('utf-8')))
+    if all(p['type'] in ALPN for p in profiles):
+        outputs = {'edge.json': json.dumps(direct_config(profiles))}
+    elif len(profiles) == 1:
+        outputs = {'origin.json': json.dumps(origin_config(profiles[0], args.port)),
+                   'nginx.conf': nginx_config(profiles[0], args.port)}
+    else:
+        raise SystemExit('Only HTTP/2 and HTTP/3 direct profiles can be combined')
     args.output.mkdir(mode=0o700)  # Refuse existing directory, including symlinks.
     os.chmod(args.output, 0o700)
     for name, data in outputs.items():

@@ -18,6 +18,13 @@ remain owner-deferred. Other queued tasks are not selected automatically.
 [Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·
 [Boot recovery procedure](operators/mesh-boot-recovery.md).
 
+**REL-ANDROID130-20261223 — BUILT_UNSIGNED; signing requested, publication NOT selected.**
+Android CI for the exact source3ab77fc8 is complete. Gate: downloaded
+unsigned ARM64 APK matches its CI receipt, package/version/API27+/16KiB alignment verified, signed
+locally with the existing67a90d1b certificate, payload unchanged. Phone acceptance, exact paid
+descriptor, public files/catalog/invitations and the PR46 server rollout need their own selection.
+[Candidate and remaining checks](releases/2026-12-23-android130-candidate.md).
+
 **GITHUB-WRITE-HANDOVER-20261223 — invitation SENT; acceptance PENDING.**
 Owner explicitly selected employee/write/direct push without mandatory PR/review.
 Dependency met: owner GitHub CLI authentication. Invitation API and pending-list
@@ -35,6 +42,15 @@ Wi-Fi/mobile/Russian-network acceptance and70-trial baseline are deferred, not P
 Known RU transport degradation and NL2 MESH intermittency remain open. No automatic
 VR-2/server recovery or further phone actions are selected by completion of this task.
 [Delivery, checks and rollback boundaries](releases/2026-12-23-android129-publication.md).
+
+**HTTP2-HTTP3-20261223 — employee-requested HTTP/2 over TLS and HTTP/3 over QUIC; SOURCE_CHECKPOINT, rollout NOT_STARTED.**
+Source, strict profiles, direct TLS/QUIC edge renderer, network-change socket replacement and
+local loopback acceptance exist. Next, each with its own gate and owner decision: gateway
+UDP/TCP443 edge with certificate and supervision on one canary node; per-device issuance/revocation
+and catalog capability; Android native ABI build and device checks (protect, Doze, real network
+change, UDP-blocked fallback to h2); Auto ordering; QUIC failure causes in diagnostics; Windows
+activation version3; field measurement. Published129 and catalog10 are unchanged.
+[Contract and remaining work](xhttp-implementation.ru.md).
 
 **VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_MESH_INTERMITTENCY_OPEN / VR-1_ANDROID129_PUBLIC_FIELD_DEFERRED.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).

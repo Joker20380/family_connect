@@ -266,7 +266,7 @@ def test_real_http_proof_routes_registration_and_never_exposes_admin(routing, mo
             accepted = verify(reply, routing['anchor'], identity.reference, 'nl', identity._wireguard_key.private_bytes_raw())
             assert json.loads(accepted.tcp)['server'] == host
             previous = len(commands)
-            assert request('/friends/configuration/nl', proof)[0] == 403
+            assert request('/friends/configuration/nl', proof) == (400, {'error': 'stale-proof'})
             assert len(commands) == previous
         assert request('/friends/gateway-routing', dict(action='install'))[0] == 404
         assert len(commands) == 2

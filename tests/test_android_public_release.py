@@ -30,9 +30,9 @@ def test_android_changes_do_not_start_desktop_suites():
         assert platforms([path]) == {'android': True, 'windows': False, 'linux': False}
 
 
-def test_android129_candidate_keeps_test_seam_disabled_and_requires_native_provenance():
+def test_android130_candidate_keeps_test_seam_disabled_and_requires_native_provenance():
     gradle = (ROOT / 'clients/android/app/build.gradle').read_text()
-    assert 'versionCode 129' in gradle and "versionName '0.1.18-beta129'" in gradle
+    assert 'versionCode 130' in gradle and "versionName '0.1.18-beta130'" in gradle
     assert "withBuildType('friends')) { builder -> builder.minSdk = 27 }" in gradle
     assert "buildConfigField 'boolean', 'PROVISIONING_TEST_SEAM', 'false'" in gradle
     assert 'src/provisioningResearch' not in gradle
@@ -330,9 +330,24 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'UnderlayAndroid.java': 'a1cd2e04c2b4522e88e4be5ab63e25975fac09acd9ffbb539467f3eee297c59a',
     }
     reviewed_reliability_source_only_20261222 = {'AutomaticConnection.java': '6e02a81019b5fb95229ce508c4c97d4df9019bb3b69b95c31217b3b055c10bcf', 'ConnectivityOrchestrator.java': '3ae0bdde7c7d80e7cbb01062c25acc7a3eb8a749786e82c7d4b47efc7ed1795c', 'AutomaticNormalEngine.java': 'd609d0ffb199ec73e6280ed645964d70ce8b676690e4cc7e91dc849667d130c0', 'TunnelEngine.java': 'e47fad6d93b469cdb62fe0061393abcfae78d90340a4f3e2ae26c045b7462c66', 'TcpTunnelEngine.java': '9d20f27e42ea9cde1e278de466cd7c3a70943b6bae76612e0974b6a2cd015013', 'DiagnosticRing.java': 'c00ffe04827ec78752dffa4d7d4b86f5203d4d85cb37e44cad2e420d3169dc89', 'ConnectionTerminalView.java': 'e7dbdbd793f4f2e2d5372e2d7629270ff45d3dd7ed2f679ac427ee7fbbc189cf', 'Diagnostics.java': '1ea1ea8765c65fb1c0c2ab4f58be84bdfd8ca2a2bd3bd3a73cbbc82ccbf258b2', 'SupportSnapshot.java': '9dbcdb54d9f0977260dabe42e0114fb2b8347e6e9e72fbac23056a5af2108785', 'NativeTcp.java': '6db96a084f1b77b505884c0668a8545167aa10e61f2e653950fd1b6eec8dbe43', 'RestrictedCache.java': 'a3f6c67ca973fd1abc8fbe0241152946b369bd94e9adf81aebc32469ba11e85e', 'RestrictedTunnelEngine.java': 'af1ac9c55ed3394a40dd734846881e65f950fc5378040a14c33c34e2d3789f4f', 'FriendsRestricted.java': '6e131cb5e27aa12f02d5bcb56be38120a196fc20012915c9383fbf3b88160026', 'ReadinessFetchTrace.java': '758231029fc83bdcefc95d1e42a212a43f9f0c196ec647aa009d196fd7f0aa23'}
+    reviewed_transfer_source_only_20261222 = {
+        'AutomaticConnection.java': 'a591a3111635cead8dc2988f1033d18951178133a524455d64f94c6f342c5d45',
+        'AutomaticNormalEngine.java': '4e6cae2e07e6f3d0ac2839c23be289bb15c465748a8e13b38abeae8d93654bec',
+        'AutomaticVpnOwner.java': 'b863fb198d5d71d3d0cfada6ad97c08729e2d5ed0246df1e958efcf5bb542295',
+        'ConnectivityOrchestrator.java': '516ae24a17865e7eb999b757b4de7558566fe6a2bf98389e3d21a7d1a166500e',
+        'NativeTcp.java': 'fae3f0bdcb2ca28bd5ed54e51975bcc85510b2275b9165a8fb14f3fb951436bc',
+        'TcpTunnelEngine.java': 'f92126281dd1565b6dc4c83938b25c78ff243c5675308ad673ed27a75dd67517',
+        'TunnelEngine.java': '59d7d9454c7217289ca327ca69baa6387dea4ad767079b4e2732bf40d8b61dc3',
+        'UnderlayAndroid.java': 'c3219ecbe27a461c5c32043dc2b1a1fb105af62ee292a26a4eeacd49ce3c9b3c',
+    }
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
+        digest = reviewed_transfer_source_only_20261222.get(filename, digest)
         assert hashlib.sha256((ROOT / 'clients/android/app/src/main/java/com/familyconnect/app' / filename).read_bytes()).hexdigest() == digest
+    # HTTP/2 stream and HTTP/3 QUIC profile types; source only, not part of published beta129.
+    reviewed_http_tunnel_source_only_20261223 = {
+        'TcpProfile.java': '1bc48698675cb9247410d82b692fb292f5df42253bd9dc3e5b49be0ad66ea91e',
+    }
     reviewed_handlers = {**reviewed_ui109, **reviewed_gateway_selection, **reviewed_android81,
                          **reviewed_gateway_readiness, **reviewed_slow_link_recovery,
                          **reviewed_idle_ack_recovery, **reviewed_signaling_read_diagnostics,
@@ -340,7 +355,9 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_cold_candidate_9bf02724, **reviewed_consolidated_beta121,
                          **reviewed_app_vpn_beta122, **reviewed_app_vpn_recovery_beta123,
                          **reviewed_support_candidate_beta124, **reviewed_support_candidate_beta125,
-                         **reviewed_underlay_source_only_20261222, **reviewed_reliability_source_only_20261222}
+                         **reviewed_underlay_source_only_20261222, **reviewed_reliability_source_only_20261222,
+                         **reviewed_transfer_source_only_20261222,
+                         **reviewed_http_tunnel_source_only_20261223}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',
