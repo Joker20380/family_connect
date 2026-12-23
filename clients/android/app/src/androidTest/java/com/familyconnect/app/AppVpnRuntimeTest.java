@@ -168,16 +168,21 @@ public class AppVpnRuntimeTest {
     }
     /** Android repeats a question once, to the DNS server of the interface that is already gone, and gives up ten seconds after it. */
     private void answered(String start,AutomaticVpnOwner owner,java.util.concurrent.Callable<VpnHealth.CarrierProbe> tunnel)throws Exception{
-        captured("10.79.0.2");
-        String name="waiting-"+UUID.randomUUID()+".example.com";long asked=SystemClock.elapsedRealtime();
-        var lookup=new java.util.concurrent.FutureTask<>(()->java.util.Arrays.toString(java.net.InetAddress.getAllByName(name)));
-        Thread application=new Thread(lookup,"waiting-application");application.setDaemon(true);application.start();
-        SystemClock.sleep(1000);assertFalse("A blocked phone has no DNS",lookup.isDone());
+        // The application asks a phone that is closed already, not one that Android is still closing.
+        captured("10.79.0.2");vpnDns(java.util.List.of("10.79.0.1"));SystemClock.sleep(300);
+        java.util.concurrent.FutureTask<String> lookup;long asked;int early=0;
+        do{
+            // Android 8.1 and 9 tell about the DNS server of the VPN before they use it, so the first question may still go past it.
+            asked=SystemClock.elapsedRealtime();lookup=new java.util.concurrent.FutureTask<>(()->named("waiting"));
+            Thread application=new Thread(lookup,"waiting-application");application.setDaemon(true);application.start();
+            SystemClock.sleep(1000);
+        }while(lookup.isDone()&&early++==0);
+        assertFalse("A blocked phone has no DNS",lookup.isDone());
         VpnHealth.CarrierProbe probe=tunnel.call();VpnHealth health=new VpnHealth(context,probe);
         while(!health.check("10.79.0.2")&&SystemClock.elapsedRealtime()-asked<4000)SystemClock.sleep(20);
         long working=SystemClock.elapsedRealtime();owner.answerWaiting(probe);
-        String answer;try{answer=lookup.get(9,java.util.concurrent.TimeUnit.SECONDS);}catch(java.util.concurrent.ExecutionException unknown){answer="unknown";}catch(java.util.concurrent.TimeoutException silence){answer="silence";}
-        results.put(new JSONObject().put("scope","DNS question asked before the tunnel").put("start",start).put("tunnel_after_ms",working-asked).put("answer",answer).put("answer_after_tunnel_ms",SystemClock.elapsedRealtime()-working));
+        String answer;try{answer=lookup.get(9,java.util.concurrent.TimeUnit.SECONDS);}catch(java.util.concurrent.TimeoutException silence){answer="silence";}
+        results.put(new JSONObject().put("scope","DNS question asked before the tunnel").put("start",start).put("answered_past_the_vpn",early).put("tunnel_after_ms",working-asked).put("answer",answer).put("answer_after_tunnel_ms",SystemClock.elapsedRealtime()-working));
         assertTrue(results.toString(),answer.contains("198.19.1.1"));
     }
     private void vpnDns(java.util.List<String> expected)throws Exception{

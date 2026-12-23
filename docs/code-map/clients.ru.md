@@ -216,7 +216,7 @@ stay terminal; runtime adapter samples evidence once before cleanup.
 `hold()` закрывает и имена, `attach()` отдаёт этот же интерфейс MESH;
 `AutomaticNormalEngine` — existing AWG JNI/NativeTcp без второго service owner.
 `WaitingDns` — вопросы DNS, заданные блокирующему VPN: ждут в памяти до 10 секунд, отвечает первый
-проверенный туннель через тот же `probeDns`. [Причина и измерения](../releases/2026-12-23-auto-waiting-dns.ru.md).
+проверенный туннель через тот же `probeDns`. На Android 8.1 ждут только вопросы об IPv4. [Причина и измерения](../releases/2026-12-23-auto-waiting-dns.ru.md).
 Общая библиотека AWG/TCP: `pilot/android-awg/build.py`; `protect-bind.go` выводит сокеты из-под VPN до
 первого пакета, `refuse-tun.go` сразу отклоняет пакеты с адресов вне профиля, `go-boottime.patch` — часы,
 которые идут во сне телефона. [Причины и измерения](../releases/2026-12-23-awg-start-and-sleep.ru.md).

@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 
 public class WaitingDnsTest {
     private final AtomicLong now=new AtomicLong(1000);
-    private final WaitingDns waiting=new WaitingDns(now::get);
+    private final WaitingDns waiting=new WaitingDns(now::get,false);
     private final List<byte[]> written=Collections.synchronizedList(new ArrayList<>());
 
     /** What the resolver of the phone sends into the blocking interface. */
@@ -25,7 +25,7 @@ public class WaitingDnsTest {
         packet.put(new byte[]{10,79,0,2}).put(new byte[]{10,79,0,1}).putShort((short)port).putShort((short)53).putShort((short)(8+query.length)).putShort((short)0).put(query);
         return packet.array();
     }
-    private void keep(byte[] packet){waiting.keep(packet,packet.length);}
+    private void keep(byte[] packet){assertNull(waiting.keep(packet,packet.length));}
     /** A tunnel whose DNS returns the question marked as an answer. */
     private static String echo(String query){
         byte[] answer=Base64.getDecoder().decode(query);answer[2]|=(byte)0x80;return Base64.getEncoder().encodeToString(answer);
@@ -81,9 +81,29 @@ public class WaitingDnsTest {
         }
         others.add(Arrays.copyOf(good,20));others.add(new byte[0]);others.add(question(40000,1,"n".repeat(520)));
         for(byte[] packet:others)keep(packet);
-        waiting.keep(good,good.length-1);waiting.keep(good,-1);
+        assertNull(waiting.keep(good,good.length-1));assertNull(waiting.keep(good,-1));
         answered((query,budget)->{throw new AssertionError("Not a question");},0);
         byte[] dontFragment=good.clone();dontFragment[6]=0x40;keep(dontFragment);answered((query,budget)->echo(query),1);
+    }
+    /** Android 8.1 asks for the IPv4 address after the IPv6 one, but not after its network has been replaced. */
+    @Test public void beforeAndroid9OnlyTheIpv4AddressWaits()throws Exception{
+        byte[] ipv4=question(40000,7,"waiting"),ipv6=question(40001,8,"waiting");int type=ipv6.length-3;ipv6[type]=28;
+        keep(ipv6);assertArrayEquals(new byte[]{0,8},Arrays.copyOfRange(answered((query,budget)->echo(query),1).get(0),28,30));
+        WaitingDns older=new WaitingDns(now::get,true);
+        // The phone may add a record of its own behind the question; the answer has only the question.
+        byte[] more=Arrays.copyOf(ipv6,ipv6.length+11);more[3]+=11;more[25]+=11;more[39]=1;more[ipv6.length+2]=41;
+        for(byte[] asked:new byte[][]{ipv6,more}){
+            byte[] none=older.keep(asked,asked.length);
+            assertEquals(ipv6.length,none.length);assertArrayEquals(new byte[]{10,79,0,1,10,79,0,2,0,53,(byte)(40001>>8),(byte)40001},Arrays.copyOfRange(none,12,24));
+            assertArrayEquals("An answer without an error and without an address",new byte[]{0,8,(byte)0x81,(byte)0x80,0,1,0,0,0,0,0,0},Arrays.copyOfRange(none,28,40));
+            assertArrayEquals(Arrays.copyOfRange(ipv6,40,ipv6.length),Arrays.copyOfRange(none,40,none.length));
+            assertEquals("UDP checksum",0xffff,sum(none,12,none.length,17+none.length-20));
+        }
+        byte[] cut=Arrays.copyOf(ipv6,ipv6.length-2);cut[3]-=2;cut[25]-=2;
+        for(byte[] asked:new byte[][]{ipv4,cut})assertNull(older.keep(asked,asked.length));
+        written.clear();older.answer((query,budget)->echo(query),written::add);
+        for(int wait=0;wait<300&&written.size()<2;wait++)TimeUnit.MILLISECONDS.sleep(10);
+        TimeUnit.MILLISECONDS.sleep(50);assertEquals(2,written.size());
     }
     @Test public void aFloodKeepsTheNewestQuestions()throws Exception{
         for(int number=0;number<WaitingDns.LIMIT+10;number++){now.incrementAndGet();keep(question(40000+number,number,"flood"));}
