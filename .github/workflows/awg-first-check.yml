@@ -3,7 +3,7 @@ name: AWG first packet check
 on:
   push:
     branches: ['claude/awg-first-check']
-    paths: ['.github/awg-check/**']
+    paths: ['.github/awg-check/**', '.github/workflows/awg-first-check.yml']
 permissions:
   contents: read
 concurrency:
