@@ -183,6 +183,7 @@ jobs:
             ${{ runner.temp }}/app-vpn-api*/catalog.json
             ${{ runner.temp }}/app-vpn-api*/ui-recovery.json
             ${{ runner.temp }}/app-vpn-api*/rejection.json
+            ${{ runner.temp }}/app-vpn-api*/awg-handshake.json
       - name: Build pinned restricted Android native
         shell: bash
         run: |

@@ -56,11 +56,9 @@ final class AutomaticNormalEngine implements TunnelEngine {
         String settings=config.toAwgUserspaceString();
         ParcelFileDescriptor descriptor=owner.replace(builder);
         startedSeconds=System.currentTimeMillis()/1000;
-        awg=GoBackend.awgTurnOn("fc-auto",ParcelFileDescriptor.dup(descriptor.getFileDescriptor()).detachFd(),settings);
+        // The engine takes its sockets out of the VPN before its first packet; a refusal ends the start.
+        awg=GoBackend.awgTurnOn("fc-auto",ParcelFileDescriptor.dup(descriptor.getFileDescriptor()).detachFd(),settings,owner.service());
         if(awg<0)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.INTERNAL);
-        int socket4=GoBackend.awgGetSocketV4(awg),socket6=GoBackend.awgGetSocketV6(awg);
-        if(socket4<0||!owner.service().protect(socket4)||(socket6>=0&&!owner.service().protect(socket6)))
-            throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.INTERNAL);
     }
     public void down() throws Exception {
         if(tcp>0) { if(!NativeTcp.stop(tcp))throw new IllegalStateException("TCP cleanup failed");tcp=0; }
