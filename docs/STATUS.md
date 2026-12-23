@@ -16,15 +16,40 @@ and the invitation page are unchanged. Two findings are recorded and not fixed h
 exits instead of reporting a refused dial, and a process's own .NET interface list keeps a removed adapter.
 [Report, checks, limits and rollback](releases/2026-12-23-windows-http-mesh.ru.md) · [MESH on Windows](windows-mesh.ru.md).
 
+**23 December 22:45UTC — AUTO-WAITING-DNS-20261223: no more 5 to 10 seconds without DNS after Auto or MESH connects, SOURCE + EMULATOR only.**
+Android sends a DNS question to the server that the VPN names at that moment and repeats a lost one
+only after five seconds. The blocking interface of Auto and MESH had no DNS behind it, and the AWG
+engine and Xray dropped the packets that they read while still starting. Now the first blocking
+interface names no DNS server, questions asked during a wait stay in memory for up to ten seconds
+until the first checked tunnel answers them (before Android 12 only those for an IPv4 address), MESH works
+in the blocking interface itself, and both libraries read the phone only when they can send. Emulators
+of Android 8.1 to 15, 80 starts each before and after: applications still waited over a second after the tunnel worked in 77 and in 4 starts of Auto
+with AWG, in 79 and 5 with TCP, in 80 and 2 of the MESH interface (another tunnel behind it, no Telemost).
+Auto also took a working TCP tunnel on Android 15 for unfinished for three seconds in 9 of 20 starts,
+because the first question of its own check was lost; the check now repeats it (none over 0.8 seconds).
+In TCP a UDP packet in the moment its flow ends can no longer end the application ("send on closed
+channel"). A replaced interface stays open until the next replacement: Android 10 took a third one for the
+first by its name and sent all traffic past the VPN (found by the emulator tests, never in a build).
+Traffic is blocked from the same moment as before; names of the first fraction of a second
+use the ordinary DNS, except on Android 9. Access checks, encryption, servers and versions are
+unchanged. All versions up to 132 behave the old way. Not checked on a phone.
+[Causes, figures and phone check](releases/2026-12-23-auto-waiting-dns.ru.md).
+
 **23 December21:55UTC — PANEL-ANALYTICS-20261223: INSTALLED on the owner laptop only.**
 The local panel gained live connections, regional/network analytics and the look of the Android application; a new read-only
 90-second timer counts TCP/MESH and city totals. Source e07569e1, console image1cf6da9f; only the console
 container was replaced, the previous one is kept stopped. Addresses are not stored; city totals are kept
 180 days without a device link (owner decision). Full suite331 pass,3 failures identical on the old image.
 No city rows yet: nobody used AWG or TCP during the check. Paused HA-02 pins the old console image and
-needs rebinding before it resumes. Found, not fixed: laptop support service failed since the8 December
-reboot; its start authority belongs to an earlier boot, NL1 is ready for the documented resume, not run yet.
+needs rebinding before it resumes. Laptop support is a separate task, below.
 [Record and rollback](releases/2026-12-23-panel-analytics.md).
+
+**23 December22:25UTC — OWNER-SUPPORT-RESUME-20261223: NOT COMPLETED; laptop support is still stopped.**
+Down since the8 December reboot. With owner approval the NL1 mailbox was restarted (active in6.8s, no errors) and
+accepted a new generation, then the laptop refused before start: LEGACY_UNCERTAINTY_LOST, because85 of2506 retained
+markers are empty files of4 December. No marker was removed; the NL1 generation is closed again. The tool change
+approved on24 December is ready and qualified (50d9c391, branch only), NOT APPLIED; applying it needs owner approval. The mailbox also hit TasksMax=64 at19:05–19:26UTC.
+[Cause and next step](releases/2026-12-23-owner-support-boot-resume.md).
 
 **23 December20:37UTC — REL-ANDROID132-20261223: TEST_LINK_PUBLIC20:41UTC; not advertised.**
 Version0.1.18-beta132/code132, exact source35a77230: main52b135de (PR50,51,53) plus PR54 head c7fe06a0,
@@ -45,15 +70,15 @@ are refused at once (0 of492). The Go clock stood still while the phone slept, s
 expired key and nothing loaded for15 seconds; AWG and TCP now use CLOCK_BOOTTIME (0.04 seconds
 in a virtual machine that really sleeps). This explains the red `independentUidsUseRealBuildersAndTraffic`
 on Android12. Access checks, encryption, key lifetime, servers and versions are unchanged. All
-versions up to131 have the faults. Not checked on a phone. Open: DNS asked in the first moment
-of Auto still waits5 to10 seconds. [Causes, figures and phone check](releases/2026-12-23-awg-start-and-sleep.ru.md).
+versions up to131 have the faults. Not checked on a phone. DNS asked in the first moment of Auto
+is AUTO-WAITING-DNS-20261223. [Causes, figures and phone check](releases/2026-12-23-awg-start-and-sleep.ru.md).
 
 **23 December20:18UTC — OWNER-SUCCESSOR-20261223-2: INSTALLED; new deadline24December20:09:59UTC.**
 Finite successor `recovery-20261223-201157-fc401d75` replaces the route expiring24December13:49:59UTC;
 four consumers rebound and own timers restored20:14UTC. Configuration, AWG and TCP pass on both NLs,
 MESH passes on NL1. **MESH NL2 first check failed: HTTPS0/4, acknowledgements up to16.7s.** One
 declared window then passed18/18, slowest4.482s; NL2 intermittency stays OPEN. The first scheduled
-renewal through the new route is not observed yet. Still laptop-dependent, at most24hours: another
+renewal through the new route passed at22:38UTC. Still laptop-dependent, at most24hours: another
 successor or a permanent custody decision is needed. No phone or Russian-network result.
 [Timeline, checks and recovery](releases/2026-12-23-owner-successor-2.md).
 

@@ -212,11 +212,19 @@ MVP Auto: `ConnectivityOrchestrator` — pure deterministic policy/tests;
 one fresh attempt, cleanup/denial/cancellation and owner AUTH race. Unknown causes
 stay terminal; runtime adapter samples evidence once before cleanup.
 `AutomaticConnection` — adapter/lifecycle host на existing ConnectionService worker;
-`AutomaticVpnOwner` — full-route guard и TUN handover в existing TcpVpnService;
+`AutomaticVpnOwner` — full-route guard и TUN handover в existing TcpVpnService; первый guard без DNS,
+`hold()` закрывает и имена, `attach()` отдаёт этот же интерфейс MESH; прежний интерфейс остаётся открытым до
+следующей замены, чтобы Android не дал его имя новому;
 `AutomaticNormalEngine` — existing AWG JNI/NativeTcp без второго service owner.
+`WaitingDns` — вопросы DNS, заданные блокирующему VPN: ждут в памяти до 10 секунд, отвечает первый
+проверенный туннель через тот же `probeDns`. До Android 12 ждут только вопросы об IPv4. [Причина и измерения](../releases/2026-12-23-auto-waiting-dns.ru.md).
 Общая библиотека AWG/TCP: `pilot/android-awg/build.py`; `protect-bind.go` выводит сокеты из-под VPN до
 первого пакета, `refuse-tun.go` сразу отклоняет пакеты с адресов вне профиля, `go-boottime.patch` — часы,
 которые идут во сне телефона. [Причины и измерения](../releases/2026-12-23-awg-start-and-sleep.ru.md).
+Пакеты телефона обе половины берут только после своего запуска: AWG в `health-tun.go` (`start()`), TCP в
+`pilot/android-tcp/xray-tunnel.patch` (там же закрытие TUN и конец потоков UDP). `VpnHealth` в начале
+подключения повторяет вопрос через 0,25 с, потом реже; дальше спрашивает по одному разу.
+[Причина и измерения](../releases/2026-12-23-auto-waiting-dns.ru.md).
 `RestrictedTunnelEngine` поддерживает shared-owner mode; native → `wholedevice.OpenCached`
 получает свежий BOOT-1 descriptor без fake control probe. Main/Friends default Auto,
 manual diagnostics и managed recovery сохранены. Private bounded events не содержат

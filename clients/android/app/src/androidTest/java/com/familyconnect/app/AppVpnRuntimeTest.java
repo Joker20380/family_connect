@@ -166,6 +166,121 @@ public class AppVpnRuntimeTest {
             try{manual.up(ProfileValidator.validate(profile,Transport.AWG));captured("10.78.0.4");refused("manual",ordinary,"1.1.1.1");}finally{manual.down();helper.clean();}
         }finally{receipt("awg-refusal");}
     }
+    /** Android repeats a question once, to the DNS server of the interface that is already gone, and gives up ten seconds after it. */
+    private void answered(String start,AutomaticVpnOwner owner,java.util.concurrent.Callable<VpnHealth.CarrierProbe> tunnel)throws Exception{
+        // The application asks a phone that is closed already, not one that Android is still closing.
+        captured("10.79.0.2");vpnDns(java.util.List.of("10.79.0.1"));SystemClock.sleep(300);
+        java.util.concurrent.FutureTask<String> lookup;long asked;int early=0;
+        do{
+            // Android 8.1 and 9 tell about the DNS server of the VPN before they use it, so the first question may still go past it.
+            asked=SystemClock.elapsedRealtime();lookup=new java.util.concurrent.FutureTask<>(()->named("waiting"));
+            Thread application=new Thread(lookup,"waiting-application");application.setDaemon(true);application.start();
+            SystemClock.sleep(1000);
+        }while(lookup.isDone()&&early++==0);
+        assertFalse("A blocked phone has no DNS",lookup.isDone());
+        VpnHealth.CarrierProbe probe=tunnel.call();VpnHealth health=new VpnHealth(context,probe);
+        while(!health.check("10.79.0.2")&&SystemClock.elapsedRealtime()-asked<4000)SystemClock.sleep(20);
+        long working=SystemClock.elapsedRealtime();owner.answerWaiting(probe);
+        String answer;try{answer=lookup.get(9,java.util.concurrent.TimeUnit.SECONDS);}catch(java.util.concurrent.TimeoutException silence){answer="silence";}
+        results.put(new JSONObject().put("scope","DNS question asked before the tunnel").put("start",start).put("answered_past_the_vpn",early).put("tunnel_after_ms",working-asked).put("answer",answer).put("answer_after_tunnel_ms",SystemClock.elapsedRealtime()-working));
+        assertTrue(results.toString(),answer.contains("198.19.1.1"));
+    }
+    private void vpnDns(java.util.List<String> expected)throws Exception{
+        android.net.ConnectivityManager manager=context.getSystemService(android.net.ConnectivityManager.class);
+        java.util.List<String> servers=null;long until=SystemClock.elapsedRealtime()+5000;
+        while(!expected.equals(servers)&&SystemClock.elapsedRealtime()<until){
+            for(android.net.Network network:manager.getAllNetworks()){
+                android.net.NetworkCapabilities capabilities=manager.getNetworkCapabilities(network);android.net.LinkProperties link=manager.getLinkProperties(network);
+                if(capabilities==null||link==null||!capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN))continue;
+                servers=new java.util.ArrayList<>();for(java.net.InetAddress server:link.getDnsServers())servers.add(server.getHostAddress());
+            }
+            if(!expected.equals(servers))SystemClock.sleep(20);
+        }
+        assertEquals("DNS servers of the VPN",expected,servers);
+    }
+    private static String named(String start){
+        try{return java.util.Arrays.toString(java.net.InetAddress.getAllByName(start+"-"+UUID.randomUUID()+".example.com"));}catch(java.net.UnknownHostException none){return "unknown";}
+    }
+    /**
+     * The first interface names no DNS server: a name of that moment is answered as before the start instead of being lost for
+     * five seconds. Android 9 would then never ask the DNS of the VPN, so there the names wait from the beginning.
+     */
+    private void opening()throws Exception{
+        AutomaticVpnOwner owner=new AutomaticVpnOwner(context,new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL)));
+        try{
+            owner.open(()->{});captured("10.79.0.2");
+            if(android.os.Build.VERSION.SDK_INT!=android.os.Build.VERSION_CODES.P){
+                vpnDns(java.util.List.of());
+                long elapsed;int asked=0; // The ordinary network may lose a question as well, but not three in a row.
+                do{
+                    long began=SystemClock.elapsedRealtime();String answer=named("opening");elapsed=SystemClock.elapsedRealtime()-began;
+                    results.put(new JSONObject().put("scope","DNS question asked in the first interface").put("answer",answer).put("elapsed_ms",elapsed));
+                }while(elapsed>=4500&&++asked<3);
+                assertTrue(results.toString(),elapsed<4500);
+                owner.hold();
+            }
+            vpnDns(java.util.List.of("10.79.0.1"));
+        }finally{owner.close();helper.clean();}
+    }
+    /** Once a tunnel has followed the first interface, names belong to the DNS behind it, on every version of Android. */
+    private void followed(Transport transport,AutomaticVpnOwner owner,AutomaticNormalEngine engine)throws Exception{
+        owner.open(()->{});engine.up(profile(transport));
+        String answer;int asked=0;long until=SystemClock.elapsedRealtime()+20000;
+        do{answer=named("followed");asked++;}while(!answer.contains("198.19.1.1")&&SystemClock.elapsedRealtime()<until);
+        results.put(new JSONObject().put("scope","DNS question asked after the start").put("start",transport.id).put("answer",answer).put("asked",asked));
+        assertTrue(results.toString(),answer.contains("198.19.1.1"));
+    }
+    private static String profile(Transport transport)throws Exception{
+        return transport==Transport.AWG?ProfileValidator.validate(AwgRuntimeTest.profile(transport),transport):TcpRuntimeTest.profile();
+    }
+    @Test public void namesAskedBeforeTheTunnelAreAnsweredByIt()throws Exception{
+        org.junit.Assume.assumeTrue("Dedicated fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
+        prepare();AppVpnAndroid everything=new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL));
+        try{
+            opening();
+            for(Transport transport:new Transport[]{Transport.AWG,Transport.TCP}){
+                AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
+                AutomaticNormalEngine engine=new AutomaticNormalEngine(context,owner,transport);
+                try{followed(transport,owner,engine);}finally{engine.down();owner.close();helper.clean();}
+                try{
+                    owner.open(()->{});owner.hold();
+                    answered(transport.id,owner,()->{engine.up(profile(transport));return engine::probeDns;});
+                }finally{engine.down();owner.close();helper.clean();}
+            }
+            // The interface of MESH with another carrier behind it: at the start and after a connection that was lost.
+            for(boolean lost:new boolean[]{false,true}){
+                AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);long[] carrier={0};
+                try{
+                    owner.open(()->{});owner.hold();if(lost){RestrictedTunnelEngine.establishOwnedTun(owner);owner.block();}NativeTcp.load(context);
+                    answered(lost?"mesh interface after a loss":"mesh interface",owner,()->{
+                        carrier[0]=NativeTcp.start(RestrictedTunnelEngine.establishOwnedTun(owner).getFd(),TcpRuntimeTest.profile(),owner.service());assertTrue(carrier[0]>0);
+                        return (query,budget)->NativeTcp.tcpDns(carrier[0],query,budget);
+                    });
+                }finally{if(carrier[0]>0)assertTrue(NativeTcp.stop(carrier[0]));owner.close();helper.clean();}
+            }
+        }finally{receipt("waiting-dns");}
+    }
+    /**
+     * The shortest start: the tunnel comes while Android still moves the phone from the first interface to the second. Every
+     * interface needs a name of its own then, or Android leaves the last one without rules and the traffic goes past the VPN.
+     */
+    @Test public void quickReplacementsKeepThePhoneInTheVpn()throws Exception{
+        org.junit.Assume.assumeTrue("Dedicated fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
+        prepare();AppVpnAndroid everything=new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL));
+        try{
+            for(int round=0;round<5;round++){
+                AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
+                try{
+                    long started=SystemClock.elapsedRealtime();
+                    owner.open(()->{});owner.hold();
+                    owner.replace(owner.service().new Builder().setSession("Family Connect").setMtu(1280).addAddress("10.79.0.3",32).addAddress("fd79:fc::3",128)
+                        .addRoute("0.0.0.0",0).addRoute("::",0).addDnsServer("10.79.0.1").setBlocking(false));
+                    long replaced=SystemClock.elapsedRealtime();captured("10.79.0.3");
+                    results.put(new JSONObject().put("scope","three interfaces at once").put("established_ms",replaced-started).put("captured_after_ms",SystemClock.elapsedRealtime()-replaced));
+                }finally{owner.close();helper.clean();}
+            }
+        }finally{receipt("replacements");}
+    }
     @Test public void independentUidsUseRealBuildersAndTraffic()throws Exception{
         org.junit.Assume.assumeTrue("Dedicated distinct-UID routing fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
         prepare();AppVpnStore settings=new AppVpnStore(context);AppVpnPolicy previous=settings.read();

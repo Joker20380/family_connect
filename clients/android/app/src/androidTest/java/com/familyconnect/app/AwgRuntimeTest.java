@@ -27,7 +27,19 @@ public class AwgRuntimeTest {
         fail("State timeout: "+ConnectionService.status);
     }
     boolean vpn(){ConnectivityManager cm=context.getSystemService(ConnectivityManager.class);for(Network n:cm.getAllNetworks()){NetworkCapabilities c=cm.getNetworkCapabilities(n);if(c!=null&&c.hasTransport(NetworkCapabilities.TRANSPORT_VPN))return true;}return false;}
-    void clean()throws Exception{long until=System.currentTimeMillis()+15000;while(vpn()&&System.currentTimeMillis()<until)Thread.sleep(100);assertFalse("VPN remains",vpn());}
+    /**
+     * Android tells about a new VPN and about its end some time later, so one that was open for a moment can still appear
+     * here. It also checks the ordinary network again then, and the emulator may connect that anew: the next test needs it.
+     */
+    void clean()throws Exception{
+        ConnectivityManager manager=context.getSystemService(ConnectivityManager.class);
+        long until=System.currentTimeMillis()+15000;boolean vpn=true,network=false;
+        for(int quiet=0;quiet<3&&System.currentTimeMillis()<until;){
+            vpn=vpn();network=!UnderlayAndroid.ordered(manager).isEmpty();quiet=vpn||!network?0:quiet+1;
+            if(quiet<3)Thread.sleep(100);
+        }
+        assertFalse("VPN remains",vpn);assertTrue("No ordinary network",network);
+    }
     Network readyNetwork(String source)throws Exception{
         ConnectivityManager manager=context.getSystemService(ConnectivityManager.class);
         java.util.concurrent.CountDownLatch ready=new java.util.concurrent.CountDownLatch(1);

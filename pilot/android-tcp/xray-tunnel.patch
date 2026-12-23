@@ -1,0 +1,208 @@
+The TUN inbound of Xray inside the Android bridge. MPL-2.0, like Xray itself.
+
+It starts together with the instance, and its stack reads the interface only
+when it is complete. The pinned revision read it while the instance was still
+being put together: what the phone had sent by then was dropped, and Android
+repeats a lost DNS question only after five seconds. Later revisions of Xray
+start this inbound in the same way.
+
+It ends together with the instance. The pinned revision never closed it, and
+the blocked read of the stack kept the VPN of the phone alive.
+
+A UDP packet that comes while its flow ends no longer crashes the process
+("send on closed channel"), and the end of a flow leaves a newer one alone.
+
+The descriptor belongs to the bridge (tcp-android.go), which closes it.
+
+diff --git a/app/proxyman/inbound/always.go b/app/proxyman/inbound/always.go
+--- a/app/proxyman/inbound/always.go
++++ b/app/proxyman/inbound/always.go
+@@ -171,6 +171,12 @@ func NewAlwaysOnInboundHandler(ctx context.Context, tag string, receiverConfig *
+ 
+ // Start implements common.Runnable.
+ func (h *AlwaysOnInboundHandler) Start() error {
++	// A TUN inbound has no socket workers and starts by itself.
++	if inbound, ok := h.proxy.(common.Runnable); ok {
++		if err := inbound.Start(); err != nil {
++			return err
++		}
++	}
+ 	for _, worker := range h.workers {
+ 		if err := worker.Start(); err != nil {
+ 			return err
+@@ -185,6 +191,9 @@ func (h *AlwaysOnInboundHandler) Close() error {
+ 	for _, worker := range h.workers {
+ 		errs = append(errs, worker.Close())
+ 	}
++	if inbound, ok := h.proxy.(common.Runnable); ok {
++		errs = append(errs, inbound.Close())
++	}
+ 	errs = append(errs, h.mux.Close())
+ 	if err := errors.Combine(errs...); err != nil {
+ 		return errors.New("failed to close all resources").Base(err)
+diff --git a/proxy/tun/handler.go b/proxy/tun/handler.go
+--- a/proxy/tun/handler.go
++++ b/proxy/tun/handler.go
+@@ -23,6 +23,7 @@ type Handler struct {
+ 	ctx             context.Context
+ 	config          *Config
+ 	stack           Stack
++	tun             Tun
+ 	policyManager   policy.Manager
+ 	dispatcher      routing.Dispatcher
+ 	tag             string
+@@ -80,26 +81,36 @@ func (t *Handler) Init(ctx context.Context, pm policy.Manager, dispatcher routin
+ 		return err
+ 	}
+ 
+-	err = tunStack.Start()
+-	if err != nil {
+-		_ = tunStack.Close()
+-		_ = tunInterface.Close()
++	t.stack = tunStack
++	t.tun = tunInterface
++	return nil
++}
++
++// Start implements common.Runnable. The instance creates its inbounds before its outbounds, and a
++// packet that the stack takes in between has nowhere to go: the first DNS question of the phone is
++// lost for five seconds. The interface is read only now, when the whole instance exists.
++func (t *Handler) Start() error {
++	if err := t.stack.Start(); err != nil {
+ 		return err
+ 	}
+-
+-	err = tunInterface.Start()
+-	if err != nil {
+-		_ = tunStack.Close()
+-		_ = tunInterface.Close()
++	if err := t.tun.Start(); err != nil {
+ 		return err
+ 	}
+-
+-	t.stack = tunStack
+-
+-	errors.LogInfo(t.ctx, tunName, " up")
++	errors.LogInfo(t.ctx, t.config.Name, " up")
+ 	return nil
+ }
+ 
++// Close implements common.Runnable. The pinned revision never closes this proxy, and the blocked read
++// of the stack would outlive the descriptor of the phone and keep its VPN.
++func (t *Handler) Close() error {
++	if t.stack == nil {
++		return nil
++	}
++	err := t.stack.Close()
++	t.stack = nil
++	return err
++}
++
+ // HandleConnection pass the connection coming from the ip stack to the routing dispatcher
+ func (t *Handler) HandleConnection(conn net.Conn, destination net.Destination) {
+ 	// when handling is done with any outcome, always signal back to the incoming connection
+diff --git a/proxy/tun/stack_gvisor.go b/proxy/tun/stack_gvisor.go
+--- a/proxy/tun/stack_gvisor.go
++++ b/proxy/tun/stack_gvisor.go
+@@ -65,7 +65,8 @@ func (t *stackGVisor) Start() error {
+ 		return err
+ 	}
+ 
+-	ipStack, err := createStack(linkEndpoint)
++	held := &heldEndpoint{LinkEndpoint: linkEndpoint}
++	ipStack, err := createStack(held)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -120,10 +121,29 @@ func (t *stackGVisor) Start() error {
+ 
+ 	t.stack = ipStack
+ 	t.endpoint = linkEndpoint
++	held.release()
+ 
+ 	return nil
+ }
+ 
++// heldEndpoint leaves the packets in the interface until the stack can take them. The stack attaches
++// an endpoint in the moment it learns of it, before it has its routes and protocols, and what is read
++// in between is dropped.
++type heldEndpoint struct {
++	stack.LinkEndpoint
++	dispatcher stack.NetworkDispatcher
++}
++
++func (e *heldEndpoint) Attach(dispatcher stack.NetworkDispatcher) {
++	if e.dispatcher == nil {
++		e.dispatcher = dispatcher
++		return
++	}
++	e.LinkEndpoint.Attach(dispatcher)
++}
++
++func (e *heldEndpoint) release() { e.Attach(e.dispatcher) }
++
+ func (t *stackGVisor) writeRawUDPPacket(payload []byte, src net.Destination, dst net.Destination) error {
+ 	udpLen := header.UDPMinimumSize + len(payload)
+ 	srcIP := tcpip.AddrFromSlice(src.Address.IP())
+diff --git a/proxy/tun/tun_android.go b/proxy/tun/tun_android.go
+--- a/proxy/tun/tun_android.go
++++ b/proxy/tun/tun_android.go
+@@ -29,9 +29,11 @@ func NewTun(options TunOptions) (Tun, error) {
+ 	fd, err := strconv.Atoi(platform.NewEnvFlag(platform.TunFdKey).GetValue(func() string { return "0" }))
+ 	errors.LogInfo(context.Background(), "read Android Tun Fd ", fd, err)
+ 
++	if err != nil || fd < 3 {
++		return nil, errors.New("invalid Android TUN descriptor")
++	}
+ 	err = unix.SetNonblock(fd, true)
+ 	if err != nil {
+-		_ = unix.Close(fd)
+ 		return nil, err
+ 	}
+ 
+diff --git a/proxy/tun/udp_fullcone.go b/proxy/tun/udp_fullcone.go
+--- a/proxy/tun/udp_fullcone.go
++++ b/proxy/tun/udp_fullcone.go
+@@ -31,7 +31,9 @@ func newUdpConnectionHandler(handleConnection func(conn net.Conn, dest net.Desti
+ // HandlePacket handles UDP packets coming from tun, to forward to the dispatcher
+ // this custom handler support FullCone NAT of returning packets, binding connection only by the source addr:port
+ func (u *udpConnectionHandler) HandlePacket(src net.Destination, dst net.Destination, data []byte) bool {
++	// Held while the packet is sent as well: a flow that ends closes its channel.
+ 	u.Lock()
++	defer u.Unlock()
+ 	conn, found := u.udpConns[src]
+ 	if !found {
+ 		egress := make(chan []byte, 16)
+@@ -40,7 +42,6 @@ func (u *udpConnectionHandler) HandlePacket(src net.Destination, dst net.Destina
+ 
+ 		go u.handleConnection(conn, dst)
+ 	}
+-	u.Unlock()
+ 
+ 	// send packet data to the egress channel, if it has buffer, or discard
+ 	select {
+@@ -51,11 +52,11 @@ func (u *udpConnectionHandler) HandlePacket(src net.Destination, dst net.Destina
+ 	return true
+ }
+ 
+-func (u *udpConnectionHandler) connectionFinished(src net.Destination) {
++func (u *udpConnectionHandler) connectionFinished(conn *udpConn) {
+ 	u.Lock()
+-	conn, found := u.udpConns[src]
+-	if found {
+-		delete(u.udpConns, src)
++	// A flow is closed twice, and by then a newer one may have its port.
++	if u.udpConns[conn.src] == conn {
++		delete(u.udpConns, conn.src)
+ 		close(conn.egress)
+ 	}
+ 	u.Unlock()
+@@ -96,7 +97,7 @@ func (c *udpConn) Write(p []byte) (int, error) {
+ }
+ 
+ func (c *udpConn) Close() error {
+-	c.handler.connectionFinished(c.src)
++	c.handler.connectionFinished(c)
+ 
+ 	return nil
+ }
