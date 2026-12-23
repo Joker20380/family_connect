@@ -118,4 +118,4 @@ jobs:
           target: ${{ matrix.target }}
           disable-animations: true
           emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -dns-server 1.1.1.1
-          script: python3 -u .github/auto-dns-check/measure.py ${{ matrix.api }} "$RUNNER_TEMP/builds" "$RUNNER_TEMP/soak" 10 1 after mesh
+          script: python3 -u .github/auto-dns-check/measure.py ${{ matrix.api }} "$RUNNER_TEMP/builds" "$RUNNER_TEMP/soak" ${{ matrix.api == 35 && '5 2 after' || '10 1 after mesh' }}
