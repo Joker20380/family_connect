@@ -222,9 +222,11 @@ func fcTcpFailure(id int64)int32{
 //export fcTcpReconnect
 func fcTcpReconnect(id int64)int32{
  if !tcpMu.TryLock(){return 0};s:=tcpCurrent;tcpMu.Unlock();if s==nil||s.id!=id{return 0}
- s.mu.Lock();if s.closing{s.mu.Unlock();return 0};list:=make([]*tcpConn,0,len(s.conns));for c:=range s.conns{list=append(list,c)};s.mu.Unlock()
- for _,c:=range list{c.Close()}
- s.mu.Lock();defer s.mu.Unlock();s.failure.Store(tcpNoFailure);return int32(len(list))
+ s.mu.Lock();if s.closing{s.mu.Unlock();return 0};list:=make([]*tcpConn,0,len(s.conns));for c:=range s.conns{list=append(list,c)}
+ // The HTTP/3 socket is bound to the old network as well; QUIC redials once it is closed.
+ packets:=make([]*tcpPacket,0,len(s.packets));for c:=range s.packets{packets=append(packets,c)};s.mu.Unlock()
+ for _,c:=range list{c.Close()};for _,c:=range packets{c.Close()}
+ s.mu.Lock();defer s.mu.Unlock();s.failure.Store(tcpNoFailure);return int32(len(list)+len(packets))
 }
 
 //export fcTcpDns

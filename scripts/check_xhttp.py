@@ -5,6 +5,7 @@ import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+import signal
 from pathlib import Path
 import socket
 import subprocess
@@ -37,11 +38,11 @@ def run(*args, env=None):
 
 
 @contextmanager
-def process(binary, config, root, name, env, listen, datagram=False):
+def process(binary, config, root, name, env, listen, datagram=False, capture=False):
     path = root/(name+'.json'); path.write_text(json.dumps(config)); path.chmod(0o600)
     run(str(binary), 'run', '-test', '-config', str(path), env=env)
     p = subprocess.Popen([str(binary), 'run', '-config', str(path)], env=env,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                         stdout=subprocess.PIPE if capture else subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         deadline = time.monotonic()+5
         while True:
@@ -58,7 +59,7 @@ def process(binary, config, root, name, env, listen, datagram=False):
                 if datagram and error.errno == 98: break
                 if time.monotonic() >= deadline: raise RuntimeError('Xray lab start timeout')
                 time.sleep(.05)
-        yield
+        yield p
     finally:
         if p.poll() is None:
             p.terminate()
@@ -114,11 +115,24 @@ def check(binary, client_binary=None):
                         if case == 'wrong-id': target['users'][0]['id']='00000000-0000-4000-8000-000000000002'
                         if case == 'wrong-path': stream['xhttpSettings']['path']='/fc_other_test_path_1234/'
                         client_env = {**env, 'SSL_CERT_FILE':'/dev/null'} if case == 'untrusted-cert' else env
-                        with process(client_binary or binary, client, root, case, client_env, socks_port):
-                            p = subprocess.run(['curl','--silent','--show-error','--fail','--max-time','6',
-                                '--noproxy','', '--proxy',f'socks5h://127.0.0.1:{socks_port}',
-                                '--data-binary','@'+str(root/'payload'),f'http://127.0.0.1:{echo.server_port}/echo'],
-                                capture_output=True, timeout=10)
+                        transfer = ['curl','--silent','--show-error','--fail','--max-time','6',
+                            '--noproxy','', '--proxy',f'socks5h://127.0.0.1:{socks_port}',
+                            '--data-binary','@'+str(root/'payload'),f'http://127.0.0.1:{echo.server_port}/echo']
+                        with process(client_binary or binary, client, root, case, client_env, socks_port,
+                                     capture=bool(client_binary) and case == 'valid') as running:
+                            p = subprocess.run(transfer, capture_output=True, timeout=10)
+                            if case == 'valid' and client_binary and p.returncode == 0 and p.stdout == payload:
+                                # Android network change: the bridge closes every outer socket of the
+                                # session; the same session must carry traffic again without a restart.
+                                running.send_signal(signal.SIGUSR1)
+                                closed = running.stdout.readline().decode().strip()
+                                if not closed.startswith('Network change closed outer sockets: ') or int(closed.rsplit(' ', 1)[1]) < 1:
+                                    raise RuntimeError('XHTTP acceptance failed: '+label+' network change closed nothing')
+                                for attempt in range(1, 4):
+                                    again = subprocess.run(transfer, capture_output=True, timeout=10)
+                                    if again.returncode == 0 and again.stdout == payload: break
+                                else: raise RuntimeError('XHTTP acceptance failed: '+label+' no recovery after network change')
+                                results[label+' network-change recovered on attempt'] = attempt
                         success = p.returncode == 0 and p.stdout == payload
                         results[label+' '+case] = success if case == 'valid' else not success
                         if not results[label+' '+case]: raise RuntimeError('XHTTP acceptance failed: '+label+' '+case)

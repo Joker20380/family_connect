@@ -32,8 +32,11 @@ func main(){
  ctx,cancel:=context.WithCancel(context.Background());alpn:=value.Outbounds[0].StreamSettings.TlsSettings.Alpn
  session:=&tcpSession{instance:instance,fd:-1,endpoint:net.JoinHostPort(target.Address,strconv.Itoa(target.Port)),quic:len(alpn)==1&&alpn[0]=="h3",ctx:ctx,cancel:cancel,conns:map[*tcpConn]bool{},packets:map[*tcpPacket]bool{}}
  tcpInstances.Store(instance,session)
+ // Give the lab session a handle so SIGUSR1 can exercise the real network-change path.
+ session.id=1;tcpMu.Lock();tcpCurrent=session;tcpMu.Unlock()
  if instance.Start()!=nil{session.close();os.Exit(5)}
- stop:=make(chan os.Signal,1);signal.Notify(stop,syscall.SIGTERM,syscall.SIGINT);<-stop
+ stop:=make(chan os.Signal,1);signal.Notify(stop,syscall.SIGTERM,syscall.SIGINT,syscall.SIGUSR1)
+ for received:=range stop{if received!=syscall.SIGUSR1{break};fmt.Println("Network change closed outer sockets:",fcTcpReconnect(1))}
  if session.close()!=nil{os.Exit(6)}
  fmt.Println("Android bridge host driver stopped")
 }

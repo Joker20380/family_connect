@@ -309,3 +309,61 @@ func TestQuicSessionPacketContainment(t *testing.T) {
 		t.Fatal("TCP session opened UDP")
 	}
 }
+
+// A network change must also replace the HTTP/3 socket: it stays bound to the old network,
+// and QUIC would otherwise keep sending into it until its idle timeout.
+func TestNetworkChangeReplacesQuicSocketButKeepsSession(t *testing.T) {
+	peer, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer peer.Close()
+	s, ctx := testSession(t, peer.LocalAddr().String())
+	s.id = 52
+	s.quic = true
+	s.packets = map[*tcpPacket]bool{}
+	tcpMu.Lock()
+	previous := tcpCurrent
+	tcpCurrent = s
+	tcpMu.Unlock()
+	defer func() { tcpMu.Lock(); tcpCurrent = previous; tcpMu.Unlock() }()
+	endpoint, err := xnet.ParseDestination("udp:" + s.endpoint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old, err := (protectedDialer{}).Dial(ctx, nil, endpoint, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	socket := old.(*internet.PacketConnWrapper).PacketConn.(*tcpPacket)
+	if fcTcpReconnect(0) != 0 || fcTcpReconnect(51) != 0 || fcTcpConnections(52) != 1 {
+		t.Fatal("another handle closed this session's socket")
+	}
+	finished := make(chan error, 1)
+	go func() { _, _, err := socket.ReadFrom(make([]byte, 1)); finished <- err }()
+	if closed := fcTcpReconnect(52); closed != 1 {
+		t.Fatalf("closed %d sockets", closed)
+	}
+	select {
+	case err := <-finished:
+		if err == nil {
+			t.Fatal("old socket still readable")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("old socket still blocks QUIC")
+	}
+	if _, err := socket.WriteTo([]byte("x"), peer.LocalAddr()); err == nil {
+		t.Fatal("old socket still writable")
+	}
+	if fcTcpConnections(52) != 0 || s.ctx.Err() != nil {
+		t.Fatal("session did not start clean on the new network")
+	}
+	fresh, err := (protectedDialer{}).Dial(ctx, nil, endpoint, nil)
+	if err != nil {
+		t.Fatal("session refuses a socket on the new network")
+	}
+	if fresh.(*internet.PacketConnWrapper).PacketConn.(*tcpPacket) == socket || fcTcpConnections(52) != 1 {
+		t.Fatal("new network reused the old socket")
+	}
+	fresh.Close()
+}
