@@ -53,4 +53,5 @@ for number in range(1, TIMES):
             if routing.FAILURE_LOG.search(line) and not routing.NOISE.search(line):
                 print('  LOG', line[:230], flush=True)
 fixture.terminate()
+fixture.wait(timeout=30)
 print('NAMES', API, 'TOTAL', passed, 'of', TIMES, flush=True)
