@@ -62,6 +62,9 @@ public final class ProbeActivity extends Activity {
                     try{
                         URL url=new URL("https://"+(family.equals("ipv4")?"10.0.2.2":"[fd79:fc::1]")+":51904/"+nonce);
                         connection=(HttpsURLConnection)url.openConnection();connection.setSSLSocketFactory(tls.getSocketFactory());connection.setConnectTimeout(4000);connection.setReadTimeout(4000);
+                        // Close it here, not when the process ends: by then a new VPN can already hold back the closing packet. The emulator's
+                        // own network then keeps the connection for minutes and does not answer a later probe that gets the same port.
+                        connection.setRequestProperty("Connection","close");
                         try(var body=connection.getInputStream()){
                             java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();byte[] buffer=new byte[256];int count;
                             while((count=body.read(buffer))!=-1){if(bytes.size()+count>1024)throw new java.io.IOException("RESPONSE_LIMIT");bytes.write(buffer,0,count);}
