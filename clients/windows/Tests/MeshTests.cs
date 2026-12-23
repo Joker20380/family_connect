@@ -738,6 +738,155 @@ internal static class MeshTests
         Console.WriteLine("MESH worker wire conformance passed.");
     }
 
+    sealed class StandInPlatform(string executable, Func<TimeSpan> clock) : IMeshPlatform
+    {
+        public TimeSpan Now => clock();
+        // The pauses between attempts are the product's; here only their order matters.
+        public Task Delay(TimeSpan time, CancellationToken token) => Task.Delay(time / 4, token);
+        public Task<int> Prepare(CancellationToken token) => Task.FromResult(1);
+        public bool Usable(int underlying) => true;
+        public IMeshWorker Launch() => new MeshProcess(Process.Start(MeshProcess.StartInfo(executable, "--stdio")) ?? throw new IOException("stand-in start"));
+        public Task Attach(CancellationToken token) => Task.CompletedTask;
+        public Task Detach() => Task.CompletedTask;
+    }
+
+    // The Windows session pilot replaces the worker by a stand-in (pilot/windows-mesh/worker).
+    // This runs the access-material owner, the pipes and the supervisor of the service against
+    // it, so a failure of that pilot can be told apart from a stand-in that answers wrongly.
+    // It checks a conversation, not a MESH transport. The stand-in keeps its plan and its log
+    // next to its executable, so that folder must be a scratch one.
+    static async Task StandIn(string executable)
+    {
+        string folder = Path.GetDirectoryName(Path.GetFullPath(executable))!;
+        string planPath = Path.Combine(folder, "stand-in-plan.json"), logPath = Path.Combine(folder, "stand-in-log.jsonl");
+        void Plan(string json) { File.WriteAllText(planPath, json); File.Delete(logPath); }
+        List<JsonElement> Log()
+        {
+            var entries = new List<JsonElement>();
+            if (!File.Exists(logPath)) return entries;
+            foreach (var line in File.ReadAllLines(logPath))
+            {
+                if (line.Length == 0) continue;
+                using var document = JsonDocument.Parse(line);
+                entries.Add(document.RootElement.Clone());
+            }
+            return entries;
+        }
+        string Asked() => string.Join(' ', Log().Where(entry => entry.GetProperty("mode").GetString() == "materials" && !entry.TryGetProperty("event", out _))
+            .Select(entry => entry.GetProperty("action").GetString() + (entry.TryGetProperty("phase", out var phase) ? ":" + phase.GetString() : "")));
+        List<JsonElement> Events(string name) => Log().Where(entry => entry.TryGetProperty("event", out var value) && value.GetString() == name).ToList();
+        int before = checks;
+        try
+        {
+            using var material = Material();
+            var clock = Stopwatch.StartNew();
+            Task<byte[]> Exchange(byte[] frame, TimeSpan budget, CancellationToken token) =>
+                MeshProcess.Exchange(Process.Start(MeshProcess.StartInfo(executable, "--materials-stdio")) ?? throw new IOException("stand-in start"), null, frame, budget, token);
+            Memory cache = new(), receipts = new();
+            MeshMaterials Owner() => new(Exchange, cache, receipts, () => clock.Elapsed, "windows-0.2.17", 2017);
+            TimeSpan Limit() => clock.Elapsed + TimeSpan.FromSeconds(30);
+            string Nonce(byte[] readiness) { using var document = JsonDocument.Parse(readiness); return document.RootElement.GetProperty("stand_in_readiness").GetString()!; }
+
+            Plan("{}");
+            var owner = Owner();
+            var first = await owner.Resolve(material, 1, Limit(), true, default);
+            Check(Asked() == "receipt:restart refresh inspect receipt:import ack", "a first connection reconciles, fetches, inspects what it stored and reports the import: " + Asked());
+            Check(cache.Value is not null && receipts.Value is not null && owner.AcknowledgementState == "ACK_RECEIVED", "the stand-in's material and its acknowledged receipt are stored");
+            Check(Log().All(entry => !entry.TryGetProperty("input_closed", out var closed) || closed.GetBoolean()), "every access-material command ends its input");
+            Plan("{}");
+            var second = await owner.Resolve(material, 1, Limit(), false, default);
+            Check(first.AsSpan().SequenceEqual(second) && Asked() == "refresh inspect", "the same service process reuses the stored material without a new report: " + Asked());
+            Plan("{}");
+            var restarted = await Owner().Resolve(material, 1, Limit(), true, default);
+            Check(Nonce(restarted) == Nonce(first) && Asked() == "receipt:restart refresh inspect", "a new service process reconciles once and reuses the stored material: " + Asked());
+            Plan("{\"materials\":\"AUTHORIZATION_REJECTED\"}");
+            Check(await Fails(() => owner.Resolve(material, 1, Limit(), true, default), "refused access") == "AUTHORIZATION_REJECTED" && Asked() == "refresh receipt:import ack",
+                "a refusal reaches the service under its own code and is reported: " + Asked());
+            Plan("{\"materials\":\"FETCH_NETWORK_FAILURE\"}");
+            Check(await Fails(() => owner.Resolve(material, 1, Limit(), true, default), "unreachable gateway") == "FETCH_NETWORK_FAILURE" && Asked() == "refresh",
+                "a failure that is not an import result is not reported as one: " + Asked());
+
+            Process Launch() => Process.Start(MeshProcess.StartInfo(executable, "--stdio")) ?? throw new IOException("stand-in start");
+            Plan("{}");
+            using (var worker = new MeshProcess(Launch()))
+            {
+                var idle = await worker.Call("status");
+                Check(idle.Ok && idle.State == "DISCONNECTED" && idle.Interface is null, "an idle stand-in is disconnected, like the worker");
+                var early = await worker.Call("routed");
+                Check(!early.Ok && early.Error == "ROUTE_ACK_REJECTED" && early.State == "DISCONNECTED", "routes cannot be asserted before the packet path exists, as with the worker");
+                var timer = Stopwatch.StartNew();
+                await worker.Close();
+                Check(timer.Elapsed < TimeSpan.FromSeconds(4) && Events("stop").Count == 1, "stop is acknowledged and the process exits");
+            }
+
+            // Three attempts of one Connect: the process ends, the attempt fails, access is refused.
+            Plan("{\"attempts\":[\"exit\",\"fail:NETWORK_TIMEOUT\",\"fail:FAMILY_REJECTED\"]}");
+            var supervisor = new MeshSupervisor(new StandInPlatform(executable, () => clock.Elapsed), owner);
+            var seen = new List<string>();
+            var run = supervisor.Run(material, default);
+            while (true)
+            {
+                var status = supervisor.Status;
+                string mark = status.State + "/" + status.Error + "/" + status.Detail;
+                if (seen.Count == 0 || seen[^1] != mark) seen.Add(mark);
+                if (run.IsCompleted) break;
+                await Task.Delay(20);
+            }
+            await run;
+            string trail = string.Join(' ', seen.Where(mark => mark != "pending//"));
+            Check(trail == "pending/mesh-retrying/WORKER_EXITED pending/mesh-retrying/NETWORK_TIMEOUT off/mesh-access-denied/FAMILY_REJECTED", "the service names each failed attempt and stops at a refusal: " + trail);
+            var starts = Events("start");
+            Check(starts.Count == 3 && starts.Select(entry => entry.GetProperty("attempt").GetInt64()).SequenceEqual(new long[] { 1, 2, 3 }) &&
+                starts.All(entry => entry.GetProperty("nonce").GetString() == Nonce(first) && entry.GetProperty("readiness_owner").GetBoolean() &&
+                    entry.GetProperty("profile").GetString() == "P0" && entry.GetProperty("underlying_index").GetInt32() == 1 &&
+                    entry.GetProperty("identity_bytes").GetInt32() == 64 && entry.GetProperty("anchor_bytes").GetInt32() == 32),
+                "every attempt starts a fresh process with the stored readiness and this device's material");
+            Check(Events("stop").Count == 2 && Events("exit").Count == 1 && Events("rejected").Count == 0, "a failed attempt is closed by a stop command; an ended process needs none");
+
+            Plan("{\"attempts\":[\"hold\"]}");
+            supervisor = new MeshSupervisor(new StandInPlatform(executable, () => clock.Elapsed), owner);
+            using (var cancel = new CancellationTokenSource())
+            {
+                run = supervisor.Run(material, cancel.Token);
+                for (int index = 0; index < 500 && Events("start").Count == 0; index++) await Task.Delay(20);
+                Check(Events("start").Count == 1 && supervisor.Status is { State: "pending", Error: null, Notice: "mesh-transport" }, "a connection that is not established yet says which stage it is in");
+                cancel.Cancel();
+                await run;
+                Check(supervisor.Status is { State: "off", Error: null, Detail: null, Notice: null } && Events("stop").Count == 1, "Disconnect while connecting stops the stand-in and leaves no error");
+            }
+
+            // With its engine next to it the stand-in creates the adapter itself. This needs the
+            // rights to create one, so it runs where the pilot has laid the folder out.
+            if (File.Exists(Path.Combine(folder, "xray.exe")))
+            {
+                bool Adapter() => NetworkInterface.GetAllNetworkInterfaces().Any(nic => nic.Name == MeshWire.Interface);
+                Check(!Adapter(), "no MESH adapter exists before the stand-in creates one");
+                Plan("{\"attempts\":[\"ok\"]}");
+                supervisor = new MeshSupervisor(new StandInPlatform(executable, () => clock.Elapsed), owner);
+                using var cancel = new CancellationTokenSource();
+                run = supervisor.Run(material, cancel.Token);
+                var limit = clock.Elapsed + TimeSpan.FromSeconds(90);
+                while (supervisor.Status.State != "on" && !run.IsCompleted && clock.Elapsed < limit) await Task.Delay(50);
+                var reached = supervisor.Status;
+                Check(reached.State == "on" && Adapter() && Events("packet-ready").Count == 1 && Events("routed").Count == 1 && Events("connected").Count == 1,
+                    "the stand-in's engine creates the adapter and the session is established: " + reached.State + "/" + reached.Error + "/" + reached.Detail);
+                cancel.Cancel();
+                await run;
+                limit = clock.Elapsed + TimeSpan.FromSeconds(20);
+                while (Adapter() && clock.Elapsed < limit) await Task.Delay(100);
+                Check(supervisor.Status.State == "off" && !Adapter() && Events("stop").Count == 1, "Disconnect ends the engine and the adapter is gone");
+                Console.WriteLine("MESH stand-in worker: its engine created and removed the adapter on this computer.");
+            }
+            else Console.WriteLine("MESH stand-in worker: packet path skipped, no engine next to it.");
+        }
+        finally
+        {
+            File.Delete(planPath);
+            File.Delete(logPath);
+        }
+        Console.WriteLine($"MESH stand-in worker: {checks - before} checks of its conversation with the service passed.");
+    }
+
     internal static async Task Run()
     {
         Wire();
@@ -749,5 +898,7 @@ internal static class MeshTests
         var executable = Environment.GetEnvironmentVariable("FC_MESH_WORKER");
         if (!string.IsNullOrEmpty(executable)) await Conformance(executable);
         else Console.WriteLine("MESH worker wire conformance skipped: FC_MESH_WORKER is not set.");
+        var standIn = Environment.GetEnvironmentVariable("FC_MESH_STAND_IN");
+        if (!string.IsNullOrEmpty(standIn)) await StandIn(standIn);
     }
 }

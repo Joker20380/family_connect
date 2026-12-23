@@ -31,7 +31,9 @@ switch($p.operation){
   @{index=[int]$index} | ConvertTo-Json -Compress
  }
  'apply' {
-  $adapter=Adapter
+  # The worker reports its packet path once the adapter exists; Windows may list it a moment later.
+  $deadline=[DateTime]::UtcNow.AddSeconds(5)
+  do{$adapter=Adapter;if($adapter){break};Start-Sleep -Milliseconds 200}while([DateTime]::UtcNow -lt $deadline)
   if(!$adapter){throw 'adapter not ready'}
   $index=$adapter.ifIndex
   $metric=if($test){5000}else{5}
