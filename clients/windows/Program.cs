@@ -34,6 +34,8 @@ internal static class Program
                 bool rejected=false;
                 try{Native.VerifyPipeServer(fakeClient.SafePipeHandle);}catch(IOException){rejected=true;}
                 if(!rejected)return 11;
+                // The service offers MESH exactly when this installation carries the worker it was built with.
+                if(status.MeshAvailable!=File.Exists(Path.Combine(AppContext.BaseDirectory,"mesh","fc-mesh.exe")))return 12;
                 return status.Ok&&request.Ok&&request.Code?.Length==68&&!invalid.Ok?0:10;
             }
             bool invite=args.Length==1&&System.Text.RegularExpressions.Regex.IsMatch(args[0],@"\Afamilyconnect://invite/[0-9a-f]{64}\z");

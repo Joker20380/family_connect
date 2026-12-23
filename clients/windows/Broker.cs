@@ -5,17 +5,17 @@ using System.ServiceProcess;
 namespace FamilyConnect;
 internal sealed class Broker:ServiceBase
 {
-    readonly CancellationTokenSource stop=new();Task? loop;readonly TcpSession tcp=new();readonly AutoSession automatic;
+    readonly CancellationTokenSource stop=new();Task? loop;readonly TcpSession tcp=new();readonly AutoSession automatic;readonly MeshSession mesh=new();
     public Broker(){automatic=new(tcp);ServiceName=Native.BrokerName;CanStop=true;CanShutdown=true;AutoLog=false;}
     protected override void OnStart(string[] args)
     {
-        Store.SecureRoot();RequestAdditionalTime(120000);AutoSession.Recover().GetAwaiter().GetResult();loop=Task.Run(Listen);
+        Store.SecureRoot();RequestAdditionalTime(120000);AutoSession.Recover().GetAwaiter().GetResult();MeshSession.Recover().GetAwaiter().GetResult();loop=Task.Run(Listen);
     }
     protected override void OnStop()
     {
         RequestAdditionalTime(120000);ShutdownCore();
     }
-    void ShutdownCore(){stop.Cancel();loop?.GetAwaiter().GetResult();automatic.Shutdown().GetAwaiter().GetResult();tcp.Shutdown().GetAwaiter().GetResult();Native.StopTunnel();}
+    void ShutdownCore(){stop.Cancel();loop?.GetAwaiter().GetResult();automatic.Shutdown().GetAwaiter().GetResult();mesh.Shutdown().GetAwaiter().GetResult();tcp.Shutdown().GetAwaiter().GetResult();Native.StopTunnel();}
     protected override void OnShutdown()=>ShutdownCore();
     async Task Listen()
     {
@@ -48,22 +48,35 @@ internal sealed class Broker:ServiceBase
     Reply Handle(string sid,Request request)
     {
         var auto=automatic.Status;bool autoActive=auto.State!="off";
-        var session=autoActive?auto:tcp.Status;
+        // At most one of the three session owners is active; MESH never runs under Auto.
+        var meshed=mesh.Status;bool meshActive=!autoActive&&meshed.State!="off";
+        var session=autoActive?auto:meshActive?meshed:tcp.Status;
         var state=session.State!="off"?session.State:Native.TunnelState();
         var owner=session.State!="off"?session.Owner:File.Exists(Store.OwnerPath)?File.ReadAllText(Store.OwnerPath):null;
         var ready=File.Exists(Store.UserPath(sid,".conf.dpapi"));
-        if(request.Action=="status")return new(true,state!="off"&&owner!=sid?"other-user":state!="off"?state:ready?"off":"inactive",Error:auto.Owner==sid&&auto.Error is not null?auto.Error:session.Owner==sid?session.Error:null,TcpReady:File.Exists(Store.UserPath(sid,".tcp.dpapi")),Transport:session.State!="off"?session.Transport:"wg",AwgReady:File.Exists(Store.UserPath(sid,".awg.dpapi")),Automatic:autoActive,FriendsReady:FriendsOwner.Registered(sid),Device:FriendsOwner.Reference(sid));
+        if(request.Action=="status"){
+            // A MESH session that has ended keeps its error, and the reason behind it, for its owner.
+            bool meshFailed=!autoActive&&meshed.Owner==sid&&meshed.Error is not null;
+            string? failure=auto.Owner==sid&&auto.Error is not null?auto.Error:meshFailed?meshed.Error:session.Owner==sid?session.Error:null;
+            return new(true,state!="off"&&owner!=sid?"other-user":state!="off"?state:ready?"off":"inactive",Error:failure,TcpReady:File.Exists(Store.UserPath(sid,".tcp.dpapi")),Transport:session.State!="off"?session.Transport:"wg",AwgReady:File.Exists(Store.UserPath(sid,".awg.dpapi")),Automatic:autoActive,FriendsReady:FriendsOwner.Registered(sid),Device:FriendsOwner.Reference(sid),
+                Http2Ready:Store.HttpReady(sid,"http2"),Http3Ready:Store.HttpReady(sid,"http3"),MeshAvailable:MeshEngine.Installed,
+                Notice:autoActive?null:meshActive?mesh.Notice(sid):tcp.Notice(sid),Detail:meshFailed&&failure==meshed.Error?mesh.Detail(sid):null);
+        }
         if(request.Action=="request")return new(true,"inactive",Code:"FC1-"+Convert.ToHexString(Convert.FromBase64String(Store.Public(sid))));
         if(state!="off"&&owner!=sid)return new(false,"other-user",Error:"other-user");
         if(request.Action.StartsWith("connect",StringComparison.Ordinal)&&state=="off")automatic.ClearError();
+        // A new connection replaces the result of the previous one, whichever owner reported it.
+        if((request.Action.StartsWith("connect",StringComparison.Ordinal)||request.Action.StartsWith("friends-connect-",StringComparison.Ordinal))&&state=="off"){tcp.ClearError();mesh.ClearError();}
         switch(request.Action){
             case "load-country":
-                if(request.Activation is not ("tcp" or "awg" or "wg" or "auto"))return new(false,state,Error:"unsupported-action");
+                if(request.Activation is not ("tcp" or "awg" or "wg" or "auto" or "http2" or "http3" or "mesh"))return new(false,state,Error:"unsupported-action");
+                // A MESH route is assigned by the signed catalog; it has no country to show a load for.
+                if(meshActive||request.Activation=="mesh")return new(true,state);
                 string? loadTarget=null;
                 if(session.State!="off")loadTarget=tcp.LoadCountry(sid);
                 else if(request.Activation==session.Transport)loadTarget=tcp.LoadCountry(sid);
                 if(loadTarget is null&&state=="off"){
-                    string? endpoint=request.Activation=="tcp"?Store.Tcp(sid)?.Server:request.Activation=="awg"?Store.Awg(sid)?.Server:null;
+                    string? endpoint=request.Activation switch{"tcp"=>Store.Tcp(sid)?.Server,"awg"=>Store.Awg(sid)?.Server,"http2" or "http3"=>Store.Http(sid,request.Activation)?.Server,_=>null};
                     loadTarget=endpoint switch{"185.251.89.19"=>"ru","186.246.45.246"=>"nl",_=>null};
                 }
                 return new(true,state,Code:loadTarget);
@@ -110,6 +123,16 @@ internal sealed class Broker:ServiceBase
                 tcp.StartFriendsAwg(sid,FriendsOwner.Awg(sid,request.Action["friends-connect-awg-".Length..],stop.Token),request.Action.EndsWith("-ru",StringComparison.Ordinal)?"ru":"nl");
                 return new(true,"pending",Transport:"awg");
 
+            case "friends-connect-mesh":
+                if(state!="off")return new(false,state,Error:"busy");
+                if(request.Activation is not null)return new(false,state,Error:"unsupported-action");
+                if(!MeshEngine.Installed)return new(false,"off",Error:"mesh-engine-missing");
+                // The gateway decides whether this device may use MESH. Without a registered
+                // identity there is nothing to ask it with.
+                try{mesh.Start(sid);}
+                catch(FileNotFoundException){return new(false,ready?"off":"inactive",Error:"access_rejected",MeshAvailable:true);}
+                return new(true,"pending",Transport:"mesh",MeshAvailable:true);
+
             case "connect-auto":
                 if(state!="off")return new(false,state,Error:"busy");
                 var autoAwg=Store.Awg(sid);var autoTcp=Store.Tcp(sid);
@@ -135,6 +158,25 @@ internal sealed class Broker:ServiceBase
             case "activate-tcp":
                 if(state!="off")return new(false,state,Error:"disconnect-first");
                 Store.ActivateTcp(sid,request.Activation??"");return new(true,ready?"off":"inactive",TcpReady:true);
+            case "connect-http2":
+            case "connect-http3":
+                if(state!="off")return new(false,state,Error:"busy");
+                if(request.Activation is not null)return new(false,state,Error:"unsupported-action");
+                string kind=request.Action["connect-".Length..];
+                var http=Store.Http(sid,kind);
+                if(http is null)return new(false,ready?"off":"inactive",Error:"http-profile-required");
+                if(!Directory.Exists(Path.Combine(AppContext.BaseDirectory,"tcp")))return new(false,"off",Error:"tcp-engine-missing");
+                // HTTP/3 needs UDP to reach the gateway. A stored HTTP/2 profile is its fallback;
+                // an unreadable one only removes the fallback.
+                TcpGrant? spare=null;
+                if(kind=="http3")try{spare=Store.Http(sid,"http2");}
+                    catch(Exception e) when(e is FormatException or System.Text.Json.JsonException or System.Security.Cryptography.CryptographicException or IOException){}
+                tcp.StartHttp(sid,http,spare);
+                return new(true,"pending",Transport:kind,Http2Ready:kind=="http2"||spare is not null,Http3Ready:kind=="http3");
+            case "activate-http":
+                if(state!="off")return new(false,state,Error:"disconnect-first");
+                string stored=Store.ActivateHttp(sid,request.Activation??"");
+                return new(true,ready?"off":"inactive",Transport:stored,Http2Ready:Store.HttpReady(sid,"http2"),Http3Ready:Store.HttpReady(sid,"http3"));
             case "activate":
                 if(state!="off")return new(false,state,Error:"disconnect-first");
                 Store.Activate(sid,request.Activation??"");return new(true,"off");
@@ -149,6 +191,7 @@ internal sealed class Broker:ServiceBase
                 return new(true,Native.TunnelState());
             case "disconnect":
                 if(autoActive){automatic.Stop();return new(true,"pending",Transport:auto.Transport,Automatic:true);}
+                if(meshActive){mesh.Stop();return new(true,mesh.Status.State,Transport:"mesh",MeshAvailable:true);}
                 if(session.State!="off"){tcp.Stop();return new(true,tcp.Status.State,Transport:tcp.Status.Transport);}
                 Native.StopTunnel();return new(true,"off");
             default:return new(false,"unknown",Error:"unsupported-action");

@@ -76,6 +76,18 @@ try {
             if((Get-FileHash "$awg/wintun.dll" -Algorithm SHA256).Hash.ToLower() -ne 'e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce'){throw 'Installed AWG driver mismatch'}
             if(Test-Path "$awg/peer-fixture.exe"){throw 'CI peer included in installer'}
             foreach($name in @('licenses/AmneziaWG.txt','licenses/Wintun.txt','build.json')){if(-not(Test-Path "$awg/$name")){throw 'AWG notice missing'}}
+            # MESH is packaged only when the build was given the accepted worker. Then the installed
+            # copy must be that worker, from the accepted sources, with its driver and notices.
+            $mesh="$env:ProgramFiles/Family Connect/mesh"
+            if(Test-Path $mesh){
+                $meshManifest=Get-Content "$mesh/build.json" -Raw | ConvertFrom-Json -AsHashtable
+                $meshReference=Get-Content "$PSScriptRoot/../../packaging/linux/native-reference.json" -Raw | ConvertFrom-Json
+                if($meshManifest.os -ne 'windows' -or $meshManifest.source_digest -ne $meshReference.native_source_digest){throw 'Installed MESH worker is not built from the accepted sources'}
+                if((Get-FileHash "$mesh/fc-mesh.exe" -Algorithm SHA256).Hash.ToLower() -ne $meshManifest.files['fc-mesh.exe'].sha256){throw 'Installed MESH worker mismatch'}
+                if((Get-FileHash "$mesh/wintun.dll" -Algorithm SHA256).Hash.ToLower() -ne 'e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce'){throw 'Installed MESH driver mismatch'}
+                foreach($name in @('licenses/Wintun.txt','licenses/Go.txt','licenses/Xray-modifications.patch','dependencies.json')){if(-not(Test-Path "$mesh/$name")){throw "MESH notice missing: $name"}}
+                Write-Host "::notice::Installed MESH worker $($meshManifest.files['fc-mesh.exe'].sha256) from sources $($meshManifest.source_digest)"
+            } else { Write-Host '::notice::This build carries no MESH worker' }
             $acl=Get-Acl "$env:ProgramData/FamilyConnect"
             if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -ne 'S-1-5-32-544') {throw 'Key store owner or inheritance is unsafe'}
             foreach($rule in $acl.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier])) {
@@ -133,6 +145,7 @@ try {
             if(Get-Service FamilyConnectBroker -ErrorAction SilentlyContinue){throw 'Broker left behind'}
             if(Test-Path "$env:ProgramFiles/Family Connect/tcp/xray.exe"){throw 'TCP payload left behind'}
             if(Test-Path "$env:ProgramFiles/Family Connect/awg/fc-awg.exe"){throw 'AWG payload left behind'}
+            if(Test-Path "$env:ProgramFiles/Family Connect/mesh/fc-mesh.exe"){throw 'MESH payload left behind'}
         }
     }
     Write-Host "::notice::Windows integration passed: $Stage"

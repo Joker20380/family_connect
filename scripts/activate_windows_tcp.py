@@ -18,6 +18,9 @@ sys.path.insert(0, str(ROOT / 'clients' / 'desktop'))
 from profile_config import parse_tcp
 
 DOMAIN = b'family-connect/windows-tcp-activation/v1\0'
+# Activation version 3: HTTP/2 over TLS and HTTP/3 over QUIC. Older Windows clients
+# reject the unknown version and fields, so issue it only to a client that supports it.
+HTTP = {'vless-xhttp-h2-v1': 'h2', 'vless-xhttp-h3-v1': 'h3'}
 
 
 def issue(request, profile, sequence, signing_key, now):
@@ -31,8 +34,7 @@ def issue(request, profile, sequence, signing_key, now):
     if type(now) is not int or not 0 <= now < 253402214399:
         raise ValueError('Invalid clock')
     p = parse_tcp(profile)
-    if p['type'] not in ('vless-reality-v1', 'vless-xhttp-tls-v1'):
-        # Activation versions 1/2 cannot express HTTP/2 stream or HTTP/3 profiles.
+    if p['type'] not in ('vless-reality-v1', 'vless-xhttp-tls-v1') and p['type'] not in HTTP:
         raise ValueError('Profile type is not supported by Windows activation')
     import ipaddress
     address = ipaddress.IPv4Address(p['server'])
@@ -45,6 +47,8 @@ def issue(request, profile, sequence, signing_key, now):
                  id=p['id'], publicKey=p.get('public_key',''), serverName=p['server_name'], shortId=p.get('short_id',''))
     if p['type']=='vless-xhttp-tls-v1':
         grant.update(version=2, xhttpPath=p['path'])
+    elif p['type'] in HTTP:
+        grant.update(version=3, xhttpPath=p['path'], xhttpMode=p['mode'], http=HTTP[p['type']])
     raw = json.dumps(grant, sort_keys=True, separators=(',', ':')).encode()
     return dict(payload=base64.b64encode(raw).decode(),
                 signature=base64.b64encode(signing_key.sign(DOMAIN+raw)).decode())

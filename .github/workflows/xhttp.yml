@@ -1,9 +1,9 @@
 name: XHTTP local transport acceptance
 on:
   push:
-    paths: ['pilot/android-tcp/**', 'pilot/android-awg/build.py', 'clients/desktop/profile_config.py', 'scripts/check_xhttp.py', 'scripts/xhttp_gateway_config.py', '.github/workflows/xhttp.yml']
+    paths: ['pilot/android-tcp/**', 'pilot/android-awg/build.py', 'clients/desktop/profile_config.py', 'clients/windows/Core/TcpProfile.cs', 'clients/windows/Tests/**', 'scripts/check_xhttp.py', 'scripts/xhttp_gateway_config.py', '.github/workflows/xhttp.yml']
   pull_request:
-    paths: ['pilot/android-tcp/**', 'pilot/android-awg/build.py', 'clients/desktop/profile_config.py', 'scripts/check_xhttp.py', 'scripts/xhttp_gateway_config.py', '.github/workflows/xhttp.yml']
+    paths: ['pilot/android-tcp/**', 'pilot/android-awg/build.py', 'clients/desktop/profile_config.py', 'clients/windows/Core/TcpProfile.cs', 'clients/windows/Tests/**', 'scripts/check_xhttp.py', 'scripts/xhttp_gateway_config.py', '.github/workflows/xhttp.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,3 +28,13 @@ jobs:
         run: |
           python3 -m scripts.check_xhttp --xray "$RUNNER_TEMP/xray"
           python3 -m scripts.check_xhttp --xray "$RUNNER_TEMP/xray" --client-binary "$RUNNER_TEMP/xhttp-driver/android-host-driver"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: The Windows client's engine configurations through the same Xray pair
+        run: |
+          # What clients/windows/Core/TcpProfile.cs builds for each HTTP profile variant. The lab
+          # replaces only what a loopback run cannot keep: the TUN inbound, the address and the
+          # interface binding. TLS, ALPN and XHTTP settings are the Windows client's own.
+          dotnet run --project clients/windows/Tests/Tests.csproj -c Release -- --windows-http-configs "$RUNNER_TEMP/windows-http-configs.json"
+          python3 -m scripts.check_xhttp --xray "$RUNNER_TEMP/xray" --client-configs "$RUNNER_TEMP/windows-http-configs.json"

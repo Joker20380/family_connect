@@ -1,5 +1,10 @@
 # Client installation
 
+**23 December — Windows 0.2.17 is a source candidate, not released.** The client gains HTTP/2, HTTP/3 and
+MESH modes. They pass Windows CI but have not run against a production gateway or on a real computer.
+There is no 0.2.17 installer or checksum; keep using 0.2.16.
+[Candidate and limits](releases/2026-12-23-windows-http-mesh.ru.md).
+
 **23 December — beta132 is available to testers by direct link; it replaces131.** AWG connects with its
 first handshake, DNS works right after the start, and AWG/TCP recover at once after the phone sleeps.
 It also has the MESH sender and diagnostics changes and everything in130 and131. Everyone

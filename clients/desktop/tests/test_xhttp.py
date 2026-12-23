@@ -117,10 +117,29 @@ def test_direct_edge_serves_http2_on_tcp_and_http3_on_udp():
     with pytest.raises(ValueError): origin_config(h2)
 
 
-def test_windows_activation_refuses_types_it_cannot_express():
+def test_windows_activation_expresses_http2_and_http3_as_version3():
+    import base64
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from scripts import activate_windows_tcp as activation
     device = 'FC1-'+bytes(range(1,33)).hex().upper()
-    for kind in ('vless-xhttp-h2-v1', 'vless-xhttp-h3-v1'):
+    key = Ed25519PrivateKey.generate()
+    for kind, http in (('vless-xhttp-h2-v1', 'h2'), ('vless-xhttp-h3-v1', 'h3')):
+        for mode in ('stream-one', 'packet-up'):
+            envelope = activation.issue(device, json.dumps({**PROFILE, 'type': kind, 'mode': mode}), 1, key, 1000)
+            raw = base64.b64decode(envelope['payload'])
+            key.public_key().verify(base64.b64decode(envelope['signature']), activation.DOMAIN+raw)
+            grant = json.loads(raw)
+            assert grant['version'] == 3 and grant['http'] == http and grant['xhttpMode'] == mode
+            assert grant['xhttpPath'] == PROFILE['path'] and grant['publicKey'] == grant['shortId'] == ''
+            # Only the seven profile fields are expressed; TLS and QUIC options are never signed in.
+            assert set(grant) == {'version', 'devicePublicKey', 'sequence', 'expiresAt', 'server', 'port', 'id',
+                                  'publicKey', 'serverName', 'shortId', 'xhttpPath', 'xhttpMode', 'http'}
+        for bad in ({'mode': 'auto'}, {'mode': 'stream-up'}, {'alpn': ['h3']}, {'allowInsecure': True}):
+            with pytest.raises(ValueError):
+                activation.issue(device, json.dumps({**PROFILE, 'type': kind, **bad}), 1, key, 1000)
+    # The original HTTP/2 packet-up profile keeps activation version 2 without the new fields.
+    legacy = json.loads(base64.b64decode(activation.issue(device, json.dumps(PROFILE), 1, key, 1000)['payload']))
+    assert legacy['version'] == 2 and 'http' not in legacy and 'xhttpMode' not in legacy
+    for kind in ('vless-xhttp-h1-v1', 'vless-xhttp-h3-v2'):
         with pytest.raises(ValueError):
-            activation.issue(device, json.dumps({**PROFILE, 'type': kind}), 1, Ed25519PrivateKey.generate(), 1000)
+            activation.issue(device, json.dumps({**PROFILE, 'type': kind}), 1, key, 1000)

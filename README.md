@@ -102,6 +102,10 @@ installed-device audit. See [versions and checksums](docs/releases.md),
 and [Linux packaging](docs/linux-appimage-deb.ru.md). Windows 0.2.12 and earlier
 need one manual transition before using the independent update catalog.
 
+Windows 0.2.17 with HTTP/2, HTTP/3 and MESH modes is a source candidate checked in Windows CI,
+not a release: there is no installer to download and the public version stays 0.2.16.
+[Checks and limits](docs/releases/2026-12-23-windows-http-mesh.ru.md).
+
 Desktop feature parity with Android messaging is not claimed. Android screen-off
 notifications were confirmed; deep Doze latency and broader offline/restart
 acceptance remain open. This remains a pilot, not a production-ready service.

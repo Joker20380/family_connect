@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**23 December 23:05 UTC — WIN-HTTP-MESH-20261223: Windows 0.2.17 with HTTP/2, HTTP/3 and MESH is a SOURCE + WINDOWS CI checkpoint; not released.**
+Employee request: rework the Windows client, HTTP protocols and MESH first. Exact source `ffd5cb06`, branch
+`claude/project-thread-03k9f6`, PR 56 awaits owner review. Signed activation version 3 with one protected slot
+per user for HTTP/2 and one for HTTP/3, and a fallback from HTTP/3 to HTTP/2. The LocalSystem service runs the
+accepted `fc-mesh.exe` (same native sources as Linux) and owns the Windows address, routes, DNS, recovery and
+cleanup. The window lists a mode when its profile or the worker is present. Windows CI: XHTTP data through
+Wintun for h2 and h3 in both modes and HTTP profile sessions through the service PASS (51452447991); MESH
+session pilot through the service 11/11 PASS with a stand-in worker (51452448111); the real worker is built
+from the accepted sources, checked against the client's pipes and packaged, and the 0.2.17 installer installs,
+reinstalls and uninstalls (51452447969). NOT run: any production gateway from Windows, the real worker's own
+tunnel, a person at a real Windows computer, sleep and network change. 0.2.17 exists as source and as a CI
+artifact only: unsigned, installed nowhere, not public. Public Windows stays 0.2.16; `updates/windows.json`
+and the invitation page are unchanged. Two findings are recorded and not fixed here: the accepted MESH worker
+exits instead of reporting a refused dial, and a process's own .NET interface list keeps a removed adapter.
+[Report, checks, limits and rollback](releases/2026-12-23-windows-http-mesh.ru.md) · [MESH on Windows](windows-mesh.ru.md).
+
 **23 December 22:45UTC — AUTO-WAITING-DNS-20261223: no more 5 to 10 seconds without DNS after Auto or MESH connects, SOURCE + EMULATOR only.**
 Android sends a DNS question to the server that the VPN names at that moment and repeats a lost one
 only after five seconds. The blocking interface of Auto and MESH had no DNS behind it, and the AWG
