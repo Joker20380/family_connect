@@ -159,6 +159,7 @@ def pending(state):
 
 def issue(state):
     status, raw, _ = post(state.server, '/friends/configuration/ru', proof(state, purpose='ru'))
+    wait_for(lambda: not pending(state))  # The answer arrives before the handler closes its own operation.
     return status, json.loads(raw)
 
 
