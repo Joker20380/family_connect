@@ -218,13 +218,13 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     }
     reliability_patch = ROOT / 'tests/fixtures/friends_configuration/cache-fallback.patch'
     assert hashlib.sha256(reliability_patch.read_bytes()).hexdigest() == '329fdb0902872dcf28e7ea82d78e1ead11d58d46481300248c944ca2349fa009'
-    # Settings renewed through the running VPN; source only, not part of published beta129.
+    # Settings requested while the attempt waits for them and renewed through the running VPN; source only.
     renewal_patch = ROOT / 'tests/fixtures/friends_configuration/vpn-renewal.patch'
-    assert hashlib.sha256(renewal_patch.read_bytes()).hexdigest() == 'e717a2992a02cc1df6ec77882660b8bb70f8af84300d0574f327e8f2fa107866'
+    assert hashlib.sha256(renewal_patch.read_bytes()).hexdigest() == '6128965c815a5812e60cf72b30f88f881046cba047fdc9c219b1290c140ac6bb'
     restored = {}
     for filename, digest in metadata_overlay.items():
         name = 'clients/android/app/src/main/java/com/familyconnect/app/' + filename
-        expected = 'a21797e0b6de5235b13a62af1bbbca6e28efab67320cc30515139b606f5cf904' if filename == 'FriendsAccessAndroid.java' else digest
+        expected = '1d222e11b6d19bc2f3886a81033aa5ff83c3e2cf9c4411b91a70c1335ffeb004' if filename == 'FriendsAccessAndroid.java' else digest
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -347,6 +347,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     }
     reviewed_settings_renewal_source_only_20261223 = {
         'AutomaticConnection.java': 'b0738ba845d3771e25c0ab94ad9694a86f0f03026bddcc3bfdf214770bd92200',
+        'FriendsConfigurationVault.java': 'cdd810cb9372f3c1402fe72ca2509d5570154bf2af0d7c4d80f241d6d3801f85',
     }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     for filename, digest in reviewed_underlay_source_only_20261222.items():

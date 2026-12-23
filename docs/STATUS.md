@@ -30,18 +30,22 @@ independently read back. Direct push without mandatory PR/review replaces the ea
 fork recommendation. Acceptance/effective write and Windows onboarding remain pending.
 [Access result and Windows instructions](releases/2026-12-23-github-write-access.md).
 
-**23 December 10:05UTC — SETTINGS-THROUGH-VPN-20261223: AWG/TCP settings renewed inside a running VPN, SOURCE + SIMULATED_ANDROID only.**
-AWG and TCP take their settings only from the settings server and only past the VPN, so a phone
-in a network that blocks this server and has no usable saved copy can start neither, although
-MESH works there. While a session answers, the application now checks the saved copy of the
-selected node and, when it is absent, unusable or older than24 hours, requests a new one inside
-this VPN only; the physical network is never used instead. TLS, device proof, signature, node,
-sequence and denial rules are unchanged: a refusal is remembered as before and ends AWG, TCP and
-Auto, an explicit MESH session stays with the check of its own gateway. A failure does not touch
-the session and is repeated after1 to60 minutes. 71 adapter/JVM,547 Android unit and106 contract
-tests pass; the real service passes8 scenarios on simulated Android15. No phone, real settings
-server or MESH egress result; no server, catalog, APK, version or publication change. It does not
-help where the AWG or TCP traffic itself is blocked.
+**23 December 11:35UTC — SETTINGS-THROUGH-VPN-20261223: AWG/TCP settings request that never left the phone (129,130), SOURCE + SIMULATED_ANDROID only.**
+Since `d0473e20` the settings are requested on their own thread, which needs
+`ControlJournal.OWNER` for its first step, while the connection attempt holds that lock and waits
+for the answer. Both wait until the3s limit and nothing is sent. In published129 and candidate130
+AWG and TCP therefore cannot start on a node without a saved copy in any network, and a saved
+copy is renewed only after a successful connection. The journal of one phone with129 and130
+shows10 of10 requests ending at 3000-3001ms without an HTTP status, while the same server
+answered MESH directly on the same network36s after such a start; a test reproduces it. The saved
+settings now have their own lock, the first settings may take10s instead of3s, and a failed
+refresh no longer hides the real reason of a start from the saved copy. The same change renews
+the settings of the selected node inside a running VPN when they are absent, unusable or older
+than24 hours, for networks where the settings server is out of reach. TLS, device proof,
+signature, node, sequence and denial rules are unchanged. 75 adapter/JVM, 547 Android unit and48
+contract tests pass; the real service passes14 scenarios on simulated Android15. No phone or real
+settings server result; no server, catalog, APK, version or publication change. It does not help
+where the AWG or TCP traffic itself is blocked.
 [Behaviour, checks, limits and field check](releases/2026-12-23-settings-through-vpn.ru.md).
 
 **23 December 00:02UTC — REL-ANDROID129-20261223: PUBLIC129 / optional catalog10.**

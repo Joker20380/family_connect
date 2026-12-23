@@ -359,6 +359,53 @@ public final class ConfigurationAccessTest {
         FriendsAccessAndroid ended=throughVpn();ended.cancel();calls=0;
         assertThrows(IOException.class,()->ended.renewConfiguration(target));assertEquals(0,calls);
     }
+    /** As in ConnectionService: an attempt holds the lock of the control journal from start to finish. */
+    static <T> T attempt(Callable<T> action)throws Exception{
+        Object owner=new Object();ControlOperations.APP.claim(owner);
+        try{
+            FutureTask<T> task=new FutureTask<>(action);ControlOperations.APP.session(owner,task);
+            try{return task.get();}catch(ExecutionException failed){throw (Exception)failed.getCause();}
+        }finally{ControlOperations.APP.release(owner);}
+    }
+    @Test public void theAttemptReceivesTheSettingsItWaitsFor()throws Exception{
+        String renewed="22222222-2222-4222-8222-222222222222";
+        for(String node:ControlFriendsCatalog.GATEWAYS)for(boolean copy:new boolean[]{false,true}){
+            reset();target=node;if(copy)save(reply(node,2));
+            failure="OK";response=reply(node,3);response.addProperty("tcp_id",renewed);
+            FriendsAccessAndroid access=new FriendsAccessAndroid(context,31000);
+            try{
+                long start=System.nanoTime();var selected=attempt(()->access.sessionProfiles(node,()->{throw new AssertionError();}));
+                assertTrue(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start)<2000);
+                assertEquals(Set.of(Transport.AWG,Transport.TCP),selected.keySet());assertTrue(selected.get(Transport.TCP).contains(renewed));assertEquals(2,calls);
+            }finally{access.cancel();}
+        }
+    }
+    @Test public void refusalReachesTheAttemptThatIsStillRunning()throws Exception{
+        freshCache();failure="403";CountDownLatch refused=new CountDownLatch(1);FriendsAccessAndroid access=new FriendsAccessAndroid(context,31000);
+        try{assertTrue(attempt(()->{access.sessionProfiles(target,refused::countDown);return refused.await(2,TimeUnit.SECONDS);}));}
+        finally{access.cancel();}
+    }
+    @Test public void aFailedRefreshIsNotTheReasonOfAStartFromTheSavedCopy()throws Exception{
+        for(boolean copy:new boolean[]{true,false})for(String mode:List.of("NETWORK","503")){
+            reset();if(copy)save(response);failure=mode;String code=mode.equals("503")?"CONFIG_SERVICE":"CONFIG_NETWORK";
+            FriendsAccessAndroid access=new FriendsAccessAndroid(context,31000).observed(Diagnostics.journal.begin("awg",target,"WIFI",System.currentTimeMillis()),"awg");
+            try{
+                if(copy)assertEquals(2,access.sessionProfiles(target,()->{}).size());
+                else assertThrows(IOException.class,()->access.sessionProfiles(target,()->{}));
+            }finally{access.cancel();}
+            JsonObject attempt=Diagnostics.journal.latest(System.currentTimeMillis());
+            assertTrue(attempt.getAsJsonArray("events").toString().contains(code));
+            assertEquals(copy?"NONE":code,attempt.get("first_error").getAsString());
+        }
+    }
+    @Test public void withoutASavedCopyTheAttemptWaitsLonger()throws Exception{
+        failure="OK";blockedRelease=new CountDownLatch(1);blockedEntered=new CountDownLatch(1);
+        ScheduledExecutorService server=Executors.newSingleThreadScheduledExecutor();FriendsAccessAndroid access=new FriendsAccessAndroid(context,31000);
+        try{
+            server.schedule(blockedRelease::countDown,ConfigurationRefresh.WAIT_MS+400,TimeUnit.MILLISECONDS);
+            assertEquals(2,attempt(()->access.sessionProfiles(target,()->{throw new AssertionError();})).size());
+        }finally{blockedRelease.countDown();access.cancel();server.shutdownNow();}
+    }
     @Test public void slowRefreshDoesNotChangeTheSelectedSessionProfiles()throws Exception{
         save(response);failure="OK";response=reply(target,3);response.addProperty("tcp_id","22222222-2222-4222-8222-222222222222");
         blockedRelease=new CountDownLatch(1);blockedEntered=new CountDownLatch(1);FriendsAccessAndroid access=new FriendsAccessAndroid(context,61000);

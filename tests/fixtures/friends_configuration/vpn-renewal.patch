@@ -1,7 +1,16 @@
 diff --git a/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java b/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java
-index 9dd3b4924b5f78f666b2a60b4deaa003b2fc3e3b..4731dde90ada134ac40fa8159442d8ecaf2a072a 100644
+index 9dd3b4924b5f78f666b2a60b4deaa003b2fc3e3b..a4d294d500c92033aaf1a7b1e4582cb740d2eaf6 100644
 --- a/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java
 +++ b/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java
+@@ -14,7 +14,7 @@ import static com.familyconnect.app.ControlJson.*;
+ final class FriendsAccessAndroid {
+     static final int CONFIGURATION_BUDGET_MS=3000;
+     // Also retain a known refusal if Android cannot persist its encrypted tombstone.
+-    // Access is serialized with the configuration vault by ControlJournal.OWNER.
++    // Access is serialized with the configuration vault by FriendsConfigurationVault.LOCK.
+     private static final Set<String> configurationRefusals=new HashSet<>();
+     private final Context context;
+     private final boolean direct;
 @@ -28,6 +28,7 @@ final class FriendsAccessAndroid {
      private volatile ConfigurationRefresh<?> configurationRefresh;
      private String diagnosticId="",diagnosticMode="none";
@@ -47,25 +56,85 @@ index 9dd3b4924b5f78f666b2a60b4deaa003b2fc3e3b..4731dde90ada134ac40fa8159442d8ec
      private JsonObject proof(ControlIdentity identity,String purpose,String invitation)throws Exception{
          JsonObject request=new JsonObject();request.addProperty("public_identity",Base64.getEncoder().encodeToString(identity.publicIdentity()));request.addProperty("wireguard_public_key",identity.wireguardPublicKey());request.addProperty("purpose",purpose);request.addProperty("invitation",invitation);
          JsonObject challenge=post("/friends/challenge",request);fields(challenge,"challenge expires_at audience");
-@@ -506,7 +517,9 @@ final class FriendsAccessAndroid {
+@@ -469,7 +480,7 @@ final class FriendsAccessAndroid {
+             String request=UUID.randomUUID().toString();
+             String previousRequest;
+             Map<Transport,String> fallback=null;
+-            synchronized(ControlJournal.OWNER){
++            synchronized(FriendsConfigurationVault.LOCK){
+                 remaining(1);initial=new Configuration(identity,country);
+                 if(allowFallback)try{fallback=initial.cached(identity,country);}catch(Denied known){}
+                 previousRequest=initial.pending.has(country)?text(initial.pending.get(country)):null;
+@@ -479,7 +490,7 @@ final class FriendsAccessAndroid {
+             try{reply=post((initial.explicit?"/friends/gateway-configuration/":"/friends/configuration/")+country,proof(identity,initial.explicit?"gateway:"+country:country,""));}
+             catch(Denied rejected){
+                 configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.FAILED,ConnectionAttempts.Code.ACCESS_DENIED,ConnectionAttempts.Source.SERVER,android.os.SystemClock.elapsedRealtime()-fetchStarted);
+-                synchronized(ControlJournal.OWNER){
++                synchronized(FriendsConfigurationVault.LOCK){
+                     configurationRefusals.add(identity.reference()+":"+country);
+                     try{
+                         sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
+@@ -491,7 +502,7 @@ final class FriendsAccessAndroid {
+                 throw rejected;
+             }
+             catch(Exception unavailable){
+-                synchronized(ControlJournal.OWNER){
++                synchronized(FriendsConfigurationVault.LOCK){
+                     sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
+                     if(current.denied.contains(country))throw new Denied();
+                     require(current.pending.has(country)&&text(current.pending.get(country)).equals(request));
+@@ -505,8 +516,10 @@ final class FriendsAccessAndroid {
+                 throw unavailable;
              }
              configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,android.os.SystemClock.elapsedRealtime()-fetchStarted);
-             synchronized(ControlJournal.OWNER){
+-            synchronized(ControlJournal.OWNER){
 -                remaining(1);sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
++            synchronized(FriendsConfigurationVault.LOCK){
 +                // The end of the MESH session does not spoil settings that have already arrived.
 +                if(tunnelSource==null)remaining(1);
 +                sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
                  require(current.pending.has(country)&&text(current.pending.get(country)).equals(request));
                  long verified=System.nanoTime();Map<Transport,String> result;
                  try{result=current.profiles(reply,identity,country);}
-@@ -556,6 +569,20 @@ final class FriendsAccessAndroid {
+@@ -532,7 +545,7 @@ final class FriendsAccessAndroid {
+         try{
+         remaining(1);
+         Map<Transport,String> cached=null;long checked=0;
+-        synchronized(ControlJournal.OWNER){
++        synchronized(FriendsConfigurationVault.LOCK){
+             try(ControlIdentity identity=identity(false)){
+                 Configuration saved=new Configuration(identity,country);
+                 try{cached=saved.cached(identity,country);}catch(Denied known){}
+@@ -541,12 +554,17 @@ final class FriendsAccessAndroid {
+         }
+         if(cached!=null)configurationNote(ConnectionAttempts.Stage.CONFIG_VERIFY,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.CACHE,(System.nanoTime()-started)/1_000_000);
+         FriendsAccessAndroid request=new FriendsAccessAndroid(context,Math.min(deadline,android.os.SystemClock.elapsedRealtime()+30000)).observed(diagnosticId,diagnosticMode);
+-        ConfigurationRefresh<Map<Transport,String>> refresh=new ConfigurationRefresh<>(()->request.fetchConfiguration(country,false,Long.MAX_VALUE),request::cancel,
+-            failure->{request.configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.FAILED,configurationCode(failure),ConnectionAttempts.Source.SERVER,(System.nanoTime()-started)/1_000_000);if(failure instanceof Denied)denied.run();},FriendsAccessAndroid::configurationTransient);
++        final boolean copy=cached!=null;
++        ConfigurationRefresh<Map<Transport,String>> refresh=new ConfigurationRefresh<>(()->request.fetchConfiguration(country,false,Long.MAX_VALUE),request::cancel,failure->{
++            boolean refused=failure instanceof Denied;
++            // The start goes on with the saved copy, so this failure must not become the reason of a later one.
++            request.configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,copy&&!refused?ConnectionAttempts.Result.SKIPPED:ConnectionAttempts.Result.FAILED,configurationCode(failure),ConnectionAttempts.Source.SERVER,(System.nanoTime()-started)/1_000_000);
++            if(refused)denied.run();
++        },FriendsAccessAndroid::configurationTransient);
+         configurationRefresh=refresh;
+         if(cancelled){refresh.cancel();throw new IOException("Cancelled");}
+-        long age=System.currentTimeMillis()/1000-checked;
+-        long budget=Math.min(remaining(CONFIGURATION_BUDGET_MS),Math.max(0,CONFIGURATION_BUDGET_MS-(System.nanoTime()-started)/1_000_000));
++        long age=System.currentTimeMillis()/1000-checked,limit=ConfigurationRefresh.limit(copy);
++        long budget=Math.min(remaining((int)limit),Math.max(0,limit-(System.nanoTime()-started)/1_000_000));
+         var selected=refresh.select(cached,checked>0&&age>=0&&age<ConfigurationRefresh.FRESH_SECONDS,budget);
+         configurationStatus=request.configurationStatus;
+         configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.OK,selected.cached?ConnectionAttempts.Code.CONFIG_CACHED:ConnectionAttempts.Code.NONE,selected.cached?ConnectionAttempts.Source.CACHE:ConnectionAttempts.Source.SERVER,(System.nanoTime()-started)/1_000_000);
+@@ -556,8 +574,22 @@ final class FriendsAccessAndroid {
              configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,stopped?ConnectionAttempts.Result.CANCELLED:ConnectionAttempts.Result.FAILED,stopped?ConnectionAttempts.Code.CANCELLED:configurationCode(failure),ConnectionAttempts.Source.NONE,(System.nanoTime()-started)/1_000_000);throw failure;
          }
      }
 +    /** Saves the AWG and TCP settings for later connections. False: the saved ones are usable and fresh. */
 +    boolean renewConfiguration(String country)throws Exception{
 +        remaining(1);
-+        synchronized(ControlJournal.OWNER){
++        synchronized(FriendsConfigurationVault.LOCK){
 +            try(ControlIdentity identity=identity(false)){
 +                Configuration saved=new Configuration(identity,country);
 +                long age=System.currentTimeMillis()/1000-saved.checkedAt;
@@ -77,5 +146,8 @@ index 9dd3b4924b5f78f666b2a60b4deaa003b2fc3e3b..4731dde90ada134ac40fa8159442d8ec
 +        return true;
 +    }
      boolean cachedProvisioningUsable()throws Exception{
-         synchronized(ControlJournal.OWNER){
+-        synchronized(ControlJournal.OWNER){
++        synchronized(FriendsConfigurationVault.LOCK){
              try(ControlIdentity identity=identity(false)){
+                 for(String country:List.of("ru","nl")){
+                     Configuration saved=new Configuration(identity,country);
