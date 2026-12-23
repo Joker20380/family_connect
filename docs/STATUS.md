@@ -11,6 +11,7 @@ not relabeled a whole-suite PASS. No live candidate/latency result. Next: qualif
 canonical binding transition and NL2 canary with owned rollback, then actual data gate.
 Both production gateways still run70e6c0fc with boot enablement restored; NL2 data remains open.
 [Candidate provenance and retained failures](releases/2026-12-23-mesh-boot-recovery.md#canonical-frame-candidate).
+
 **23 December 11:50 UTC — REL-ANDROID130-20261223: SIGNED_NOT_PUBLIC; phone acceptance FAILED, do not publish.**
 Signed 08:01 UTC from the exact CI payload 3d892af9 (source 3ab77fc8, Client builds 51210915134) with the
 existing vault key 67a90d1b; the password was entered only in the local dialog, the key stayed on that
