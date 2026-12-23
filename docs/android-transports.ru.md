@@ -46,7 +46,8 @@ Debug APK не опубликован как обновление. Android0.1.0/
 откат установленного APK не требуется, поскольку rollout не выполнялся.
 
 Android delivery/activation, сон/Doze и смена сетей пока
-не приняты. Используется стандартный Go runtime без upstream CLOCK_BOOTTIME patch.
+не приняты. Библиотека собирается с Go runtime, часы которого идут и во сне телефона
+(`pilot/android-awg/go-boottime.patch`): иначе после сна AWG пользуется устаревшим ключом.
 ELF alignment16KB не заменяет проверку на устройстве с размером страницы16KB.
 
 TCP импортирует flat JSON `vless-reality-v1` с ровно семью полями: `type`,
