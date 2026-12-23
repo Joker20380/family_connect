@@ -218,15 +218,20 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     }
     reliability_patch = ROOT / 'tests/fixtures/friends_configuration/cache-fallback.patch'
     assert hashlib.sha256(reliability_patch.read_bytes()).hexdigest() == '329fdb0902872dcf28e7ea82d78e1ead11d58d46481300248c944ca2349fa009'
+    # Settings requested while the attempt waits for them and renewed through the running VPN; source only.
+    renewal_patch = ROOT / 'tests/fixtures/friends_configuration/vpn-renewal.patch'
+    assert hashlib.sha256(renewal_patch.read_bytes()).hexdigest() == '6128965c815a5812e60cf72b30f88f881046cba047fdc9c219b1290c140ac6bb'
     restored = {}
     for filename, digest in metadata_overlay.items():
         name = 'clients/android/app/src/main/java/com/familyconnect/app/' + filename
-        expected = 'eaa3ce17edd3ec46fc687f96ff5db3f49803b97978f3091a7a1cf6326f91e19d' if filename == 'FriendsAccessAndroid.java' else digest
+        expected = '1d222e11b6d19bc2f3886a81033aa5ff83c3e2cf9c4411b91a70c1335ffeb004' if filename == 'FriendsAccessAndroid.java' else digest
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, destination)
         restored[name] = destination
+    subprocess.run(['git', 'apply', '--reverse', str(renewal_patch)], cwd=tmp_path, check=True, capture_output=True)
+    assert hashlib.sha256((tmp_path / 'clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java').read_bytes()).hexdigest() == 'eaa3ce17edd3ec46fc687f96ff5db3f49803b97978f3091a7a1cf6326f91e19d'
     subprocess.run(['git', 'apply', '--reverse', str(reliability_patch)], cwd=tmp_path, check=True, capture_output=True)
     for filename, digest in metadata_overlay.items():
         assert hashlib.sha256((tmp_path / 'clients/android/app/src/main/java/com/familyconnect/app' / filename).read_bytes()).hexdigest() == digest
@@ -340,6 +345,11 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'TunnelEngine.java': '59d7d9454c7217289ca327ca69baa6387dea4ad767079b4e2732bf40d8b61dc3',
         'UnderlayAndroid.java': 'c3219ecbe27a461c5c32043dc2b1a1fb105af62ee292a26a4eeacd49ce3c9b3c',
     }
+    reviewed_settings_renewal_source_only_20261223 = {
+        'AutomaticConnection.java': 'b0738ba845d3771e25c0ab94ad9694a86f0f03026bddcc3bfdf214770bd92200',
+        'FriendsConfigurationVault.java': 'cdd810cb9372f3c1402fe72ca2509d5570154bf2af0d7c4d80f241d6d3801f85',
+    }
+    reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)

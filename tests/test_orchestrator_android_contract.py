@@ -40,6 +40,30 @@ def test_vpn_notification_refresh_does_not_repeat_alert_or_hide_controls():
     assert 'notify(1,notification())' in service
 
 
+def test_settings_request_does_not_need_the_lock_of_the_attempt_that_waits_for_it():
+    # ConnectionService holds ControlJournal.OWNER for the whole attempt, also while it waits for the settings.
+    assert 'ControlOperations.APP.session(operationOwner,action)' in source('ConnectionService')
+    for name in ('FriendsConfigurationVault', 'FriendsAccessAndroid'):
+        assert 'synchronized(ControlJournal.OWNER)' not in source(name).replace(' ', ''), name
+
+
+def test_settings_are_renewed_only_inside_a_working_vpn_and_not_after_it():
+    service = source('ConnectionService')
+    renewal = service.split('private void renewConfiguration(){', 1)[1].split('\n    }\n', 1)[0]
+    assert '.throughTunnel(source)' in renewal
+    assert renewal.index('first.refreshingConfiguration()') < renewal.index('configurationAccess=request')
+    assert renewal.index('renewal.start(') < renewal.index('!applications.routesOwnUid()') < renewal.index('request.renewConfiguration(country)')
+    assert service.count('renewConfiguration();') == 2
+    automatic = service.split('private void automaticHealth(', 1)[1].split('\n    }\n', 1)[0]
+    assert 'if(connection.answering()){measureData();renewConfiguration();}' in automatic
+    manual = service.split('private void probe(', 1)[1].split('\n    }\n', 1)[0]
+    assert 'if(good){measureData();renewConfiguration();}' in manual
+    assert 'if(event.state!=ConnectivityOrchestrator.State.CONNECTED){cancelDataProbe();cancelRenewal();}' in service
+    tunnel = source('FriendsAccessAndroid').split('private HttpsURLConnection tunnelHttps(', 1)[1].split('\n    }\n', 1)[0]
+    assert 'new VpnHealth(context).find(tunnelSource)' in tunnel
+    assert 'ChatNetworkAndroid' not in tunnel and '.openConnection()' not in tunnel
+
+
 def test_only_existing_service_owns_automatic_tuns():
     owner = source('AutomaticVpnOwner')
     assert 'TcpVpnService.ready.get' in owner

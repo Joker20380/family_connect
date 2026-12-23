@@ -8,7 +8,7 @@ import java.util.function.Predicate;
 
 /** One connection owns one bounded refresh; late results never replace its selected profiles. */
 final class ConfigurationRefresh<T> {
-    static final long WAIT_MS=3000, FRESH_SECONDS=24*60*60;
+    static final long WAIT_MS=3000, FIRST_WAIT_MS=10000, FRESH_SECONDS=24*60*60;
     private static final Executor EXECUTOR=new ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,
         new ArrayBlockingQueue<>(1),task->{Thread thread=new Thread(task,"fc-configuration");thread.setDaemon(true);return thread;});
     static final class Selection<T> {
@@ -37,10 +37,11 @@ final class ConfigurationRefresh<T> {
         };
     }
     Selection<T> select(T cached,boolean fresh,long budgetMillis)throws Exception{
-        long until=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(Math.max(0,Math.min(WAIT_MS,budgetMillis)));
+        long until=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(Math.max(0,Math.min(limit(cached!=null),budgetMillis)));
         synchronized(lock){
             check();if(started)throw new IllegalStateException("Configuration already selected");started=true;
             try{executor.execute(task);}catch(RejectedExecutionException busy){
+                task.cancel(false);
                 if(cached!=null)return new Selection<>(cached,true);
                 throw new java.io.IOException("Configuration refresh busy");
             }
@@ -61,6 +62,9 @@ final class ConfigurationRefresh<T> {
         }catch(InterruptedException interrupted){cancel();Thread.currentThread().interrupt();throw interrupted;}
         catch(CancellationException cancelled){throw new InterruptedIOException("Configuration cancelled");}
     }
+    /** Without a usable saved copy there is nothing else to start with, so the first settings may take longer. */
+    static long limit(boolean saved){return saved?WAIT_MS:FIRST_WAIT_MS;}
+    boolean running(){return !task.isDone();}
     private void check()throws InterruptedIOException{if(cancelled||Thread.currentThread().isInterrupted())throw new InterruptedIOException("Configuration cancelled");}
     void cancel(){
         synchronized(lock){if(cancelled)return;cancelled=true;task.cancel(true);}
