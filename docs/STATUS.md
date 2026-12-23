@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**23 December21:55UTC — PANEL-ANALYTICS-20261223: INSTALLED on the owner laptop only.**
+The local panel gained live connections, regional/network analytics and a neon theme; a new read-only
+90-second timer counts TCP/MESH and city totals. Source da61ca82, console image6ae53c71; only the console
+container was replaced, the previous one is kept stopped. Addresses are not stored; city totals are kept
+180 days without a device link (owner decision). Full suite329 pass,3 failures identical on the old image.
+No city rows yet: nobody used AWG or TCP during the check. Paused HA-02 pins the old console image and
+needs rebinding before it resumes. Found, not fixed: laptop support service failed since8 December.
+[Record and rollback](releases/2026-12-23-panel-analytics.md).
+
 **23 December20:37UTC — REL-ANDROID132-20261223: TEST_LINK_PUBLIC20:41UTC; not advertised.**
 Version0.1.18-beta132/code132, exact source35a77230: main52b135de (PR50,51,53) plus PR54 head c7fe06a0,
 which the employee merged into main as716c388d. Client builds51409371511 PASS, as are the other

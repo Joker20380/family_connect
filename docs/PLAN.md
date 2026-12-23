@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**PANEL-ANALYTICS-20261223 — owner-selected; INSTALLED on the owner laptop.**
+Dependencies: the local panel and read-only SSH pins. Gate: suite equal to the old image except new passing
+tests, backup restored, both pages answer on live data: MET. Remaining: first real city rows, owner review,
+scanner threshold on more TCP clients, application text about the city, console rebinding before HA-02 resumes.
+[Record](releases/2026-12-23-panel-analytics.md).
+
 **OWNER-SUCCESSOR-20261223-2 — owner-selected continuity; INSTALLED, deadline24December20:09:59UTC.**
 Gate: configuration, AWG and TCP on both NLs and MESH NL1 PASS; MESH NL2 first check FAILED and is
 retained, one declared window passed. Remaining: observe a scheduled renewal through the new route;

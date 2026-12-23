@@ -70,6 +70,13 @@ A VPN gateway terminates the tunnel. It can observe destination metadata, timing
 traffic volumes; end-to-end application encryption such as HTTPS remains important.
 The project makes no anonymity, traffic-correlation resistance or zero-logging promise.
 
+The owner's local panel also keeps anonymous connection totals: city, network provider,
+connection type, server and number of connections. The city is approximate and comes from the
+address of an AWG or TCP connection through the local DB-IP Lite database. This does not depend on
+the optional technical details setting. The address is used only in memory and is not stored; totals
+are kept for 180 days and are not linked to a device. With one connection in a city, a total can
+still describe one person. MESH has no city.
+
 ## Before sharing diagnostics
 
 Remove private keys, profiles, invitation URLs/codes, activation files, chat content and
