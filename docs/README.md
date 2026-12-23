@@ -1,5 +1,7 @@
 # Documentation
 
+[Android130 · кандидат в исходниках: исправления MESH, зависших загрузок и смены сети; APK ещё не собран и не подписан](releases/2026-12-23-android130-candidate.md).
+
 [Android129 · PUBLIC: APK, исходники, необязательный каталог10; проверки телефона и поля отложены владельцем](releases/2026-12-23-android129-publication.md).
 
 [Надёжность VPN · 22December: OWNER до23December20:09:59UTC, штатное продление подтверждено; AWG/TCP восстановлены, новый приёмник диагностики установлен; перемежающийся сбой MESH NL2 открыт; Android129 опубликована23December; полевая приёмка отложена](releases/2026-12-22-vpn-reliability.md) · [Исходное ТЗ](vpn-reliability-spec-2026-12-22.ru.md).

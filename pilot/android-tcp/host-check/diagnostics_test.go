@@ -142,16 +142,19 @@ func TestActualSocketTimeoutAndResetKeepOwnership(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer listener.Close()
-	done := make(chan struct{})
+	dialed, done := make(chan struct{}), make(chan struct{})
 	go func() {
 		defer close(done)
 		accepted, err := listener.Accept()
 		if err == nil {
+			// A reset that overtakes the dial fails the dial itself, not the read under test.
+			<-dialed
 			accepted.(*net.TCPConn).SetLinger(0)
 			accepted.Close()
 		}
 	}()
 	raw, err := net.DialTimeout("tcp", listener.Addr().String(), time.Second)
+	close(dialed)
 	if err != nil {
 		t.Fatal(err)
 	}
