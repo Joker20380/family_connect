@@ -6,7 +6,8 @@ The local panel gained live connections, regional/network analytics and a neon t
 container was replaced, the previous one is kept stopped. Addresses are not stored; city totals are kept
 180 days without a device link (owner decision). Full suite329 pass,3 failures identical on the old image.
 No city rows yet: nobody used AWG or TCP during the check. Paused HA-02 pins the old console image and
-needs rebinding before it resumes. Found, not fixed: laptop support service failed since8 December.
+needs rebinding before it resumes. Found, not fixed: laptop support service failed since the8 December
+reboot; its start authority belongs to an earlier boot, NL1 is ready for the documented resume, not run yet.
 [Record and rollback](releases/2026-12-23-panel-analytics.md).
 
 **23 December20:37UTC — REL-ANDROID132-20261223: TEST_LINK_PUBLIC20:41UTC; not advertised.**
