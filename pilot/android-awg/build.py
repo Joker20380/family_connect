@@ -108,7 +108,14 @@ with tempfile.TemporaryDirectory(prefix='fc-android-awg-') as temporary:
  run('go','mod','edit','-require','github.com/xtls/xray-core@v0.0.0',cwd=native)
  run('go','mod','edit','-droprequire','github.com/amnezia-vpn/amneziawg-go',cwd=native)
  run('go','mod','edit','-require','github.com/amnezia-vpn/amneziawg-go/v3@v3.0.0','-replace','github.com/amnezia-vpn/amneziawg-go/v3='+str(engine),cwd=native)
- env=os.environ.copy();env['GOTOOLCHAIN']='local';tidy(native,env)
+ env=os.environ.copy();env['GOTOOLCHAIN']='local'
+ # Everything below runs with a Go runtime whose clock counts the sleep of the phone; the patch says why.
+ goroot=temp/'go';shutil.copytree(subprocess.check_output(['go','env','GOROOT'],text=True).strip(),goroot)
+ run('chmod','-R','u+w',str(goroot)) # A toolchain that Go downloaded itself is read-only.
+ run('git','apply',str(ROOT/'pilot/android-awg/go-boottime.patch'),cwd=goroot,env=os.environ|{'GIT_CEILING_DIRECTORIES':str(temp)})
+ for name in ('sys_linux_386','sys_linux_amd64','time_linux_amd64','sys_linux_arm','sys_linux_arm64'):
+  code=(goroot/f'src/runtime/{name}.s').read_text();assert 'CLOCK_BOOTTIME' in code and 'CLOCK_MONOTONIC' not in code,name
+ env['GOROOT']=str(goroot);tidy(native,env)
  for name in ('health-tun_test.go','protect-bind_test.go','refuse-tun_test.go'):shutil.copy2(ROOT/'pilot/android-awg'/name,native/name)
  run('go','test','-race','-count=1','health-tun.go','health-tun_test.go','protect-bind.go','protect-bind_test.go','refuse-tun.go','refuse-tun_test.go',cwd=native,env=env)
  run('go','build','-trimpath','-buildvcs=false','-o',str(OUT/'xray-peer'),'./main',cwd=xray,env=env)
@@ -143,6 +150,7 @@ with tempfile.TemporaryDirectory(prefix='fc-android-awg-') as temporary:
  manifest['protect_bind_sha256']=hashlib.sha256((native/'protect-bind.go').read_bytes()).hexdigest()
  manifest['protect_android_sha256']=hashlib.sha256((native/'protect-android.go').read_bytes()).hexdigest()
  manifest['refuse_tun_sha256']=hashlib.sha256((native/'refuse-tun.go').read_bytes()).hexdigest()
+ manifest['go_boottime_patch_sha256']=hashlib.sha256((ROOT/'pilot/android-awg/go-boottime.patch').read_bytes()).hexdigest()
  manifest['tcp_diagnostics_patch_sha256']=hashlib.sha256((ROOT/'pilot/android-tcp/xray-connection-diagnostics.patch').read_bytes()).hexdigest()
  manifest['source_revision']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
  manifest['builder_sha256']=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()

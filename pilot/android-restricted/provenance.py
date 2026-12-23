@@ -20,6 +20,7 @@ def verify_normal(apk, root=ROOT):
             ('protect_bind_sha256', 'pilot/android-awg/protect-bind.go'),
             ('protect_android_sha256', 'pilot/android-awg/protect-android.go'),
             ('refuse_tun_sha256', 'pilot/android-awg/refuse-tun.go'),
+            ('go_boottime_patch_sha256', 'pilot/android-awg/go-boottime.patch'),
         ):
             expected = hashlib.sha256((root / filename).read_bytes()).hexdigest()
             if manifest.get(field) != expected:

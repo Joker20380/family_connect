@@ -12,7 +12,7 @@ PROVENANCE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PROVENANCE)
 
 
-@pytest.mark.parametrize('mismatch', [None, 'tcp_source_sha256', 'tcp_jni_sha256', 'tcp_diagnostics_patch_sha256', 'builder_sha256', 'health_tun_sha256', 'health_android_sha256', 'protect_bind_sha256', 'protect_android_sha256', 'refuse_tun_sha256', 'source_revision', 'binary'])
+@pytest.mark.parametrize('mismatch', [None, 'tcp_source_sha256', 'tcp_jni_sha256', 'tcp_diagnostics_patch_sha256', 'builder_sha256', 'health_tun_sha256', 'health_android_sha256', 'protect_bind_sha256', 'protect_android_sha256', 'refuse_tun_sha256', 'go_boottime_patch_sha256', 'source_revision', 'binary'])
 def test_physical_acceptance_requires_current_sources_and_exact_binary(tmp_path, mismatch):
     manifest = {'source_revision': 'a' * 40, 'abis': {'arm64-v8a': hashlib.sha256(b'native').hexdigest()}}
     for field, filename in (
@@ -25,6 +25,7 @@ def test_physical_acceptance_requires_current_sources_and_exact_binary(tmp_path,
         ('protect_bind_sha256', 'pilot/android-awg/protect-bind.go'),
         ('protect_android_sha256', 'pilot/android-awg/protect-android.go'),
         ('refuse_tun_sha256', 'pilot/android-awg/refuse-tun.go'),
+        ('go_boottime_patch_sha256', 'pilot/android-awg/go-boottime.patch'),
     ):
         manifest[field] = hashlib.sha256((ROOT / filename).read_bytes()).hexdigest()
     if mismatch and mismatch != 'binary':
