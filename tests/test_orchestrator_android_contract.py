@@ -102,6 +102,16 @@ def test_questions_asked_before_the_tunnel_stay_in_memory_until_a_checked_tunnel
         assert forbidden not in waiting
 
 
+def test_a_replaced_interface_keeps_its_name_until_the_next_replacement():
+    owner = source('AutomaticVpnOwner')
+    # Android looks the interfaces up by name after establish() has returned; a name that is free at once is given again.
+    replace = owner.split('ParcelFileDescriptor replace', 1)[1].split('void block()', 1)[0]
+    assert replace.index('applications.establish(builder)') < replace.index('previous=replaced;') < replace.index('replaced=tun;tun=next;') < replace.index('previous.close()')
+    assert 'tun.close()' not in replace and 'replaced.close()' not in replace
+    close = owner.split('void close()', 1)[1]
+    assert 'if(replaced!=null) { replaced.close();replaced=null; }' in close
+
+
 def test_only_a_start_that_goes_on_at_once_leaves_names_to_the_ordinary_network():
     owner = source('AutomaticVpnOwner')
     first = owner.split('void open(', 1)[1].split('TcpVpnService service()', 1)[0]

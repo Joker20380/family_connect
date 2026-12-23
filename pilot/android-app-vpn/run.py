@@ -25,7 +25,7 @@ NOISE = re.compile(r'Access denied finding property|requestNetwork for uid')
 METHODS = {'rejection': 'rejection', 'rejectedIncludeRecoversThroughScreenServiceAndTraffic': 'ui-recovery',
            'catalogMatchesCurrentProfileLaunchersNotSystemFlag': 'catalog', 'independentUidsUseRealBuildersAndTraffic': 'routing',
            'awgConnectsWithItsFirstHandshake': 'awg-handshake', 'awgRefusesOldConnectionsAtOnce': 'awg-refusal',
-           'namesAskedBeforeTheTunnelAreAnsweredByIt': 'waiting-dns'}
+           'namesAskedBeforeTheTunnelAreAnsweredByIt': 'waiting-dns', 'quickReplacementsKeepThePhoneInTheVpn': 'replacements'}
 
 
 def ask(adb, query):
@@ -187,9 +187,9 @@ def main():
         if args.method:
             names = (METHODS[args.method],)
         else:
-            names = ('screen',) if args.visual_only else ('routing', 'automatic', 'screen', 'owner-health', 'package-removal', 'service', 'catalog', 'ui-recovery', 'rejection', 'awg-handshake', 'awg-refusal', 'waiting-dns')
+            names = ('screen',) if args.visual_only else ('routing', 'automatic', 'screen', 'owner-health', 'package-removal', 'service', 'catalog', 'ui-recovery', 'rejection', 'awg-handshake', 'awg-refusal', 'waiting-dns', 'replacements')
         missing = collect_receipts(adb, output, names)
-        failed = ('OK (1 test)' if args.visual_only or args.method else 'OK (13 tests)') not in result or any(value in result for value in ('FAILURES!!!', 'INSTRUMENTATION_FAILED', 'INSTRUMENTATION_STATUS_CODE: -3', 'INSTRUMENTATION_STATUS_CODE: -4'))
+        failed = ('OK (1 test)' if args.visual_only or args.method else 'OK (14 tests)') not in result or any(value in result for value in ('FAILURES!!!', 'INSTRUMENTATION_FAILED', 'INSTRUMENTATION_STATUS_CODE: -3', 'INSTRUMENTATION_STATUS_CODE: -4'))
         if completed.returncode or failed:
             report_failure(adb, result+completed.stderr, since)
         if completed.returncode:
