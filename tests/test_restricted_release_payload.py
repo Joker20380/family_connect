@@ -31,9 +31,14 @@ def test_release_runtime_has_real_jni_before_tests_and_fresh_arm64_afterwards():
     workflow = (ROOT/'.github/workflows/clients.yml').read_text()
     native = workflow.index('name: Build production restricted JNI for emulator contracts')
     managed = workflow.index('run: gradle --no-daemon :app:assembleDebug')
-    runtime = workflow.index('name: Real WG AWG TCP and Auto lifecycle')
+    phones = workflow.index('name: Hand the native libraries and test applications to the phones')
     arm64 = workflow.index('name: Build pinned restricted Android native')
-    assert native < managed < runtime < arm64
+    runtime = workflow.index('name: Real WG AWG TCP and Auto lifecycle')
+    release = workflow.index('  android-release:\n')
+    assert native < managed < phones < arm64 < runtime < release
+    # Offline signing finds its application only after every phone has passed.
+    assert '    needs: android-phones\n' in workflow[release:]
+    assert workflow.index('name: FamilyConnect-Android-restricted-arm64') > release
     assert '--abi x86_64' in workflow[native:managed]
     assert '--local-core-qualification' not in workflow[native:managed]
     assert '--owner-diagnostic' not in workflow[native:managed]
