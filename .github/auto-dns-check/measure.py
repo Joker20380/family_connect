@@ -1,4 +1,5 @@
 """Temporary, never merged: run AutoDnsSoakTest of two builds on one emulator and print what became of the names."""
+# Eight Android versions, two passes of each build.
 import collections
 import importlib.util
 from pathlib import Path
