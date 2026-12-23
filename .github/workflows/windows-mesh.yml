@@ -27,6 +27,7 @@ jobs:
         shell: pwsh
         run: ./pilot/windows-tcp/build.ps1 -Output "$env:RUNNER_TEMP/fc-mesh-engine"
       - name: Build the stand-in worker and the session broker that accepts only it
+        id: build
         shell: pwsh
         run: |
           $hash = ./pilot/windows-mesh/build.ps1 -Engine "$env:RUNNER_TEMP/fc-mesh-engine" -Output "$env:RUNNER_TEMP/fc-mesh-stand-in"
@@ -40,7 +41,9 @@ jobs:
         run: |
           dotnet run --project clients/windows/Tests/Tests.csproj -c Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # Runs whenever both were built, also after the step above failed: the two failures are told apart in one run.
       - name: MESH session through the LocalSystem service with routes DNS recovery and cancellation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 20
         shell: pwsh
         run: |
@@ -62,3 +65,4 @@ jobs:
             ${{ runner.temp }}/mesh-session-acceptance.*
             ${{ runner.temp }}/fc-mesh-session/*error.txt
             ${{ runner.temp }}/fc-mesh-session/mesh/stand-in-*
+            ${{ runner.temp }}/fc-mesh-stand-in/stand-in-*

@@ -215,9 +215,18 @@ func note(dir string, entry map[string]any) {
 	if err != nil {
 		return
 	}
-	file, err := os.OpenFile(filepath.Join(dir, "stand-in-log.jsonl"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
-	if err != nil {
-		return
+	// A reader that opened the log without sharing it for writing makes this open fail on
+	// Windows for a moment. An entry must not be lost to that, so the open is tried again.
+	var file *os.File
+	for attempt := 0; ; attempt++ {
+		file, err = os.OpenFile(filepath.Join(dir, "stand-in-log.jsonl"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+		if err == nil {
+			break
+		}
+		if attempt == 50 {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
 	}
 	defer file.Close()
 	_, _ = file.Write(append(raw, '\n'))
@@ -427,6 +436,7 @@ type worker struct {
 	started  bool
 	stopping bool
 	stopped  bool
+	halted   bool
 	engine   *exec.Cmd
 	ended    chan struct{}
 }
@@ -525,22 +535,45 @@ func (w *worker) launch() error {
 
 // Ends the packet path. The service allows four seconds for an answer to stop, so the wait
 // for Windows to remove the adapter is shorter than that; the service checks the removal itself.
+// What happened is logged once: whether the engine could be ended, how long that took and how
+// long the slowest look at the adapter list took.
 func (w *worker) halt() {
 	w.gate.Lock()
 	w.stopping = true
-	engine, ended := w.engine, w.ended
+	engine, ended, first := w.engine, w.ended, !w.halted
+	w.halted = true
 	w.gate.Unlock()
 	if engine == nil {
 		return
 	}
-	deadline := time.Now().Add(2500 * time.Millisecond)
-	_ = engine.Process.Kill()
+	began := time.Now()
+	deadline := began.Add(2500 * time.Millisecond)
+	fault := ""
+	if err := engine.Process.Kill(); err != nil {
+		fault = err.Error()
+	}
+	over := false
 	select {
 	case <-ended:
+		over = true
 	case <-time.After(2 * time.Second):
 	}
-	for present() && time.Now().Before(deadline) {
+	exit := time.Since(began)
+	slowest := time.Duration(0)
+	look := func() bool {
+		from := time.Now()
+		found := present()
+		slowest = max(slowest, time.Since(from))
+		return found
+	}
+	left := look()
+	for left && time.Now().Before(deadline) {
 		time.Sleep(100 * time.Millisecond)
+		left = look()
+	}
+	if first {
+		note(w.dir, map[string]any{"mode": "session", "event": "halted", "kill_error": fault, "engine_ended": over,
+			"engine_ms": exit.Milliseconds(), "adapter_left": left, "look_ms": slowest.Milliseconds(), "ms": time.Since(began).Milliseconds()})
 	}
 }
 

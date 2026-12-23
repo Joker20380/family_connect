@@ -740,14 +740,29 @@ internal static class MeshTests
 
     sealed class StandInPlatform(string executable, Func<TimeSpan> clock) : IMeshPlatform
     {
+        // Why the service could not confirm that a worker was gone, if that happened.
+        internal string? CloseFault;
         public TimeSpan Now => clock();
         // The pauses between attempts are the product's; here only their order matters.
         public Task Delay(TimeSpan time, CancellationToken token) => Task.Delay(time / 4, token);
         public Task<int> Prepare(CancellationToken token) => Task.FromResult(1);
         public bool Usable(int underlying) => true;
-        public IMeshWorker Launch() => new MeshProcess(Process.Start(MeshProcess.StartInfo(executable, "--stdio")) ?? throw new IOException("stand-in start"));
+        public IMeshWorker Launch() => new Watched(
+            new MeshProcess(Process.Start(MeshProcess.StartInfo(executable, "--stdio")) ?? throw new IOException("stand-in start")), this);
         public Task Attach(CancellationToken token) => Task.CompletedTask;
         public Task Detach() => Task.CompletedTask;
+
+        sealed class Watched(IMeshWorker worker, StandInPlatform owner) : IMeshWorker
+        {
+            public Task<MeshWorkerReply> Start(MeshIdentity materials, byte[] readiness, long attempt, long budget, int underlying) =>
+                worker.Start(materials, readiness, attempt, budget, underlying);
+            public Task<MeshWorkerReply> Call(string action) => worker.Call(action);
+            public async Task Close()
+            {
+                try { await worker.Close(); }
+                catch (Exception fault) { owner.CloseFault = fault.GetType().Name + ": " + fault.Message; throw; }
+            }
+        }
     }
 
     // The Windows session pilot replaces the worker by a stand-in (pilot/windows-mesh/worker).
@@ -763,14 +778,21 @@ internal static class MeshTests
         List<JsonElement> Log()
         {
             var entries = new List<JsonElement>();
-            if (!File.Exists(logPath)) return entries;
-            foreach (var line in File.ReadAllLines(logPath))
+            foreach (var line in Lines(logPath))
             {
                 if (line.Length == 0) continue;
                 using var document = JsonDocument.Parse(line);
                 entries.Add(document.RootElement.Clone());
             }
             return entries;
+        }
+        // Read without keeping the stand-in or its engine from appending: on Windows a plain read would.
+        static string[] Lines(string path)
+        {
+            if (!File.Exists(path)) return [];
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         }
         string Asked() => string.Join(' ', Log().Where(entry => entry.GetProperty("mode").GetString() == "materials" && !entry.TryGetProperty("event", out _))
             .Select(entry => entry.GetProperty("action").GetString() + (entry.TryGetProperty("phase", out var phase) ? ":" + phase.GetString() : "")));
@@ -862,20 +884,38 @@ internal static class MeshTests
                 bool Adapter() => NetworkInterface.GetAllNetworkInterfaces().Any(nic => nic.Name == MeshWire.Interface);
                 Check(!Adapter(), "no MESH adapter exists before the stand-in creates one");
                 Plan("{\"attempts\":[\"ok\"]}");
-                supervisor = new MeshSupervisor(new StandInPlatform(executable, () => clock.Elapsed), owner);
+                var platform = new StandInPlatform(executable, () => clock.Elapsed);
+                supervisor = new MeshSupervisor(platform, owner);
                 using var cancel = new CancellationTokenSource();
+                var asked = clock.Elapsed;
                 run = supervisor.Run(material, cancel.Token);
                 var limit = clock.Elapsed + TimeSpan.FromSeconds(90);
                 while (supervisor.Status.State != "on" && !run.IsCompleted && clock.Elapsed < limit) await Task.Delay(50);
                 var reached = supervisor.Status;
+                var established = clock.Elapsed - asked;
                 Check(reached.State == "on" && Adapter() && Events("packet-ready").Count == 1 && Events("routed").Count == 1 && Events("connected").Count == 1,
                     "the stand-in's engine creates the adapter and the session is established: " + reached.State + "/" + reached.Error + "/" + reached.Detail);
+                asked = clock.Elapsed;
                 cancel.Cancel();
                 await run;
-                limit = clock.Elapsed + TimeSpan.FromSeconds(20);
+                var returned = clock.Elapsed;
+                var ended = supervisor.Status;
+                // The service's own cleanup waits this long for Windows to remove the adapter of a
+                // worker that has stopped (MeshNetwork.ps1). The wait here is longer only to measure.
+                limit = returned + TimeSpan.FromSeconds(90);
                 while (Adapter() && clock.Elapsed < limit) await Task.Delay(100);
-                Check(supervisor.Status.State == "off" && !Adapter() && Events("stop").Count == 1, "Disconnect ends the engine and the adapter is gone");
-                Console.WriteLine("MESH stand-in worker: its engine created and removed the adapter on this computer.");
+                var removal = clock.Elapsed - returned;
+                bool left = Adapter();
+                int engines;
+                try { engines = Process.GetProcesses().Count(process => process.ProcessName.StartsWith("xray", StringComparison.OrdinalIgnoreCase)); }
+                catch (Exception) { engines = -1; }
+                string outcome = $"state {ended.State}/{ended.Error}/{ended.Detail}; established in {established.TotalMilliseconds:F0} ms; Disconnect returned after {(returned - asked).TotalMilliseconds:F0} ms; " +
+                    $"adapter {(left ? "still present" : "gone")} {removal.TotalMilliseconds:F0} ms later; worker close: {platform.CloseFault ?? "confirmed"}; engine processes: {engines}; " +
+                    $"stand-in log: {string.Join(" | ", Lines(logPath))}; engine log: {string.Join(" | ", Lines(Path.Combine(folder, "stand-in-engine.log")).TakeLast(12))}";
+                Check(ended is { State: "off", Error: null } && platform.CloseFault is null && Events("stop").Count == 1, "Disconnect stops the stand-in and the service confirms it: " + outcome);
+                Check(!left && removal <= TimeSpan.FromSeconds(15), "after Disconnect the adapter is gone within the time the service's cleanup allows: " + outcome);
+                Console.WriteLine($"MESH stand-in worker: its engine created the adapter on this computer in {established.TotalMilliseconds:F0} ms; " +
+                    $"Disconnect returned after {(returned - asked).TotalMilliseconds:F0} ms and the adapter was gone {removal.TotalMilliseconds:F0} ms later.");
             }
             else Console.WriteLine("MESH stand-in worker: packet path skipped, no engine next to it.");
         }
