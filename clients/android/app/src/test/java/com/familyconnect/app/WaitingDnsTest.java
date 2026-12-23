@@ -64,14 +64,14 @@ public class WaitingDnsTest {
     @Test public void nobodyWaitsLongerThanAndroid()throws Exception{
         keep(question(40000,1,"old"));now.addAndGet(WaitingDns.LIFE_MS-1);keep(question(40001,2,"new"));
         AtomicInteger budgets=new AtomicInteger();
-        answered((query,budget)->{budgets.addAndGet(budget);return echo(query);},2);assertEquals(1+2500,budgets.get());
+        answered((query,budget)->{budgets.addAndGet(budget);return echo(query);},2);assertEquals(1+1000,budgets.get());
         keep(question(40000,1,"old"));now.addAndGet(WaitingDns.LIFE_MS);answered((query,budget)->echo(query),0);
     }
     @Test public void aBusyTunnelIsAskedAgainAndABrokenOneIsLeft()throws Exception{
-        keep(question(40000,1,"busy"));AtomicInteger asked=new AtomicInteger();
-        answered((query,budget)->asked.incrementAndGet()<3?null:echo(query),1);assertEquals(3,asked.get());
-        keep(question(40000,1,"broken"));asked.set(0);answered((query,budget)->{asked.incrementAndGet();return null;},0);
-        TimeUnit.MILLISECONDS.sleep(600);assertEquals(4,asked.get());assertEquals(0,written.size());
+        List<Integer> budgets=Collections.synchronizedList(new ArrayList<>());
+        keep(question(40000,1,"busy"));answered((query,budget)->{budgets.add(budget);return budgets.size()<3?null:echo(query);},1);assertEquals(List.of(1000,2000,2500),budgets);
+        keep(question(40000,1,"broken"));budgets.clear();answered((query,budget)->{budgets.add(budget);return null;},0);
+        TimeUnit.MILLISECONDS.sleep(600);assertEquals(List.of(1000,2000,2500,2500),budgets);assertEquals(0,written.size());
     }
     @Test public void onlyDnsQuestionsForTheBlockingInterfaceWait()throws Exception{
         byte[] good=question(40000,1,"good");

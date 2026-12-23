@@ -86,6 +86,22 @@ def test_only_existing_service_owns_automatic_tuns():
     assert 'tcp==-2?ConnectivityOrchestrator.Failure.CONFIGURATION:ConnectivityOrchestrator.Failure.INTERNAL' in engine
 
 
+def test_questions_asked_before_the_tunnel_stay_in_memory_until_a_checked_tunnel_answers():
+    owner = source('AutomaticVpnOwner')
+    # Nobody may read an interface that is already closed.
+    replace = owner.split('ParcelFileDescriptor replace', 1)[1].split('void block()', 1)[0]
+    assert replace.index('applications.establish(builder)') < replace.index('waiting.finish()') < replace.index('previous.close()')
+    close = owner.split('void close()', 1)[1]
+    assert close.index('waiting.finish()') < close.index('tun.close()')
+    assert 'waiting.listen(replace(builder()).getFileDescriptor())' in owner.split('void block()', 1)[1].split('}', 1)[0]
+    host = source('AutomaticConnection')
+    opened = host.split('public void open(', 1)[1].split('void interrupt(', 1)[0]
+    assert opened.index('NormalReadiness.await') < opened.rindex('orchestrator.check(deadline)') < opened.index('owner.answerWaiting(candidate::probeDns)')
+    waiting = source('WaitingDns')
+    for forbidden in ('Log.', 'Diagnostics', 'File(', 'OutputStream', 'Socket', 'Connection'):
+        assert forbidden not in waiting
+
+
 def test_mesh_uses_one_pre_tun_underlay_for_dns_and_all_native_sockets():
     owner = source('AutomaticVpnOwner')
     opened = owner.split('void open(', 1)[1].split('TcpVpnService service()', 1)[0]

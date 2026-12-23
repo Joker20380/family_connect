@@ -356,7 +356,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     # DNS questions asked before the tunnel wait for it instead of being lost; source only.
     reviewed_waiting_dns_source_only_20261223 = {
         'AutomaticConnection.java': 'a80180f86382e1bdb4e08caf57ef6b896c380b3d418518dae2352d2c57861f86',
-        'AutomaticNormalEngine.java': '9db05d1dc35c3cd2e5813cf873c585dc01f4d54b33735300e2d879a596080933',
+        'AutomaticNormalEngine.java': 'f98278877b254d667665ab990165b917d756e0e26c290af0ebc2705db883394b',
         'AutomaticVpnOwner.java': '7f87bc76b51f0b2972754d923155fd77117043090ea5728a3d3b71decf263f1e',
     }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)

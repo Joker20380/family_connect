@@ -33,7 +33,7 @@ final class WaitingDns {
     }
     static final long LIFE_MS=10000;
     static final int LIMIT=64;
-    private static final int WORKERS=4,TRIES=4,PROBE_MS=2500,MAX_ANSWER=1232;
+    private static final int WORKERS=8,TRIES=4,FIRST_MS=1000,PROBE_MS=2500,MAX_ANSWER=1232;
     private static final byte[] SERVER={10,79,0,1};
     private final LongSupplier clock;
     private final Map<List<Byte>,Question> questions=new LinkedHashMap<>();
@@ -103,10 +103,10 @@ final class WaitingDns {
         String query=Base64.getEncoder().encodeToString(question.query);
         try{
             for(int attempt=0;attempt<TRIES&&remaining(question)>0;attempt++){
-                String answer=tunnel.query(query,(int)Math.min(PROBE_MS,Math.max(1,remaining(question))));
+                String answer=tunnel.query(query,(int)Math.min(Math.min(PROBE_MS,FIRST_MS<<attempt),Math.max(1,remaining(question))));
                 byte[] packet=answer==null?null:reply(question,Base64.getDecoder().decode(answer));
                 if(packet!=null){writer.write(packet);return;}
-                Thread.sleep(100); // A tunnel that is busy with another question refuses at once.
+                Thread.sleep(100); // A tunnel that is busy at this moment refuses at once.
             }
         }catch(IOException|ErrnoException|IllegalArgumentException gone){}
         catch(InterruptedException stopped){Thread.currentThread().interrupt();}
