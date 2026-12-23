@@ -43,7 +43,7 @@ Finite successor `recovery-20261223-201157-fc401d75` replaces the route expiring
 four consumers rebound and own timers restored20:14UTC. Configuration, AWG and TCP pass on both NLs,
 MESH passes on NL1. **MESH NL2 first check failed: HTTPS0/4, acknowledgements up to16.7s.** One
 declared window then passed18/18, slowest4.482s; NL2 intermittency stays OPEN. The first scheduled
-renewal through the new route is not observed yet. Still laptop-dependent, at most24hours: another
+renewal through the new route passed at22:38UTC. Still laptop-dependent, at most24hours: another
 successor or a permanent custody decision is needed. No phone or Russian-network result.
 [Timeline, checks and recovery](releases/2026-12-23-owner-successor-2.md).
 

@@ -2,7 +2,7 @@
 
 Task `OWNER-SUCCESSOR-20261223-2`, approved by the owner («да») on23 December. **INSTALLED / AWG, TCP and
 configuration PASS on both NLs / MESH NL1 PASS, MESH NL2 first check FAILED (HTTPS0/4), one declared
-window PASS / first scheduled renewal through the new route NOT_OBSERVED yet.** This is again a finite
+window PASS / first scheduled renewal through the new route PASS (22:38UTC).** This is again a finite
 laptop-dependent path of at most24hours, not permanent management.
 
 **New deadline: OWNER24December20:09:59UTC (21:09:59 Brussels); transport and grants20:10:00UTC;
@@ -53,3 +53,10 @@ Private evidence: `/mnt/data/family-connect-work/owner-successor-20261223T2010Z/
 after an uncertain result stop, read the status and reconcile, never replay. The predecessor is not a
 rollback target after the rebind. A failure needs a new scoped successor from fresh prestate.
 The OWNER unit is transient: a laptop reboot or the end of the user session stops it.
+
+## First scheduled renewal through the new route
+
+`scheduled-1798065437-0f78398ff90023ad` ran by its own timer at22:37:13–22:38:25UTC and finished `success`.
+The strict read-only proof at22:38:56UTC returns `COMMITTED_CLEANED_CURRENT`: CRL27661, certificate valid until
+24December02:37:43UTC, both NL configuration pins match. No client traffic was repeated after this renewal.
+The route deadline is unchanged:24December20:09:59UTC.

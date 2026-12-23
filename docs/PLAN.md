@@ -15,8 +15,7 @@ a rebooted NL1, tests, then a new linked operation. Do not remove markers or reu
 
 **OWNER-SUCCESSOR-20261223-2 — owner-selected continuity; INSTALLED, deadline24December20:09:59UTC.**
 Gate: configuration, AWG and TCP on both NLs and MESH NL1 PASS; MESH NL2 first check FAILED and is
-retained, one declared window passed. Remaining: observe a scheduled renewal through the new route;
-another finite successor before the deadline or the owner's permanent custody decision; NL2 MESH
+retained, one declared window passed. Scheduled renewal through the new route PASS22:38UTC. Remaining: another finite successor before the deadline or the owner's permanent custody decision; NL2 MESH
 loss needs its own selected task.
 [Record](releases/2026-12-23-owner-successor-2.md).
 
