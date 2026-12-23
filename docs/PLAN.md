@@ -8,6 +8,11 @@ tests, backup restored, both pages answer on live data: MET. Remaining: first re
 scanner threshold on more TCP clients, application text about the city, console rebinding before HA-02 resumes.
 [Record](releases/2026-12-23-panel-analytics.md).
 
+**OWNER-SUPPORT-RESUME-20261223 — owner-selected; BLOCKED on an owner decision.**
+Gate: forward resume accepted, notifications complete: NOT MET. Remaining: tool support for retained empty markers and for
+a rebooted NL1, tests, then a new linked operation. Do not remove markers or reuse boot01.
+[Record](releases/2026-12-23-owner-support-boot-resume.md).
+
 **OWNER-SUCCESSOR-20261223-2 — owner-selected continuity; INSTALLED, deadline24December20:09:59UTC.**
 Gate: configuration, AWG and TCP on both NLs and MESH NL1 PASS; MESH NL2 first check FAILED and is
 retained, one declared window passed. Remaining: observe a scheduled renewal through the new route;

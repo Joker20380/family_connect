@@ -6,9 +6,15 @@ The local panel gained live connections, regional/network analytics and the look
 container was replaced, the previous one is kept stopped. Addresses are not stored; city totals are kept
 180 days without a device link (owner decision). Full suite331 pass,3 failures identical on the old image.
 No city rows yet: nobody used AWG or TCP during the check. Paused HA-02 pins the old console image and
-needs rebinding before it resumes. Found, not fixed: laptop support service failed since the8 December
-reboot; its start authority belongs to an earlier boot, NL1 is ready for the documented resume, not run yet.
+needs rebinding before it resumes. Laptop support is a separate task, below.
 [Record and rollback](releases/2026-12-23-panel-analytics.md).
+
+**23 December22:25UTC — OWNER-SUPPORT-RESUME-20261223: NOT COMPLETED; laptop support is still stopped.**
+Down since the8 December reboot. With owner approval the NL1 mailbox was restarted (active in6.8s, no errors) and
+accepted a new generation, then the laptop refused before start: LEGACY_UNCERTAINTY_LOST, because85 of2506 retained
+markers are empty files of4 December. No marker was removed; the NL1 generation is closed again. A tool change
+needs an owner decision. The mailbox also hit TasksMax=64 at19:05–19:26UTC.
+[Cause and next step](releases/2026-12-23-owner-support-boot-resume.md).
 
 **23 December20:37UTC — REL-ANDROID132-20261223: TEST_LINK_PUBLIC20:41UTC; not advertised.**
 Version0.1.18-beta132/code132, exact source35a77230: main52b135de (PR50,51,53) plus PR54 head c7fe06a0,
