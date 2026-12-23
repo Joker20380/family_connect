@@ -213,7 +213,57 @@ try:
   else:
    ps('Stop-Service FamilyConnectBroker');clean();ps('Start-Service FamilyConnectBroker');wait_state('inactive')
   clean();row['clean']=True
- result['passed']=all(x['clean'] and (x['mode']=='cancel-start' or x['http4']>=3 and x['http6']>=3 and x['dns'] and x['other_user_denied']) for x in result['rounds'])
+ # HTTP/2 and HTTP/3 profiles (signed activation version 3). The synthetic engine config is the
+ # same plain VLESS as above, so this checks what the service does with such profiles: their own
+ # slots and transport names, and the HTTP/3 to HTTP/2 fallback. It is not an XHTTP/QUIC data test.
+ def http_profile(kind,target,sequence):
+  body=dict(version=3,devicePublicKey=device,sequence=sequence,expiresAt=int(time.time())+3600,server='192.0.2.10',port=target,id=ident,publicKey='',serverName='example.com',shortId='',xhttpPath='/fc_ci_only_path_0001/',xhttpMode='stream-one',http=kind)
+  raw=json.dumps(body,separators=(',',':')).encode()
+  return json.dumps(dict(payload=base64.b64encode(raw).decode(),signature=base64.b64encode(key.sign(b'family-connect/windows-tcp-activation/v1\0'+raw)).decode()))
+ def wait_idle(timeout=150):
+  until=time.monotonic()+timeout;reply={}
+  while time.monotonic()<until:
+   reply=call('status')
+   if reply['state'] not in ('pending','on'):return reply
+   time.sleep(.25)
+  raise RuntimeError('Session did not end: '+str(reply))
+ # Nothing listens here: an engine sent to this port carries no traffic.
+ with socket.socket() as s:s.bind(('127.0.0.1',0));dead=s.getsockname()[1]
+ http=result['http']={'steps':[],'http4':0,'http6':0,'dns':False}
+ reply=call('status');assert not reply.get('http2Ready') and not reply.get('http3Ready') and reply.get('notice') is None
+ assert call('connect-http2')['error']=='http-profile-required' and call('connect-http3')['error']=='http-profile-required'
+ assert not call('activate-tcp',http_profile('h2',port,1))['ok'],'TCP slot accepted an HTTP profile'
+ assert not call('activate-http',envelope)['ok'],'HTTP slot accepted a REALITY profile'
+ reply=call('status');assert reply.get('tcpReady') is True and not reply.get('http2Ready') and not reply.get('http3Ready')
+ # HTTP/3 alone and unreachable: the connection fails and leaves nothing behind.
+ reply=call('activate-http',http_profile('h3',dead,1));assert reply['ok'] and reply['transport']=='http3' and reply['http3Ready'] and not reply['http2Ready']
+ reply=call('connect-http3');assert reply['ok'] and reply['state']=='pending' and reply['transport']=='http3'
+ assert call('activate-http',http_profile('h2',port,1))['error']=='disconnect-first','Profile stored under a starting session'
+ reply=wait_idle();assert reply['state']=='inactive' and reply.get('error')=='tcp-session-failed' and reply.get('notice') is None,str(reply)
+ clean();http['steps'].append('http3-unreachable-fails')
+ # HTTP/2 connects from its own slot under its own name.
+ reply=call('activate-http',http_profile('h2',port,1));assert reply['ok'] and reply['transport']=='http2' and reply['http2Ready'] and reply['http3Ready']
+ reply=call('connect-http2');assert reply['ok'] and reply['state']=='pending' and reply['transport']=='http2'
+ reply=wait_state('on');assert reply['transport']=='http2' and reply.get('notice') is None and reply.get('error') is None
+ assert not call('activate-http',http_profile('h2',port,2))['ok'],'Active HTTP profile replaced'
+ assert call('connect-tcp')['error']=='busy' and call('connect-http3')['error']=='busy'
+ traffic(http);assert call('disconnect')['ok'];wait_state('inactive');clean();http['steps'].append('http2-connects')
+ # HTTP/3 unreachable with HTTP/2 stored: one Connect ends on HTTP/2 and says so.
+ reply=call('connect-http3');assert reply['ok'] and reply['state']=='pending' and reply['transport']=='http3' and reply['http2Ready'] and reply['http3Ready']
+ reply=wait_state('on',timeout=200);assert reply['transport']=='http2' and reply.get('notice')=='http3-fallback' and reply.get('error') is None,str(reply)
+ traffic(http)
+ assert api.ImpersonateLoggedOnUser(other_token)
+ try:reply=call('status');assert reply['state']=='other-user' and reply.get('notice') is None,'Fallback notice shown to another account'
+ finally:api.RevertToSelf()
+ assert call('disconnect')['ok'];reply=wait_state('inactive');assert reply.get('notice') is None;clean();http['steps'].append('http3-falls-back-to-http2')
+ # A newer HTTP/3 profile that works is used as HTTP/3, with nothing to report.
+ assert not call('activate-http',http_profile('h3',port,1))['ok'],'Changed profile accepted under a used sequence'
+ reply=call('activate-http',http_profile('h3',port,2));assert reply['ok'] and reply['transport']=='http3'
+ reply=call('connect-http3');assert reply['ok'] and reply['transport']=='http3'
+ reply=wait_state('on');assert reply['transport']=='http3' and reply.get('notice') is None
+ traffic(http);assert call('disconnect')['ok'];wait_state('inactive');clean();http['steps'].append('http3-connects')
+ reply=call('status');assert reply['tcpReady'] and reply['http2Ready'] and reply['http3Ready'] and reply['state']=='inactive' and reply.get('error') is None
+ result['passed']=all(x['clean'] and (x['mode']=='cancel-start' or x['http4']>=3 and x['http6']>=3 and x['dns'] and x['other_user_denied']) for x in result['rounds']) and len(http['steps'])==4 and http['http4']>=9 and http['http6']>=9
 except Exception as error:
  import traceback
  result.update(error_type=type(error).__name__,error=str(error),traceback=traceback.format_exc());raise

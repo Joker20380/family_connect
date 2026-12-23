@@ -10,6 +10,22 @@ if(args.Length==3&&args[0]=="--public-windows-update"){
  if(await Updates.Check("0.2.13",anchor,args[2]) is not null)throw new Exception("Installed Windows version offered again");
  Console.WriteLine($"Public Windows update accepted: {offered.Version}, sequence {offered.Sequence}; installed version correctly current");return;
 }
+if(args.Length==2&&args[0]=="--windows-http-configs"){
+ // The engine configuration the Windows client builds for every HTTP profile variant, for
+ // scripts/check_xhttp.py to run through a real Xray pair. The profile values are that
+ // script's PROFILE; nothing here is a credential.
+ var holder=Convert.ToBase64String(Enumerable.Range(1,32).Select(x=>(byte)x).ToArray());
+ TcpGrant Variant(int version,string? http,string? mode)=>new(version,holder,1,87400,"192.0.2.1",443,
+  "00000000-0000-4000-8000-000000000001","","edge.example.com","","/fc_test_only_path_1234/",mode,http);
+ var variants=new Dictionary<string,TcpGrant>{
+  ["tls/packet-up"]=Variant(2,null,null),
+  ["h2/stream-one"]=Variant(3,"h2","stream-one"),["h2/packet-up"]=Variant(3,"h2","packet-up"),
+  ["h3/stream-one"]=Variant(3,"h3","stream-one"),["h3/packet-up"]=Variant(3,"h3","packet-up")};
+ var configs=new System.Text.Json.Nodes.JsonObject();
+ foreach(var (label,variant) in variants)configs[label]=System.Text.Json.Nodes.JsonNode.Parse(TcpProfile.Config(variant,"fctcp12345678","Ethernet"));
+ File.WriteAllText(args[1],configs.ToJsonString());
+ Console.WriteLine($"Windows engine configurations written: {variants.Count} HTTP profile variants");return;
+}
 var key=new Ed25519PrivateKeyParameters(new SecureRandom());
 var root=key.GeneratePublicKey().GetEncoded();
 var device=Convert.ToBase64String(new X25519PrivateKeyParameters(new SecureRandom()).GeneratePublicKey().GetEncoded());
