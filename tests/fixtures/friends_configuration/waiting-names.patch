@@ -1,0 +1,38 @@
+diff --git a/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java b/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java
+index a4d294d500c92033aaf1a7b1e4582cb740d2eaf6..b05e6013648a9102e86da7a3909cb6c33e5f3df5 100644
+--- a/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java
++++ b/clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java
+@@ -540,7 +540,10 @@ final class FriendsAccessAndroid {
+         try{return fetchConfiguration(country,true,original).get(Transport.parse(transport));}
+         finally{deadline=original;}
+     }
+-    Map<Transport,String> sessionProfiles(String country,Runnable denied)throws Exception{
++    interface Pause{void begin()throws Exception;}
++    Map<Transport,String> sessionProfiles(String country,Runnable denied)throws Exception{return sessionProfiles(country,denied,()->{});}
++    /** {@code waiting} runs before the start has to wait for the settings server. */
++    Map<Transport,String> sessionProfiles(String country,Runnable denied,Pause waiting)throws Exception{
+         long started=System.nanoTime();
+         try{
+         remaining(1);
+@@ -552,6 +555,9 @@ final class FriendsAccessAndroid {
+                 checked=saved.checkedAt;
+             }
+         }
++        final long age=System.currentTimeMillis()/1000-checked;
++        final boolean fresh=checked>0&&age>=0&&age<ConfigurationRefresh.FRESH_SECONDS;
++        if(cached==null||!fresh)waiting.begin();
+         if(cached!=null)configurationNote(ConnectionAttempts.Stage.CONFIG_VERIFY,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.CACHE,(System.nanoTime()-started)/1_000_000);
+         FriendsAccessAndroid request=new FriendsAccessAndroid(context,Math.min(deadline,android.os.SystemClock.elapsedRealtime()+30000)).observed(diagnosticId,diagnosticMode);
+         final boolean copy=cached!=null;
+@@ -563,9 +569,9 @@ final class FriendsAccessAndroid {
+         },FriendsAccessAndroid::configurationTransient);
+         configurationRefresh=refresh;
+         if(cancelled){refresh.cancel();throw new IOException("Cancelled");}
+-        long age=System.currentTimeMillis()/1000-checked,limit=ConfigurationRefresh.limit(copy);
++        long limit=ConfigurationRefresh.limit(copy);
+         long budget=Math.min(remaining((int)limit),Math.max(0,limit-(System.nanoTime()-started)/1_000_000));
+-        var selected=refresh.select(cached,checked>0&&age>=0&&age<ConfigurationRefresh.FRESH_SECONDS,budget);
++        var selected=refresh.select(cached,fresh,budget);
+         configurationStatus=request.configurationStatus;
+         configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.OK,selected.cached?ConnectionAttempts.Code.CONFIG_CACHED:ConnectionAttempts.Code.NONE,selected.cached?ConnectionAttempts.Source.CACHE:ConnectionAttempts.Source.SERVER,(System.nanoTime()-started)/1_000_000);
+         return selected.value;

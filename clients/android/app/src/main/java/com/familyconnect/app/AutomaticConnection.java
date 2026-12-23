@@ -29,6 +29,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     private RestrictedHealthPolicy restrictedHealth=new RestrictedHealthPolicy();
     private long nextHealth;
     private boolean ownerOpen;
+    private boolean starting;
     private boolean transferWarning;
     private final boolean debug;
     private final boolean restrictedOnly;
@@ -69,13 +70,13 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     }
     public void pause(long millis) throws InterruptedException { Thread.sleep(millis); }
     public List<String> configure(List<String> ignored,long deadline) throws Exception {
-        orchestrator.check(deadline);
+        orchestrator.check(deadline);starting=false;
         owner.open(()->{diagnosticActor=ConnectionAttempts.Actor.SYSTEM;interrupt(ConnectivityOrchestrator.Failure.AUTH);});ownerOpen=true;
         orchestrator.check(deadline);
         if(restrictedOnly)return List.of();
         if(country!=null) {
             access=new FriendsAccessAndroid(context,deadline).observed(diagnosticAttempt,"auto");
-            try { profiles.putAll(access.sessionProfiles(country,()->interrupt(ConnectivityOrchestrator.Failure.AUTH))); }
+            try { profiles.putAll(access.sessionProfiles(country,()->interrupt(ConnectivityOrchestrator.Failure.AUTH),owner::hold)); }
             catch(FriendsAccessAndroid.Denied denied) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.AUTH); }
         } else {
             for(Transport type:Transport.values()) {
@@ -84,6 +85,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             }
         }
         List<String> configured=new ArrayList<>();for(Transport type:profiles.keySet())configured.add(type.id);
+        starting=!configured.isEmpty();
         return configured;
     }
     public void open(String id,long deadline) throws Exception {
@@ -207,7 +209,8 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             try { owner.block(); }catch(Exception failure) { blocked=failure; }
             candidate.down();candidate=null;
             if(blocked!=null)throw blocked;
-        }
+        } else if(starting)starting=false; // The first of AWG and TCP comes next, with an interface of its own.
+        else owner.hold();
     }
     public void release() throws Exception { FriendsAccessAndroid request=access;if(request!=null)request.cancel();access=null;owner.close();ownerOpen=false;profiles.clear(); }
     public void down() throws Exception {

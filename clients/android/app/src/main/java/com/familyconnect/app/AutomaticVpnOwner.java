@@ -16,6 +16,8 @@ final class AutomaticVpnOwner {
     private Network underlay;
     private final AppVpnAndroid applications;
     private final WaitingDns waiting=new WaitingDns(android.os.SystemClock::elapsedRealtime);
+    private enum Stage { OPENING, BLOCKING, TUNNEL }
+    private Stage stage=Stage.TUNNEL;
     AutomaticVpnOwner(Context context) { this(context,new AppVpnAndroid(context,AppVpnPolicy.all())); }
     AutomaticVpnOwner(Context context,AppVpnAndroid applications) { this.context=context;this.applications=applications; }
     void open(Runnable revoked) throws Exception {
@@ -31,7 +33,7 @@ final class AutomaticVpnOwner {
         catch(java.io.IOException unavailable) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE); }
         context.startService(new Intent(context,TcpVpnService.class));
         service=TcpVpnService.ready.get(3,TimeUnit.SECONDS);service.revoked=revoked;
-        block();
+        replace(closed());stage=Stage.OPENING;
     }
     TcpVpnService service() { return service; }
     UnderlayAndroid meshUnderlay() {
@@ -47,28 +49,46 @@ final class AutomaticVpnOwner {
         try { return meshUnderlay().resolver(); }
         catch(java.io.IOException unavailable) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE); }
     }
-    VpnService.Builder builder() {
+    /**
+     * The first interface takes all traffic but names no DNS server. Android uses a new server before the interface that
+     * leads to it, and a question of that moment is lost for five seconds. Without one the phone keeps its ordinary DNS
+     * for a fraction of a second longer, and a tunnel that follows at once brings its own. Every other way goes through
+     * {@link #hold}, so that no name leaves the phone while it waits.
+     */
+    private VpnService.Builder closed() {
         return service.new Builder().setSession("Family Connect").setMtu(1280)
             .addAddress("10.79.0.2",32).addAddress("fd79:fc::2",128)
-            .addRoute("0.0.0.0",0).addRoute("::",0).addDnsServer("10.79.0.1").setBlocking(false);
+            .addRoute("0.0.0.0",0).addRoute("::",0).setBlocking(false);
     }
+    private VpnService.Builder builder() { return closed().addDnsServer("10.79.0.1"); }
     ParcelFileDescriptor replace(VpnService.Builder builder) throws Exception {
         ParcelFileDescriptor next=applications.establish(builder);
         if(next==null)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.AUTH);
         waiting.finish();
+        stage=Stage.TUNNEL;
         synchronized(waiting) { ParcelFileDescriptor previous=tun;tun=next;if(previous!=null)previous.close(); }
         Diagnostics.vpn(context,true);
         return next;
     }
     /** Holds all traffic back while there is no tunnel. DNS questions wait for one instead of being lost. */
-    void block() throws Exception { if(service!=null)waiting.listen(replace(builder()).getFileDescriptor()); }
+    void block() throws Exception {
+        if(service==null||stage==Stage.BLOCKING)return;
+        waiting.listen(replace(builder()).getFileDescriptor());stage=Stage.BLOCKING;
+    }
+    /** No tunnel follows at once: from now on the names wait as well. */
+    void hold() throws Exception { if(stage==Stage.OPENING)block(); }
+    /** MESH works in the interface that holds the traffic back: replacing it with the same one loses what is on its way. */
+    ParcelFileDescriptor attach() throws Exception {
+        if(stage!=Stage.BLOCKING)return replace(builder());
+        waiting.finish();stage=Stage.TUNNEL;return tun;
+    }
     /** The tunnel in the current interface works: it answers what applications asked before it. */
     void answerWaiting(VpnHealth.CarrierProbe tunnel) {
         ParcelFileDescriptor current=tun;
         waiting.answer(tunnel,packet->{ synchronized(waiting) { if(tun==current)android.system.Os.write(current.getFileDescriptor(),packet,0,packet.length); } });
     }
     void close() throws Exception {
-        waiting.finish();
+        waiting.finish();stage=Stage.TUNNEL;
         if(tun!=null) { synchronized(waiting) { tun.close();tun=null; } Diagnostics.vpn(context,false); }
         if(service!=null) { service.revoked=null;service.stopSelf();service.stopped.get(3,TimeUnit.SECONDS);service=null; }
         underlay=null;

@@ -102,6 +102,26 @@ def test_questions_asked_before_the_tunnel_stay_in_memory_until_a_checked_tunnel
         assert forbidden not in waiting
 
 
+def test_only_a_start_that_goes_on_at_once_leaves_names_to_the_ordinary_network():
+    owner = source('AutomaticVpnOwner')
+    first = owner.split('void open(', 1)[1].split('TcpVpnService service()', 1)[0]
+    assert first.rstrip().endswith('replace(closed());stage=Stage.OPENING;\n    }')
+    closed = owner.split('VpnService.Builder closed()', 1)[1].split('VpnService.Builder builder()', 1)[0]
+    assert '.addRoute("0.0.0.0",0).addRoute("::",0)' in closed and 'addDnsServer' not in closed
+    assert 'VpnService.Builder builder() { return closed().addDnsServer("10.79.0.1"); }' in owner
+    assert owner.count('closed()') == 3
+    assert 'void hold() throws Exception { if(stage==Stage.OPENING)block(); }' in owner
+    host = source('AutomaticConnection')
+    configure = host.split('public List<String> configure(', 1)[1].split('public void open(', 1)[0]
+    # Waiting for the settings server, MESH and every failure close the names as well.
+    assert 'owner::hold' in configure
+    assert configure.index('starting=false') < configure.index('owner.open(') < configure.index('return List.of()') < configure.index('starting=!configured.isEmpty()')
+    close = host.split('public void closeCandidate()', 1)[1].split('public void release()', 1)[0]
+    assert close.rstrip().endswith('else owner.hold();\n    }')
+    access = source('FriendsAccessAndroid').split('String country,Runnable denied,Pause waiting)', 1)[1].split('boolean renewConfiguration', 1)[0]
+    assert access.index('if(cached==null||!fresh)waiting.begin();') < access.index('refresh.select(cached,fresh,budget)')
+
+
 def test_mesh_uses_one_pre_tun_underlay_for_dns_and_all_native_sockets():
     owner = source('AutomaticVpnOwner')
     opened = owner.split('void open(', 1)[1].split('TcpVpnService service()', 1)[0]
