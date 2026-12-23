@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**23 December11:53UTC — MESH-BOOT-RECOVERY-20261223: canonical frame candidate prepared, NOT_DEPLOYED.**
+Accepted297-member gateway capsule verified; exact70e6c0fc reproduced with retained
+Go1.26.1/host compiler. Only three media sender files receive the merged6f443f07 fix,
+preserving canonical queue observation and all other gateway sources. Candidate3730ca99;
+157 media race checks,12 mixed old/new Pion checks,25 canonical reader checks and fresh
+ProductStore admission pass;11 projection safety checks pass. An isolated broker lease
+fixture failed once with stream_limit; both fixed10-run controls pass, so failure retained,
+not relabeled a whole-suite PASS. No live candidate/latency result. Next: qualified
+canonical binding transition and NL2 canary with owned rollback, then actual data gate.
+Both production gateways still run70e6c0fc with boot enablement restored; NL2 data remains open.
+[Candidate provenance and retained failures](releases/2026-12-23-mesh-boot-recovery.md#canonical-frame-candidate).
+
 **23 December11:35UTC — MESH-BOOT-RECOVERY-20261223: BOOT_FIXED / NL2_DATA_GATE_FAILED.**
 Owner reported MESH down in the admin panel. Both NL hosts rebooted10:37:54/58UTC;
 their accepted MESH units were disabled and had never started in this boot.
