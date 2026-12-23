@@ -120,9 +120,15 @@ activation version3; field measurement. Published129 and catalog10 are unchanged
 **AWG-START-SLEEP-20261223 — first AWG handshake, DNS after the start and the sleep of the phone; SOURCE_CHECKPOINT, application build NOT_STARTED.**
 Next, each with its own gate: review; the application build after131; on a phone five AWG starts in a
 row that connect in a fraction of a second, then a page that opens at once after ten minutes with the
-screen off, in AWG and in TCP. A separate change has to answer DNS in the first moment of Auto, which
-waits5 to10 seconds. No server or catalog change. Rollback is the previous application build.
+screen off, in AWG and in TCP. No server or catalog change. Rollback is the previous application build.
 [Causes, figures and phone check](releases/2026-12-23-awg-start-and-sleep.ru.md).
+
+**AUTO-WAITING-DNS-20261223 — DNS questions asked before Auto or MESH connects; SOURCE_CHECKPOINT, application build NOT_STARTED.**
+Next, each with its own gate: review; the application build after 132; on a phone five starts of Auto,
+each with a page opened at once, the same in MESH, and one start where AWG is blocked. No server or
+catalog change. Rollback is the previous application build. Open after this task: where AWG and TCP are
+blocked, Auto begins MESH only after about 30 seconds, because each of them is tried for twelve.
+[Causes, figures and phone check](releases/2026-12-23-auto-waiting-dns.ru.md).
 
 **MESH-SEED-DIAGNOSTICS-20261223 — reason of an unanswered MESH start in the phone export; SOURCE_CHECKPOINT, application build NOT_STARTED.**
 Follows the failed phone check of130 on23 December. Next, each with its own gate: review; the
