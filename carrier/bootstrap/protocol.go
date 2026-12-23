@@ -18,6 +18,9 @@ type message struct {
 	Type       string                 `json:"type"`
 	SetupID    string                 `json:"setup_id,omitempty"`
 	Descriptor *roombroker.Descriptor `json:"descriptor,omitempty"`
+	// Features is where a later version tells an end with the veil what else
+	// it can do. This version knows none and must not refuse to talk for it.
+	Features []string `json:"features,omitempty"`
 }
 
 func receive(ctx context.Context, endpoint familysession.PacketEndpoint, kind, id string) (message, error) {
@@ -215,6 +218,9 @@ func OpenServerObserved(ctx context.Context, endpoint familysession.PacketEndpoi
 	defer secured.Close()
 	if session, ok := endpoint.(*lease); ok {
 		ctx = roombroker.WithExchange(ctx, hex.EncodeToString(session.server[:]))
+		if session.sealed {
+			ctx = roombroker.WithVeil(ctx)
+		}
 	}
 	broker.ExchangeEvent(ctx, "authenticated", "ok")
 	event("bootstrap_family_auth")
@@ -249,7 +255,7 @@ func OpenServerObserved(ctx context.Context, endpoint familysession.PacketEndpoi
 
 func Recover(ctx context.Context, directory Directory, raw []byte, event func(string), networks ...*underlay.Network) (roombroker.Descriptor, error) {
 	connect := func(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
-		config := telemost.Config{RoomURL: room.JoinURL, DisplayName: "Family bootstrap device", Mode: telemost.ModeVP8, MaxVideoTracks: 4}
+		config := telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Bilingual: true, Mode: telemost.ModeVP8, MaxVideoTracks: 4}
 		if len(networks) > 0 {
 			config.Underlay = networks[0]
 		}
@@ -285,7 +291,7 @@ func RecoverWithConnector(ctx context.Context, directory Directory, raw []byte, 
 	ctx, cancel := context.WithTimeout(ctx, ExchangeTimeout)
 	defer cancel()
 	connecting, stop := context.WithTimeout(ctx, ConnectTimeout)
-	carrier, err := connect(ctx, connecting, roombroker.Room{JoinURL: directory.Seeds[0].JoinURL})
+	carrier, err := connect(ctx, connecting, roombroker.Room{JoinURL: directory.Seeds[0].JoinURL, Secret: seedSecret(credentials.Family, credentials.Gateway)})
 	stop()
 	if err != nil || carrier == nil {
 		if carrier != nil {
@@ -340,6 +346,7 @@ func recoverCarrier(ctx context.Context, carrier familysession.PacketEndpoint, r
 	event("bootstrap_family_auth")
 	startupdiag.BootstrapAuthenticated(ctx)
 	descriptor, err := requestTransport(ctx, secured)
+	descriptor.Veiled = session.sealed
 	if err == nil {
 		event("bootstrap_descriptor_received")
 	}

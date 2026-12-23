@@ -274,7 +274,7 @@ Orchestrator, always-on lockdown, or a public release. Exact physical maturity:
 
 ```text
 Core TCP streams + DNS wire queries -> Mux -> Family TLS 1.3
-  -> ReliableStream (selective repeat/SACK) -> Telemost VP8/RTP
+  -> ReliableStream (selective repeat/SACK) -> veil of the room -> Telemost VP8/RTP
   -> real service SFU -> Amsterdam -> Family TLS/Mux -> TCP Internet / Family DNS
 ```
 

@@ -42,7 +42,7 @@ func TestLiveFamilyHandshakeReplay(test *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 110*time.Second)
 	defer cancel()
 	join := func() *Session {
-		carrier, err := New(ctx, Config{RoomURL: os.Getenv("FC_TELEMOST_ROOM"), DisplayName: "FC synthetic replay check", Mode: ModeVP8})
+		carrier, err := New(ctx, Config{RoomURL: os.Getenv("FC_TELEMOST_ROOM"), Mode: ModeVP8})
 		if err != nil {
 			test.Fatal("carrier creation failed")
 		}

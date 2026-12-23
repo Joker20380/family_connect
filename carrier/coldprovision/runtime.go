@@ -10,6 +10,7 @@ import (
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 	"github.com/Joker20380/family_connect/carrier/telemost"
 	"github.com/Joker20380/family_connect/carrier/underlay"
+	"github.com/Joker20380/family_connect/carrier/veil"
 )
 
 func Telemost(network *underlay.Network) bootstrap.SeedConnector {
@@ -20,7 +21,7 @@ func Telemost(network *underlay.Network) bootstrap.SeedConnector {
 			diagnostic.Failure(ErrRejected)
 			return nil, ErrRejected
 		}
-		carrier, err := telemost.NewOwned(lifetime, telemost.Config{RoomURL: room.JoinURL, DisplayName: "Family provisioning", Mode: telemost.ModeVP8, MaxVideoTracks: 4, Underlay: network})
+		carrier, err := telemost.NewOwned(lifetime, telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Bilingual: true, Mode: telemost.ModeVP8, MaxVideoTracks: 4, Underlay: network})
 		if err != nil {
 			diagnostic.Failure(err)
 			return nil, err
@@ -37,6 +38,10 @@ func Telemost(network *underlay.Network) bootstrap.SeedConnector {
 	}
 }
 
+// roomSecret is the certificate from the signed locator. A device that is not
+// admitted yet knows nothing else about the gateway.
+func roomSecret(certificate []byte) string { return veil.Secret("provisioning", string(certificate)) }
+
 type Config struct {
 	Anchor                []byte
 	Node, Family, Gateway string
@@ -46,7 +51,7 @@ type Config struct {
 }
 
 func Run(ctx context.Context, config Config, provider roombroker.RoomProvider, connect bootstrap.SeedConnector, backend Backend) error {
-	if config.Publish == nil || backend == nil || len(config.Identity.Certificate) != 1 {
+	if config.Publish == nil || backend == nil || connect == nil || len(config.Identity.Certificate) != 1 {
 		return ErrRejected
 	}
 	var expires time.Time
@@ -66,7 +71,11 @@ func Run(ctx context.Context, config Config, provider roombroker.RoomProvider, c
 		expires = time.Unix(address.ExpiresAt, 0)
 		return nil
 	}}
-	return manager.Run(ctx, provider, connect, config.Family, config.Gateway, config.Lifetime, func(ctx context.Context, endpoint familysession.PacketEndpoint) {
+	join := func(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
+		room.Secret = roomSecret(config.Identity.Certificate[0])
+		return connect(lifetime, ready, room)
+	}
+	return manager.Run(ctx, provider, join, config.Family, config.Gateway, config.Lifetime, func(ctx context.Context, endpoint familysession.PacketEndpoint) {
 		Serve(ctx, endpoint, config.Identity, expires, config.Node, backend)
 	})
 }

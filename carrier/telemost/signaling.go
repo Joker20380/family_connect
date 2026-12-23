@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/sessiontrace"
+	"github.com/Joker20380/family_connect/carrier/veil"
 	"github.com/gorilla/websocket"
 	"github.com/pion/interceptor"
 	"github.com/pion/rtp"
@@ -604,7 +605,7 @@ func (s *Session) writerLoop() {
 			if !frame.local.Begin() {
 				continue
 			}
-			written := s.writeDCMessage(frame.data)
+			written := s.writeDCMessage(frame)
 			if written {
 				frame.local.Complete(nil)
 			} else {
@@ -675,7 +676,7 @@ func (s *Session) writeVP8Frames() {
 			if !frame.local.Begin() {
 				continue
 			}
-			written := s.writeVP8Sample(frame.data, frame.point)
+			written := s.writeVP8Frame(frame)
 			if written {
 				frame.local.Complete(nil)
 			} else {
@@ -704,7 +705,23 @@ func drainedAfter(previous, now time.Time, size int) time.Time {
 	return drained
 }
 
+// writeVP8Frame publishes a data frame, sealed unless it is meant to be open.
+func (s *Session) writeVP8Frame(frame outboundFrame) bool {
+	sent := frame.data
+	if s.veil != nil && !frame.open {
+		sent = make([]byte, len(vp8Interframe), len(frame.data)+veil.Overhead)
+		copy(sent, vp8Interframe)
+		sent = s.veil.Seal(sent, frame.data[len(vp8Interframe):])
+	}
+	return s.writeVP8Bytes(sent, frame.data, frame.point)
+}
+
 func (s *Session) writeVP8Sample(data []byte, queued ...sessiontrace.Boundary) bool {
+	return s.writeVP8Bytes(data, data, queued...)
+}
+
+// writeVP8Bytes publishes sent, which carries data in the format on the wire.
+func (s *Session) writeVP8Bytes(sent, data []byte, queued ...sessiontrace.Boundary) bool {
 	point := sessiontrace.Boundary{Stage: "carrier_written", Direction: "tx", Result: "no_rtp"}
 	if fragment, valid := decodeVP8Frame(data); valid {
 		point = s.cfg.Trace.MessageAttempt(fragmentBoundary(fragment))
@@ -721,7 +738,7 @@ func (s *Session) writeVP8Sample(data []byte, queued ...sessiontrace.Boundary) b
 		return false
 	}
 	before := s.rtpWrites.Load()
-	if err := s.track.WriteSample(media.Sample{Data: data, Duration: vp8FrameDuration}); err != nil {
+	if err := s.track.WriteSample(media.Sample{Data: sent, Duration: vp8FrameDuration}); err != nil {
 		point.Result = "write_error"
 		s.cfg.Trace.Boundary(point)
 		s.signalClosedAt(errors.New("telemost: VP8 write failed"), "VP8_WRITE")
@@ -740,7 +757,11 @@ func (s *Session) writeVP8Sample(data []byte, queued ...sessiontrace.Boundary) b
 	return point.Result == "ok"
 }
 
-func (s *Session) writeDCMessage(data []byte) bool {
+func (s *Session) writeDCMessage(frame outboundFrame) bool {
+	sent := frame.data
+	if s.veil != nil && !frame.open {
+		sent = s.veil.Seal(nil, frame.data)
+	}
 	dc := s.dc.Load()
 	if dc == nil || dc.ReadyState() != webrtc.DataChannelStateOpen {
 		return false
@@ -756,11 +777,11 @@ func (s *Session) writeDCMessage(data []byte) bool {
 		case <-time.After(5 * time.Millisecond):
 		}
 	}
-	if dc.Send(data) != nil {
+	if dc.Send(sent) != nil {
 		return false
 	}
 	s.statsMu.Lock()
-	s.written = advanceFragment(s.written, data)
+	s.written = advanceFragment(s.written, frame.data)
 	s.statsMu.Unlock()
 	return true
 }
@@ -843,6 +864,7 @@ func (s *Session) readVP8Track(track vp8PacketReader) {
 	reorder.mediaTrack = observer.track
 	defer observer.flush("incomplete")
 	buf := make([]byte, 65536)
+	var opened []byte
 	receive := func(assembly *frameAssembly, ordered *rtp.Packet) {
 		assembly.correlated.packet(&ordered.Header, ordered.Payload, "ok")
 		frame := assembly.state.process(ordered)
@@ -852,7 +874,14 @@ func (s *Session) readVP8Track(track vp8PacketReader) {
 		s.statsMu.Lock()
 		s.mediaStats.FramesReceived++
 		s.statsMu.Unlock()
-		if frag, ok := decodeVP8Frame(frame); ok {
+		sent, ok := decodeVP8Frame(frame)
+		if !ok {
+			return
+		}
+		if frag, target := s.unveil(opened[:0], sent); target != nil {
+			if s.veil != nil && target == s.reassembler {
+				opened = frag
+			}
 			point := fragmentBoundary(frag)
 			point.Stage, point.Direction, point.Result = "vp8_reassembled", "rx", "ok"
 			point.FrameKnown, point.Timestamp, point.LastRTP = true, ordered.Timestamp, ordered.SequenceNumber
@@ -861,7 +890,7 @@ func (s *Session) readVP8Track(track vp8PacketReader) {
 			s.statsMu.Lock()
 			s.mediaStats.BinaryFrames++
 			s.statsMu.Unlock()
-			s.reassembler.ingest(frag)
+			target.ingest(frag)
 		}
 	}
 	deliver := func(ordered *rtp.Packet) { receive(inOrder, ordered) }

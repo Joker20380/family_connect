@@ -130,7 +130,7 @@ func run() error {
 		defer client.Cancel(descriptor.SetupID)
 		roomURL = descriptor.JoinURL
 	}
-	session, err := telemost.New(ctx, telemost.Config{RoomURL: roomURL, DisplayName: "FC synthetic " + *role, Mode: mode})
+	session, err := telemost.New(ctx, telemost.Config{RoomURL: roomURL, Mode: mode})
 	if err != nil {
 		return err
 	}

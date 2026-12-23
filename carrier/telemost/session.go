@@ -17,11 +17,16 @@ import (
 	"github.com/Joker20380/family_connect/carrier/localwrite"
 	"github.com/Joker20380/family_connect/carrier/sessiontrace"
 	"github.com/Joker20380/family_connect/carrier/underlay"
+	"github.com/Joker20380/family_connect/carrier/veil"
 	"github.com/gorilla/websocket"
 	"github.com/pion/interceptor"
 	"github.com/pion/logging"
 	"github.com/pion/webrtc/v4"
 )
+
+// guestName is what every participant is called. A room shows the service
+// nothing about who meets in it.
+const guestName = "Гость"
 
 const (
 	defaultSTUNURL = "stun:stun.rtc.yandex.net:3478"
@@ -86,10 +91,16 @@ func (m Mode) String() string {
 type Config struct {
 	Trace       *sessiontrace.Recorder
 	RoomURL     string
-	DisplayName string
+	DisplayName string // empty means guestName
 	Mode        Mode
 	HTTPClient  *http.Client
 	Underlay    *underlay.Network
+	// Secret is what both ends of the room know and the service does not. With
+	// it everything the session carries is sealed, and what is not is refused.
+	Secret string
+	// Bilingual also takes the open format of versions without the veil and
+	// sends it when asked, for rooms where both kinds of versions meet.
+	Bilingual bool
 	// Timeouts, zero means default.
 	ConnectTimeout time.Duration
 	MaxVideoTracks int
@@ -159,6 +170,8 @@ type Session struct {
 	rxTracks    atomic.Uint32
 	subSequence atomic.Uint32
 	reassembler *reassembler
+	veil        *veil.Veil
+	older       *reassembler // messages in the open format, if both are taken
 
 	sendQueue        chan outboundFrame
 	keyframeRequests chan struct{}
@@ -222,7 +235,18 @@ func New(ctx context.Context, cfg Config) (*Session, error) {
 	if cfg.ConnectTimeout <= 0 {
 		cfg.ConnectTimeout = 60 * time.Second
 	}
+	if cfg.DisplayName == "" {
+		cfg.DisplayName = guestName
+	}
+	var cover *veil.Veil
+	if cfg.Secret != "" {
+		var err error
+		if cover, err = veil.New(cfg.Secret, cfg.RoomURL); err != nil {
+			return nil, errors.New("telemost: invalid room secret")
+		}
+	}
 	s := &Session{
+		veil:             cover,
 		cfg:              cfg,
 		mode:             cfg.Mode,
 		senderID:         randomUint32(),
@@ -241,6 +265,10 @@ func New(ctx context.Context, cfg Config) (*Session, error) {
 	s.pendingICE = make(map[string][]webrtc.ICECandidateInit)
 	s.reassembler = newReassembler(s.senderID, s.deliver)
 	s.reassembler.trace = cfg.Trace
+	if cover != nil && cfg.Bilingual {
+		s.older = newReassembler(s.senderID, s.deliverOpen)
+		s.older.trace = cfg.Trace
+	}
 	s.configureReceiveObservation()
 	go func() {
 		<-s.ctx.Done()
@@ -258,12 +286,20 @@ func (s *Session) deliver(payload []byte) {
 }
 
 func (s *Session) deliverObserved(payload []byte, point sessiontrace.Boundary) {
+	s.enqueue(packReceive(payload, point, s.veil == nil))
+}
+
+func (s *Session) deliverOpen(payload []byte) {
+	s.enqueue(packReceive(payload, sessiontrace.Boundary{}, true))
+}
+
+func (s *Session) enqueue(message receiveMessage) {
 	s.statsMu.Lock()
-	s.bytesRecv += uint64(len(payload))
+	s.bytesRecv += uint64(len(message.payload))
 	s.msgsRecv++
 	s.statsMu.Unlock()
 	select {
-	case s.recvQueue <- packReceive(payload, point):
+	case s.recvQueue <- message:
 	case <-s.closeCh:
 	default:
 		s.signalClosedAt(errors.New("telemost: receive queue full"), "RECEIVE_QUEUE_FULL")
@@ -271,20 +307,29 @@ func (s *Session) deliverObserved(payload []byte, point sessiontrace.Boundary) {
 }
 
 func (s *Session) Recv(ctx context.Context) ([]byte, error) {
+	payload, _, err := s.RecvAs(ctx)
+	return payload, err
+}
+
+// RecvAs also tells whether the message came in the open format.
+func (s *Session) RecvAs(ctx context.Context) (payload []byte, open bool, err error) {
 	select {
 	case <-s.closeCh:
-		return nil, s.failure()
+		return nil, false, s.failure()
 	default:
 	}
 	select {
-	case payload := <-s.recvQueue:
-		return unpackReceive(ctx, payload), nil
+	case message := <-s.recvQueue:
+		return unpackReceive(ctx, message), message.open, nil
 	case <-ctx.Done():
-		return nil, ctx.Err()
+		return nil, false, ctx.Err()
 	case <-s.closeCh:
-		return nil, s.failure()
+		return nil, false, s.failure()
 	}
 }
+
+// Bilingual reports whether the session speaks the sealed and the open format.
+func (s *Session) Bilingual() bool { return s.older != nil }
 
 // Connect performs the join and blocks until the carrier is ready, ctx is
 // cancelled, or the connect deadline expires.
@@ -358,6 +403,9 @@ func (s *Session) Connect(ctx context.Context) (connectError error) {
 				return
 			case <-ticker.C:
 				s.reassembler.prune()
+				if s.older != nil {
+					s.older.prune()
+				}
 			}
 		}
 	})
@@ -396,6 +444,15 @@ func (s *Session) Send(payload []byte) error {
 }
 
 func (s *Session) SendContext(ctx context.Context, payload []byte) error {
+	return s.SendAs(ctx, payload, false)
+}
+
+// SendAs delivers one message, open for an end without the veil. A session
+// without a secret knows the open format only, any other refuses to use it.
+func (s *Session) SendAs(ctx context.Context, payload []byte, open bool) error {
+	if open && s.veil != nil && s.older == nil {
+		return errors.New("telemost: open message in a veiled room")
+	}
 	if s.closed.Load() {
 		return ErrClosed
 	}
@@ -430,7 +487,7 @@ func (s *Session) SendContext(ctx context.Context, payload []byte) error {
 		}
 		point.Stage, point.Direction, point.Result = "carrier_queued", "tx", "ok"
 		select {
-		case s.sendQueue <- outboundFrame{data: out, point: point, local: local}:
+		case s.sendQueue <- outboundFrame{data: out, point: point, local: local, open: open}:
 			s.cfg.Trace.Boundary(point)
 			s.statsMu.Lock()
 			s.queued = advanceFragment(s.queued, frag)
@@ -516,7 +573,7 @@ func (s *Session) Audience() (tracks, refused, frames uint64) {
 	s.statsMu.Lock()
 	tracks, frames = uint64(bits.OnesCount64(s.liveTracks)), s.mediaStats.FramesReceived
 	s.statsMu.Unlock()
-	if tracks > 0 && s.reassembler.echoed.Load() {
+	if tracks > 0 && (s.reassembler.echoed.Load() || s.older != nil && s.older.echoed.Load()) {
 		tracks-- // The room also returns our own video.
 	}
 	return tracks, uint64(s.refusedTracks.Load()), frames
@@ -703,7 +760,7 @@ func (s *Session) setupTransport() error {
 		return nil
 	}
 
-	dc, err := pub.CreateDataChannel("fc-carrier", &webrtc.DataChannelInit{})
+	dc, err := pub.CreateDataChannel("data", &webrtc.DataChannelInit{})
 	if err != nil {
 		return fmt.Errorf("telemost: create data channel: %w", err)
 	}
@@ -756,7 +813,24 @@ func (s *Session) onDataChannelMessage(msg webrtc.DataChannelMessage) {
 	if s.mode != ModeDataChannel || msg.IsString || len(msg.Data) == 0 {
 		return
 	}
-	s.reassembler.ingest(msg.Data)
+	if fragment, target := s.unveil(nil, msg.Data); target != nil {
+		target.ingest(fragment)
+	}
+}
+
+// unveil returns the fragment that was sent and the reassembler of its format.
+// Bytes that are neither sealed for this room nor allowed to be open have none.
+func (s *Session) unveil(buffer, sent []byte) ([]byte, *reassembler) {
+	if s.veil == nil {
+		return sent, s.reassembler
+	}
+	if fragment, sealed := s.veil.Open(buffer, sent); sealed {
+		return fragment, s.reassembler
+	}
+	if s.older == nil {
+		s.reassembler.malformed()
+	}
+	return sent, s.older
 }
 
 func drainTrack(track *webrtc.TrackRemote) {
