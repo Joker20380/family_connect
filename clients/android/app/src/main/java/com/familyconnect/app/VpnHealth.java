@@ -37,9 +37,14 @@ final class VpnHealth {
         }return null;
     }
     boolean check(String source){
-        return check(source,android.os.SystemClock.elapsedRealtime()+5000);
+        return check(source,android.os.SystemClock.elapsedRealtime()+5000,2500);
     }
-    boolean check(String source,long deadline){
+    /**
+     * The start of a connection. A question that leaves while Android still replaces the interface is lost, and waiting
+     * for its answer alone made a working tunnel look unfinished for two and a half seconds. Here it is soon repeated.
+     */
+    boolean check(String source,long deadline){return check(source,deadline,250);}
+    private boolean check(String source,long deadline,long wait){
         if(carrier!=null){
             if(cancelled||android.os.SystemClock.elapsedRealtime()>=deadline)return false;
             byte[] request=query(new SecureRandom().nextInt(65536),"fc-"+java.util.UUID.randomUUID().toString().replace("-",""));
@@ -57,11 +62,22 @@ final class VpnHealth {
             try(DatagramSocket socket=new DatagramSocket(null)){
                 if(!own(socket))return false;
                 network.bindSocket(socket);socket.bind(new InetSocketAddress(InetAddress.getByName(source),0));
-                socket.connect(InetAddress.getByName(target),53);socket.setSoTimeout((int)Math.max(1,Math.min(2500,deadline-android.os.SystemClock.elapsedRealtime())));
+                socket.connect(InetAddress.getByName(target),53);
                 byte[] q=query(new SecureRandom().nextInt(65536),"fc-"+java.util.UUID.randomUUID().toString().replace("-",""));
-                socket.send(new DatagramPacket(q,q.length));byte[] bytes=new byte[1232];DatagramPacket reply=new DatagramPacket(bytes,bytes.length);socket.receive(reply);
-                if(valid(q,bytes,reply.getLength())&&!cancelled&&network.equals(find(source)))return true;
+                long until=Math.min(deadline,android.os.SystemClock.elapsedRealtime()+2500);
+                if(answered(socket,q,until,wait)&&!cancelled&&network.equals(find(source)))return true;
             }catch(Exception ignored){}finally{active=null;}
         }return false;
+    }
+    /** An answer to any of the repetitions counts: on a slow link it comes after the next one has left. */
+    private static boolean answered(DatagramSocket socket,byte[] question,long until,long wait)throws java.io.IOException{
+        byte[] bytes=new byte[1232];
+        for(long left;(left=until-android.os.SystemClock.elapsedRealtime())>0;wait*=2){
+            socket.send(new DatagramPacket(question,question.length));
+            socket.setSoTimeout((int)Math.min(wait,left));
+            DatagramPacket reply=new DatagramPacket(bytes,bytes.length);
+            try{socket.receive(reply);return valid(question,bytes,reply.getLength());}catch(SocketTimeoutException silent){}
+        }
+        return false;
     }
 }

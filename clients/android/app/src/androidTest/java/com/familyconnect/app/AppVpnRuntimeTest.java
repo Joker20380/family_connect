@@ -242,15 +242,17 @@ public class AppVpnRuntimeTest {
                     answered(transport.id,owner,()->{engine.up(profile(transport));return engine::probeDns;});
                 }finally{engine.down();owner.close();helper.clean();}
             }
-            // The interface of MESH with another carrier behind it, after a connection that was lost.
-            AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);long[] carrier={0};
-            try{
-                owner.open(()->{});RestrictedTunnelEngine.establishOwnedTun(owner);owner.block();NativeTcp.load(context);
-                answered("mesh interface",owner,()->{
-                    carrier[0]=NativeTcp.start(RestrictedTunnelEngine.establishOwnedTun(owner).getFd(),TcpRuntimeTest.profile(),owner.service());assertTrue(carrier[0]>0);
-                    return (query,budget)->NativeTcp.tcpDns(carrier[0],query,budget);
-                });
-            }finally{if(carrier[0]>0)assertTrue(NativeTcp.stop(carrier[0]));owner.close();helper.clean();}
+            // The interface of MESH with another carrier behind it: at the start and after a connection that was lost.
+            for(boolean lost:new boolean[]{false,true}){
+                AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);long[] carrier={0};
+                try{
+                    owner.open(()->{},!lost);if(lost){RestrictedTunnelEngine.establishOwnedTun(owner);owner.block();}NativeTcp.load(context);
+                    answered(lost?"mesh interface after a loss":"mesh interface",owner,()->{
+                        carrier[0]=NativeTcp.start(RestrictedTunnelEngine.establishOwnedTun(owner).getFd(),TcpRuntimeTest.profile(),owner.service());assertTrue(carrier[0]>0);
+                        return (query,budget)->NativeTcp.tcpDns(carrier[0],query,budget);
+                    });
+                }finally{if(carrier[0]>0)assertTrue(NativeTcp.stop(carrier[0]));owner.close();helper.clean();}
+            }
         }finally{receipt("waiting-dns");}
     }
     @Test public void independentUidsUseRealBuildersAndTraffic()throws Exception{
