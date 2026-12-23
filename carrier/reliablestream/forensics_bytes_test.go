@@ -11,7 +11,7 @@ import (
 )
 
 func TestForensicsPreservesReliableWireAndConfig(test *testing.T) {
-	config := Config{Payload: 16384, SendWindow: 8, ReceiveWindow: 16, RTO: time.Second, MaxRetries: 8, MaxAge: 20 * time.Second}
+	config := Config{Payload: 16384, SendWindow: 8, ReceiveWindow: 16, RTO: time.Second, MaxRetries: 8, MaxAge: 20 * time.Second, FlightSlack: 250 * time.Millisecond}
 	if DefaultConfig() != config {
 		test.Fatal("transport defaults changed")
 	}

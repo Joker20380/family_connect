@@ -77,6 +77,21 @@ Known RU transport degradation and NL2 MESH intermittency remain open. No automa
 VR-2/server recovery or further phone actions are selected by completion of this task.
 [Delivery, checks and rollback boundaries](releases/2026-12-23-android129-publication.md).
 
+**MESH-SPEED-20261223 — employee-requested MESH acceleration; SOURCE_CHECKPOINT, rollout NOT_STARTED.**
+Source, tests and SFU-model bench exist for whole DATA frames, short frames first, the
+ReliableStream bound on bytes in flight and the Telemost receive that releases a complete frame
+behind missing packets. Next, each with its own gate and owner decision: review; gateway build with
+re-pinned sources on one node and a test device (several downloads at once on a slow network,
+`FlightLimit`/`FlightHighWater` over minutes, one long download against the previous build, loss
+and jitter with `RECEIVE_QUEUE_FULL` closes and ReliableStream `Timeouts`, `Retransmissions` and
+`Duplicates`); application build, which sends uploads and receives downloads, so under loss the
+full gain needs both ends; P1 decision only from new live measurements. Rollback is the previous
+build of either side; `FlightSlack = 0` disables the bound. Open after this task: requests whose
+retransmission is lost again two or three times in a row (ReliableStream backoff, unchanged
+without a new live measurement).
+[Sender bench and live acceptance](releases/2026-12-23-mesh-speed.ru.md).
+[Receive under packet loss](releases/2026-12-23-mesh-packet-loss.ru.md).
+
 **HTTP2-HTTP3-20261223 — employee-requested HTTP/2 over TLS and HTTP/3 over QUIC; SOURCE_CHECKPOINT, rollout NOT_STARTED.**
 Source, strict profiles, direct TLS/QUIC edge renderer, network-change socket replacement and
 local loopback acceptance exist. Next, each with its own gate and owner decision: gateway

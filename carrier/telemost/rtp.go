@@ -23,15 +23,21 @@ func seqLess(a, b uint16) bool {
 	return (a-b)&0x8000 != 0
 }
 
-// reorderBuffer restores RTP sequence order before VP8 frame assembly.
+// reorderBuffer restores RTP sequence order before VP8 frame assembly. With
+// ahead set, a frame that is complete behind missing packets does not wait for
+// them: it leaves at once, and only its place is kept until they arrive or are
+// given up. Messages carry their own order, so a lost packet delays nothing but
+// the message it belongs to.
 type reorderBuffer struct {
 	mediaTrack uint32
 	trace      *sessiontrace.Recorder
-	pkts       map[uint16]*rtp.Packet
+	pkts       map[uint16]*rtp.Packet // nil once the packet has left ahead
 	free       []*rtp.Packet
+	ahead      func(*rtp.Packet)
 	nextSeq    uint16
 	started    bool
 	gapSince   time.Time
+	gaps       uint64 // times missing packets were given up
 }
 
 func newReorderBuffer() *reorderBuffer {
@@ -59,13 +65,19 @@ func (b *reorderBuffer) push(pkt *rtp.Packet, deliver func(*rtp.Packet)) {
 		}
 		if uint16(pkt.SequenceNumber-b.nextSeq) >= reorderWindow {
 			b.nextSeq = pkt.SequenceNumber
+			b.gaps++
 		}
 	}
-	if old := b.pkts[pkt.SequenceNumber]; old != nil {
-		b.drop(old, "duplicate")
-		b.recycle(old)
+	if old, held := b.pkts[pkt.SequenceNumber]; held && old == nil {
+		b.drop(pkt, "duplicate")
+	} else {
+		if held {
+			b.drop(old, "duplicate")
+			b.recycle(old)
+		}
+		b.pkts[pkt.SequenceNumber] = b.clone(pkt)
+		b.releaseFrame(pkt.SequenceNumber)
 	}
-	b.pkts[pkt.SequenceNumber] = b.clone(pkt)
 	if len(b.pkts) >= reorderWindow || (!b.gapSince.IsZero() && time.Since(b.gapSince) > reorderGapTimeout) {
 		b.skipToOldest()
 	}
@@ -109,8 +121,47 @@ func (b *reorderBuffer) drain(deliver func(*rtp.Packet)) {
 		}
 		delete(b.pkts, b.nextSeq)
 		b.nextSeq++
-		deliver(pkt)
+		if pkt != nil {
+			deliver(pkt)
+			b.recycle(pkt)
+		}
+	}
+}
+
+// startsFrame reports whether a packet carries the first bytes of a VP8 frame.
+func startsFrame(pkt *rtp.Packet) bool {
+	return len(pkt.Payload) > 0 && pkt.Payload[0]&0x17 == 0x10 // S=1, PID=0
+}
+
+// releaseFrame hands over the frame around the packet just stored when all of
+// its packets are here and packets before it are missing.
+func (b *reorderBuffer) releaseFrame(sequence uint16) {
+	if b.ahead == nil || sequence == b.nextSeq {
+		return
+	}
+	first, last := sequence, sequence
+	for !startsFrame(b.pkts[first]) {
+		previous := b.pkts[first-1]
+		if previous == nil || previous.Timestamp != b.pkts[first].Timestamp {
+			return
+		}
+		first--
+	}
+	for !b.pkts[last].Marker {
+		next := b.pkts[last+1]
+		if next == nil || next.Timestamp != b.pkts[last].Timestamp {
+			return
+		}
+		last++
+	}
+	for ; ; first++ {
+		pkt := b.pkts[first]
+		b.pkts[first] = nil
+		b.ahead(pkt)
 		b.recycle(pkt)
+		if first == last {
+			return
+		}
 	}
 }
 
@@ -150,6 +201,9 @@ func (b *reorderBuffer) skipToOldest() {
 			oldest = seq
 			first = false
 		}
+	}
+	if oldest != b.nextSeq {
+		b.gaps++
 	}
 	b.nextSeq = oldest
 }

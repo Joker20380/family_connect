@@ -3,7 +3,8 @@
 `application → Family TLS 1.3 → ReliableStream → unchanged VP8/RTP → Telemost`.
 The plaintext 5N.1/5N.2 path is unchanged. `familysession.Open` now always uses
 this adapter; there is no silent unreliable fallback. No DataChannel substitution,
-TLS tolerance change, TCP compatibility, congestion controller, FEC or mux.
+TLS tolerance change, TCP compatibility, FEC or mux. The only congestion response
+is the sender's bound on bytes in flight described under backpressure.
 Both disposable endpoints must use FRS1; old raw-TLS diagnostic peers are not
 wire-compatible. The TLS ALPN/identity profile itself is unchanged.
 
@@ -70,6 +71,37 @@ per outstanding flight, retaining every pending block and its original deadline.
 Repeated/SACK-only ACKs cannot grow the allowance or release unconsumed data.
 The advertised windows and on-wire OPEN/DATA/ACK/RESET format are unchanged.
 
+The windows count blocks, so on a path that delivers little the same number of
+blocks is a long queue in the carrier: every new request waits behind it, and
+Telemost discards a queue that is still long when a key frame arrives.
+`Config.FlightSlack` (default250ms, zero disables) therefore also bounds the
+payload bytes sent and not yet acknowledged, selectively or cumulatively, by what
+the path delivers in its shortest recent round trip plus `FlightSlack`, and never
+by less than the initial allowance (4 blocks). It only ever holds the sender back
+further than the windows do.
+
+- Delivery rate: the highest sample of the last2–4s. A sample is the bytes
+  acknowledged between the sending of a block and its first acknowledgement, over
+  the longer of the two intervals in which those bytes were sent and acknowledged,
+  so acknowledgements that arrive together after a pause are not read as a fast
+  path. Retransmitted blocks are not sampled.
+- Only a block sent with at least the initial allowance in flight is sampled. A
+  sender with less than that to send is not bounded at all: after an idle or
+  quiet time the first burst has the whole window, as before, and the bound
+  starts with its acknowledgements.
+- Round trip: the shortest of the last10–20s. Every block of a bounded sender
+  waits in the queue the bound allows, so the shortest round trip would grow by
+  `FlightSlack` every period and the bound with it. A period whose round trips are
+  all longer than the period before by a quarter (at most `FlightSlack`/2) gets
+  one hold when half of it has passed: nothing more is sent until half of what
+  the path carries without a queue, one block at least, is in flight, and the next
+  block measures the path. A hold ends early when nothing has been acknowledged
+  for1s. The carrier's own pause before a key frame empties the queue too, and
+  then no hold is needed.
+
+The bound is the sender's alone: receiver, wire format and advertised windows are
+unchanged, and a peer without it interoperates.
+
 SACK is also gap notification: missing bits below a later received block identify
 holes. Only unsatisfied, non-SACKed blocks retry after their own RTO; no go-back-N
 or resend-all. ACK loss may necessarily cause harmless duplicate DATA. A current
@@ -88,7 +120,8 @@ retry interval, bounded by the sender window. MaxRetries/MaxAge exhaustion is ob
 Carrier writes have a2s maximum deadline (or smaller MaxAge); a stalled queue
 aborts rather than accumulating unlimited pending calls. WebRTC retains media
 congestion control; this adapter adds bounded reliability and ACK-driven admission,
-not a measured-bandwidth guarantee. An indefinitely dead path still closes.
+not a measured-bandwidth guarantee: the measured delivery rate limits only the
+queue this sender builds. An indefinitely dead path still closes.
 
 ## Bounds and shutdown
 
@@ -134,7 +167,9 @@ not a measured-bandwidth guarantee. An indefinitely dead path still closes.
 
 Stats include DATA/ACK/SACK, retransmitted bytes, duplicates/stale frames, gaps,
 per-gap detect/recover timing and sequence, queue high-water, retained bytes,
-timeouts and fixed terminal categories. `Reordered`/`WithheldBytes` mean arrival
+timeouts and fixed terminal categories. `FlightHighWater` is the most payload bytes
+sent and not yet acknowledged; `FlightLimit` is the bound at the time of the copy,
+zero while there is none. `Reordered`/`WithheldBytes` mean arrival
 ahead of the delivery frontier (including a slow reader), not proof of wire
 reordering. `DeliveredBytes` counts ciphertext handed to the TLS bridge, not
 decrypted application goodput. Reset counts include normal final local aborts.
@@ -142,7 +177,11 @@ decrypted application goodput. Reset counts include normal final local aborts.
 ## Validation
 
 `engine_test.go` runs virtual-time loss/reorder/duplicate/delay/ACK-loss/burst cases;
-every delivered prefix and final stream must match. `stream_test.go` tests real
+every delivered prefix and final stream must match. `flight_test.go` runs the bound
+on bytes in flight in virtual time over paths of a fixed rate: queue and speed with
+and without it for64s, the initial allowance on a path slower than that, a sender
+with little to send, acknowledgements held and released together, an idle path, and
+the beginning and end of a hold. `stream_test.go` tests real
 adapter cancellation, full-window blocking, stalls, reset/exhaustion and payload
 negotiation. `familysession.TestReliableTLSFaultMatrix` exercises207 exact encrypted
 echoes (canonical sizes and100×1/16KiB) with bidirectional faults. Raw TLS replay

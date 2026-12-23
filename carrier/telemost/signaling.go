@@ -819,28 +819,33 @@ type vp8PacketReader interface {
 	SetReadDeadline(time.Time) error
 }
 
+// frameAssembly follows the packets of one VP8 frame after another.
+type frameAssembly struct {
+	state      vp8FrameState
+	correlated rtpBoundary
+}
+
 // readVP8Track consumes an incoming VP8 track, reassembles RTP into VP8 frames
-// and feeds carried fragments to the reassembler.
+// and feeds carried fragments to the reassembler. Frames that are complete
+// behind missing packets are assembled apart from the frame those packets may
+// still complete.
 func (s *Session) readVP8Track(track vp8PacketReader) {
-	var state vp8FrameState
 	reorder := newReorderBuffer()
 	reorder.trace = s.cfg.Trace
-	state.trace = s.cfg.Trace
 	observer := rtpBoundary{trace: s.cfg.Trace, stage: "rtp_received", direction: "rx"}
 	observer.track = s.rxTracks.Add(1)
-	correlated := rtpBoundary{trace: s.cfg.Trace, stage: "rtp_correlated", direction: "rx", correlationOnly: true, track: observer.track}
-	defer correlated.flush("incomplete")
-	reorder.mediaTrack, state.mediaTrack = observer.track, observer.track
+	newAssembly := func() *frameAssembly {
+		return &frameAssembly{vp8FrameState{trace: s.cfg.Trace, mediaTrack: observer.track},
+			rtpBoundary{trace: s.cfg.Trace, stage: "rtp_correlated", direction: "rx", correlationOnly: true, track: observer.track}}
+	}
+	inOrder, early := newAssembly(), newAssembly()
+	defer inOrder.correlated.flush("incomplete")
+	reorder.mediaTrack = observer.track
 	defer observer.flush("incomplete")
 	buf := make([]byte, 65536)
-	deliver := func(ordered *rtp.Packet) {
-		correlated.packet(&ordered.Header, ordered.Payload, "ok")
-		s.statsMu.Lock()
-		if state.haveLastSeq && ordered.SequenceNumber != state.lastSeq+1 {
-			s.mediaStats.SequenceGaps++
-		}
-		s.statsMu.Unlock()
-		frame := state.process(ordered)
+	receive := func(assembly *frameAssembly, ordered *rtp.Packet) {
+		assembly.correlated.packet(&ordered.Header, ordered.Payload, "ok")
+		frame := assembly.state.process(ordered)
 		if frame == nil {
 			return
 		}
@@ -859,7 +864,15 @@ func (s *Session) readVP8Track(track vp8PacketReader) {
 			s.reassembler.ingest(frag)
 		}
 	}
+	deliver := func(ordered *rtp.Packet) { receive(inOrder, ordered) }
+	reorder.ahead = func(ordered *rtp.Packet) { receive(early, ordered) }
 	for {
+		if reorder.gaps > 0 {
+			s.statsMu.Lock()
+			s.mediaStats.SequenceGaps += reorder.gaps
+			s.statsMu.Unlock()
+			reorder.gaps = 0
+		}
 		deadline := reorder.deadline()
 		if err := track.SetReadDeadline(deadline); err != nil {
 			s.traceCarrierReadEnd("SUBSCRIBER", err)

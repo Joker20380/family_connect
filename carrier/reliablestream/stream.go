@@ -65,6 +65,7 @@ func (stream *Stream) Stats() Stats {
 	stats.Limits.LocalReceive = stream.state.config.ReceiveWindow
 	stats.Limits.PeerReceive = stream.state.remoteWindow
 	stats.Limits.EffectiveSend = min(stream.state.config.SendWindow, stream.state.remoteWindow)
+	stats.FlightLimit = stream.state.flightLimit()
 	if stats.Terminal == "" {
 		stats.Flow = stream.state.flow()
 	}

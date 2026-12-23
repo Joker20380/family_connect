@@ -46,6 +46,8 @@ type Stats struct {
 	RecoveredGaps      uint64
 	MaxRecoveryMS      float64
 	SendHighWater      int
+	FlightHighWater    int // most payload bytes sent and not yet acknowledged
+	FlightLimit        int // what the measured path allows in flight; zero without Config.FlightSlack
 	ReorderHighWater   int
 	BufferedBytes      int
 	MaxBufferedBytes   int
@@ -64,6 +66,7 @@ type pending struct {
 	retries  int
 	timeouts int
 	sacked   bool
+	mark     flightMark
 }
 
 type engine struct {
@@ -79,6 +82,7 @@ type engine struct {
 	smoothedRTT   time.Duration
 	rttVariation  time.Duration
 	sendAllowance int
+	flight        flightBound
 	ackCredit     uint64
 	recoveryUntil uint64
 	lastRefresh   time.Time
@@ -127,6 +131,7 @@ func (state *engine) depths() {
 	state.stats.SendDepth = len(state.sent)
 	state.stats.ReorderDepth = len(state.buffer)
 	state.stats.SendHighWater = max(state.stats.SendHighWater, len(state.sent))
+	state.stats.FlightHighWater = max(state.stats.FlightHighWater, state.flight.bytes)
 	state.stats.ReorderHighWater = max(state.stats.ReorderHighWater, len(state.buffer))
 	state.stats.MaxBufferedBytes = max(state.stats.MaxBufferedBytes, state.stats.BufferedBytes)
 }
@@ -196,12 +201,20 @@ func (state *engine) input(packet frame, now time.Time) ([]frame, error) {
 			state.lastProgress = now
 		}
 		var sample time.Duration
+		var latest *pending
+		var latestSeq uint64
 		for seq, block := range state.sent {
 			acknowledged := seq < packet.ack || packet.bits&(1<<(seq-packet.ack)) != 0
+			if acknowledged && !block.sacked {
+				state.flight.acknowledged(block, now)
+			}
 			if acknowledged && !block.sacked && block.retries == 0 {
 				elapsed := now.Sub(block.first)
 				if elapsed > 0 && (sample == 0 || elapsed < sample) {
 					sample = elapsed
+				}
+				if block.mark.loaded && (latest == nil || seq > latestSeq) {
+					latest, latestSeq = block, seq
 				}
 			}
 			if seq < packet.ack {
@@ -212,6 +225,7 @@ func (state *engine) input(packet frame, now time.Time) ([]frame, error) {
 			}
 		}
 		state.observeRTT(sample)
+		state.flight.observe(latest, sample, now, state.config.FlightSlack)
 		if packet.ack > state.base && state.smoothedRTT < state.config.MaxAge/4 {
 			state.ackCredit += packet.ack - state.base
 			if state.ackCredit >= uint64(state.sendAllowance) {
@@ -272,7 +286,27 @@ func (state *engine) input(packet frame, now time.Time) ([]frame, error) {
 }
 
 func (state *engine) writable() bool {
-	return state.remote != (epoch{}) && state.next-state.base < uint64(min(state.config.SendWindow, state.remoteWindow, state.sendAllowance))
+	if state.remote == (epoch{}) || state.next-state.base >= uint64(min(state.config.SendWindow, state.remoteWindow, state.sendAllowance)) {
+		return false
+	}
+	limit := state.flightLimit()
+	return limit == 0 || state.flight.bytes < limit
+}
+
+// flightLimit is how many bytes may be in flight before another block is sent:
+// what the path delivers in one round trip plus Config.FlightSlack, and never
+// less than flightFloor. Zero is no limit: the bound is off, or the engine has
+// not had that much in flight lately.
+func (state *engine) flightLimit() int {
+	if state.config.FlightSlack == 0 {
+		return 0
+	}
+	return state.flight.limit(state.config.Payload, state.flightFloor(), state.config.FlightSlack)
+}
+
+// flightFloor is the allowance the engine starts with, in bytes.
+func (state *engine) flightFloor() int {
+	return min(4, state.config.SendWindow) * state.config.Payload
 }
 
 func (state *engine) send(data []byte, now time.Time) (frame, error) {
@@ -281,7 +315,7 @@ func (state *engine) send(data []byte, now time.Time) (frame, error) {
 	}
 	packet := state.packet(dataFrame)
 	packet.seq, packet.data = state.next, bytes.Clone(data)
-	state.sent[state.next] = &pending{data: packet.data, first: now, last: now}
+	state.sent[state.next] = &pending{data: packet.data, first: now, last: now, mark: state.flight.sent(len(data), state.flightFloor(), now)}
 	state.next++
 	state.stats.DataSent++
 	state.stats.BufferedBytes += len(data)
@@ -395,6 +429,7 @@ func (state *engine) tick(now time.Time) ([]frame, error) {
 			return nil, state.exhausted("RELIABLE_IDLE_TIMEOUT", nil, now)
 		}
 	}
+	state.flight.expire(now, state.config.FlightSlack)
 	var output []frame
 	if now.Sub(state.lastRefresh) >= state.config.RTO {
 		state.lastRefresh = now

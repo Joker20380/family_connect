@@ -168,7 +168,7 @@ subscriber PeerConnection. Connect is bounded (60 s default), HTTP/WS handshake
 Cancellation closes sockets and joins owned workers. Failure is terminal, no
 automatic retries, replay or reconnect (reconnect count is always zero).
 
-Queue limits: 256 outgoing fragments, 16 incoming messages; overflow on receive
+Queue limits: 256 outgoing fragments, 64 incoming messages; overflow on receive
 fails closed. Application maximum is **65,536 bytes**, fragment payload 8 KiB.
 Wire fragment: six big-endian u32 values: sender ID, message ID, zero-based
 sequence, fragment count, total message length, CRC32 of the entire message.
@@ -180,8 +180,12 @@ No TCP reliability layer; loss can fail a probe, which is reported, not retried.
 
 VP8 interframe prefix + fragment is packetized as VP8/RTP; periodic keyframes
 keep the track active. The prefix is not encryption, steganography or a proof of
-arbitrary-video decoder conformance. RTP reorder window 256, gap expiry 100 ms
-on next arrival; frame assembly is bounded and rejects packet gaps/timestamp
+arbitrary-video decoder conformance. RTP reorder window 256: a missing packet
+holds back only the message it belongs to and is given up after 750 ms or when
+the window is full. Frames that are complete behind it are handed over at once,
+so **messages can arrive in another order than they were sent**. ReliableStream
+restores the order; a raw probe without it ends as `reordered`, as it does after
+a lost message. Frame assembly is bounded and rejects packet gaps/timestamp
 mixing. SFU forwarding passed in the recorded disposable room; this does not
 promise arbitrary decoder conformance or compatibility with every future SFU.
 

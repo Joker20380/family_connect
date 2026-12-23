@@ -48,9 +48,24 @@ owns one fixed 64KiB ring. A writer queues at most one 16KiB DATA frame plus FIN
 it cannot allocate based on input byte count. Credit overflow above64KiB resets
 the stream. TCP gateway staging is additionally at most two16KiB copy buffers.
 
+A DATA frame carries a whole frame or all that is left of the write, never what
+the remaining credit happens to allow: the writer waits until the peer has
+returned credit for it. A whole frame is 16384 bytes, or 16340 with batching,
+which fills one Family TLS record and one ReliableStream block. Credit returns in
+the sizes the peer's reader drains; frames cut to those sizes stayed that small
+for the rest of a transfer while each still took a whole ReliableStream block.
+The copy loops read one frame at a time (`MuxStream.ReadFrom`), so a source that
+keeps up fills every frame. This is a rule of the sender only: frame format,
+credit accounting and receiver are unchanged, and a peer without it interoperates.
+
 One session writer: round-robin ready stream heads, skipping blocked/no-credit
 streams. Lifecycle/credit/DNS control has priority, but at most8 consecutive
 priority frames precede a ready DATA turn. FIN cannot overtake its stream's DATA.
+A DATA frame of at most half a frame (a request, a handshake, the trickle of a
+stream that is not sending in bulk) leaves ahead of the round-robin order, such
+frames taking turns among themselves. For every longer DATA frame that leaves, at
+most one frame's worth of short ones leaves ahead, so a stream that sends whole
+frames waits for at most one extra frame per frame of its own.
 One in-flight transport send is outside scheduling; it cannot be preempted.
 Control FIFO ≤96 frames, stream queues ≤3 frames, DNS outstanding ≤16. Flooding
 the control FIFO fails closed rather than allocating unlimited memory. Reader

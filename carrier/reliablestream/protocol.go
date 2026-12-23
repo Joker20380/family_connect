@@ -31,14 +31,17 @@ type Config struct {
 	RTO           time.Duration
 	MaxRetries    int
 	MaxAge        time.Duration
+	// FlightSlack bounds the bytes in flight by what the path delivers in one
+	// round trip plus this long. Zero leaves the block windows alone.
+	FlightSlack time.Duration
 }
 
 func DefaultConfig() Config {
-	return Config{Payload: 16384, SendWindow: 8, ReceiveWindow: 16, RTO: time.Second, MaxRetries: 8, MaxAge: 20 * time.Second}
+	return Config{Payload: 16384, SendWindow: 8, ReceiveWindow: 16, RTO: time.Second, MaxRetries: 8, MaxAge: 20 * time.Second, FlightSlack: 250 * time.Millisecond}
 }
 
 func (config Config) validate() error {
-	if config.Payload < 1 || config.Payload > MaxPayload || config.SendWindow < 1 || config.SendWindow > MaxWindow || config.ReceiveWindow < 1 || config.ReceiveWindow > MaxWindow || config.RTO < 10*time.Millisecond || config.RTO > 10*time.Second || config.MaxRetries < 1 || config.MaxRetries > 32 || config.MaxAge < config.RTO || config.MaxAge > time.Minute {
+	if config.Payload < 1 || config.Payload > MaxPayload || config.SendWindow < 1 || config.SendWindow > MaxWindow || config.ReceiveWindow < 1 || config.ReceiveWindow > MaxWindow || config.RTO < 10*time.Millisecond || config.RTO > 10*time.Second || config.MaxRetries < 1 || config.MaxRetries > 32 || config.MaxAge < config.RTO || config.MaxAge > time.Minute || config.FlightSlack < 0 || config.FlightSlack > time.Minute {
 		return ErrProtocol
 	}
 	return nil

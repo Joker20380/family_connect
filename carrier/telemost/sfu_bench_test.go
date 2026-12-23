@@ -197,6 +197,7 @@ func benchOrigin(test testing.TB) (int, *tls.Config) {
 		test.Fatal(err)
 	}
 	server := &http.Server{Handler: http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		io.Copy(io.Discard, request.Body)
 		size, _ := strconv.Atoi(strings.TrimPrefix(request.URL.Path, "/"))
 		writer.Header().Set("Content-Length", strconv.Itoa(size))
 		chunk := make([]byte, 16<<10)
@@ -244,12 +245,25 @@ type benchTunnel struct {
 	mux      *tcpforward.Mux
 	port     int
 	origin   *tls.Config
+	uplink   *mediaServer
 	downlink *mediaServer
+	client   *familysession.Session
+	gateway  *familysession.Session
+}
+
+// sender describes what the gateway, which sends the downloads, kept in flight.
+func (tunnel *benchTunnel) sender() string { return flight("gateway", tunnel.gateway) }
+
+// flight describes what one end sent: how many blocks, and the most it had sent
+// and not yet acknowledged.
+func flight(name string, session *familysession.Session) string {
+	stats := session.ReliabilityStats()
+	return fmt.Sprintf("%s sent %d blocks, kept at most %d KiB in flight, %d retransmissions", name, stats.DataSent, stats.FlightHighWater>>10, stats.Retransmissions)
 }
 
 func newBenchTunnel(test testing.TB, ctx context.Context, path mediaPath, profile sessionprofile.Profile, phase time.Duration) *benchTunnel {
 	test.Helper()
-	left, right, _, downlink := mediaPair(test, ctx, path, phase)
+	left, right, uplink, downlink := mediaPair(test, ctx, path, phase)
 	port, origin := benchOrigin(test)
 	clientJSON, serverJSON := benchCredentials(test)
 	credit := profile != sessionprofile.P0
@@ -278,7 +292,7 @@ func newBenchTunnel(test testing.TB, ctx context.Context, path mediaPath, profil
 	if err != nil {
 		test.Fatal(err)
 	}
-	return &benchTunnel{mux: mux, port: port, origin: origin, downlink: downlink}
+	return &benchTunnel{mux: mux, port: port, origin: origin, uplink: uplink, downlink: downlink, client: client, gateway: server.session}
 }
 
 type benchConnection struct {
@@ -302,6 +316,52 @@ func (tunnel *benchTunnel) connect(ctx context.Context) (*benchConnection, error
 	}
 	connection := tls.Client(streamConnection{stream}, tunnel.origin)
 	if err := connection.HandshakeContext(ctx); err != nil {
+		stream.Close()
+		return nil, err
+	}
+	return &benchConnection{connection, bufio.NewReader(connection)}, nil
+}
+
+// application connects the way an application behind the whole-device client
+// does: through a socket of its own, which the client copies to and from the
+// stream with the two loops of wholedevice.Session. What an application uploads
+// reaches the stream in the sizes those loops read.
+func (tunnel *benchTunnel) application(ctx context.Context) (*benchConnection, error) {
+	listener, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		return nil, err
+	}
+	defer listener.Close()
+	local, err := net.Dial("tcp4", listener.Addr().String())
+	if err != nil {
+		return nil, err
+	}
+	accepted, err := listener.Accept()
+	if err != nil {
+		local.Close()
+		return nil, err
+	}
+	stream, err := tunnel.mux.OpenTCP(ctx, tcpforward.OpenRequest{Host: "127.0.0.1", Port: tunnel.port})
+	if err != nil {
+		local.Close()
+		accepted.Close()
+		return nil, err
+	}
+	// The whole-device client reads a userspace TCP connection, which has only
+	// the methods of net.Conn.
+	device := struct{ net.Conn }{accepted}
+	go func() {
+		if _, err := io.CopyBuffer(stream, device, make([]byte, 16<<10)); err == nil {
+			stream.CloseWrite()
+		}
+	}()
+	go func() {
+		io.CopyBuffer(device, stream, make([]byte, 16<<10))
+		device.Close()
+	}()
+	connection := tls.Client(local, tunnel.origin)
+	if err := connection.HandshakeContext(ctx); err != nil {
+		local.Close()
 		stream.Close()
 		return nil, err
 	}
@@ -341,8 +401,29 @@ func (connection *benchConnection) get(size int, sink io.Writer) error {
 	return err
 }
 
+// put uploads size bytes and returns when the origin, which reads them all
+// first, has answered.
+func (connection *benchConnection) put(size int) error {
+	if _, err := fmt.Fprintf(connection, "POST /0 HTTP/1.1\r\nHost: origin.test\r\nContent-Length: %d\r\n\r\n", size); err != nil {
+		return err
+	}
+	chunk := make([]byte, 16<<10)
+	for size > 0 {
+		count, err := connection.Write(chunk[:min(size, len(chunk))])
+		if err != nil {
+			return err
+		}
+		size -= count
+	}
+	response, err := http.ReadResponse(connection.reader, nil)
+	if err != nil {
+		return err
+	}
+	return response.Body.Close()
+}
+
 // TestBenchTunnel measures what an application sees through the whole MESH
-// stack: new HTTPS connections, requests on an open one, and downloads.
+// stack: new HTTPS connections, requests on an open one, downloads and an upload.
 func TestBenchTunnel(test *testing.T) {
 	benchOnly(test)
 	for _, path := range []struct {
@@ -414,7 +495,76 @@ func TestBenchTunnel(test *testing.T) {
 					test.Fatal(err)
 				}
 				elapsed := time.Since(started).Seconds()
-				test.Logf("%.2f Mbit/s, %.1f s, stalls %.0f %% of it, longest %.2f s; %s", float64(4<<20)*8/1e6/elapsed, elapsed, 100*flow.stalled.Seconds()/elapsed, flow.longest.Seconds(), tunnel.downlink)
+				test.Logf("%.2f Mbit/s, %.1f s, stalls %.0f %% of it, longest %.2f s; %s; %s", float64(4<<20)*8/1e6/elapsed, elapsed, 100*flow.stalled.Seconds()/elapsed, flow.longest.Seconds(), tunnel.downlink, tunnel.sender())
+			})
+			run("4 MiB upload", func(test *testing.T, ctx context.Context, tunnel *benchTunnel) {
+				connection, err := tunnel.application(ctx)
+				if err != nil {
+					test.Fatal(err)
+				}
+				started := time.Now()
+				if err := connection.put(4 << 20); err != nil {
+					test.Fatal(err)
+				}
+				elapsed := time.Since(started).Seconds()
+				test.Logf("%.2f Mbit/s, %.1f s; %s; %s", float64(4<<20)*8/1e6/elapsed, elapsed, tunnel.uplink, flight("client", tunnel.client))
+			})
+			// together fetches size bytes on each of several new connections at
+			// once and returns when the last of them has finished.
+			together := func(test *testing.T, ctx context.Context, tunnel *benchTunnel, flows, size int) <-chan struct{} {
+				finished := make(chan struct{})
+				failed := make(chan error, flows)
+				for range flows {
+					go func() {
+						connection, err := tunnel.connect(ctx)
+						if err == nil {
+							err = connection.get(size, io.Discard)
+							connection.Close()
+						}
+						failed <- err
+					}()
+				}
+				go func() {
+					defer close(finished)
+					for range flows {
+						if err := <-failed; err != nil {
+							test.Error(err)
+						}
+					}
+				}()
+				return finished
+			}
+			run("page of eight 256 KiB objects", func(test *testing.T, ctx context.Context, tunnel *benchTunnel) {
+				started := time.Now()
+				<-together(test, ctx, tunnel, 8, 256<<10)
+				test.Logf("%.2f s; %s; %s", time.Since(started).Seconds(), tunnel.downlink, tunnel.sender())
+			})
+			run("four 2 MiB downloads with new HTTPS connections", func(test *testing.T, ctx context.Context, tunnel *benchTunnel) {
+				started := time.Now()
+				finished := together(test, ctx, tunnel, 4, 2<<20)
+				var elapsed []time.Duration
+				for index := 0; ; index++ {
+					select {
+					case <-finished:
+						total := time.Since(started).Seconds()
+						test.Logf("%.2f Mbit/s together, %.1f s; requests %s (%d); %s; %s", float64(4*(2<<20))*8/1e6/total, total, summary(elapsed), len(elapsed), tunnel.downlink, tunnel.sender())
+						return
+					case <-time.After(time.Duration(300+index*370%900) * time.Millisecond):
+					}
+					if time.Since(started) < 4*time.Second {
+						continue
+					}
+					begun := time.Now()
+					connection, err := tunnel.connect(ctx)
+					if err != nil {
+						test.Fatal(err)
+					}
+					if err := connection.get(1024, io.Discard); err != nil {
+						test.Fatal(err)
+					}
+					connection.Close()
+					elapsed = append(elapsed, time.Since(begun))
+				}
 			})
 		}
 	}
@@ -482,16 +632,21 @@ func TestBenchLongSession(test *testing.T) {
 }
 
 // TestBenchLoadedSessions opens new HTTPS connections while downloads run in the
-// same session, without and with packet loss that nothing below repairs.
+// same session: without packet loss, with loss that nothing below repairs, and
+// with lost packets that come 450 ms late, as recorded on 22 October.
 func TestBenchLoadedSessions(test *testing.T) {
 	benchOnly(test)
 	const budget = 8 * time.Second
-	for _, loss := range []float64{0, .003} {
-		test.Run(fmt.Sprintf("loss %.1f %%", 100*loss), func(test *testing.T) {
+	for _, network := range []struct {
+		name   string
+		loss   float64
+		repair time.Duration
+	}{{"loss 0.0 %", 0, 0}, {"loss 0.3 %", .003, 0}, {"loss 0.3 % repaired", .003, 450 * time.Millisecond}} {
+		test.Run(network.name, func(test *testing.T) {
 			test.Parallel()
 			var mu sync.Mutex
 			var elapsed []time.Duration
-			broken := 0
+			finished, broken := 0, 0
 			test.Run("sessions", func(test *testing.T) {
 				for index := range 24 {
 					profile := []sessionprofile.Profile{sessionprofile.P0, sessionprofile.P1}[index%2]
@@ -500,7 +655,7 @@ func TestBenchLoadedSessions(test *testing.T) {
 						ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 						defer cancel()
 						path := steadyPath
-						path.loss = loss
+						path.loss, path.repair = network.loss, network.repair
 						tunnel := newBenchTunnel(test, ctx, path, profile, time.Duration(index)*83*time.Millisecond)
 						fetch := func(size int, limit time.Duration) error {
 							ctx, cancel := context.WithTimeout(ctx, limit)
@@ -518,11 +673,14 @@ func TestBenchLoadedSessions(test *testing.T) {
 						go func() {
 							defer close(done)
 							for time.Now().Before(stop) {
-								if fetch(1<<20, 25*time.Second) != nil {
-									mu.Lock()
+								err := fetch(1<<20, 25*time.Second)
+								mu.Lock()
+								if err != nil {
 									broken++
-									mu.Unlock()
+								} else {
+									finished++
 								}
+								mu.Unlock()
 							}
 						}()
 						time.Sleep(2 * time.Second)
@@ -544,7 +702,7 @@ func TestBenchLoadedSessions(test *testing.T) {
 					late++
 				}
 			}
-			test.Logf("requests: %s; %d of %d over %v; %d downloads broken", summary(elapsed), late, len(elapsed), budget, broken)
+			test.Logf("requests: %s; %d of %d over %v; %d downloads of 1 MiB, %d broken", summary(elapsed), late, len(elapsed), budget, finished, broken)
 		})
 	}
 }
