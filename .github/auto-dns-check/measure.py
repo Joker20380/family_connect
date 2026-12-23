@@ -1,5 +1,5 @@
 """Temporary, never merged: run AutoDnsSoakTest of two builds on one emulator and print what became of the names."""
-# Eight Android versions, two passes of each build. Fourth run: the check of a start repeats its question.
+# Eight Android versions, two passes of each build. Fifth run: the final code alone.
 import collections
 import importlib.util
 from pathlib import Path
@@ -11,6 +11,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 API, BUILDS, OUTPUT = int(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 ROUNDS, PASSES = sys.argv[4], int(sys.argv[5])
+VARIANTS = sys.argv[6].split(',') if len(sys.argv) > 6 else ('before', 'after')
 ADB = ['adb', '-s', 'emulator-5554']
 PILOT = 'com.familyconnect.app.pilot'
 PARTS = ('early', 'blocked')
@@ -101,7 +102,7 @@ def main():
     wire = capture('wire.txt', ADB+['shell', 'su', '0', 'tcpdump', '-i', 'any', '-nn', '-tt', '-l', '-s', '160', 'port', '53'])
     table = collections.defaultdict(list)
     for number in range(PASSES):
-        for variant in ('before', 'after'):
+        for variant in VARIANTS:
             for package in (PILOT+'.test', PILOT):
                 adb('uninstall', package)
             for apk in ('app-debug.apk', 'app-debug-androidTest.apk'):
