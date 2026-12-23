@@ -98,7 +98,23 @@ def absence(previous, *, installed_collectors=False):
                 graceful_exit_proven=not cold, settlement_proven=False, capture_permitted=False)
 
 
-def prepare(previous_root, root, participant, *, installed_collectors=False, baseline_variant=None):
+def retained_markers(previous, declared):
+    """Record all markers; empty ones only when their exact number was declared. Nothing is removed."""
+    directory, known = Path(previous.plan['gate']) / 'pending', previous.plan.get('empty_pending', {})
+    names, empties = sorted(path.name for path in directory.iterdir()), {}
+    for name in names:
+        replace.require(re.fullmatch('[0-9a-f]{32}', name), 'MARKER_NAME')
+        raw = replace.admission.read(directory / name)
+        if raw == b'':
+            empties[name] = replace.empty_marker(directory / name)
+            replace.require(empties[name][1] == previous.plan['uid'], 'EMPTY_MARKER_OWNER')
+        else:
+            replace.require(raw == replace.MARKER, 'MARKER_CONTENT')
+    replace.require(type(declared) is int and len(set(empties) - set(known)) == declared, 'EMPTY_MARKERS_UNDECLARED')
+    return names, empties
+
+
+def prepare(previous_root, root, participant, *, installed_collectors=False, baseline_variant=None, empty_markers=0):
     previous = replace.Replacement(previous_root, baseline_variant=baseline_variant)
     root, participant = Path(root).absolute(), Path(participant).absolute()
     replace.require(os.geteuid() == 0 or previous.plan['user'], 'ROOT_RESUME_REQUIRED')
@@ -109,6 +125,7 @@ def prepare(previous_root, root, participant, *, installed_collectors=False, bas
         proof = absence(previous, installed_collectors=installed_collectors)
         before = previous.manager.state()
         original = previous.plan
+        pending, empties = retained_markers(previous, empty_markers)
         root.mkdir(mode=0o700)
         participant.mkdir(mode=0o700)
         drain = participant / 'drain'
@@ -150,7 +167,12 @@ def prepare(previous_root, root, participant, *, installed_collectors=False, bas
                     files=replace.files(before), entry=str(entry), start_authority=str(authority),
                     sources={name: replace.digest(root / name) for name in sources}, dropin=str(dropin),
                     dropin_sha256=hashlib.sha256(content).hexdigest(), handoff=True,
-                    pending=sorted(path.name for path in (Path(original['gate']) / 'pending').iterdir()))
+                    pending=pending)
+        plan.pop('empty_pending', None)
+        if empties:
+            plan['empty_pending'] = empties
+            proof['empty_markers'] = dict(total=len(empties), newly_declared=empty_markers, settlement_proven=False)
+        replace.uncertainty(plan)
         if installed_collectors:
             plan['baseline_variant'] = replace.admission.COLLECTOR_BASELINE
             proof['baseline_transition'] = dict(variant=replace.admission.COLLECTOR_BASELINE,
@@ -325,14 +347,16 @@ def main():
     parser.add_argument('--participant', type=Path)
     parser.add_argument('--mailbox-channel', type=Path)
     parser.add_argument('--installed-collectors', action='store_true')
+    parser.add_argument('--empty-markers', type=int, help='Exact number of newly found zero-byte markers to retain')
     parser.add_argument('--collector-baseline', choices=replace.admission.COLLECTOR_VARIANTS)
     args = parser.parse_args()
     replace.require(not args.installed_collectors or args.prepare_from is not None, 'COLLECTOR_PREPARE_ONLY')
     replace.require(args.collector_baseline is None or args.prepare_from is not None, 'COLLECTOR_PREPARE_ONLY')
+    replace.require(args.empty_markers is None or args.prepare_from is not None, 'EMPTY_MARKERS_PREPARE_ONLY')
     if args.prepare_from:
         replace.require(args.participant is not None, 'PARTICIPANT_REQUIRED')
         prepare(args.prepare_from, args.root, args.participant, installed_collectors=args.installed_collectors,
-                baseline_variant=args.collector_baseline)
+                baseline_variant=args.collector_baseline, empty_markers=args.empty_markers or 0)
         result = 'RESUME_PREPARED_NOT_AUTHORIZED'
     else:
         replace.require(args.mailbox_channel is not None, 'MAILBOX_CHANNEL_REQUIRED')

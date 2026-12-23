@@ -31,6 +31,22 @@ def call(controller, action, payload=None):
     return controller.call(dict(action=action, payload=payload, nonce=secrets.token_hex(32)))
 
 
+def live_command(previous, process):
+    """After a node reboot the process runs the predecessor's restart command, not its original one."""
+    arguments = [os.fsdecode(value) for value in admission.read(
+        Path('/proc') / str(process['pid']) / 'cmdline').split(b'\0') if value]
+    admission.require(admission.binding(process['pid']) == process and
+                      arguments in (previous.plan['argv'], previous.plan['restart_argv']), 'MAILBOX_GUARDED_COMMAND')
+    return arguments
+
+
+def private_directory(path, gid):
+    """The service group must traverse it after a restart, whatever the caller's umask is."""
+    path.mkdir(mode=0o750)
+    os.chown(path, 0, gid)
+    path.chmod(0o750)
+
+
 def limits(unit):
     raw = subprocess.check_output(['systemctl', 'show', unit, '--property=' + ','.join(LIMITS)], text=True, timeout=10)
     return dict(row.split('=', 1) for row in raw.splitlines())
@@ -51,6 +67,7 @@ def prepare(previous_path, root, manifest_path):
     admission.require(root.parent == STATE_ROOT, 'ROLLOVER_PATH_SCOPE')
     manifest = read(manifest_path)
     old = call(previous, 'observe')
+    arguments = live_command(previous, old['observed']['ticket']['process'])
     old_manifest = read(previous.plan['manifest'])
     admission.require(manifest['support_public'] == old_manifest['support_public'] and
                       manifest['generation'] != old_manifest['generation'] and
@@ -61,10 +78,8 @@ def prepare(previous_path, root, manifest_path):
                       baseline_limits['MemoryMax'] == '805306368', 'NL1_RESOURCE_LIMITS_CHANGED')
     memory = dict(line.split(':', 1) for line in Path('/proc/meminfo').read_text().splitlines())
     admission.require(int(memory['MemAvailable'].split()[0]) >= 262144, 'NL1_MEMORY_PREFLIGHT')
-    root.mkdir(mode=0o750)
-    os.chown(root, 0, previous.plan['gid'])
-    (root / 'scripts').mkdir(mode=0o750)
-    os.chown(root / 'scripts', 0, previous.plan['gid'])
+    private_directory(root, previous.plan['gid'])
+    private_directory(root / 'scripts', previous.plan['gid'])
     staged = {}
     for name in SOURCES:
         target = root / 'scripts' / name
@@ -95,9 +110,8 @@ def prepare(previous_path, root, manifest_path):
     content = ('[Service]\nExecStart=\nExecStart=' + shlex.join(startup_arguments) + '\n').encode()
     put(root / 'startup.conf', content)
     runtime = root / 'control'
-    runtime.mkdir(mode=0o750)
-    os.chown(runtime, 0, previous.plan['gid'])
-    current = dict(previous.plan, restart_argv=startup_arguments, runtime=str(runtime),
+    private_directory(runtime, previous.plan['gid'])
+    current = dict(previous.plan, argv=arguments, restart_argv=startup_arguments, runtime=str(runtime),
                    files={**previous.plan['files'], str(dropin): hashlib.sha256(content).hexdigest()},
                    sources={**previous.plan['sources'], **staged})
     save(root / 'transition.json', current)

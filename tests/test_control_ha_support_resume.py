@@ -35,7 +35,7 @@ class Channel:
         return dict(observed=observed, controller_uid=os.getuid(), unit_verified=True, restart_guard_verified=True)
 
 
-def prepared(paired, monkeypatch, installed_collectors=False):
+def prepared(paired, monkeypatch, installed_collectors=False, before_stage=None, empty_markers=0):
     manager, plan, root, data, mailbox = paired
     assert run(root, mailbox) == 'HANDOFF_OPEN_CAPTURE_DENIED'
     before = notice_snapshot(data, int(manager.state()['MainPID']), seed=True)
@@ -53,15 +53,17 @@ def prepared(paired, monkeypatch, installed_collectors=False):
         install_collector_sources(Path(plan['baseline']))
         with pytest.raises(ValueError, match='SOURCE_CLOSURE'):
             resume.absence(replace.Replacement(root))
+    if before_stage is not None:
+        before_stage(root, newer, data / 'resume')
     stage_generation(root, newer, data / 'resume', mailbox, reclosure, monkeypatch,
-                     installed_collectors=installed_collectors)
+                     installed_collectors=installed_collectors, empty_markers=empty_markers)
     return newer, Channel(mailbox), before, authority, history
 
 
 def stage_generation(previous, newer, participant, mailbox, reclosure, monkeypatch, installed_collectors=False,
-                     baseline_variant=None):
+                     baseline_variant=None, empty_markers=0):
     next_plan = resume.prepare(previous, newer, participant, installed_collectors=installed_collectors,
-                              baseline_variant=baseline_variant)
+                              baseline_variant=baseline_variant, empty_markers=empty_markers)
     interpreter = os.environ['FC_TEST_SUPPORT_PYTHON']
     wrapper = Path(__file__).parent / 'fixtures/support_ptracer.py'
     raw = (newer / 'support.conf').read_bytes().replace(('ExecStart=' + interpreter).encode(),
@@ -316,3 +318,59 @@ def test_terminal_predecessor_is_never_retried_or_rewritten(paired, monkeypatch)
         assert terminal.read_bytes() == retained and manager.state()['MainPID'] == '0'
         assert not (newer / 'candidate-start-intent.json').exists()
     assert mailbox.startup.observe()['fence']['opening_invalidated']
+
+
+@pytest.mark.parametrize('service', [True], indirect=True)
+def test_declared_empty_markers_are_retained_and_never_block_recovery(paired, monkeypatch):
+    manager, plan, root, data, mailbox = paired
+    pending = Path(plan['gate']) / 'pending'
+    names = [secrets.token_hex(16) for _ in range(2)]
+    # The same volume of ordinary markers as the installed gate that needed this recovery.
+    ordinary = [secrets.token_hex(16) for _ in range(2400)]
+
+    def interrupted_gate(previous, newer, participant):
+        for name in ordinary:
+            (pending / name).write_bytes(replace.MARKER)
+            (pending / name).chmod(0o600)
+        for name in names:
+            (pending / name).touch(mode=0o600)
+        for declared in (0, 1, 3):
+            with pytest.raises(ValueError, match='EMPTY_MARKERS_UNDECLARED'):
+                resume.prepare(previous, newer, participant, empty_markers=declared)
+        assert not newer.exists() and not participant.exists()
+
+    newer, channel, before, authority, history = prepared(paired, monkeypatch, before_stage=interrupted_gate, empty_markers=2)
+    recorded = read(newer / 'plan.json')
+    assert set(recorded['empty_pending']) == set(names) and set(names + ordinary) <= set(recorded['pending'])
+    assert resume.Resume(newer, channel).run() == 'FORWARD_RESUME_OPEN_CAPTURE_DENIED'
+    assert notice_snapshot(data, int(manager.state()['MainPID'])) == before
+    assert all((pending / name).stat().st_size == 0 for name in names)
+    assert all((pending / name).read_bytes() == replace.MARKER for name in ordinary)
+    current = replace.Replacement(newer)
+    current.validate()
+    # A retained empty marker may not be filled in, replaced or removed later.
+    path, info = pending / names[0], (pending / names[0]).stat()
+    path.write_bytes(replace.MARKER)
+    with pytest.raises(ValueError, match='EMPTY_MARKER_SHAPE'):
+        current.validate()
+    path.write_bytes(b'')
+    os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+    current.validate()
+    other = path.with_name(secrets.token_hex(16))
+    other.touch(mode=0o600)
+    os.utime(other, ns=(info.st_atime_ns, info.st_mtime_ns))
+    other.replace(path)
+    with pytest.raises(ValueError, match='LEGACY_UNCERTAINTY_LOST'):
+        current.validate()
+    path.unlink()
+    with pytest.raises(FileNotFoundError):
+        current.validate()
+
+
+def test_marker_with_foreign_content_is_refused_before_any_effect(tmp_path):
+    pending = tmp_path / 'pending'
+    pending.mkdir()
+    (pending / ('a' * 32)).write_bytes(b'partial')
+    previous = type('Previous', (), {'plan': dict(gate=str(tmp_path), uid=os.getuid())})()
+    with pytest.raises(ValueError, match='MARKER_CONTENT'):
+        resume.retained_markers(previous, 0)

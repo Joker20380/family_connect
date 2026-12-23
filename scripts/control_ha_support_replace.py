@@ -25,6 +25,7 @@ UNIT = 'family-connect-support.service'
 CANDIDATE = '621009b8df9baffb81e0d9069cfa52b3781e7dd7bf4e435dd89740e38cae5739'
 DROPIN = 'zzzzzzzzzzzzzzzz-ha02-support-capture.conf'
 SETTINGS = dict(KillMode='mixed', KillSignal='15', SendSIGKILL='no', TimeoutStopUSec='infinity')
+MARKER = b'family-connect/capture-operation/v1\n'
 CONFIG = ('Type', 'Restart', 'User', 'Group', 'Environment', 'EnvironmentFiles', 'WorkingDirectory',
           'PrivateTmp', 'ProtectHome', 'ProtectSystem', 'NoNewPrivileges', 'UMask', 'RootDirectory',
           'RootImage', 'DynamicUser', 'RuntimeDirectory', 'RuntimeDirectoryPreserve', 'StateDirectory',
@@ -92,6 +93,25 @@ def empty(state, original_group):
         group = Path('/sys/fs/cgroup') / name.lstrip('/')
         if group.exists():
             require(not any(path.read_text().strip() for path in group.rglob('cgroup.procs')), 'CGROUP_NOT_EMPTY')
+
+
+def empty_marker(path):
+    """Identity of a zero-byte marker: the gate writes the body before it admits any operation."""
+    info = path.lstat()
+    require(admission.read(path) == b'' and info.st_size == 0 and stat.S_IMODE(info.st_mode) == 0o600,
+            'EMPTY_MARKER_SHAPE')
+    return [info.st_ino, info.st_uid, info.st_mtime_ns]
+
+
+def uncertainty(plan):
+    """Every recorded marker must remain; an empty one only with its exact recorded identity."""
+    directory, empties = Path(plan['gate']) / 'pending', plan.get('empty_pending', {})
+    require(set(empties) <= set(plan['pending']), 'EMPTY_MARKER_SCOPE')
+    for name in plan['pending']:
+        if name in empties:
+            require(empty_marker(directory / name) == empties[name], 'LEGACY_UNCERTAINTY_LOST')
+        else:
+            require(admission.read(directory / name) == MARKER, 'LEGACY_UNCERTAINTY_LOST')
 
 
 def ipc(path):
@@ -310,8 +330,7 @@ class Replacement:
         require(all(digest(path) == value for path, value in plan['files'].items()), 'ORIGINAL_UNIT_CHANGED')
         require(all(digest(path) == value for path, value in plan['env_files'].items()), 'ENVIRONMENT_CHANGED')
         require(pins(Path(plan['gate'])) == plan['gate_pins'], 'GATE_REPLACED')
-        require(all(admission.read(Path(plan['gate']) / 'pending' / name) == b'family-connect/capture-operation/v1\n'
-                    for name in plan['pending']), 'LEGACY_UNCERTAINTY_LOST')
+        uncertainty(plan)
         require(digest(self.root / 'support.conf') == plan['dropin_sha256'], 'DROPIN_SOURCE_CHANGED')
         if self.dropin.exists() or self.dropin.is_symlink():
             require(digest(self.dropin) == plan['dropin_sha256'], 'DROPIN_CHANGED')

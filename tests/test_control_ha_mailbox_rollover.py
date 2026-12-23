@@ -70,7 +70,12 @@ def staged(tmp_path, monkeypatch):
         state.reloads += 1
 
     monkeypatch.setattr(rollover.subprocess, 'run', reload)
-    rollover.prepare(previous, root, manifest)
+    monkeypatch.setattr(rollover, 'live_command', lambda control, process: control.plan['restart_argv'])
+    mask = os.umask(0o077)
+    try:
+        rollover.prepare(previous, root, manifest)
+    finally:
+        os.umask(mask)
     return root, state, dropin, selected
 
 
@@ -127,3 +132,25 @@ def test_controller_interruption_after_install_can_resume_without_opening(staged
     monkeypatch.setattr(rollover.subprocess, 'run', original)
     rollover.activate(root)
     assert state.current == 'new' and state.advances == 1
+
+
+def test_rebooted_mailbox_command_and_group_access_survive_a_private_umask(staged):
+    root, state, old_dropin, selected = staged
+    previous = json.loads((root.parent / 'previous.json').read_bytes())
+    for name in ('transition.json', 'control.json'):
+        plan = json.loads((root / name).read_bytes())
+        assert plan['argv'] == previous['restart_argv'] and plan['restart_argv'] != previous['restart_argv']
+    assert all((root / name).stat().st_mode & 0o777 == 0o750 for name in ('.', 'scripts', 'control'))
+    assert all((root / name).stat().st_mode & 0o777 == 0o640 for name in ('startup.py', 'endpoint.py', 'manifest.json'))
+
+
+def test_live_command_accepts_only_the_two_known_commands():
+    process = rollover.admission.binding(os.getpid())
+    actual = [os.fsdecode(value) for value in Path('/proc/self/cmdline').read_bytes().split(b'\0') if value]
+    control = lambda *commands: SimpleNamespace(plan=dict(argv=commands[0], restart_argv=commands[1]))
+    assert rollover.live_command(control(['original'], actual), process) == actual
+    assert rollover.live_command(control(actual, ['next']), process) == actual
+    with pytest.raises(ValueError, match='MAILBOX_GUARDED_COMMAND'):
+        rollover.live_command(control(['original'], ['next']), process)
+    with pytest.raises(ValueError, match='MAILBOX_GUARDED_COMMAND'):
+        rollover.live_command(control(actual, actual), dict(process, start='1'))
