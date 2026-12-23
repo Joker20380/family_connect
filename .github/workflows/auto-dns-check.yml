@@ -6,65 +6,12 @@ on:
     paths: ['.github/auto-dns-check/**', '.github/workflows/auto-dns-check.yml']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: auto-dns-check
   cancel-in-progress: true
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [after]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Without the answers to waiting questions
-        if: matrix.variant == 'before'
-        run: |
-          git fetch --quiet --depth 1 origin c7fe06a0d1d2ca6d06069a9a170817e9349ec8b3
-          git checkout --quiet FETCH_HEAD -- clients/android/app/src/main clients/android/app/src/test clients/android/app/src/androidTest/java/com/familyconnect/app/AppVpnRuntimeTest.java pilot/android-awg pilot/android-tcp
-          git rm --quiet clients/android/app/src/main/java/com/familyconnect/app/WaitingDns.java clients/android/app/src/test/java/com/familyconnect/app/WaitingDnsTest.java
-          git -c user.name=check -c user.email=noreply@anthropic.com commit --quiet -m 'Without the answers to waiting questions'
-          git show --stat --format=%s HEAD
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.11.1'
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.26.1'
-          cache: false
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358'
-      - shell: bash
-        run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358" python3 -u pilot/android-awg/build.py --abi x86_64 2>&1 | tail -30
-      - shell: bash
-        run: |
-          git clone --quiet https://github.com/XTLS/Xray-core "$RUNNER_TEMP/restricted-xray"
-          git -C "$RUNNER_TEMP/restricted-xray" checkout --quiet --detach d2758a023cd7f4174a5a5fa4ff66e487d4342ba0
-          python3 pilot/android-restricted/build.py --abi x86_64 --xray "$RUNNER_TEMP/restricted-xray" --go "$(command -v go)" --ndk "$ANDROID_HOME/ndk/28.2.13676358" --out "$GITHUB_WORKSPACE/clients/android/restricted-generated" 2>&1 | tail -20
-      - run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
-        working-directory: clients/android
-      - run: |
-          mkdir "$RUNNER_TEMP/apk"
-          cp clients/android/app/build/outputs/apk/debug/app-debug.apk clients/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk clients/android/awg-generated/app-vpn-peer clients/android/awg-generated/xray-peer "$RUNNER_TEMP/apk/"
-          ls -l "$RUNNER_TEMP/apk"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: apk-${{ matrix.variant }}
-          path: ${{ runner.temp }}/apk/
-          retention-days: 1
   phone:
-    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
@@ -88,24 +35,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.11.1'
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - run: python3 -m pip install cryptography==46.0.7
       - uses: actions/download-artifact@v4
         with:
           pattern: apk-*
           path: ${{ runner.temp }}/builds
-      - run: |
-          mkdir -p clients/android/app/build/outputs/apk/debug clients/android/app/build/outputs/apk/androidTest/debug clients/android/awg-generated
-          cp "$RUNNER_TEMP/builds/apk-after/app-debug.apk" clients/android/app/build/outputs/apk/debug/
-          cp "$RUNNER_TEMP/builds/apk-after/app-debug-androidTest.apk" clients/android/app/build/outputs/apk/androidTest/debug/
-          cp "$RUNNER_TEMP"/builds/apk-after/*-peer clients/android/awg-generated/
-          chmod +x clients/android/awg-generated/*-peer
+          run-id: 51456351495
+          github-token: ${{ github.token }}
+      - run: chmod +x "$RUNNER_TEMP"/builds/*/*-peer
       - name: Enable emulator KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -119,3 +56,11 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -dns-server 1.1.1.1
           script: python3 -u .github/auto-dns-check/measure.py ${{ matrix.api }} "$RUNNER_TEMP/builds" "$RUNNER_TEMP/soak" 5 2 after
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soak-${{ matrix.api }}
+          path: |
+            ${{ runner.temp }}/soak/logcat.txt
+            ${{ runner.temp }}/soak/wire.txt
+          retention-days: 1
