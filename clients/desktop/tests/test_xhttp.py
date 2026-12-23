@@ -69,3 +69,58 @@ def test_renderer_creates_private_files_and_refuses_overwrite(tmp_path):
     before=(output/'origin.json').read_bytes()
     result=subprocess.run(command,capture_output=True,text=True)
     assert result.returncode!=0 and (output/'origin.json').read_bytes()==before
+
+
+@pytest.mark.parametrize('kind,alpn', [('vless-xhttp-h2-v1','h2'), ('vless-xhttp-h3-v1','h3')])
+@pytest.mark.parametrize('mode', ['stream-one', 'packet-up'])
+def test_http2_and_http3_client_configuration(kind, alpn, mode):
+    profile = {**PROFILE, 'type': kind, 'mode': mode}
+    stream = tcp_config(parse_tcp(json.dumps(profile)), 'fctcp12345678')['outbounds'][0]['streamSettings']
+    assert stream['network'] == 'xhttp' and stream['security'] == 'tls'
+    assert stream['tlsSettings']['alpn'] == [alpn] and stream['tlsSettings']['serverName'] == PROFILE['server_name']
+    assert 'allowInsecure' not in stream['tlsSettings']
+    # uTLS fingerprints exist only for TCP TLS; QUIC uses standard TLS 1.3.
+    assert ('fingerprint' in stream['tlsSettings']) == (alpn == 'h2')
+    assert stream['xhttpSettings'] == dict(host=PROFILE['server_name'], path=PROFILE['path'], mode=mode)
+    assert stream['sockopt']['mark'] == 64630
+
+
+@pytest.mark.parametrize('kind', ['vless-xhttp-h2-v1', 'vless-xhttp-h3-v1'])
+@pytest.mark.parametrize('field,value', [('mode','auto'), ('mode','stream-up'), ('path','/short/'),
+    ('server','127.0.0.1'), ('allowInsecure',True), ('alpn',['h3']), ('quicParams',{}), ('public_key','a'*43)])
+def test_http2_and_http3_reject_unbounded_options(kind, field, value):
+    with pytest.raises(ValueError): parse_tcp(json.dumps({**PROFILE, 'type': kind, field: value}))
+
+
+@pytest.mark.parametrize('kind', ['vless-xhttp-h1-v1', 'vless-xhttp-h3-v2', ['vless-xhttp-h3-v1'], None])
+def test_unknown_http_tunnel_type_rejected(kind):
+    with pytest.raises(ValueError): parse_tcp(json.dumps({**PROFILE, 'type': kind}))
+
+
+def test_direct_edge_serves_http2_on_tcp_and_http3_on_udp():
+    from scripts.xhttp_gateway_config import direct_config
+    h2 = {**PROFILE, 'type': 'vless-xhttp-h2-v1', 'mode': 'stream-one'}
+    h3 = {**PROFILE, 'type': 'vless-xhttp-h3-v1', 'mode': 'stream-one'}
+    edge = direct_config([h2, h3])
+    assert [i['streamSettings']['tlsSettings']['alpn'] for i in edge['inbounds']] == [['h2'], ['h3']]
+    for inbound in edge['inbounds']:
+        tls = inbound['streamSettings']['tlsSettings']
+        assert inbound['port'] == 443 and inbound['settings']['clients'] == [{'id': PROFILE['id']}]
+        assert tls['minVersion'] == '1.3' and tls['certificates'][0]['keyFile'].startswith('/etc/family-connect/')
+        assert inbound['streamSettings']['xhttpSettings']['mode'] == 'stream-one'
+    assert edge['routing']['rules'][0]['outboundTag'] == 'blocked'
+    assert '10.0.0.0/8' in edge['routing']['rules'][0]['ip']
+    # The nginx-fronted original type, duplicates and foreign listen values are refused.
+    for bad in ([PROFILE], [h2, h2], [], [h2, h3, h3]):
+        with pytest.raises(ValueError): direct_config(bad)
+    with pytest.raises(ValueError): direct_config([h3], listen='edge.example.com')
+    with pytest.raises(ValueError): origin_config(h2)
+
+
+def test_windows_activation_refuses_types_it_cannot_express():
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from scripts import activate_windows_tcp as activation
+    device = 'FC1-'+bytes(range(1,33)).hex().upper()
+    for kind in ('vless-xhttp-h2-v1', 'vless-xhttp-h3-v1'):
+        with pytest.raises(ValueError):
+            activation.issue(device, json.dumps({**PROFILE, 'type': kind}), 1, Ed25519PrivateKey.generate(), 1000)

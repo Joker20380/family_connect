@@ -31,6 +31,9 @@ def issue(request, profile, sequence, signing_key, now):
     if type(now) is not int or not 0 <= now < 253402214399:
         raise ValueError('Invalid clock')
     p = parse_tcp(profile)
+    if p['type'] not in ('vless-reality-v1', 'vless-xhttp-tls-v1'):
+        # Activation versions 1/2 cannot express HTTP/2 stream or HTTP/3 profiles.
+        raise ValueError('Profile type is not supported by Windows activation')
     import ipaddress
     address = ipaddress.IPv4Address(p['server'])
     if address.is_loopback or address.packed[0] == 0 or address.packed[0] >= 224:

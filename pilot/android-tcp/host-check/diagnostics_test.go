@@ -245,3 +245,128 @@ func TestNetworkChangeReplacesConnectionsButKeepsSession(t *testing.T) {
 	}
 	fresh.Close()
 }
+
+// An HTTP/3 session owns exactly one kind of outer socket: UDP to its endpoint.
+func TestQuicSessionPacketContainment(t *testing.T) {
+	peer, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer peer.Close()
+	other, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	s, ctx := testSession(t, peer.LocalAddr().String())
+	s.quic = true
+	s.packets = map[*tcpPacket]bool{}
+	endpoint, _ := xnet.ParseDestination("udp:" + peer.LocalAddr().String())
+	if _, err := (protectedDialer{}).Dial(ctx, nil, xnet.Destination{Network: xnet.Network_TCP, Address: endpoint.Address, Port: endpoint.Port}, nil); err == nil {
+		t.Fatal("HTTP/3 session opened TCP")
+	}
+	foreign, _ := xnet.ParseDestination("udp:" + other.LocalAddr().String())
+	if _, err := (protectedDialer{}).Dial(ctx, nil, foreign, nil); err == nil {
+		t.Fatal("HTTP/3 session dialed a foreign endpoint")
+	}
+	conn, err := (protectedDialer{}).Dial(ctx, nil, endpoint, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrapper, ok := conn.(*internet.PacketConnWrapper)
+	if !ok {
+		t.Fatal("QUIC needs the packet interface")
+	}
+	packet := wrapper.PacketConn.(*tcpPacket)
+	if _, err := packet.WriteTo([]byte("x"), other.LocalAddr()); err == nil {
+		t.Fatal("datagram left the session endpoint")
+	}
+	if _, _, err := packet.WriteMsgUDP([]byte("x"), nil, other.LocalAddr().(*net.UDPAddr)); err == nil {
+		t.Fatal("batched datagram left the session endpoint")
+	}
+	if _, err := packet.WriteTo([]byte("ok"), peer.LocalAddr()); err != nil {
+		t.Fatal(err)
+	}
+	buffer := make([]byte, 8)
+	peer.SetReadDeadline(time.Now().Add(2 * time.Second))
+	if n, _, err := peer.ReadFrom(buffer); err != nil || string(buffer[:n]) != "ok" {
+		t.Fatal("endpoint datagram lost")
+	}
+	s.mu.Lock()
+	tracked := len(s.packets)
+	s.mu.Unlock()
+	if tracked != 1 {
+		t.Fatal("socket not owned by the session")
+	}
+	packet.Close()
+	s.mu.Lock()
+	tracked = len(s.packets)
+	s.mu.Unlock()
+	if tracked != 0 {
+		t.Fatal("closed socket still tracked")
+	}
+	// A TCP profile session must never obtain a UDP socket.
+	plain, plainCtx := testSession(t, peer.LocalAddr().String())
+	_ = plain
+	if _, err := (protectedDialer{}).Dial(plainCtx, nil, endpoint, nil); err == nil {
+		t.Fatal("TCP session opened UDP")
+	}
+}
+
+// A network change must also replace the HTTP/3 socket: it stays bound to the old network,
+// and QUIC would otherwise keep sending into it until its idle timeout.
+func TestNetworkChangeReplacesQuicSocketButKeepsSession(t *testing.T) {
+	peer, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer peer.Close()
+	s, ctx := testSession(t, peer.LocalAddr().String())
+	s.id = 52
+	s.quic = true
+	s.packets = map[*tcpPacket]bool{}
+	tcpMu.Lock()
+	previous := tcpCurrent
+	tcpCurrent = s
+	tcpMu.Unlock()
+	defer func() { tcpMu.Lock(); tcpCurrent = previous; tcpMu.Unlock() }()
+	endpoint, err := xnet.ParseDestination("udp:" + s.endpoint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old, err := (protectedDialer{}).Dial(ctx, nil, endpoint, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	socket := old.(*internet.PacketConnWrapper).PacketConn.(*tcpPacket)
+	if fcTcpReconnect(0) != 0 || fcTcpReconnect(51) != 0 || fcTcpConnections(52) != 1 {
+		t.Fatal("another handle closed this session's socket")
+	}
+	finished := make(chan error, 1)
+	go func() { _, _, err := socket.ReadFrom(make([]byte, 1)); finished <- err }()
+	if closed := fcTcpReconnect(52); closed != 1 {
+		t.Fatalf("closed %d sockets", closed)
+	}
+	select {
+	case err := <-finished:
+		if err == nil {
+			t.Fatal("old socket still readable")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("old socket still blocks QUIC")
+	}
+	if _, err := socket.WriteTo([]byte("x"), peer.LocalAddr()); err == nil {
+		t.Fatal("old socket still writable")
+	}
+	if fcTcpConnections(52) != 0 || s.ctx.Err() != nil {
+		t.Fatal("session did not start clean on the new network")
+	}
+	fresh, err := (protectedDialer{}).Dial(ctx, nil, endpoint, nil)
+	if err != nil {
+		t.Fatal("session refuses a socket on the new network")
+	}
+	if fresh.(*internet.PacketConnWrapper).PacketConn.(*tcpPacket) == socket || fcTcpConnections(52) != 1 {
+		t.Fatal("new network reused the old socket")
+	}
+	fresh.Close()
+}
