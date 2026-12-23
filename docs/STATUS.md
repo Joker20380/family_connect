@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**23 December 08:01UTC — REL-ANDROID130-20261223: SIGNED_NOT_PUBLIC; phone acceptance pending.**
+Exact CI payload3d892af9 (source3ab77fc8, Client builds51210915134) signed locally from the existing
+vault with the67a90d1b signer; password entered only in the local dialog, keys stayed on that
+computer. Signed APK50523647bytes, SHA25370a358ee6f4af27c4ee8d16fdeb487dac66013363d97474b5859c9a76c4cd;
+one signer, schemes v2/v3, separate apksigner verification PASS. Not installed, not uploaded;
+public/invitation129 and catalog10 unchanged. Next: manual update of one phone over129, then the
+paid descriptor and publication as separate selections.
+[Candidate, signature and remaining checks](releases/2026-12-23-android130-candidate.md).
+
 **23 December 01:33UTC — REL-ANDROID130-20261223: BUILT_UNSIGNED; not signed, not public.**
 Version0.1.18-beta130/code130 selected on top of merged PR46 (main1d6d662c): MESH frame delivery,
 frozen-transfer detection and network-change recovery. The employee invited below accepted write

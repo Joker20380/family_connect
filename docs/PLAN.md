@@ -2,11 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
-**REL-ANDROID130-20261223 — BUILT_UNSIGNED; signing requested, publication NOT selected.**
-Android CI for the exact source3ab77fc8 is complete. Gate: downloaded
-unsigned ARM64 APK matches its CI receipt, package/version/API27+/16KiB alignment verified, signed
-locally with the existing67a90d1b certificate, payload unchanged. Phone acceptance, exact paid
-descriptor, public files/catalog/invitations and the PR46 server rollout need their own selection.
+**REL-ANDROID130-20261223 — SIGNED_NOT_PUBLIC; phone acceptance requested, publication NOT selected.**
+Android CI for the exact source3ab77fc8 is complete; its unsigned ARM64 APK matched the CI receipt and
+is signed locally with the existing67a90d1b certificate. Gate: installed over the previous version on
+one phone, access/history kept, sites and a large download work, Wi-Fi/mobile change recovers by itself,
+MESH checked separately. Exact paid descriptor, public files/catalog/invitations and the PR46 server
+rollout need their own selection.
 [Candidate and remaining checks](releases/2026-12-23-android130-candidate.md).
 
 **GITHUB-WRITE-HANDOVER-20261223 — invitation SENT; acceptance PENDING.**
