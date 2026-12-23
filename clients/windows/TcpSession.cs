@@ -7,6 +7,7 @@ internal sealed class TcpSession
     public string? LoadCountry(string sid){lock(gate)return owner==sid?loadCountry:null;}
     // Information about the running session for its owner, such as an HTTP/3 to HTTP/2 fallback.
     public string? Notice(string sid){lock(gate)return owner==sid&&state!="off"?notice:null;}
+    public void ClearError(){lock(gate){if(state=="off")error=null;}}
     Task? worker;CancellationTokenSource? cancel;
     static string Marker=>Path.Combine(Store.Root,"tcp-session.json");
     sealed record Journal(int Version,string Adapter,int? Awg=null,string? Address=null);

@@ -10,7 +10,7 @@ namespace FamilyConnect;
 internal sealed class TcpEngine : IDisposable
 {
     const string XraySha="74475d8c4f68dd07bef754e56778eb2a9061e4dfcc954fa008b912a989bd848a";
-    const string WintunSha="e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce";
+    internal const string WintunSha="e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce";
     readonly Process process;
     readonly ProcessJob job;
     readonly FileStream[] binaries;
@@ -20,7 +20,7 @@ internal sealed class TcpEngine : IDisposable
     public bool Running=>!disposed&&!process.HasExited;
     public Task WaitForExitAsync()=>process.WaitForExitAsync();
     public int ExitCode=>process.ExitCode;
-    static FileStream Verified(string folder,string name,string hash)
+    internal static FileStream Verified(string folder,string name,string hash)
     {
         var path=Path.Combine(folder,name);
         if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("Unsafe engine file");
@@ -50,22 +50,7 @@ internal sealed class TcpEngine : IDisposable
                 RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,
                 StandardInputEncoding=new UTF8Encoding(false)
             };
-            // Do not inherit user-configurable Xray paths, proxy or DLL search environment.
-            var inherited=start.Environment.ToDictionary(x=>x.Key,x=>x.Value,StringComparer.OrdinalIgnoreCase);
-            start.Environment.Clear();
-            // SetupAPI/Wintun needs the standard Windows environment to install its signed driver.
-            // In production this is the LocalSystem service environment, never supplied over IPC.
-            foreach(var name in new[]{"SystemDrive","ProgramData","ALLUSERSPROFILE","ProgramFiles","ProgramFiles(x86)",
-                "ProgramW6432","CommonProgramFiles","CommonProgramFiles(x86)","CommonProgramW6432",
-                "TEMP","TMP","USERPROFILE","LOCALAPPDATA","APPDATA","PUBLIC","COMPUTERNAME",
-                "PROCESSOR_ARCHITECTURE","PROCESSOR_IDENTIFIER","PROCESSOR_LEVEL","PROCESSOR_REVISION",
-                "NUMBER_OF_PROCESSORS","OS"})
-                if(inherited.TryGetValue(name,out var value)&&value is not null)start.Environment[name]=value;
-            var windows=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-            start.Environment["SystemRoot"]=windows;start.Environment["WINDIR"]=windows;
-            start.Environment["SystemDrive"]=Path.GetPathRoot(windows)!.TrimEnd('\\');
-            start.Environment["ComSpec"]=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),"cmd.exe");
-            start.Environment["PATH"]=Environment.GetFolderPath(Environment.SpecialFolder.System);
+            Sanitize(start);
             start.Environment["XRAY_LOCATION_ASSET"]=folder;start.Environment["XRAY_LOCATION_CONFIG"]=folder;
             if(!awg)foreach(var arg in new[]{"run","-format","json","-config","stdin:"})start.ArgumentList.Add(arg);
             child=Process.Start(start)??throw new IOException("TCP engine start failed");
@@ -81,6 +66,26 @@ internal sealed class TcpEngine : IDisposable
             if(child is not null){try{if(!child.HasExited){child.Kill();child.WaitForExit(10000);}}finally{child.Dispose();}}
             foreach(var file in files)file.Dispose();throw;
         }
+    }
+    // Shared by every engine this service starts with a Wintun adapter.
+    internal static void Sanitize(ProcessStartInfo start)
+    {
+        // Do not inherit user-configurable Xray paths, proxy or DLL search environment.
+        var inherited=start.Environment.ToDictionary(x=>x.Key,x=>x.Value,StringComparer.OrdinalIgnoreCase);
+        start.Environment.Clear();
+        // SetupAPI/Wintun needs the standard Windows environment to install its signed driver.
+        // In production this is the LocalSystem service environment, never supplied over IPC.
+        foreach(var name in new[]{"SystemDrive","ProgramData","ALLUSERSPROFILE","ProgramFiles","ProgramFiles(x86)",
+            "ProgramW6432","CommonProgramFiles","CommonProgramFiles(x86)","CommonProgramW6432",
+            "TEMP","TMP","USERPROFILE","LOCALAPPDATA","APPDATA","PUBLIC","COMPUTERNAME",
+            "PROCESSOR_ARCHITECTURE","PROCESSOR_IDENTIFIER","PROCESSOR_LEVEL","PROCESSOR_REVISION",
+            "NUMBER_OF_PROCESSORS","OS"})
+            if(inherited.TryGetValue(name,out var value)&&value is not null)start.Environment[name]=value;
+        var windows=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        start.Environment["SystemRoot"]=windows;start.Environment["WINDIR"]=windows;
+        start.Environment["SystemDrive"]=Path.GetPathRoot(windows)!.TrimEnd('\\');
+        start.Environment["ComSpec"]=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),"cmd.exe");
+        start.Environment["PATH"]=Environment.GetFolderPath(Environment.SpecialFolder.System);
     }
     static async Task Drain(Stream stream){
         try {
