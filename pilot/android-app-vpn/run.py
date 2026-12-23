@@ -11,7 +11,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 INSTALL_TIMEOUT = 90
-NETWORK_TIMEOUT = 60
+NETWORK_TIMEOUT = 40
 # Android 12 and 15 print ni{WIFI CONNECTED ..., Android 8.1 and 9 print ni{[type: WIFI[], state: CONNECTED...
 WIFI_NETWORK = re.compile(r'NetworkAgentInfo\{.*\bni\{(\[type: )?WIFI\b')
 # The runner's own timeline, crashes, and the network decisions of Android around them, down to its Wi-Fi.
@@ -31,20 +31,35 @@ def ask(adb, query):
     return (result.stdout+result.stderr).strip()
 
 
-def leave_mobile_network(adb):
-    """Switch the emulator's Wi-Fi off, so that only its mobile network is left under the VPN.
+def only_network(adb, wifi):
+    """Wait until the emulator's default network is its only one: Wi-Fi, or the mobile network."""
+    deadline = time.monotonic()+NETWORK_TIMEOUT
+    while True:
+        state = ask(adb, ['shell', 'dumpsys', 'connectivity'])
+        if re.search(r'Active default network: \d', state) and bool(WIFI_NETWORK.search(state)) == wifi:
+            return True
+        if time.monotonic() > deadline:
+            seen = [line.strip()[:200] for line in state.splitlines() if re.match(r'\s*(Active default network|NetworkAgentInfo)', line)]
+            print(f'No {"Wi-Fi" if wifi else "mobile"} network in {NETWORK_TIMEOUT} s:', *seen[:8], sep='\n', flush=True)
+            return False
+        time.sleep(1)
+
+
+def leave_one_network(adb):
+    """Leave the emulator one network under the VPN: the mobile one, or Wi-Fi when there is no mobile one.
 
     With both, Android sometimes moves to the mobile network for a second: Google Play services report Wi-Fi as bad
     after a VPN change. That closes the connection of a running probe, which then looks like a wrong route.
+    Some Android 15 emulators start without any mobile network and never get one, whatever is switched afterwards.
     """
     ask(adb, ['shell', 'svc', 'wifi', 'disable'])
-    deadline = time.monotonic()+NETWORK_TIMEOUT
-    while time.monotonic() < deadline:
-        state = ask(adb, ['shell', 'dumpsys', 'connectivity'])
-        if re.search(r'Active default network: \d', state) and not WIFI_NETWORK.search(state):
-            return
-        time.sleep(1)
-    raise RuntimeError(f'The emulator did not move to its mobile network in {NETWORK_TIMEOUT} s')
+    if only_network(adb, wifi=False):
+        return 'mobile'
+    ask(adb, ['shell', 'svc', 'data', 'disable'])
+    ask(adb, ['shell', 'svc', 'wifi', 'enable'])
+    if only_network(adb, wifi=True):
+        return 'Wi-Fi'
+    raise RuntimeError('The emulator has neither a mobile network nor Wi-Fi')
 
 
 def report_device(adb):
@@ -128,7 +143,7 @@ def main():
                                 '--out', str(output/'fixture'), '--awg-peer', str(native/'app-vpn-peer'),
                                 '--xray', str(native/'xray-peer')], stdout=log, stderr=subprocess.STDOUT)
     try:
-        leave_mobile_network(adb)
+        print('Network under the VPN:', leave_one_network(adb), flush=True)
         deadline = time.monotonic()+30
         while not (output/'fixture/ready.json').exists():
             if fixture.poll() is not None or time.monotonic()>deadline:
@@ -192,6 +207,7 @@ def main():
         print(json.dumps(dict(api=run(adb+['shell','getprop','ro.build.version.sdk']).strip(), result='PASS',
                               scope='screen/TCP only' if args.visual_only else 'real AWG/TCP/Auto; MESH owned TUN with REALITY substitute carrier')))
     finally:
+        ask(adb, ['shell', 'svc', 'data', 'enable'])
         if wifi != '0':
             ask(adb, ['shell', 'svc', 'wifi', 'enable'])
         if fixture.poll() is None:
