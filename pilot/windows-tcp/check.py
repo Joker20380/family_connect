@@ -182,7 +182,9 @@ def main():
     finally:
         if trusted:
             removed=subprocess.run(['certutil.exe','-delstore','Root',trusted],capture_output=True,text=True,timeout=60)
-            result['lab_certificate_removed']=removed.returncode==0 and not ps("Get-ChildItem Cert:\\LocalMachine\\Root | Where-Object {$_.Thumbprint -eq '"+trusted.upper()+"'} | Select-Object -ExpandProperty Thumbprint")
+            # Read the store through .NET: the Cert: drive is not available to Windows PowerShell started from PowerShell 7.
+            left=ps("$s=New-Object Security.Cryptography.X509Certificates.X509Store('Root','LocalMachine');$s.Open('ReadOnly');@($s.Certificates | Where-Object {$_.Thumbprint -eq '"+trusted.upper()+"'}).Count;$s.Close()")
+            result['lab_certificate_removed']=removed.returncode==0 and left=='0'
         if tls:shutil.rmtree(tls,ignore_errors=True)
         fixture.shutdown();fixture.server_close();thread.join(timeout=3)
         result['default_routes_unchanged']=snapshot()==before
