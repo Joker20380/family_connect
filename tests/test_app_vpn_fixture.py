@@ -131,6 +131,32 @@ def test_refused_installation_is_not_repeated(tmp_path, monkeypatch, answer, err
     assert len(installs()) == 1
 
 
+WIFI_NOW = 'NetworkAgentInfo{network{100}  handle{432902426637}  ni{WIFI CONNECTED extra: } Score(60)}'
+WIFI_BEFORE_ANDROID_12 = 'NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified)]}  network{100}}'
+MOBILE = 'NetworkAgentInfo{network{101}  handle{437197393933}  ni{MOBILE[LTE] CONNECTED extra: internet} nc{WIFI}}'
+
+
+@pytest.mark.parametrize('wifi', [WIFI_NOW, WIFI_BEFORE_ANDROID_12])
+def test_probes_start_only_on_the_mobile_network(monkeypatch, wifi):
+    module = load('run')
+    states = iter([f'Active default network: 100\n{wifi}\n{MOBILE}', f'Active default network: 101\n{wifi}\n{MOBILE}',
+                   'Active default network: none', f'Active default network: 101\n{MOBILE}'])
+    asked = []
+    monkeypatch.setattr(module, 'ask', lambda adb, query: asked.append(query) or (next(states) if 'dumpsys' in query else ''))
+    monkeypatch.setattr(module.time, 'sleep', lambda seconds: None)
+    module.leave_mobile_network(['adb'])
+    assert asked[0] == ['shell', 'svc', 'wifi', 'disable'] and next(states, None) is None
+
+
+def test_emulator_that_keeps_its_wifi_is_an_error(monkeypatch):
+    module = load('run')
+    monkeypatch.setattr(module, 'NETWORK_TIMEOUT', .1)
+    monkeypatch.setattr(module, 'ask', lambda adb, query: f'Active default network: 100\n{WIFI_NOW}\n{MOBILE}')
+    monkeypatch.setattr(module.time, 'sleep', lambda seconds: None)
+    with pytest.raises(RuntimeError, match='mobile network'):
+        module.leave_mobile_network(['adb'])
+
+
 def test_failed_instrumentation_is_explained_in_the_job_log(monkeypatch, capsys):
     module = load('run')
     test = 'serviceConnectPendingAndResumeUseDifferentSnapshots'
