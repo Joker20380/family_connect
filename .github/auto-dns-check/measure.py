@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 API, BUILDS, OUTPUT = int(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 ROUNDS, PASSES = sys.argv[4], int(sys.argv[5])
 VARIANTS = sys.argv[6].split(',') if len(sys.argv) > 6 else ('before', 'after')
+MODES = sys.argv[7] if len(sys.argv) > 7 else 'auto-awg,auto-tcp,mesh,manual-awg'
 ADB = ['adb', '-s', 'emulator-5554']
 PILOT = 'com.familyconnect.app.pilot'
 PARTS = ('early', 'blocked')
@@ -109,7 +110,7 @@ def main():
                 routing.install(ADB, BUILDS/f'apk-{variant}'/apk, ['-r'])
             log_start, wire_start = logcat.stat().st_size, wire.stat().st_size
             try:
-                done = subprocess.run(ADB+['shell', 'am', 'instrument', '-w', '-r', '-e', 'class', 'com.familyconnect.app.AutoDnsSoakTest', '-e', 'fc_rounds', ROUNDS,
+                done = subprocess.run(ADB+['shell', 'am', 'instrument', '-w', '-r', '-e', 'class', 'com.familyconnect.app.AutoDnsSoakTest', '-e', 'fc_rounds', ROUNDS, '-e', 'fc_modes', MODES,
                                            PILOT+'.test/androidx.test.runner.AndroidJUnitRunner'], capture_output=True, text=True, timeout=1200)
                 verdict = 'OK' if 'OK (1 test)' in done.stdout else done.stdout[-2500:]
             except subprocess.TimeoutExpired:
