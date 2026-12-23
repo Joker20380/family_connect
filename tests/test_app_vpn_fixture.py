@@ -137,48 +137,58 @@ WIFI_BEFORE_ANDROID_12 = 'NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTED/C
 MOBILE = 'NetworkAgentInfo{network{101}  handle{437197393933}  ni{MOBILE[LTE] CONNECTED extra: internet} nc{WIFI}}'
 
 
-def one_network(monkeypatch, states):
-    module, asked, clock = load('run'), [], itertools.count()
-    monkeypatch.setattr(module, 'ask', lambda adb, query: asked.append(query[1:]) or (next(states) if 'dumpsys' in query else ''))
+def one_network(monkeypatch, api, states):
+    module, switched, clock = load('run'), [], itertools.count()
+    monkeypatch.setattr(module, 'ask', lambda adb, query: next(states) if 'dumpsys' in query else switched.append(' '.join(query[2:])))
     monkeypatch.setattr(module, 'NETWORK_TIMEOUT', 5)
     monkeypatch.setattr(module.time, 'sleep', lambda seconds: None)
     monkeypatch.setattr(module.time, 'monotonic', lambda: next(clock))
-    return module.leave_one_network, asked
+    return lambda: module.leave_one_network(['adb'], api), switched
 
 
 @pytest.mark.parametrize('wifi', [WIFI_NOW, WIFI_BEFORE_ANDROID_12])
 def test_probes_start_only_on_the_mobile_network(monkeypatch, wifi):
     states = iter([f'Active default network: 100\n{wifi}\n{MOBILE}', f'Active default network: 101\n{wifi}\n{MOBILE}',
                    'Active default network: none', f'Active default network: 101\n{MOBILE}'])
-    leave, asked = one_network(monkeypatch, states)
-    assert leave(['adb']) == 'mobile' and next(states, None) is None
-    assert [query for query in asked if query[0] == 'svc'] == [['svc', 'wifi', 'disable']]
+    leave, switched = one_network(monkeypatch, 31, states)
+    assert leave() == 'mobile' and next(states, None) is None
+    assert switched == ['data enable']+['wifi disable']*4
 
 
-def test_emulator_without_a_mobile_network_keeps_its_wifi(monkeypatch, capsys):
-    states = iter(['Active default network: none']*7+[f'Active default network: 104\n{WIFI_NOW}'])
-    leave, asked = one_network(monkeypatch, states)
-    assert leave(['adb']) == 'Wi-Fi' and next(states, None) is None
-    assert [query for query in asked if query[0] == 'svc'] == [['svc', 'wifi', 'disable'], ['svc', 'data', 'disable'], ['svc', 'wifi', 'enable']]
-    assert 'No mobile network' in capsys.readouterr().out
+def test_probes_start_only_on_wifi_where_android_reopens_its_mobile_network(monkeypatch):
+    states = iter([f'Active default network: 100\n{WIFI_NOW}\n{MOBILE}', f'Active default network: 100\n{WIFI_NOW}'])
+    leave, switched = one_network(monkeypatch, 35, states)
+    assert leave() == 'Wi-Fi' and next(states, None) is None
+    assert switched == ['wifi enable']+['data disable']*2
 
 
-def test_emulator_without_any_network_is_an_error(monkeypatch, capsys):
-    leave, _ = one_network(monkeypatch, itertools.repeat('Active default network: none'))
+@pytest.mark.parametrize('api, left, state', [(31, 'Wi-Fi', WIFI_NOW), (35, 'mobile', MOBILE)])
+def test_emulator_without_the_wanted_network_keeps_the_other(monkeypatch, capsys, api, left, state):
+    states = iter(['Active default network: none']*6+[f'Active default network: 104\n{state}'])
+    leave, switched = one_network(monkeypatch, api, states)
+    assert leave() == left and next(states, None) is None
+    assert switched[-2:] == {'Wi-Fi': ['wifi enable', 'data disable'], 'mobile': ['data enable', 'wifi disable']}[left]
+    assert 'network alone in 5 s:\nActive default network: none' in capsys.readouterr().out
+
+
+def test_emulator_without_any_network_is_an_error(monkeypatch):
+    leave, _ = one_network(monkeypatch, 35, itertools.repeat('Active default network: none'))
     with pytest.raises(RuntimeError, match='neither'):
-        leave(['adb'])
-    assert 'No Wi-Fi network' in capsys.readouterr().out
+        leave()
 
 
 def test_failed_instrumentation_is_explained_in_the_job_log(monkeypatch, capsys):
     module = load('run')
     test = 'serviceConnectPendingAndResumeUseDifferentSnapshots'
     log = ['12-23 03:20:00.000 I/chatty  (  1): unrelated']*3
+    log += ['12-23 03:20:30.000 E/TestRunner( 900): assumption failed: skipped(com.familyconnect.app.AppVpnRuntimeTest)']
     log += [f'12-23 03:21:{number % 60:02}.000 D/ConnectivityService(  500): event {number}' for number in range(300)]
-    log += ['12-23 03:21:59.990 I/wpa_supplicant(  700): wlan0: CTRL-EVENT-DISCONNECTED',
+    log += ['12-23 03:21:59.980 W/libc    ( 2065): Access denied finding property "ro.hardware.chipname"',
+            '12-23 03:21:59.990 I/wpa_supplicant(  700): wlan0: CTRL-EVENT-DISCONNECTED',
             f'12-23 03:22:00.000 E/TestRunner( 900): failed: {test}(com.familyconnect.app.AppVpnRuntimeTest)',
             '12-23 03:22:09.000 D/ConnectivityService(  500): after the failure']
-    monkeypatch.setattr(module, 'ask', lambda adb, query: '\n'.join(log))
+    asked = []
+    monkeypatch.setattr(module, 'ask', lambda adb, query: asked.append(query) or '\n'.join(log))
     module.report_failure(['adb'], f"""INSTRUMENTATION_STATUS: test={test}
 INSTRUMENTATION_STATUS_CODE: -2
 INSTRUMENTATION_RESULT: stream=
@@ -187,11 +197,13 @@ There was 1 failure:
 java.lang.AssertionError: State timeout: checking {'A'*80}
 FAILURES!!!
 INSTRUMENTATION_CODE: -1
-""")
+""", '12-23 03:20:00.000')
+    assert asked[0][-2:] == ['-T', '12-23 03:20:00.000']
     report = capsys.readouterr().out
     assert report.startswith('INSTRUMENTATION_RESULT:') and 'State timeout: checking [redacted]' in report
     assert report.count(test) == 2 and 'event 299' in report and 'CTRL-EVENT-DISCONNECTED' in report
     assert 'unrelated' not in report and 'event 100\n' not in report and 'after the failure' not in report
+    assert 'Access denied' not in report
 
 
 def test_ci_retains_per_app_setup_and_service_failure_evidence():
