@@ -2,6 +2,7 @@ import datetime
 import http.server
 import importlib.util
 import json
+import os
 from pathlib import Path
 import socket
 import ssl
@@ -12,6 +13,7 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,6 +81,77 @@ def test_collect_retains_failed_probe_and_other_receipts(tmp_path, monkeypatch):
     assert module.collect_receipts(['adb'], tmp_path, ['routing', 'absent', 'catalog']) == ['absent']
     assert json.loads((tmp_path/'routing.json').read_text())[0]['ipv4_error'] == 'SocketTimeoutException'
     assert json.loads((tmp_path/'catalog.json').read_text()) == {'ok': True}
+
+
+def fake_adb(tmp_path, monkeypatch, *installs):
+    """Put a real adb process on PATH: each install either hangs or prints the given answer."""
+    calls = tmp_path/'calls'
+    for number, answer in enumerate(installs, 1):
+        (tmp_path/f'answer-{number}').write_text(answer)
+    adb = tmp_path/'bin/adb'
+    adb.parent.mkdir()
+    adb.write_text(f"""#!/bin/sh
+shift 2
+echo "$*" >> '{calls}'
+[ "$1" = install ] || {{ echo "state of $1"; exit 0; }}
+answer=$(cat '{tmp_path}/answer-'"$(grep -c '^install ' '{calls}')")
+[ "$answer" = hang ] && exec sleep 60
+echo "$answer"
+case "$answer" in Failure*) exit 1;; esac
+""")
+    adb.chmod(0o755)
+    monkeypatch.setenv('PATH', str(adb.parent), prepend=os.pathsep)
+    module = load('run')
+    monkeypatch.setattr(module, 'INSTALL_TIMEOUT', 1)
+    return module, lambda: [line for line in calls.read_text().splitlines() if line.startswith('install ')]
+
+
+def test_hung_installation_is_reported_and_repeated_once(tmp_path, monkeypatch, capsys):
+    module, installs = fake_adb(tmp_path, monkeypatch, 'hang', 'Success')
+    module.install(['adb', '-s', 'emulator-5554'], Path('app-debug.apk'), ['-r'])
+    assert installs() == ['install -r app-debug.apk']*2
+    report = capsys.readouterr().out
+    assert 'adb install app-debug.apk: no answer in 1 s' in report
+    assert 'state of shell' in report and 'state of logcat' in report
+
+
+def test_installation_hung_twice_fails(tmp_path, monkeypatch):
+    module, installs = fake_adb(tmp_path, monkeypatch, 'hang', 'hang', 'Success')
+    with pytest.raises(RuntimeError, match='hung twice'):
+        module.install(['adb', '-s', 'emulator-5554'], Path('app-debug.apk'), ['-r'])
+    assert len(installs()) == 2
+
+
+@pytest.mark.parametrize('answer, error', [('Failure [INSTALL_FAILED_INVALID_APK]', subprocess.CalledProcessError),
+                                           ('Performing Streamed Install', RuntimeError)])
+def test_refused_installation_is_not_repeated(tmp_path, monkeypatch, answer, error):
+    module, installs = fake_adb(tmp_path, monkeypatch, answer, 'Success')
+    with pytest.raises(error):
+        module.install(['adb', '-s', 'emulator-5554'], Path('app-debug.apk'), ['-r'])
+    assert len(installs()) == 1
+
+
+def test_failed_instrumentation_is_explained_in_the_job_log(monkeypatch, capsys):
+    module = load('run')
+    test = 'serviceConnectPendingAndResumeUseDifferentSnapshots'
+    log = ['12-23 03:20:00.000 I/chatty  (  1): unrelated']*3
+    log += [f'12-23 03:21:{number % 60:02}.000 D/ConnectivityService(  500): event {number}' for number in range(300)]
+    log += [f'12-23 03:22:00.000 E/TestRunner( 900): failed: {test}(com.familyconnect.app.AppVpnRuntimeTest)',
+            '12-23 03:22:09.000 D/ConnectivityService(  500): after the failure']
+    monkeypatch.setattr(module, 'ask', lambda adb, query: '\n'.join(log))
+    module.report_failure(['adb'], f"""INSTRUMENTATION_STATUS: test={test}
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+There was 1 failure:
+1) {test}(com.familyconnect.app.AppVpnRuntimeTest)
+java.lang.AssertionError: State timeout: checking {'A'*80}
+FAILURES!!!
+INSTRUMENTATION_CODE: -1
+""")
+    report = capsys.readouterr().out
+    assert report.startswith('INSTRUMENTATION_RESULT:') and 'State timeout: checking [redacted]' in report
+    assert report.count(test) == 2 and 'event 299' in report
+    assert 'unrelated' not in report and 'event 100\n' not in report and 'after the failure' not in report
 
 
 def test_ci_retains_per_app_setup_and_service_failure_evidence():

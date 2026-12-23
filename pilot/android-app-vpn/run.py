@@ -1,13 +1,64 @@
 """Run real distinct-UID routing only on one explicitly selected emulator."""
 import argparse
+import collections
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+INSTALL_TIMEOUT = 90
+# The runner's own timeline, crashes, and the network decisions of Android around them.
+FAILURE_LOG = re.compile(r'TestRunner|AndroidRuntime|libc |DEBUG|ConnectivityService|NetworkMonitor|resolv|Vpn')
+
+
+def ask(adb, query):
+    """One bounded question to the emulator: adb itself may be what is stuck."""
+    try:
+        result = subprocess.run(adb+query, capture_output=True, text=True, errors='replace', timeout=20)
+    except subprocess.TimeoutExpired:
+        return 'no answer'
+    return (result.stdout+result.stderr).strip()
+
+
+def report_device(adb):
+    """Print what a hung installation left behind."""
+    for query in (['shell', 'getprop', 'sys.boot_completed'], ['shell', 'dumpsys', 'package', 'installs'],
+                  ['logcat', '-d', 'PackageManager:V', 'PackageInstaller:V', 'DefContainer:V', 'installd:V',
+                   'dex2oat:V', 'ActivityManager:I', 'Watchdog:V', '*:S']):
+        print(' '.join(['adb', *query[:4]])+':\n'+ask(adb, query)[-6000:], flush=True)
+
+
+def report_failure(adb, result):
+    """Print which test failed and why; instrumentation.log itself is only in the uploaded receipts."""
+    verdict = result[max(result.rfind('INSTRUMENTATION_RESULT:'), 0):]
+    recent = collections.deque(maxlen=120)
+    for line in ask(adb, ['logcat', '-d', '-b', 'main', '-b', 'system', '-b', 'crash', '-v', 'time']).splitlines():
+        if FAILURE_LOG.search(line):
+            recent.append(line[:300])
+            if 'TestRunner' in line and 'failed:' in line:
+                break
+    text = verdict[:12000]+'\nEmulator log before the first failure:\n'+'\n'.join(recent)
+    # Longer than any test name, so only an encoded payload can match.
+    print(re.sub(r'[A-Za-z0-9+/=_-]{64,}', '[redacted]', text), flush=True)
+
+
+def install(adb, apk, flags):
+    """Install one fixture APK. A refusal fails at once; only an attempt without any answer is repeated, once."""
+    for _ in range(2):
+        try:
+            answer = subprocess.check_output(adb+['install', *flags, str(apk)], text=True, timeout=INSTALL_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            print(f'adb install {apk.name}: no answer in {INSTALL_TIMEOUT} s', flush=True)
+            report_device(adb)
+            continue
+        if 'Success' not in answer:
+            raise RuntimeError('Fixture installation failed')
+        return
+    raise RuntimeError('Fixture installation hung twice; see the device state above')
 
 
 def collect_receipts(adb, output, names):
@@ -68,8 +119,7 @@ def main():
             apks[0] = args.baseline_apk.resolve(strict=True)
         for index, apk in enumerate(apks):
             flags = ['-r', '-d'] if args.baseline_apk and index == 0 else ['-r']
-            if 'Success' not in run(adb+['install', *flags, str(apk)], timeout=90):
-                raise RuntimeError('Fixture installation failed')
+            install(adb, apk, flags)
         run(adb+['push', str(apks[2]), '/data/local/tmp/fc-app-probe-alpha.apk'])
         selection = 'com.familyconnect.app.AppVpnRuntimeTest'+('#'+args.method if args.method else '#screenSavesRealRoutingAndPendingSelection' if args.visual_only else '')
         if args.method == 'rejection':
@@ -87,9 +137,12 @@ def main():
         else:
             names = ('screen',) if args.visual_only else ('routing', 'automatic', 'screen', 'owner-health', 'package-removal', 'service', 'catalog', 'ui-recovery', 'rejection')
         missing = collect_receipts(adb, output, names)
+        failed = ('OK (1 test)' if args.visual_only or args.method else 'OK (10 tests)') not in result or any(value in result for value in ('FAILURES!!!', 'INSTRUMENTATION_FAILED', 'INSTRUMENTATION_STATUS_CODE: -3', 'INSTRUMENTATION_STATUS_CODE: -4'))
+        if completed.returncode or failed:
+            report_failure(adb, result+completed.stderr)
         if completed.returncode:
             raise RuntimeError('Instrumentation command failed; see instrumentation.log')
-        if ('OK (1 test)' if args.visual_only or args.method else 'OK (10 tests)') not in result or any(value in result for value in ('FAILURES!!!', 'INSTRUMENTATION_FAILED', 'INSTRUMENTATION_STATUS_CODE: -3', 'INSTRUMENTATION_STATUS_CODE: -4')):
+        if failed:
             raise RuntimeError('Per-app routing acceptance failed; see instrumentation.log')
         if missing:
             raise RuntimeError('Missing routing receipts: '+', '.join(missing))
