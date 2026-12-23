@@ -29,8 +29,11 @@ finally:
   peer.stdout.close()
  with (r/'android-consent.log').open('wb') as log:
   try:
-   result=subprocess.run(['adb','logcat','-d','-s','FCConsent:I','*:S'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=20)
+   result=subprocess.run(['adb','logcat','-d','-b','main','-b','events','-s','am_anr:I','am_crash:I','FCConsent:I','*:S'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=20)
    log.write(result.stdout[-65536:])
+   # Which process made Android cover the VPN confirmation, also when the test got past its window.
+   events=[line[:400] for line in result.stdout.decode(errors='replace').splitlines() if any(mark in line for mark in ('am_anr','am_crash','not_responding','observation'))]
+   print('\n'.join(['VPN confirmations and processes that stopped:',*events[-40:]]),flush=True)
   except (OSError,subprocess.TimeoutExpired) as failure:log.write(json.dumps({'capture_error':type(failure).__name__}).encode())
  with (r/'android-awg-crash.log').open('w') as log:
   subprocess.run(['adb','logcat','-d','-b','crash'],stdout=log,stderr=subprocess.STDOUT,timeout=20)

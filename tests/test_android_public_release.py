@@ -487,6 +487,18 @@ def test_consent_diagnostics_are_bounded_and_do_not_dump_view_text_or_material()
     assert 'android-consent.log' in diagnostics
 
 
+def test_consent_answers_a_not_responding_window_of_another_process_only():
+    harness = (ROOT / 'clients/android/app/src/androidTest/java/com/familyconnect/app/AwgRuntimeTest.java').read_text()
+    consent = harness.split('void revokeThroughSystemDialog()', 1)[1].split('void quietNotification()', 1)[0]
+    assert '"android".contentEquals(root.getPackageName()))keepWaiting(root,' in consent
+    waiting = consent.split('void keepWaiting(', 1)[1]
+    assert waiting.index('assertFalse("The tested application stopped responding",') < waiting.index('ACTION_CLICK')
+    assert '"android:id/aerr_wait"' in waiting and 'aerr_close' not in consent
+    assert '", covering="+covering,clicked);' in consent
+    runner = (ROOT / 'pilot/android-awg/run.py').read_text()
+    assert "'am_anr:I','am_crash:I','FCConsent:I','*:S'" in runner
+
+
 def test_runtime_ui_checks_match_retained_async_and_scroll_contracts():
     layout = (ROOT / 'clients/android/app/src/androidTest/java/com/familyconnect/app/DashboardLayoutRuntimeTest.java').read_text()
     audio = (ROOT / 'clients/android/app/src/androidTest/java/com/familyconnect/app/VoiceBubbleRuntimeTest.java').read_text()

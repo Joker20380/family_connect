@@ -85,11 +85,14 @@ public class AwgRuntimeTest {
         consentCommand("am start -W -n "+testPackage+"/"+RevokeVpnActivity.class.getName());
         long until=android.os.SystemClock.elapsedRealtime()+15000;boolean clicked=false;
         int observedRoots=0,systemRoots=0,observedButtons=0,enabledButtons=0;
-        java.util.Set<String> packages=new java.util.TreeSet<>();
+        java.util.Set<String> packages=new java.util.TreeSet<>(),covering=new java.util.TreeSet<>();
         while(android.os.SystemClock.elapsedRealtime()<until&&!clicked){
             java.util.List<android.view.accessibility.AccessibilityNodeInfo> roots=new java.util.ArrayList<>();
             roots.add(automation.getRootInActiveWindow());
-            for(android.view.accessibility.AccessibilityWindowInfo window:automation.getWindows())roots.add(window.getRoot());
+            for(android.view.accessibility.AccessibilityWindowInfo window:automation.getWindows()){
+                android.view.accessibility.AccessibilityNodeInfo root=window.getRoot();roots.add(root);
+                if(root!=null&&"android".contentEquals(root.getPackageName()))keepWaiting(root,String.valueOf(window.getTitle()),covering);
+            }
             for(android.view.accessibility.AccessibilityNodeInfo root:roots)if(root!=null){
                 observedRoots++;
                 if(packages.size()<8&&root.getPackageName()!=null)packages.add(root.getPackageName().toString());
@@ -113,9 +116,18 @@ public class AwgRuntimeTest {
             }
             if(!clicked)Thread.sleep(100);
         }
-        android.util.Log.i("FCConsent","observation clicked="+clicked+" roots="+observedRoots+" system_roots="+systemRoots+" buttons="+observedButtons+" enabled="+enabledButtons+" packages="+packages);
+        android.util.Log.i("FCConsent","observation clicked="+clicked+" roots="+observedRoots+" system_roots="+systemRoots+" buttons="+observedButtons+" enabled="+enabledButtons+" packages="+packages+" covering="+covering);
         if(!clicked)automation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
-        assertTrue("System VPN confirmation not found: roots="+observedRoots+", system_roots="+systemRoots+", buttons="+observedButtons+", enabled="+enabledButtons+", interactive="+power.isInteractive()+", locked="+keyguard.isKeyguardLocked(),clicked);
+        assertTrue("System VPN confirmation not found: roots="+observedRoots+", system_roots="+systemRoots+", buttons="+observedButtons+", enabled="+enabledButtons+", interactive="+power.isInteractive()+", locked="+keyguard.isKeyguardLocked()+", covering="+covering,clicked);
+    }
+    /** On a busy emulator the launcher or System UI can stop responding. Android's window about it hides the confirmation until it is answered. */
+    void keepWaiting(android.view.accessibility.AccessibilityNodeInfo root,String title,java.util.Set<String> covering){
+        String name=title.substring(0,Math.min(title.length(),120));
+        if(covering.size()<4)covering.add(name);
+        for(android.view.accessibility.AccessibilityNodeInfo button:root.findAccessibilityNodeInfosByViewId("android:id/aerr_wait")){
+            assertFalse("The tested application stopped responding",title.contains(context.getApplicationInfo().loadLabel(context.getPackageManager())));
+            android.util.Log.i("FCConsent","not_responding window="+name+" answered="+button.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK));
+        }
     }
     void consentCommand(String command)throws Exception{
         try(ParcelFileDescriptor descriptor=InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(command);

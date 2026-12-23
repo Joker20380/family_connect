@@ -4,9 +4,9 @@
 request that never left the phone in129 and130, and includes everything in130. No131 APK or
 checksum is available yet; keep using129. [Candidate and limits](releases/2026-12-23-android131-candidate.md).
 
-**23 December — beta130 is a source candidate, not released.** It adds the MESH delivery fix,
-detection of frozen transfers and recovery after a network change. No130 APK or checksum is
-available yet; keep using129. [Candidate and limits](releases/2026-12-23-android130-candidate.md).
+**23 December — beta130 is not released.** The APK is signed, but MESH and AWG did not connect in the
+phone check; 131 replaces it. Nothing changes for users; keep using 129.
+[Candidate and check result](releases/2026-12-23-android130-candidate.md).
 
 **23 December — beta129 is PUBLIC / optional catalog10.**
 [Download and update in place](getting-started.en.md). Verified cached AWG/TCP startup,

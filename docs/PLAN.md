@@ -41,11 +41,12 @@ Then a phone check of an AWG start without saved settings. Exact paid descriptor
 catalog and invitations need their own selection.
 [Candidate](releases/2026-12-23-android131-candidate.md).
 
-**REL-ANDROID130-20261223 — BUILT_UNSIGNED; SUPERSEDED by131, do not sign.**
-Android CI for the exact source3ab77fc8 is complete. Gate: downloaded
-unsigned ARM64 APK matches its CI receipt, package/version/API27+/16KiB alignment verified, signed
-locally with the existing67a90d1b certificate, payload unchanged. Phone acceptance, exact paid
-descriptor, public files/catalog/invitations and the PR46 server rollout need their own selection.
+**REL-ANDROID130-20261223 — SIGNED_NOT_PUBLIC; phone acceptance FAILED; SUPERSEDED by 131, do not publish.**
+Signed locally with the existing 67a90d1b certificate, installed over the previous version on one phone.
+Gate not met: MESH and AWG got no server reply (causes open), and in both 129 and 130 the AWG/TCP settings
+request never leaves the phone (fixed in 131). Next: attribution of the MESH and AWG failures, starting with
+a repeat against the restored NL1; 131 has to pass the same phone gate. The exact paid descriptor, public
+files/catalog/invitations and the PR46/PR49 server rollout need their own selection.
 [Candidate and remaining checks](releases/2026-12-23-android130-candidate.md).
 
 **GITHUB-WRITE-HANDOVER-20261223 — invitation SENT; acceptance PENDING.**

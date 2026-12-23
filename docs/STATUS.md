@@ -55,6 +55,20 @@ canonical binding transition and NL2 canary with owned rollback, then actual dat
 Both production gateways still run70e6c0fc with boot enablement restored; NL2 data remains open.
 [Candidate provenance and retained failures](releases/2026-12-23-mesh-boot-recovery.md#canonical-frame-candidate).
 
+**23 December 11:50 UTC — REL-ANDROID130-20261223: SIGNED_NOT_PUBLIC; phone acceptance FAILED, do not publish.**
+Signed 08:01 UTC from the exact CI payload 3d892af9 (source 3ab77fc8, Client builds 51210915134) with the
+existing vault key 67a90d1b; the password was entered only in the local dialog, the key stayed on that
+computer. Signed APK 50523647 bytes, SHA 25370a358ee6f4af27c4ee8d16fdeb487dac66013363d97474b5859c9a76c4cd;
+one signer, schemes v2/v3, separate apksigner verification PASS.
+Installed over the previous version on one API 33 phone, history kept. Four MESH attempts to NL1 at
+09:51–10:10 UTC got no server reply; cause open. They precede the 10:37 UTC reboots below, so that outage
+does not explain them. Two AWG attempts on cached settings got no reply either; cause open. Separate app
+bug in both 129 and 130: the AWG/TCP settings request waits for a lock held by the connection attempt
+itself and never leaves the phone; correction in PR52.
+HTTP/2 and HTTP/3 are in main but not in 130. Superseded by 131 above; 130 was already signed when that entry
+was written. Public/invitation 129 and catalog 10 unchanged.
+[Candidate, signature and phone result](releases/2026-12-23-android130-candidate.md).
+
 **23 December11:35UTC — MESH-BOOT-RECOVERY-20261223: BOOT_FIXED / NL2_DATA_GATE_FAILED.**
 Owner reported MESH down in the admin panel. Both NL hosts rebooted10:37:54/58UTC;
 their accepted MESH units were disabled and had never started in this boot.
@@ -67,6 +81,24 @@ is retained and being attributed; active panel status does not close the data ga
 Public Android129/catalog10 unchanged, phone tests still deferred. No reboot test,
 RU transport repair or sustained MESH stability acceptance.
 [Recovery, evidence and remaining work](releases/2026-12-23-mesh-boot-recovery.md).
+
+**23 December 11:35UTC — SETTINGS-THROUGH-VPN-20261223: AWG/TCP settings request that never left the phone (129,130), SOURCE + SIMULATED_ANDROID only.**
+Since `d0473e20` the settings are requested on their own thread, which needs
+`ControlJournal.OWNER` for its first step, while the connection attempt holds that lock and waits
+for the answer. Both wait until the3s limit and nothing is sent. In published129 and candidate130
+AWG and TCP therefore cannot start on a node without a saved copy in any network, and a saved
+copy is renewed only after a successful connection. The journal of one phone with129 and130
+shows10 of10 requests ending at 3000-3001ms without an HTTP status, while the same server
+answered MESH directly on the same network36s after such a start; a test reproduces it. The saved
+settings now have their own lock, the first settings may take10s instead of3s, and a failed
+refresh no longer hides the real reason of a start from the saved copy. The same change renews
+the settings of the selected node inside a running VPN when they are absent, unusable or older
+than24 hours, for networks where the settings server is out of reach. TLS, device proof,
+signature, node, sequence and denial rules are unchanged. 75 adapter/JVM, 547 Android unit and48
+contract tests pass; the real service passes14 scenarios on simulated Android15. No phone or real
+settings server result; no server, catalog, APK, version or publication change. It does not help
+where the AWG or TCP traffic itself is blocked.
+[Behaviour, checks, limits and field check](releases/2026-12-23-settings-through-vpn.ru.md).
 
 **23 December 01:33UTC — REL-ANDROID130-20261223: BUILT_UNSIGNED; not signed, not public.**
 Version0.1.18-beta130/code130 selected on top of merged PR46 (main1d6d662c): MESH frame delivery,
@@ -97,24 +129,6 @@ Owner-selected employee invited to the main repository with write; pending invit
 independently read back. Direct push without mandatory PR/review replaces the earlier
 fork recommendation. Acceptance/effective write and Windows onboarding remain pending.
 [Access result and Windows instructions](releases/2026-12-23-github-write-access.md).
-
-**23 December 11:35UTC — SETTINGS-THROUGH-VPN-20261223: AWG/TCP settings request that never left the phone (129,130), SOURCE + SIMULATED_ANDROID only.**
-Since `d0473e20` the settings are requested on their own thread, which needs
-`ControlJournal.OWNER` for its first step, while the connection attempt holds that lock and waits
-for the answer. Both wait until the3s limit and nothing is sent. In published129 and candidate130
-AWG and TCP therefore cannot start on a node without a saved copy in any network, and a saved
-copy is renewed only after a successful connection. The journal of one phone with129 and130
-shows10 of10 requests ending at 3000-3001ms without an HTTP status, while the same server
-answered MESH directly on the same network36s after such a start; a test reproduces it. The saved
-settings now have their own lock, the first settings may take10s instead of3s, and a failed
-refresh no longer hides the real reason of a start from the saved copy. The same change renews
-the settings of the selected node inside a running VPN when they are absent, unusable or older
-than24 hours, for networks where the settings server is out of reach. TLS, device proof,
-signature, node, sequence and denial rules are unchanged. 75 adapter/JVM, 547 Android unit and48
-contract tests pass; the real service passes14 scenarios on simulated Android15. No phone or real
-settings server result; no server, catalog, APK, version or publication change. It does not help
-where the AWG or TCP traffic itself is blocked.
-[Behaviour, checks, limits and field check](releases/2026-12-23-settings-through-vpn.ru.md).
 
 **23 December 00:02UTC — REL-ANDROID129-20261223: PUBLIC129 / optional catalog10.**
 Exact source2e802782c1d28f8eaf93d89799933a3eca491af1, Client builds51193785055 Android PASS; downloaded ARM64/API27+
