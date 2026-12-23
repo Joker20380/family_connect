@@ -57,7 +57,8 @@ final class AutomaticNormalEngine implements TunnelEngine {
         ParcelFileDescriptor descriptor=owner.replace(builder);
         startedSeconds=System.currentTimeMillis()/1000;
         // The engine takes its sockets out of the VPN before its first packet; a refusal ends the start.
-        awg=GoBackend.awgTurnOn("fc-auto",ParcelFileDescriptor.dup(descriptor.getFileDescriptor()).detachFd(),settings,owner.service());
+        awg=GoBackend.awgTurnOn("fc-auto",ParcelFileDescriptor.dup(descriptor.getFileDescriptor()).detachFd(),settings,
+            android.text.TextUtils.join(",",config.getInterface().getAddresses()),owner.service());
         if(awg<0)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.INTERNAL);
     }
     public void down() throws Exception {
