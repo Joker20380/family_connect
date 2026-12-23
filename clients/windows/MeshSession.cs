@@ -54,7 +54,8 @@ internal sealed class MeshSession
     {
         // The same packaged anchor that verifies the Friends catalog.
         var anchorPath=Path.Combine(AppContext.BaseDirectory,"update.pub");
-        if(new FileInfo(anchorPath).Length>128)throw new IOException("Invalid packaged anchor");
+        var packaged=new FileInfo(anchorPath);
+        if(!packaged.Exists||packaged.Length>128)throw new IOException("Invalid packaged anchor");
         var anchor=ControlProtocol.Base64(File.ReadAllText(anchorPath).Trim(),true);
         using var identity=Store.FriendsIdentity(sid,false);
         byte[] secret=identity.ExportForProtection(),part=secret.AsSpan(0,64).ToArray();

@@ -254,8 +254,46 @@ jobs:
             restricted-contracts.log
             ${{ runner.temp }}/friends-config-regressions/*.log
             ${{ runner.temp }}/friends-config-regressions/receipt.json
-  windows:
+  windows-mesh-worker:
+    # fc-mesh.exe is cross-built on Linux. The accepted native sources are verified by hashes
+    # over file bytes and POSIX paths, which a Windows checkout does not reproduce.
     needs: scope
+    if: needs.scope.outputs.windows == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.1'
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the Windows MESH worker from the accepted native sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONDONTWRITEBYTECODE=1
+          commit="$(python -c 'import json; print(json.load(open("packaging/linux/native-reference.json"))["commit"])')"
+          git fetch --no-tags --depth=1 origin "$commit"
+          python -m scripts.stage_linux_native --out "$RUNNER_TEMP/mesh-source" | tee "$RUNNER_TEMP/mesh-native-source.json"
+          git init "$RUNNER_TEMP/mesh-xray"
+          git -C "$RUNNER_TEMP/mesh-xray" remote add origin https://github.com/XTLS/Xray-core.git
+          git -C "$RUNNER_TEMP/mesh-xray" fetch --depth=1 origin d2758a023cd7f4174a5a5fa4ff66e487d4342ba0
+          (
+            cd "$RUNNER_TEMP/mesh-source"
+            python -m scripts.build_desktop_mesh --go "$(command -v go)" --xray "$RUNNER_TEMP/mesh-xray" --out "$RUNNER_TEMP/mesh-windows" --os windows
+          )
+          cp "$RUNNER_TEMP/mesh-native-source.json" "$RUNNER_TEMP/mesh-windows/native-source.json"
+          sha256sum "$RUNNER_TEMP/mesh-windows/fc-mesh.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fc-mesh-windows-worker
+          path: ${{ runner.temp }}/mesh-windows/
+          if-no-files-found: error
+  windows:
+    needs: [scope, windows-mesh-worker]
     if: needs.scope.outputs.windows == 'true'
     runs-on: windows-latest
     timeout-minutes: 30
@@ -268,11 +306,15 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fc-mesh-windows-worker
+          path: ${{ runner.temp }}/fc-mesh-windows-worker
       - shell: pwsh
         run: |
           New-Item -ItemType Directory -Force clients/windows/dist | Out-Null
           $log = Join-Path $env:GITHUB_WORKSPACE 'clients/windows/dist/build-check.txt'
-          ./clients/windows/build.ps1 *>&1 | Tee-Object -FilePath $log
+          ./clients/windows/build.ps1 -MeshWorker (Join-Path $env:RUNNER_TEMP 'fc-mesh-windows-worker') *>&1 | Tee-Object -FilePath $log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Defender scan when available
         shell: pwsh
