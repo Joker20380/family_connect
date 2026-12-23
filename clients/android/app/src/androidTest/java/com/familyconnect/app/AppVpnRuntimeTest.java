@@ -166,6 +166,43 @@ public class AppVpnRuntimeTest {
             try{manual.up(ProfileValidator.validate(profile,Transport.AWG));captured("10.78.0.4");refused("manual",ordinary,"1.1.1.1");}finally{manual.down();helper.clean();}
         }finally{receipt("awg-refusal");}
     }
+    /** Android repeats a question once, to the DNS server of the interface that is already gone, and gives up ten seconds after it. */
+    private void answered(String start,AutomaticVpnOwner owner,java.util.concurrent.Callable<VpnHealth.CarrierProbe> tunnel)throws Exception{
+        captured("10.79.0.2");
+        String name="waiting-"+UUID.randomUUID()+".example.com";long asked=SystemClock.elapsedRealtime();
+        var lookup=new java.util.concurrent.FutureTask<>(()->java.util.Arrays.toString(java.net.InetAddress.getAllByName(name)));
+        Thread application=new Thread(lookup,"waiting-application");application.setDaemon(true);application.start();
+        SystemClock.sleep(1000);assertFalse("A blocked phone has no DNS",lookup.isDone());
+        VpnHealth.CarrierProbe probe=tunnel.call();VpnHealth health=new VpnHealth(context,probe);
+        while(!health.check("10.79.0.2")&&SystemClock.elapsedRealtime()-asked<4000)SystemClock.sleep(20);
+        long working=SystemClock.elapsedRealtime();owner.answerWaiting(probe);
+        String answer;try{answer=lookup.get(9,java.util.concurrent.TimeUnit.SECONDS);}catch(java.util.concurrent.ExecutionException unknown){answer="unknown";}catch(java.util.concurrent.TimeoutException silence){answer="silence";}
+        results.put(new JSONObject().put("scope","DNS question asked before the tunnel").put("start",start).put("tunnel_after_ms",working-asked).put("answer",answer).put("answer_after_tunnel_ms",SystemClock.elapsedRealtime()-working));
+        assertTrue(results.toString(),answer.contains("198.19.1.1"));
+    }
+    @Test public void namesAskedBeforeTheTunnelAreAnsweredByIt()throws Exception{
+        org.junit.Assume.assumeTrue("Dedicated fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
+        prepare();AppVpnAndroid everything=new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL));
+        try{
+            for(Transport transport:new Transport[]{Transport.AWG,Transport.TCP}){
+                AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
+                AutomaticNormalEngine engine=new AutomaticNormalEngine(context,owner,transport);
+                try{
+                    owner.open(()->{});
+                    answered(transport.id,owner,()->{engine.up(transport==Transport.AWG?ProfileValidator.validate(AwgRuntimeTest.profile(transport),transport):TcpRuntimeTest.profile());return engine::probeDns;});
+                }finally{engine.down();owner.close();helper.clean();}
+            }
+            // The interface of MESH with another carrier behind it, after a connection that was lost.
+            AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);long[] carrier={0};
+            try{
+                owner.open(()->{});RestrictedTunnelEngine.establishOwnedTun(owner);owner.block();NativeTcp.load(context);
+                answered("mesh interface",owner,()->{
+                    carrier[0]=NativeTcp.start(RestrictedTunnelEngine.establishOwnedTun(owner).getFd(),TcpRuntimeTest.profile(),owner.service());assertTrue(carrier[0]>0);
+                    return (query,budget)->NativeTcp.tcpDns(carrier[0],query,budget);
+                });
+            }finally{if(carrier[0]>0)assertTrue(NativeTcp.stop(carrier[0]));owner.close();helper.clean();}
+        }finally{receipt("waiting-dns");}
+    }
     @Test public void independentUidsUseRealBuildersAndTraffic()throws Exception{
         org.junit.Assume.assumeTrue("Dedicated distinct-UID routing fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
         prepare();AppVpnStore settings=new AppVpnStore(context);AppVpnPolicy previous=settings.read();

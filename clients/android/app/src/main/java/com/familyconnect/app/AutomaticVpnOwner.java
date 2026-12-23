@@ -15,6 +15,7 @@ final class AutomaticVpnOwner {
     private ParcelFileDescriptor tun;
     private Network underlay;
     private final AppVpnAndroid applications;
+    private final WaitingDns waiting=new WaitingDns(android.os.SystemClock::elapsedRealtime);
     AutomaticVpnOwner(Context context) { this(context,new AppVpnAndroid(context,AppVpnPolicy.all())); }
     AutomaticVpnOwner(Context context,AppVpnAndroid applications) { this.context=context;this.applications=applications; }
     void open(Runnable revoked) throws Exception {
@@ -30,7 +31,7 @@ final class AutomaticVpnOwner {
         catch(java.io.IOException unavailable) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE); }
         context.startService(new Intent(context,TcpVpnService.class));
         service=TcpVpnService.ready.get(3,TimeUnit.SECONDS);service.revoked=revoked;
-        replace(builder());
+        block();
     }
     TcpVpnService service() { return service; }
     UnderlayAndroid meshUnderlay() {
@@ -54,13 +55,21 @@ final class AutomaticVpnOwner {
     ParcelFileDescriptor replace(VpnService.Builder builder) throws Exception {
         ParcelFileDescriptor next=applications.establish(builder);
         if(next==null)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.AUTH);
-        ParcelFileDescriptor previous=tun;tun=next;Diagnostics.vpn(context,true);
-        if(previous!=null)previous.close();
+        waiting.finish();
+        synchronized(waiting) { ParcelFileDescriptor previous=tun;tun=next;if(previous!=null)previous.close(); }
+        Diagnostics.vpn(context,true);
         return next;
     }
-    void block() throws Exception { if(service!=null)replace(builder()); }
+    /** Holds all traffic back while there is no tunnel. DNS questions wait for one instead of being lost. */
+    void block() throws Exception { if(service!=null)waiting.listen(replace(builder()).getFileDescriptor()); }
+    /** The tunnel in the current interface works: it answers what applications asked before it. */
+    void answerWaiting(VpnHealth.CarrierProbe tunnel) {
+        ParcelFileDescriptor current=tun;
+        waiting.answer(tunnel,packet->{ synchronized(waiting) { if(tun==current)android.system.Os.write(current.getFileDescriptor(),packet,0,packet.length); } });
+    }
     void close() throws Exception {
-        if(tun!=null) { tun.close();tun=null;Diagnostics.vpn(context,false); }
+        waiting.finish();
+        if(tun!=null) { synchronized(waiting) { tun.close();tun=null; } Diagnostics.vpn(context,false); }
         if(service!=null) { service.revoked=null;service.stopSelf();service.stopped.get(3,TimeUnit.SECONDS);service=null; }
         underlay=null;
     }

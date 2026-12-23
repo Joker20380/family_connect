@@ -353,8 +353,15 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     reviewed_awg_first_packet_source_only_20261223 = {
         'AutomaticNormalEngine.java': '2efa0e5c5737cd831c224a8a23b7cc1ce1cb6ea29b14bce889c9e9c04a5f2e6c',
     }
+    # DNS questions asked before the tunnel wait for it instead of being lost; source only.
+    reviewed_waiting_dns_source_only_20261223 = {
+        'AutomaticConnection.java': 'a80180f86382e1bdb4e08caf57ef6b896c380b3d418518dae2352d2c57861f86',
+        'AutomaticNormalEngine.java': '9db05d1dc35c3cd2e5813cf873c585dc01f4d54b33735300e2d879a596080933',
+        'AutomaticVpnOwner.java': '7f87bc76b51f0b2972754d923155fd77117043090ea5728a3d3b71decf263f1e',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
+    reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)

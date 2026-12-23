@@ -126,6 +126,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         orchestrator.check(deadline);unhealthy=0;nextHealth=0;restrictedHealth=new RestrictedHealthPolicy();
         transferWarning=false;
         if(health==null)health=new VpnHealth(context,applicationUsesVpn?null:candidate::probeDns);
+        owner.answerWaiting(candidate::probeDns);
     }
     void interrupt(ConnectivityOrchestrator.Failure reason) {
         if(reason==ConnectivityOrchestrator.Failure.AUTH)ConnectionService.forgetRequest(context);
