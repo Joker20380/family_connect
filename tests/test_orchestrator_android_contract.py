@@ -93,6 +93,8 @@ def test_questions_asked_before_the_tunnel_stay_in_memory_until_a_checked_tunnel
     assert replace.index('applications.establish(builder)') < replace.index('waiting.finish()') < replace.index('previous.close()')
     close = owner.split('void close()', 1)[1]
     assert close.index('waiting.finish()') < close.index('tun.close()')
+    # Before Android 12 the question about IPv4 follows the answer about IPv6, which may be too late for both networks.
+    assert 'new WaitingDns(android.os.SystemClock::elapsedRealtime,Build.VERSION.SDK_INT<Build.VERSION_CODES.S)' in owner
     assert 'waiting.listen(replace(builder()).getFileDescriptor())' in owner.split('void block()', 1)[1].split('}', 1)[0]
     host = source('AutomaticConnection')
     opened = host.split('public void open(', 1)[1].split('void interrupt(', 1)[0]

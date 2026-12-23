@@ -16,7 +16,7 @@ final class AutomaticVpnOwner {
     private ParcelFileDescriptor tun,replaced;
     private Network underlay;
     private final AppVpnAndroid applications;
-    private final WaitingDns waiting=new WaitingDns(android.os.SystemClock::elapsedRealtime,Build.VERSION.SDK_INT<Build.VERSION_CODES.P);
+    private final WaitingDns waiting=new WaitingDns(android.os.SystemClock::elapsedRealtime,Build.VERSION.SDK_INT<Build.VERSION_CODES.S);
     private enum Stage { OPENING, BLOCKING, TUNNEL }
     private Stage stage=Stage.TUNNEL;
     AutomaticVpnOwner(Context context) { this(context,new AppVpnAndroid(context,AppVpnPolicy.all())); }

@@ -85,8 +85,8 @@ public class WaitingDnsTest {
         answered((query,budget)->{throw new AssertionError("Not a question");},0);
         byte[] dontFragment=good.clone();dontFragment[6]=0x40;keep(dontFragment);answered((query,budget)->echo(query),1);
     }
-    /** Android 8.1 asks for the IPv4 address after the IPv6 one, but not after its network has been replaced. */
-    @Test public void beforeAndroid9OnlyTheIpv4AddressWaits()throws Exception{
+    /** An older Android asks for the IPv4 address after the answer about the IPv6 one, and by then nobody may hear it. */
+    @Test public void beforeAndroid12OnlyTheIpv4AddressWaits()throws Exception{
         byte[] ipv4=question(40000,7,"waiting"),ipv6=question(40001,8,"waiting");int type=ipv6.length-3;ipv6[type]=28;
         keep(ipv6);assertArrayEquals(new byte[]{0,8},Arrays.copyOfRange(answered((query,budget)->echo(query),1).get(0),28,30));
         WaitingDns older=new WaitingDns(now::get,true);

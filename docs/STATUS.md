@@ -5,14 +5,16 @@ Android sends a DNS question to the server that the VPN names at that moment and
 only after five seconds. The blocking interface of Auto and MESH had no DNS behind it, and the AWG
 engine and Xray dropped the packets that they read while still starting. Now the first blocking
 interface names no DNS server, questions asked during a wait stay in memory for up to ten seconds
-until the first checked tunnel answers them (on Android 8.1 only those for an IPv4 address), MESH works
+until the first checked tunnel answers them (before Android 12 only those for an IPv4 address), MESH works
 in the blocking interface itself, and both libraries read the phone only when they can send. Emulators
 of Android 8.1 to 15, 80 starts each before and after: applications still waited over a second after the tunnel worked in 77 and in 4 starts of Auto
 with AWG, in 79 and 5 with TCP, in 80 and 2 of the MESH interface (another tunnel behind it, no Telemost).
 Auto also took a working TCP tunnel on Android 15 for unfinished for three seconds in 9 of 20 starts,
 because the first question of its own check was lost; the check now repeats it (none over 0.8 seconds).
 In TCP a UDP packet in the moment its flow ends can no longer end the application ("send on closed
-channel"). Traffic is blocked from the same moment as before; names of the first fraction of a second
+channel"). A replaced interface stays open until the next replacement: Android 10 took a third one for the
+first by its name and sent all traffic past the VPN (found by the emulator tests, never in a build).
+Traffic is blocked from the same moment as before; names of the first fraction of a second
 use the ordinary DNS, except on Android 9. Access checks, encryption, servers and versions are
 unchanged. All versions up to 132 behave the old way. Not checked on a phone.
 [Causes, figures and phone check](releases/2026-12-23-auto-waiting-dns.ru.md).

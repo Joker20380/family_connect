@@ -41,10 +41,11 @@ final class WaitingDns {
     private Thread reader;
     private FileDescriptor stop,stopped;
     /**
-     * Before version 9 Android makes a new network of every interface, and it asks for the IPv4 address of a name only after
-     * the answer about the IPv6 one. If that answer comes from the tunnel, the network of the question is already gone and
-     * the application is left without the IPv4 address. With {@code ipv4Only} such a phone hears at once that a name has no
-     * IPv6 address, so that the question for the IPv4 one is there when the tunnel begins to answer.
+     * Before version 12 Android asks for the IPv4 address of a name only after the answer about the IPv6 one. If that answer
+     * comes from the tunnel, the second question is too late: version 8.1 has already removed the network that it belongs to,
+     * and the others may still send it to the DNS server of the blocking interface, where nobody is left to answer. With
+     * {@code ipv4Only} such a phone hears at once that a name has no IPv6 address, so that the question for the IPv4 one is
+     * there when the tunnel begins to answer.
      */
     WaitingDns(LongSupplier clock,boolean ipv4Only){this.clock=clock;this.ipv4Only=ipv4Only;}
 
