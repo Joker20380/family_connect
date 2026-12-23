@@ -71,7 +71,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     public void pause(long millis) throws InterruptedException { Thread.sleep(millis); }
     public List<String> configure(List<String> ignored,long deadline) throws Exception {
         orchestrator.check(deadline);starting=false;
-        owner.open(()->{diagnosticActor=ConnectionAttempts.Actor.SYSTEM;interrupt(ConnectivityOrchestrator.Failure.AUTH);},restrictedOnly);ownerOpen=true;
+        owner.open(()->{diagnosticActor=ConnectionAttempts.Actor.SYSTEM;interrupt(ConnectivityOrchestrator.Failure.AUTH);});ownerOpen=true;
         orchestrator.check(deadline);
         if(restrictedOnly)return List.of();
         if(country!=null) {

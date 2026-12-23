@@ -246,7 +246,7 @@ public class AppVpnRuntimeTest {
             for(boolean lost:new boolean[]{false,true}){
                 AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);long[] carrier={0};
                 try{
-                    owner.open(()->{},!lost);if(lost){RestrictedTunnelEngine.establishOwnedTun(owner);owner.block();}NativeTcp.load(context);
+                    owner.open(()->{});owner.hold();if(lost){RestrictedTunnelEngine.establishOwnedTun(owner);owner.block();}NativeTcp.load(context);
                     answered(lost?"mesh interface after a loss":"mesh interface",owner,()->{
                         carrier[0]=NativeTcp.start(RestrictedTunnelEngine.establishOwnedTun(owner).getFd(),TcpRuntimeTest.profile(),owner.service());assertTrue(carrier[0]>0);
                         return (query,budget)->NativeTcp.tcpDns(carrier[0],query,budget);

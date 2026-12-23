@@ -21,9 +21,7 @@ final class AutomaticVpnOwner {
     private Stage stage=Stage.TUNNEL;
     AutomaticVpnOwner(Context context) { this(context,new AppVpnAndroid(context,AppVpnPolicy.all())); }
     AutomaticVpnOwner(Context context,AppVpnAndroid applications) { this.context=context;this.applications=applications; }
-    void open(Runnable revoked) throws Exception { open(revoked,false); }
-    /** {@code waits}: no tunnel follows at once, so the names wait from the beginning, in the only interface. */
-    void open(Runnable revoked,boolean waits) throws Exception {
+    void open(Runnable revoked) throws Exception {
         if(service!=null)throw new IllegalStateException("Owner already open");
         if(VpnService.prepare(context)!=null)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.AUTH);
         ConnectivityManager manager=context.getSystemService(ConnectivityManager.class);
@@ -38,7 +36,7 @@ final class AutomaticVpnOwner {
         service=TcpVpnService.ready.get(3,TimeUnit.SECONDS);service.revoked=revoked;
         // Android 9 looks only at the first interface to see whether the VPN has a DNS server. Named later, it would never
         // be asked, and every name would go past the VPN until the end, so there the names wait from the beginning.
-        if(waits||Build.VERSION.SDK_INT==Build.VERSION_CODES.P)block();
+        if(Build.VERSION.SDK_INT==Build.VERSION_CODES.P)block();
         else { replace(closed());stage=Stage.OPENING; }
     }
     TcpVpnService service() { return service; }
@@ -56,10 +54,10 @@ final class AutomaticVpnOwner {
         catch(java.io.IOException unavailable) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE); }
     }
     /**
-     * The first interface takes all traffic but names no DNS server. Android uses a new server before the interface that
-     * leads to it, and a question of that moment is lost for five seconds. Without one the phone keeps its ordinary DNS
-     * for a fraction of a second longer, and a tunnel that follows at once brings its own. Every other way goes through
-     * {@link #hold}, so that no name leaves the phone while it waits.
+     * The first interface takes all traffic but names no DNS server. Android uses the server of a new VPN before the
+     * interface that leads to it, and a question of that moment is lost for five seconds. Where one interface replaces
+     * another, the server comes last. So the phone keeps its ordinary DNS for a fraction of a second longer: a tunnel that
+     * follows at once brings its own, every other way goes through {@link #hold}, and no name leaves the phone while it waits.
      */
     private VpnService.Builder closed() {
         return service.new Builder().setSession("Family Connect").setMtu(1280)

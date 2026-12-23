@@ -364,6 +364,16 @@ worker. `AutomaticVpnOwner` holds full IPv4/IPv6 routes in the existing TcpVpnSe
 before configuration/startup and across backend cleanup/failure. `AutomaticNormalEngine`
 uses existing AWG JNI/NativeTcp on that same service; it never starts a second
 GoBackend VpnService. New guard establishment precedes old fd closure/backend stop.
+The first guard carries all routes but names no DNS server: when AWG or TCP follows at
+once, names of that fraction of a second still use the ordinary DNS. While Auto waits for
+the settings server, before MESH and after every failure the guard names `10.79.0.1`, and
+`WaitingDns` keeps up to 64 questions in memory for ten seconds until the first checked
+tunnel answers them. On Android 9 the guard names it from the start: a VPN whose first
+interface has no DNS server never gets one there. MESH attaches to that guard instead of
+replacing it. AWG and TCP read the interface only once they can carry its packets; what
+the phone sent earlier waits in the interface. `VpnHealth` repeats the first question of a
+start, because it can leave while Android still replaces the interface.
+[Reason and measurements](releases/2026-12-23-auto-waiting-dns.ru.md).
 RestrictedTunnelEngine uses this owner and shared `wholedevice.OpenCached`; no fake
 loopback control probe is required in Auto. Failed sessions retain a guard until
 DISCONNECT; explicit OS revocation/process death still require platform lockdown
