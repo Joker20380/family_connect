@@ -467,7 +467,8 @@ def test_actual_nginx_handler_matrix(runtime, enabled):
             assert request(frontend, path, 'GET')[0] == 405
             device = runtime['canary']
             challenge = runtime['access'].challenge(device.public_identity, device.wireguard_public_key, 'nl')
-            assert request(frontend, path, body=device.prove_transport_key(challenge['challenge']))[0] == 403
+            status, raw = request(frontend, path, body=device.prove_transport_key(challenge['challenge']))
+            assert status == 400 and json.loads(raw) == {'error': 'stale-proof'}
             for suffix in ('/', '/extra', '-other'):
                 assert request(frontend, path + suffix)[0] == 404
         for target in ('nl', 'nl-amsterdam-3', 'NL-AMSTERDAM-1'):
