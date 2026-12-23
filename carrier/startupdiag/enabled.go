@@ -233,9 +233,24 @@ func Snapshot(ctx context.Context) *Result {
 			copy := *result.LocalStop
 			result.LocalStop = &copy
 		}
+		if result.SeedRoom != nil {
+			copy := *result.SeedRoom
+			result.SeedRoom = &copy
+		}
 		return &result
 	}
 	return nil
+}
+
+// Seed keeps the last observation of the bootstrap room, also after its failure.
+func Seed(ctx context.Context, room SeedRoom) {
+	if record := get(ctx); record != nil {
+		record.mu.Lock()
+		defer record.mu.Unlock()
+		if !record.result.Complete {
+			record.result.SeedRoom = &room
+		}
+	}
 }
 
 func Directory(ctx context.Context, encoded []byte) {

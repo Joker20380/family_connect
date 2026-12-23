@@ -358,6 +358,10 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     reviewed_http_tunnel_source_only_20261223 = {
         'TcpProfile.java': '1bc48698675cb9247410d82b692fb292f5df42253bd9dc3e5b49be0ad66ea91e',
     }
+    # Counts of the MESH bootstrap room in the exported start record; source only.
+    reviewed_seed_room_source_only_20261223 = {
+        'RestrictedStartup.java': '69dfc182c49065b3a21fff87f8caeef5e2814cf1c0dd62527f371ca8d05a51df',
+    }
     reviewed_handlers = {**reviewed_ui109, **reviewed_gateway_selection, **reviewed_android81,
                          **reviewed_gateway_readiness, **reviewed_slow_link_recovery,
                          **reviewed_idle_ack_recovery, **reviewed_signaling_read_diagnostics,
@@ -367,7 +371,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_support_candidate_beta124, **reviewed_support_candidate_beta125,
                          **reviewed_underlay_source_only_20261222, **reviewed_reliability_source_only_20261222,
                          **reviewed_transfer_source_only_20261222,
-                         **reviewed_http_tunnel_source_only_20261223}
+                         **reviewed_http_tunnel_source_only_20261223,
+                         **reviewed_seed_room_source_only_20261223}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',

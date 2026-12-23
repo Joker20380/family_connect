@@ -100,11 +100,53 @@ func (session *lease) Recv(ctx context.Context) ([]byte, error) {
 	}
 }
 
+// audience is a carrier that can tell how much video of others it receives.
+type audience interface {
+	Audience() (tracks, refused, frames uint64)
+}
+
+// seedRoom counts what a waiting device hears in the shared room, so that a
+// missing answer tells an absent gateway from a busy or a silent one.
+type seedRoom struct {
+	requests, replies uint64
+	devices           map[[32]byte]bool
+	answered          bool
+}
+
+func (room *seedRoom) heard(message packet) {
+	if message.kind == 'A' || message.kind == 'S' {
+		room.replies++
+	} else if len(room.devices) < 64 {
+		room.devices[message.client] = true
+	}
+}
+
+func (room *seedRoom) report(ctx context.Context, carrier familysession.PacketEndpoint) {
+	facts := startupdiag.SeedRoom{State: "UNKNOWN", Requests: room.requests, Devices: uint64(len(room.devices)), Replies: room.replies}
+	watched, visible := carrier.(audience)
+	if visible {
+		facts.Tracks, facts.Refused, facts.Frames = watched.Audience()
+	}
+	switch {
+	case room.answered:
+		facts.State = "ANSWERED"
+	case facts.Replies > 0:
+		facts.State = "BUSY"
+	case facts.Tracks > facts.Devices:
+		facts.State = "SILENT"
+	case visible && facts.Refused == 0:
+		facts.State = "ABSENT"
+	}
+	startupdiag.Seed(ctx, facts)
+}
+
 func connectLease(ctx context.Context, carrier familysession.PacketEndpoint) (*lease, error) {
 	session := &lease{carrier: carrier, incoming: make(chan []byte, 16), done: make(chan struct{}), sendMu: &sync.Mutex{}}
 	if _, err := rand.Read(session.client[:]); err != nil {
 		return nil, err
 	}
+	room := &seedRoom{devices: map[[32]byte]bool{}}
+	defer room.report(ctx, carrier)
 	nextOpen := time.Time{}
 	for {
 		if ctx.Err() != nil {
@@ -116,6 +158,7 @@ func connectLease(ctx context.Context, carrier familysession.PacketEndpoint) (*l
 				startupdiag.Failure(ctx, "SEED_ADMISSION", err)
 				return nil, roombroker.Code("seed_unavailable")
 			}
+			room.requests++
 			nextOpen = time.Now().Add(time.Second)
 		}
 		poll, cancel := context.WithDeadline(ctx, nextOpen)
@@ -131,7 +174,11 @@ func connectLease(ctx context.Context, carrier familysession.PacketEndpoint) (*l
 		message, ok := decodePacket(raw)
 		if ok && message.kind == 'A' && message.client == session.client {
 			session.server = message.server
+			room.answered = true
 			return session, nil
+		}
+		if ok {
+			room.heard(message)
 		}
 	}
 }

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/bits"
 	"net"
 	"net/http"
 	"sync"
@@ -170,8 +171,9 @@ type Session struct {
 	connected  chan struct{}
 	connectErr error
 
-	reconnects  atomic.Uint32
-	videoTracks atomic.Int32
+	reconnects    atomic.Uint32
+	videoTracks   atomic.Int32
+	refusedTracks atomic.Uint32
 
 	statsMu          sync.Mutex
 	bytesSent        uint64
@@ -183,6 +185,7 @@ type Session struct {
 	evidence         []Evidence
 	evidenceDropped  uint64
 	mediaStats       MediaStats
+	liveTracks       uint64 // one bit for each track, modulo 64, that carried video
 	queued           *sessiontrace.Fragment
 	written          *sessiontrace.Fragment
 	applicationPongs uint64
@@ -506,6 +509,19 @@ func (s *Session) Stats() Stats {
 	}
 }
 
+// Audience counts what this session has met in the room since it joined: tracks
+// of other participants that carried video, tracks refused above MaxVideoTracks
+// and the frames received.
+func (s *Session) Audience() (tracks, refused, frames uint64) {
+	s.statsMu.Lock()
+	tracks, frames = uint64(bits.OnesCount64(s.liveTracks)), s.mediaStats.FramesReceived
+	s.statsMu.Unlock()
+	if tracks > 0 && s.reassembler.echoed.Load() {
+		tracks-- // The room also returns our own video.
+	}
+	return tracks, uint64(s.refusedTracks.Load()), frames
+}
+
 // Close tears down the session. It is idempotent.
 func (s *Session) Close() error {
 	return s.closeFrom("UPPER_CLOSE")
@@ -708,6 +724,7 @@ func (s *Session) onSubscriberTrack(track *webrtc.TrackRemote, receiver *webrtc.
 		if track.Kind() != webrtc.RTPCodecTypeVideo || track.Codec().MimeType != webrtc.MimeTypeVP8 || s.videoTracks.Add(1) > int32(s.cfg.MaxVideoTracks) {
 			if track.Kind() == webrtc.RTPCodecTypeVideo && track.Codec().MimeType == webrtc.MimeTypeVP8 {
 				s.videoTracks.Add(-1)
+				s.refusedTracks.Add(1)
 			}
 			_ = receiver.Stop()
 			return

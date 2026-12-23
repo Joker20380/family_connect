@@ -5,6 +5,7 @@ import (
 	"errors"
 	"hash/crc32"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/reliablestream"
@@ -45,6 +46,7 @@ type reassembler struct {
 	onData    func([]byte)
 	onMessage func([]byte, sessiontrace.Boundary)
 	selfID    uint32
+	echoed    atomic.Bool
 	now       func() time.Time
 }
 
@@ -64,6 +66,7 @@ func (r *reassembler) ingest(data []byte) {
 	length := binary.BigEndian.Uint32(data[16:20])
 	checksum := binary.BigEndian.Uint32(data[20:24])
 	if sender == r.selfID {
+		r.echoed.Store(true)
 		return
 	}
 	if length > MaxMessageSize || total == 0 || total > maxFragmentsPerMessage || sequence >= total {

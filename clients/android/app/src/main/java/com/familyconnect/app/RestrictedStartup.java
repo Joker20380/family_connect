@@ -23,7 +23,17 @@ final class RestrictedStartup {
         projectFacts(source,safe,"observation");
         projectFacts(source,safe,"local_stop");
         projectBootstrap(source,safe);
+        projectSeedRoom(source,safe);
         return safe;
+    }
+    /** Counts of what the phone met in the shared room while it asked the gateway for a session. */
+    private static void projectSeedRoom(JsonObject source,JsonObject safe){
+        JsonElement input=source.get("seed_room");
+        if(input==null||!input.isJsonObject())return;
+        JsonObject room=input.getAsJsonObject(),output=new JsonObject();
+        code(room,output,"state","ANSWERED|BUSY|SILENT|ABSENT");
+        for(String field:new String[]{"requests","devices","replies","tracks","refused","frames"})RestrictedTrace.number(room,output,field);
+        safe.add("seed_room",output);
     }
     private static void projectBootstrap(JsonObject source,JsonObject safe){
         JsonElement exchanges=source.get("bootstrap_exchanges");
