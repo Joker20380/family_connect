@@ -11,8 +11,12 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 INSTALL_TIMEOUT = 90
-# The runner's own timeline, crashes, and the network decisions of Android around them.
-FAILURE_LOG = re.compile(r'TestRunner|AndroidRuntime|libc |DEBUG|ConnectivityService|NetworkMonitor|resolv|Vpn')
+# The runner's own timeline, crashes, and the network decisions of Android around them, down to its Wi-Fi.
+FAILURE_LOG = re.compile(r'TestRunner|AndroidRuntime|libc |DEBUG|ConnectivityService|NetworkMonitor|resolv|Vpn|'
+                         r'wpa_supplicant|IpClient|IpReachability|DhcpClient|DataNetwork')
+# A test that can run on its own, and the receipt it leaves.
+METHODS = {'rejection': 'rejection', 'rejectedIncludeRecoversThroughScreenServiceAndTraffic': 'ui-recovery',
+           'catalogMatchesCurrentProfileLaunchersNotSystemFlag': 'catalog', 'independentUidsUseRealBuildersAndTraffic': 'routing'}
 
 
 def ask(adb, query):
@@ -83,7 +87,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--gradle', default='gradle')
     parser.add_argument('--visual-only', action='store_true')
-    parser.add_argument('--method', choices=['rejection', 'rejectedIncludeRecoversThroughScreenServiceAndTraffic', 'catalogMatchesCurrentProfileLaunchersNotSystemFlag'])
+    parser.add_argument('--method', choices=METHODS)
     parser.add_argument('--baseline-apk', type=Path)
     args = parser.parse_args()
     if not args.serial.startswith('emulator-') or not args.serial[9:].isdigit():
@@ -132,8 +136,7 @@ def main():
         result = completed.stdout
         (output/'instrumentation.log').write_text(result+completed.stderr)
         if args.method:
-            name = 'rejection' if args.method == 'rejection' else 'ui-recovery' if args.method.startswith('rejected') else 'catalog'
-            names = (name,)
+            names = (METHODS[args.method],)
         else:
             names = ('screen',) if args.visual_only else ('routing', 'automatic', 'screen', 'owner-health', 'package-removal', 'service', 'catalog', 'ui-recovery', 'rejection')
         missing = collect_receipts(adb, output, names)

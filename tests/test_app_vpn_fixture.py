@@ -136,7 +136,8 @@ def test_failed_instrumentation_is_explained_in_the_job_log(monkeypatch, capsys)
     test = 'serviceConnectPendingAndResumeUseDifferentSnapshots'
     log = ['12-23 03:20:00.000 I/chatty  (  1): unrelated']*3
     log += [f'12-23 03:21:{number % 60:02}.000 D/ConnectivityService(  500): event {number}' for number in range(300)]
-    log += [f'12-23 03:22:00.000 E/TestRunner( 900): failed: {test}(com.familyconnect.app.AppVpnRuntimeTest)',
+    log += ['12-23 03:21:59.990 I/wpa_supplicant(  700): wlan0: CTRL-EVENT-DISCONNECTED',
+            f'12-23 03:22:00.000 E/TestRunner( 900): failed: {test}(com.familyconnect.app.AppVpnRuntimeTest)',
             '12-23 03:22:09.000 D/ConnectivityService(  500): after the failure']
     monkeypatch.setattr(module, 'ask', lambda adb, query: '\n'.join(log))
     module.report_failure(['adb'], f"""INSTRUMENTATION_STATUS: test={test}
@@ -150,7 +151,7 @@ INSTRUMENTATION_CODE: -1
 """)
     report = capsys.readouterr().out
     assert report.startswith('INSTRUMENTATION_RESULT:') and 'State timeout: checking [redacted]' in report
-    assert report.count(test) == 2 and 'event 299' in report
+    assert report.count(test) == 2 and 'event 299' in report and 'CTRL-EVENT-DISCONNECTED' in report
     assert 'unrelated' not in report and 'event 100\n' not in report and 'after the failure' not in report
 
 
