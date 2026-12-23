@@ -7,12 +7,16 @@ Then run `python3 -m scripts.check_xhttp --xray /path/to/pinned/xray --client-bi
 
 The driver uses the actual Android bridge's protected dialer and session cleanup,
 with a host stub for `VpnService.protect`; its only permitted destination is the
-lab origin on loopback. No Android device, VPN permission, JNI or TUN is exercised.
+lab origin on loopback. No Android device, VPN permission, JNI or real TUN is exercised:
+`start_test.go` gives the bridge one end of a socket pair instead of the phone's interface.
 The stub is never copied into `pilot/android-awg/build.py` or shipped in an APK.
 
-The builder copies the exact clean pinned checkout and applies the same bounded diagnostic
-patch as Android. It runs `go test -race -count=1 -timeout=90s ./...`; `--tests-only` omits the
+The builder copies the exact clean pinned checkout and applies the same two bounded patches
+as Android, one for diagnostics and one for the TUN inbound. It runs
+`go test -race -count=1 -timeout=90s ./...`; `--tests-only` omits the
 host executable. Tests cover real loopback refusal/reset/timeout and untrusted TLS rejection,
-first-cause retention, session cancellation and exact-handle lookup. No production endpoint,
+first-cause retention, session cancellation and exact-handle lookup. Questions that the phone
+asked before the bridge started have to reach the server, and a UDP flow that ends while its
+application still sends must not crash the process. No production endpoint,
 Android protection/TUN or physical-network acceptance is implied. The Android native builder
-runs this gate automatically and packages the MPL patch with its verified hash.
+runs this gate automatically and packages the MPL patches with their verified hashes.

@@ -36,21 +36,9 @@ with tempfile.TemporaryDirectory(prefix='fc-android-awg-') as temporary:
  xray=temp/'xray'
  checkout('https://github.com/XTLS/Xray-core','d2758a023cd7f4174a5a5fa4ff66e487d4342ba0',xray)
  run('python3',str(ROOT/'pilot/android-tcp/host-check/build.py'),'--core',str(xray),'--output',str(temp/'tcp-diagnostics-check'),'--tests-only')
- run('git','apply','--check',str(ROOT/'pilot/android-tcp/xray-connection-diagnostics.patch'),cwd=xray)
- run('git','apply',str(ROOT/'pilot/android-tcp/xray-connection-diagnostics.patch'),cwd=xray)
- tun=xray/'proxy/tun/tun_android.go';code=tun.read_text().replace('\terr = unix.SetNonblock(fd, true)','\tif err != nil || fd < 3 { return nil, errors.New("invalid Android TUN descriptor") }\n\terr = unix.SetNonblock(fd, true)').replace('\t\t_ = unix.Close(fd)\n','');tun.write_text(code)
- # A TUN inbound has no socket workers. Xray's pinned revision never closes its
- # proxy, leaving gVisor's blocked read alive after the Android descriptor closes.
- # Stop the stack before native fd release so repeated sessions cannot retain VPNs.
- handler=xray/'proxy/tun/handler.go';code=handler.read_text()
- assert 'func (t *Handler) Close()' not in code
- code+='\nfunc (t *Handler) Close() error {\n\tif t.stack == nil { return nil }; err := t.stack.Close(); t.stack = nil; return err\n}\n'
- handler.write_text(code)
- always=xray/'app/proxyman/inbound/always.go';code=always.read_text()
- needle='\terrs = append(errs, h.mux.Close())'
- assert code.count(needle)==1
- code=code.replace(needle,'\tif len(h.workers) == 0 { errs = append(errs, common.Close(h.proxy)) }\n'+needle)
- always.write_text(code)
+ for name in ('xray-connection-diagnostics.patch','xray-tunnel.patch'):
+  run('git','apply','--check',str(ROOT/'pilot/android-tcp'/name),cwd=xray)
+  run('git','apply',str(ROOT/'pilot/android-tcp'/name),cwd=xray)
  source=android/'tunnel/src/main/java';dest=OUT/'java'
  for file in source.rglob('*.java'):
   if file.name in ('AwgQuickBackend.java','RootShell.java','ToolsInstaller.java'):continue
@@ -93,6 +81,8 @@ with tempfile.TemporaryDirectory(prefix='fc-android-awg-') as temporary:
  text=replace(text,'\tdevice := device.NewDevice(probeTun', '\tcarried, err := newRefusingTun(tun, addresses)\n\tif err != nil {\n\t\ttun.Close()\n\t\treturn -1\n\t}\n\tprobeTun := newHealthTun(carried)\n\tdevice := device.NewDevice(probeTun')
  text=replace(text,'TunnelHandle{device: device}', 'TunnelHandle{device: device, health: probeTun, service: vpnService(service)}')
  text=replace(text,'\thandle.device.Close()\n','\thandle.device.Close()\n\thandle.service.release()\n')
+ # Only now can the engine carry the packets that the phone has been sending since the interface exists (health-tun.go).
+ text=replace(text,'\tlogger.Verbosef("Device started")\n','\tlogger.Verbosef("Device started")\n\tprobeTun.start()\n')
  api.write_text(text.replace('github.com/amnezia-vpn/amneziawg-go/', 'github.com/amnezia-vpn/amneziawg-go/v3/'))
  bridge=native/'jni.c';text=bridge.read_text()
  text=replace(text,'#include <stdlib.h>\n','#include <stdint.h>\n#include <stdlib.h>\n')
@@ -141,7 +131,7 @@ with tempfile.TemporaryDirectory(prefix='fc-android-awg-') as temporary:
   hashes[abi]=hashlib.sha256(output.read_bytes()).hexdigest()
  licenses=OUT/'assets/awg-licenses';licenses.mkdir(parents=True)
  shutil.copy2(xray/'LICENSE',licenses/'Xray.txt')
- shutil.copy2(ROOT/'pilot/android-tcp/xray-connection-diagnostics.patch',licenses/'xray-connection-diagnostics.patch')
+ for name in ('xray-connection-diagnostics.patch','xray-tunnel.patch'):shutil.copy2(ROOT/'pilot/android-tcp'/name,licenses/name)
  gvisor=Path(subprocess.check_output(['go','list','-m','-f','{{.Dir}}','gvisor.dev/gvisor'],cwd=native,env=env,text=True).strip());shutil.copy2(gvisor/'LICENSE',licenses/'gVisor.txt')
  shutil.copy2(android/'COPYING',licenses/'Android.txt');shutil.copy2(engine/'LICENSE',licenses/'Engine.txt')
  manifest={'android_revision':ANDROID,'engine_revision':ENGINE,'transport_version':'3.1','engine_patch_sha256':hashlib.sha256((ROOT/'pilot/awg31/patches/0001-refresh-s4-after-tun-read.patch').read_bytes()).hexdigest(),'interface_patch_sha256':hashlib.sha256((ROOT/'pilot/android-awg/awg31-interface.patch').read_bytes()).hexdigest(),'go':'1.26.1','ndk':'28.2.13676358','abis':hashes,'jni_source_sha256':hashlib.sha256(api.read_bytes()).hexdigest(),'public_uapi':False,'root_backend':False,'single_runtime':True,'xray_revision':'d2758a023cd7f4174a5a5fa4ff66e487d4342ba0','tcp_source_sha256':hashlib.sha256((native/'tcp-android.go').read_bytes()).hexdigest(),'tcp_jni_sha256':hashlib.sha256((native/'tcp-jni.c').read_bytes()).hexdigest(),'go_sum_sha256':hashlib.sha256((native/'go.sum').read_bytes()).hexdigest(),'wg_peer_revision':'ecfc5a8d54462e18e13c72173e2623d16d8e25a0'}
@@ -152,6 +142,7 @@ with tempfile.TemporaryDirectory(prefix='fc-android-awg-') as temporary:
  manifest['refuse_tun_sha256']=hashlib.sha256((native/'refuse-tun.go').read_bytes()).hexdigest()
  manifest['go_boottime_patch_sha256']=hashlib.sha256((ROOT/'pilot/android-awg/go-boottime.patch').read_bytes()).hexdigest()
  manifest['tcp_diagnostics_patch_sha256']=hashlib.sha256((ROOT/'pilot/android-tcp/xray-connection-diagnostics.patch').read_bytes()).hexdigest()
+ manifest['tcp_tunnel_patch_sha256']=hashlib.sha256((ROOT/'pilot/android-tcp/xray-tunnel.patch').read_bytes()).hexdigest()
  manifest['source_revision']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
  manifest['builder_sha256']=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
  manifest['ndk']=dict(line.strip().split(' = ',1) for line in (Path(os.environ['ANDROID_NDK_HOME'])/'source.properties').read_text().splitlines() if ' = ' in line)['Pkg.Revision']

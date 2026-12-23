@@ -193,18 +193,37 @@ public class AppVpnRuntimeTest {
         }
         assertEquals("DNS servers of the VPN",expected,servers);
     }
-    /** The first interface names no DNS server: a name of that moment is answered as before the start instead of being lost for five seconds. */
+    private static String named(String start){
+        try{return java.util.Arrays.toString(java.net.InetAddress.getAllByName(start+"-"+UUID.randomUUID()+".example.com"));}catch(java.net.UnknownHostException none){return "unknown";}
+    }
+    /**
+     * The first interface names no DNS server: a name of that moment is answered as before the start instead of being lost for
+     * five seconds. Android 9 would then never ask the DNS of the VPN, so there the names wait from the beginning.
+     */
     private void opening()throws Exception{
         AutomaticVpnOwner owner=new AutomaticVpnOwner(context,new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL)));
         try{
-            owner.open(()->{});captured("10.79.0.2");vpnDns(java.util.List.of());
-            long asked=SystemClock.elapsedRealtime();String answer;
-            try{answer=java.util.Arrays.toString(java.net.InetAddress.getAllByName("opening-"+UUID.randomUUID()+".example.com"));}catch(java.net.UnknownHostException none){answer="unknown";}
-            long elapsed=SystemClock.elapsedRealtime()-asked;
-            results.put(new JSONObject().put("scope","DNS question asked in the first interface").put("answer",answer).put("elapsed_ms",elapsed));
-            assertTrue(results.toString(),elapsed<4500);
-            owner.hold();vpnDns(java.util.List.of("10.79.0.1"));
+            owner.open(()->{});captured("10.79.0.2");
+            if(android.os.Build.VERSION.SDK_INT!=android.os.Build.VERSION_CODES.P){
+                vpnDns(java.util.List.of());
+                long asked=SystemClock.elapsedRealtime();String answer=named("opening");long elapsed=SystemClock.elapsedRealtime()-asked;
+                results.put(new JSONObject().put("scope","DNS question asked in the first interface").put("answer",answer).put("elapsed_ms",elapsed));
+                assertTrue(results.toString(),elapsed<4500);
+                owner.hold();
+            }
+            vpnDns(java.util.List.of("10.79.0.1"));
         }finally{owner.close();helper.clean();}
+    }
+    /** Once a tunnel has followed the first interface, names belong to the DNS behind it, on every version of Android. */
+    private void followed(Transport transport,AutomaticVpnOwner owner,AutomaticNormalEngine engine)throws Exception{
+        owner.open(()->{});engine.up(profile(transport));
+        String answer;int asked=0;long until=SystemClock.elapsedRealtime()+8000;
+        do{answer=named("followed");asked++;}while(!answer.contains("198.19.1.1")&&SystemClock.elapsedRealtime()<until);
+        results.put(new JSONObject().put("scope","DNS question asked after the start").put("start",transport.id).put("answer",answer).put("asked",asked));
+        assertTrue(results.toString(),answer.contains("198.19.1.1"));
+    }
+    private static String profile(Transport transport)throws Exception{
+        return transport==Transport.AWG?ProfileValidator.validate(AwgRuntimeTest.profile(transport),transport):TcpRuntimeTest.profile();
     }
     @Test public void namesAskedBeforeTheTunnelAreAnsweredByIt()throws Exception{
         org.junit.Assume.assumeTrue("Dedicated fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
@@ -214,9 +233,10 @@ public class AppVpnRuntimeTest {
             for(Transport transport:new Transport[]{Transport.AWG,Transport.TCP}){
                 AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
                 AutomaticNormalEngine engine=new AutomaticNormalEngine(context,owner,transport);
+                try{followed(transport,owner,engine);}finally{engine.down();owner.close();helper.clean();}
                 try{
                     owner.open(()->{});owner.hold();
-                    answered(transport.id,owner,()->{engine.up(transport==Transport.AWG?ProfileValidator.validate(AwgRuntimeTest.profile(transport),transport):TcpRuntimeTest.profile());return engine::probeDns;});
+                    answered(transport.id,owner,()->{engine.up(profile(transport));return engine::probeDns;});
                 }finally{engine.down();owner.close();helper.clean();}
             }
             // The interface of MESH with another carrier behind it, after a connection that was lost.

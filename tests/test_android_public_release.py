@@ -362,7 +362,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     reviewed_waiting_dns_source_only_20261223 = {
         'AutomaticConnection.java': '00e3abca798b5864a7e414f523db5892b5a196c86fd7958328faa7858317ef22',
         'AutomaticNormalEngine.java': 'f98278877b254d667665ab990165b917d756e0e26c290af0ebc2705db883394b',
-        'AutomaticVpnOwner.java': 'be5cebfbba38d202a8e99b003c4548359edde9582cfb632c6a55ea1a390e5295',
+        'AutomaticVpnOwner.java': '2430201cd475610065d70f311b3d6db4c4ebaf0ed34a9ce83fe00b2597fc3f02',
         'RestrictedTunnelEngine.java': '6ad9a03891b395c0c78ada6b967c66ebeba470ef69154d9c6f8d94d2966b3b85',
     }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
