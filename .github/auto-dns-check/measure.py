@@ -43,10 +43,19 @@ def tail(path, start):
 def report(log, packets, variant, table):
     """Print the starts of one instrumentation run and add them to the table."""
     shown = 0
+    network, hung = [], False
     for line in log:
         if 'FCSOAK' not in line:
+            # What Android does with its networks during a start, shown only when a question was lost in it.
+            if re.search(r'(Adding|Removing) iface|DNS servers|Dnses|Established by|networkCreate|networkDestroy|networkAddUidRanges|networkRemoveUidRanges|networkAddInterface|networkAddRoute|setResolverConfiguration|resolv_set_nameservers', line):
+                network.append(line[:230])
             continue
+        if 'START ' in line:
+            network, hung = [line[:120]], False
+        if 'RESULT ' in line and hung and variant == 'after':
+            print(*['  NET '+item for item in network[:40]], sep='\n', flush=True)
         if 'HUNG ' in line:
+            hung = True
             print(f'HUNG api={API} variant={variant} '+line.split('HUNG ', 1)[1][:260], flush=True)
             name = re.search(r'name=(\S+)', line)
             if name and shown < 12:
