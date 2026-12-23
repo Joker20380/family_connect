@@ -186,3 +186,37 @@ class OperationSwitch(models.Model):
         permissions = [('control_operations', 'Останавливать и возобновлять synthetic операции')]
         verbose_name = 'ограничитель операций'
         verbose_name_plural = 'ограничитель операций'
+
+
+class ActivitySnapshot(models.Model):
+    """Anonymous connection counts of one node; no device or address is stored."""
+    source = models.CharField(max_length=32)
+    observed_at = models.DateTimeField()
+    imported_at = models.DateTimeField(auto_now_add=True)
+    digest = models.CharField(max_length=64, unique=True)
+    tcp_status = models.CharField(max_length=16)
+    tcp_connections = models.PositiveIntegerField(null=True)
+    tcp_clients = models.PositiveIntegerField(null=True)
+    mesh_status = models.CharField(max_length=16)
+    mesh_active = models.PositiveIntegerField(null=True)
+
+    class Meta:
+        ordering = ['-observed_at', '-pk']
+        default_permissions = ('view',)
+        indexes = [models.Index(fields=['source', 'observed_at'], name='console_activity_source_idx')]
+
+
+class RegionSample(models.Model):
+    """How many current connections came from one city and provider. No address, no device."""
+    source = models.CharField(max_length=32)
+    observed_at = models.DateTimeField()
+    transport = models.CharField(max_length=4)
+    country = models.CharField(max_length=2, blank=True)
+    region = models.CharField(max_length=160, blank=True)
+    city = models.CharField(max_length=160, blank=True)
+    organization = models.CharField(max_length=160, blank=True)
+    clients = models.PositiveIntegerField()
+
+    class Meta:
+        default_permissions = ('view',)
+        indexes = [models.Index(fields=['observed_at'], name='console_region_observed_idx')]
