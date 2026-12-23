@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**23 December20:37UTC — REL-ANDROID132-20261223: TEST_LINK_PUBLIC20:41UTC; not advertised.**
+Version0.1.18-beta132/code132, exact source35a77230: main52b135de (PR50,51,53) plus PR54 head c7fe06a0,
+which the employee merged into main as716c388d. Client builds51409371511 PASS, as are the other
+workflows. Downloaded ARM64 APK matches its CI receipt; signed locally by the existing67a90d1b signer,
+payload unchanged. APK SHA205950630e1a9dd0cbee6ea5b17d4f597a0d925dd516dacd67cfa80122c53716,50568707bytes.
+Owner approved installation and a link for outside testers. Installed over129 on the owner Redmi Note9 Pro
+(Android12): installed bytes match, first-install date kept; no connection test yet. Direct download works;
+invitations and catalog10 still offer129; no paid descriptor. RU nginx has three added download routes.
+[Candidate, review and next steps](releases/2026-12-23-android132-candidate.md).
+
 **23 December 18:45UTC — AWG-START-SLEEP-20261223: three AWG faults of the Android application fixed, SOURCE + EMULATOR only.**
 The first handshake left before `VpnService.protect` and was lost in the application's own tunnel
 (37 of240 starts, five seconds each); now the native start protects its sockets before the first
