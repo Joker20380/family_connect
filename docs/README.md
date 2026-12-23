@@ -1,5 +1,7 @@
 # Documentation
 
+[Windows 0.2.17 · кандидат в исходниках, не выпущен: HTTP/2, HTTP/3 и MESH в клиенте; проверено в Windows CI, настоящий шлюз и настоящий компьютер ещё впереди](releases/2026-12-23-windows-http-mesh.ru.md) · [MESH в Windows](windows-mesh.ru.md).
+
 [OWNER · 23 December, second successor: finite route until24December20:09:59UTC; NL2 MESH loss open](releases/2026-12-23-owner-successor-2.md).
 
 [OWNER · 23 December: finite route until24December13:49:59UTC; scheduled renewal PASS, NL2 MESH latency open](releases/2026-12-23-owner-successor.md).
