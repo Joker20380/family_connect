@@ -1,4 +1,6 @@
-param([switch]$SignedRelease, [string]$SigningThumbprint=$env:FC_SIGNING_THUMBPRINT)
+# -MeshWorker: a directory produced by scripts/build_desktop_mesh.py --os windows from the accepted
+# native sources (the Client builds workflow cross-builds it on Linux). Without it the build has no MESH.
+param([switch]$SignedRelease, [string]$SigningThumbprint=$env:FC_SIGNING_THUMBPRINT, [string]$MeshWorker='')
 $ErrorActionPreference='Stop'
 trap {
     $message=($_.Exception.Message+' at '+$_.InvocationInfo.PositionMessage).Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
@@ -26,9 +28,27 @@ $toolchainBefore=@{}
 foreach($name in $toolchainNames){$toolchainBefore[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
 try { & "$PSScriptRoot/build-tunnel.ps1" -Vendor $vendor }
 finally { foreach($name in $toolchainNames){[Environment]::SetEnvironmentVariable($name,$toolchainBefore[$name],'Process')} }
+$meshHash=''
+if($MeshWorker){
+    # The worker is not reproducible bit for bit, so the application is bound to this exact file:
+    # its SHA-256 becomes build metadata, and the service starts no other worker.
+    $MeshWorker=(Resolve-Path $MeshWorker).Path
+    $meshBinary=Join-Path $MeshWorker 'fc-mesh.exe'
+    $meshManifest=Get-Content (Join-Path $MeshWorker 'build.json') -Raw | ConvertFrom-Json -AsHashtable
+    $meshReference=Get-Content ../../packaging/linux/native-reference.json -Raw | ConvertFrom-Json
+    $meshHash=(Get-FileHash $meshBinary -Algorithm SHA256).Hash.ToLower()
+    if($meshManifest.os -ne 'windows' -or $meshManifest.arch -ne 'amd64' -or $meshManifest.source_digest -ne $meshReference.native_source_digest -or $meshManifest.files['fc-mesh.exe'].sha256 -ne $meshHash){throw 'Unaccepted MESH worker'}
+    $meshVersion=& $meshBinary --version | ConvertFrom-Json
+    Check-Exit
+    if($meshVersion.os -ne 'windows' -or $meshVersion.source_manifest -ne $meshReference.native_source_digest -or $meshVersion.bridge_protocol -ne 1 -or $meshVersion.materials_protocol -ne 1){throw 'MESH worker does not report the accepted sources'}
+    # The test project then also checks this client against the real worker's pipes.
+    $env:FC_MESH_WORKER=$meshBinary
+}
 dotnet run --project Tests/Tests.csproj -c Release
 Check-Exit
-dotnet publish FamilyConnect.csproj -c Release -r win-x64 --self-contained true -o build/publish
+$publish=@('publish','FamilyConnect.csproj','-c','Release','-r','win-x64','--self-contained','true','-o','build/publish')
+if($meshHash){$publish+="-p:MeshWorkerSha256=$meshHash"}
+dotnet @publish
 Check-Exit
 python check_installer_host.py build/publish/FamilyConnect.exe
 Check-Exit
@@ -40,6 +60,14 @@ $expected=@{'xray.exe'='74475d8c4f68dd07bef754e56778eb2a9061e4dfcc954fa008b912a9
 foreach($name in $expected.Keys){if((Get-FileHash "$tcpOutput/$name" -Algorithm SHA256).Hash.ToLower() -ne $expected[$name]){throw "Unaccepted TCP binary: $name"}}
 New-Item -ItemType Directory -Force build/publish/tcp | Out-Null
 Copy-Item "$tcpOutput/*" build/publish/tcp/ -Recurse -Force
+if($MeshWorker){
+    # The worker loads Wintun from its own folder; it gets the same verified copy as the TCP engine.
+    New-Item -ItemType Directory -Force build/publish/mesh | Out-Null
+    Copy-Item $meshBinary,(Join-Path $MeshWorker 'build.json'),(Join-Path $MeshWorker 'dependencies.json'),"$tcpOutput/wintun.dll" build/publish/mesh/
+    Copy-Item (Join-Path $MeshWorker 'licenses') build/publish/mesh/ -Recurse -Force
+    Copy-Item "$tcpOutput/licenses/Wintun.txt" build/publish/mesh/licenses/
+    if((Get-FileHash build/publish/mesh/fc-mesh.exe -Algorithm SHA256).Hash.ToLower() -ne $meshHash){throw 'MESH worker changed during the build'}
+}
 $awgOutput=Join-Path $env:RUNNER_TEMP ('fc-client-awg-'+[guid]::NewGuid().ToString('N'))
 & "$PSScriptRoot/../../pilot/windows-awg/build.ps1" -Output $awgOutput
 Check-Exit

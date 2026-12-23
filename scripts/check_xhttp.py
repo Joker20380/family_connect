@@ -67,7 +67,24 @@ def process(binary, config, root, name, env, listen, datagram=False, capture=Fal
             except subprocess.TimeoutExpired: p.kill(); p.wait(timeout=5)
 
 
-def check(binary, client_binary=None):
+def supplied(configs, label, profile):
+    """A client configuration built by another implementation (the Windows client), for the same profile."""
+    client = json.loads(json.dumps(configs[label]))
+    outbound, = client['outbounds']
+    target, = outbound['settings']['vnext']
+    user, = target['users']
+    stream = outbound['streamSettings']
+    # It must describe this profile and nothing else: a different address, identity, name or
+    # path would make the transfer below prove something about another configuration.
+    if (target['address'], target['port'], user['id']) != (profile['server'], profile['port'], profile['id']) \
+            or stream['network'] != 'xhttp' or stream['security'] != 'tls' or 'sockopt' not in stream \
+            or stream['tlsSettings']['serverName'] != profile['server_name'] \
+            or stream['xhttpSettings'] != {'host':profile['server_name'], 'path':profile['path'], 'mode':profile['mode']}:
+        raise RuntimeError('Supplied client configuration does not describe the lab profile: '+label)
+    return client
+
+
+def check(binary, client_binary=None, client_configs=None):
     class Echo(BaseHTTPRequestHandler):
         def do_POST(self):
             data = self.rfile.read(int(self.headers['Content-Length']))
@@ -105,7 +122,7 @@ def check(binary, client_binary=None):
                 server.pop('routing'); server['outbounds'] = [{'protocol':'freedom'}]
                 with process(binary, server, root, 'origin', env, server_port, datagram=quic):
                     for case in ('valid', 'wrong-name', 'untrusted-cert', 'wrong-id', 'wrong-path'):
-                        client = tcp_config(profile, 'fctcp12345678')
+                        client = supplied(client_configs, label, profile) if client_configs else tcp_config(profile, 'fctcp12345678')
                         client['inbounds'] = [{'listen':'127.0.0.1','port':socks_port,
                             'protocol':'socks','settings':{'auth':'noauth','udp':False}}]
                         outbound = client['outbounds'][0]
@@ -137,6 +154,7 @@ def check(binary, client_binary=None):
                         results[label+' '+case] = success if case == 'valid' else not success
                         if not results[label+' '+case]: raise RuntimeError('XHTTP acceptance failed: '+label+' '+case)
             results['payload_bytes_each_direction'] = len(payload)
+            if client_configs: results['client_configurations'] = 'supplied'
             results['xray_sha256'] = hashlib.sha256(binary.read_bytes()).hexdigest()
     finally:
         echo.shutdown(); echo.server_close(); thread.join(timeout=2)
@@ -147,5 +165,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--xray', required=True, type=Path)
     parser.add_argument('--client-binary', type=Path, help='Optional host-built Android bridge test driver')
+    parser.add_argument('--client-configs', type=Path, help='Optional JSON of client configurations per variant, built by '
+                        'another implementation (Windows: clients/windows/Tests --windows-http-configs)')
     args = parser.parse_args()
-    print(json.dumps(check(args.xray.resolve(), args.client_binary.resolve() if args.client_binary else None), indent=2))
+    if args.client_binary and args.client_configs: parser.error('--client-binary renders its own configuration')
+    configs = json.loads(args.client_configs.read_text(encoding='utf-8')) if args.client_configs else None
+    if configs is not None and set(configs) != {kind.split('-')[2]+'/'+mode for kind, mode in VARIANTS}:
+        parser.error('--client-configs must hold exactly the supported variants')
+    print(json.dumps(check(args.xray.resolve(), args.client_binary.resolve() if args.client_binary else None, configs), indent=2))

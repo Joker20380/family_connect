@@ -50,10 +50,28 @@ def test_linux_does_not_advertise_a_nonexistent_media_backend():
 
 def test_windows_does_not_advertise_a_nonexistent_media_backend():
     ui = (ROOT / 'clients/windows/MainForm.cs').read_text()
+    # TCP REALITY and AWG are the only transports listed unconditionally.
     assert 'mode.Items.AddRange(new object[]{"TCP REALITY","AWG 3.1"})' in ui
+    # Every other entry comes from one place, and only on the service's word.
+    assert ui.count('mode.Items.Add(') == 1 and 'mode.Items.Add(TransportChoice.Name(key))' in ui
+    assert 'TransportChoice.Offered(http2Ready,http3Ready,meshAvailable,state,transport)' in ui
+    assert 'if(action.Action=="status"){http2Ready=reply.Http2Ready;http3Ready=reply.Http3Ready;meshAvailable=reply.MeshAvailable;}' in ui
+    choice = (ROOT / 'clients/windows/Core/TransportChoice.cs').read_text()
+    assert 'var list = new List<string> { "tcp", "awg" };' in choice
+    assert 'if (mesh || (live && transport == "mesh")) list.Add("mesh");' in choice
+    assert choice.count('list.Add(') == 3 and 'telemost' not in choice.lower() and 'telemost' not in ui.lower()
     broker = (ROOT / 'clients/windows/Broker.cs').read_text()
     assert 'case "connect-awg":' in broker and 'case "connect-tcp":' in broker
     assert 'case "connect-mesh":' not in broker and 'case "connect-telemost":' not in broker
+    # MESH is a Friends action. The service offers it only with the worker this build was bound
+    # to at build time, and refuses to start anything else.
+    assert broker.count('MeshAvailable:MeshEngine.Installed') == 1
+    assert 'if(!MeshEngine.Installed)return new(false,"off",Error:"mesh-engine-missing");' in broker
+    engine = (ROOT / 'clients/windows/MeshEngine.cs').read_text()
+    assert 'TcpEngine.Verified(folder,Executable,Pinned)' in engine and '"MeshWorkerSha256"' in engine
+    project = (ROOT / 'clients/windows/FamilyConnect.csproj').read_text()
+    assert '<AssemblyMetadata Include="MeshWorkerSha256" Value="$(MeshWorkerSha256)" />' in project
+    assert '<MeshWorkerSha256>' not in project
 
 
 def test_presentation_never_becomes_a_wire_protocol_or_persistence_migration():

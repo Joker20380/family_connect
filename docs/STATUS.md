@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-**23 December 23:55UTC — MESH-PRIVACY-20261223: the conference service can no longer read whose call it is, SOURCE + LOCAL STAND only.**
+**23 December 23:50UTC — MESH-PRIVACY-20261223: the conference service can no longer read whose call it is, SOURCE + LOCAL STAND only.**
 The content of MESH was always inside TLS, but participants were called "Family …", tracks began with
 `fc-` and every packet opened with `FCB1` or `FRS1`. Now each participant is «Гость», the names of tracks
 are random and everything we send is sealed once more with a key of the room (AES-128-GCM, secrets that
@@ -11,6 +11,25 @@ addresses, time, number of participants, volume and that the video is no picture
 certificates, deadlines, speed and versions are unchanged. Servers first, then the application. Not checked
 with the real Telemost or a phone.
 [What is visible, compatibility and rollout](releases/2026-12-23-mesh-privacy.ru.md).
+
+**23 December 23:05 UTC — WIN-HTTP-MESH-20261223: Windows 0.2.17 with HTTP/2, HTTP/3 and MESH is MERGED to main; not built from main, signed or released.**
+Owner accepted PR 56 (head `18f25d28`) and approved publication to all Windows users on 24 December. Code review found
+eight reliability faults in the new modes, all open; none is a security fault or changes AWG, TCP or Auto. Before
+publication: Client builds on the merge commit, the downloaded installer checked, release `windows-v0.2.17`, catalog 13.
+Employee request: rework the Windows client, HTTP protocols and MESH first. Exact source `ffd5cb06`, branch
+`claude/project-thread-03k9f6`, PR 56. Signed activation version 3 with one protected slot
+per user for HTTP/2 and one for HTTP/3, and a fallback from HTTP/3 to HTTP/2. The LocalSystem service runs the
+accepted `fc-mesh.exe` (same native sources as Linux) and owns the Windows address, routes, DNS, recovery and
+cleanup. The window lists a mode when its profile or the worker is present. Windows CI: XHTTP data through
+Wintun for h2 and h3 in both modes and HTTP profile sessions through the service PASS (51452447991); MESH
+session pilot through the service 11/11 PASS with a stand-in worker (51452448111); the real worker is built
+from the accepted sources, checked against the client's pipes and packaged, and the 0.2.17 installer installs,
+reinstalls and uninstalls (51452447969). NOT run: any production gateway from Windows, the real worker's own
+tunnel, a person at a real Windows computer, sleep and network change. 0.2.17 exists as source and as a CI
+artifact only: unsigned, installed nowhere, not public. Public Windows stays 0.2.16; `updates/windows.json`
+and the invitation page are unchanged. Two findings are recorded and not fixed here: the accepted MESH worker
+exits instead of reporting a refused dial, and a process's own .NET interface list keeps a removed adapter.
+[Report, checks, limits and rollback](releases/2026-12-23-windows-http-mesh.ru.md) · [MESH on Windows](windows-mesh.ru.md).
 
 **23 December 22:45UTC — AUTO-WAITING-DNS-20261223: no more 5 to 10 seconds without DNS after Auto or MESH connects, SOURCE + EMULATOR only.**
 Android sends a DNS question to the server that the VPN names at that moment and repeats a lost one
@@ -37,15 +56,15 @@ The local panel gained live connections, regional/network analytics and the look
 container was replaced, the previous one is kept stopped. Addresses are not stored; city totals are kept
 180 days without a device link (owner decision). Full suite331 pass,3 failures identical on the old image.
 No city rows yet: nobody used AWG or TCP during the check. Paused HA-02 pins the old console image and
-needs rebinding before it resumes. Laptop support is a separate task, below.
+needs rebinding before it resumes.
 [Record and rollback](releases/2026-12-23-panel-analytics.md).
 
-**23 December22:25UTC — OWNER-SUPPORT-RESUME-20261223: NOT COMPLETED; laptop support is still stopped.**
-Down since the8 December reboot. With owner approval the NL1 mailbox was restarted (active in6.8s, no errors) and
-accepted a new generation, then the laptop refused before start: LEGACY_UNCERTAINTY_LOST, because85 of2506 retained
-markers are empty files of4 December. No marker was removed; the NL1 generation is closed again. The tool change
-approved on24 December is ready and qualified (50d9c391, branch only), NOT APPLIED; applying it needs owner approval. The mailbox also hit TasksMax=64 at19:05–19:26UTC.
-[Cause and next step](releases/2026-12-23-owner-support-boot-resume.md).
+**23 December23:33UTC — OWNER-SUPPORT-RESUME-20261223: COMPLETE; laptop support is running.**
+Down since the8 December reboot. The fixed tool (50d9c391, branch `fix/support-resume-empty-markers`) started it as
+`ha02-forward-20261224-boot02`; the independent observer accepts it and notifications finish successfully. All2506
+earlier markers, including85 empty ones, are unchanged. NL1 mailbox was not restarted this time. **Each laptop reboot
+still needs a new linked resume.** Message delivery not tested; the mailbox TasksMax=64 refusals and marker growth stay open.
+[Attempts, fix and result](releases/2026-12-23-owner-support-boot-resume.md).
 
 **23 December20:37UTC — REL-ANDROID132-20261223: TEST_LINK_PUBLIC20:41UTC; not advertised.**
 Version0.1.18-beta132/code132, exact source35a77230: main52b135de (PR50,51,53) plus PR54 head c7fe06a0,
