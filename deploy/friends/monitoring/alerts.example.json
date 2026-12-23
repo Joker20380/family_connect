@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "channels": [
+    {"type": "telegram", "token": "", "chat_id": ""},
+    {"type": "ntfy", "server": "https://ntfy.sh", "topic": "", "token": ""}
+  ]
+}

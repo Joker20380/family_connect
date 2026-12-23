@@ -16,8 +16,10 @@ def baseline(tmp_path):
         copied = stage / source
         copied.parent.mkdir(parents=True, exist_ok=True)
         copied.write_bytes((ROOT / source).read_bytes())
-    subprocess.run(['git', 'apply', '--reverse', str(ROOT / 'deploy/friends/technical-metadata-runtime.patch')],
-                   cwd=stage, check=True, capture_output=True)
+    # Later reviewed deltas come off first, so the pinned serving bytes stay the reference.
+    for delta in ('configuration-reply-runtime.patch', 'technical-metadata-runtime.patch'):
+        subprocess.run(['git', 'apply', '--reverse', str(ROOT / 'deploy/friends' / delta)],
+                       cwd=stage, check=True, capture_output=True)
     with zipfile.ZipFile(path, 'w') as archive:
         for member, source in EXISTING.items():
             raw = (stage / source).read_bytes()

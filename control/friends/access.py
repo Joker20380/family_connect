@@ -13,6 +13,8 @@ from device_identity.device import _decode,verify_transport_key_proof
 CHALLENGE_TTL = 100
 
 class Rejected(ValueError):pass
+class Stale(Rejected):"""This proof can no longer be used; a new challenge repairs it. The access itself was not refused."""
+class Busy(Rejected):"""Too many unanswered challenges. They expire by themselves, so the access was not refused either."""
 
 class Access:
  def __init__(self,path,clock=time.time):self.path=Path(path);self.clock=clock
@@ -64,7 +66,7 @@ CREATE TABLE challenges(nonce TEXT PRIMARY KEY, device TEXT NOT NULL, public TEX
      invite=self.code_hash(invitation);grant=db.execute('SELECT * FROM invites WHERE hash=?',(invite,)).fetchone()
      if grant is None or grant['revoked'] or grant['device'] is not None:raise Rejected()
    db.execute('DELETE FROM challenges WHERE expires<=?',(now,))
-   if db.execute('SELECT COUNT(*) FROM challenges WHERE device=? AND used=0',(device,)).fetchone()[0]>=8:raise Rejected()
+   if db.execute('SELECT COUNT(*) FROM challenges WHERE device=? AND used=0',(device,)).fetchone()[0]>=8:raise Busy()
    nonce=base64.b64encode(secrets.token_bytes(32)).decode()
    db.execute('INSERT INTO challenges VALUES (?,?,?,?,?,?,?,0)',(hashlib.sha256(nonce.encode()).hexdigest(),device,public_identity,wireguard_public_key,purpose,invite,now+CHALLENGE_TTL))
   return {'challenge':nonce,'expires_at':now+CHALLENGE_TTL,'audience':'family-connect/enrollment/v1'}
@@ -72,7 +74,7 @@ CREATE TABLE challenges(nonce TEXT PRIMARY KEY, device TEXT NOT NULL, public TEX
   device=verify_transport_key_proof(proof,expected_challenge=proof['challenge']);now=int(self.clock());nonce=hashlib.sha256(proof['challenge'].encode()).hexdigest()
   with self.db() as db:
    challenge=db.execute('SELECT * FROM challenges WHERE nonce=?',(nonce,)).fetchone()
-   if challenge is None or challenge['used'] or challenge['expires']<=now or challenge['purpose']!=purpose or challenge['device']!=device or challenge['public']!=proof['public_identity'] or challenge['wg']!=proof['wireguard_public_key']:raise Rejected()
+   if challenge is None or challenge['used'] or challenge['expires']<=now or challenge['purpose']!=purpose or challenge['device']!=device or challenge['public']!=proof['public_identity'] or challenge['wg']!=proof['wireguard_public_key']:raise Stale()
    row=db.execute('SELECT * FROM devices WHERE device=?',(device,)).fetchone()
    if row is None:
     if purpose!='activate':raise Rejected()
@@ -86,6 +88,10 @@ CREATE TABLE challenges(nonce TEXT PRIMARY KEY, device TEXT NOT NULL, public TEX
    from .support_ids import registered
    if purpose!='support':registered(db,device)
    return {'device':device,'public_key':row['wg'],'tcp_id':row['tcp']}
+ def allowed(self,device):
+  """Later work for an answered request must not outlive a revocation."""
+  with self.db() as db:row=db.execute('SELECT revoked FROM devices WHERE device=?',(device,)).fetchone()
+  return row is not None and not row['revoked']
  def status(self,proof):
   """Authenticated read-only recovery query. Never consumes an invitation."""
   device=verify_transport_key_proof(proof,expected_challenge=proof['challenge']);now=int(self.clock());nonce=hashlib.sha256(proof['challenge'].encode()).hexdigest()

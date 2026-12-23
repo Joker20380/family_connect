@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "server": "https://185.251.89.19:8443",
+  "identity": "/var/lib/family-connect-vpn-monitor/identity",
+  "anchor": "/opt/apps/family_connect/monitoring/source/clients/android/app/src/main/assets/control-anchor.pub",
+  "gateways": ["nl-amsterdam-1", "nl-amsterdam-2"],
+  "programs": {
+    "xray": "/opt/apps/family_connect/monitoring/native/xray",
+    "awg": "/opt/apps/family_connect/monitoring/native/awg",
+    "amneziawg-go": "/opt/apps/family_connect/monitoring/native/amneziawg-go"
+  },
+  "commands": {},
+  "certificates": {"сервера настроек": "185.251.89.19:8443"},
+  "catalogs": {
+    "Android": "https://raw.githubusercontent.com/Joker20380/family_connect/main/updates/android-friends-v2.json",
+    "Linux": "https://raw.githubusercontent.com/Joker20380/family_connect/main/updates/pilot.json",
+    "Windows": "https://raw.githubusercontent.com/Joker20380/family_connect/main/updates/windows.json"
+  },
+  "deadlines": {"OWNER": "2026-12-23T20:09:59+00:00"}
+}
