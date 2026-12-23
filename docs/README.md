@@ -1,5 +1,7 @@
 # Documentation
 
+[OWNER · 23 December, second successor: finite route until24December20:09:59UTC; NL2 MESH loss open](releases/2026-12-23-owner-successor-2.md).
+
 [OWNER · 23 December: finite route until24December13:49:59UTC; scheduled renewal PASS, NL2 MESH latency open](releases/2026-12-23-owner-successor.md).
 
 [Android132 · кандидат в исходниках: AWG подключается сразу, DNS после запуска и сон телефона, скорость и диагностика MESH, правки130 и131; APK ещё не принят и не подписан](releases/2026-12-23-android132-candidate.md).
