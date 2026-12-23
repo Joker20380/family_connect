@@ -109,7 +109,7 @@ public class AutoDnsSoakTest {
             List<Lookup> slow=new ArrayList<>(window);slow.addAll(blocked);int told=0;
             for(Lookup lookup:slow)if(lookup.took()>2000&&told++<12)note("HUNG mode="+mode+" number="+number+" name="+lookup.name+" asked_ms="+(lookup.began-before)+" routed_ms="+(routed.get()-before)+" up_ms="+(up-before)+" took_ms="+lookup.took()+" answer="+lookup.answer.replace(' ','_'));
             note("RESULT mode="+mode+" number="+number+" connected="+connected+" routed_ms="+(routed.get()-before)+" up_ms="+(up-before)+" fresh="+fresh+" repeated="+repeated
-                +part("early",window)+part("blocked",blocked)+" waiting="+waiting+" later_ms="+later.toString().replace(" ",""));
+                +" waiting="+waiting+" later_ms="+later.toString().replace(" ","")+part("early",window)+part("blocked",blocked));
         }catch(Exception failed){note("RESULT mode="+mode+" number="+number+" error="+failed.getClass().getSimpleName()+":"+failed.getMessage());}
         finally{
             asking.set(false);
