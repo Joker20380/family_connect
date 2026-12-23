@@ -1,5 +1,5 @@
 """Temporary, never merged: run AutoDnsSoakTest of two builds on one emulator and print what became of the names."""
-# Eight Android versions, two passes of each build.
+# Eight Android versions, two passes of each build. Third run: with the first packets kept until AWG and TCP carry them.
 import collections
 import importlib.util
 from pathlib import Path
@@ -63,7 +63,7 @@ def report(log, packets, variant, table):
                 print(*['    '+packet[:170] for packet in packets if name.group(1) in packet][:6], sep='\n', flush=True)
         elif 'RESULT ' in line:
             text = line.split('RESULT ', 1)[1]
-            print(f'RESULT api={API} variant={variant} '+text[:700], flush=True)
+            print(f'RESULT api={API} variant={variant} '+text[:1600], flush=True)
             fields = dict(item.split('=', 1) for item in text.split() if '=' in item)
             table[fields.get('mode', '?'), variant].append(fields)
 
@@ -78,6 +78,8 @@ def summary(table):
                 text += f' {part}{suffix}={sum(int(row.get(part+suffix, 0)) for row in good)}'
             took = sorted(int(value) for row in good for value in row.get(part+'_ms', '[]').strip('[]').split(',') if value)
             text += f' {part}_longest={took[-3:]}'
+        later = sorted(int(value) for row in good for value in row.get('later_ms', '[]').strip('[]').split(',') if value)
+        text += f' later={len(later)} later_over_1000={sum(value > 1000 for value in later)} later_longest={later[-5:]}'
         text += f' starts_with_hung={sum(any(int(row.get(part+"_hung", 0)) for part in PARTS) for row in good)}'
         for name in ('fresh', 'repeated'):
             text += f' {name}={[row.get(name) for row in good]}'
