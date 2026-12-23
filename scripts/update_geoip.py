@@ -42,7 +42,7 @@ def atomic_json(path, value):
 def download(kind, version, destination, opener):
     url = f'https://download.db-ip.com/free/dbip-{kind}-lite-{version}.mmdb.gz'
     compressed = destination.with_suffix('.gz')
-    request = urllib.request.Request(url, headers={'User-Agent': 'FamilyConnect-GeoIP-Updater/1.0 (+https://github.com/Joker20380/family_connect)'})
+    request = urllib.request.Request(url, headers={'User-Agent': 'geoip-updater/1.0'})
     with opener.open(request, timeout=30) as response, compressed.open('xb') as output:
         if not response.url.startswith('https://download.db-ip.com/'):
             raise ValueError('Unexpected download origin')

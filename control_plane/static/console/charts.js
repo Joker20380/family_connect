@@ -4,7 +4,7 @@
   document.querySelectorAll('[data-epoch]').forEach(element => { element.textContent = formatTime(Number(element.dataset.epoch)) + ' UTC'; });
   if (!source) return;
   const charts = JSON.parse(source.textContent);
-  const colors = ['#2ed1c5', '#68a9ff', '#f0c778'];
+  const colors = ['#3fb592', '#c98a2b', '#5b8fd6'];
   const namespace = 'http://www.w3.org/2000/svg';
   function node(name, attrs, text) {
     const element = document.createElementNS(namespace, name);
@@ -25,9 +25,12 @@
     const data = charts[Number(container.dataset.chart)];
     const available = data.points.filter(point => data.series.some(series => Number.isFinite(point[series.key])));
     if (!available.length) { container.textContent = 'Нет измерений за выбранный период'; container.classList.add('empty'); return; }
+    const gap = data.gap || 300;
     const width = Math.max(280, container.clientWidth), height = 250, left = 70, right = 14, top = 20, bottom = 36;
     const start = data.points[0].at, end = data.points[data.points.length - 1].at;
-    const maximum = Math.max(1, ...available.flatMap(point => data.series.map(series => point[series.key] || 0))) * 1.1;
+    const highest = Math.max(1, ...available.flatMap(point => data.series.map(series => point[series.key] || 0)));
+    // Whole connections need whole axis labels.
+    const maximum = data.unit === 'подкл.' ? Math.ceil(highest / 4) * 4 : highest * 1.1;
     const horizontal = epoch => left + (epoch - start) / Math.max(1, end - start) * (width - left - right);
     const vertical = value => height - bottom - value / maximum * (height - top - bottom);
     const svg = node('svg', {viewBox: `0 0 ${width} ${height}`, role: 'group', tabindex: '0', 'aria-label': data.title + ' · стрелки влево/вправо для выбора измерения'});
@@ -37,7 +40,7 @@
       svg.append(node('text', {x: left - 10, y: position + 3, 'text-anchor': 'end'}, format(value, data.unit)));
       const epoch = start + (end - start) * index / 4;
       svg.append(node('text', {x: horizontal(epoch), y: height - 10, 'text-anchor': index === 0 ? 'start' : index === 4 ? 'end' : 'middle'},
-        new Date(epoch * 1000).toLocaleTimeString('ru-RU', {timeZone: 'UTC', hour: '2-digit', minute: '2-digit'})));
+        new Date(epoch * 1000).toLocaleString('ru-RU', end - start > 172800 ? {timeZone: 'UTC', day: '2-digit', month: '2-digit'} : {timeZone: 'UTC', hour: '2-digit', minute: '2-digit'})));
     }
     data.series.forEach((series, index) => {
       let path = '', previous = null;
@@ -45,15 +48,15 @@
         const value = point[series.key];
         if (!Number.isFinite(value)) { previous = null; return; }
         const next = data.points[pointIndex + 1];
-        const connectedBefore = previous !== null && point.at - previous <= 300;
-        const connectedAfter = next && Number.isFinite(next[series.key]) && next.at - point.at <= 300;
+        const connectedBefore = previous !== null && point.at - previous <= gap;
+        const connectedAfter = next && Number.isFinite(next[series.key]) && next.at - point.at <= gap;
         if (!connectedBefore && !connectedAfter) {
           svg.append(node('circle', {cx: horizontal(point.at), cy: vertical(value), r: 3, fill: colors[index]}));
         }
-        path += (previous !== null && point.at - previous <= 300 ? ' L' : ' M') + horizontal(point.at) + ',' + vertical(value);
+        path += (previous !== null && point.at - previous <= gap ? ' L' : ' M') + horizontal(point.at) + ',' + vertical(value);
         previous = point.at;
       });
-      svg.prepend(node('path', {d: path, stroke: colors[index], class: 'chart-line'}));
+      svg.prepend(node('path', {d: path, stroke: colors[index], color: colors[index], class: 'chart-line'}));
     });
     let selected = data.points.length - 1;
     const marker = node('line', {x1: horizontal(data.points[selected].at), x2: horizontal(data.points[selected].at), y1: top, y2: height - bottom, class: 'axis'});

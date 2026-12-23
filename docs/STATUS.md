@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-**23 December 21:40UTC — AUTO-WAITING-DNS-20261223: no more 5 to 10 seconds without DNS after Auto or MESH connects, SOURCE + EMULATOR only.**
+**23 December 22:45UTC — AUTO-WAITING-DNS-20261223: no more 5 to 10 seconds without DNS after Auto or MESH connects, SOURCE + EMULATOR only.**
 Android sends a DNS question to the server that the VPN names at that moment and repeats a lost one
 only after five seconds. The blocking interface of Auto and MESH had no DNS behind it, and the AWG
 engine and Xray dropped the packets that they read while still starting. Now the first blocking
@@ -18,6 +18,16 @@ Traffic is blocked from the same moment as before; names of the first fraction o
 use the ordinary DNS, except on Android 9. Access checks, encryption, servers and versions are
 unchanged. All versions up to 132 behave the old way. Not checked on a phone.
 [Causes, figures and phone check](releases/2026-12-23-auto-waiting-dns.ru.md).
+
+**23 December21:55UTC — PANEL-ANALYTICS-20261223: INSTALLED on the owner laptop only.**
+The local panel gained live connections, regional/network analytics and the look of the Android application; a new read-only
+90-second timer counts TCP/MESH and city totals. Source e07569e1, console image1cf6da9f; only the console
+container was replaced, the previous one is kept stopped. Addresses are not stored; city totals are kept
+180 days without a device link (owner decision). Full suite331 pass,3 failures identical on the old image.
+No city rows yet: nobody used AWG or TCP during the check. Paused HA-02 pins the old console image and
+needs rebinding before it resumes. Found, not fixed: laptop support service failed since the8 December
+reboot; its start authority belongs to an earlier boot, NL1 is ready for the documented resume, not run yet.
+[Record and rollback](releases/2026-12-23-panel-analytics.md).
 
 **23 December20:37UTC — REL-ANDROID132-20261223: TEST_LINK_PUBLIC20:41UTC; not advertised.**
 Version0.1.18-beta132/code132, exact source35a77230: main52b135de (PR50,51,53) plus PR54 head c7fe06a0,

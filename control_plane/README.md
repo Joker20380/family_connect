@@ -1,5 +1,12 @@
 # CONTROL-PLANE · русская локальная панель и наблюдаемость
 
+## Кто онлайн и аналитика · 23 декабря 2026
+
+`/live/` и `/analytics/` доступны с правом `view_inventorysnapshot`. `monitor_activity.py` раз в 90 секунд читает
+серверы через SSH, превращает адреса в суммы по городам и передаёт их команде `import_activity`, которая
+отклоняет документы с лишними полями, в том числе с адресами. Шаблоны служб: `activity.service.in`, `activity.timer`.
+[Определения, установка и откат](../docs/releases/2026-12-23-panel-analytics.md).
+
 ## Technical metadata · server path deployed; public Android release pending
 
 The accepted minimal metadata/HMAC-aware server and panel are installed. Corrected
