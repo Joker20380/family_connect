@@ -8,7 +8,7 @@ tests, backup restored, both pages answer on live data: MET. Remaining: first re
 scanner threshold on more TCP clients, application text about the city, console rebinding before HA-02 resumes.
 [Record](releases/2026-12-23-panel-analytics.md).
 
-**OWNER-SUPPORT-RESUME-20261223 — owner-selected; BLOCKED on an owner decision.**
+**OWNER-SUPPORT-RESUME-20261223 — owner-selected; TOOL FIX QUALIFIED24December (50d9c391), application awaits owner approval.**
 Gate: forward resume accepted, notifications complete: NOT MET. Remaining: tool support for retained empty markers and for
 a rebooted NL1, tests, then a new linked operation. Do not remove markers or reuse boot01.
 [Record](releases/2026-12-23-owner-support-boot-resume.md).
