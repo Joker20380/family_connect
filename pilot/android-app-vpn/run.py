@@ -12,11 +12,15 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 INSTALL_TIMEOUT = 90
 NETWORK_TIMEOUT = 40
+# The two networks of an emulator: the name svc has for each, and its line in dumpsys connectivity.
 # Android 12 and 15 print ni{WIFI CONNECTED ..., Android 8.1 and 9 print ni{[type: WIFI[], state: CONNECTED...
-WIFI_NETWORK = re.compile(r'NetworkAgentInfo\{.*\bni\{(\[type: )?WIFI\b')
+NETWORKS = {'Wi-Fi': ('wifi', re.compile(r'NetworkAgentInfo\{.*\bni\{(\[type: )?WIFI\b')),
+            'mobile': ('data', re.compile(r'NetworkAgentInfo\{.*\bni\{(\[type: )?MOBILE\b'))}
 # The runner's own timeline, crashes, and the network decisions of Android around them, down to its Wi-Fi.
-FAILURE_LOG = re.compile(r'TestRunner|AndroidRuntime|libc |DEBUG|ConnectivityService|NetworkMonitor|resolv|Vpn|'
+FAILURE_LOG = re.compile(r'TestRunner|AndroidRuntime|libc |DEBUG|ConnectivityService|NetworkMonitor|Vpn|'
                          r'wpa_supplicant|IpClient|IpReachability|DhcpClient|DataNetwork')
+# What every process repeats all the time; it pushes the network decisions out of the report.
+NOISE = re.compile(r'Access denied finding property|requestNetwork for uid')
 # A test that can run on its own, and the receipt it leaves.
 METHODS = {'rejection': 'rejection', 'rejectedIncludeRecoversThroughScreenServiceAndTraffic': 'ui-recovery',
            'catalogMatchesCurrentProfileLaunchersNotSystemFlag': 'catalog', 'independentUidsUseRealBuildersAndTraffic': 'routing'}
@@ -31,34 +35,36 @@ def ask(adb, query):
     return (result.stdout+result.stderr).strip()
 
 
-def only_network(adb, wifi):
-    """Wait until the emulator's default network is its only one: Wi-Fi, or the mobile network."""
+def only_network(adb, kept, dropped):
+    """Leave the emulator one of its two networks and wait until that one is the default."""
+    ask(adb, ['shell', 'svc', NETWORKS[kept][0], 'enable'])
     deadline = time.monotonic()+NETWORK_TIMEOUT
     while True:
+        # Every time, not once: a command given right after the boot can be lost.
+        ask(adb, ['shell', 'svc', NETWORKS[dropped][0], 'disable'])
         state = ask(adb, ['shell', 'dumpsys', 'connectivity'])
-        if re.search(r'Active default network: \d', state) and bool(WIFI_NETWORK.search(state)) == wifi:
+        if (re.search(r'Active default network: \d', state) and NETWORKS[kept][1].search(state)
+                and not NETWORKS[dropped][1].search(state)):
             return True
         if time.monotonic() > deadline:
             seen = [line.strip()[:200] for line in state.splitlines() if re.match(r'\s*(Active default network|NetworkAgentInfo)', line)]
-            print(f'No {"Wi-Fi" if wifi else "mobile"} network in {NETWORK_TIMEOUT} s:', *seen[:8], sep='\n', flush=True)
+            print(f'Not on the {kept} network alone in {NETWORK_TIMEOUT} s:', *seen[:8], sep='\n', flush=True)
             return False
         time.sleep(1)
 
 
-def leave_one_network(adb):
-    """Leave the emulator one network under the VPN: the mobile one, or Wi-Fi when there is no mobile one.
+def leave_one_network(adb, api):
+    """Leave the emulator one network under the VPN, and return its name.
 
-    With both, Android sometimes moves to the mobile network for a second: Google Play services report Wi-Fi as bad
-    after a VPN change. That closes the connection of a running probe, which then looks like a wrong route.
-    Some Android 15 emulators start without any mobile network and never get one, whatever is switched afterwards.
+    After a VPN change Google Play services can report the network as bad, and its next check can fail. With two
+    networks Android then moves to the other one for a second. Android 15 also closes its mobile network and opens
+    it again, and some of its emulators have none at all, so there Wi-Fi is the one to keep. Either way a running
+    probe loses its connection, which looks like a wrong route.
     """
-    ask(adb, ['shell', 'svc', 'wifi', 'disable'])
-    if only_network(adb, wifi=False):
-        return 'mobile'
-    ask(adb, ['shell', 'svc', 'data', 'disable'])
-    ask(adb, ['shell', 'svc', 'wifi', 'enable'])
-    if only_network(adb, wifi=True):
-        return 'Wi-Fi'
+    order = ('Wi-Fi', 'mobile') if api >= 35 else ('mobile', 'Wi-Fi')
+    for kept, dropped in (order, order[::-1]):
+        if only_network(adb, kept, dropped):
+            return kept
     raise RuntimeError('The emulator has neither a mobile network nor Wi-Fi')
 
 
@@ -70,14 +76,17 @@ def report_device(adb):
         print(' '.join(['adb', *query[:4]])+':\n'+ask(adb, query)[-6000:], flush=True)
 
 
-def report_failure(adb, result):
-    """Print which test failed and why; instrumentation.log itself is only in the uploaded receipts."""
+def report_failure(adb, result, since):
+    """Print which test failed and why; instrumentation.log itself is only in the uploaded receipts.
+
+    since is the emulator's clock before the tests: its log also holds the test runs before this one.
+    """
     verdict = result[max(result.rfind('INSTRUMENTATION_RESULT:'), 0):]
     recent = collections.deque(maxlen=120)
-    for line in ask(adb, ['logcat', '-d', '-b', 'main', '-b', 'system', '-b', 'crash', '-v', 'time']).splitlines():
-        if FAILURE_LOG.search(line):
+    for line in ask(adb, ['logcat', '-d', '-b', 'main', '-b', 'system', '-b', 'crash', '-v', 'time', '-T', since]).splitlines():
+        if FAILURE_LOG.search(line) and not NOISE.search(line):
             recent.append(line[:300])
-            if 'TestRunner' in line and 'failed:' in line:
+            if re.search(r'TestRunner.*: failed:', line):
                 break
     text = verdict[:12000]+'\nEmulator log before the first failure:\n'+'\n'.join(recent)
     # Longer than any test name, so only an encoded payload can match.
@@ -143,7 +152,8 @@ def main():
                                 '--out', str(output/'fixture'), '--awg-peer', str(native/'app-vpn-peer'),
                                 '--xray', str(native/'xray-peer')], stdout=log, stderr=subprocess.STDOUT)
     try:
-        print('Network under the VPN:', leave_one_network(adb), flush=True)
+        api = int(run(adb+['shell', 'getprop', 'ro.build.version.sdk']))
+        print('Network under the VPN:', leave_one_network(adb, api), flush=True)
         deadline = time.monotonic()+30
         while not (output/'fixture/ready.json').exists():
             if fixture.poll() is not None or time.monotonic()>deadline:
@@ -166,6 +176,7 @@ def main():
             selection = 'com.familyconnect.app.AppVpnRejectedPolicyTest'
         elif not args.method and not args.visual_only:
             selection += ',com.familyconnect.app.AppVpnRejectedPolicyTest'
+        since = run(adb+['shell', "date '+%m-%d %H:%M:%S.000'"]).strip()
         completed = subprocess.run(adb+['shell', 'am', 'instrument', '-w', '-r', '-e', 'class', selection,
                          '-e', 'fc_app_vpn', 'true', 'com.familyconnect.app.pilot.test/androidx.test.runner.AndroidJUnitRunner'],
                          capture_output=True, text=True, timeout=600)
@@ -178,7 +189,7 @@ def main():
         missing = collect_receipts(adb, output, names)
         failed = ('OK (1 test)' if args.visual_only or args.method else 'OK (10 tests)') not in result or any(value in result for value in ('FAILURES!!!', 'INSTRUMENTATION_FAILED', 'INSTRUMENTATION_STATUS_CODE: -3', 'INSTRUMENTATION_STATUS_CODE: -4'))
         if completed.returncode or failed:
-            report_failure(adb, result+completed.stderr)
+            report_failure(adb, result+completed.stderr, since)
         if completed.returncode:
             raise RuntimeError('Instrumentation command failed; see instrumentation.log')
         if failed:
@@ -204,7 +215,7 @@ def main():
                 raise RuntimeError('Large-font visual/runtime fixture failed; see visual-ru-large.log')
         finally:
             run(adb+['shell', 'settings', 'put', 'system', 'font_scale', scale if scale != 'null' else '1.0'])
-        print(json.dumps(dict(api=run(adb+['shell','getprop','ro.build.version.sdk']).strip(), result='PASS',
+        print(json.dumps(dict(api=str(api), result='PASS',
                               scope='screen/TCP only' if args.visual_only else 'real AWG/TCP/Auto; MESH owned TUN with REALITY substitute carrier')))
     finally:
         ask(adb, ['shell', 'svc', 'data', 'enable'])
