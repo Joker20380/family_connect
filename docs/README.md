@@ -1,7 +1,7 @@
 # Documentation
 
-[MESH · 23 December: both NL boot starts restored; fresh panel/current material verified;
-NL2 data gate still fails](releases/2026-12-23-mesh-boot-recovery.md).
+[MESH · 23 December12:09UTC: both NLs restored with boot enablement and qualified frame fix;
+panel, HTTPS/DNS/egress and18/18 continuation per node pass; sustained/phone gates remain open](releases/2026-12-23-mesh-boot-recovery.md).
 [Recovery and mandatory boot enablement](operators/mesh-boot-recovery.md).
 
 [Android130 · APK собран без подписи: исправления MESH, зависших загрузок и смены сети; не опубликован](releases/2026-12-23-android130-candidate.md).

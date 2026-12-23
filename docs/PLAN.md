@@ -2,26 +2,26 @@
 
 ## Current engineering priority / Текущий critical path
 
-**MESH-BOOT-RECOVERY-20261223 — owner-selected admin incident; BOOT_FIXED / DATA_OPEN.**
+**MESH-BOOT-RECOVERY-20261223 — owner-selected admin incident; RECOVERED / BOTH_NL_BOUNDED_DATA_PASS.**
 Dependencies: fresh actual NL/OWNER/RU prestate, accepted unit/binary/profile bindings,
 current COMMITTED/CLEANED material and existing activation conditions, strict SSH pins,
 node operation lock and rollback of only the new start/enablement. All met before effects.
 Both disabled MESH units had no invocation after the10:37UTC reboots. Existing units
 started and enabled11:31–11:32UTC; actual executable, stable invocation/zero restarts,
 fresh signed directories, full strict current verification and normal admin imports pass.
-Completion gate also requires actual MESH traffic through both NLs. NL1 passes;
-NL2 authenticates but HTTPS3/4 fails11:34UTC, so DNS/egress remain NOT_REACHED.
-Next within this selected incident: attribute the retained NL2 failure and qualify any
-targeted correction. Do not retry until green, weaken admission or infer sustained repair.
-Merged6f443f07 media fix is now projected onto the accepted canonical capsule, with
-its extra queue instrumentation preserved. Source/native/mixed-reader checks qualified;
-canonical runtime bindings and owned rollback were verified before the NL2 canary.
-Candidate3730ca99 is installed on NL2 at11:58:29UTC: independent runtime/current proof,
-initial auth/HTTPS4/DNS3/egress and18/18 same-session8s continuation PASS. Timers restored.
-Next: guarded NL1 promotion and final both-node/runtime/panel verification. The first
-data failure and isolated lease-fixture failure remain documented; no long-term PASS.
-Actual reboot verification not run; Android129/public catalog10 unchanged, physical tests
-remain owner-deferred. Other queued tasks are not selected automatically.
+Completion gate required actual MESH traffic through both NLs. The first NL2 HTTPS3/4
+failure is retained. Merged6f443f07 media fix was narrowly projected onto the accepted
+canonical capsule, preserving its queue instrumentation and all admission/timeout rules.
+Source/native/mixed-reader checks qualified; canonical bindings and owned rollback were
+prepared before activation. Exact3730ca99/source8216779f installed NL2 at11:58:29UTC,
+then NL1 at12:06:30UTC. Independent loaded-binary/config/current-material proofs pass.
+Each old-client canary passes auth,HTTPS4/4,DNS3/3,expected egress and18/18 same-session
+continuation at unchanged8s deadlines. Fresh panel shows both active; normal maintenance
+resumed and ordinary service bindings preserved. Selected availability recovery COMPLETE.
+Historical sustained latency and the isolated lease-fixture failure remain open; no
+causal or long-term acceptance is inferred from these short windows. Concurrent long
+download and actual reboot checks not run. Android129/public catalog10 unchanged;
+physical tests remain owner-deferred. No additional queued work is automatically selected.
 [Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·
 [Boot recovery procedure](operators/mesh-boot-recovery.md).
 

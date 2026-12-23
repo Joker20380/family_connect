@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**23 December12:09UTC — MESH-BOOT-RECOVERY-20261223: RECOVERED / BOTH_NL_BOUNDED_DATA_PASS.**
+Both MESH units were disabled at boot; accepted units are now enabled and active.
+Qualified canonical frame build3730ca99/source8216779f is installed on NL2 and NL1,
+with independent actual-executable/config/current-material checks and zero restarts.
+Each old-client/new-gateway canary passes auth,HTTPS4/4,DNS3/3,expected egress and
+18/18 same-session continuation at unchanged8s deadlines (NL1 max7.032s,NL2 max4.596s).
+Fresh12:07 panel imports show both MESH services active. RU timers restored; ordinary
+renewal/directory-sync cycles succeed; paid129 HTTP archive and NL paid-watch preserved.
+Selected availability recovery is complete. First failures remain recorded; sustained
+latency, concurrent long-download, actual reboot and owner-deferred phone gates remain
+unaccepted. Public Android129/catalog10 unchanged; no queued task starts automatically.
+[Installed bindings, evidence and rollback](releases/2026-12-23-mesh-boot-recovery.md#nl1-promotion-and-final-readback).
+
 **23 December12:02UTC — MESH-BOOT-RECOVERY-20261223: NL2_FRAME_CANARY_PASS; NL1 promotion pending.**
 Source8216779f pushed/remote verified; committed300-member materialization and second
 host build reproduce candidate3730ca99. Guarded NL2 transition completed11:58:29UTC,
