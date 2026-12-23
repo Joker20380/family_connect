@@ -260,6 +260,27 @@ public class AppVpnRuntimeTest {
             }
         }finally{receipt("waiting-dns");}
     }
+    /**
+     * The shortest start: the tunnel comes while Android still moves the phone from the first interface to the second. Every
+     * interface needs a name of its own then, or Android leaves the last one without rules and the traffic goes past the VPN.
+     */
+    @Test public void quickReplacementsKeepThePhoneInTheVpn()throws Exception{
+        org.junit.Assume.assumeTrue("Dedicated fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
+        prepare();AppVpnAndroid everything=new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL));
+        try{
+            for(int round=0;round<5;round++){
+                AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
+                try{
+                    long started=SystemClock.elapsedRealtime();
+                    owner.open(()->{});owner.hold();
+                    owner.replace(owner.service().new Builder().setSession("Family Connect").setMtu(1280).addAddress("10.79.0.3",32).addAddress("fd79:fc::3",128)
+                        .addRoute("0.0.0.0",0).addRoute("::",0).addDnsServer("10.79.0.1").setBlocking(false));
+                    long replaced=SystemClock.elapsedRealtime();captured("10.79.0.3");
+                    results.put(new JSONObject().put("scope","three interfaces at once").put("established_ms",replaced-started).put("captured_after_ms",SystemClock.elapsedRealtime()-replaced));
+                }finally{owner.close();helper.clean();}
+            }
+        }finally{receipt("replacements");}
+    }
     @Test public void independentUidsUseRealBuildersAndTraffic()throws Exception{
         org.junit.Assume.assumeTrue("Dedicated distinct-UID routing fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
         prepare();AppVpnStore settings=new AppVpnStore(context);AppVpnPolicy previous=settings.read();

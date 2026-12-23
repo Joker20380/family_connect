@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 final class AutomaticVpnOwner {
     private final Context context;
     private TcpVpnService service;
-    private ParcelFileDescriptor tun;
+    private ParcelFileDescriptor tun,replaced;
     private Network underlay;
     private final AppVpnAndroid applications;
     private final WaitingDns waiting=new WaitingDns(android.os.SystemClock::elapsedRealtime,Build.VERSION.SDK_INT<Build.VERSION_CODES.P);
@@ -65,12 +65,20 @@ final class AutomaticVpnOwner {
             .addRoute("0.0.0.0",0).addRoute("::",0).setBlocking(false);
     }
     private VpnService.Builder builder() { return closed().addDnsServer("10.79.0.1"); }
+    /**
+     * Android moves the phone to a new interface a little after establish() has returned, and it knows the interfaces only by
+     * name. A closed one gives its name to the next. If that happened before Android was done, it would take the new tun0 for
+     * the old one and leave it without rules: the VPN would look connected while all traffic went past it, and applications
+     * could stay without a network after it. So an interface that was replaced is closed only after one more replacement.
+     */
     ParcelFileDescriptor replace(VpnService.Builder builder) throws Exception {
         ParcelFileDescriptor next=applications.establish(builder);
         if(next==null)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.AUTH);
         waiting.finish();
         stage=Stage.TUNNEL;
-        synchronized(waiting) { ParcelFileDescriptor previous=tun;tun=next;if(previous!=null)previous.close(); }
+        ParcelFileDescriptor previous=replaced;
+        synchronized(waiting) { replaced=tun;tun=next; }
+        if(previous!=null)previous.close();
         Diagnostics.vpn(context,true);
         return next;
     }
@@ -94,6 +102,7 @@ final class AutomaticVpnOwner {
     void close() throws Exception {
         waiting.finish();stage=Stage.TUNNEL;
         if(tun!=null) { synchronized(waiting) { tun.close();tun=null; } Diagnostics.vpn(context,false); }
+        if(replaced!=null) { replaced.close();replaced=null; }
         if(service!=null) { service.revoked=null;service.stopSelf();service.stopped.get(3,TimeUnit.SECONDS);service=null; }
         underlay=null;
     }
