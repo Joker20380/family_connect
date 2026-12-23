@@ -772,16 +772,18 @@ internal static class MeshTests
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
-        foreach (var argument in new[] { "-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(script)) })
+        // With its error stream redirected Windows PowerShell also writes progress records there,
+        // so progress is switched off and that stream only counts when the script fails.
+        string command = "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';" + script;
+        foreach (var argument in new[] { "-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(command)) })
             info.ArgumentList.Add(argument);
         // A PowerShell 7 parent leaves its module path in the environment; Windows PowerShell needs its own.
         info.Environment.Remove("PSModulePath");
         using var process = Process.Start(info) ?? throw new IOException("powershell start");
         var failure = process.StandardError.ReadToEndAsync();
-        string output = process.StandardOutput.ReadToEnd();
+        string output = process.StandardOutput.ReadToEnd().Trim();
         process.WaitForExit();
-        string problem = failure.Result.Trim();
-        return problem.Length == 0 ? output.Trim() : output.Trim() + " " + problem;
+        return process.ExitCode == 0 ? output : $"failed with {process.ExitCode}: {output} {failure.Result.Trim()}";
     }
 
     // The Windows session pilot replaces the worker by a stand-in (pilot/windows-mesh/worker).
@@ -903,12 +905,14 @@ internal static class MeshTests
                 bool Adapter() => NetworkInterface.GetAllNetworkInterfaces().Any(nic => nic.Name == MeshWire.Interface);
                 // The service asks Windows with Get-NetAdapter from a fresh process (MeshNetwork.ps1),
                 // so on Windows this check asks the same way.
-                bool Listed() => OperatingSystem.IsWindows()
-                    ? Windows("@(Get-NetAdapter -Name " + MeshWire.Interface + " -IncludeHidden -ErrorAction SilentlyContinue).Count") != "0"
-                    : Adapter();
+                string Count() => OperatingSystem.IsWindows()
+                    ? Windows("@(Get-NetAdapter -Name " + MeshWire.Interface + " -IncludeHidden -ErrorAction SilentlyContinue).Count")
+                    : Adapter() ? "1" : "0";
+                bool Listed() => Count() != "0";
                 string Own() => string.Join(",", NetworkInterface.GetAllNetworkInterfaces().Where(nic => nic.Name == MeshWire.Interface)
                     .Select(nic => nic.OperationalStatus + "/" + nic.NetworkInterfaceType + "/" + nic.Id));
-                Check(!Adapter() && !Listed(), "no MESH adapter exists before the stand-in creates one");
+                string initially = Count();
+                Check(!Adapter() && initially == "0", "no MESH adapter exists before the stand-in creates one: " + initially);
                 Plan("{\"attempts\":[\"ok\"]}");
                 var platform = new StandInPlatform(executable, () => clock.Elapsed);
                 supervisor = new MeshSupervisor(platform, owner);
