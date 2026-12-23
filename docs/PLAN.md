@@ -9,8 +9,8 @@ scanner threshold on more TCP clients, application text about the city, console 
 [Record](releases/2026-12-23-panel-analytics.md).
 
 **OWNER-SUPPORT-RESUME-20261223 — owner-selected; TOOL FIX QUALIFIED24December (50d9c391), application awaits owner approval.**
-Gate: forward resume accepted, notifications complete: NOT MET. Remaining: tool support for retained empty markers and for
-a rebooted NL1, tests, then a new linked operation. Do not remove markers or reuse boot01.
+Gate: forward resume accepted, notifications complete: NOT MET. Remaining: owner approval, then a
+new linked operation with the qualified tool. Do not remove markers or reuse boot01.
 [Record](releases/2026-12-23-owner-support-boot-resume.md).
 
 **OWNER-SUCCESSOR-20261223-2 — owner-selected continuity; INSTALLED, deadline24December20:09:59UTC.**
