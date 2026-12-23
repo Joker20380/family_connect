@@ -35,6 +35,8 @@ internal sealed class MeshSupervisor
     internal static readonly TimeSpan Startup = TimeSpan.FromSeconds(200), Routing = TimeSpan.FromSeconds(35);
     // How long an established session waits for the computer to get a network again.
     internal static readonly TimeSpan Offline = TimeSpan.FromMinutes(5);
+    // A pause that overran by more than this was a sleeping computer, not a slow timer.
+    static readonly TimeSpan Slept = TimeSpan.FromSeconds(30);
     static readonly HashSet<string> Transient = new(StringComparer.Ordinal)
     {
         "DEADLINE", "NETWORK_TIMEOUT", "NETWORK_ERROR", "EOF", "IO_CLOSED", "RELIABLE_CLOSED", "REMOTE_RESET",
@@ -47,6 +49,8 @@ internal sealed class MeshSupervisor
     readonly object gate = new();
     string state = "pending";
     string? error, detail, notice;
+    // Access material must come from the gateway until a refresh has succeeded; see Connect.
+    bool refresh = true;
 
     internal MeshSupervisor(IMeshPlatform platform, MeshMaterials owner)
     {
@@ -94,7 +98,9 @@ internal sealed class MeshSupervisor
         int failures = 0, waits = 0;
         long attempt = 0;
         bool established = false;
-        TimeSpan? offline = null;
+        // Time spent waiting without a network. Only the pauses count: the clock runs on while the
+        // computer sleeps, and a night's sleep must not use up the limit.
+        var offline = TimeSpan.Zero;
         while (!token.IsCancellationRequested)
         {
             var (failure, reached, clean, unlinked) = await Connect(materials, ++attempt, token);
@@ -116,17 +122,17 @@ internal sealed class MeshSupervisor
             {
                 // The computer has no network at all (sleep, Wi-Fi change). Nothing can leave it,
                 // so waiting costs no attempt; it only has its own limit.
-                offline ??= platform.Now;
-                if (platform.Now - offline.Value >= Offline)
+                if (offline >= Offline)
                 {
                     Set("off", "mesh-recovery-exhausted", failure, null);
                     return;
                 }
                 pause = Math.Min(30, 1 << Math.Min(++waits, 5));
+                offline += TimeSpan.FromSeconds(pause);
             }
             else
             {
-                offline = null;
+                offline = TimeSpan.Zero;
                 waits = 0;
                 if (++failures >= Attempts)
                 {
@@ -136,8 +142,16 @@ internal sealed class MeshSupervisor
                 pause = Math.Min(30, 1 << Math.Min(failures, 5));
             }
             Set("pending", established ? "mesh-reconnecting" : "mesh-retrying", failure, null);
+            var paused = platform.Now;
             try { await platform.Delay(TimeSpan.FromSeconds(pause), token); }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
+            if (platform.Now - paused > TimeSpan.FromSeconds(pause) + Slept)
+            {
+                // The computer slept through this pause. It has just woken up and gets the whole
+                // limit, with short pauses, to find its network again.
+                offline = TimeSpan.Zero;
+                waits = 0;
+            }
         }
         Set("off", null, null, null);
     }
@@ -169,7 +183,12 @@ internal sealed class MeshSupervisor
                 throw new MeshFailure("NETWORK_SETUP_FAILED");
             }
             var startup = platform.Now + Startup;
-            readiness = await owner.Resolve(materials, underlying, startup, attempt == 1, token);
+            // The worker stores a five-minute cooldown even for a fetch that failed. Without "required"
+            // the next attempt would skip the gateway and end on a missing or expired cache.
+            bool required = refresh;
+            refresh = true;
+            readiness = await owner.Resolve(materials, underlying, startup, required, token);
+            refresh = false;
             token.ThrowIfCancellationRequested();
             long remaining = (long)(startup - platform.Now).TotalMilliseconds;
             if (remaining <= 0) throw new MeshFailure("DEADLINE");
@@ -181,7 +200,15 @@ internal sealed class MeshSupervisor
             {
                 var reply = next ?? await worker.Call("status");
                 next = null;
-                if (!reply.Ok) throw new MeshFailure("WORKER_PROTOCOL_REJECTED");
+                if (!reply.Ok)
+                {
+                    // The uplink went away between Prepare and start.
+                    if (reply.Error == "UNDERLAY_UNAVAILABLE") throw new MeshFailure("UNDERLAY_UNAVAILABLE");
+                    // The transport ended while the routes were being set. The refusal hides the
+                    // reason, so the next status reports it.
+                    if (reply.Error == "ROUTE_ACK_REJECTED" && attached && reply.State is ("FAILED" or "DISCONNECTED")) continue;
+                    throw new MeshFailure("WORKER_PROTOCOL_REJECTED");
+                }
                 switch (reply.State)
                 {
                     case "PACKET_READY":
