@@ -765,6 +765,25 @@ internal static class MeshTests
         }
     }
 
+    // Windows PowerShell in a process of its own, started the way the service starts its network script.
+    static string Windows(string script)
+    {
+        var info = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe"))
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
+        };
+        foreach (var argument in new[] { "-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(script)) })
+            info.ArgumentList.Add(argument);
+        // A PowerShell 7 parent leaves its module path in the environment; Windows PowerShell needs its own.
+        info.Environment.Remove("PSModulePath");
+        using var process = Process.Start(info) ?? throw new IOException("powershell start");
+        var failure = process.StandardError.ReadToEndAsync();
+        string output = process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        string problem = failure.Result.Trim();
+        return problem.Length == 0 ? output.Trim() : output.Trim() + " " + problem;
+    }
+
     // The Windows session pilot replaces the worker by a stand-in (pilot/windows-mesh/worker).
     // This runs the access-material owner, the pipes and the supervisor of the service against
     // it, so a failure of that pilot can be told apart from a stand-in that answers wrongly.
@@ -882,7 +901,14 @@ internal static class MeshTests
             if (File.Exists(Path.Combine(folder, "xray.exe")))
             {
                 bool Adapter() => NetworkInterface.GetAllNetworkInterfaces().Any(nic => nic.Name == MeshWire.Interface);
-                Check(!Adapter(), "no MESH adapter exists before the stand-in creates one");
+                // The service asks Windows with Get-NetAdapter from a fresh process (MeshNetwork.ps1),
+                // so on Windows this check asks the same way.
+                bool Listed() => OperatingSystem.IsWindows()
+                    ? Windows("@(Get-NetAdapter -Name " + MeshWire.Interface + " -IncludeHidden -ErrorAction SilentlyContinue).Count") != "0"
+                    : Adapter();
+                string Own() => string.Join(",", NetworkInterface.GetAllNetworkInterfaces().Where(nic => nic.Name == MeshWire.Interface)
+                    .Select(nic => nic.OperationalStatus + "/" + nic.NetworkInterfaceType + "/" + nic.Id));
+                Check(!Adapter() && !Listed(), "no MESH adapter exists before the stand-in creates one");
                 Plan("{\"attempts\":[\"ok\"]}");
                 var platform = new StandInPlatform(executable, () => clock.Elapsed);
                 supervisor = new MeshSupervisor(platform, owner);
@@ -895,27 +921,40 @@ internal static class MeshTests
                 var established = clock.Elapsed - asked;
                 Check(reached.State == "on" && Adapter() && Events("packet-ready").Count == 1 && Events("routed").Count == 1 && Events("connected").Count == 1,
                     "the stand-in's engine creates the adapter and the session is established: " + reached.State + "/" + reached.Error + "/" + reached.Detail);
+                string during = Own();
                 asked = clock.Elapsed;
                 cancel.Cancel();
                 await run;
                 var returned = clock.Elapsed;
                 var ended = supervisor.Status;
-                // The service's own cleanup waits this long for Windows to remove the adapter of a
-                // worker that has stopped (MeshNetwork.ps1). The wait here is longer only to measure.
-                limit = returned + TimeSpan.FromSeconds(90);
-                while (Adapter() && clock.Elapsed < limit) await Task.Delay(100);
+                // The service's own cleanup waits 15 seconds for Windows to remove the adapter of a
+                // worker that has stopped. The wait here is longer only to measure.
+                limit = returned + TimeSpan.FromSeconds(60);
+                while (Listed() && clock.Elapsed < limit) await Task.Delay(100);
                 var removal = clock.Elapsed - returned;
-                bool left = Adapter();
+                bool left = Listed();
+                // The interface list of this process, which saw the adapter while it existed, and
+                // the same list read by a process started now.
+                string own = Own();
+                string fresh = OperatingSystem.IsWindows()
+                    ? Windows("@([Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() | Where-Object {$_.Name -eq '" + MeshWire.Interface +
+                        "'} | ForEach-Object {$_.OperationalStatus.ToString()+'/'+$_.NetworkInterfaceType+'/'+$_.Id}) -join ','")
+                    : own;
+                var lingering = clock.Elapsed;
+                limit = lingering + TimeSpan.FromSeconds(30);
+                while (Adapter() && clock.Elapsed < limit) await Task.Delay(250);
+                string views = $"this process listed it as [{during}] while connected, as [{own}] once the adapter was reported gone and as [{Own()}] {(clock.Elapsed - lingering).TotalMilliseconds:F0} ms after that; a process started then listed [{fresh}]";
                 int engines;
                 try { engines = Process.GetProcesses().Count(process => process.ProcessName.StartsWith("xray", StringComparison.OrdinalIgnoreCase)); }
                 catch (Exception) { engines = -1; }
                 string outcome = $"state {ended.State}/{ended.Error}/{ended.Detail}; established in {established.TotalMilliseconds:F0} ms; Disconnect returned after {(returned - asked).TotalMilliseconds:F0} ms; " +
-                    $"adapter {(left ? "still present" : "gone")} {removal.TotalMilliseconds:F0} ms later; worker close: {platform.CloseFault ?? "confirmed"}; engine processes: {engines}; " +
+                    $"adapter {(left ? "still present" : "gone")} {removal.TotalMilliseconds:F0} ms later; {views}; worker close: {platform.CloseFault ?? "confirmed"}; engine processes: {engines}; " +
                     $"stand-in log: {string.Join(" | ", Lines(logPath))}; engine log: {string.Join(" | ", Lines(Path.Combine(folder, "stand-in-engine.log")).TakeLast(12))}";
                 Check(ended is { State: "off", Error: null } && platform.CloseFault is null && Events("stop").Count == 1, "Disconnect stops the stand-in and the service confirms it: " + outcome);
                 Check(!left && removal <= TimeSpan.FromSeconds(15), "after Disconnect the adapter is gone within the time the service's cleanup allows: " + outcome);
                 Console.WriteLine($"MESH stand-in worker: its engine created the adapter on this computer in {established.TotalMilliseconds:F0} ms; " +
-                    $"Disconnect returned after {(returned - asked).TotalMilliseconds:F0} ms and the adapter was gone {removal.TotalMilliseconds:F0} ms later.");
+                    $"Disconnect returned after {(returned - asked).TotalMilliseconds:F0} ms and the adapter was gone when asked {removal.TotalMilliseconds:F0} ms later.");
+                Console.WriteLine("MESH stand-in worker: " + views + ".");
             }
             else Console.WriteLine("MESH stand-in worker: packet path skipped, no engine next to it.");
         }
