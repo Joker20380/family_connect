@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**23 December 00:42UTC — REL-ANDROID130-20261223: SOURCE_CANDIDATE; not built, not signed, not public.**
+Version0.1.18-beta130/code130 selected on top of merged PR46 (main1d6d662c): MESH frame delivery,
+frozen-transfer detection and network-change recovery. The employee invited below accepted write
+access and requested a signed APK. Public/invitation129 and catalog10 unchanged; the server part
+of PR46 is source only, NOT_DEPLOYED. XHTTP loopback on1d6d662c failed on an older test race,
+corrected here without weakening its reset check. Remaining: full Android CI, downloaded-artifact
+verification, local vault signing, phone acceptance; paid descriptor and publication are separate.
+[Candidate, limits and next steps](releases/2026-12-23-android130-candidate.md).
+
 **23 December00:04UTC — GITHUB-WRITE-HANDOVER-20261223: INVITED_AWAITING_ACCEPTANCE.**
 Owner-selected employee invited to the main repository with write; pending invitation
 independently read back. Direct push without mandatory PR/review replaces the earlier
