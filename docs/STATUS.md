@@ -1,10 +1,10 @@
 # Текущее состояние / Current state
 
 **23 December21:55UTC — PANEL-ANALYTICS-20261223: INSTALLED on the owner laptop only.**
-The local panel gained live connections, regional/network analytics and a neon theme; a new read-only
-90-second timer counts TCP/MESH and city totals. Source da61ca82, console image6ae53c71; only the console
+The local panel gained live connections, regional/network analytics and the look of the Android application; a new read-only
+90-second timer counts TCP/MESH and city totals. Source e07569e1, console image1cf6da9f; only the console
 container was replaced, the previous one is kept stopped. Addresses are not stored; city totals are kept
-180 days without a device link (owner decision). Full suite329 pass,3 failures identical on the old image.
+180 days without a device link (owner decision). Full suite331 pass,3 failures identical on the old image.
 No city rows yet: nobody used AWG or TCP during the check. Paused HA-02 pins the old console image and
 needs rebinding before it resumes. Found, not fixed: laptop support service failed since the8 December
 reboot; its start authority belongs to an earlier boot, NL1 is ready for the documented resume, not run yet.
