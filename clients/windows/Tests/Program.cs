@@ -251,3 +251,4 @@ foreach(var (name,http,uploadMode,sequence) in new[]{("windows-http2-v3","h2","s
  using var doc=JsonDocument.Parse(TcpProfile.Config(fixture,"fctcp12345678","Ethernet"));
 }
 Console.WriteLine($"HTTP/2 and HTTP/3 activation version 3: {httpChecks} configurations, Python fixtures and refusal checks passed");
+await MeshTests.Run();
