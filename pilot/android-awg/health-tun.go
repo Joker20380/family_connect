@@ -39,32 +39,37 @@ type healthTun struct {
 }
 
 func newHealthTun(device tun.Device) *healthTun {
-	owned := &healthTun{Device: device, done: make(chan struct{}), packets: make(chan healthRead, 16), requests: map[uint16]*healthRequest{}}
-	go func() {
-		buffers := make([][]byte, device.BatchSize())
-		sizes := make([]int, len(buffers))
-		for index := range buffers {
-			buffers[index] = make([]byte, 65535)
-		}
-		for {
-			count, err := device.Read(buffers, sizes, 0)
-			for index := 0; index < count; index++ {
-				select {
-				case owned.packets <- healthRead{packet: bytes.Clone(buffers[index][:sizes[index]])}:
-				case <-owned.done:
-					return
-				}
-			}
-			if err != nil {
-				select {
-				case owned.packets <- healthRead{err: err}:
-				case <-owned.done:
-				}
+	return &healthTun{Device: device, done: make(chan struct{}), packets: make(chan healthRead, 16), requests: map[uint16]*healthRequest{}}
+}
+
+// start begins to take the packets of the phone, once the engine runs. The engine asks for packets as soon as it
+// exists and throws away what comes before its peer runs, although the phone already sends: with the first DNS
+// question that costs an application five seconds. Until then the packets wait in the interface.
+func (owned *healthTun) start() { go owned.forward() }
+
+func (owned *healthTun) forward() {
+	buffers := make([][]byte, owned.Device.BatchSize())
+	sizes := make([]int, len(buffers))
+	for index := range buffers {
+		buffers[index] = make([]byte, 65535)
+	}
+	for {
+		count, err := owned.Device.Read(buffers, sizes, 0)
+		for index := 0; index < count; index++ {
+			select {
+			case owned.packets <- healthRead{packet: bytes.Clone(buffers[index][:sizes[index]])}:
+			case <-owned.done:
 				return
 			}
 		}
-	}()
-	return owned
+		if err != nil {
+			select {
+			case owned.packets <- healthRead{err: err}:
+			case <-owned.done:
+			}
+			return
+		}
+	}
 }
 
 func (owned *healthTun) BatchSize() int { return 1 }

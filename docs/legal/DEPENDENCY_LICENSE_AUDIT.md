@@ -336,3 +336,7 @@ and the new surrounding adapter remain MPL-2.0; the patch is packaged beside Xra
 hash-checked in the APK/native manifest. Keep corresponding modified source available with
 any later binary distribution. No new dependency/version, public artifact or relicensing;
 this note does not replace the existing transitive license/release gates.
+
+Since 23 December 2026 the same holds for pilot/android-tcp/xray-tunnel.patch, which carries
+the changes of the TUN inbound. Until then build.py made some of them in place, without a file
+of their own beside Xray.txt.

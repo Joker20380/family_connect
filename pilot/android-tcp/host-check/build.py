@@ -24,9 +24,15 @@ def main():
     patched = output / 'xray'
     subprocess.run(['git','clone','--quiet','--shared','--no-checkout',str(core),str(patched)],check=True)
     subprocess.run(['git','checkout','--quiet','--detach',PIN],cwd=patched,check=True)
-    subprocess.run(['git','apply','--check',str(ROOT/'pilot/android-tcp/xray-connection-diagnostics.patch')],cwd=patched,check=True)
-    subprocess.run(['git','apply',str(ROOT/'pilot/android-tcp/xray-connection-diagnostics.patch')],cwd=patched,check=True)
-    for name in ('main.go','protect.c','profile_test.go','diagnostics_test.go'):
+    for name in ('xray-connection-diagnostics.patch','xray-tunnel.patch'):
+        subprocess.run(['git','apply','--check',str(ROOT/'pilot/android-tcp'/name)],cwd=patched,check=True)
+        subprocess.run(['git','apply',str(ROOT/'pilot/android-tcp'/name)],cwd=patched,check=True)
+    # The bridge hands over the descriptor of Android's VpnService. On Linux Xray would create an interface of its own.
+    tunnel=patched/'proxy/tun'
+    (tunnel/'tun_linux.go').write_text((tunnel/'tun_android.go').read_text().replace('//go:build android','//go:build linux',1))
+    shutil.copy2(Path(__file__).parent/'udp_flow_test.go',tunnel/'udp_flow_test.go')
+    subprocess.run(['go','test','-race','-count=1','-timeout=90s','./proxy/tun'],cwd=patched,check=True)
+    for name in ('main.go','protect.c','profile_test.go','diagnostics_test.go','start_test.go'):
         shutil.copy2(Path(__file__).parent/name, output/name)
     shutil.copy2(ROOT/'pilot/android-tcp/tcp-android.go',output/'tcp-android.go')
     # Quote filesystem path as a Go module string (JSON is the same grammar here).

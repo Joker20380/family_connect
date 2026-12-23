@@ -2,20 +2,26 @@ package main
 
 import (
 	"bytes"
+	"crypto/ecdh"
+	"crypto/rand"
 	"encoding/binary"
+	"fmt"
 	"net"
 	"os"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/amnezia-vpn/amneziawg-go/v3/conn/bindtest"
+	"github.com/amnezia-vpn/amneziawg-go/v3/device"
 	"github.com/amnezia-vpn/amneziawg-go/v3/tun"
 )
 
 type testTun struct {
-	closed  chan struct{}
-	once    sync.Once
-	written chan []byte
+	closed   chan struct{}
+	once     sync.Once
+	incoming chan []byte // What the phone sends.
+	written  chan []byte
 }
 
 func (device *testTun) File() *os.File           { return nil }
@@ -23,9 +29,14 @@ func (device *testTun) Name() (string, error)    { return "synthetic", nil }
 func (device *testTun) MTU() (int, error)        { return 1280, nil }
 func (device *testTun) Events() <-chan tun.Event { return nil }
 func (device *testTun) BatchSize() int           { return 1 }
-func (device *testTun) Read(_ [][]byte, _ []int, _ int) (int, error) {
-	<-device.closed
-	return 0, net.ErrClosed
+func (device *testTun) Read(packets [][]byte, sizes []int, offset int) (int, error) {
+	select {
+	case packet := <-device.incoming:
+		sizes[0] = copy(packets[0][offset:], packet)
+		return 1, nil
+	case <-device.closed:
+		return 0, net.ErrClosed
+	}
 }
 func (device *testTun) Write(packets [][]byte, offset int) (int, error) {
 	for _, packet := range packets {
@@ -35,7 +46,7 @@ func (device *testTun) Write(packets [][]byte, offset int) (int, error) {
 }
 func (device *testTun) Close() error { device.once.Do(func() { close(device.closed) }); return nil }
 func fixtureTun() (*healthTun, *testTun) {
-	device := &testTun{closed: make(chan struct{}), written: make(chan []byte, 8)}
+	device := &testTun{closed: make(chan struct{}), incoming: make(chan []byte, 8), written: make(chan []byte, 8)}
 	return newHealthTun(device), device
 }
 func question() []byte {
@@ -64,6 +75,50 @@ func answered(packet, text []byte) []byte {
 	reply[30] = 0x81
 	reply[31] = 0x80
 	return reply
+}
+
+// The phone sends from the moment it has the VPN, and the engine needs some time to start.
+func TestFirstPacketsReachTheServer(test *testing.T) {
+	keys := [2]*ecdh.PrivateKey{}
+	for index := range keys {
+		key, err := ecdh.X25519().GenerateKey(rand.Reader)
+		if err != nil {
+			test.Fatal(err)
+		}
+		keys[index] = key
+	}
+	owner, phone := fixtureTun()
+	_, server := fixtureTun()
+	packets := [][]byte{}
+	for _, text := range []string{"first", "second", "third"} {
+		packets = append(packets, phonePacket("10.78.0.4", "1.1.1.1", protocolUDP, udpSegment(text)))
+		phone.incoming <- packets[len(packets)-1]
+	}
+	tunnels, binds := [2]tun.Device{owner, server}, bindtest.NewChannelBinds()
+	for index, settings := range [2]string{"endpoint=127.0.0.1:1\nallowed_ip=0.0.0.0/0", "allowed_ip=10.78.0.4/32"} {
+		engine := device.NewDevice(tunnels[index], binds[index], device.NewLogger(device.LogLevelSilent, ""))
+		defer engine.Close()
+		if err := engine.IpcSet(fmt.Sprintf("private_key=%x\npublic_key=%x\n%s\n", keys[index].Bytes(), keys[1-index].PublicKey().Bytes(), settings)); err != nil {
+			test.Fatal(err)
+		}
+		if err := engine.Up(); err != nil {
+			test.Fatal(err)
+		}
+	}
+	if len(phone.incoming) != len(packets) {
+		test.Fatal("taken before the engine runs")
+	}
+	owner.start()
+	for _, packet := range packets {
+		select {
+		case received := <-server.written:
+			if !bytes.Equal(received, packet) {
+				test.Fatal("another packet")
+			}
+		case <-time.After(5 * time.Second):
+			test.Fatal("lost packet")
+		}
+	}
 }
 func TestHealthPacketAndStrictDemultiplex(test *testing.T) {
 	owner, device := fixtureTun()
