@@ -28,3 +28,19 @@ func TestDirectoryFingerprintIsFirstAndDoesNotExportDirectory(t *testing.T) {
 		t.Fatal("directory identity overwritten")
 	}
 }
+
+func TestSeedRoomIsKeptAfterFailureButNotAfterCompletion(t *testing.T) {
+	ctx := Start(context.Background(), 19)
+	Failure(ctx, "SEED_ADMISSION", context.DeadlineExceeded)
+	Seed(ctx, SeedRoom{State: "ABSENT", Requests: 30})
+	Complete(ctx, context.DeadlineExceeded)
+	Seed(ctx, SeedRoom{State: "ANSWERED"})
+	result := Snapshot(ctx)
+	if result.Stage != "SEED_ADMISSION" || result.SeedRoom == nil || *result.SeedRoom != (SeedRoom{State: "ABSENT", Requests: 30}) {
+		t.Fatalf("seed room facts lost or replaced: %+v", result.SeedRoom)
+	}
+	result.SeedRoom.State = "mutated"
+	if Snapshot(ctx).SeedRoom.State != "ABSENT" {
+		t.Fatal("snapshot shares the recorded facts")
+	}
+}

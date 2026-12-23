@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**23 December 12:40UTC — MESH-SEED-DIAGNOSTICS-20261223: the phone records who was in the MESH bootstrap room, SOURCE only.**
+A phone with130 joined the seed room of nl-amsterdam-1 four times on23 December,09:51-10:10UTC,
+and got no answer. Its export held only `SEED_ADMISSION`/`DEADLINE`, which looks the same for an
+absent, a busy and a silent gateway. `restricted_startup.seed_room` now counts requests, other
+devices, gateway messages for them and video tracks of other participants, and names the case:
+ABSENT, BUSY, SILENT, ANSWERED or UNKNOWN. No room address, key or device identifier is recorded.
+Admission, timeouts, retries and the exchange with the gateway are unchanged. Go tests of the
+changed packages and the Android start-record tests pass. Not run on live Telemost or a phone;
+the cause of the four failures remains unproven. Needs an application build; no server, catalog
+or version change. [Fields, meaning and limits](releases/2026-12-23-mesh-seed-diagnostics.ru.md).
+
 **23 December12:09UTC — MESH-BOOT-RECOVERY-20261223: RECOVERED / BOTH_NL_BOUNDED_DATA_PASS.**
 Both MESH units were disabled at boot; accepted units are now enabled and active.
 Qualified canonical frame build3730ca99/source8216779f is installed on NL2 and NL1,

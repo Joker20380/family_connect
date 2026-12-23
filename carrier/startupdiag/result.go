@@ -15,6 +15,7 @@ type Result struct {
 	LocalStop                 *LocalStop          `json:"local_stop,omitempty"`
 	BootstrapExchanges        []BootstrapExchange `json:"bootstrap_exchanges,omitempty"`
 	BootstrapExchangesDropped uint64              `json:"bootstrap_exchanges_dropped,omitempty"`
+	SeedRoom                  *SeedRoom           `json:"seed_room,omitempty"`
 }
 
 const BootstrapExchangeLimit = 4
@@ -31,6 +32,25 @@ type Observation struct {
 	ContextState         string `json:"context_state"`
 	StopAtObservation    string `json:"stop_at_observation"`
 	ElapsedMS            int64  `json:"elapsed_ms"`
+}
+
+// SeedRoom counts what this device met in the shared bootstrap room while it
+// asked the gateway for a session. It carries no identifiers.
+type SeedRoom struct {
+	// State is ANSWERED, BUSY (the gateway talks to another device), SILENT
+	// (somebody who is not a device sends video but does not answer), ABSENT (no
+	// video except from other waiting devices) or UNKNOWN.
+	State string `json:"state"`
+	// Requests are sent by this device. Devices and Replies count the other
+	// devices that ask and the gateway messages addressed to them.
+	Requests uint64 `json:"requests"`
+	Devices  uint64 `json:"devices"`
+	Replies  uint64 `json:"replies"`
+	// Tracks carried video of other participants, Refused exceeded the limit of
+	// tracks this device accepts, Frames came in all accepted tracks.
+	Tracks  uint64 `json:"tracks"`
+	Refused uint64 `json:"refused"`
+	Frames  uint64 `json:"frames"`
 }
 
 type LocalStop struct {

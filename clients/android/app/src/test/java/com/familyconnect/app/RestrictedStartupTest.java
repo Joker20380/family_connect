@@ -22,6 +22,23 @@ public class RestrictedStartupTest {
         assertEquals("UNKNOWN",RestrictedStartup.project(invalid).get("cause").getAsString());
         invalid.addProperty("complete","true");assertNull(RestrictedStartup.project(invalid));
     }
+    @Test public void unansweredSeedKeepsOnlyCountsOfTheRoom(){
+        JsonObject failed=result(4,100,true),room=new JsonObject();
+        room.addProperty("state","ABSENT");room.addProperty("requests",30);room.addProperty("devices",1);room.addProperty("replies",0);
+        room.addProperty("tracks",1);room.addProperty("refused",0);room.addProperty("frames",15);room.addProperty("join_url","private-room-url");
+        failed.add("seed_room",room);
+        DiagnosticRing ring=new DiagnosticRing("support","research",80,31);
+        ring.event(new ConnectivityOrchestrator.Event("connect_requested","restricted",null,ConnectivityOrchestrator.State.CONNECTING,0),100);
+        ring.startup(failed);
+        JsonObject safe=ring.snapshot().getAsJsonObject("restricted_startup").getAsJsonObject("seed_room");
+        room.remove("join_url");assertEquals(room,safe);
+        room.addProperty("state","private-room-url");room.addProperty("frames",-1);
+        safe=RestrictedStartup.project(failed).getAsJsonObject("seed_room");
+        assertEquals("UNKNOWN",safe.get("state").getAsString());assertFalse(safe.has("frames"));
+        failed.addProperty("seed_room","private-room-url");
+        assertFalse(RestrictedStartup.project(failed).has("seed_room"));
+        assertFalse(RestrictedStartup.project(result(4,100,true)).has("seed_room"));
+    }
     @Test public void ringRejectsOldProcessAttemptAndCleanupOverwrite(){
         DiagnosticRing ring=new DiagnosticRing("support","research",80,31);
         ring.event(new ConnectivityOrchestrator.Event("connect_requested","restricted",null,ConnectivityOrchestrator.State.CONNECTING,0),100);

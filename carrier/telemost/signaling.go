@@ -884,6 +884,8 @@ func (s *Session) readVP8Track(track vp8PacketReader) {
 		s.mediaStats.RTPReceived++
 		if len(pkt.Payload) == 0 {
 			s.mediaStats.EmptyRTP++
+		} else {
+			s.liveTracks |= 1 << (observer.track & 63)
 		}
 		s.statsMu.Unlock()
 		reorder.push(pkt, deliver)

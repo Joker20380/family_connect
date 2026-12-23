@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/familysession"
+	"github.com/Joker20380/family_connect/carrier/startupdiag"
+	"github.com/Joker20380/family_connect/carrier/telemost"
 )
 
 func TestCarrierExclusiveLeaseIsolationAndShutdown(test *testing.T) {
@@ -130,4 +132,83 @@ func TestLostOpenAndAcceptDoNotAllocateExtraSessions(test *testing.T) {
 	if sessions.Load() != 1 {
 		test.Fatal("duplicate lease after control packet loss")
 	}
+}
+
+var _ audience = (*telemost.Session)(nil)
+
+// watchedPipe is a carrier that also tells what video it sees in the room.
+type watchedPipe struct {
+	*pipe
+	tracks, refused, frames uint64
+}
+
+func (endpoint *watchedPipe) Audience() (tracks, refused, frames uint64) {
+	return endpoint.tracks, endpoint.refused, endpoint.frames
+}
+
+func TestUnansweredSeedTellsWhoWasInTheRoom(test *testing.T) {
+	device, other, server := [32]byte{1}, [32]byte{2}, [32]byte{3}
+	for _, item := range []struct {
+		name            string
+		tracks, refused uint64
+		heard           []packet
+		state           string
+		devices         uint64
+		replies         uint64
+	}{
+		{name: "nobody", state: "ABSENT"},
+		{name: "gateway without an answer", tracks: 1, state: "SILENT"},
+		{name: "only other devices", tracks: 2, heard: []packet{{kind: 'O', client: device}, {kind: 'O', client: other}, {kind: 'O', client: other}}, state: "ABSENT", devices: 2},
+		{name: "other device and gateway", tracks: 2, heard: []packet{{kind: 'O', client: other}}, state: "SILENT", devices: 1},
+		{name: "gateway serves another device", tracks: 2, heard: []packet{{kind: 'A', client: other, server: server},
+			{kind: 'C', client: other, server: server, data: []byte("hello")}, {kind: 'S', client: other, server: server, data: []byte("hello")}}, state: "BUSY", devices: 1, replies: 2},
+		{name: "more video than the device accepts", refused: 1, state: "UNKNOWN"},
+	} {
+		test.Run(item.name, func(test *testing.T) {
+			ctx, cancel := context.WithTimeout(startupdiag.Start(context.Background(), 1), 60*time.Millisecond)
+			defer cancel()
+			client, room := pair()
+			for _, message := range item.heard {
+				if err := room.SendContext(ctx, encodePacket(message)); err != nil {
+					test.Fatal(err)
+				}
+			}
+			if _, err := connectLease(ctx, &watchedPipe{pipe: client, tracks: item.tracks, refused: item.refused, frames: 7}); err == nil {
+				test.Fatal("answer without a gateway")
+			}
+			result := startupdiag.Snapshot(ctx)
+			expected := startupdiag.SeedRoom{State: item.state, Requests: 1, Devices: item.devices, Replies: item.replies, Tracks: item.tracks, Refused: item.refused, Frames: 7}
+			if result.Stage != "SEED_ADMISSION" || result.Cause != "DEADLINE" || result.SeedRoom == nil || *result.SeedRoom != expected {
+				test.Fatalf("stage=%s cause=%s room=%+v expected=%+v", result.Stage, result.Cause, result.SeedRoom, expected)
+			}
+		})
+	}
+}
+
+func TestSeedRoomWithoutVideoFactsAndWithAnswer(test *testing.T) {
+	ctx, cancel := context.WithTimeout(startupdiag.Start(context.Background(), 1), 20*time.Millisecond)
+	defer cancel()
+	client, _ := pair()
+	if _, err := connectLease(ctx, client); err == nil {
+		test.Fatal("answer without a gateway")
+	}
+	if room := startupdiag.Snapshot(ctx).SeedRoom; room == nil || room.State != "UNKNOWN" {
+		test.Fatalf("a carrier without video facts proves nothing: %+v", room)
+	}
+
+	ctx, stop := context.WithCancel(startupdiag.Start(bounded(test), 2))
+	client, server := pair()
+	finished := make(chan struct{})
+	go func() {
+		defer close(finished)
+		_ = ServeCarrier(ctx, server, func(ctx context.Context, _ familysession.PacketEndpoint) { <-ctx.Done() })
+	}()
+	if _, err := connectLease(ctx, &watchedPipe{pipe: client, tracks: 1, frames: 3}); err != nil {
+		test.Fatal(err)
+	}
+	if room := startupdiag.Snapshot(ctx).SeedRoom; room == nil || room.State != "ANSWERED" || room.Requests == 0 {
+		test.Fatalf("answered admission recorded as %+v", room)
+	}
+	stop()
+	<-finished
 }

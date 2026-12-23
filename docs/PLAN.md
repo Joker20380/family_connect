@@ -69,6 +69,13 @@ change, UDP-blocked fallback to h2); Auto ordering; QUIC failure causes in diagn
 activation version3; field measurement. Published129 and catalog10 are unchanged.
 [Contract and remaining work](xhttp-implementation.ru.md).
 
+**MESH-SEED-DIAGNOSTICS-20261223 — reason of an unanswered MESH start in the phone export; SOURCE_CHECKPOINT, application build NOT_STARTED.**
+Follows the failed phone check of130 on23 December. Next, each with its own gate: review; the
+application build after130; one MESH start on a phone with `seed_room.state` ANSWERED in its
+export, and ABSENT while the MESH service of a test gateway is stopped. The desktop client drops
+the field until its pinned source is advanced. Rollback is the previous application build.
+[Fields, meaning and limits](releases/2026-12-23-mesh-seed-diagnostics.ru.md).
+
 **VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_MESH_INTERMITTENCY_OPEN / VR-1_ANDROID129_PUBLIC_FIELD_DEFERRED.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
 Current23December boundary:129 is built, signed and public under the completed REL task
