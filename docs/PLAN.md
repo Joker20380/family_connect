@@ -27,6 +27,16 @@ Known RU transport degradation and NL2 MESH intermittency remain open. No automa
 VR-2/server recovery or further phone actions are selected by completion of this task.
 [Delivery, checks and rollback boundaries](releases/2026-12-23-android129-publication.md).
 
+**MESH-SPEED-20261223 — employee-requested MESH acceleration; SOURCE_CHECKPOINT, rollout NOT_STARTED.**
+Source, tests and SFU-model bench exist for whole DATA frames, short frames first and the
+ReliableStream bound on bytes in flight. Next, each with its own gate and owner decision: review;
+gateway build with re-pinned sources on one node and a test device (several downloads at once on a
+slow network, `FlightLimit`/`FlightHighWater` over minutes, one long download against the previous
+build, loss and jitter); application build for uploads; P1 decision only from new live
+measurements. Rollback is the previous build of either side; `FlightSlack = 0` disables the bound.
+Open after this task: recovery time after packet loss, which the change does not shorten.
+[Bench and live acceptance](releases/2026-12-23-mesh-speed.ru.md).
+
 **VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_MESH_INTERMITTENCY_OPEN / VR-1_ANDROID129_PUBLIC_FIELD_DEFERRED.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
 Current23December boundary:129 is built, signed and public under the completed REL task

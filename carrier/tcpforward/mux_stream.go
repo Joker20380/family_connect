@@ -209,6 +209,39 @@ func (stream *MuxStream) Read(buffer []byte) (int, error) {
 	}
 }
 
+// frameSize is the largest DATA payload. With batching it is what fits one
+// Family TLS record and therefore one ReliableStream block.
+func (mux *Mux) frameSize() int {
+	if mux.batchSend != nil {
+		return min(MaxData, familysession.MaxBatchPlaintext-familysession.BatchMessageHeaderSize-headerSize)
+	}
+	return MaxData
+}
+
+// ReadFrom writes everything source yields. It reads one frame at a time, so a
+// source that keeps up fills every DATA frame instead of leaving the last bytes
+// of each read to a frame of their own.
+func (stream *MuxStream) ReadFrom(source io.Reader) (int64, error) {
+	buffer := make([]byte, stream.mux.frameSize())
+	var total int64
+	for {
+		count, err := source.Read(buffer)
+		if count > 0 {
+			written, failure := stream.Write(buffer[:count])
+			total += int64(written)
+			if failure != nil {
+				return total, failure
+			}
+		}
+		if err == io.EOF {
+			return total, nil
+		}
+		if err != nil {
+			return total, err
+		}
+	}
+}
+
 func (stream *MuxStream) Write(payload []byte) (int, error) {
 	stream.writeMu.Lock()
 	defer stream.writeMu.Unlock()
@@ -223,12 +256,14 @@ func (stream *MuxStream) Write(payload []byte) (int, error) {
 		if stream.localFIN || mux.ctx.Err() != nil {
 			return total, io.ErrClosedPipe
 		}
-		if stream.opened && len(stream.send) == 0 && stream.sendCredit > 0 {
-			chunk := MaxData
-			if mux.batchSend != nil {
-				chunk = min(chunk, familysession.MaxBatchPlaintext-familysession.BatchMessageHeaderSize-headerSize)
-			}
-			count := min(len(payload), chunk, stream.sendCredit)
+		// A DATA frame carries a whole frame or all that is left to write, never
+		// what the remaining credit happens to allow. The peer returns credit in
+		// the sizes its reader drains, and frames cut to those returns stay that
+		// small for the rest of a transfer while each still takes a whole
+		// ReliableStream slot. Credit for everything the peer reads comes back,
+		// so this wait ends whenever the peer reads.
+		count := min(len(payload), mux.frameSize())
+		if stream.opened && len(stream.send) == 0 && stream.sendCredit >= count {
 			stream.sendCredit -= count
 			stream.sendHighWater = max(stream.sendHighWater, count)
 			stream.send = append(stream.send, muxFrame{dataFrame, stream.id, bytes.Clone(payload[:count])})

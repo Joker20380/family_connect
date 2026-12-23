@@ -94,6 +94,8 @@ type Mux struct {
 	streams       map[uint32]*MuxStream
 	order         []uint32
 	cursor        int
+	ahead         int // bytes of short DATA frames sent ahead since the last longer one
+	aheadCursor   int
 	nextID        uint32
 	lastID        uint32
 	control       []muxFrame
@@ -320,6 +322,23 @@ func (mux *Mux) controlLocked(frame muxFrame) {
 }
 
 func (mux *Mux) pickLocked(dataOnly bool) (muxFrame, bool) {
+	// A DATA frame of at most half a frame is a request, a handshake or the
+	// trickle of a stream that is not sending in bulk. In the round-robin it
+	// would wait for a whole frame of every stream that is, and each of those
+	// takes a ReliableStream block of its own. It leaves ahead of them
+	// instead. For every longer frame that leaves, at most one frame's worth of
+	// short ones does, so a stream that sends whole frames keeps its turn.
+	for count := 0; dataOnly && count < len(mux.order); count++ {
+		index := (mux.aheadCursor + count) % len(mux.order)
+		stream := mux.streams[mux.order[index]]
+		if stream == nil || len(stream.send) == 0 || stream.send[0].kind != dataFrame {
+			continue
+		}
+		if size := len(stream.send[0].payload); size <= mux.frameSize()/2 && mux.ahead+size <= mux.frameSize() {
+			mux.ahead, mux.aheadCursor = mux.ahead+size, index+1
+			return mux.takeLocked(stream), true
+		}
+	}
 	for count := 0; count < len(mux.order); count++ {
 		mux.cursor %= len(mux.order)
 		id := mux.order[mux.cursor]
@@ -335,19 +354,24 @@ func (mux *Mux) pickLocked(dataOnly bool) (muxFrame, bool) {
 			mux.lifeLocked("enqueue", id, muxWindowUpdate, "control")
 			return muxFrame{muxWindowUpdate, id, credit}, true
 		}
-		if len(stream.send) == 0 {
+		if len(stream.send) == 0 || dataOnly != (stream.send[0].kind == dataFrame) {
 			continue
 		}
-		frame := stream.send[0]
-		if dataOnly != (frame.kind == dataFrame) {
-			continue
+		frame := mux.takeLocked(stream)
+		if dataOnly && len(frame.payload) > mux.frameSize()/2 {
+			mux.ahead = 0
 		}
-		stream.send[0] = muxFrame{}
-		stream.send = stream.send[1:]
-		mux.stats.SchedulerWaitMaxMS = max(mux.stats.SchedulerWaitMaxMS, float64(time.Since(stream.queuedAt))/float64(time.Millisecond))
 		return frame, true
 	}
 	return muxFrame{}, false
+}
+
+func (mux *Mux) takeLocked(stream *MuxStream) muxFrame {
+	frame := stream.send[0]
+	stream.send[0] = muxFrame{}
+	stream.send = stream.send[1:]
+	mux.stats.SchedulerWaitMaxMS = max(mux.stats.SchedulerWaitMaxMS, float64(time.Since(stream.queuedAt))/float64(time.Millisecond))
+	return frame
 }
 
 func (mux *Mux) nextLocked() (muxFrame, bool) {
@@ -644,8 +668,7 @@ func (mux *Mux) forward(stream *MuxStream, request OpenRequest) {
 	defer stop()
 	reverse := make(chan error, 1)
 	go func() {
-		buffer := make([]byte, MaxData)
-		_, err := io.CopyBuffer(struct{ io.Writer }{stream}, struct{ io.Reader }{connection}, buffer)
+		_, err := stream.ReadFrom(connection)
 		if err == nil {
 			err = stream.CloseWrite()
 		}
