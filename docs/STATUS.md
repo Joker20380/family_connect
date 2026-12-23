@@ -35,6 +35,18 @@ Linux control and phase0 failed there on one server test that still expected403 
 phone acceptance; paid descriptor and publication are separate.
 [Candidate, limits and next steps](releases/2026-12-23-android130-candidate.md).
 
+**23 December00:40UTC — HTTP2-HTTP3-20261223: HTTP/2 stream and HTTP/3 QUIC tunnel profiles, SOURCE + LOCAL_LOOPBACK_PASS.**
+Employee request: HTTP/2 over TLS and HTTP/3 over QUIC for the VPN. New strict profile types
+`vless-xhttp-h2-v1` and `vless-xhttp-h3-v1` (modes stream-one/packet-up) in Linux Python and
+Android Java/Go, a core-terminated TLS1.3 edge renderer for TCP h2 + UDP h3, and a session-owned
+protected UDP socket restricted to the profile endpoint and replaced on network change. Existing
+`vless-xhttp-tls-v1`/REALITY contracts are unchanged; Windows activation refuses the new types.
+Pinned-Xray loopback acceptance passes for all5 variants ×5 cases plus network-change recovery
+through the real Android bridge host driver;100 Python,11 Java profile and12 Go race tests pass.
+Not in public129: no server, catalog, APK, publication or device change; no phone or real-network
+result. The Linux system reference is advanced only for the changed desktop profile parser; the
+accepted native closure is unchanged. [Contract, evidence and remaining work](xhttp-implementation.ru.md).
+
 **23 December00:04UTC — GITHUB-WRITE-HANDOVER-20261223: INVITED_AWAITING_ACCEPTANCE.**
 Owner-selected employee invited to the main repository with write; pending invitation
 independently read back. Direct push without mandatory PR/review replaces the earlier
