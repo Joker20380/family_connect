@@ -28,6 +28,7 @@ public final class HealthHarness {
                         byte[] bytes=new byte[1232];DatagramPacket request=new DatagramPacket(bytes,bytes.length);server.receive(request);
                         requests.incrementAndGet();String behavior=mode;
                         if(behavior.equals("BLACKHOLE"))continue;
+                        if(behavior.equals("LOST")){mode="OK";continue;}
                         if(behavior.equals("DELAY"))Thread.sleep(120);
                         if(behavior.equals("STALE"))manager.current=new Network();
                         byte[] answer=Arrays.copyOf(bytes,request.getLength());answer[2]=(byte)0x81;answer[3]=(byte)0x83;
@@ -60,6 +61,17 @@ public final class HealthHarness {
                 mode="OK";prior=requests.get();
                 require(!health.check("127.0.0.1",deadline())&&requests.get()==prior,"cancelled checker never reused");
                 VpnHealth next=new VpnHealth(context);require(next.check("127.0.0.1",deadline()),"new checker after cleanup succeeds");next.cancel();
+                if(arguments.length>0){ // Not in the accepted source.
+                    VpnHealth starting=new VpnHealth(context);mode="LOST";prior=requests.get();
+                    require(starting.check("127.0.0.1",deadline())&&requests.get()==prior+2,"a start repeats its lost question");
+                    mode="BLACKHOLE";prior=requests.get();
+                    require(!starting.check("127.0.0.1",SystemClock.elapsedRealtime()+1200)&&requests.get()==prior+3,"a start asks rarer and rarer");
+                    boolean[] later={true};Thread periodic=new Thread(()->later[0]=starting.check("127.0.0.1"));
+                    prior=requests.get();periodic.start();Thread.sleep(1200);
+                    require(requests.get()==prior+1,"a later check asks once");starting.cancel();periodic.join(1000);
+                    require(!periodic.isAlive()&&!later[0],"cancel releases a later check");
+                    System.out.println("PASS_REPEATED_QUESTION_4_SCENARIOS");
+                }
                 require(manager.bindings.get()>0,"network binding called");
                 System.out.println("PASS_HEALTH_10_SCENARIOS_NO_EXTERNAL_PACKETS");
             }finally{running=false;responder.join(1000);require(!responder.isAlive(),"responder closed");}

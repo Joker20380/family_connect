@@ -21,7 +21,9 @@ final class AutomaticVpnOwner {
     private Stage stage=Stage.TUNNEL;
     AutomaticVpnOwner(Context context) { this(context,new AppVpnAndroid(context,AppVpnPolicy.all())); }
     AutomaticVpnOwner(Context context,AppVpnAndroid applications) { this.context=context;this.applications=applications; }
-    void open(Runnable revoked) throws Exception {
+    void open(Runnable revoked) throws Exception { open(revoked,false); }
+    /** {@code waits}: no tunnel follows at once, so the names wait from the beginning, in the only interface. */
+    void open(Runnable revoked,boolean waits) throws Exception {
         if(service!=null)throw new IllegalStateException("Owner already open");
         if(VpnService.prepare(context)!=null)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.AUTH);
         ConnectivityManager manager=context.getSystemService(ConnectivityManager.class);
@@ -36,7 +38,7 @@ final class AutomaticVpnOwner {
         service=TcpVpnService.ready.get(3,TimeUnit.SECONDS);service.revoked=revoked;
         // Android 9 looks only at the first interface to see whether the VPN has a DNS server. Named later, it would never
         // be asked, and every name would go past the VPN until the end, so there the names wait from the beginning.
-        if(Build.VERSION.SDK_INT==Build.VERSION_CODES.P)block();
+        if(waits||Build.VERSION.SDK_INT==Build.VERSION_CODES.P)block();
         else { replace(closed());stage=Stage.OPENING; }
     }
     TcpVpnService service() { return service; }

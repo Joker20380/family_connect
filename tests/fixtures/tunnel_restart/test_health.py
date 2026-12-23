@@ -39,10 +39,11 @@ def test_health_fixture(tmp_path, historical):
     javac, java = shutil.which('javac'), shutil.which('java')
     assert javac and java, 'Accepted health fixture requires a JDK on PATH'
     subprocess.run([javac, '-d', str(tmp_path / 'classes'), *files], check=True, capture_output=True, timeout=30)
-    result = subprocess.run([java, '-cp', str(tmp_path / 'classes'), 'com.familyconnect.app.HealthHarness'], capture_output=True, text=True, timeout=15)
+    result = subprocess.run([java, '-cp', str(tmp_path / 'classes'), 'com.familyconnect.app.HealthHarness', *([] if historical else ['current'])], capture_output=True, text=True, timeout=15)
     assert result.returncode == 0, result.stderr
     assert 'PASS_HEALTH_10_SCENARIOS' in result.stdout
     if not historical:
+        assert 'PASS_REPEATED_QUESTION_4_SCENARIOS' in result.stdout
         result = subprocess.run([java, '-cp', str(tmp_path / 'classes'), 'com.familyconnect.app.AppVpnHealthHarness'], capture_output=True, text=True, timeout=5)
         assert result.returncode == 0, result.stderr
         assert 'PASS_CARRIER_HEALTH_8_SCENARIOS_NO_UNDERLAY' in result.stdout

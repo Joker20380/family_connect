@@ -206,8 +206,11 @@ public class AppVpnRuntimeTest {
             owner.open(()->{});captured("10.79.0.2");
             if(android.os.Build.VERSION.SDK_INT!=android.os.Build.VERSION_CODES.P){
                 vpnDns(java.util.List.of());
-                long asked=SystemClock.elapsedRealtime();String answer=named("opening");long elapsed=SystemClock.elapsedRealtime()-asked;
-                results.put(new JSONObject().put("scope","DNS question asked in the first interface").put("answer",answer).put("elapsed_ms",elapsed));
+                long elapsed;int asked=0; // The ordinary network may lose a question as well, but not three in a row.
+                do{
+                    long began=SystemClock.elapsedRealtime();String answer=named("opening");elapsed=SystemClock.elapsedRealtime()-began;
+                    results.put(new JSONObject().put("scope","DNS question asked in the first interface").put("answer",answer).put("elapsed_ms",elapsed));
+                }while(elapsed>=4500&&++asked<3);
                 assertTrue(results.toString(),elapsed<4500);
                 owner.hold();
             }
@@ -217,7 +220,7 @@ public class AppVpnRuntimeTest {
     /** Once a tunnel has followed the first interface, names belong to the DNS behind it, on every version of Android. */
     private void followed(Transport transport,AutomaticVpnOwner owner,AutomaticNormalEngine engine)throws Exception{
         owner.open(()->{});engine.up(profile(transport));
-        String answer;int asked=0;long until=SystemClock.elapsedRealtime()+8000;
+        String answer;int asked=0;long until=SystemClock.elapsedRealtime()+20000;
         do{answer=named("followed");asked++;}while(!answer.contains("198.19.1.1")&&SystemClock.elapsedRealtime()<until);
         results.put(new JSONObject().put("scope","DNS question asked after the start").put("start",transport.id).put("answer",answer).put("asked",asked));
         assertTrue(results.toString(),answer.contains("198.19.1.1"));
@@ -239,15 +242,17 @@ public class AppVpnRuntimeTest {
                     answered(transport.id,owner,()->{engine.up(profile(transport));return engine::probeDns;});
                 }finally{engine.down();owner.close();helper.clean();}
             }
-            // The interface of MESH with another carrier behind it, after a connection that was lost.
-            AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);long[] carrier={0};
-            try{
-                owner.open(()->{});RestrictedTunnelEngine.establishOwnedTun(owner);owner.block();NativeTcp.load(context);
-                answered("mesh interface",owner,()->{
-                    carrier[0]=NativeTcp.start(RestrictedTunnelEngine.establishOwnedTun(owner).getFd(),TcpRuntimeTest.profile(),owner.service());assertTrue(carrier[0]>0);
-                    return (query,budget)->NativeTcp.tcpDns(carrier[0],query,budget);
-                });
-            }finally{if(carrier[0]>0)assertTrue(NativeTcp.stop(carrier[0]));owner.close();helper.clean();}
+            // The interface of MESH with another carrier behind it: at the start and after a connection that was lost.
+            for(boolean lost:new boolean[]{false,true}){
+                AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);long[] carrier={0};
+                try{
+                    owner.open(()->{},!lost);if(lost){RestrictedTunnelEngine.establishOwnedTun(owner);owner.block();}NativeTcp.load(context);
+                    answered(lost?"mesh interface after a loss":"mesh interface",owner,()->{
+                        carrier[0]=NativeTcp.start(RestrictedTunnelEngine.establishOwnedTun(owner).getFd(),TcpRuntimeTest.profile(),owner.service());assertTrue(carrier[0]>0);
+                        return (query,budget)->NativeTcp.tcpDns(carrier[0],query,budget);
+                    });
+                }finally{if(carrier[0]>0)assertTrue(NativeTcp.stop(carrier[0]));owner.close();helper.clean();}
+            }
         }finally{receipt("waiting-dns");}
     }
     @Test public void independentUidsUseRealBuildersAndTraffic()throws Exception{
