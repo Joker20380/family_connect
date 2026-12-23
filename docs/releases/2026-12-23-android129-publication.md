@@ -1,76 +1,44 @@
 # Android129 publication — 23 December 2026
 
-**22 December 23:56UTC — SIGNED_NOT_PUBLIC.** Exact source2e802782 Android CI51193785055 passes.
-Downloaded ARM64/code129/minSDK27/non-debuggable APK, native/audio/source provenance and
-16KiB alignment verified. Same67a90d1b signer. Signed APK`44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2`,50515459bytes;
-unsigned SHA`86359824539a6a642d71e230c6eab55678a9e2e9630a27ccf99b6fe15441485d`. New paid129 descriptor is additive; all five old
-releases remain. Runtime loading/public discovery still pending. Phone remains126;
-physical/field/performance checks deferred by owner.198 focused paid-policy/package/126
-compatibility checks pass, including129 signed-vs-unsigned hashes and retained old releases.
-All four exact-source hosted workflows pass. Preparation entries below are historical.
+**PUBLIC — 23 December 00:02UTC.** Android0.1.18-beta129/code129 is available through both invitations and the optional signed catalog10. The owner explicitly requested publication before further phone tests; physical/field/performance acceptance is deferred, not PASS.
 
-**PREPARING, NOT_PUBLIC.** Owner explicitly changed the order at22December23:12UTC
-(23December local): «хватит проверок. публикуй новую версию. потом протестируем все это».
-Further physical-phone, field and baseline checks are deferred until after publication.
-No additional manual phone navigation is requested. This is an owner-directed release
-decision, not a claim that the original physical/stability/performance gates have passed.
+## Exact delivery
 
-## Artifact and current delivery
+- Package`com.familyconnect.app.friends`, ARM64, Android8.1+/minSDK27; non-debuggable.
+- Artifact source`2e802782c1d28f8eaf93d89799933a3eca491af1`; hosted Client builds51193785055 Android job158119819538 PASS. Later release metadata/paid-policy commits do not change this APK source.
+- Existing signer`67a90d1bfcd5a2c0666f0cff1b0ac5e43aaa661ca1196f89e879aa39fe20848a`. Private signing material stayed local; password was entered only in the local vault dialog.
+- Catalog10 is optional: minimum supported version1, mandatory_after0. Legacy descriptor and both `/i/` and `/invite/` match. Public126 remains retained; Linux/Windows unchanged.
 
-Selected version is **0.1.18-beta129/code129**, package`com.familyconnect.app.friends`,
-ARM64/Android8.1+. Source`2e802782c1d28f8eaf93d89799933a3eca491af1` is committed, pushed
-and independently matched to remote main. Full Client builds51193785055 is running;
-no129 release artifact has yet been downloaded, signed or published. APK size/SHA256
-and final catalog sequence are pending actual bytes/readback. Existing accepted Android
-signer remains`67a90d1bfcd5a2c0666f0cff1b0ac5e43aaa661ca1196f89e879aa39fe20848a`.
-Private signing material stays local/offline and outside Git/CI/server/output.
+| Artifact | Bytes | SHA256 |
+| --- | ---: | --- |
+| [FamilyConnect-Test-0.1.18-beta129.apk](https://185.251.89.19:8443/downloads/FamilyConnect-Test-0.1.18-beta129.apk) | 50515459 | `44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2` |
+| [FamilyConnect-Android-0.1.18-beta129-source.tar.gz](https://185.251.89.19:8443/downloads/FamilyConnect-Android-0.1.18-beta129-source.tar.gz) | 18527939 | `63dce3d9dc8e0603ae8df121b5059dbd13f56a73d62e191391afd7a1802888ea` |
+| [FamilyConnect-Android-0.1.18-beta129-audio-source.tar.gz](https://185.251.89.19:8443/downloads/FamilyConnect-Android-0.1.18-beta129-audio-source.tar.gz) | 7602634 | `f30d64ef2d1fdc4ef9861c16301eff3ed2a45df3cf946aa80e011e41ed02bc02` |
 
-Public/invitation/updater remains126/catalog9; phone remains exact published126. Linux
-and Windows versions/catalogs are unchanged.129 delivery will use new immutable APK,
-matching complete Android source and corresponding audio source. No old binary/tag is
-replaced. The signed optional Android catalog must increase and agree with legacy
-discovery and invitations. Publication uses the existing HTTPS ingress, not a full server
-deployment. Exact signed129 paid-policy compatibility is prepared from actual archives;
-no unsigned/placeholder APK hash or relaxed payment rule is permitted.
+[Sanitized artifact/runtime manifest](2026-12-23-android129-artifacts.json).
 
-## Evidence and deferred checks
+## Changes and evidence
 
-Current source has523 passing Android unit checks, successful app/instrumentation compile
-and lint, and86 passing release/online diagnostic Python checks. The added Android
-filesystem regression is compiled but not yet runtime-qualified. Earlier91a8af34 passed
-API35 runtime/Friends/consolidated/per-app checks before being superseded; it does not
-qualify2e802782. Full exact-source native/runtime CI remains in progress.
+Verified encrypted AWG/TCP configuration caching without an age limit preserves signature, device/server binding, version floors and denial handling. Bounded foreground refresh and last-successful-normal Auto ordering are included. Current-session handshake/DNS readiness, connection deadlines, a bounded local attempt journal, consented diagnostics and one bounded DATA measurement are included, along with Wi-Fi/mobile underlay selection correction. A diagnostic disk-write failure retains the attempt ID in memory; failed storage does not promise persistence across process death.
 
-Phone prestate captured before the owner's stop includes original APK/signature, bounded
-settings/subscription/contacts, own public identity card and saved support fingerprint.
-The observed support history page is empty and confirmation unavailable; this is its
-original state, not an update regression. Per-app screen shows ALL; complete retained
-selection comparison was not finished. Only one shell tap was attempted and refused;
-owner chose manual input. No bypass, install, clear-data, key export, profile or consent
-change. Raw identity/UI/canonical values stay private. Post-update data-preservation,
-fresh phone authorization, dual-underlay/failure/traffic and baseline acceptance are
-**DEFERRED_BY_OWNER**, not PASS. The affected Russian phone remains unavailable.
+Hosted exact-source Android native/JVM/lint and API35/API27 lifecycle/Friends/control, API28/API31 routing gates passed before the ARM64 release build. Local source checks previously passed523 Android unit tests and86 relevant Python checks. Downloaded unsigned APK matched the CI receipt, native/audio provenance and exact ABI; package/minSDK/non-debuggable and16KiB alignment verified. Signed output uses the existing certificate. Full public HTTPS files match the signed/local SHA256 and sizes; APK Range206, suffix resume and unsatisfiable416 responses pass; both invitation/CSP/catalog signatures agree. These artifact/protocol results do not replace physical-device acceptance.
 
-Previously recorded server limitations remain open: NL2 MESH intermittency and five
-protocol errors in a distinct successful diagnostic session; one successful session is
-not a repair. Ordinary paid reconciliation applies both NL nodes but gateway-ru is
-unavailable. The23:08 read shows RU AWG failed since10December, TCP inactive, and a
-watcher restart count47513 with differing source bytes; no recovery or policy change was
-performed. This predates the new publication. Both NL transports were separately restored
-and qualified earlier; full stability and С2 recovery acceptance remain open. See the
-[implementation and operational record](2026-12-22-vpn-reliability.md) for exact evidence.
+All four exact-source hosted workflows passed, including phase0.198 focused paid-policy/package/126-compatibility checks passed; signed129 is accepted and unsigned129/other-release hashes are refused. Paid descriptor source5ea8e647 was pushed and independently matched to remote main.27 release/catalog contract checks pass after updating publication metadata;16 changed Markdown documents pass link/content checks, and staged source inspection finds no blocked/private files.
 
-## Publication and recovery boundary
+Exact signed129 paid descriptor is added while preserving108/119/123/125/126. Only `control/friends/paid_beta.py` changes in the four actual runtime archives. HTTP transitions through a normal graceful stop/start; old HTTP bytes are retained. Operator/reconciler code is replaced with pinned backups, separate collector receives the corresponding overlay, both local collector pins update under the monitor lock and its timer resumes. Transport/watchdog policies, databases, keys and historical uncertain markers are preserved. No forced payment/renewal or RU recovery accompanies this publication.
 
-Prepare exact artifacts and compatible paid-module overlays; keep actual baseline hashes,
-private intent/completion records and rollback copies. Stage immutable files, expose asset
-routes, then publish matching invitations/legacy descriptor and signed catalog last.
-Confirm public HTTPS bytes and signature/discovery before declaring PUBLIC. Keep this
-artifact verification separate from the phone/field tests the owner deferred.
+The first paid installation refused `MATERIAL_WRITER_ACTIVE` before any remote installation intent or effect. Independent readback confirmed all original archives/HTTP process and absent drop-in; the local monitor timer was restored. Both ordinary writers then completed successfully. A distinct second attempt installed the four policies and independently read them back at22December23:59:30UTC. The later normal read-only monitor cycle completed23December00:01:13UTC with3 imported sources and0 production writes; this is not physical-phone or fresh metadata acceptance.
 
-Rollback preserves device identities, configuration, all current user data and original
-downloads. Never downgrade Android or replace129 bytes: a client correction needs a higher
-versionCode. A published catalog correction needs a higher sequence. Server rollback changes
-only the owned compatible code/configuration, after reconciling actual state; never restore
-an older product database, erase uncertain operations or weaken denial/paid enforcement.
-Until actual publication, installed/public126 requires no rollback.
+Public assets were staged00:00:09UTC, routes exposed00:00:35UTC, full external assets verified00:01:42UTC, invitations/legacy/catalog advertised00:02:14UTC and independent discovery completed00:02:24UTC. No old asset was replaced. These are actual runtime/publication times, separate from source commits.
+
+## Deferred checks and known limits
+
+Owner phone remains exact published126. No129 installation, reset, consent change, private-key export or post-update data-preservation acceptance occurred. Earlier bounded UI prestate includes own identity card/support fingerprint/settings/contacts. The observed support history was empty and confirmation unavailable; full retained app selections were not inspected. Raw phone and canonical values remain private. Fresh phone authentication, identity/history/settings comparison, dual-underlay/Russian-network failures and70-trial speed/baseline measurements are DEFERRED_BY_OWNER. The affected Russian phone remains unavailable.
+
+NL2 MESH intermittency remains open: one earlier authenticated session had2/4 HTTPS successes; a later independently correlated successful session does not repair it. Five terminal protocol errors remain of unproven timing/cause. Ordinary paid reconciliation applies both NL nodes but gateway-ru is unavailable; RU AWG/TCP/watchdog degradation predates publication and was not repaired. Two-origin DATA_STALLED detection, repeated10-minute DATA checks/Auto action, excluded-own-UID native DATA route and further ТЗ stages remain incomplete. This is not completion of the full reliability specification.
+
+## Recovery and evidence custody
+
+Immutable APK/source/audio use separate129 names; never replace the published bytes or downgrade installed Android. Client correction needs a higher versionCode; catalog correction needs a sequence greater than10. Public126 files and original four ingress files remain retained. Publication stages assets first, verifies their public bytes, then updates invitation/legacy discovery and signed catalog last. Owned server configuration/code rollback must reconcile actual state and preserve all current user databases, keys, profiles and uncertain operations. The exact paid transition retains preimages under `/opt/apps/family_connect/private-paid129-20261223/backup`; the publication journal and original ingress files are under `/root/fc-android129-publication-20261223`. After public129, recovery must preserve its exact paid descriptor: restoring the old126-only policy would reject new129 payments/grace. The local old-policy rollback is therefore blocked after publication; use a compatible forward correction. Never restore an older product database or relax deny/payment enforcement.
+
+Private evidence is under the task-local `publication129-*`, `signing129-1`, `paid129-load-1` and `public129-readback-1` records; raw state, source capsules and secrets stay outside Git. Only sanitized source, descriptors/checksums and documentation are committed. No public notification broadcast or automatic continuation of phone/server tuning follows publication.

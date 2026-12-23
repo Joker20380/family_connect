@@ -59,12 +59,13 @@ desktop media integration remains incomplete. See the
 [transport model and limits](carrier/README.md#mesh-product-contract) and
 [current status](docs/STATUS.md) and release details below.
 
-Public Android **beta126 / Android8.1+ / ARM64**: [download and update in place](docs/getting-started.en.md).
-Invitations and optional signed catalog9 offer the accepted APK with separate, default-OFF
-technical-information consent. Installed device→real panel, revoke, signature, HTTPS and
-Range/resume checks pass. IP city is qualified only for RU/AWG, not GPS. Existing data,
-HMAC2 and paid admissions remain; installation needs user confirmation. The recurring
-RU stall remains unresolved, not fixed by this release. [Artifacts and limits](docs/releases/2026-11-16-android126-publication.md).
+Public Android **beta129 / Android8.1+ / ARM64**: [download and update in place](docs/getting-started.en.md).
+Invitations and optional signed catalog10 offer verified cached AWG/TCP configuration,
+connection deadlines and a local attempt journal. The Wi-Fi/mobile selection correction
+is included. Exact-source CI, the original signer and public HTTPS delivery are verified.
+The owner requested publication before physical-device, field and performance testing;
+those checks are deferred. RU transport degradation and NL2 MESH intermittency remain open.
+[Artifacts and limits](docs/releases/2026-12-23-android129-publication.md).
 
 **Resilient connectivity for families and personal devices.**
 
@@ -90,7 +91,7 @@ lifecycle. Automatic orchestration across normal and restricted transports is
 
 | Platform | Latest documented distribution and limits |
 | --- | --- |
-| Android8.1+ / ARM64 | **0.1.18-beta126 / code126**; optional catalog9, consented technical information. Installed chain/revoke/signature/HTTPS/Range accepted; preservation is separately recorded125→first126→corrected126. NL/TCP/MESH geography and physical5G/dual-SIM are not accepted. Existing entitlement remains unchanged. |
+| Android8.1+ / ARM64 | **0.1.18-beta129 / code129**; optional catalog10; verified saved AWG/TCP configuration and attempt journal. Same signer/public bytes verified. Physical/field/performance tests deferred by owner; installed owner phone remains126. RU degradation/NL2 MESH intermittency open. |
 | Linux | **0.2.11**, GTK 4/libadwaita; AppImage and DEB, legacy archive retained for advanced/manual use and updater compatibility. System dependencies and VPN helpers still require setup. |
 | Windows 10 1809+ / 11 x64 | **0.2.16**; explicit Amsterdam1/2 for AWG/TCP, invitation activation, independent signed update catalog12; installer has no trusted publisher signature. Prior installers remain immutable; affected Windows 10 device acceptance is pending. |
 | macOS / iOS | No client release; iOS is later work, after real beta evidence. |

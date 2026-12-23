@@ -72,21 +72,23 @@ def test_signaling_read_classes_match_without_changing_legacy_recovery():
         '5fc3a518a74c1e05de1d99216ee9196e400fad3338994b8150caaa207cb75a00')
 
 
-def test_public_invitation_offers_qualified_android126_and_corresponding_sources():
+def test_public_invitation_offers_android129_and_corresponding_sources():
     landing = (ROOT / 'deploy/friends/invite/index.html').read_text()
     android = next(line for line in landing.splitlines() if line.lstrip().startswith('android:{'))
-    assert 'Beta126 · Android 8.1+ · ARM64 · MESH' in android
-    assert '/downloads/FamilyConnect-Test-0.1.18-beta126.apk' in android
-    assert '/downloads/FamilyConnect-Android-0.1.18-beta126-source.tar.gz' in android
-    assert '/downloads/FamilyConnect-Android-0.1.18-beta126-audio-source.tar.gz' in android
+    assert 'Beta129 · Android 8.1+ · ARM64 · MESH' in android
+    assert '/downloads/FamilyConnect-Test-0.1.18-beta129.apk' in android
+    assert '/downloads/FamilyConnect-Android-0.1.18-beta129-source.tar.gz' in android
+    assert '/downloads/FamilyConnect-Android-0.1.18-beta129-audio-source.tar.gz' in android
     assert 'beta60' not in android
 
 
 @pytest.mark.parametrize('path,sequence,code,size,digest', [
     ('tests/fixtures/android_updates/public125-v2.json', 8, 125, 50470304,
      'f1c5bf578a5ca1e8e864a60fa9ab33249807e22c4552b5da984d126720e5740c'),
-    ('updates/android-friends-v2.json', 9, 126, 50478496,
+    ('tests/fixtures/android_updates/public126-v2.json', 9, 126, 50478496,
      '4f288cbb107ac46c8c99ec0e274f57a5e1e8164796796781c4a2c275b57e2134'),
+    ('updates/android-friends-v2.json', 10, 129, 50515459,
+     '44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2'),
 ])
 def test_public_android_catalogs_are_signed_sdk_bound_and_remain_optional(path, sequence, code, size, digest):
     envelope = json.loads((ROOT / path).read_bytes())

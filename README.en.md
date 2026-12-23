@@ -9,12 +9,13 @@ media path; Windows/Linux media clients remain incomplete.
 [Current status](docs/STATUS.md). The earlier Stage5 notes below are historical,
 not current implementation or release claims.
 
-Public Android **beta126 / Android8.1+ / ARM64**: [download and update in place](docs/getting-started.en.md).
-Invitations and optional signed catalog9 offer the accepted APK with separate, default-OFF
-technical-information consent. Installed device→real panel, revoke, signature, HTTPS and
-Range/resume checks pass. IP city is qualified only for RU/AWG, not GPS. Existing data,
-HMAC2 and paid admissions remain; installation needs user confirmation. The recurring
-RU stall remains unresolved, not fixed by this release. [Artifacts and limits](docs/releases/2026-11-16-android126-publication.md).
+Public Android **beta129 / Android8.1+ / ARM64**: [download and update in place](docs/getting-started.en.md).
+Invitations and optional signed catalog10 offer verified cached AWG/TCP configuration,
+connection deadlines and a local attempt journal. The Wi-Fi/mobile selection correction
+is included. Exact-source CI, the original signer and public HTTPS delivery are verified.
+The owner requested publication before physical-device, field and performance testing;
+those checks are deferred. RU transport degradation and NL2 MESH intermittency remain open.
+[Artifacts and limits](docs/releases/2026-12-23-android129-publication.md).
 
 **Stage5 priority update:** Android → Telemost VP8 → Linux EU Gateway → Internet.
 Reticulum control/recovery remains; Windows Home Gateway is a secondary feature.

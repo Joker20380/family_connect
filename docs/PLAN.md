@@ -2,21 +2,31 @@
 
 ## Current engineering priority / Текущий critical path
 
-**REL-ANDROID129-20261223 — SIGNED_NOT_PUBLIC; exact paid compatibility prepared.**
-Latest instruction: «хватит проверок. публикуй новую версию. потом протестируем все это».
-Stop further phone/field/baseline testing and deliver129 first; do not ask for those gates
-again before publication. This supersedes their previous pre-publication ordering, not
-their results: unrun/failed acceptance remains explicit. Current source2e802782 is pushed
-and remote verified; Android CI51193785055 passed; exact APK is downloaded and signed.
-Remaining: load exact paid129 compatibility, stage immutable APK/full-source/audio assets,
-then publish the increasing optional catalog and matching invitation.
-Completion: verify the public artifact and discovery, report exact SHA/version and deferred
-tests. Preserve original126 assets, device data and server rollback boundaries. Do not
-resume VR-2/server tuning or phone actions automatically after this publication.
-[Current delivery record](releases/2026-12-23-android129-publication.md).
+**GITHUB-WRITE-HANDOVER-20261223 — invitation SENT; acceptance PENDING.**
+Owner explicitly selected employee/write/direct push without mandatory PR/review.
+Dependency met: owner GitHub CLI authentication. Invitation API and pending-list
+readback confirm write; effective access still read until acceptance. Remaining gate:
+employee accepts and starts Windows work. Earlier fork-only recommendations are superseded
+for this employee; no engineering queue continuation or deployment follows.
+[Receipt and Windows instructions](releases/2026-12-23-github-write-access.md).
 
-**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_MESH_INTERMITTENCY_OPEN / VR-1_ANDROID129_SOURCE_CANDIDATE.**
+**REL-ANDROID129-20261223 — PUBLIC / selected delivery COMPLETE; field acceptance DEFERRED.**
+Owner instruction to publish before further tests is fulfilled: exact-source Android CI,
+downloaded/signed129 APK, three immutable public assets, paid129 compatibility, optional
+catalog10, legacy descriptor and both invitation pages verified. Source2e802782c1d28f8eaf93d89799933a3eca491af1;
+APK SHA44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2. Owner phone remains126. Physical identity/history/settings comparison,
+Wi-Fi/mobile/Russian-network acceptance and70-trial baseline are deferred, not PASS.
+Known RU transport degradation and NL2 MESH intermittency remain open. No automatic
+VR-2/server recovery or further phone actions are selected by completion of this task.
+[Delivery, checks and rollback boundaries](releases/2026-12-23-android129-publication.md).
+
+**VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_MESH_INTERMITTENCY_OPEN / VR-1_ANDROID129_PUBLIC_FIELD_DEFERRED.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
+Current23December boundary:129 is built, signed and public under the completed REL task
+above; it has not been installed on the owner phone. Physical/field/performance work and
+remaining ТЗ stages are deferred. Earlier dated execution checkpoints below preserve
+their observation-time failures/pending gates; they do not reopen publication or select
+further server/phone work automatically.
 Selected first task **VR-0 / OWNER continuity** depends on current finite-plan/strict-pin
 bindings, fresh RU/NL1/NL2/OWNER prestate, accepted successor primitives and owned rollback/
 forward recovery. Gate: new deadline independently verified, both configuration APIs,
@@ -50,10 +60,11 @@ its VPN Network with15s deadline. Excluded own UID is explicitly skipped pending
 support; two-origin DATA_STALLED/10-minute/Auto policy belongs to the still-open Н4 gate.
 Latest local checks:53 adapter/JVM,523 Android unit,143 Python; Java/instrumentation
 compile/lint and exact control project225 tests/goldenClasspath pass. Native TCP8 real
-socket/strict-TLS race tests pass. Full runtime and physical gates remain mandatory.
+socket/strict-TLS race tests pass. Exact-source runtime CI later passed; physical gates are deferred by the owner.
 Additional journal correction retains the owning attempt ID after disk-write failure and
 keeps legacy-ring IO independent of journal IO. New actual Android filesystem regression
-covers four selection modes, first cause and recovery; mandatory fresh runtime CI pending.
+covers four selection modes, first cause and recovery; exact-source runtime CI51193785055
+has passed.
 
 Compatible diagnostics-only overlaycc04e4d5 preserves actual58c5fde9 capture-gated retention.
 65 source/overlay,60 exact-runtime and real HTTP old/new/replay/capture checks pass. Initial
@@ -81,18 +92,18 @@ One distinct correlated NL2 diagnostic session22:28:50–22:30:54 passes initial
 but5 terminal protocol errors of unproven timing/cause. No service changes. Initial
 2/4 failure lacks a retained session tag and cannot be retrospectively bound by time alone.
 Intermittency/sustained gate stays OPEN; a successful different session is not a repair.
-Selected129 is now0.1.18-beta129/code129 in source; RU/EN candidate guides updated.26 release
-contracts and instrumentation compile pass. Next: fresh full Android/native runtime CI,
-downloaded-artifact verification and mandatory physical/field acceptance, with MESH
-intermittency retained as an explicit release limitation/gate.
+Selected129 is now publicly delivered as0.1.18-beta129/code129; RU/EN guides/downloads
+and checksums are updated. Exact-source Android/native runtime CI51193785055 and27
+publication contracts pass. Physical/field acceptance is deferred by the owner; MESH
+intermittency remains an explicit limitation, not a closed gate.
 VR-1 У1 physical baseline, excluded-UID DATA route and VR-2 Н4/Н5 remain open; VR-3 permanent
-custody needs the owner's explicit location decision before work. No129 APK/signing/install/
-publication, permanent lease, cryptographic lifetime change or HA-03 cutover is claimed.
+custody needs the owner's explicit location decision before work. 129 is built/signed/public; no129 phone installation, permanent lease, cryptographic
+lifetime change or HA-03 cutover is claimed.
 Owner agreed to connect a physical Android over USB; one Android12/API31 is now attached.
 Installed126 APK/signature match the published artifact. Bounded public home/settings/
 contact-list/subscription prestate captured; full identity/history preservation remains to
-qualify. MIUI refused one known-target shell tap; no bypass/repeated attempts. Owner input
-permission/manual-navigation decision is pending; existing USB support remains disabled.
+qualify. MIUI refused one known-target shell tap; no bypass/repeated attempts. Owner chose manual
+input and then stopped further phone checks; existing USB support remains disabled.
 У1 offline matrix/report helper and bilingual procedure prepared:70 rotated trials,
 14 conditions, retained failed/aborted attempts and explicit missing data;17 tests pass.
 Blank generated report is INCOMPLETE/NOT_RUN.129 source91a8af34 pushed/remote verified,
@@ -102,9 +113,10 @@ wire pass; isolated failover still pending at observation. Strict22:41/actual co
 old watchdog gaps30.66–31.78s do not establish cause or authorize changing enforcement.
 Do not substitute server probes for this
 [physical baseline](vpn-baseline-2026-12-22.md) or infer acceptance from the template.
-Exact paid129 preparation: serving HTTP/operator/reconciler paid modules match main; only a
-verified final signed APK hash may be added. Normal reconciler cycles apply both NLs but
-gateway-ru is unavailable; retain this degraded result and diagnose without forced replay.
+Exact paid129 compatibility is now installed in serving HTTP/operator/reconciler and the
+separate collector; only the paid descriptor module changed, old releases are retained.
+Both local source pins and normal monitor restoration are verified. Previously observed
+reconciler cycles apply both NLs but gateway-ru is unavailable; this limitation remains open.
 Bounded canonical prestate matches the currently visible phone Support ID, registration not
 revoked/noncohort; this is not a fresh phone authentication or full local data comparison.
 [Execution, rollout/rollback and exact remaining gates](releases/2026-12-22-vpn-reliability.md).

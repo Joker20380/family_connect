@@ -1,5 +1,7 @@
 # Owner recovery106 — private candidate / закрытый кандидат
 
+**23 December — public129/catalog10; owner phone remains126.** Owner stopped further phone checks and requested publication first. No129 installation or completed preservation/field acceptance is claimed. Preserve existing settings, consent and data; do not resume phone actions automatically. [Publication and deferred work](../releases/2026-12-23-android129-publication.md).
+
 **16 November — public126/catalog9; corrected126 already accepted on the owner phone.**
 Do not reinstall/downgrade or request USB access to repeat completed acceptance.
 Original125→first126→corrected126 and their preservation evidence remain distinct.

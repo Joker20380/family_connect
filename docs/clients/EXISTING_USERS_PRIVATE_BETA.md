@@ -1,5 +1,7 @@
 # Existing-users private Android update / Частное обновление Android
 
+**23 December — PUBLIC129 / optional catalog10.** Settings → Check for updates → Install beta129, or use the current invitation. Update in place without clearing data. Owner phone/field/performance checks are deferred; consent preferences are preserved. RU:129 опубликована, проверка на телефоне будет позже. [APK and release limits](../releases/2026-12-23-android129-publication.md).
+
 **16 November — PUBLIC126 / optional catalog9.** Settings → Check for updates →
 Install beta126, or use the current invitation. Update in place; do not uninstall,
 clear data or downgrade. Separate technical-information consent stays OFF unless

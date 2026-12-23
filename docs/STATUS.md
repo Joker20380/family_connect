@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**23 December 00:02UTC — REL-ANDROID129-20261223: PUBLIC129 / optional catalog10.**
+Exact source2e802782c1d28f8eaf93d89799933a3eca491af1, Client builds51193785055 Android PASS; downloaded ARM64/API27+
+artifact verified and signed by the existing67a90d1b signer. APK SHA44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2,
+50515459bytes. Immutable APK/full-source/audio publicly verified; both invitation paths,
+legacy descriptor and signed optional sequence10 agree. Exact paid129 compatibility loaded
+in HTTP/operator/reconciler/separate collector, old descriptors retained, both local pins
+updated and normal monitor resumed. Public126 artifacts remain immutable. Owner phone
+remains126; no129 install, physical preservation, Russian-field or speed acceptance.
+Those checks are DEFERRED_BY_OWNER. RU degradation and NL2 MESH intermittency remain open.
+No automatic continuation into VR-2/server tuning or phone actions.
+[Release, recovery boundaries and remaining checks](releases/2026-12-23-android129-publication.md).
+
 **22 December 23:56UTC — REL-ANDROID129-20261223: SIGNED_NOT_PUBLIC; exact paid descriptor prepared.**
 Source2e802782/Android CI51193785055 passed; downloaded unsigned ARM64 payload/provenance,
 package/API27+/16KiB alignment verified. Signed129 uses the existing67a90d1b signer;

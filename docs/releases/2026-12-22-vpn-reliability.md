@@ -1,5 +1,12 @@
 # VPN reliability, diagnostics and measured performance — 22 December 2026
 
+**PUBLIC129 / optional catalog10 — 23 December 00:02UTC.** Owner instruction to publish before
+further phone tests has been fulfilled. Exact APK/source/audio, both invitation pages,
+legacy discovery and signed sequence10 are publicly verified. APK`44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2`,50515459bytes;
+source`2e802782c1d28f8eaf93d89799933a3eca491af1`, CI51193785055. Same Android signer, no phone installation.
+Physical/field/performance acceptance remains DEFERRED_BY_OWNER, and known RU/NL2 limits
+below remain open. [Public delivery and recovery](2026-12-23-android129-publication.md).
+
 ## Journal storage correction and paid-layer readback — 23:06UTC
 
 Code inspection found a concrete diagnostic-loss path: `beginAttempt` created an in-memory
