@@ -105,7 +105,8 @@ def test_questions_asked_before_the_tunnel_stay_in_memory_until_a_checked_tunnel
 def test_only_a_start_that_goes_on_at_once_leaves_names_to_the_ordinary_network():
     owner = source('AutomaticVpnOwner')
     first = owner.split('void open(', 1)[1].split('TcpVpnService service()', 1)[0]
-    assert first.rstrip().endswith('replace(closed());stage=Stage.OPENING;\n    }')
+    # Android 9 keeps the ordinary DNS for the whole session when the first interface names none.
+    assert first.rstrip().endswith('if(Build.VERSION.SDK_INT==Build.VERSION_CODES.P)block();\n        else { replace(closed());stage=Stage.OPENING; }\n    }')
     closed = owner.split('VpnService.Builder closed()', 1)[1].split('VpnService.Builder builder()', 1)[0]
     assert '.addRoute("0.0.0.0",0).addRoute("::",0)' in closed and 'addDnsServer' not in closed
     assert 'VpnService.Builder builder() { return closed().addDnsServer("10.79.0.1"); }' in owner

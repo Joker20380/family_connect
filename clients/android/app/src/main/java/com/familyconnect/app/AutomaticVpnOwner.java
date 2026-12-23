@@ -6,6 +6,7 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.VpnService;
+import android.os.Build;
 import android.os.ParcelFileDescriptor;
 import java.util.concurrent.TimeUnit;
 
@@ -33,7 +34,10 @@ final class AutomaticVpnOwner {
         catch(java.io.IOException unavailable) { throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE); }
         context.startService(new Intent(context,TcpVpnService.class));
         service=TcpVpnService.ready.get(3,TimeUnit.SECONDS);service.revoked=revoked;
-        replace(closed());stage=Stage.OPENING;
+        // Android 9 looks only at the first interface to see whether the VPN has a DNS server. Named later, it would never
+        // be asked, and every name would go past the VPN until the end, so there the names wait from the beginning.
+        if(Build.VERSION.SDK_INT==Build.VERSION_CODES.P)block();
+        else { replace(closed());stage=Stage.OPENING; }
     }
     TcpVpnService service() { return service; }
     UnderlayAndroid meshUnderlay() {
