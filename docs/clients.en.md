@@ -1,9 +1,9 @@
 # Client installation
 
-**23 December — beta132 is a source candidate, not released; it replaces131.** AWG connects with its
+**23 December — beta132 is built and signed, not released; it replaces131.** AWG connects with its
 first handshake, DNS works right after the start, and AWG/TCP recover at once after the phone sleeps.
-It also has the MESH sender and diagnostics changes and everything in130 and131. No132 APK or
-checksum is available yet; keep using129. [Candidate and limits](releases/2026-12-23-android132-candidate.md).
+It also has the MESH sender and diagnostics changes and everything in130 and131. It is not
+available for download yet; keep using129. [Candidate and limits](releases/2026-12-23-android132-candidate.md).
 
 **23 December — beta131 is a source candidate, not released.** It fixes the AWG/TCP settings
 request that never left the phone in129 and130, and includes everything in130. No131 APK or

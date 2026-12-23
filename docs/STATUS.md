@@ -1,12 +1,12 @@
 # Текущее состояние / Current state
 
-**23 December — REL-ANDROID132-20261223: SOURCE_CANDIDATE; not built, signed or public.**
-Version0.1.18-beta132/code132 on branch `release/android132`: main52b135de (PR50,51,53 merged after
-131) plus the reviewed head c7fe06a0 of PR54, which stays an open draft and is NOT merged into main.
-AWG start, DNS after the start and phone sleep are fixed; MESH sender throughput, receive under loss
-and seed-room diagnostics are included. The number is new because CI already built131 bytes.
-The exact-source Android CI is required next. Public/invitation129 and catalog10 unchanged; no phone
-result, no server change. [Candidate, review and next steps](releases/2026-12-23-android132-candidate.md).
+**23 December20:37UTC — REL-ANDROID132-20261223: SIGNED_NOT_PUBLIC; not installed on a phone.**
+Version0.1.18-beta132/code132, exact source35a77230: main52b135de (PR50,51,53) plus PR54 head c7fe06a0,
+which the employee merged into main as716c388d. Client builds51409371511 PASS, as are the other
+workflows. Downloaded ARM64 APK matches its CI receipt; signed locally by the existing67a90d1b signer,
+payload unchanged. APK SHA205950630e1a9dd0cbee6ea5b17d4f597a0d925dd516dacd67cfa80122c53716,50568707bytes.
+Public/invitation129 and catalog10 unchanged; no paid descriptor, no phone result, no server change.
+[Candidate, review and next steps](releases/2026-12-23-android132-candidate.md).
 
 **23 December 18:45UTC — AWG-START-SLEEP-20261223: three AWG faults of the Android application fixed, SOURCE + EMULATOR only.**
 The first handshake left before `VpnService.protect` and was lost in the application's own tunnel
