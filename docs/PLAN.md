@@ -40,12 +40,13 @@ physical tests remain owner-deferred. No additional queued work is automatically
 [Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·
 [Boot recovery procedure](operators/mesh-boot-recovery.md).
 
-**REL-ANDROID132-20261223 — owner-selected build with PR54; SIGNED_NOT_PUBLIC.**
+**REL-ANDROID132-20261223 — owner-selected build with PR54; TEST_LINK_PUBLIC, not advertised.**
 Done: PR54 reviewed and merged by the employee; exact-source Android CI; artifact and payload
 verified; local signing with the existing67a90d1b certificate. Do not sign these bytes again.
-Next: install over the existing application on the owner phone, then five AWG starts, ten minutes
-of sleep in AWG and TCP, one MESH start. The paid descriptor, public files, catalog and
-invitations need their own selection.
+Installed on the owner phone and downloadable by direct link since20:41UTC.
+Next: owner and outside testers: five AWG starts, ten minutes
+of sleep in AWG and TCP, one MESH start. The paid descriptor, catalog and
+invitations need their own selection after these results.
 [Candidate](releases/2026-12-23-android132-candidate.md).
 
 **REL-ANDROID131-20261223 — SUPERSEDED by132, do not sign; SOURCE_CANDIDATE.**

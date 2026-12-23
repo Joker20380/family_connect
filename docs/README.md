@@ -4,7 +4,7 @@
 
 [OWNER · 23 December: finite route until24December13:49:59UTC; scheduled renewal PASS, NL2 MESH latency open](releases/2026-12-23-owner-successor.md).
 
-[Android132 · подписана, ждёт проверки на телефоне: AWG подключается сразу, DNS после запуска и сон телефона, скорость и диагностика MESH, правки130 и131; APK подписан, не опубликован](releases/2026-12-23-android132-candidate.md).
+[Android132 · подписана, ждёт проверки на телефоне: AWG подключается сразу, DNS после запуска и сон телефона, скорость и диагностика MESH, правки130 и131; APK доступен по прямой ссылке](releases/2026-12-23-android132-candidate.md).
 
 [Android131 · заменена132 · кандидат в исходниках: исправлен запрос настроек AWG/TCP, включены правки130; APK ещё не принят и не подписан](releases/2026-12-23-android131-candidate.md).
 
