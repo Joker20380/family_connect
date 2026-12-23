@@ -1,5 +1,11 @@
 # 5N-PROV-1 controlled deployment — authorization required
 
+For already accepted current NL1/NL2 services, use the
+[boot recovery procedure](../../../docs/operators/mesh-boot-recovery.md).
+After a qualified start, verify persistent systemd enablement as well as runtime
+readiness. Historical addresses and preparation-only templates below are not the
+current fleet or permission to replace installed units.
+
 19.10 private-beta control plane: [activated-device access v2](ACTIVATED_ACCESS_V2.md)
 is installed together with its compatible RU/NL management and authority18.
 [Operational lifecycle](EXISTING_USERS_LIFECYCLE.md) separates entitlement from

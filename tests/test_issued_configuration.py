@@ -15,9 +15,19 @@ from control.friends import issued_configuration as issued
 from control.friends import transport_policy as policy
 from control.friends.access import Access, Busy, Rejected, Stale
 from device_identity.device import DeviceIdentity
-from test_subscription_http import payment, post, proof, runtime
+from test_configuration_reply_overlay import serving_handler
+from test_subscription_http import payment, post, proof, started
 
 HOSTS = {'192.0.2.1': 'gateway-ru', '192.0.2.2': 'nl-amsterdam-1', '192.0.2.3': 'nl-amsterdam-2'}
+
+
+@pytest.fixture(params=['main', 'serving'])
+def runtime(request, tmp_path, monkeypatch):
+    """The handler in main and the one for the running server, which has a capture gate, answer alike."""
+    if request.param == 'main':
+        yield from started(tmp_path)
+    else:
+        yield from started(tmp_path, serving_handler(tmp_path / 'serving', monkeypatch))
 
 
 @pytest.fixture

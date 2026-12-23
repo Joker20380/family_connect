@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**23 December11:35UTC — MESH-BOOT-RECOVERY-20261223: BOOT_FIXED / NL2_DATA_GATE_FAILED.**
+Owner reported MESH down in the admin panel. Both NL hosts rebooted10:37:54/58UTC;
+their accepted MESH units were disabled and had never started in this boot.
+Current material/source/activation conditions verified; unchanged services started
+11:31:45/11:31:57UTC and boot enablement independently read back. Fresh directories,
+strict three-node current verification and normal panel imports pass. Both public
+readiness deliveries200; NL1 authenticated DNS3/3, HTTPS4/4 and expected egress pass.
+NL2 authenticates but HTTPS3/4 fails; DNS/egress are not reached. This first failure
+is retained and being attributed; active panel status does not close the data gate.
+Public Android129/catalog10 unchanged, phone tests still deferred. No reboot test,
+RU transport repair or sustained MESH stability acceptance.
+[Recovery, evidence and remaining work](releases/2026-12-23-mesh-boot-recovery.md).
+
 **23 December 07:55UTC — MESH-SPEED-20261223: MESH sender throughput and receive under packet loss, SOURCE + SFU_MODEL_BENCH only.**
 Employee request: maximum MESH acceleration. Three sender changes and one receive change; wire
 format, windows, timeouts and P0/P1 profiles are unchanged and an updated end interoperates with an

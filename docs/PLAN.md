@@ -2,6 +2,22 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-BOOT-RECOVERY-20261223 — owner-selected admin incident; BOOT_FIXED / DATA_OPEN.**
+Dependencies: fresh actual NL/OWNER/RU prestate, accepted unit/binary/profile bindings,
+current COMMITTED/CLEANED material and existing activation conditions, strict SSH pins,
+node operation lock and rollback of only the new start/enablement. All met before effects.
+Both disabled MESH units had no invocation after the10:37UTC reboots. Existing units
+started and enabled11:31–11:32UTC; actual executable, stable invocation/zero restarts,
+fresh signed directories, full strict current verification and normal admin imports pass.
+Completion gate also requires actual MESH traffic through both NLs. NL1 passes;
+NL2 authenticates but HTTPS3/4 fails11:34UTC, so DNS/egress remain NOT_REACHED.
+Next within this selected incident: attribute the retained NL2 failure and qualify any
+targeted correction. Do not retry until green, weaken admission or infer sustained repair.
+Actual reboot verification not run; Android129/public catalog10 unchanged, physical tests
+remain owner-deferred. Other queued tasks are not selected automatically.
+[Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·
+[Boot recovery procedure](operators/mesh-boot-recovery.md).
+
 **REL-ANDROID130-20261223 — BUILT_UNSIGNED; signing requested, publication NOT selected.**
 Android CI for the exact source3ab77fc8 is complete. Gate: downloaded
 unsigned ARM64 APK matches its CI receipt, package/version/API27+/16KiB alignment verified, signed
