@@ -52,18 +52,19 @@ internal sealed class Broker:ServiceBase
         var state=session.State!="off"?session.State:Native.TunnelState();
         var owner=session.State!="off"?session.Owner:File.Exists(Store.OwnerPath)?File.ReadAllText(Store.OwnerPath):null;
         var ready=File.Exists(Store.UserPath(sid,".conf.dpapi"));
-        if(request.Action=="status")return new(true,state!="off"&&owner!=sid?"other-user":state!="off"?state:ready?"off":"inactive",Error:auto.Owner==sid&&auto.Error is not null?auto.Error:session.Owner==sid?session.Error:null,TcpReady:File.Exists(Store.UserPath(sid,".tcp.dpapi")),Transport:session.State!="off"?session.Transport:"wg",AwgReady:File.Exists(Store.UserPath(sid,".awg.dpapi")),Automatic:autoActive,FriendsReady:FriendsOwner.Registered(sid),Device:FriendsOwner.Reference(sid));
+        if(request.Action=="status")return new(true,state!="off"&&owner!=sid?"other-user":state!="off"?state:ready?"off":"inactive",Error:auto.Owner==sid&&auto.Error is not null?auto.Error:session.Owner==sid?session.Error:null,TcpReady:File.Exists(Store.UserPath(sid,".tcp.dpapi")),Transport:session.State!="off"?session.Transport:"wg",AwgReady:File.Exists(Store.UserPath(sid,".awg.dpapi")),Automatic:autoActive,FriendsReady:FriendsOwner.Registered(sid),Device:FriendsOwner.Reference(sid),
+            Http2Ready:Store.HttpReady(sid,"http2"),Http3Ready:Store.HttpReady(sid,"http3"),Notice:autoActive?null:tcp.Notice(sid));
         if(request.Action=="request")return new(true,"inactive",Code:"FC1-"+Convert.ToHexString(Convert.FromBase64String(Store.Public(sid))));
         if(state!="off"&&owner!=sid)return new(false,"other-user",Error:"other-user");
         if(request.Action.StartsWith("connect",StringComparison.Ordinal)&&state=="off")automatic.ClearError();
         switch(request.Action){
             case "load-country":
-                if(request.Activation is not ("tcp" or "awg" or "wg" or "auto"))return new(false,state,Error:"unsupported-action");
+                if(request.Activation is not ("tcp" or "awg" or "wg" or "auto" or "http2" or "http3"))return new(false,state,Error:"unsupported-action");
                 string? loadTarget=null;
                 if(session.State!="off")loadTarget=tcp.LoadCountry(sid);
                 else if(request.Activation==session.Transport)loadTarget=tcp.LoadCountry(sid);
                 if(loadTarget is null&&state=="off"){
-                    string? endpoint=request.Activation=="tcp"?Store.Tcp(sid)?.Server:request.Activation=="awg"?Store.Awg(sid)?.Server:null;
+                    string? endpoint=request.Activation switch{"tcp"=>Store.Tcp(sid)?.Server,"awg"=>Store.Awg(sid)?.Server,"http2" or "http3"=>Store.Http(sid,request.Activation)?.Server,_=>null};
                     loadTarget=endpoint switch{"185.251.89.19"=>"ru","186.246.45.246"=>"nl",_=>null};
                 }
                 return new(true,state,Code:loadTarget);
@@ -135,6 +136,25 @@ internal sealed class Broker:ServiceBase
             case "activate-tcp":
                 if(state!="off")return new(false,state,Error:"disconnect-first");
                 Store.ActivateTcp(sid,request.Activation??"");return new(true,ready?"off":"inactive",TcpReady:true);
+            case "connect-http2":
+            case "connect-http3":
+                if(state!="off")return new(false,state,Error:"busy");
+                if(request.Activation is not null)return new(false,state,Error:"unsupported-action");
+                string kind=request.Action["connect-".Length..];
+                var http=Store.Http(sid,kind);
+                if(http is null)return new(false,ready?"off":"inactive",Error:"http-profile-required");
+                if(!Directory.Exists(Path.Combine(AppContext.BaseDirectory,"tcp")))return new(false,"off",Error:"tcp-engine-missing");
+                // HTTP/3 needs UDP to reach the gateway. A stored HTTP/2 profile is its fallback;
+                // an unreadable one only removes the fallback.
+                TcpGrant? spare=null;
+                if(kind=="http3")try{spare=Store.Http(sid,"http2");}
+                    catch(Exception e) when(e is FormatException or System.Text.Json.JsonException or System.Security.Cryptography.CryptographicException or IOException){}
+                tcp.StartHttp(sid,http,spare);
+                return new(true,"pending",Transport:kind,Http2Ready:kind=="http2"||spare is not null,Http3Ready:kind=="http3");
+            case "activate-http":
+                if(state!="off")return new(false,state,Error:"disconnect-first");
+                string stored=Store.ActivateHttp(sid,request.Activation??"");
+                return new(true,ready?"off":"inactive",Transport:stored,Http2Ready:Store.HttpReady(sid,"http2"),Http3Ready:Store.HttpReady(sid,"http3"));
             case "activate":
                 if(state!="off")return new(false,state,Error:"disconnect-first");
                 Store.Activate(sid,request.Activation??"");return new(true,"off");
