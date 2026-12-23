@@ -52,6 +52,7 @@ final class AutomaticNormalEngine implements TunnelEngine {
         }
         if(source==null)throw new IllegalArgumentException("IPv4 required");
         if(!ipv6)builder.addAddress("fd79:fc::2",128);
+        builder.addAddress("10.79.0.2",32); // Answers to the questions that began in the blocking interface arrive here.
         for(java.net.InetAddress address:config.getInterface().getDnsServers())builder.addDnsServer(address.getHostAddress());
         String settings=config.toAwgUserspaceString();
         ParcelFileDescriptor descriptor=owner.replace(builder);

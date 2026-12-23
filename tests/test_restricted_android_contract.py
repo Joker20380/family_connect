@@ -29,7 +29,11 @@ def test_underlay_ready_precedes_policy_capture_no_hidden_exclusions_or_bypass()
     engine = source('RestrictedTunnelEngine.java')
     for establish in ('tun=establishOwnedTun(automaticOwner)', 'tun=applications.establish('):
         assert engine.index('NativeRestricted.begin') < engine.index('phase!=1') < engine.index(establish) < engine.index('NativeRestricted.attach')
-    assert 'return owner.replace(owner.builder())' in engine
+    assert 'return owner.attach()' in engine
+    owner = source('AutomaticVpnOwner.java')
+    # MESH takes over the interface that already holds the traffic back, or replaces any other one.
+    attach = owner.split('ParcelFileDescriptor attach()', 1)[1].split('void answerWaiting', 1)[0]
+    assert 'if(stage!=Stage.BLOCKING)return replace(builder());' in attach and 'return tun;' in attach
     adapter = source('AppVpnAndroid.java')
     assert 'ParcelFileDescriptor descriptor=apply(builder).establish()' in adapter
     assert 'validate();return descriptor' in adapter

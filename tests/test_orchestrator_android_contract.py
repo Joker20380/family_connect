@@ -86,6 +86,55 @@ def test_only_existing_service_owns_automatic_tuns():
     assert 'tcp==-2?ConnectivityOrchestrator.Failure.CONFIGURATION:ConnectivityOrchestrator.Failure.INTERNAL' in engine
 
 
+def test_questions_asked_before_the_tunnel_stay_in_memory_until_a_checked_tunnel_answers():
+    owner = source('AutomaticVpnOwner')
+    # Nobody may read an interface that is already closed.
+    replace = owner.split('ParcelFileDescriptor replace', 1)[1].split('void block()', 1)[0]
+    assert replace.index('applications.establish(builder)') < replace.index('waiting.finish()') < replace.index('previous.close()')
+    close = owner.split('void close()', 1)[1]
+    assert close.index('waiting.finish()') < close.index('tun.close()')
+    # Before Android 12 the question about IPv4 follows the answer about IPv6, which may be too late for both networks.
+    assert 'new WaitingDns(android.os.SystemClock::elapsedRealtime,Build.VERSION.SDK_INT<Build.VERSION_CODES.S)' in owner
+    assert 'waiting.listen(replace(builder()).getFileDescriptor())' in owner.split('void block()', 1)[1].split('}', 1)[0]
+    host = source('AutomaticConnection')
+    opened = host.split('public void open(', 1)[1].split('void interrupt(', 1)[0]
+    assert opened.index('NormalReadiness.await') < opened.rindex('orchestrator.check(deadline)') < opened.index('owner.answerWaiting(candidate::probeDns)')
+    waiting = source('WaitingDns')
+    for forbidden in ('Log.', 'Diagnostics', 'File(', 'OutputStream', 'Socket', 'Connection'):
+        assert forbidden not in waiting
+
+
+def test_a_replaced_interface_keeps_its_name_until_the_next_replacement():
+    owner = source('AutomaticVpnOwner')
+    # Android looks the interfaces up by name after establish() has returned; a name that is free at once is given again.
+    replace = owner.split('ParcelFileDescriptor replace', 1)[1].split('void block()', 1)[0]
+    assert replace.index('applications.establish(builder)') < replace.index('previous=replaced;') < replace.index('replaced=tun;tun=next;') < replace.index('previous.close()')
+    assert 'tun.close()' not in replace and 'replaced.close()' not in replace
+    close = owner.split('void close()', 1)[1]
+    assert 'if(replaced!=null) { replaced.close();replaced=null; }' in close
+
+
+def test_only_a_start_that_goes_on_at_once_leaves_names_to_the_ordinary_network():
+    owner = source('AutomaticVpnOwner')
+    first = owner.split('void open(', 1)[1].split('TcpVpnService service()', 1)[0]
+    # Android 9 keeps the ordinary DNS for the whole session when the first interface names none.
+    assert first.rstrip().endswith('if(Build.VERSION.SDK_INT==Build.VERSION_CODES.P)block();\n        else { replace(closed());stage=Stage.OPENING; }\n    }')
+    closed = owner.split('VpnService.Builder closed()', 1)[1].split('VpnService.Builder builder()', 1)[0]
+    assert '.addRoute("0.0.0.0",0).addRoute("::",0)' in closed and 'addDnsServer' not in closed
+    assert 'VpnService.Builder builder() { return closed().addDnsServer("10.79.0.1"); }' in owner
+    assert owner.count('closed()') == 3
+    assert 'void hold() throws Exception { if(stage==Stage.OPENING)block(); }' in owner
+    host = source('AutomaticConnection')
+    configure = host.split('public List<String> configure(', 1)[1].split('public void open(', 1)[0]
+    # Waiting for the settings server, MESH and every failure close the names as well.
+    assert 'owner::hold' in configure
+    assert configure.index('starting=false') < configure.index('owner.open(') < configure.index('return List.of()') < configure.index('starting=!configured.isEmpty()')
+    close = host.split('public void closeCandidate()', 1)[1].split('public void release()', 1)[0]
+    assert close.rstrip().endswith('else owner.hold();\n    }')
+    access = source('FriendsAccessAndroid').split('String country,Runnable denied,Pause waiting)', 1)[1].split('boolean renewConfiguration', 1)[0]
+    assert access.index('if(cached==null||!fresh)waiting.begin();') < access.index('refresh.select(cached,fresh,budget)')
+
+
 def test_mesh_uses_one_pre_tun_underlay_for_dns_and_all_native_sockets():
     owner = source('AutomaticVpnOwner')
     opened = owner.split('void open(', 1)[1].split('TcpVpnService service()', 1)[0]
