@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
+      fail-fast: false
       matrix:
         variant: [before, after]
     steps:
@@ -23,7 +24,8 @@ jobs:
         run: |
           git fetch --quiet --depth 1 origin 64defed7baca079ecaba67f94148dae428b1cae5
           git checkout --quiet FETCH_HEAD -- pilot/android-awg/build.py clients/android/app/src/main/java/com/familyconnect/app/AutomaticNormalEngine.java
-          git diff --cached --stat
+          git -c user.name=check -c user.email=noreply@anthropic.com commit --quiet -m 'The start of AWG as it is in main'
+          git show --stat --format=%s HEAD
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
