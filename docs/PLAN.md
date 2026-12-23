@@ -2,12 +2,29 @@
 
 ## Current engineering priority / Текущий critical path
 
-**REL-ANDROID130-20261223 — SIGNED_NOT_PUBLIC; phone acceptance requested, publication NOT selected.**
-Android CI for the exact source3ab77fc8 is complete; its unsigned ARM64 APK matched the CI receipt and
-is signed locally with the existing67a90d1b certificate. Gate: installed over the previous version on
-one phone, access/history kept, sites and a large download work, Wi-Fi/mobile change recovers by itself,
-MESH checked separately. Exact paid descriptor, public files/catalog/invitations and the PR46 server
-rollout need their own selection.
+**MESH-BOOT-RECOVERY-20261223 — owner-selected admin incident; BOOT_FIXED / DATA_OPEN.**
+Dependencies: fresh actual NL/OWNER/RU prestate, accepted unit/binary/profile bindings,
+current COMMITTED/CLEANED material and existing activation conditions, strict SSH pins,
+node operation lock and rollback of only the new start/enablement. All met before effects.
+Both disabled MESH units had no invocation after the10:37UTC reboots. Existing units
+started and enabled11:31–11:32UTC; actual executable, stable invocation/zero restarts,
+fresh signed directories, full strict current verification and normal admin imports pass.
+Completion gate also requires actual MESH traffic through both NLs. NL1 passes;
+NL2 authenticates but HTTPS3/4 fails11:34UTC, so DNS/egress remain NOT_REACHED.
+Next within this selected incident: attribute the retained NL2 failure and qualify any
+targeted correction. Do not retry until green, weaken admission or infer sustained repair.
+Actual reboot verification not run; Android129/public catalog10 unchanged, physical tests
+remain owner-deferred. Other queued tasks are not selected automatically.
+[Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·
+[Boot recovery procedure](operators/mesh-boot-recovery.md).
+
+**REL-ANDROID130-20261223 — SIGNED_NOT_PUBLIC; phone acceptance FAILED, publication NOT selected.**
+Signed locally with the existing 67a90d1b certificate, installed over the previous version on one phone.
+Gate not met: MESH and AWG got no server reply (causes open), and in both 129 and 130 the AWG/TCP settings
+request never leaves the phone. Do not publish 130. Next: PR52 for the settings request; attribution of
+the MESH failure, starting with a repeat against the restored NL1; then code 131 from main with its own CI
+receipt, signature and the same phone gate. The exact paid descriptor, public files/catalog/invitations and
+the PR46/PR49 server rollout need their own selection.
 [Candidate and remaining checks](releases/2026-12-23-android130-candidate.md).
 
 **GITHUB-WRITE-HANDOVER-20261223 — invitation SENT; acceptance PENDING.**

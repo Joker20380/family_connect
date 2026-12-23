@@ -1,13 +1,31 @@
 # Текущее состояние / Current state
 
-**23 December 08:01UTC — REL-ANDROID130-20261223: SIGNED_NOT_PUBLIC; phone acceptance pending.**
-Exact CI payload3d892af9 (source3ab77fc8, Client builds51210915134) signed locally from the existing
-vault with the67a90d1b signer; password entered only in the local dialog, keys stayed on that
-computer. Signed APK50523647bytes, SHA25370a358ee6f4af27c4ee8d16fdeb487dac66013363d97474b5859c9a76c4cd;
-one signer, schemes v2/v3, separate apksigner verification PASS. Not installed, not uploaded;
-public/invitation129 and catalog10 unchanged. Next: manual update of one phone over129, then the
-paid descriptor and publication as separate selections.
-[Candidate, signature and remaining checks](releases/2026-12-23-android130-candidate.md).
+**23 December 11:50 UTC — REL-ANDROID130-20261223: SIGNED_NOT_PUBLIC; phone acceptance FAILED, do not publish.**
+Signed 08:01 UTC from the exact CI payload 3d892af9 (source 3ab77fc8, Client builds 51210915134) with the
+existing vault key 67a90d1b; the password was entered only in the local dialog, the key stayed on that
+computer. Signed APK 50523647 bytes, SHA 25370a358ee6f4af27c4ee8d16fdeb487dac66013363d97474b5859c9a76c4cd;
+one signer, schemes v2/v3, separate apksigner verification PASS.
+Installed over the previous version on one API 33 phone, history kept. Four MESH attempts to NL1 at
+09:51–10:10 UTC got no server reply; cause open. They precede the 10:37 UTC reboots below, so that outage
+does not explain them. Two AWG attempts on cached settings got no reply either; cause open. Separate app
+bug in both 129 and 130: the AWG/TCP settings request waits for a lock held by the connection attempt
+itself and never leaves the phone; correction in PR52.
+HTTP/2 and HTTP/3 are in main but not in 130. The next APK is code 131 and needs PR52. Public/invitation
+129 and catalog 10 unchanged.
+[Candidate, signature and phone result](releases/2026-12-23-android130-candidate.md).
+
+**23 December11:35UTC — MESH-BOOT-RECOVERY-20261223: BOOT_FIXED / NL2_DATA_GATE_FAILED.**
+Owner reported MESH down in the admin panel. Both NL hosts rebooted10:37:54/58UTC;
+their accepted MESH units were disabled and had never started in this boot.
+Current material/source/activation conditions verified; unchanged services started
+11:31:45/11:31:57UTC and boot enablement independently read back. Fresh directories,
+strict three-node current verification and normal panel imports pass. Both public
+readiness deliveries200; NL1 authenticated DNS3/3, HTTPS4/4 and expected egress pass.
+NL2 authenticates but HTTPS3/4 fails; DNS/egress are not reached. This first failure
+is retained and being attributed; active panel status does not close the data gate.
+Public Android129/catalog10 unchanged, phone tests still deferred. No reboot test,
+RU transport repair or sustained MESH stability acceptance.
+[Recovery, evidence and remaining work](releases/2026-12-23-mesh-boot-recovery.md).
 
 **23 December 01:33UTC — REL-ANDROID130-20261223: BUILT_UNSIGNED; not signed, not public.**
 Version0.1.18-beta130/code130 selected on top of merged PR46 (main1d6d662c): MESH frame delivery,
