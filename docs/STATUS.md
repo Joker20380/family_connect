@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**23 December00:04UTC — GITHUB-WRITE-HANDOVER-20261223: INVITED_AWAITING_ACCEPTANCE.**
+Owner-selected employee invited to the main repository with write; pending invitation
+independently read back. Direct push without mandatory PR/review replaces the earlier
+fork recommendation. Acceptance/effective write and Windows onboarding remain pending.
+[Access result and Windows instructions](releases/2026-12-23-github-write-access.md).
+
 **23 December 00:02UTC — REL-ANDROID129-20261223: PUBLIC129 / optional catalog10.**
 Exact source2e802782c1d28f8eaf93d89799933a3eca491af1, Client builds51193785055 Android PASS; downloaded ARM64/API27+
 artifact verified and signed by the existing67a90d1b signer. APK SHA44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2,
