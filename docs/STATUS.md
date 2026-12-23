@@ -12,7 +12,16 @@ on Android12. Access checks, encryption, key lifetime, servers and versions are 
 versions up to131 have the faults. Not checked on a phone. Open: DNS asked in the first moment
 of Auto still waits5 to10 seconds. [Causes, figures and phone check](releases/2026-12-23-awg-start-and-sleep.ru.md).
 
-**23 December14:23UTC — OWNER-SUCCESSOR-20261223: INSTALLED; new deadline24December13:49:59UTC.**
+**23 December20:18UTC — OWNER-SUCCESSOR-20261223-2: INSTALLED; new deadline24December20:09:59UTC.**
+Finite successor `recovery-20261223-201157-fc401d75` replaces the route expiring24December13:49:59UTC;
+four consumers rebound and own timers restored20:14UTC. Configuration, AWG and TCP pass on both NLs,
+MESH passes on NL1. **MESH NL2 first check failed: HTTPS0/4, acknowledgements up to16.7s.** One
+declared window then passed18/18, slowest4.482s; NL2 intermittency stays OPEN. The first scheduled
+renewal through the new route is not observed yet. Still laptop-dependent, at most24hours: another
+successor or a permanent custody decision is needed. No phone or Russian-network result.
+[Timeline, checks and recovery](releases/2026-12-23-owner-successor-2.md).
+
+**23 December14:23UTC — OWNER-SUCCESSOR-20261223: SUPERSEDED at20:14UTC by the successor above; deadline was24December13:49:59UTC.**
 Finite successor `recovery-20261223-135827-d7e9c1eb` replaces the route expiring today20:09:59UTC;
 four consumers rebound, own timers restored, ordinary scheduled renewal through it succeeded
 14:21:50–14:22:59 (CRL27658, leaf expiry18:22:19UTC). Configuration, AWG and TCP pass on both NLs,
