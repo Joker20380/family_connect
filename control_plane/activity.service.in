@@ -1,0 +1,10 @@
+[Unit]
+Description=Family Connect live connection counts (read-only)
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart="@PYTHON@" -B "@SOURCE@/control_plane/monitor_activity.py" --compose "@COMPOSE@" --known-hosts "@KNOWN_HOSTS@" --geoip "@GEOIP@" --lock "@LOCK@"
+Environment="FC_CONTROL_CAPTURE_GATE=@GATE@"
+TimeoutStartSec=900
+NoNewPrivileges=true
