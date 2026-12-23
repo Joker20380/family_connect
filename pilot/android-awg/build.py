@@ -16,6 +16,9 @@ def tidy(cwd,env):
   except subprocess.CalledProcessError:
    if attempt==2:raise
    print('Retrying verified Go module resolution',flush=True);time.sleep(2*(attempt+1))
+def replace(text,old,new):
+ assert text.count(old)==1,old
+ return text.replace(old,new)
 def checkout(url,rev,path):
  run('git','clone','--quiet',url,str(path));run('git','-C',str(path),'checkout','--quiet','--detach',rev)
  assert subprocess.check_output(['git','-C',str(path),'rev-parse','HEAD'],text=True).strip()==rev
@@ -53,14 +56,10 @@ with tempfile.TemporaryDirectory(prefix='fc-android-awg-') as temporary:
   if file.name in ('AwgQuickBackend.java','RootShell.java','ToolsInstaller.java'):continue
   target=dest/file.relative_to(source);target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(file.read_bytes())
  backend=dest/'org/amnezia/awg/backend/GoBackend.java';text=backend.read_text().replace('"wg-go"','"fc-awg"')
- text=text.replace('            currentTunnel = tunnel;\n            currentConfig = config;', '''            int socket4=awgGetSocketV4(currentTunnelHandle),socket6=awgGetSocketV6(currentTunnelHandle);
-            if(socket4<0||!service.protect(socket4)||(socket6>=0&&!service.protect(socket6))){
-                awgTurnOff(currentTunnelHandle);currentTunnelHandle=-1;
-                throw new BackendException(Reason.UNABLE_TO_START_VPN);
-            }
-            currentTunnel = tunnel;
-            currentConfig = config;''')
- text=text.replace('            service.protect(awgGetSocketV4(currentTunnelHandle));','').replace('            service.protect(awgGetSocketV6(currentTunnelHandle));','')
+ # The native start protects the sockets itself, before the first packet (protect-bind.go).
+ # Upstream does it after the start, when the first handshake may already be lost in the tunnel.
+ text=replace(text,'awgTurnOn(tunnel.getName(), tun.detachFd(), goConfig)','awgTurnOn(tunnel.getName(), tun.detachFd(), goConfig, service)')
+ for family in ('4','6'):text=replace(text,'            service.protect(awgGetSocketV'+family+'(currentTunnelHandle));\n','')
  # Preserve the shutdown future across a failed cleanup retry (backend state is already DOWN).
  text=text.replace('public final class GoBackend implements Backend {', 'public final class GoBackend implements Backend {\n    private java.util.concurrent.CompletableFuture<Void> pendingShutdown;\n    public void awaitShutdown() throws Exception { if(pendingShutdown!=null)try { pendingShutdown.get(3, TimeUnit.SECONDS); } catch(final TimeoutException e) { throw new IllegalStateException("VPN service shutdown timed out"); } }')
  # Await Android service destruction before another backend can reuse its ready future.
@@ -69,6 +68,8 @@ with tempfile.TemporaryDirectory(prefix='fc-android-awg-') as temporary:
  text=text.replace('            super.onDestroy();', '            super.onDestroy();\n            destroyed.complete(null);')
  text=text.replace('public final class GoBackend implements Backend {', 'public final class GoBackend implements Backend {\n    public int ownedHandle() { return currentTunnelHandle; }')
  backend.write_text(text)
+ natives=dest/'org/amnezia/awg/GoBackend.java'
+ natives.write_text(replace(natives.read_text(),'awgTurnOn(String ifName, int tunFd, String settings)','awgTurnOn(String ifName, int tunFd, String settings, android.net.VpnService service)'))
  native=android/'tunnel/tools/libwg-go';api=native/'api-android.go';text=api.read_text()
  for imp in ('net','os','os/signal','runtime','runtime/debug','strings'):text=text.replace('\n\t"'+imp+'"','')
  text=text.replace('\n\t"unsafe"','\n\t"unsafe"\n\t"sync"').replace('\n\t"github.com/amnezia-vpn/amneziawg-go/ipc"','')
@@ -85,22 +86,29 @@ with tempfile.TemporaryDirectory(prefix='fc-android-awg-') as temporary:
   start=text.index('func '+name+'(');brace=text.index('{',start);lock='Lock' if name in ('awgTurnOn','awgTurnOff') else 'RLock';unlock='Unlock' if lock=='Lock' else 'RUnlock'
   text=text[:brace+1]+'\n handlesMu.'+lock+'();defer handlesMu.'+unlock+'()'+text[brace+1:]
  start=text.index('func awgVersion()');end=text.index('\nfunc main()',start);text=text[:start]+'func awgVersion() *C.char {return C.CString("FamilyConnect/'+ENGINE+'") }\n'+text[end:];api.write_text(text)
- text=api.read_text().replace(' handlesMu.Lock();defer handlesMu.Unlock()',' handlesMu.Lock();defer handlesMu.Unlock()\n if tcpRunning.Load(){unix.Close(int(tunFd));return -1}',1)
- text=text.replace('device *device.Device', 'device *device.Device\n health *healthTun')
- text=text.replace('device.NewDevice(tun, conn.NewStdNetBind(), logger)', 'device.NewDevice(probeTun, conn.NewStdNetBind(), logger)')
+ text=api.read_text().replace(' handlesMu.Lock();defer handlesMu.Unlock()',' handlesMu.Lock();defer handlesMu.Unlock()\n defer func(){if handle<0{vpnService(service).release()}}()\n if tcpRunning.Load(){unix.Close(int(tunFd));return -1}',1)
+ text=replace(text,'func awgTurnOn(interfaceName string, tunFd int32, settings string) int32 {','func awgTurnOn(interfaceName string, tunFd int32, settings string, service uintptr) (handle int32) {')
+ text=text.replace('device *device.Device', 'device *device.Device\n health *healthTun\n service vpnService')
+ text=replace(text,'device.NewDevice(tun, conn.NewStdNetBind(), logger)', 'device.NewDevice(probeTun, &protectedBind{Bind: conn.NewStdNetBind(), protect: vpnService(service).protect}, logger)')
  text=text.replace('\tdevice := device.NewDevice(probeTun', '\tprobeTun := newHealthTun(tun)\n\tdevice := device.NewDevice(probeTun')
- text=text.replace('TunnelHandle{device: device}', 'TunnelHandle{device: device, health: probeTun}')
+ text=replace(text,'TunnelHandle{device: device}', 'TunnelHandle{device: device, health: probeTun, service: vpnService(service)}')
+ text=replace(text,'\thandle.device.Close()\n','\thandle.device.Close()\n\thandle.service.release()\n')
  api.write_text(text.replace('github.com/amnezia-vpn/amneziawg-go/', 'github.com/amnezia-vpn/amneziawg-go/v3/'))
- shutil.copy2(ROOT/'pilot/android-awg/health-tun.go',native/'health-tun.go')
- shutil.copy2(ROOT/'pilot/android-awg/health-android.go',native/'health-android.go')
+ bridge=native/'jni.c';text=bridge.read_text()
+ text=replace(text,'#include <stdlib.h>\n','#include <stdint.h>\n#include <stdlib.h>\n')
+ text=replace(text,'extern int awgTurnOn(struct go_string ifname, int tun_fd, struct go_string settings);','extern int awgTurnOn(struct go_string ifname, int tun_fd, struct go_string settings, uintptr_t service);')
+ text=replace(text,'jstring ifname, jint tun_fd, jstring settings)','jstring ifname, jint tun_fd, jstring settings, jobject service)')
+ text=replace(text,'\t\t.n = settings_len\n\t});','\t\t.n = settings_len\n\t}, (uintptr_t)(*env)->NewGlobalRef(env, service));')
+ bridge.write_text(text)
+ for name in ('health-tun.go','health-android.go','protect-bind.go','protect-android.go'):shutil.copy2(ROOT/'pilot/android-awg'/name,native/name)
  for name in ('tcp-android.go','tcp-jni.c'):shutil.copy2(ROOT/'pilot/android-tcp'/name,native/name)
  run('go','mod','edit','-replace','github.com/xtls/xray-core='+str(xray),cwd=native)
  run('go','mod','edit','-require','github.com/xtls/xray-core@v0.0.0',cwd=native)
  run('go','mod','edit','-droprequire','github.com/amnezia-vpn/amneziawg-go',cwd=native)
  run('go','mod','edit','-require','github.com/amnezia-vpn/amneziawg-go/v3@v3.0.0','-replace','github.com/amnezia-vpn/amneziawg-go/v3='+str(engine),cwd=native)
  env=os.environ.copy();env['GOTOOLCHAIN']='local';tidy(native,env)
- shutil.copy2(ROOT/'pilot/android-awg/health-tun_test.go',native/'health-tun_test.go')
- run('go','test','-race','-count=1','health-tun.go','health-tun_test.go',cwd=native,env=env)
+ for name in ('health-tun_test.go','protect-bind_test.go'):shutil.copy2(ROOT/'pilot/android-awg'/name,native/name)
+ run('go','test','-race','-count=1','health-tun.go','health-tun_test.go','protect-bind.go','protect-bind_test.go',cwd=native,env=env)
  run('go','build','-trimpath','-buildvcs=false','-o',str(OUT/'xray-peer'),'./main',cwd=xray,env=env)
  # Same in-memory encrypted UDP echo peer used for isolated Windows acceptance, portable source.
  peer=engine/'cmd/fc-android-peer';peer.mkdir(parents=True);(peer/'main.go').write_text((ROOT/'pilot/android-awg/peer.go').read_text().replace('github.com/amnezia-vpn/amneziawg-go/', 'github.com/amnezia-vpn/amneziawg-go/v3/'))
@@ -130,6 +138,8 @@ with tempfile.TemporaryDirectory(prefix='fc-android-awg-') as temporary:
  manifest={'android_revision':ANDROID,'engine_revision':ENGINE,'transport_version':'3.1','engine_patch_sha256':hashlib.sha256((ROOT/'pilot/awg31/patches/0001-refresh-s4-after-tun-read.patch').read_bytes()).hexdigest(),'interface_patch_sha256':hashlib.sha256((ROOT/'pilot/android-awg/awg31-interface.patch').read_bytes()).hexdigest(),'go':'1.26.1','ndk':'28.2.13676358','abis':hashes,'jni_source_sha256':hashlib.sha256(api.read_bytes()).hexdigest(),'public_uapi':False,'root_backend':False,'single_runtime':True,'xray_revision':'d2758a023cd7f4174a5a5fa4ff66e487d4342ba0','tcp_source_sha256':hashlib.sha256((native/'tcp-android.go').read_bytes()).hexdigest(),'tcp_jni_sha256':hashlib.sha256((native/'tcp-jni.c').read_bytes()).hexdigest(),'go_sum_sha256':hashlib.sha256((native/'go.sum').read_bytes()).hexdigest(),'wg_peer_revision':'ecfc5a8d54462e18e13c72173e2623d16d8e25a0'}
  manifest['health_tun_sha256']=hashlib.sha256((native/'health-tun.go').read_bytes()).hexdigest()
  manifest['health_android_sha256']=hashlib.sha256((native/'health-android.go').read_bytes()).hexdigest()
+ manifest['protect_bind_sha256']=hashlib.sha256((native/'protect-bind.go').read_bytes()).hexdigest()
+ manifest['protect_android_sha256']=hashlib.sha256((native/'protect-android.go').read_bytes()).hexdigest()
  manifest['tcp_diagnostics_patch_sha256']=hashlib.sha256((ROOT/'pilot/android-tcp/xray-connection-diagnostics.patch').read_bytes()).hexdigest()
  manifest['source_revision']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
  manifest['builder_sha256']=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()

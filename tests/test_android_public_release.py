@@ -349,7 +349,12 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'AutomaticConnection.java': 'b0738ba845d3771e25c0ab94ad9694a86f0f03026bddcc3bfdf214770bd92200',
         'FriendsConfigurationVault.java': 'cdd810cb9372f3c1402fe72ca2509d5570154bf2af0d7c4d80f241d6d3801f85',
     }
+    # AWG starts with its sockets already outside the VPN; source only.
+    reviewed_awg_first_packet_source_only_20261223 = {
+        'AutomaticNormalEngine.java': '3090933b269355446cf9ae682f6ea07737ba3955016a696dff4101b980d900c8',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
+    reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)

@@ -100,6 +100,28 @@ public class AppVpnRuntimeTest {
             pair(AppVpnPolicy.Mode.INCLUDE,"VPN_TCP");
         }finally{engine.down();owner.close();helper.clean();receipt("owner-health");}
     }
+    /** AWG repeats a lost first handshake only after five seconds, so an answer before that belongs to the first one. */
+    private void firstHandshake(String start,TunnelEngine engine)throws Exception{
+        long started=SystemClock.elapsedRealtime();
+        while(!engine.handshakeConfirmed()&&SystemClock.elapsedRealtime()-started<4000)SystemClock.sleep(20);
+        boolean confirmed=engine.handshakeConfirmed();
+        results.put(new JSONObject().put("scope","first AWG handshake").put("start",start).put("confirmed",confirmed).put("elapsed_ms",SystemClock.elapsedRealtime()-started));
+        assertTrue("The first AWG handshake was lost: "+start,confirmed);
+    }
+    @Test public void awgConnectsWithItsFirstHandshake()throws Exception{
+        org.junit.Assume.assumeTrue("Dedicated fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
+        prepare();AppVpnAndroid everything=new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL));
+        String profile=ProfileValidator.validate(AwgRuntimeTest.profile(Transport.AWG),Transport.AWG);
+        try{
+            // Auto: the blocking VPN already captures this application when AWG starts.
+            AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
+            AutomaticNormalEngine automatic=new AutomaticNormalEngine(context,owner,Transport.AWG);
+            try{owner.open(()->{});automatic.up(profile);firstHandshake("auto",automatic);}finally{automatic.down();owner.close();helper.clean();}
+            // Manual: Android begins to capture it at some moment of the start.
+            TunnelEngine manual=TunnelEngine.create(context,Transport.AWG,up->{},everything);
+            try{manual.up(profile);firstHandshake("manual",manual);}finally{manual.down();helper.clean();}
+        }finally{receipt("awg-handshake");}
+    }
     @Test public void independentUidsUseRealBuildersAndTraffic()throws Exception{
         org.junit.Assume.assumeTrue("Dedicated distinct-UID routing fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
         prepare();AppVpnStore settings=new AppVpnStore(context);AppVpnPolicy previous=settings.read();
