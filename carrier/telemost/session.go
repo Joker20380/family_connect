@@ -39,6 +39,15 @@ const (
 	// vp8KeepaliveInterval injects a decodable VP8 keyframe on a steady
 	// cadence so the SFU decoder never times out and stops forwarding.
 	vp8KeepaliveInterval = 2 * time.Second
+	// vp8KeyframeLatest bounds how long steady data may postpone that keyframe.
+	// It stays below the 20 s a reliable message may wait for its delivery.
+	vp8KeyframeLatest = 10 * time.Second
+	// vp8KeyframeSpacing separates a requested keyframe from the previous one.
+	vp8KeyframeSpacing = 300 * time.Millisecond
+	// The SFU sends at least vp8DrainRate bytes per second to the subscriber
+	// and holds nothing longer than vp8DrainLimit after the last frame.
+	vp8DrainRate  = 300_000 / 8
+	vp8DrainLimit = 500 * time.Millisecond
 	// vp8FrameDuration is the nominal duration reported for each VP8 sample.
 	vp8FrameDuration = 33 * time.Millisecond
 
@@ -150,10 +159,11 @@ type Session struct {
 	subSequence atomic.Uint32
 	reassembler *reassembler
 
-	sendQueue chan outboundFrame
-	closeCh   chan struct{}
-	closeOnce sync.Once
-	closed    atomic.Bool
+	sendQueue        chan outboundFrame
+	keyframeRequests chan struct{}
+	closeCh          chan struct{}
+	closeOnce        sync.Once
+	closed           atomic.Bool
 
 	subReady   atomic.Bool
 	pubReady   atomic.Bool
@@ -210,14 +220,15 @@ func New(ctx context.Context, cfg Config) (*Session, error) {
 		cfg.ConnectTimeout = 60 * time.Second
 	}
 	s := &Session{
-		cfg:          cfg,
-		mode:         cfg.Mode,
-		senderID:     randomUint32(),
-		auth:         NewAuth(cfg.HTTPClient),
-		sendQueue:    make(chan outboundFrame, sendQueueSize),
-		closeCh:      make(chan struct{}),
-		connected:    make(chan struct{}),
-		setupStarted: time.Now(),
+		cfg:              cfg,
+		mode:             cfg.Mode,
+		senderID:         randomUint32(),
+		auth:             NewAuth(cfg.HTTPClient),
+		sendQueue:        make(chan outboundFrame, sendQueueSize),
+		keyframeRequests: make(chan struct{}, 1),
+		closeCh:          make(chan struct{}),
+		connected:        make(chan struct{}),
+		setupStarted:     time.Now(),
 	}
 	s.msgID.Store(randomUint32())
 	s.subSequence.Store(1)
@@ -660,9 +671,16 @@ func (s *Session) setupTransport() error {
 		s.startWorker(func() {
 			buffer := make([]byte, 1500)
 			for {
-				if _, _, err := sender.Read(buffer); err != nil {
+				count, _, err := sender.Read(buffer)
+				if err != nil {
 					s.traceCarrierReadEnd("PUBLISHER", err)
 					return
+				}
+				if requestsKeyframe(buffer[:count]) {
+					select {
+					case s.keyframeRequests <- struct{}{}:
+					default:
+					}
 				}
 			}
 		})

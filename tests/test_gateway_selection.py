@@ -176,18 +176,20 @@ def test_loopback_http_proof_binds_exact_target_and_routes_registration(node_sel
         from tests.test_friends_http_runtime import ingress
         boundary = ingress(dict(temporary=node.root, backend=server.server_port), False) if proxy else contextlib.nullcontext(server.server_port)
         with boundary as frontend:
-            for target, host in zip(GATEWAY_CHOICES * 2, ('192.0.2.20', '192.0.2.21') * 2):
+            hosts = dict(zip(GATEWAY_CHOICES, ('192.0.2.20', '192.0.2.21')))
+            for target in GATEWAY_CHOICES * 2:
                 status, challenge = post('/friends/challenge', dict(public_identity=node.identity.public_identity,
                     wireguard_public_key=node.identity.wireguard_public_key, purpose='gateway:' + target, invitation=''))
                 assert status == 200
                 proof = node.identity.prove_transport_key(challenge['challenge'])
                 other = GATEWAY_CHOICES[1] if target == GATEWAY_CHOICES[0] else GATEWAY_CHOICES[0]
-                assert post('/friends/gateway-configuration/' + other, proof)[0] == 403
+                assert post('/friends/gateway-configuration/' + other, proof) == (400, {'error': 'stale-proof'})
                 status, reply = post('/friends/gateway-configuration/' + target, proof)
-                assert status == 200 and commands[-1][-2] == 'root@' + host
+                assert status == 200
                 assert verify(reply, ANCHOR, node.identity.reference, target, node.identity._wireguard_key.private_bytes_raw()).gateway_id == target
-                assert post('/friends/gateway-configuration/' + target, proof)[0] == 403
-        assert len(commands) == 4
+                assert post('/friends/gateway-configuration/' + target, proof)[0] == 400
+        # The second round changes nothing, so the nodes are not asked again.
+        assert [command[-2] for command in commands] == ['root@' + hosts[target] for target in GATEWAY_CHOICES]
         assert assigned(node.access, node.root, 'nl', node.identity.reference)[1] == '192.0.2.20'
     finally:
         server.shutdown()

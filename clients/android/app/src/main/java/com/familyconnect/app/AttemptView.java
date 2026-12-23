@@ -42,8 +42,9 @@ final class AttemptView {
         if(attempt==null)return new android.app.AlertDialog.Builder(activity).setTitle(R.string.attempt_last).setMessage(R.string.attempt_none).setPositiveButton(android.R.string.ok,null).show();
         StringBuilder text=new StringBuilder();
         text.append('#').append(attempt.get("id").getAsString().substring(0,8)).append(" · ").append(attempt.get("mode").getAsString().toUpperCase(java.util.Locale.ROOT)).append(" · ").append(attempt.get("gateway").getAsString()).append('\n');
-        ConnectionAttempts.Code code=reason(attempt);
-        if("CONNECTED".equals(attempt.get("state").getAsString()))text.append(activity.getString(R.string.on)).append("\n\n");
+        boolean stalled=ConnectionAttempts.transferStalled(attempt);
+        ConnectionAttempts.Code code=stalled?ConnectionAttempts.Code.DATA_STALLED:reason(attempt);
+        if(!stalled&&"CONNECTED".equals(attempt.get("state").getAsString()))text.append(activity.getString(R.string.on)).append("\n\n");
         else if(code!=ConnectionAttempts.Code.NONE)text.append(activity.getString(message(code))).append("\n").append(code.name()).append("\n\n");
         String[] stages=activity.getResources().getStringArray(R.array.attempt_stages),results=activity.getResources().getStringArray(R.array.attempt_results);
         java.text.DateFormat clock=android.text.format.DateFormat.getTimeFormat(activity);
@@ -60,7 +61,7 @@ final class AttemptView {
         }
         android.app.AlertDialog.Builder dialog=new android.app.AlertDialog.Builder(activity).setTitle(R.string.attempt_last).setMessage(text)
             .setPositiveButton(R.string.diagnostics_send,(ignored,which)->Diagnostics.share(activity)).setNegativeButton(android.R.string.cancel,null);
-        if(chooseMode!=null&&"FAILED".equals(attempt.get("state").getAsString())&&code!=ConnectionAttempts.Code.ACCESS_DENIED)
+        if(chooseMode!=null&&(stalled||"FAILED".equals(attempt.get("state").getAsString()))&&code!=ConnectionAttempts.Code.ACCESS_DENIED)
             dialog.setNeutralButton(R.string.attempt_other_mode,(ignored,which)->chooseMode.run());
         return dialog.show();
     }

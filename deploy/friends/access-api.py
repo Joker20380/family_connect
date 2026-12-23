@@ -1,16 +1,20 @@
 """Loopback invite/identity API. Public access only through the existing TLS ingress."""
-import base64,ipaddress,json,logging,subprocess,threading,sys
+import base64,ipaddress,json,logging,re,subprocess,threading,time,sys
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 ROOT=Path('/opt/apps/family_connect/friends-access')
 if __name__=='__main__':sys.path.insert(0,str(ROOT/'app'))
-from control.friends.access import Access,Rejected
+from control.friends.access import Access,Busy,Rejected,Stale
 from control.friends.chat import ChatAccess
 from control.friends.chat_sync import synchronize
+from control.friends.issued_configuration import IssuedConfigurations,Refused,Unreachable
 from control.friends.referrals import Referrals,Exhausted,RateLimited
 from control.friends.subscription import Unsupported as SubscriptionUnsupported
 access=Access(ROOT/'access.db');slots=threading.BoundedSemaphore(4)
 chat_access=ChatAccess(access)
+issued=IssuedConfigurations(lambda:ROOT/'issued-configurations.sqlite',lambda:access.clock())
+# After an accepted proof every failure is ours: 503, never a refusal or an invalid request.
+CONFIGURATION_STAGES=('catalog','access','registration')
 
 def unique(pairs):
  result={}
@@ -36,15 +40,42 @@ def configuration_catalog(country,device=None):
   raise ValueError('Invalid gateway address')
  return catalog,host
 
+def register(country,host,record):
+ """Asks the selected VPN server to accept this device and returns the address that it assigned."""
+ if country=='ru':command=['/usr/bin/python3','/opt/apps/family_connect/friends-awg/awg-gateway.py','register']
+ else:command=['/usr/bin/ssh','-i','/opt/apps/family_connect/friends-awg/registration-key','-o','IdentitiesOnly=yes','-o','BatchMode=yes','-o','ConnectTimeout=5','-o','StrictHostKeyChecking=yes','-o','UserKnownHostsFile=/opt/apps/family_connect/friends-awg/known_hosts','root@'+host,'register']
+ try:reply=subprocess.run(command,input=json.dumps(record).encode(),capture_output=True,timeout=15)
+ except subprocess.TimeoutExpired:raise Unreachable('REGISTRATION_TIMEOUT') from None
+ # 255 is the SSH client itself: there was no answer from the VPN server.
+ if reply.returncode==255 and country!='ru':raise Unreachable('SSH_UNAVAILABLE')
+ if reply.returncode:raise Refused('REGISTRATION_FAILED')
+ try:
+  assigned=json.loads(reply.stdout)
+  if assigned['public_key']==record['public_key'] and assigned['transport']=='amneziawg-3.1':return assigned['address']
+ except (ValueError,KeyError,TypeError):pass
+ raise Refused('INVALID_REGISTRATION_REPLY')
+
+def renewed(node,identity):
+ """The later confirmation repeats the access decision, because the device may have been revoked meanwhile."""
+ if not access.allowed(identity['device']):raise Rejected()
+ if node is None:return identity
+ from control.friends.transport_policy import configuration_decision
+ return configuration_decision(access,ROOT,node,identity)
+
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
  def reply(self,status,value):
   raw=json.dumps(value,ensure_ascii=False,separators=(',',':')).encode();self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
+ def unavailable(self,phase,error,started):
+  """The journal names the stage and its fixed code only; messages of other errors may contain request data."""
+  code=str(error) if re.fullmatch('[A-Z][A-Z_]{2,63}',str(error)) else 'UNCLASSIFIED'
+  logging.getLogger(__name__).warning('configuration stage=%s error=%s code=%s duration_ms=%d',phase,type(error).__name__,code,(time.monotonic()-started)*1000)
+  self.reply(503,{'error':'unavailable'})
  def do_POST(self):
   self.connection.settimeout(5)
   if self.path not in ('/friends/challenge','/friends/activate','/friends/restricted-readiness','/friends/restricted-readiness/challenge','/friends/restricted-readiness/ack-challenge','/friends/restricted-readiness/ack','/friends/configuration/ru','/friends/configuration/nl','/friends/gateway-configuration/nl-amsterdam-1','/friends/gateway-configuration/nl-amsterdam-2','/friends/chat/challenge','/friends/chat/register','/friends/referral/issue','/friends/referral/claim','/friends/device/status','/friends/device/subscription','/friends/device/support','/friends/device/diagnostics','/friends/device/technical-metadata/v1','/friends/notices/publish','/friends/notices/device/role','/friends/notices/device/publish','/friends/notices/device/list','/friends/notices/device/edit'):self.reply(404,{'error':'not-found'});return
   if not slots.acquire(blocking=False):self.reply(429,{'error':'busy'});return
-  phase='http_parse'
+  phase='http_parse';started=time.monotonic()
   try:
    size=int(self.headers.get('Content-Length','0'));assert 0<size<=(32768 if self.path in ('/friends/notices/publish','/friends/notices/device/publish','/friends/notices/device/list','/friends/notices/device/edit') else 8192) and self.headers.get('Content-Type','').split(';')[0]=='application/json'
    value=json.loads(self.rfile.read(size),object_pairs_hook=unique)
@@ -108,28 +139,37 @@ class Handler(BaseHTTPRequestHandler):
    else:
     target=self.path.rsplit('/',1)[1];explicit=self.path.startswith('/friends/gateway-configuration/')
     country='nl' if explicit else target
+    phase='proof'
     record=access.complete(value,'gateway:'+target if explicit else country)
+    phase='catalog'
     if explicit:
      from control.friends.gateway_selection import configuration
      catalog,host=configuration(access,ROOT,target,record['device'])
     else:catalog,host=configuration_catalog(country,record['device'])
+    phase='access'
     from control.friends.transport_policy import configuration_decision,node_for_host
     node=node_for_host(ROOT,host)
     if node is not None:record=configuration_decision(access,ROOT,node,record)
-    if country=='ru':command=['/usr/bin/python3','/opt/apps/family_connect/friends-awg/awg-gateway.py','register']
-    else:command=['/usr/bin/ssh','-i','/opt/apps/family_connect/friends-awg/registration-key','-o','IdentitiesOnly=yes','-o','BatchMode=yes','-o','ConnectTimeout=5','-o','StrictHostKeyChecking=yes','-o','UserKnownHostsFile=/opt/apps/family_connect/friends-awg/known_hosts','root@'+host,'register']
-    reply=subprocess.run(command,input=json.dumps(record).encode(),capture_output=True,timeout=15)
-    if reply.returncode:raise RuntimeError('Gateway unavailable')
-    assigned=json.loads(reply.stdout);assert assigned['public_key']==record['public_key'] and assigned['transport']=='amneziawg-3.1'
-    result={'device':record['device'],'country':country,'address':assigned['address'],'tcp_id':record['tcp_id'],'catalog':catalog}
+    phase='registration'
+    identity={name:record[name] for name in ('device','public_key','tcp_id')}
+    address=issued.address(target,host,record,lambda current:register(country,host,current),lambda:renewed(node,identity))
+    result={'device':record['device'],'country':country,'address':address,'tcp_id':record['tcp_id'],'catalog':catalog}
     if explicit:result['gateway_id']=target
+   phase='reply'
    self.reply(200,result)
   except SubscriptionUnsupported:self.reply(501,{'error':'subscription-unsupported'})
   except Exhausted:self.reply(410,{'error':'referral-pool-exhausted'})
   except RateLimited:self.reply(429,{'error':'referral-rate-limited'})
-  except Rejected:self.reply(403,{'error':'access-rejected'})
-  except (ValueError,AssertionError,KeyError,TypeError):self.reply(400,{'error':'invalid-request'})
+  except Busy:self.reply(429,{'error':'busy'})
+  except Rejected as error:
+   if phase=='proof' and isinstance(error,Stale):self.reply(400,{'error':'stale-proof'})
+   else:self.reply(403,{'error':'access-rejected'})
+  except (ValueError,AssertionError,KeyError,TypeError) as error:
+   if phase in CONFIGURATION_STAGES:self.unavailable(phase,error,started)
+   else:self.reply(400,{'error':'invalid-request'})
   except Exception as error:
+   if phase=='reply':return # The client has gone; a second answer would only be appended to the first one.
+   if phase in CONFIGURATION_STAGES or phase=='proof':self.unavailable(phase,error,started);return
    if self.path=='/friends/restricted-readiness/challenge' and type(error).__name__!='ChallengeUnavailable':
     logging.getLogger(__name__).warning('restricted_challenge stage=%s reason=%s',phase,'INTERNAL_DEPENDENCY_FAILURE' if phase=='handler_import' else 'INTERNAL_ERROR')
    self.reply(503,{'error':'unavailable'})

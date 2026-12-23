@@ -586,38 +586,11 @@ func isEndedState(st string) bool {
 	}
 }
 
-// writerLoop drains the send queue into the active transport. For VP8 it also
-// injects a decodable keepalive keyframe so the SFU keeps forwarding the track.
+// writerLoop drains the send queue into the active transport.
 func (s *Session) writerLoop() {
 	if s.mode == ModeVP8 {
-		keepalive := time.NewTicker(vp8KeepaliveInterval)
-		defer keepalive.Stop()
-		for {
-			select {
-			case <-s.closeCh:
-				return
-			case <-keepalive.C:
-				s.writeVP8Sample(vp8Keepalive)
-			case frame, ok := <-s.sendQueue:
-				if !ok {
-					return
-				}
-				if !frame.local.Begin() {
-					continue
-				}
-				written := s.writeVP8Sample(frame.data, frame.point)
-				if written {
-					frame.local.Complete(nil)
-				} else {
-					frame.local.Complete(ErrClosed)
-				}
-				if frame.local != nil && !written {
-					s.signalClosedAt(ErrClosed, "VP8_WRITE")
-					return
-				}
-				time.Sleep(vp8SendInterval)
-			}
-		}
+		s.writeVP8Frames()
+		return
 	}
 
 	for {
@@ -643,6 +616,92 @@ func (s *Session) writerLoop() {
 			}
 		}
 	}
+}
+
+// writeVP8Frames publishes the send queue as VP8 frames and injects decodable
+// keepalive keyframes so the SFU keeps forwarding the track. Two properties of
+// the Telemost SFU shape it:
+//
+//   - a frame is forwarded only once the next one arrives, so an empty
+//     interframe follows whenever the queue runs dry. Without it the end of
+//     every message burst waits for the next keepalive;
+//   - a keyframe discards what is still queued for the subscriber, so it waits
+//     until that queue has drained. Steady data postpones it for at most
+//     vp8KeyframeLatest, then new data pauses for the drain time.
+//
+// A keyframe the SFU asks for does not wait: nothing is forwarded without it.
+// Repeated requests are answered no more often than idle keepalives.
+func (s *Session) writeVP8Frames() {
+	lastKeyframe := time.Now()
+	var lastAnswer, drained time.Time
+	requested, held := false, false
+	keepalive := time.NewTimer(vp8KeepaliveInterval)
+	defer keepalive.Stop()
+	for {
+		queue, due := s.sendQueue, lastKeyframe.Add(vp8KeepaliveInterval)
+		if due.Before(drained) {
+			due = drained
+		}
+		if requested {
+			due = lastKeyframe.Add(vp8KeyframeSpacing)
+			if next := lastAnswer.Add(vp8KeepaliveInterval); due.Before(next) {
+				due = next
+			}
+		}
+		if time.Since(lastKeyframe) >= vp8KeyframeLatest {
+			queue = nil
+		}
+		if held && len(queue) == 0 {
+			s.writeVP8Sample(vp8Interframe)
+			held = false
+		}
+		keepalive.Reset(time.Until(due))
+		select {
+		case <-s.closeCh:
+			return
+		case <-s.keyframeRequests:
+			requested = true
+		case <-keepalive.C:
+			s.writeVP8Sample(vp8Keepalive)
+			lastKeyframe = time.Now()
+			if requested {
+				requested, held, lastAnswer = false, true, lastKeyframe
+			}
+			time.Sleep(vp8SendInterval)
+		case frame, ok := <-queue:
+			if !ok {
+				return
+			}
+			if !frame.local.Begin() {
+				continue
+			}
+			written := s.writeVP8Sample(frame.data, frame.point)
+			if written {
+				frame.local.Complete(nil)
+			} else {
+				frame.local.Complete(ErrClosed)
+			}
+			if frame.local != nil && !written {
+				s.signalClosedAt(ErrClosed, "VP8_WRITE")
+				return
+			}
+			drained, held = drainedAfter(drained, time.Now(), len(frame.data)), true
+			time.Sleep(vp8SendInterval)
+		}
+	}
+}
+
+// drainedAfter estimates when the SFU has sent everything to the subscriber,
+// given the previous estimate and a frame of size bytes written now.
+func drainedAfter(previous, now time.Time, size int) time.Time {
+	if previous.Before(now) {
+		previous = now
+	}
+	drained := previous.Add(time.Duration(size) * time.Second / vp8DrainRate)
+	if limit := now.Add(vp8DrainLimit); drained.After(limit) {
+		return limit
+	}
+	return drained
 }
 
 func (s *Session) writeVP8Sample(data []byte, queued ...sessiontrace.Boundary) bool {

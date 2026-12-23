@@ -322,6 +322,68 @@ public class ConnectivityOrchestratorTest {
         assertEquals(MAX_EVENTS,fixture.core.events().size());
         for(Event event:fixture.core.events())if(event.candidate!=null)assertTrue(Arrays.asList("awg","tcp",RESTRICTED).contains(event.candidate));
     }
+    @Test public void frozenTransferSwitchesAtOnceAndTriesThatModeLast(){
+        Fixture fixture=new Fixture();fixture.connect();fixture.core.transferStalled();
+        assertEquals(State.CONNECTED,fixture.core.state());assertEquals(Arrays.asList("awg","tcp"),fixture.attempts);
+        assertEquals(1,fixture.count("transfer_stalled"));assertTrue(fixture.guard);assertEquals(1,fixture.peak);
+        fixture.core.transferStalled();
+        assertEquals(RESTRICTED,fixture.core.selected());assertEquals(Arrays.asList("awg","tcp",RESTRICTED),fixture.attempts);
+        fixture.core.transferStalled();assertEquals(3,fixture.opens);assertEquals(2,fixture.count("transfer_stalled"));
+    }
+    @Test public void partlyWorkingModeIsKeptWhenEveryOtherModeFails(){
+        Fixture fixture=new Fixture();fixture.failures.put("tcp",Failure.NETWORK);fixture.failures.put(RESTRICTED,Failure.NETWORK);
+        fixture.connect();fixture.core.transferStalled();
+        assertEquals("awg",fixture.core.selected());assertEquals(Arrays.asList("awg","tcp",RESTRICTED,"awg"),fixture.attempts);
+        for(int index=0;index<100;index++)fixture.core.transferStalled();
+        assertEquals(State.CONNECTED,fixture.core.state());assertEquals(4,fixture.opens);
+        fixture.failures.clear();fixture.time+=STALL_MEMORY_MS;fixture.core.transferStalled();
+        assertEquals("tcp",fixture.core.selected());assertEquals(5,fixture.opens);assertEquals(1,fixture.peak);
+        fixture.core.transferRestored();assertEquals(1,fixture.count("transfer_restored"));
+    }
+    @Test public void frozenModeStaysLastAfterAnOrdinaryLossUntilItsMemoryEnds(){
+        Fixture fixture=new Fixture();fixture.connect();fixture.core.transferStalled();
+        fixture.core.trafficHealthy(true);fixture.time+=STABLE_TRAFFIC_MS;fixture.core.trafficHealthy(true);
+        fixture.failures.put("tcp",Failure.NETWORK);fixture.core.lost(Failure.NETWORK);
+        assertEquals(Arrays.asList("awg","tcp","tcp",RESTRICTED),fixture.attempts);
+        fixture.core.trafficHealthy(true);fixture.time+=STALL_MEMORY_MS;fixture.core.trafficHealthy(true);fixture.core.lost(Failure.NETWORK);
+        assertEquals(Arrays.asList("awg","tcp","tcp",RESTRICTED,"tcp","awg"),fixture.attempts);
+    }
+    @Test public void frozenTransferNeverRevivesACancelledOrLostSession(){
+        Fixture fixture=new Fixture();fixture.core.transferStalled();fixture.core.transferRestored();
+        assertEquals(0,fixture.opens);assertEquals(0,fixture.core.events().size());
+        fixture.connect();fixture.core.interrupt(Failure.CANCELLED);fixture.core.transferStalled();
+        assertEquals(State.DISCONNECTED,fixture.core.state());assertEquals(1,fixture.opens);assertEquals(1,fixture.releases);
+    }
+    @Test public void returnedNetworkRetriesAtOnceInsteadOfFinishingTheOldPause(){
+        Fixture fixture=new Fixture();fixture.core.connect(new ArrayList<>(),null,null);
+        fixture.failures.put(RESTRICTED,Failure.NETWORK);fixture.core.lost(Failure.NETWORK);
+        int opens=fixture.opens;fixture.core.retryIfDue();assertEquals(opens,fixture.opens);
+        fixture.failures.clear();fixture.core.networkChanged();fixture.core.retryIfDue();
+        assertEquals(opens+1,fixture.opens);assertEquals(State.CONNECTED,fixture.core.state());
+        fixture.core.networkChanged();fixture.core.retryIfDue();
+        assertEquals(opens+1,fixture.opens);assertEquals(State.CONNECTED,fixture.core.state());
+    }
+    @Test public void anotherNetworkForgetsWhichModesFroze(){
+        Fixture fixture=new Fixture();fixture.connect();
+        fixture.failures.put("awg",Failure.NETWORK);fixture.failures.put("tcp",Failure.NETWORK);fixture.failures.put(RESTRICTED,Failure.NETWORK);
+        fixture.core.transferStalled();assertEquals(Arrays.asList("awg","tcp",RESTRICTED,"awg"),fixture.attempts);
+        fixture.attempts.clear();fixture.core.networkChanged();fixture.core.retryIfDue();
+        assertEquals(RESTRICTED,fixture.attempts.get(2));assertEquals(3,fixture.attempts.size());
+    }
+    @Test public void networkChangeNeverRestartsACancelledOrDeniedSession(){
+        for(Failure reason:Arrays.asList(Failure.CANCELLED,Failure.AUTH)){
+            Fixture fixture=new Fixture();fixture.core.connect(new ArrayList<>(),null,null);
+            fixture.failures.put(RESTRICTED,Failure.NETWORK);fixture.core.lost(Failure.NETWORK);
+            int opens=fixture.opens;fixture.core.interrupt(reason);fixture.core.networkChanged();fixture.core.retryIfDue();
+            assertEquals(opens,fixture.opens);
+            assertEquals(reason==Failure.CANCELLED?State.DISCONNECTED:State.FAILED,fixture.core.state());
+        }
+    }
+    @Test public void everyLostPhysicalNetworkGetsAnImmediateReplacement(){
+        Fixture fixture=new Fixture();fixture.core.connect(new ArrayList<>(),null,null);
+        for(int index=0;index<5;index++){fixture.core.networkLost();assertEquals(State.CONNECTED,fixture.core.state());}
+        assertEquals(6,fixture.opens);assertEquals(0,fixture.count("recovery_wait"));assertEquals(1,fixture.peak);
+    }
     @Test public void preStartCancellationNeverOpensCandidate(){
         Fixture fixture=new Fixture();fixture.core.interrupt(Failure.CANCELLED);fixture.connect();
         assertEquals(State.DISCONNECTED,fixture.core.state());assertEquals(0,fixture.opens);assertEquals(1,fixture.releases);

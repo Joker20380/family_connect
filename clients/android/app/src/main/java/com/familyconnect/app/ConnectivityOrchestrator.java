@@ -3,8 +3,10 @@ package com.familyconnect.app;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 
 final class ConnectivityOrchestrator {
     enum State { DISCONNECTED, CONNECTING, CONNECTED, RESTORING, FAILED, DISCONNECTING }
@@ -14,6 +16,7 @@ final class ConnectivityOrchestrator {
     static final int MAX_BOOTSTRAP_RECOVERIES=2;
     static final long RECOVERY_BACKOFF_MS=30000, MAX_RECOVERY_BACKOFF_MS=120000;
     static final long RECOVERY_COOLDOWN_MS=300000, STABLE_TRAFFIC_MS=120000;
+    static final long STALL_MEMORY_MS=600000;
     static final String RESTRICTED="restricted";
     static final class Rejected extends Exception {
         final Failure category;
@@ -64,6 +67,8 @@ final class ConnectivityOrchestrator {
     private Failure retryReason;
     private int bootstrapRecoveries;
     private long healthySince=-1;
+    // Modes whose real transfers froze, until the time when they may lead again.
+    private final Map<String,Long> stalled=new HashMap<>();
     ConnectivityOrchestrator(Host host) { this.host=host; }
     State state() { return state; }
     String selected() { return selected; }
@@ -77,9 +82,18 @@ final class ConnectivityOrchestrator {
         ordered.addAll(allowed);ordered.add(RESTRICTED);
         return Collections.unmodifiableList(ordered);
     }
+    private boolean stalledRecently(String candidate) {
+        Long until=stalled.get(candidate);return until!=null&&host.now()<until;
+    }
+    /** A mode that recently froze stays available, but only after every other mode. */
+    private List<String> stalledLast(List<String> ordered) {
+        List<String> result=new ArrayList<>(),last=new ArrayList<>();
+        for(String candidate:ordered)(stalledRecently(candidate)?last:result).add(candidate);
+        result.addAll(last);return Collections.unmodifiableList(result);
+    }
     void connect(List<String> configured,String preferred,String lastGood) {
         if(state!=State.DISCONNECTED)return;
-        started=host.now();restorations=0;failedSeries=0;bootstrapRecoveries=0;retryAt=0;requested=true;state=State.CONNECTING;emit("connect_requested",null,null);
+        stalled.clear();started=host.now();restorations=0;failedSeries=0;bootstrapRecoveries=0;retryAt=0;requested=true;state=State.CONNECTING;emit("connect_requested",null,null);
         try { candidates=order(host.configure(configured,started+30000),preferred,lastGood);check(started+CONNECT_TIMEOUT_MS); }
         catch(Exception|LinkageError failure) {
             Failure reason=interrupted!=null?interrupted:classify(failure);
@@ -107,8 +121,30 @@ final class ConnectivityOrchestrator {
         if(!retryable(reason)||restorations++>=MAX_RESTORATIONS) { finish(reason,true);return; }
         emit("restoration_attempted",selected,reason);
         List<String> normal=new ArrayList<>(candidates);normal.remove(RESTRICTED);
-        candidates=order(normal,selected,selected);
+        candidates=stalledLast(order(normal,selected,selected));
         run(true);
+    }
+    /** DNS answers but real transfers freeze: continue with another mode while one is left. */
+    void transferStalled() {
+        if(state!=State.CONNECTED||RESTRICTED.equals(selected))return;
+        emit("transfer_stalled",selected,Failure.NETWORK);
+        // Every other mode has already failed: a partly working route is better than none.
+        if(stalledRecently(selected))return;
+        stalled.put(selected,host.now()+STALL_MEMORY_MS);
+        restorations=0;lost(Failure.NETWORK);
+    }
+    void transferRestored() {
+        if(state==State.CONNECTED)emit("transfer_restored",selected,null);
+    }
+    /** The phone dropped the network under this session; the server is not at fault, so reconnect at once. */
+    void networkLost() { restorations=0;lost(Failure.NETWORK); }
+    /** Results from the previous network say nothing about this one, so do not wait for them either. */
+    void networkChanged() {
+        stalled.clear();
+        if(state!=State.RESTORING||retryAt==0)return;
+        List<String> normal=new ArrayList<>(candidates);normal.remove(RESTRICTED);
+        candidates=order(normal,null,null);
+        failedSeries=0;retryAt=Math.min(retryAt,Math.max(1,host.now()));
     }
     void retryIfDue() {
         if(state!=State.RESTORING)return;

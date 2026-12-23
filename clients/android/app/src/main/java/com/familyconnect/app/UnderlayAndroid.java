@@ -55,7 +55,7 @@ public final class UnderlayAndroid {
         return networks.get(0);
     }
 
-    private boolean available() {
+    boolean available() {
         return manager!=null&&network!=null&&eligible(manager.getNetworkCapabilities(network));
     }
 

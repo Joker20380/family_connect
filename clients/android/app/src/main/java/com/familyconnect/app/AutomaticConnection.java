@@ -29,6 +29,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     private RestrictedHealthPolicy restrictedHealth=new RestrictedHealthPolicy();
     private long nextHealth;
     private boolean ownerOpen;
+    private boolean transferWarning;
     private final boolean debug;
     private final boolean restrictedOnly;
     private final boolean applicationUsesVpn;
@@ -89,6 +90,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         orchestrator.check(deadline);ConnectionService.activeTransport=id;
         if(ConnectivityOrchestrator.RESTRICTED.equals(id)) {
             if(!GatewayPicker.meshSupported(country))throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE);
+            owner.refreshUnderlay();
             RestrictedTunnelEngine restricted=new RestrictedTunnelEngine(context,()->interrupted!=null,up->{},owner,deadline,orchestrator.state()==ConnectivityOrchestrator.State.RESTORING,country!=null&&ControlFriendsCatalog.explicit(country)?country:null);
             candidate=restricted;try{restricted.observed(diagnosticAttempt).up("");}catch(Exception|LinkageError failure){candidateFailureRecorded=true;throw failure;}ConnectionService.vpnSource="10.79.0.2";restrictedDns=null;
         } else {
@@ -122,6 +124,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             }
         }
         orchestrator.check(deadline);unhealthy=0;nextHealth=0;restrictedHealth=new RestrictedHealthPolicy();
+        transferWarning=false;
         if(health==null)health=new VpnHealth(context,applicationUsesVpn?null:candidate::probeDns);
     }
     void interrupt(ConnectivityOrchestrator.Failure reason) {
@@ -129,6 +132,27 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         interrupted=reason;orchestrator.interrupt(reason);
         VpnHealth probe=health;if(probe!=null)probe.cancel();
         FriendsAccessAndroid pending=access;if(pending!=null)pending.cancel();
+    }
+    /** Connection worker: AWG and TCP continue on the new network, MESH only if its own one is gone. */
+    void networkChanged(boolean available) {
+        if(!available||interrupted!=null)return;
+        orchestrator.networkChanged();
+        if(orchestrator.state()==ConnectivityOrchestrator.State.CONNECTED&&candidate instanceof AutomaticNormalEngine) {
+            networkNote(orchestrator.selected());unhealthy=0;candidate.networkChanged();
+        }
+        poll();
+    }
+    private void networkNote(String id){
+        Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.HANDSHAKE,id,ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NETWORK_CHANGED,ConnectionAttempts.Source.NONE,0,0);
+    }
+    /** Connection worker: the conclusion about real downloads through the current AWG or TCP tunnel. */
+    void transferChecked(boolean frozen) {
+        TunnelEngine active=candidate;
+        if(!(active instanceof AutomaticNormalEngine)||!connected())return;
+        if(!frozen){if(transferWarning){transferWarning=false;orchestrator.transferRestored();}return;}
+        android.content.SharedPreferences hints=context.getSharedPreferences("connectivity",Context.MODE_PRIVATE);
+        if(orchestrator.selected().equals(hints.getString("normal_hint",null)))hints.edit().remove("normal_hint").apply();
+        orchestrator.transferStalled();transferWarning=candidate==active;
     }
     void poll() {
         if(orchestrator.state()==ConnectivityOrchestrator.State.RESTORING){orchestrator.retryIfDue();return;}
@@ -144,6 +168,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             ConnectivityOrchestrator.Failure failure=restricted.connectionFailure();
             if(failure!=null){orchestrator.lost(failure);return;}
             if(!networkAvailable()){orchestrator.lost(ConnectivityOrchestrator.Failure.NETWORK);return;}
+            if(!owner.underlayAvailable()){networkNote(ConnectivityOrchestrator.RESTRICTED);orchestrator.networkLost();return;}
             if(now()>=nextHealth){
                 restrictedHealth.begin(restricted.healthSample());
                 long dnsStarted=now();
@@ -168,6 +193,10 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         }
     }
     boolean connected() { return orchestrator.state()==ConnectivityOrchestrator.State.CONNECTED; }
+    /** DNS answered at the last check, so a download can tell something about the route. */
+    boolean answering() { return candidate instanceof RestrictedTunnelEngine?!Boolean.FALSE.equals(restrictedDns):unhealthy==0; }
+    public ConnectionAttempts.Code normalFailure() { TunnelEngine active=candidate;return active==null?ConnectionAttempts.Code.NONE:active.normalFailure(); }
+    public Map<String,Long> normalStats() { TunnelEngine active=candidate;return active==null?java.util.Collections.emptyMap():active.normalStats(); }
     boolean needsPolling() { return orchestrator.needsPolling(); }
     public void closeCandidate() throws Exception {
         VpnHealth probe=health;if(probe!=null) { probe.cancel();health=null; }

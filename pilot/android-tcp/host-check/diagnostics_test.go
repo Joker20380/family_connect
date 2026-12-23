@@ -186,3 +186,59 @@ func TestActualTLSValidationFailureReachesOwningSocket(t *testing.T) {
 		t.Fatalf("TLS failure code %d", s.failure.Load())
 	}
 }
+func TestNetworkChangeReplacesConnectionsButKeepsSession(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	go func() {
+		for {
+			accepted, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			defer accepted.Close()
+		}
+	}()
+	s, ctx := testSession(t, listener.Addr().String())
+	s.id = 51
+	tcpMu.Lock()
+	previous := tcpCurrent
+	tcpCurrent = s
+	tcpMu.Unlock()
+	defer func() { tcpMu.Lock(); tcpCurrent = previous; tcpMu.Unlock() }()
+	dest, err := xnet.ParseDestination("tcp:" + s.endpoint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old, err := (protectedDialer{}).Dial(ctx, nil, dest, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.observeFailure(syscall.ECONNRESET, false)
+	if fcTcpReconnect(0) != 0 || fcTcpReconnect(50) != 0 || fcTcpConnections(51) != 1 {
+		t.Fatal("another handle closed this session's connection")
+	}
+	finished := make(chan error, 1)
+	go func() { _, err := old.Read(make([]byte, 1)); finished <- err }()
+	if closed := fcTcpReconnect(51); closed != 1 {
+		t.Fatalf("closed %d connections", closed)
+	}
+	select {
+	case err := <-finished:
+		if err == nil {
+			t.Fatal("old connection still readable")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("old connection still blocks its application")
+	}
+	if fcTcpConnections(51) != 0 || s.failure.Load() != tcpNoFailure || s.ctx.Err() != nil {
+		t.Fatal("session did not start clean on the new network")
+	}
+	fresh, err := (protectedDialer{}).Dial(ctx, nil, dest, nil)
+	if err != nil {
+		t.Fatal("session refuses connections on the new network")
+	}
+	fresh.Close()
+}
