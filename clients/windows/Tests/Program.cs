@@ -206,3 +206,48 @@ var xhttpFixture=TcpProfile.Verify(File.ReadAllText(Path.Combine(AppContext.Base
  Convert.ToBase64String(Enumerable.Range(1,32).Select(x=>(byte)x).ToArray()),1000);
 if(xhttpFixture.Version!=2||xhttpFixture.Sequence!=8||xhttpFixture.XhttpPath!="/fc_test_only_path_1234/")throw new Exception("Python XHTTP fixture");
 Console.WriteLine("Python→C# XHTTP activation fixture passed");
+
+// Activation version 3: HTTP/2 over TLS and HTTP/3 over QUIC, each in both upload modes.
+int httpChecks=0;
+foreach(var (http,alpn) in new[]{("h2","h2"),("h3","h3")})foreach(var uploadMode in new[]{"stream-one","packet-up"}){
+ var httpGrant=xhttp with {Version=3,XhttpMode=uploadMode,Http=http};
+ if(TcpProfile.Verify(SignTcp(httpGrant),root,device,now)!=httpGrant)throw new Exception("HTTP signed round trip");
+ if(TcpProfile.Kind(httpGrant)!=(http=="h3"?"http3":"http2")||TcpProfile.Quic(httpGrant)!=(http=="h3"))throw new Exception("HTTP transport kind");
+ using var doc=JsonDocument.Parse(TcpProfile.Config(httpGrant,"fctcp12345678","Ethernet"));
+ var outbound=doc.RootElement.GetProperty("outbounds")[0];var stream=outbound.GetProperty("streamSettings");var tls=stream.GetProperty("tlsSettings");
+ if(stream.GetProperty("network").GetString()!="xhttp"||stream.GetProperty("security").GetString()!="tls")throw new Exception("HTTP transport");
+ if(tls.GetProperty("alpn").GetArrayLength()!=1||tls.GetProperty("alpn")[0].GetString()!=alpn||tls.GetProperty("serverName").GetString()!=httpGrant.ServerName)throw new Exception("HTTP ALPN");
+ // uTLS fingerprints exist only for TCP TLS; QUIC uses standard TLS 1.3.
+ if(tls.TryGetProperty("fingerprint",out var fingerprint)!=(http=="h2")||(http=="h2"&&fingerprint.GetString()!="chrome"))throw new Exception("HTTP fingerprint");
+ if(tls.EnumerateObject().Count()!=(http=="h2"?3:2)||tls.TryGetProperty("allowInsecure",out _))throw new Exception("HTTP TLS options");
+ var route=stream.GetProperty("xhttpSettings");
+ if(route.EnumerateObject().Count()!=3||route.GetProperty("host").GetString()!=httpGrant.ServerName||route.GetProperty("path").GetString()!=httpGrant.XhttpPath||route.GetProperty("mode").GetString()!=uploadMode)throw new Exception("HTTP route");
+ // The QUIC UDP socket and the TCP connections must both leave through the physical uplink.
+ if(stream.GetProperty("sockopt").GetProperty("interface").GetString()!="Ethernet"||stream.EnumerateObject().Count()!=5)throw new Exception("HTTP uplink binding");
+ if(outbound.GetProperty("settings").GetProperty("vnext")[0].GetProperty("users")[0].TryGetProperty("flow",out _))throw new Exception("HTTP Vision flow");
+ if(doc.RootElement.GetProperty("inbounds")[0].GetProperty("settings").GetProperty("name").GetString()!="fctcp12345678")throw new Exception("HTTP adapter");
+ httpChecks++;
+}
+var http3=xhttp with {Version=3,XhttpMode="stream-one",Http="h3"};
+foreach(var invalid in new[]{http3 with {Http="h1"},http3 with {Http="H3"},http3 with {Http=null},http3 with {Http=""},
+ http3 with {XhttpMode="auto"},http3 with {XhttpMode="stream-up"},http3 with {XhttpMode=null},http3 with {XhttpPath=null},
+ http3 with {XhttpPath="/short/"},http3 with {PublicKey=tcp.PublicKey},http3 with {ShortId="01"},http3 with {Server="127.0.0.1"},
+ http3 with {Version=4},http3 with {Version=2},http3 with {Version=1},xhttp with {Http="h2"},xhttp with {XhttpMode="packet-up"},
+ tcp with {Http="h3"},tcp with {XhttpMode="stream-one"}}){
+ RejectTcp(()=>TcpProfile.Validate(invalid));RejectTcp(()=>TcpProfile.Verify(SignTcp(invalid),root,device,now));
+}
+var http3Raw=JsonSerializer.Serialize(http3,Activation.Json);
+foreach(var extra in new[]{"\"alpn\":[\"h3\"]","\"allowInsecure\":true","\"quicParams\":{}","\"fingerprint\":\"chrome\"","\"http\":\"h2\""})
+ RejectTcp(()=>TcpProfile.Verify(SignTcpRaw(http3Raw.TrimEnd('}')+","+extra+"}"),root,device,now));
+// A stored HTTP/3 profile cannot be replaced by an older one, as with every other activation.
+TcpProfile.CheckReplacement(http3 with {Sequence=2},http3);RejectTcp(()=>TcpProfile.CheckReplacement(http3,http3 with {Sequence=2}));
+if(TcpProfile.Kind(tcp)!="tcp"||TcpProfile.Kind(xhttp)!="tcp"||TcpProfile.Quic(xhttp))throw new Exception("Legacy transport kind changed");
+if(JsonSerializer.Serialize(xhttp,Activation.Json).Contains("xhttpMode")||JsonSerializer.Serialize(xhttp,Activation.Json).Contains("\"http\""))throw new Exception("Version 2 serialization changed");
+foreach(var (name,http,uploadMode,sequence) in new[]{("windows-http2-v3","h2","stream-one",9L),("windows-http3-v3","h3","packet-up",10L)}){
+ var fixture=TcpProfile.Verify(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"fixtures/"+name+".json")),
+  Convert.FromBase64String(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"fixtures/windows-tcp-v1.pub")).Trim()),
+  Convert.ToBase64String(Enumerable.Range(1,32).Select(x=>(byte)x).ToArray()),1000);
+ if(fixture.Version!=3||fixture.Sequence!=sequence||fixture.Http!=http||fixture.XhttpMode!=uploadMode||fixture.XhttpPath!="/fc_test_only_path_1234/"||fixture.ServerName!="edge.example.com")throw new Exception("Python HTTP fixture");
+ using var doc=JsonDocument.Parse(TcpProfile.Config(fixture,"fctcp12345678","Ethernet"));
+}
+Console.WriteLine($"HTTP/2 and HTTP/3 activation version 3: {httpChecks} configurations, Python fixtures and refusal checks passed");

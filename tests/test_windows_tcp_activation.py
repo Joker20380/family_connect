@@ -65,3 +65,19 @@ def test_xhttp_issuer_uses_distinct_version_and_preserves_device_binding():
     assert grant['publicKey']==grant['shortId']==''
     assert grant['devicePublicKey']==base64.b64encode(bytes(range(1,33))).decode()
     assert envelope==json.loads((ROOT/'tests/fixtures/windows-xhttp-v2.json').read_text())
+
+
+@pytest.mark.parametrize('name,kind,mode,sequence,http',[
+    ('windows-http2-v3','vless-xhttp-h2-v1','stream-one',9,'h2'),
+    ('windows-http3-v3','vless-xhttp-h3-v1','packet-up',10,'h3')])
+def test_http2_and_http3_issuer_matches_windows_version3_fixture(name,kind,mode,sequence,http):
+    from clients.desktop.tests.test_xhttp import PROFILE as xhttp
+    key=Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+    envelope=activation.issue(DEVICE,json.dumps({**xhttp,'type':kind,'mode':mode}),sequence,key,1000)
+    raw=base64.b64decode(envelope['payload'])
+    key.public_key().verify(base64.b64decode(envelope['signature']),activation.DOMAIN+raw)
+    grant=json.loads(raw)
+    assert grant['version']==3 and grant['http']==http and grant['xhttpMode']==mode and grant['xhttpPath']==xhttp['path']
+    assert grant['publicKey']==grant['shortId']=='' and grant['sequence']==sequence
+    assert grant['devicePublicKey']==base64.b64encode(bytes(range(1,33))).decode()
+    assert envelope==json.loads((ROOT/'tests/fixtures'/(name+'.json')).read_text())

@@ -41,8 +41,9 @@ ALPN, отпечаток TLS и параметры QUIC профилем не з
   Сертификат читается из прежних фиксированных путей; частные адреса назначения
   блокируются тем же правилом. Два `--profile` дают общий `edge.json`.
   Nginx-вариант остаётся только для прежнего `tls-v1`: у него нет QUIC.
-- `scripts/activate_windows_tcp.py` явно отказывает новым типам: подписанная
-  Windows-активация версий1/2 их не выражает. Windows-клиент не менялся.
+- `scripts/activate_windows_tcp.py` на23.12 явно отказывал новым типам: подписанная
+  Windows-активация версий1/2 их не выражает. С активацией версии3 (раздел ниже)
+  оба типа выдаются и принимаются Windows-клиентом.
 - `tests/test_android_public_release.py` — новый reviewed SHA256 для `TcpProfile.java`
   с пометкой source only.
 
@@ -76,6 +77,31 @@ fleet/access и отзыв, capability в подписанном каталог�
 (сейчас отказ h3 виден только как таймаут), Windows activation version3, замеры в
 реальной мобильной сети. HTTP/3 зависит от доступности UDP: при его блокировке
 нужен откат на h2.
+
+### Windows: активация версии3 (23.12.2026)
+
+Запрос назначенного сотрудника проекта: довести Windows-клиент до HTTP/2 и HTTP/3.
+Пункт «Windows activation version3» из списка выше закрыт на уровне исходников.
+
+- `clients/windows/Core/TcpProfile.cs`: подписанная активация `version=3` несёт те же
+  семь полей профиля. К полям версии2 добавлены `http` (`h2` или `h3`) и `xhttpMode`
+  (`stream-one` или `packet-up`); `publicKey` и `shortId` пустые, как в версии2.
+  Домен подписи, привязка к ключу устройства, срок импорта и защита от отката
+  последовательности прежние. Версии1 и2 читаются и сериализуются байт в байт как
+  раньше; `http` или `xhttpMode` в них отклоняются.
+- Конфигурация движка совпадает с `clients/desktop/profile_config.py`: h2 — `alpn
+  ["h2"]` и отпечаток chrome, h3 — только `alpn ["h3"]`. `alpn`, `allowInsecure`,
+  `quicParams`, отпечаток и любые другие поля в подписанном профиле отклоняются как
+  неизвестные. `sockopt.interface` указывает физический интерфейс и для TCP, и для
+  UDP-сокета QUIC: в закреплённом Xray Windows-ветка `DialSystem` применяет
+  `IP_UNICAST_IF` к обоим (сверено по исходникам ревизии `d2758a02`).
+- `scripts/activate_windows_tcp.py` выдаёт версию3 для `vless-xhttp-h2-v1` и
+  `vless-xhttp-h3-v1`. Прежний `vless-xhttp-tls-v1` остаётся версией2. Старые
+  Windows-клиенты (до этой правки) версию3 отклоняют целиком, поэтому выдавать её
+  можно только обновлённому клиенту.
+- Фикстуры Python→C#: `tests/fixtures/windows-http2-v3.json` и
+  `windows-http3-v3.json` (ключ только для тестов совместимости, тот же что у
+  `windows-tcp-v1`).
 
 **Приоритет25.09 уточнён:** [Restricted Android→Telemost VP8→Linux EU](PLAN.md)
 без обязательного Windows Home Gateway/IP-over-RNS. Reticulum control/recovery
