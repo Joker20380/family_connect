@@ -4,7 +4,7 @@ Only a fingerprint, the assigned address and the time are kept: no keys, no prof
 Every answer still needs a fresh device proof and a current access decision before this.
 """
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
+from contextlib import closing, nullcontext
 import hashlib
 import json
 import logging
@@ -35,10 +35,14 @@ def fingerprint(host, record):
 
 
 class IssuedConfigurations:
-    def __init__(self, path, clock=time.time, submit=None):
-        """path() and clock() are read for every use; submit(work) runs work outside the request."""
-        self.path, self.clock = path, clock
-        self.submit = submit or ThreadPoolExecutor(WORKERS, thread_name_prefix='configuration-confirm').submit
+    def __init__(self, path, clock=time.time, submit=None, admission=nullcontext):
+        """path() and clock() are read for every use; submit(work) runs work outside the request.
+
+        A confirmation is not part of the request that started it, so it enters admission() by itself.
+        """
+        self.path, self.clock, self.admission = path, clock, admission
+        self.workers = ThreadPoolExecutor(WORKERS, thread_name_prefix='configuration-confirm')
+        self.submit = submit or self.workers.submit
         self.pending = set()
         self.lock = threading.Lock()
 
@@ -95,15 +99,11 @@ class IssuedConfigurations:
             self.pending.add((device, target))
 
         def work():
-            started = time.monotonic()
             try:
-                record = renew()
-                self.quietly(self.save, device, target, fingerprint(host, record), register(record))
-            except Exception as error:
-                if not isinstance(error, Unreachable):
-                    self.quietly(self.forget, device, target)
-                logging.getLogger(__name__).warning('configuration stage=confirmation error=%s duration_ms=%d',
-                                                    type(error).__name__, (time.monotonic() - started) * 1000)
+                with self.admission():
+                    self.ask_again(device, target, host, register, renew)
+            except OSError as error:  # Closed for a backup: nothing was asked, the saved issue stays.
+                logging.getLogger(__name__).warning('configuration stage=confirmation error=%s', type(error).__name__)
             finally:
                 with self.lock:
                     self.pending.discard((device, target))
@@ -112,3 +112,18 @@ class IssuedConfigurations:
         except RuntimeError:  # The service is stopping.
             with self.lock:
                 self.pending.discard((device, target))
+
+    def ask_again(self, device, target, host, register, renew):
+        started = time.monotonic()
+        try:
+            record = renew()
+            self.quietly(self.save, device, target, fingerprint(host, record), register(record))
+        except Exception as error:
+            if not isinstance(error, Unreachable):
+                self.quietly(self.forget, device, target)
+            logging.getLogger(__name__).warning('configuration stage=confirmation error=%s duration_ms=%d',
+                                                type(error).__name__, (time.monotonic() - started) * 1000)
+
+    def close(self):
+        """For a graceful stop: finishes the confirmations that already run and drops the waiting ones."""
+        self.workers.shutdown(cancel_futures=True)
