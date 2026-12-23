@@ -21,7 +21,9 @@ public final class ConfigurationAccessTest {
     static final Ed25519PrivateKeyParameters signer=new Ed25519PrivateKeyParameters(new byte[32],0);
     static String target="nl-amsterdam-1";
     static String failure="NETWORK";
-    static int calls, maximumTimeout;
+    static String vpnFailure="OK";
+    static Runnable received;
+    static int calls, vpnCalls, maximumTimeout;
     static boolean failConfigurationOnly;
     static JsonObject response;
     static CountDownLatch blockedRelease,blockedEntered;
@@ -57,7 +59,9 @@ public final class ConfigurationAccessTest {
             if(protocol.equals("file")||protocol.equals("jar"))return null;
             return new URLStreamHandler(){protected URLConnection openConnection(URL url){
                 assertEquals("https",protocol);calls++;
+                final boolean vpn=android.net.Network.opening.get();if(vpn)vpnCalls++;
                 return new HttpsURLConnection(url){
+                    String failure(){return vpn?vpnFailure:failure;}
                     public void setConnectTimeout(int value){super.setConnectTimeout(value);maximumTimeout=Math.max(maximumTimeout,value);}
                     public void setReadTimeout(int value){super.setReadTimeout(value);maximumTimeout=Math.max(maximumTimeout,value);}
                     public OutputStream getOutputStream()throws IOException{
@@ -65,14 +69,14 @@ public final class ConfigurationAccessTest {
                             blockedEntered.countDown();
                             try{blockedRelease.await();}catch(InterruptedException interrupted){throw new java.io.InterruptedIOException();}
                         }
-                        if(failure.equals("NETWORK")&&(!failConfigurationOnly||url.getPath().contains("gateway-configuration")))throw new IOException("Synthetic unavailable network");
-                        if(failure.equals("TIMEOUT")){
+                        if(failure().equals("NETWORK")&&(!failConfigurationOnly||url.getPath().contains("gateway-configuration")))throw new IOException("Synthetic unavailable network");
+                        if(failure().equals("TIMEOUT")){
                             android.os.SystemClock.now+=getConnectTimeout();
                             throw new SocketTimeoutException("Synthetic timeout");
                         }
                         return new ByteArrayOutputStream();
                     }
-                    public int getResponseCode(){return failure.matches("[0-9]{3}")&&(!failConfigurationOnly||url.getPath().contains("gateway-configuration"))?Integer.parseInt(failure):200;}
+                    public int getResponseCode(){return failure().matches("[0-9]{3}")&&(!failConfigurationOnly||url.getPath().contains("gateway-configuration"))?Integer.parseInt(failure()):200;}
                     public InputStream getInputStream(){
                         JsonObject body=response;
                         if(url.getPath().equals("/friends/challenge")){
@@ -82,7 +86,9 @@ public final class ConfigurationAccessTest {
                         }
                         return new ByteArrayInputStream(body.toString().getBytes(StandardCharsets.UTF_8));
                     }
-                    public void disconnect(){}
+                    public void disconnect(){
+                        Runnable action=received;if(action!=null&&url.getPath().contains("gateway-configuration")){received=null;action.run();}
+                    }
                     public void connect(){throw new AssertionError();}
                     public boolean usingProxy(){return false;}
                     public String getCipherSuite(){throw new AssertionError();}
@@ -98,7 +104,8 @@ public final class ConfigurationAccessTest {
         FriendsIdentityVault.reset();try(ControlIdentity identity=new FriendsIdentityVault(context).create()){}
         FriendsConfigurationVault.saved=null;FriendsConfigurationVault.failRead=false;FriendsConfigurationVault.failWrite=false;FriendsConfigurationVault.writes=0;FriendsConfigurationVault.failAfter=-1;
         blockedRelease=blockedEntered=null;
-        calls=maximumTimeout=0;failConfigurationOnly=false;failure="NETWORK";target="nl-amsterdam-1";android.os.SystemClock.now=1000;
+        VpnHealth.network=new android.net.Network();vpnFailure="OK";received=null;
+        calls=vpnCalls=maximumTimeout=0;failConfigurationOnly=false;failure="NETWORK";target="nl-amsterdam-1";android.os.SystemClock.now=1000;
         response=reply(target,2);
     }
 
@@ -263,6 +270,94 @@ public final class ConfigurationAccessTest {
             blockedRelease.countDown();assertTrue(refused.await(2,TimeUnit.SECONDS));
             failure="NETWORK";assertThrows(FriendsAccessAndroid.Denied.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
         }finally{blockedRelease.countDown();access.cancel();}
+    }
+    FriendsAccessAndroid throughVpn(){return new FriendsAccessAndroid(context,46000).throughTunnel(VpnHealth.SOURCE);}
+    /** A later start: the settings server cannot be reached directly, only a saved copy helps. */
+    boolean startsWithoutServer()throws Exception{
+        failure="NETWORK";FriendsAccessAndroid access=new FriendsAccessAndroid(context,31000);
+        try{return access.sessionProfiles(target,()->{}).keySet().equals(Set.of(Transport.AWG,Transport.TCP));}
+        catch(FriendsAccessAndroid.Denied refused){throw refused;}
+        catch(IOException noCopy){return false;}
+        finally{while(access.refreshingConfiguration())Thread.sleep(1);access.cancel();}
+    }
+    @Test public void blockedServerIsAskedThroughTheRunningVpnForLaterStarts()throws Exception{
+        for(String node:ControlFriendsCatalog.GATEWAYS){
+            reset();target=node;response=reply(node,2);
+            assertFalse(startsWithoutServer());
+            assertTrue(throughVpn().renewConfiguration(node));assertEquals(2,vpnCalls);
+            assertTrue(startsWithoutServer());
+        }
+    }
+    @Test public void withoutTheVpnNothingIsSentThroughThePhysicalNetwork()throws Exception{
+        save(response);failure="OK";VpnHealth.network=null;
+        assertThrows(IOException.class,()->throughVpn().renewConfiguration(target));
+        assertThrows(IOException.class,()->new FriendsAccessAndroid(context,46000).throughTunnel("10.83.0.2").renewConfiguration(target));
+        assertEquals(0,calls);assertTrue(startsWithoutServer());
+    }
+    @Test public void unavailableServerLeavesTheSavedCopyUsable()throws Exception{
+        for(String mode:List.of("NETWORK","TIMEOUT","429","503")){
+            reset();save(response);vpnFailure=mode;byte[] before=FriendsConfigurationVault.saved.clone();
+            assertThrows(mode,IOException.class,()->throughVpn().renewConfiguration(target));
+            assertArrayEquals(mode,before,FriendsConfigurationVault.saved);assertTrue(mode,startsWithoutServer());
+        }
+    }
+    @Test public void freshCopyIsNotRequestedAgainAndAnOldOneIs()throws Exception{
+        freshCache();assertFalse(throughVpn().renewConfiguration(target));assertEquals(0,calls);
+        JsonObject cache=ControlJson.parse(FriendsConfigurationVault.saved).getAsJsonObject();
+        cache.getAsJsonObject("_checked_at").addProperty(target,System.currentTimeMillis()/1000-ConfigurationRefresh.FRESH_SECONDS-1);
+        FriendsConfigurationVault.saved=cache.toString().getBytes(StandardCharsets.UTF_8);
+        assertTrue(throughVpn().renewConfiguration(target));assertEquals(2,vpnCalls);
+        assertFalse(throughVpn().renewConfiguration(target));assertEquals(2,calls);
+    }
+    @Test public void unusableFreshCopyIsRequestedAgain()throws Exception{
+        freshCache();JsonObject cache=ControlJson.parse(FriendsConfigurationVault.saved).getAsJsonObject();
+        JsonObject pending=new JsonObject();pending.addProperty(target,UUID.randomUUID().toString());cache.add("_pending",pending);
+        FriendsConfigurationVault.saved=cache.toString().getBytes(StandardCharsets.UTF_8);
+        assertFalse(startsWithoutServer());assertTrue(throughVpn().renewConfiguration(target));assertTrue(startsWithoutServer());
+    }
+    @Test public void refusalThroughTheVpnIsRememberedUntilAValidatedAnswer()throws Exception{
+        for(String code:List.of("401","403")){
+            reset();save(response);vpnFailure=code;
+            assertThrows(FriendsAccessAndroid.Denied.class,()->throughVpn().renewConfiguration(target));
+            assertThrows(FriendsAccessAndroid.Denied.class,this::startsWithoutServer);
+            vpnFailure="OK";assertTrue(throughVpn().renewConfiguration(target));assertTrue(startsWithoutServer());
+        }
+    }
+    @Test public void refusalOfAFreshCopyIsCheckedAgainThroughTheVpn()throws Exception{
+        freshCache();failure="403";
+        assertThrows(FriendsAccessAndroid.Denied.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
+        assertThrows(FriendsAccessAndroid.Denied.class,this::startsWithoutServer);
+        assertTrue(throughVpn().renewConfiguration(target));assertTrue(startsWithoutServer());
+    }
+    @Test public void answerThroughTheVpnPassesTheSameChecks()throws Exception{
+        for(String kind:List.of("signature","device","node","sequence")){
+            reset();save(reply(target,3));byte[] before=FriendsConfigurationVault.saved.clone();
+            response=reply(target,kind.equals("sequence")?2:3);
+            if(kind.equals("signature"))response.getAsJsonObject("catalog").addProperty("signature",Base64.getEncoder().encodeToString(new byte[64]));
+            else if(!kind.equals("sequence"))response.addProperty(kind.equals("device")?"device":"gateway_id",kind.equals("device")?"f".repeat(32):"nl-amsterdam-2");
+            assertThrows(kind,IllegalArgumentException.class,()->throughVpn().renewConfiguration(target));
+            JsonObject cache=ControlJson.parse(FriendsConfigurationVault.saved).getAsJsonObject();cache.remove("_pending");
+            assertEquals(kind,ControlJson.parse(before),cache);
+        }
+    }
+    @Test public void onlySettingsUseTheVpnRoute(){
+        failure="OK";assertThrows(IllegalArgumentException.class,()->throughVpn().deviceStatus());assertEquals(0,calls);
+    }
+    @Test public void endOfTheSessionKeepsAnAnswerThatHasArrived()throws Exception{
+        FriendsAccessAndroid access=throughVpn();received=access::cancel;
+        assertTrue(access.renewConfiguration(target));assertTrue(startsWithoutServer());
+    }
+    @Test public void endOfTheSessionStopsAWaitingRequestAndKeepsTheSavedCopy()throws Exception{
+        save(response);blockedRelease=new CountDownLatch(1);blockedEntered=new CountDownLatch(1);
+        FriendsAccessAndroid access=throughVpn();ExecutorService worker=Executors.newSingleThreadExecutor();
+        try{
+            Future<Boolean> waiting=worker.submit(()->access.renewConfiguration(target));
+            assertTrue(blockedEntered.await(2,TimeUnit.SECONDS));access.cancel();blockedRelease.countDown();
+            assertTrue(assertThrows(ExecutionException.class,()->waiting.get(2,TimeUnit.SECONDS)).getCause() instanceof IOException);
+            blockedRelease=null;assertTrue(startsWithoutServer());
+        }finally{if(blockedRelease!=null)blockedRelease.countDown();worker.shutdownNow();}
+        FriendsAccessAndroid ended=throughVpn();ended.cancel();calls=0;
+        assertThrows(IOException.class,()->ended.renewConfiguration(target));assertEquals(0,calls);
     }
     @Test public void slowRefreshDoesNotChangeTheSelectedSessionProfiles()throws Exception{
         save(response);failure="OK";response=reply(target,3);response.addProperty("tcp_id","22222222-2222-4222-8222-222222222222");

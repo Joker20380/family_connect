@@ -41,6 +41,7 @@ final class ConfigurationRefresh<T> {
         synchronized(lock){
             check();if(started)throw new IllegalStateException("Configuration already selected");started=true;
             try{executor.execute(task);}catch(RejectedExecutionException busy){
+                task.cancel(false);
                 if(cached!=null)return new Selection<>(cached,true);
                 throw new java.io.IOException("Configuration refresh busy");
             }
@@ -61,6 +62,7 @@ final class ConfigurationRefresh<T> {
         }catch(InterruptedException interrupted){cancel();Thread.currentThread().interrupt();throw interrupted;}
         catch(CancellationException cancelled){throw new InterruptedIOException("Configuration cancelled");}
     }
+    boolean running(){return !task.isDone();}
     private void check()throws InterruptedIOException{if(cancelled||Thread.currentThread().isInterrupted())throw new InterruptedIOException("Configuration cancelled");}
     void cancel(){
         synchronized(lock){if(cancelled)return;cancelled=true;task.cancel(true);}

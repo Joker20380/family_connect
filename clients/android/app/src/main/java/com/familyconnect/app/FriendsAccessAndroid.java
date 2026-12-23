@@ -28,6 +28,7 @@ final class FriendsAccessAndroid {
     private volatile ConfigurationRefresh<?> configurationRefresh;
     private String diagnosticId="",diagnosticMode="none";
     private volatile int configurationStatus;
+    private String tunnelSource;
     static final class Denied extends FriendsReadinessProtocol.AuthorizationFailure {}
     static final class Conflict extends Exception {}
     static final class SupportRateLimited extends IOException {}
@@ -37,6 +38,10 @@ final class FriendsAccessAndroid {
     }
     static final class ConfigurationStorage extends IOException { ConfigurationStorage(Exception cause){super("Configuration storage unavailable",cause);} }
     FriendsAccessAndroid observed(String id,String mode){diagnosticId=id;diagnosticMode=mode;return this;}
+    /** Settings only, and only inside the running VPN with this address: no physical network is used instead. */
+    FriendsAccessAndroid throughTunnel(String source){tunnelSource=source;return this;}
+    int configurationStatus(){return configurationStatus;}
+    boolean refreshingConfiguration(){ConfigurationRefresh<?> refresh=configurationRefresh;return refresh!=null&&refresh.running();}
     static ConnectionAttempts.Code configurationCode(Throwable failure){
         if(failure instanceof Denied)return ConnectionAttempts.Code.ACCESS_DENIED;
         if(failure instanceof ConfigurationStorage)return ConnectionAttempts.Code.STORAGE_FAILED;
@@ -91,11 +96,12 @@ final class FriendsAccessAndroid {
         boolean configuration=path.startsWith("/friends/gateway-configuration/")||path.startsWith("/friends/configuration/")
             ||path.equals("/friends/challenge")&&body.has("purpose")&&(body.get("purpose").getAsString().startsWith("gateway:")||body.get("purpose").getAsString().matches("ru|nl"));
         if(configuration)configurationStatus=0;
+        require(tunnelSource==null||configuration);
         remaining(5000);
         require(path.matches("/friends/(challenge|activate|restricted-readiness(/(challenge|ack-challenge|ack))?|configuration/(ru|nl)|gateway-configuration/nl-amsterdam-[12]|chat/(challenge|register)|referral/(issue|claim)|device/(status|subscription|support|diagnostics)|notices/device/(role|publish|list|edit))")||path.equals("/friends/device/technical-metadata/v1"));
         boolean viaVpn=ReadinessBootstrapRoute.allowed(path)&&"on".equals(ConnectionService.status)&&"ok".equals(ConnectionService.healthStatus);
         if(fetchTrace!=null){fetchTrace.request(path,direct&&!viaVpn?ReadinessFetchTrace.Route.HTTPS_UNDERLAY:ReadinessFetchTrace.Route.HTTPS_VPN);fetchTrace.stage(ReadinessFetchTrace.Stage.OPEN_NETWORK);}
-        HttpsURLConnection connection=direct&&!viaVpn?new ChatNetworkAndroid(context).openHttps("https://185.251.89.19:8443"+path,fetchTrace):(HttpsURLConnection)new URL("https://185.251.89.19:8443"+path).openConnection();
+        HttpsURLConnection connection=tunnelSource!=null?tunnelHttps("https://185.251.89.19:8443"+path):direct&&!viaVpn?new ChatNetworkAndroid(context).openHttps("https://185.251.89.19:8443"+path,fetchTrace):(HttpsURLConnection)new URL("https://185.251.89.19:8443"+path).openConnection();
         pending=connection;
         try{
             connection.setConnectTimeout(remaining(5000));connection.setReadTimeout(remaining(15000));connection.setInstanceFollowRedirects(false);connection.setUseCaches(false);connection.setRequestMethod("POST");connection.setDoOutput(true);connection.setRequestProperty("Content-Type","application/json");
@@ -119,6 +125,11 @@ final class FriendsAccessAndroid {
             try{return parse(bytes.toByteArray()).getAsJsonObject();}
             catch(Exception failure){if(path.equals(SubscriptionRequest.PATH))throw new SubscriptionRequest.InvalidResponse();if(path.equals("/friends/restricted-readiness/challenge"))throw new FriendsReadinessProtocol.ChallengeFailure(FriendsReadinessProtocol.ChallengeCode.CHALLENGE_INCOMPATIBLE_RESPONSE);throw failure;}
         }finally{connection.disconnect();pending=null;}
+    }
+    private HttpsURLConnection tunnelHttps(String address)throws IOException{
+        android.net.Network tunnel=new VpnHealth(context).find(tunnelSource);
+        if(tunnel==null)throw new IOException("VPN network unavailable");
+        return (HttpsURLConnection)tunnel.openConnection(new URL(address));
     }
     private JsonObject proof(ControlIdentity identity,String purpose,String invitation)throws Exception{
         JsonObject request=new JsonObject();request.addProperty("public_identity",Base64.getEncoder().encodeToString(identity.publicIdentity()));request.addProperty("wireguard_public_key",identity.wireguardPublicKey());request.addProperty("purpose",purpose);request.addProperty("invitation",invitation);
@@ -506,7 +517,9 @@ final class FriendsAccessAndroid {
             }
             configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,android.os.SystemClock.elapsedRealtime()-fetchStarted);
             synchronized(ControlJournal.OWNER){
-                remaining(1);sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
+                // The end of the MESH session does not spoil settings that have already arrived.
+                if(tunnelSource==null)remaining(1);
+                sameConfigurationIdentity(identity);Configuration current=new Configuration(identity,country);
                 require(current.pending.has(country)&&text(current.pending.get(country)).equals(request));
                 long verified=System.nanoTime();Map<Transport,String> result;
                 try{result=current.profiles(reply,identity,country);}
@@ -555,6 +568,20 @@ final class FriendsAccessAndroid {
             boolean stopped=cancelled||Thread.currentThread().isInterrupted();
             configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,stopped?ConnectionAttempts.Result.CANCELLED:ConnectionAttempts.Result.FAILED,stopped?ConnectionAttempts.Code.CANCELLED:configurationCode(failure),ConnectionAttempts.Source.NONE,(System.nanoTime()-started)/1_000_000);throw failure;
         }
+    }
+    /** Saves the AWG and TCP settings for later connections. False: the saved ones are usable and fresh. */
+    boolean renewConfiguration(String country)throws Exception{
+        remaining(1);
+        synchronized(ControlJournal.OWNER){
+            try(ControlIdentity identity=identity(false)){
+                Configuration saved=new Configuration(identity,country);
+                long age=System.currentTimeMillis()/1000-saved.checkedAt;
+                try{if(saved.checkedAt>0&&age>=0&&age<ConfigurationRefresh.FRESH_SECONDS&&saved.cached(identity,country)!=null)return false;}
+                catch(Denied known){} // Access may have been granted again.
+            }
+        }
+        fetchConfiguration(country,false,Long.MAX_VALUE);
+        return true;
     }
     boolean cachedProvisioningUsable()throws Exception{
         synchronized(ControlJournal.OWNER){

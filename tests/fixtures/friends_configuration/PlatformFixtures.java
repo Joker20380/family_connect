@@ -23,6 +23,13 @@ final class ChatNetworkAndroid {
     boolean bindSocket(int descriptor) { throw new AssertionError("No native socket expected"); }
 }
 
+final class VpnHealth {
+    static final String SOURCE = "10.79.0.2";
+    static android.net.Network network;
+    VpnHealth(Context context) {}
+    android.net.Network find(String source) { return SOURCE.equals(source) ? network : null; }
+}
+
 final class ControlRnsAndroid {
     static int opens;
     ControlRnsAndroid(Context context, long deadline) {}

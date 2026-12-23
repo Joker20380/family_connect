@@ -17,6 +17,14 @@ employee accepts and starts Windows work. Earlier fork-only recommendations are 
 for this employee; no engineering queue continuation or deployment follows.
 [Receipt and Windows instructions](releases/2026-12-23-github-write-access.md).
 
+**SETTINGS-THROUGH-VPN-20261223 — the part of С4 that needs no server change; SOURCE_CHECKPOINT, application build NOT_STARTED.**
+Source and tests exist for renewing the AWG/TCP settings inside a running VPN. Next, each with its
+own gate and owner decision: review; an application build after130; a phone check in a network
+where the settings server is unreachable: one MESH session, `CONFIG_SAVE OK` in its journal, then
+an AWG start. Open in С4: a reserve route for AWG/TCP settings without a working VPN needs
+application and server work. Rollback is the previous application build, saved settings keep
+their format. [Behaviour, checks and limits](releases/2026-12-23-settings-through-vpn.ru.md).
+
 **REL-ANDROID129-20261223 — PUBLIC / selected delivery COMPLETE; field acceptance DEFERRED.**
 Owner instruction to publish before further tests is fulfilled: exact-source Android CI,
 downloaded/signed129 APK, three immutable public assets, paid129 compatibility, optional
