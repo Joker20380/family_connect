@@ -11,7 +11,11 @@ final class ConnectionService {
 }
 final class Diagnostics {
     static final java.util.List<String> events=new java.util.concurrent.CopyOnWriteArrayList<>();
-    static void attempt(Context context,String id,ConnectionAttempts.Stage stage,String transport,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Source source,int status,long duration){events.add(id+":"+stage+":"+code+":"+status);}
+    static final ConnectionAttempts journal=new ConnectionAttempts();
+    static void attempt(Context context,String id,ConnectionAttempts.Stage stage,String transport,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Source source,int status,long duration){
+        events.add(id+":"+stage+":"+code+":"+status);
+        journal.event(id,stage,transport,"WIFI",result,code,source,status,System.currentTimeMillis(),duration,null);
+    }
 }
 
 final class ChatNetworkAndroid {
@@ -21,6 +25,13 @@ final class ChatNetworkAndroid {
         return (HttpsURLConnection) new java.net.URL(address).openConnection();
     }
     boolean bindSocket(int descriptor) { throw new AssertionError("No native socket expected"); }
+}
+
+final class VpnHealth {
+    static final String SOURCE = "10.79.0.2";
+    static android.net.Network network;
+    VpnHealth(Context context) {}
+    android.net.Network find(String source) { return SOURCE.equals(source) ? network : null; }
 }
 
 final class ControlRnsAndroid {
@@ -58,6 +69,7 @@ final class FriendsIdentityVault {
 }
 
 final class FriendsConfigurationVault {
+    static final Object LOCK = new Object();
     static volatile byte[] saved;
     static boolean failRead, failWrite;
     static volatile int writes;

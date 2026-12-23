@@ -22,6 +22,8 @@ public final class ConnectionService extends Service {
     private String connectionGateway;
     private volatile AutomaticConnection automaticConnection;
     private volatile FriendsAccessAndroid configurationAccess;
+    private final ConfigurationRenewal renewal=new ConfigurationRenewal(SystemClock::elapsedRealtime);
+    private boolean renewalNoted;
     private final ScheduledExecutorService rnsWorker=Executors.newSingleThreadScheduledExecutor();
     private volatile ControlRnsAndroid rnsCarrier;
     private volatile boolean rnsEnabled;
@@ -261,7 +263,7 @@ public final class ConnectionService extends Service {
                 ConnectionTerminal.VPN.event(terminalAttempt,event);
             }
             if("restoration_attempted".equals(event.name)){sessionId=sessionCounter.incrementAndGet();vpnSource=null;}
-            if(event.state!=ConnectivityOrchestrator.State.CONNECTED)cancelDataProbe();
+            if(event.state!=ConnectivityOrchestrator.State.CONNECTED){cancelDataProbe();cancelRenewal();}
             switch(event.state){
                 case CONNECTED:observedGateway=TechnicalMetadataSnapshot.gateway(country);status="on";healthStatus=transferStalled?"unavailable":"ok";measureData();break;
                 case RESTORING:status="restoring";healthStatus="checking";break;
@@ -282,7 +284,7 @@ public final class ConnectionService extends Service {
     private void automaticHealth(long token,AutomaticConnection connection){
         if(token!=generation||stopping||closing||engine!=connection)return;
         connection.poll();
-        if(connection.connected()){if(connection.answering())measureData();else transfers.suspect();}
+        if(connection.connected()){if(connection.answering()){measureData();renewConfiguration();}else transfers.suspect();}
         if(connection.needsPolling())schedule(()->automaticHealth(token,connection),5);
     }
     private void start(Transport type)throws Exception{
@@ -371,6 +373,38 @@ public final class ConnectionService extends Service {
         if(stalled==transferStalled||stopping||diagnosticFailure!=ConnectionAttempts.Code.NONE)return;
         transferStalled=stalled;failed=stalled;if(stalled)failureMessage=AttemptView.message(ConnectionAttempts.Code.DATA_STALLED);
     }
+    /** The VPN answers, so the settings server can be asked through it even when it is out of reach directly.
+     * AWG and TCP use the result on their next start; this session stays as it is.
+     */
+    private void renewConfiguration(){
+        final String source=vpnSource,country=connectionGateway,attempt=diagnosticAttempt;
+        if(!renewal.due()||stopping||closing||source==null||country==null)return;
+        // The request made at the start of this session may still be waiting for a direct answer.
+        final AutomaticConnection connection=automaticConnection;final FriendsAccessAndroid first=configurationAccess;
+        if(first!=null&&first.refreshingConfiguration()||connection!=null&&connection.refreshingConfiguration())return;
+        final long begun=SystemClock.elapsedRealtime();
+        final FriendsAccessAndroid request=new FriendsAccessAndroid(this,begun+ConfigurationRenewal.BUDGET_MS).throughTunnel(source);
+        configurationAccess=request;if(stopping||closing)return;
+        renewal.start(()->{
+            if(!applications.routesOwnUid())return null; // This phone keeps the application outside its VPN.
+            try{
+                if(request.renewConfiguration(country))renewalNote(attempt,ConnectionAttempts.Stage.CONFIG_SAVE,ConnectionAttempts.Result.OK,request,begun);
+            }catch(FriendsAccessAndroid.Denied refused){
+                // The refusal is saved like any other. An explicit MESH session is checked by its own gateway.
+                if(connection==null)configurationDenied(request);
+                else if(!"telemost".equals(requestedTransport))connection.interrupt(ConnectivityOrchestrator.Failure.AUTH);
+            }catch(Exception|LinkageError unavailable){
+                // Not a failure of the running session, so it must not become the reason of a later one.
+                if(!renewalNoted&&!stopping&&!closing){renewalNoted=true;renewalNote(attempt,ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.SKIPPED,request,begun);}
+                throw unavailable;
+            }
+            return null;
+        });
+    }
+    private void renewalNote(String attempt,ConnectionAttempts.Stage stage,ConnectionAttempts.Result result,FriendsAccessAndroid request,long begun){
+        Diagnostics.attempt(this,attempt,stage,"awg",result,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,request.configurationStatus(),SystemClock.elapsedRealtime()-begun);
+    }
+    private void cancelRenewal(){FriendsAccessAndroid request=configurationAccess;if(request!=null)request.cancel();}
     private void configurationDenied(FriendsAccessAndroid request){
         if(configurationAccess!=request||stopping||closing)return;
         failed=true;diagnosticFailure=ConnectionAttempts.Code.ACCESS_DENIED;failureMessage=AttemptView.message(diagnosticFailure);forgetRequest(this);ConnectionTerminal.VPN.end(terminalAttempt,ConnectionTerminal.Stage.AUTH,false);
@@ -407,7 +441,7 @@ public final class ConnectionService extends Service {
         if(managedExpiry>0&&System.currentTimeMillis()/1000>=managedExpiry){cancel();stopConnection();return;}
         boolean good=health.check(source);
         if(token!=generation||stopping||closing)return;
-        if(good)measureData();else transfers.suspect();
+        if(good){measureData();renewConfiguration();}else transfers.suspect();
         healthStatus=good&&!transferStalled?"ok":"unavailable";
         status="on";
         main.post(this::notifyState);

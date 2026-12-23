@@ -4,7 +4,7 @@
 NL2 data gate still fails](releases/2026-12-23-mesh-boot-recovery.md).
 [Recovery and mandatory boot enablement](operators/mesh-boot-recovery.md).
 
-[Android130 · APK собран без подписи: исправления MESH, зависших загрузок и смены сети; не опубликован](releases/2026-12-23-android130-candidate.md).
+[Android130 · APK подписан, но проверку на телефоне не прошёл: MESH и AWG не подключились; не публиковать](releases/2026-12-23-android130-candidate.md).
 
 [Android129 · PUBLIC: APK, исходники, необязательный каталог10; проверки телефона и поля отложены владельцем](releases/2026-12-23-android129-publication.md).
 

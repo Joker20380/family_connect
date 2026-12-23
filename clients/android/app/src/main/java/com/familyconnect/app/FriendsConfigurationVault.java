@@ -13,6 +13,8 @@ import javax.crypto.SecretKey;
 
 /** One app process, no backups or implicit recreation. Separate enrollment state; never replaces the control journal. */
 final class FriendsConfigurationVault implements ControlJournal.Storage {
+    // Not ControlJournal.OWNER: a connection attempt holds that one while it waits for these settings.
+    static final Object LOCK = new Object();
     private final String alias;
     private final AtomicFile file;
     FriendsConfigurationVault(Context context) {
@@ -31,7 +33,7 @@ final class FriendsConfigurationVault implements ControlJournal.Storage {
         return (SecretKey) keys.getKey(alias, null);
     }
     public byte[] read() throws Exception {
-        synchronized (ControlJournal.OWNER) {
+        synchronized (LOCK) {
             SecretKey key = key();
             try (InputStream input = file.openRead(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                 byte[] buffer = new byte[4096]; int n;
@@ -44,7 +46,7 @@ final class FriendsConfigurationVault implements ControlJournal.Storage {
         }
     }
     public void create(byte[] raw) throws Exception {
-        synchronized (ControlJournal.OWNER) {
+        synchronized (LOCK) {
             KeyStore keys = keys();
             if (keys.containsAlias(alias) || file.getBaseFile().exists() || new File(file.getBaseFile()+".bak").exists() || new File(file.getBaseFile()+".new").exists())
                 throw new IOException("Control journal already exists");
@@ -56,7 +58,7 @@ final class FriendsConfigurationVault implements ControlJournal.Storage {
         }
     }
     public void write(byte[] raw) throws Exception {
-        synchronized (ControlJournal.OWNER) {
+        synchronized (LOCK) {
             // Refuse missing/corrupt storage rather than silently resetting its replay floor.
             byte[] prior = read(); Arrays.fill(prior, (byte) 0); persist(key(), raw);
         }

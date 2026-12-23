@@ -13,16 +13,22 @@ Completion gate also requires actual MESH traffic through both NLs. NL1 passes;
 NL2 authenticates but HTTPS3/4 fails11:34UTC, so DNS/egress remain NOT_REACHED.
 Next within this selected incident: attribute the retained NL2 failure and qualify any
 targeted correction. Do not retry until green, weaken admission or infer sustained repair.
+Merged6f443f07 media fix is now projected onto the accepted canonical capsule, with
+its extra queue instrumentation preserved. Source/native/mixed-reader checks qualified;
+canonical runtime bindings, owned rollback and live NL2 canary remain before activation.
+Candidate3730ca99 is NOT_DEPLOYED; retained isolated lease-fixture failure is documented.
 Actual reboot verification not run; Android129/public catalog10 unchanged, physical tests
 remain owner-deferred. Other queued tasks are not selected automatically.
 [Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·
 [Boot recovery procedure](operators/mesh-boot-recovery.md).
 
-**REL-ANDROID130-20261223 — BUILT_UNSIGNED; signing requested, publication NOT selected.**
-Android CI for the exact source3ab77fc8 is complete. Gate: downloaded
-unsigned ARM64 APK matches its CI receipt, package/version/API27+/16KiB alignment verified, signed
-locally with the existing67a90d1b certificate, payload unchanged. Phone acceptance, exact paid
-descriptor, public files/catalog/invitations and the PR46 server rollout need their own selection.
+**REL-ANDROID130-20261223 — SIGNED_NOT_PUBLIC; phone acceptance FAILED, publication NOT selected.**
+Signed locally with the existing 67a90d1b certificate, installed over the previous version on one phone.
+Gate not met: MESH and AWG got no server reply (causes open), and in both 129 and 130 the AWG/TCP settings
+request never leaves the phone. Do not publish 130. Next: PR52 for the settings request; attribution of
+the MESH failure, starting with a repeat against the restored NL1; then code 131 from main with its own CI
+receipt, signature and the same phone gate. The exact paid descriptor, public files/catalog/invitations and
+the PR46/PR49 server rollout need their own selection.
 [Candidate and remaining checks](releases/2026-12-23-android130-candidate.md).
 
 **GITHUB-WRITE-HANDOVER-20261223 — invitation SENT; acceptance PENDING.**
@@ -32,6 +38,16 @@ readback confirm write; effective access still read until acceptance. Remaining 
 employee accepts and starts Windows work. Earlier fork-only recommendations are superseded
 for this employee; no engineering queue continuation or deployment follows.
 [Receipt and Windows instructions](releases/2026-12-23-github-write-access.md).
+
+**SETTINGS-THROUGH-VPN-20261223 — AWG/TCP settings request blocked by its own attempt in129 and130; SOURCE_CHECKPOINT, application build NOT_STARTED.**
+Source and tests exist for the request itself (Н1) and for renewing the settings inside a running
+VPN, the part of С4 that needs no server change. The first fix belongs in the next application
+build: without it AWG and TCP cannot start on a node that has no saved settings. Next, each with
+its own gate and owner decision: review; an application build after130; a phone check of an AWG
+start on a node without saved settings, `CONFIG_FETCH OK` with HTTP200 in its journal. Open in
+С4: a reserve route for AWG/TCP settings without a working VPN needs application and server work.
+Rollback is the previous application build, saved settings keep their format.
+[Behaviour, checks and limits](releases/2026-12-23-settings-through-vpn.ru.md).
 
 **REL-ANDROID129-20261223 — PUBLIC / selected delivery COMPLETE; field acceptance DEFERRED.**
 Owner instruction to publish before further tests is fulfilled: exact-source Android CI,

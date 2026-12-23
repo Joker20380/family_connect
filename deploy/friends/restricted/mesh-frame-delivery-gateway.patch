@@ -1,0 +1,263 @@
+--- a/carrier/telemost/session.go
++++ b/carrier/telemost/session.go
+@@ -40,6 +40,15 @@
+ 	// vp8KeepaliveInterval injects a decodable VP8 keyframe on a steady
+ 	// cadence so the SFU decoder never times out and stops forwarding.
+ 	vp8KeepaliveInterval = 2 * time.Second
++	// vp8KeyframeLatest bounds how long steady data may postpone that keyframe.
++	// It stays below the 20 s a reliable message may wait for its delivery.
++	vp8KeyframeLatest = 10 * time.Second
++	// vp8KeyframeSpacing separates a requested keyframe from the previous one.
++	vp8KeyframeSpacing = 300 * time.Millisecond
++	// The SFU sends at least vp8DrainRate bytes per second to the subscriber
++	// and holds nothing longer than vp8DrainLimit after the last frame.
++	vp8DrainRate  = 300_000 / 8
++	vp8DrainLimit = 500 * time.Millisecond
+ 	// vp8FrameDuration is the nominal duration reported for each VP8 sample.
+ 	vp8FrameDuration = 33 * time.Millisecond
+ 
+@@ -153,10 +162,11 @@
+ 	subSequence atomic.Uint32
+ 	reassembler *reassembler
+ 
+-	sendQueue chan outboundFrame
+-	closeCh   chan struct{}
+-	closeOnce sync.Once
+-	closed    atomic.Bool
++	sendQueue        chan outboundFrame
++	keyframeRequests chan struct{}
++	closeCh          chan struct{}
++	closeOnce        sync.Once
++	closed           atomic.Bool
+ 
+ 	subReady             atomic.Bool
+ 	pubReady             atomic.Bool
+@@ -214,14 +224,15 @@
+ 		cfg.ConnectTimeout = 60 * time.Second
+ 	}
+ 	s := &Session{
+-		cfg:          cfg,
+-		mode:         cfg.Mode,
+-		senderID:     randomUint32(),
+-		auth:         NewAuth(cfg.HTTPClient),
+-		sendQueue:    make(chan outboundFrame, sendQueueSize),
+-		closeCh:      make(chan struct{}),
+-		connected:    make(chan struct{}),
+-		setupStarted: time.Now(),
++		cfg:              cfg,
++		mode:             cfg.Mode,
++		senderID:         randomUint32(),
++		auth:             NewAuth(cfg.HTTPClient),
++		sendQueue:        make(chan outboundFrame, sendQueueSize),
++		keyframeRequests: make(chan struct{}, 1),
++		closeCh:          make(chan struct{}),
++		connected:        make(chan struct{}),
++		setupStarted:     time.Now(),
+ 	}
+ 	s.msgID.Store(randomUint32())
+ 	s.subSequence.Store(1)
+@@ -653,9 +664,16 @@
+ 		s.startWorker(func() {
+ 			buffer := make([]byte, 1500)
+ 			for {
+-				if _, _, err := sender.Read(buffer); err != nil {
++				count, _, err := sender.Read(buffer)
++				if err != nil {
+ 					s.traceCarrierReadEnd("PUBLISHER", err)
+ 					return
++				}
++				if requestsKeyframe(buffer[:count]) {
++					select {
++					case s.keyframeRequests <- struct{}{}:
++					default:
++					}
+ 				}
+ 			}
+ 		})
+--- a/carrier/telemost/signaling.go
++++ b/carrier/telemost/signaling.go
+@@ -586,41 +586,11 @@
+ 	}
+ }
+ 
+-// writerLoop drains the send queue into the active transport. For VP8 it also
+-// injects a decodable keepalive keyframe so the SFU keeps forwarding the track.
++// writerLoop drains the send queue into the active transport.
+ func (s *Session) writerLoop() {
+ 	if s.mode == ModeVP8 {
+-		keepalive := time.NewTicker(vp8KeepaliveInterval)
+-		defer keepalive.Stop()
+-		for {
+-			select {
+-			case <-s.closeCh:
+-				return
+-			case <-keepalive.C:
+-				s.writeVP8Sample(vp8Keepalive)
+-			case frame, ok := <-s.sendQueue:
+-				if !ok {
+-					return
+-				}
+-				if s.cfg.PacketPacing != nil {
+-					s.cfg.PacketPacing.ObserveCarrierQueue(frame.queuedAt, len(s.sendQueue)+1)
+-				}
+-				if !frame.local.Begin() {
+-					continue
+-				}
+-				written := s.writeVP8Sample(frame.data, frame.point)
+-				if written {
+-					frame.local.Complete(nil)
+-				} else {
+-					frame.local.Complete(ErrClosed)
+-				}
+-				if frame.local != nil && !written {
+-					s.signalClosedAt(ErrClosed, "VP8_WRITE")
+-					return
+-				}
+-				time.Sleep(vp8SendInterval)
+-			}
+-		}
++		s.writeVP8Frames()
++		return
+ 	}
+ 
+ 	for {
+@@ -646,6 +616,95 @@
+ 			}
+ 		}
+ 	}
++}
++
++// writeVP8Frames publishes the send queue as VP8 frames and injects decodable
++// keepalive keyframes so the SFU keeps forwarding the track. Two properties of
++// the Telemost SFU shape it:
++//
++//   - a frame is forwarded only once the next one arrives, so an empty
++//     interframe follows whenever the queue runs dry. Without it the end of
++//     every message burst waits for the next keepalive;
++//   - a keyframe discards what is still queued for the subscriber, so it waits
++//     until that queue has drained. Steady data postpones it for at most
++//     vp8KeyframeLatest, then new data pauses for the drain time.
++//
++// A keyframe the SFU asks for does not wait: nothing is forwarded without it.
++// Repeated requests are answered no more often than idle keepalives.
++func (s *Session) writeVP8Frames() {
++	lastKeyframe := time.Now()
++	var lastAnswer, drained time.Time
++	requested, held := false, false
++	keepalive := time.NewTimer(vp8KeepaliveInterval)
++	defer keepalive.Stop()
++	for {
++		queue, due := s.sendQueue, lastKeyframe.Add(vp8KeepaliveInterval)
++		if due.Before(drained) {
++			due = drained
++		}
++		if requested {
++			due = lastKeyframe.Add(vp8KeyframeSpacing)
++			if next := lastAnswer.Add(vp8KeepaliveInterval); due.Before(next) {
++				due = next
++			}
++		}
++		if time.Since(lastKeyframe) >= vp8KeyframeLatest {
++			queue = nil
++		}
++		if held && len(queue) == 0 {
++			s.writeVP8Sample(vp8Interframe)
++			held = false
++		}
++		keepalive.Reset(time.Until(due))
++		select {
++		case <-s.closeCh:
++			return
++		case <-s.keyframeRequests:
++			requested = true
++		case <-keepalive.C:
++			s.writeVP8Sample(vp8Keepalive)
++			lastKeyframe = time.Now()
++			if requested {
++				requested, held, lastAnswer = false, true, lastKeyframe
++			}
++			time.Sleep(vp8SendInterval)
++		case frame, ok := <-queue:
++			if !ok {
++				return
++			}
++			if s.cfg.PacketPacing != nil {
++				s.cfg.PacketPacing.ObserveCarrierQueue(frame.queuedAt, len(s.sendQueue)+1)
++			}
++			if !frame.local.Begin() {
++				continue
++			}
++			written := s.writeVP8Sample(frame.data, frame.point)
++			if written {
++				frame.local.Complete(nil)
++			} else {
++				frame.local.Complete(ErrClosed)
++			}
++			if frame.local != nil && !written {
++				s.signalClosedAt(ErrClosed, "VP8_WRITE")
++				return
++			}
++			drained, held = drainedAfter(drained, time.Now(), len(frame.data)), true
++			time.Sleep(vp8SendInterval)
++		}
++	}
++}
++
++// drainedAfter estimates when the SFU has sent everything to the subscriber,
++// given the previous estimate and a frame of size bytes written now.
++func drainedAfter(previous, now time.Time, size int) time.Time {
++	if previous.Before(now) {
++		previous = now
++	}
++	drained := previous.Add(time.Duration(size) * time.Second / vp8DrainRate)
++	if limit := now.Add(vp8DrainLimit); drained.After(limit) {
++		return limit
++	}
++	return drained
+ }
+ 
+ func (s *Session) writeVP8Sample(data []byte, queued ...sessiontrace.Boundary) bool {
+--- a/carrier/telemost/vp8.go
++++ b/carrier/telemost/vp8.go
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"bytes"
++	"encoding/binary"
+ 	"github.com/pion/webrtc/v4"
+ )
+ 
+@@ -12,7 +13,8 @@
+ 		0x10, 0x00, 0x00, 0x47, 0x08, 0x85, 0x85, 0x88,
+ 		0x99, 0x84, 0x88, 0xfc,
+ 	}
+-	// vp8Interframe is a minimal decodable VP8 interframe (17 bytes).
++	// vp8Interframe is a minimal decodable VP8 interframe (17 bytes). It heads
++	// every data frame; alone it carries nothing and receivers ignore it.
+ 	vp8Interframe = []byte{
+ 		0xb1, 0x01, 0x00, 0x08, 0x11, 0x18, 0x00, 0x18,
+ 		0x00, 0x18, 0x58, 0x2f, 0xf4, 0x00, 0x08, 0x00,
+@@ -46,6 +48,23 @@
+ 	}
+ }
+ 
++// requestsKeyframe reports whether a compound RTCP packet carries a picture
++// loss indication (RFC 4585) or a full intra request (RFC 5104).
++func requestsKeyframe(compound []byte) bool {
++	for len(compound) >= 4 {
++		format, kind := compound[0]&0x1f, compound[1]
++		if kind == 206 && (format == 1 || format == 4) {
++			return true
++		}
++		size := 4 * (int(binary.BigEndian.Uint16(compound[2:])) + 1)
++		if size > len(compound) {
++			return false
++		}
++		compound = compound[size:]
++	}
++	return false
++}
++
+ // newVP8Track creates the local VP8 track published by the carrier.
+ func newVP8Track() (*webrtc.TrackLocalStaticSample, error) {
+ 	return webrtc.NewTrackLocalStaticSample(

@@ -1,6 +1,7 @@
 package com.familyconnect.app;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
@@ -56,6 +57,18 @@ public final class ConfigurationRefreshTest {
         assertThrows(java.net.SocketTimeoutException.class,()->missing.select(null,false,1));missing.cancel();
         ConfigurationRefresh<String> cancelled=new ConfigurationRefresh<>(()->"new",()->{},e->{},e->true,queued);
         cancelled.cancel();assertThrows(java.io.InterruptedIOException.class,()->cancelled.select("old",true,3000));
+    }
+    @Test public void runningCoversTheBackgroundWorkButNotARejectedOne()throws Exception{
+        ArrayDeque<Runnable> waiting=new ArrayDeque<>();
+        ConfigurationRefresh<String> refresh=new ConfigurationRefresh<>(()->"new",()->{},e->{},e->true,waiting::add);
+        assertEquals("old",refresh.select("old",true,3000).value);assertTrue(refresh.running());
+        waiting.remove().run();assertFalse(refresh.running());
+        for(String cached:new String[]{"old",null}){
+            ConfigurationRefresh<String> rejected=new ConfigurationRefresh<>(()->{throw new AssertionError();},()->{},e->{throw new AssertionError();},e->true,task->{throw new RejectedExecutionException();});
+            if(cached==null)assertThrows(IOException.class,()->rejected.select(null,false,3000));
+            else assertTrue(rejected.select(cached,false,3000).cached);
+            assertFalse(rejected.running());
+        }
     }
     @Test public void onlyTransientFailuresUseCache(){
         for(Exception failure:new Exception[]{new IOException(),new IllegalArgumentException(),new Denied()}){

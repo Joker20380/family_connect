@@ -193,6 +193,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         }
     }
     boolean connected() { return orchestrator.state()==ConnectivityOrchestrator.State.CONNECTED; }
+    boolean refreshingConfiguration() { FriendsAccessAndroid request=access;return request!=null&&request.refreshingConfiguration(); }
     /** DNS answered at the last check, so a download can tell something about the route. */
     boolean answering() { return candidate instanceof RestrictedTunnelEngine?!Boolean.FALSE.equals(restrictedDns):unhealthy==0; }
     public ConnectionAttempts.Code normalFailure() { TunnelEngine active=candidate;return active==null?ConnectionAttempts.Code.NONE:active.normalFailure(); }

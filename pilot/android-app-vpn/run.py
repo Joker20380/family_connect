@@ -11,8 +11,15 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 INSTALL_TIMEOUT = 90
-# The runner's own timeline, crashes, and the network decisions of Android around them.
-FAILURE_LOG = re.compile(r'TestRunner|AndroidRuntime|libc |DEBUG|ConnectivityService|NetworkMonitor|resolv|Vpn')
+NETWORK_TIMEOUT = 60
+# Android 12 and 15 print ni{WIFI CONNECTED ..., Android 8.1 and 9 print ni{[type: WIFI[], state: CONNECTED...
+WIFI_NETWORK = re.compile(r'NetworkAgentInfo\{.*\bni\{(\[type: )?WIFI\b')
+# The runner's own timeline, crashes, and the network decisions of Android around them, down to its Wi-Fi.
+FAILURE_LOG = re.compile(r'TestRunner|AndroidRuntime|libc |DEBUG|ConnectivityService|NetworkMonitor|resolv|Vpn|'
+                         r'wpa_supplicant|IpClient|IpReachability|DhcpClient|DataNetwork')
+# A test that can run on its own, and the receipt it leaves.
+METHODS = {'rejection': 'rejection', 'rejectedIncludeRecoversThroughScreenServiceAndTraffic': 'ui-recovery',
+           'catalogMatchesCurrentProfileLaunchersNotSystemFlag': 'catalog', 'independentUidsUseRealBuildersAndTraffic': 'routing'}
 
 
 def ask(adb, query):
@@ -22,6 +29,22 @@ def ask(adb, query):
     except subprocess.TimeoutExpired:
         return 'no answer'
     return (result.stdout+result.stderr).strip()
+
+
+def leave_mobile_network(adb):
+    """Switch the emulator's Wi-Fi off, so that only its mobile network is left under the VPN.
+
+    With both, Android sometimes moves to the mobile network for a second: Google Play services report Wi-Fi as bad
+    after a VPN change. That closes the connection of a running probe, which then looks like a wrong route.
+    """
+    ask(adb, ['shell', 'svc', 'wifi', 'disable'])
+    deadline = time.monotonic()+NETWORK_TIMEOUT
+    while time.monotonic() < deadline:
+        state = ask(adb, ['shell', 'dumpsys', 'connectivity'])
+        if re.search(r'Active default network: \d', state) and not WIFI_NETWORK.search(state):
+            return
+        time.sleep(1)
+    raise RuntimeError(f'The emulator did not move to its mobile network in {NETWORK_TIMEOUT} s')
 
 
 def report_device(adb):
@@ -83,7 +106,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--gradle', default='gradle')
     parser.add_argument('--visual-only', action='store_true')
-    parser.add_argument('--method', choices=['rejection', 'rejectedIncludeRecoversThroughScreenServiceAndTraffic', 'catalogMatchesCurrentProfileLaunchersNotSystemFlag'])
+    parser.add_argument('--method', choices=METHODS)
     parser.add_argument('--baseline-apk', type=Path)
     args = parser.parse_args()
     if not args.serial.startswith('emulator-') or not args.serial[9:].isdigit():
@@ -98,12 +121,14 @@ def main():
 
     if run(adb+['shell', 'getprop', 'ro.kernel.qemu']).strip() != '1':
         raise SystemExit('Disposable emulator required')
+    wifi = ask(adb, ['shell', 'settings', 'get', 'global', 'wifi_on'])
     native = ROOT/'clients/android/awg-generated'
     log = (output/'fixture.log').open('w')
     fixture = subprocess.Popen([sys.executable, str(ROOT/'pilot/android-app-vpn/fixture.py'),
                                 '--out', str(output/'fixture'), '--awg-peer', str(native/'app-vpn-peer'),
                                 '--xray', str(native/'xray-peer')], stdout=log, stderr=subprocess.STDOUT)
     try:
+        leave_mobile_network(adb)
         deadline = time.monotonic()+30
         while not (output/'fixture/ready.json').exists():
             if fixture.poll() is not None or time.monotonic()>deadline:
@@ -132,8 +157,7 @@ def main():
         result = completed.stdout
         (output/'instrumentation.log').write_text(result+completed.stderr)
         if args.method:
-            name = 'rejection' if args.method == 'rejection' else 'ui-recovery' if args.method.startswith('rejected') else 'catalog'
-            names = (name,)
+            names = (METHODS[args.method],)
         else:
             names = ('screen',) if args.visual_only else ('routing', 'automatic', 'screen', 'owner-health', 'package-removal', 'service', 'catalog', 'ui-recovery', 'rejection')
         missing = collect_receipts(adb, output, names)
@@ -168,6 +192,8 @@ def main():
         print(json.dumps(dict(api=run(adb+['shell','getprop','ro.build.version.sdk']).strip(), result='PASS',
                               scope='screen/TCP only' if args.visual_only else 'real AWG/TCP/Auto; MESH owned TUN with REALITY substitute carrier')))
     finally:
+        if wifi != '0':
+            ask(adb, ['shell', 'svc', 'wifi', 'enable'])
         if fixture.poll() is None:
             fixture.terminate()
             try:
