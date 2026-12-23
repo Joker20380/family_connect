@@ -84,3 +84,62 @@ Historical NL2 intermittency/sustained latency remain open. No Android changes,
 installation or renewed phone testing: built/public/invitation version remains
 0.1.18-beta129/code129/catalog10; last observed owner install126, field checks deferred
 under the [publication decision](2026-12-23-android129-publication.md).
+
+## Canonical frame candidate
+
+At11:53UTC, **prepared, not installed**. The parallel merged change6f443f07 adds
+an empty VP8 frame after a burst, bounds deferred keepalives and responds to RTCP
+keyframe requests. Its [model evidence and live limitations](2026-12-23-mesh-telemost-delivery.ru.md)
+make it a candidate for the separate data-delay failure, not proof of its live cause.
+
+The accepted gateway is a canonical source capsule, not plain Git main. Direct
+application of6f443f07 refuses session/signaling hunks: the installed source retains
+additional signaling diagnostics and `PacketPacing.ObserveCarrierQueue`. The
+[narrow projection](../../deploy/friends/restricted/mesh-frame-delivery-gateway.patch)
+preserves these, changes only `telemost/{session,signaling,vp8}.go`, and keeps all
+identity/profile readers, authority validation, mux/reliable limits, timeouts and
+provider credentials intact. No H2/H3, Android130 or server API rollout is included.
+
+[Materializer](../../scripts/mesh_frame_gateway_source.py) verifies the complete
+297-member predecessor inventory, exact patch hash and allowed change set, rejects
+links/unexpected members/overwriting the source or output, and adds only three
+regression files from the exact upstream commit. A300-member private materialization
+matches the tested candidate byte-for-byte; source capsules remain outside Git.
+
+| Binding | SHA256 |
+| --- | --- |
+| Accepted source manifest | c0007c082072e2968598f62ff88f4b395d7c0a7ccc9fb1d5fdaed261255f8545 |
+| Canonical projection patch | e347a41e73cf737a4c194a59babd951b7775a5032012bd5746904a57dfa6a39d |
+| Reproduced accepted gateway | 70e6c0fc1b920ad308e24667be94f674c34979dab6aa518e1a8194fff7c131b6 |
+| Host-built candidate | 3730ca9915913804fb4b499eeb6ca5c4bcbc102cb1a9662dc4a378b7529354c2 |
+
+Build uses retained Go1.26.1, CGO1, Ubuntu GCC15.2.0, `fc_perf_diagnostic`,
+`-trimpath -buildvcs=false`. An initial Debian GCC12 container build produced a
+different unchanged-baseline hash972eaa56; it is retained, not called reproduction.
+The retained host toolchain subsequently reproduces the actual70e6c0fc exactly.
+Tests below use the same Go version and exact candidate source in the pinned
+Go container `sha256:ab3d6955bbc813a0f3fdf220c1d817dd89c0b3f283777db8ece4a32fe7858edd`.
+
+- Projection boundary tests:11 PASS; actual capsule projection/member comparison PASS.
+- Media race suite:157 PASS,10 explicit opt-in skips (live provider, mixed fixture,
+  subprocess helper and benchmarks). Separate old/new Pion test supplies the mixed
+  fixture: three directions × three repetitions,12 PASS including parent cases,
+  zero skips. This is local media interoperability, not live Telemost acceptance.
+- Adjacent Family/broker/trace run:174 PASS,12 skips,5 failures from missing fresh
+  canonical fixtures and an inaccessible temporary test executable for the unprivileged
+  reader. Correct isolated harness with fresh disposable profiles verifies all25
+  canonical reader cases, zero skips; ProductStore valid/wrong-family/revoked gate PASS.
+- That corrected broader broker run retains130 PASS/1 FAIL in
+  `TestLeaseLostResponseReconciliation` (`TCP OPEN: stream_limit`). This fixture uses
+  in-memory packet channels/fake gateway, not the modified Telemost sender. A separately
+  declared ten-run control on each unchanged baseline and candidate gives10/10 and10/10.
+  The first failure remains unresolved as a timing observation; neither a whole-suite
+  PASS nor a transport repair is inferred from those controls.
+
+Before a live change, prepare and verify the actual canonical locator, publisher
+contract, node/snapshot config pins and service binding as one guarded transition.
+Keep the old binary and exact own configuration preimages for rollback. Pause the
+common writer only in a bounded window with automatic timer restoration, preserving
+all actual paid129 consumers. NL2 is the first canary; retain all first data failures
+and require current material, DNS/HTTPS/egress and same-session continuity. Until
+then the accepted70e6c0fc remains running on both nodes and NL2 data acceptance is open.

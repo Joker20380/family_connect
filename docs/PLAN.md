@@ -13,6 +13,10 @@ Completion gate also requires actual MESH traffic through both NLs. NL1 passes;
 NL2 authenticates but HTTPS3/4 fails11:34UTC, so DNS/egress remain NOT_REACHED.
 Next within this selected incident: attribute the retained NL2 failure and qualify any
 targeted correction. Do not retry until green, weaken admission or infer sustained repair.
+Merged6f443f07 media fix is now projected onto the accepted canonical capsule, with
+its extra queue instrumentation preserved. Source/native/mixed-reader checks qualified;
+canonical runtime bindings, owned rollback and live NL2 canary remain before activation.
+Candidate3730ca99 is NOT_DEPLOYED; retained isolated lease-fixture failure is documented.
 Actual reboot verification not run; Android129/public catalog10 unchanged, physical tests
 remain owner-deferred. Other queued tasks are not selected automatically.
 [Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·

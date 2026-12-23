@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**23 December11:53UTC — MESH-BOOT-RECOVERY-20261223: canonical frame candidate prepared, NOT_DEPLOYED.**
+Accepted297-member gateway capsule verified; exact70e6c0fc reproduced with retained
+Go1.26.1/host compiler. Only three media sender files receive the merged6f443f07 fix,
+preserving canonical queue observation and all other gateway sources. Candidate3730ca99;
+157 media race checks,12 mixed old/new Pion checks,25 canonical reader checks and fresh
+ProductStore admission pass;11 projection safety checks pass. An isolated broker lease
+fixture failed once with stream_limit; both fixed10-run controls pass, so failure retained,
+not relabeled a whole-suite PASS. No live candidate/latency result. Next: qualified
+canonical binding transition and NL2 canary with owned rollback, then actual data gate.
+Both production gateways still run70e6c0fc with boot enablement restored; NL2 data remains open.
+[Candidate provenance and retained failures](releases/2026-12-23-mesh-boot-recovery.md#canonical-frame-candidate).
 **23 December 11:50 UTC — REL-ANDROID130-20261223: SIGNED_NOT_PUBLIC; phone acceptance FAILED, do not publish.**
 Signed 08:01 UTC from the exact CI payload 3d892af9 (source 3ab77fc8, Client builds 51210915134) with the
 existing vault key 67a90d1b; the password was entered only in the local dialog, the key stayed on that
