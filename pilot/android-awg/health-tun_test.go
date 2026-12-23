@@ -41,28 +41,41 @@ func fixtureTun() (*healthTun, *testTun) {
 func question() []byte {
 	return []byte{12, 34, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 'x', 7, 'e', 'x', 'a', 'm', 'p', 'l', 'e', 3, 'c', 'o', 'm', 0, 0, 1, 0, 1}
 }
-func TestHealthPacketAndStrictDemultiplex(test *testing.T) {
-	owner, device := fixtureTun()
-	defer owner.Close()
-	query := question()
-	answer := make(chan []byte, 1)
-	go func() { answer <- owner.query("10.78.0.4", query, time.Second) }()
+
+// injected is the next question that the tunnel carries to the server.
+func injected(test *testing.T, owner *healthTun) []byte {
 	packet := make([]byte, 1280)
 	sizes := make([]int, 1)
 	if count, err := owner.Read([][]byte{packet}, sizes, 0); err != nil || count != 1 {
 		test.Fatal("injected query", err)
 	}
-	packet = packet[:sizes[0]]
-	if checksum(packet[:20]) != 0 || !bytes.Equal(packet[28:], query) || binary.BigEndian.Uint16(packet[22:24]) != 53 {
-		test.Fatal("invalid packet")
-	}
-	reply := bytes.Clone(packet)
+	return packet[:sizes[0]]
+}
+
+// answered is what the DNS server returns for a question, with the given text instead of the question's own.
+func answered(packet, text []byte) []byte {
+	reply := append(bytes.Clone(packet[:28]), text...)
+	binary.BigEndian.PutUint16(reply[2:4], uint16(len(reply)))
+	binary.BigEndian.PutUint16(reply[24:26], uint16(len(reply)-20))
 	copy(reply[12:16], packet[16:20])
 	copy(reply[16:20], packet[12:16])
 	copy(reply[20:22], packet[22:24])
 	copy(reply[22:24], packet[20:22])
 	reply[30] = 0x81
 	reply[31] = 0x80
+	return reply
+}
+func TestHealthPacketAndStrictDemultiplex(test *testing.T) {
+	owner, device := fixtureTun()
+	defer owner.Close()
+	query := question()
+	answer := make(chan []byte, 1)
+	go func() { answer <- owner.query("10.78.0.4", query, time.Second) }()
+	packet := injected(test, owner)
+	if checksum(packet[:20]) != 0 || !bytes.Equal(packet[28:], query) || binary.BigEndian.Uint16(packet[22:24]) != 53 {
+		test.Fatal("invalid packet")
+	}
+	reply := answered(packet, packet[28:])
 	foreign := bytes.Clone(reply)
 	foreign[28] ^= 1
 	if count, err := owner.Write([][]byte{foreign}, 0); err != nil || count != 1 {
@@ -84,6 +97,72 @@ func TestHealthPacketAndStrictDemultiplex(test *testing.T) {
 	}
 	if len(device.written) != 0 {
 		test.Fatal("probe leaked into kernel")
+	}
+}
+
+// Applications that asked before the tunnel do not wait for each other.
+func TestHealthQuestionsTogether(test *testing.T) {
+	owner, device := fixtureTun()
+	defer owner.Close()
+	for round := 0; round < 2; round++ {
+		var waiting sync.WaitGroup
+		for number := 0; number < healthRequests; number++ {
+			waiting.Add(1)
+			go func() {
+				defer waiting.Done()
+				query := question()
+				query[13] = byte('a' + number)
+				if received := owner.query("10.78.0.4", query, 2*time.Second); !bytes.Contains(received, query[12:]) {
+					test.Errorf("question %d: %v", number, received)
+				}
+			}()
+		}
+		packets := make([][]byte, healthRequests)
+		ports := map[uint16]bool{}
+		for number := range packets {
+			packets[number] = injected(test, owner)
+			ports[binary.BigEndian.Uint16(packets[number][20:22])] = true
+		}
+		if len(ports) != healthRequests {
+			test.Fatal("shared port")
+		}
+		began := time.Now()
+		if owner.query("10.78.0.4", question(), time.Second) != nil || time.Since(began) > 500*time.Millisecond {
+			test.Fatal("no bound")
+		}
+		for number := range packets {
+			packet := packets[len(packets)-1-number]
+			if _, err := owner.Write([][]byte{answered(packet, packet[28:])}, 0); err != nil {
+				test.Fatal(err)
+			}
+		}
+		waiting.Wait()
+	}
+	if len(device.written) != 0 || len(owner.requests) != 0 {
+		test.Fatal("questions left behind")
+	}
+}
+
+// An answer repeats the question alone, not the EDNS record that may follow it.
+func TestHealthQuestionWithEDNS(test *testing.T) {
+	owner, _ := fixtureTun()
+	defer owner.Close()
+	query := append(question(), 0, 0, 41, 4, 208, 0, 0, 0, 0, 0, 0)
+	query[11] = 1
+	answer := make(chan []byte, 1)
+	go func() { answer <- owner.query("10.78.0.4", query, 2*time.Second) }()
+	text := append(question(), 0xc0, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 198, 19, 1, 1)
+	text[7] = 1
+	if _, err := owner.Write([][]byte{answered(injected(test, owner), text)}, 0); err != nil {
+		test.Fatal(err)
+	}
+	if received := <-answer; !bytes.HasSuffix(received, []byte{198, 19, 1, 1}) {
+		test.Fatal("answer not recognised", received)
+	}
+	for _, broken := range [][]byte{question()[:20], append(question()[:12], 200, 'x', 'y', 'z', 1)} {
+		if questionEnd(broken) != len(broken) {
+			test.Fatal("broken question")
+		}
 	}
 }
 func TestHealthDeadlineCloseAndInputBounds(test *testing.T) {

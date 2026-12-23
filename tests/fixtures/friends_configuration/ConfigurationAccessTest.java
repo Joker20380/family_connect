@@ -271,6 +271,22 @@ public final class ConfigurationAccessTest {
             failure="NETWORK";assertThrows(FriendsAccessAndroid.Denied.class,()->new FriendsAccessAndroid(context).profile(target,"tcp"));
         }finally{blockedRelease.countDown();access.cancel();}
     }
+    @Test public void namesWaitOnlyWhenTheStartHasToWaitForTheServer()throws Exception{
+        List<String> waited=new ArrayList<>();
+        for(String saved:List.of("fresh","old","none")){
+            reset();if(saved.equals("fresh"))freshCache();else if(saved.equals("old"))save(response);
+            FriendsAccessAndroid access=new FriendsAccessAndroid(context,31000);
+            try{access.sessionProfiles(target,()->{},()->{assertEquals("Before the first request",0,calls);waited.add(saved);});assertNotEquals("none",saved);}
+            catch(FriendsAccessAndroid.Denied refused){throw refused;}
+            catch(IOException noCopy){assertEquals("none",saved);}
+            finally{while(access.refreshingConfiguration())Thread.sleep(1);access.cancel();}
+        }
+        assertEquals(List.of("old","none"),waited);
+        // A VPN that cannot be closed ends the start before the server is asked.
+        reset();FriendsAccessAndroid access=new FriendsAccessAndroid(context,31000);
+        assertThrows(ConnectivityOrchestrator.Rejected.class,()->access.sessionProfiles(target,()->{},()->{throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.AUTH);}));
+        assertEquals(0,calls);
+    }
     FriendsAccessAndroid throughVpn(){return new FriendsAccessAndroid(context,46000).throughTunnel(VpnHealth.SOURCE);}
     /** A later start: the settings server cannot be reached directly, only a saved copy helps. */
     boolean startsWithoutServer()throws Exception{

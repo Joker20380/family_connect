@@ -62,7 +62,7 @@ final class RestrictedTunnelEngine implements TunnelEngine {
     }
 
     static ParcelFileDescriptor establishOwnedTun(AutomaticVpnOwner owner)throws Exception{
-        return owner.replace(owner.builder());
+        return owner.attach();
     }
 
     public void up(String control) throws Exception {

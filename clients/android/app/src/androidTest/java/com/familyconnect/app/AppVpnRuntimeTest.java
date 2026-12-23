@@ -180,15 +180,42 @@ public class AppVpnRuntimeTest {
         results.put(new JSONObject().put("scope","DNS question asked before the tunnel").put("start",start).put("tunnel_after_ms",working-asked).put("answer",answer).put("answer_after_tunnel_ms",SystemClock.elapsedRealtime()-working));
         assertTrue(results.toString(),answer.contains("198.19.1.1"));
     }
+    private void vpnDns(java.util.List<String> expected)throws Exception{
+        android.net.ConnectivityManager manager=context.getSystemService(android.net.ConnectivityManager.class);
+        java.util.List<String> servers=null;long until=SystemClock.elapsedRealtime()+5000;
+        while(!expected.equals(servers)&&SystemClock.elapsedRealtime()<until){
+            for(android.net.Network network:manager.getAllNetworks()){
+                android.net.NetworkCapabilities capabilities=manager.getNetworkCapabilities(network);android.net.LinkProperties link=manager.getLinkProperties(network);
+                if(capabilities==null||link==null||!capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN))continue;
+                servers=new java.util.ArrayList<>();for(java.net.InetAddress server:link.getDnsServers())servers.add(server.getHostAddress());
+            }
+            if(!expected.equals(servers))SystemClock.sleep(20);
+        }
+        assertEquals("DNS servers of the VPN",expected,servers);
+    }
+    /** The first interface names no DNS server: a name of that moment is answered as before the start instead of being lost for five seconds. */
+    private void opening()throws Exception{
+        AutomaticVpnOwner owner=new AutomaticVpnOwner(context,new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL)));
+        try{
+            owner.open(()->{});captured("10.79.0.2");vpnDns(java.util.List.of());
+            long asked=SystemClock.elapsedRealtime();String answer;
+            try{answer=java.util.Arrays.toString(java.net.InetAddress.getAllByName("opening-"+UUID.randomUUID()+".example.com"));}catch(java.net.UnknownHostException none){answer="unknown";}
+            long elapsed=SystemClock.elapsedRealtime()-asked;
+            results.put(new JSONObject().put("scope","DNS question asked in the first interface").put("answer",answer).put("elapsed_ms",elapsed));
+            assertTrue(results.toString(),elapsed<4500);
+            owner.hold();vpnDns(java.util.List.of("10.79.0.1"));
+        }finally{owner.close();helper.clean();}
+    }
     @Test public void namesAskedBeforeTheTunnelAreAnsweredByIt()throws Exception{
         org.junit.Assume.assumeTrue("Dedicated fixture", "true".equals(InstrumentationRegistry.getArguments().getString("fc_app_vpn")));
         prepare();AppVpnAndroid everything=new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL));
         try{
+            opening();
             for(Transport transport:new Transport[]{Transport.AWG,Transport.TCP}){
                 AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
                 AutomaticNormalEngine engine=new AutomaticNormalEngine(context,owner,transport);
                 try{
-                    owner.open(()->{});
+                    owner.open(()->{});owner.hold();
                     answered(transport.id,owner,()->{engine.up(transport==Transport.AWG?ProfileValidator.validate(AwgRuntimeTest.profile(transport),transport):TcpRuntimeTest.profile());return engine::probeDns;});
                 }finally{engine.down();owner.close();helper.clean();}
             }

@@ -22,7 +22,7 @@ final class AutomaticNormalEngine implements TunnelEngine {
     }
     public String probeDns(String query,int budgetMillis){
         if(tcp>0)return NativeTcp.tcpDns(tcp,query,budgetMillis);
-        synchronized(this){return awg>=0?NativeTcp.awgDns(awg,source,query,budgetMillis):null;} // The library asks one question at a time.
+        return awg>=0?NativeTcp.awgDns(awg,source,query,budgetMillis):null;
     }
     public boolean handshakeConfirmed(){
         return transport==Transport.TCP?tcp>0:awg>=0&&NormalReadiness.freshHandshake(GoBackend.awgGetConfig(awg),startedSeconds);

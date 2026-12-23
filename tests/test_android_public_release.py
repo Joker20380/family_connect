@@ -221,15 +221,20 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     # Settings requested while the attempt waits for them and renewed through the running VPN; source only.
     renewal_patch = ROOT / 'tests/fixtures/friends_configuration/vpn-renewal.patch'
     assert hashlib.sha256(renewal_patch.read_bytes()).hexdigest() == '6128965c815a5812e60cf72b30f88f881046cba047fdc9c219b1290c140ac6bb'
+    # Names wait for the tunnel while the start waits for the settings server; source only.
+    waiting_patch = ROOT / 'tests/fixtures/friends_configuration/waiting-names.patch'
+    assert hashlib.sha256(waiting_patch.read_bytes()).hexdigest() == '2fd367b2ef32d0d2b7e2f6449f1822a8570843025576ef5653b1ccea11500507'
     restored = {}
     for filename, digest in metadata_overlay.items():
         name = 'clients/android/app/src/main/java/com/familyconnect/app/' + filename
-        expected = '1d222e11b6d19bc2f3886a81033aa5ff83c3e2cf9c4411b91a70c1335ffeb004' if filename == 'FriendsAccessAndroid.java' else digest
+        expected = '2cd7faadd819856b1044880bb7e4ef62ce8b391dfdb6baf4891c45a7ebc3a8a3' if filename == 'FriendsAccessAndroid.java' else digest
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, destination)
         restored[name] = destination
+    subprocess.run(['git', 'apply', '--reverse', str(waiting_patch)], cwd=tmp_path, check=True, capture_output=True)
+    assert hashlib.sha256((tmp_path / 'clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java').read_bytes()).hexdigest() == '1d222e11b6d19bc2f3886a81033aa5ff83c3e2cf9c4411b91a70c1335ffeb004'
     subprocess.run(['git', 'apply', '--reverse', str(renewal_patch)], cwd=tmp_path, check=True, capture_output=True)
     assert hashlib.sha256((tmp_path / 'clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java').read_bytes()).hexdigest() == 'eaa3ce17edd3ec46fc687f96ff5db3f49803b97978f3091a7a1cf6326f91e19d'
     subprocess.run(['git', 'apply', '--reverse', str(reliability_patch)], cwd=tmp_path, check=True, capture_output=True)
@@ -355,9 +360,10 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     }
     # DNS questions asked before the tunnel wait for it instead of being lost; source only.
     reviewed_waiting_dns_source_only_20261223 = {
-        'AutomaticConnection.java': 'a80180f86382e1bdb4e08caf57ef6b896c380b3d418518dae2352d2c57861f86',
-        'AutomaticNormalEngine.java': '9db05d1dc35c3cd2e5813cf873c585dc01f4d54b33735300e2d879a596080933',
-        'AutomaticVpnOwner.java': '7f87bc76b51f0b2972754d923155fd77117043090ea5728a3d3b71decf263f1e',
+        'AutomaticConnection.java': '00e3abca798b5864a7e414f523db5892b5a196c86fd7958328faa7858317ef22',
+        'AutomaticNormalEngine.java': 'f98278877b254d667665ab990165b917d756e0e26c290af0ebc2705db883394b',
+        'AutomaticVpnOwner.java': 'be5cebfbba38d202a8e99b003c4548359edde9582cfb632c6a55ea1a390e5295',
+        'RestrictedTunnelEngine.java': '6ad9a03891b395c0c78ada6b967c66ebeba470ef69154d9c6f8d94d2966b3b85',
     }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
