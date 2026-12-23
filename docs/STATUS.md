@@ -1,8 +1,11 @@
 # Текущее состояние / Current state
 
-**23 December 23:05 UTC — WIN-HTTP-MESH-20261223: Windows 0.2.17 with HTTP/2, HTTP/3 and MESH is a SOURCE + WINDOWS CI checkpoint; not released.**
+**23 December 23:05 UTC — WIN-HTTP-MESH-20261223: Windows 0.2.17 with HTTP/2, HTTP/3 and MESH is MERGED to main; not built from main, signed or released.**
+Owner accepted PR 56 (head `18f25d28`) and approved publication to all Windows users on 24 December. Code review found
+eight reliability faults in the new modes, all open; none is a security fault or changes AWG, TCP or Auto. Before
+publication: Client builds on the merge commit, the downloaded installer checked, release `windows-v0.2.17`, catalog 13.
 Employee request: rework the Windows client, HTTP protocols and MESH first. Exact source `ffd5cb06`, branch
-`claude/project-thread-03k9f6`, PR 56 awaits owner review. Signed activation version 3 with one protected slot
+`claude/project-thread-03k9f6`, PR 56. Signed activation version 3 with one protected slot
 per user for HTTP/2 and one for HTTP/3, and a fallback from HTTP/3 to HTTP/2. The LocalSystem service runs the
 accepted `fc-mesh.exe` (same native sources as Linux) and owns the Windows address, routes, DNS, recovery and
 cleanup. The window lists a mode when its profile or the worker is present. Windows CI: XHTTP data through
