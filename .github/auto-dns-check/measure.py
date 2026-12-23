@@ -1,5 +1,5 @@
 """Temporary, never merged: run AutoDnsSoakTest of two builds on one emulator and print what became of the names."""
-# Eight Android versions, two passes of each build. Third run: with the first packets kept until AWG and TCP carry them.
+# Eight Android versions, two passes of each build. Fourth run: the check of a start repeats its question.
 import collections
 import importlib.util
 from pathlib import Path
