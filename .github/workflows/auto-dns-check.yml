@@ -23,9 +23,8 @@ jobs:
         if: matrix.variant == 'before'
         run: |
           git fetch --quiet --depth 1 origin c7fe06a0d1d2ca6d06069a9a170817e9349ec8b3
-          cd clients/android/app/src
-          git checkout --quiet FETCH_HEAD -- main/java/com/familyconnect/app/AutomaticConnection.java main/java/com/familyconnect/app/AutomaticNormalEngine.java main/java/com/familyconnect/app/AutomaticVpnOwner.java androidTest/java/com/familyconnect/app/AppVpnRuntimeTest.java
-          git rm --quiet main/java/com/familyconnect/app/WaitingDns.java test/java/com/familyconnect/app/WaitingDnsTest.java
+          git checkout --quiet FETCH_HEAD -- clients/android/app/src/main clients/android/app/src/test clients/android/app/src/androidTest/java/com/familyconnect/app/AppVpnRuntimeTest.java pilot/android-awg
+          git rm --quiet clients/android/app/src/main/java/com/familyconnect/app/WaitingDns.java clients/android/app/src/test/java/com/familyconnect/app/WaitingDnsTest.java
           git -c user.name=check -c user.email=noreply@anthropic.com commit --quiet -m 'Without the answers to waiting questions'
           git show --stat --format=%s HEAD
       - uses: actions/setup-java@v4

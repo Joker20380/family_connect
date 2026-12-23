@@ -53,7 +53,9 @@ public class AutoDnsSoakTest {
         context.getSharedPreferences("connectivity",Context.MODE_PRIVATE).edit().remove("normal_hint").commit();
         new ProfileStore(context,Transport.TCP).clear();new ProfileStore(context,Transport.AWG).clear();
         if(mode.equals("auto-awg"))new ProfileStore(context,Transport.AWG).save(awg);
-        if(mode.equals("auto-tcp"))new ProfileStore(context,Transport.TCP).save(tcp);
+        if(mode.equals("auto-tcp")||mode.equals("auto-fallback"))new ProfileStore(context,Transport.TCP).save(tcp);
+        // An AWG server that never answers: Auto goes on with TCP after twelve seconds.
+        if(mode.equals("auto-fallback"))new ProfileStore(context,Transport.AWG).save(ProfileValidator.validate(awg.replaceFirst("(Endpoint = 10\\.0\\.2\\.2:)\\d+","$19"),Transport.AWG));
         List<Lookup> lookups=Collections.synchronizedList(new ArrayList<>());AtomicBoolean asking=new AtomicBoolean(true);AtomicLong routed=new AtomicLong();
         for(int i=0;i<8;i++)pool.submit(()->{
             while(asking.get()){
@@ -77,9 +79,11 @@ public class AutoDnsSoakTest {
         AutomaticConnection automatic=null;AutomaticVpnOwner owner=null;TunnelEngine manual=null;final long[] carrier={0};boolean connected;
         try{
             if(mode.startsWith("auto-")){
-                automatic=new AutomaticConnection(context,null,false,event->{},everything);automatic.up(mode.substring(5));connected=automatic.connected();
+                automatic=new AutomaticConnection(context,null,false,event->{},everything);automatic.up(mode.equals("auto-tcp")?"tcp":"awg");connected=automatic.connected();
             }else if(mode.equals("mesh")){ // The interface of MESH after three seconds of its start, with another carrier behind it.
-                owner=new AutomaticVpnOwner(context,everything);owner.open(()->{});NativeTcp.load(context);SystemClock.sleep(3000);
+                owner=new AutomaticVpnOwner(context,everything);owner.open(()->{});
+                try{java.lang.reflect.Method hold=AutomaticVpnOwner.class.getDeclaredMethod("hold");hold.setAccessible(true);hold.invoke(owner);}catch(NoSuchMethodException older){}
+                NativeTcp.load(context);SystemClock.sleep(3000);
                 carrier[0]=NativeTcp.start(RestrictedTunnelEngine.establishOwnedTun(owner).getFd(),tcp,owner.service());
                 VpnHealth.CarrierProbe probe=(query,budget)->NativeTcp.tcpDns(carrier[0],query,budget);VpnHealth health=new VpnHealth(context,probe);
                 connected=false;for(int attempt=0;attempt<100&&!connected;attempt++){connected=health.check("10.79.0.2");if(!connected)SystemClock.sleep(20);}
@@ -99,10 +103,13 @@ public class AutoDnsSoakTest {
                 if(lookup.ended!=0&&lookup.ended<before||lookup.began>up)continue;
                 if(routed.get()==0||lookup.began<routed.get()){if(lookup.took()>1000)window.add(lookup);}else blocked.add(lookup);
             }}
+            List<Long> later=new ArrayList<>(); // How long applications still wait after the tunnel works.
+            synchronized(lookups){for(Lookup lookup:lookups)if(lookup.began<=up&&(lookup.ended==0||lookup.ended>up))later.add((lookup.ended==0?SystemClock.elapsedRealtime():lookup.ended)-up);}
+            Collections.sort(later);
             List<Lookup> slow=new ArrayList<>(window);slow.addAll(blocked);int told=0;
             for(Lookup lookup:slow)if(lookup.took()>2000&&told++<12)note("HUNG mode="+mode+" number="+number+" name="+lookup.name+" asked_ms="+(lookup.began-before)+" routed_ms="+(routed.get()-before)+" up_ms="+(up-before)+" took_ms="+lookup.took()+" answer="+lookup.answer.replace(' ','_'));
             note("RESULT mode="+mode+" number="+number+" connected="+connected+" routed_ms="+(routed.get()-before)+" up_ms="+(up-before)+" fresh="+fresh+" repeated="+repeated
-                +part("early",window)+part("blocked",blocked)+" waiting="+waiting);
+                +part("early",window)+part("blocked",blocked)+" waiting="+waiting+" later_ms="+later.toString().replace(" ",""));
         }catch(Exception failed){note("RESULT mode="+mode+" number="+number+" error="+failed.getClass().getSimpleName()+":"+failed.getMessage());}
         finally{
             asking.set(false);
@@ -114,6 +121,6 @@ public class AutoDnsSoakTest {
         helper.clean();shell("appops set "+context.getPackageName()+" ACTIVATE_VPN allow");
         if(android.os.Build.VERSION.SDK_INT>=33)shell("pm grant "+context.getPackageName()+" android.permission.POST_NOTIFICATIONS");
         int rounds=Integer.parseInt(InstrumentationRegistry.getArguments().getString("fc_rounds","2"));
-        for(int number=1;number<=rounds;number++)for(String mode:new String[]{"auto-awg","auto-tcp","mesh","manual-awg"})start(mode,number);
+        for(int number=1;number<=rounds;number++)for(String mode:new String[]{"auto-awg","auto-tcp","auto-fallback","mesh","manual-awg"})start(mode,number);
     }
 }
