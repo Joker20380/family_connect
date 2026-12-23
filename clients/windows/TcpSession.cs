@@ -27,11 +27,12 @@ internal sealed class TcpSession
     public void StartHttp(string sid,TcpGrant grant,TcpGrant? fallback)=>StartCore(sid,grant,null,null,true,null,null,fallback,true);
     public void StartAwg(string sid,AwgGrant grant,string key,bool recover=true)=>StartCore(sid,null,grant,key,recover);
     public void StartFriendsAwg(string sid,FriendsAwg profile,string? country=null)=>StartCore(sid,null,null,null,true,profile,country);
+    static string? Country(string? server)=>server switch{"185.251.89.19"=>"ru","186.246.45.246"=>"nl",_=>null};
     void StartCore(string sid,TcpGrant? grant,AwgGrant? awg,string? key,bool recover,FriendsAwg? friends=null,string? country=null,TcpGrant? fallback=null,bool probe=false)
     {
         lock(gate){
             if(state!="off"||File.Exists(Marker))throw new InvalidOperationException("TCP session busy or needs cleanup");
-            loadCountry=country is "ru" or "nl"?country:(grant?.Server??awg?.Server) switch{"185.251.89.19"=>"ru","186.246.45.246"=>"nl",_=>null};
+            loadCountry=country is "ru" or "nl"?country:Country(grant?.Server??awg?.Server);
             owner=sid;error=null;notice=null;transport=awg is null&&friends is null?TcpProfile.Kind(grant!):"awg";state="pending";cancel=new CancellationTokenSource();
             worker=Run(grant,awg,key,cancel.Token,recover,friends,fallback,probe);
         }
@@ -43,10 +44,10 @@ internal sealed class TcpSession
         // Yield before slow operations so the pipe can accept cancellation and status while starting.
         await Task.Yield();
         // One retry budget per explicit Connect; successful restarts do not reset it.
-        int retries=0;bool established=false;
+        int retries=0,silent=0;bool established=false;
         int? number=friends is null?awg?.Number:4;string? address=friends?.Address;
         while(true){
-            TcpEngine? engine=null;string? failure=null;bool clean=false,carried=false;
+            TcpEngine? engine=null;string? failure=null;bool clean=false,carried=false,sent=false;
             using var monitoring=CancellationTokenSource.CreateLinkedTokenSource(token);Task? health=null;
             var alias=(number is null?"fctcp":"fcawg")+Guid.NewGuid().ToString("N")[..8];
             try {
@@ -67,6 +68,8 @@ internal sealed class TcpSession
                 engine=TcpEngine.Start(Path.Combine(AppContext.BaseDirectory,"tcp"),config);
                 }
                 await TcpNetwork.Call("apply",alias,number,address);token.ThrowIfCancellationRequested();
+                // From here a failure is about the engine or its path to the gateway, not about this computer's network.
+                sent=true;
                 if(!engine.Running)throw new IOException("TCP exited during start");
                 if((!recover||friends is not null||probe)&&!await TcpHealth.Ready(alias,token,number,address:address))throw new IOException("transport unavailable");
                 lock(gate){token.ThrowIfCancellationRequested();established=carried=true;state="on";error=null;}
@@ -74,7 +77,7 @@ internal sealed class TcpSession
                 var ended=await Task.WhenAny(engine.WaitForExitAsync(),health);
                 if(!token.IsCancellationRequested)failure=ended==health?"tcp-health-failed":"tcp-engine-exited";
             }catch(OperationCanceledException) when(token.IsCancellationRequested){}
-            catch(Exception){failure="tcp-session-failed";}
+            catch(Exception){failure="tcp-session-failed";sent|=engine is {Running:false};}
             finally {
                 lock(gate)state="pending";
                 monitoring.Cancel();
@@ -86,10 +89,13 @@ internal sealed class TcpSession
                 }catch{failure="tcp-cleanup-required";}
             }
             lock(gate){
-                // HTTP/3 needs UDP to reach the gateway. If an attempt carried no traffic and an
+                // HTTP/3 needs UDP to reach the gateway. If the engine ran, no traffic passed and an
                 // HTTP/2 profile is stored, use that from now on instead of failing the connection.
-                if(clean&&!token.IsCancellationRequested&&!carried&&fallback is not null){
-                    grant=fallback;fallback=null;transport=TcpProfile.Kind(grant);notice="http3-fallback";state="pending";error=null;
+                // A missing uplink says nothing about UDP. A session that has worked over HTTP/3 needs
+                // two such attempts in a row, or its last one, because the network may only be returning.
+                if(carried)silent=0;else if(sent)silent++;
+                if(clean&&!token.IsCancellationRequested&&!carried&&sent&&fallback is not null&&(!established||silent>=2||retries==3)){
+                    grant=fallback;loadCountry=Country(grant.Server);fallback=null;transport=TcpProfile.Kind(grant);notice="http3-fallback";state="pending";error=null;
                     continue;
                 }
                 // Never reconnect after user cancellation, failed cleanup, or an initial setup failure.
