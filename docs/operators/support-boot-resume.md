@@ -39,6 +39,12 @@ qualified read-only observer; old operation scripts retain their original meanin
 
 ## Inputs and prestate
 
+**Update,23December2026:** the last accepted operation is `/opt/family-connect-support/ha02-forward-20261224-boot02`,
+its NL1 control plan `/opt/apps/family_connect/state-ha02/forward-support-20261224-boot02/control.json`. Use tools
+`50d9c3919ef95c88a8867e7225da2fff08adbf07` (`ha02-tools-50d9c391` / `tools-50d9c391`). Newly found zero-byte markers
+must be recounted and declared with `--empty-markers N`; already recorded ones are not counted again. The panel01
+paths below are historical. [Record](../releases/2026-12-23-owner-support-boot-resume.md).
+
 For the currently installed mandatory baseline, use exact qualified controller source
 `8b9355db6a114e13f53d3d7298060057acb06da8`
 for a **new** operation. Its retained source capsules are

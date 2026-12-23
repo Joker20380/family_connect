@@ -8,9 +8,9 @@ tests, backup restored, both pages answer on live data: MET. Remaining: first re
 scanner threshold on more TCP clients, application text about the city, console rebinding before HA-02 resumes.
 [Record](releases/2026-12-23-panel-analytics.md).
 
-**OWNER-SUPPORT-RESUME-20261223 — owner-selected; TOOL FIX QUALIFIED24December (50d9c391), application awaits owner approval.**
-Gate: forward resume accepted, notifications complete: NOT MET. Remaining: owner approval, then a
-new linked operation with the qualified tool. Do not remove markers or reuse boot01.
+**OWNER-SUPPORT-RESUME-20261223 — owner-selected; COMPLETE23December23:33UTC.**
+Gate: forward resume accepted, notifications complete: PASS. Each laptop reboot needs a new linked operation from
+`ha02-forward-20261224-boot02`. Open, not selected: stopped capture with empty markers, marker growth, mailbox TasksMax.
 [Record](releases/2026-12-23-owner-support-boot-resume.md).
 
 **OWNER-SUCCESSOR-20261223-2 — owner-selected continuity; INSTALLED, deadline24December20:09:59UTC.**
