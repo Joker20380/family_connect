@@ -25,11 +25,13 @@ physical tests remain owner-deferred. No additional queued work is automatically
 [Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·
 [Boot recovery procedure](operators/mesh-boot-recovery.md).
 
-**REL-ANDROID130-20261223 — BUILT_UNSIGNED; signing requested, publication NOT selected.**
-Android CI for the exact source3ab77fc8 is complete. Gate: downloaded
-unsigned ARM64 APK matches its CI receipt, package/version/API27+/16KiB alignment verified, signed
-locally with the existing67a90d1b certificate, payload unchanged. Phone acceptance, exact paid
-descriptor, public files/catalog/invitations and the PR46 server rollout need their own selection.
+**REL-ANDROID130-20261223 — SIGNED_NOT_PUBLIC; phone acceptance FAILED, publication NOT selected.**
+Signed locally with the existing 67a90d1b certificate, installed over the previous version on one phone.
+Gate not met: MESH and AWG got no server reply (causes open), and in both 129 and 130 the AWG/TCP settings
+request never leaves the phone. Do not publish 130. Next: PR52 for the settings request; attribution of
+the MESH failure, starting with a repeat against the restored NL1; then code 131 from main with its own CI
+receipt, signature and the same phone gate. The exact paid descriptor, public files/catalog/invitations and
+the PR46/PR49 server rollout need their own selection.
 [Candidate and remaining checks](releases/2026-12-23-android130-candidate.md).
 
 **GITHUB-WRITE-HANDOVER-20261223 — invitation SENT; acceptance PENDING.**
@@ -59,6 +61,21 @@ Wi-Fi/mobile/Russian-network acceptance and70-trial baseline are deferred, not P
 Known RU transport degradation and NL2 MESH intermittency remain open. No automatic
 VR-2/server recovery or further phone actions are selected by completion of this task.
 [Delivery, checks and rollback boundaries](releases/2026-12-23-android129-publication.md).
+
+**MESH-SPEED-20261223 — employee-requested MESH acceleration; SOURCE_CHECKPOINT, rollout NOT_STARTED.**
+Source, tests and SFU-model bench exist for whole DATA frames, short frames first, the
+ReliableStream bound on bytes in flight and the Telemost receive that releases a complete frame
+behind missing packets. Next, each with its own gate and owner decision: review; gateway build with
+re-pinned sources on one node and a test device (several downloads at once on a slow network,
+`FlightLimit`/`FlightHighWater` over minutes, one long download against the previous build, loss
+and jitter with `RECEIVE_QUEUE_FULL` closes and ReliableStream `Timeouts`, `Retransmissions` and
+`Duplicates`); application build, which sends uploads and receives downloads, so under loss the
+full gain needs both ends; P1 decision only from new live measurements. Rollback is the previous
+build of either side; `FlightSlack = 0` disables the bound. Open after this task: requests whose
+retransmission is lost again two or three times in a row (ReliableStream backoff, unchanged
+without a new live measurement).
+[Sender bench and live acceptance](releases/2026-12-23-mesh-speed.ru.md).
+[Receive under packet loss](releases/2026-12-23-mesh-packet-loss.ru.md).
 
 **HTTP2-HTTP3-20261223 — employee-requested HTTP/2 over TLS and HTTP/3 over QUIC; SOURCE_CHECKPOINT, rollout NOT_STARTED.**
 Source, strict profiles, direct TLS/QUIC edge renderer, network-change socket replacement and

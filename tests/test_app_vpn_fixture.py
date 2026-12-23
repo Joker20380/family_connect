@@ -131,12 +131,39 @@ def test_refused_installation_is_not_repeated(tmp_path, monkeypatch, answer, err
     assert len(installs()) == 1
 
 
+WIFI_NOW = 'NetworkAgentInfo{network{100}  handle{432902426637}  ni{WIFI CONNECTED extra: } Score(60)}'
+WIFI_BEFORE_ANDROID_12 = 'NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified)]}  network{100}}'
+MOBILE = 'NetworkAgentInfo{network{101}  handle{437197393933}  ni{MOBILE[LTE] CONNECTED extra: internet} nc{WIFI}}'
+
+
+@pytest.mark.parametrize('wifi', [WIFI_NOW, WIFI_BEFORE_ANDROID_12])
+def test_probes_start_only_on_the_mobile_network(monkeypatch, wifi):
+    module = load('run')
+    states = iter([f'Active default network: 100\n{wifi}\n{MOBILE}', f'Active default network: 101\n{wifi}\n{MOBILE}',
+                   'Active default network: none', f'Active default network: 101\n{MOBILE}'])
+    asked = []
+    monkeypatch.setattr(module, 'ask', lambda adb, query: asked.append(query) or (next(states) if 'dumpsys' in query else ''))
+    monkeypatch.setattr(module.time, 'sleep', lambda seconds: None)
+    module.leave_mobile_network(['adb'])
+    assert asked[0] == ['shell', 'svc', 'wifi', 'disable'] and next(states, None) is None
+
+
+def test_emulator_that_keeps_its_wifi_is_an_error(monkeypatch):
+    module = load('run')
+    monkeypatch.setattr(module, 'NETWORK_TIMEOUT', .1)
+    monkeypatch.setattr(module, 'ask', lambda adb, query: f'Active default network: 100\n{WIFI_NOW}\n{MOBILE}')
+    monkeypatch.setattr(module.time, 'sleep', lambda seconds: None)
+    with pytest.raises(RuntimeError, match='mobile network'):
+        module.leave_mobile_network(['adb'])
+
+
 def test_failed_instrumentation_is_explained_in_the_job_log(monkeypatch, capsys):
     module = load('run')
     test = 'serviceConnectPendingAndResumeUseDifferentSnapshots'
     log = ['12-23 03:20:00.000 I/chatty  (  1): unrelated']*3
     log += [f'12-23 03:21:{number % 60:02}.000 D/ConnectivityService(  500): event {number}' for number in range(300)]
-    log += [f'12-23 03:22:00.000 E/TestRunner( 900): failed: {test}(com.familyconnect.app.AppVpnRuntimeTest)',
+    log += ['12-23 03:21:59.990 I/wpa_supplicant(  700): wlan0: CTRL-EVENT-DISCONNECTED',
+            f'12-23 03:22:00.000 E/TestRunner( 900): failed: {test}(com.familyconnect.app.AppVpnRuntimeTest)',
             '12-23 03:22:09.000 D/ConnectivityService(  500): after the failure']
     monkeypatch.setattr(module, 'ask', lambda adb, query: '\n'.join(log))
     module.report_failure(['adb'], f"""INSTRUMENTATION_STATUS: test={test}
@@ -150,7 +177,7 @@ INSTRUMENTATION_CODE: -1
 """)
     report = capsys.readouterr().out
     assert report.startswith('INSTRUMENTATION_RESULT:') and 'State timeout: checking [redacted]' in report
-    assert report.count(test) == 2 and 'event 299' in report
+    assert report.count(test) == 2 and 'event 299' in report and 'CTRL-EVENT-DISCONNECTED' in report
     assert 'unrelated' not in report and 'event 100\n' not in report and 'after the failure' not in report
 
 
