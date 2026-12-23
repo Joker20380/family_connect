@@ -20,6 +20,15 @@ Known RU transport degradation and NL2 MESH intermittency remain open. No automa
 VR-2/server recovery or further phone actions are selected by completion of this task.
 [Delivery, checks and rollback boundaries](releases/2026-12-23-android129-publication.md).
 
+**HTTP2-HTTP3-20261223 — employee-requested HTTP/2 over TLS and HTTP/3 over QUIC; SOURCE_CHECKPOINT, rollout NOT_STARTED.**
+Source, strict profiles, direct TLS/QUIC edge renderer, network-change socket replacement and
+local loopback acceptance exist. Next, each with its own gate and owner decision: gateway
+UDP/TCP443 edge with certificate and supervision on one canary node; per-device issuance/revocation
+and catalog capability; Android native ABI build and device checks (protect, Doze, real network
+change, UDP-blocked fallback to h2); Auto ordering; QUIC failure causes in diagnostics; Windows
+activation version3; field measurement. Published129 and catalog10 are unchanged.
+[Contract and remaining work](xhttp-implementation.ru.md).
+
 **VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_MESH_INTERMITTENCY_OPEN / VR-1_ANDROID129_PUBLIC_FIELD_DEFERRED.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).
 Current23December boundary:129 is built, signed and public under the completed REL task
