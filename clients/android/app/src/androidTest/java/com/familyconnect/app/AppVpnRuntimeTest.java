@@ -100,6 +100,17 @@ public class AppVpnRuntimeTest {
             pair(AppVpnPolicy.Mode.INCLUDE,"VPN_TCP");
         }finally{engine.down();owner.close();helper.clean();receipt("owner-health");}
     }
+    /** Android gives this application to a new VPN some time after the start; its packets then leave from the address of that VPN. */
+    private void captured(String address)throws Exception{
+        String own="";long until=SystemClock.elapsedRealtime()+5000;
+        while(!own.equals(address)&&SystemClock.elapsedRealtime()<until){
+            // Connecting a datagram socket sends nothing: it only asks the system for the way.
+            try(java.net.DatagramSocket socket=new java.net.DatagramSocket()){socket.connect(new java.net.InetSocketAddress("1.1.1.1",53));own=socket.getLocalAddress().getHostAddress();}
+            catch(java.net.SocketException changing){own="";}
+            if(!own.equals(address))SystemClock.sleep(10);
+        }
+        assertEquals("Android did not give the application to the VPN",address,own);
+    }
     /** AWG repeats a lost first handshake only after five seconds, so an answer before that belongs to the first one. */
     private void firstHandshake(String start,TunnelEngine engine)throws Exception{
         long started=SystemClock.elapsedRealtime();
@@ -113,10 +124,10 @@ public class AppVpnRuntimeTest {
         prepare();AppVpnAndroid everything=new AppVpnAndroid(context,policy(AppVpnPolicy.Mode.ALL));
         String profile=ProfileValidator.validate(AwgRuntimeTest.profile(Transport.AWG),Transport.AWG);
         try{
-            // Auto: the blocking VPN already captures this application when AWG starts.
+            // Auto: the blocking VPN already captures this application when AWG starts, as after a request for the settings.
             AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
             AutomaticNormalEngine automatic=new AutomaticNormalEngine(context,owner,Transport.AWG);
-            try{owner.open(()->{});automatic.up(profile);firstHandshake("auto",automatic);}finally{automatic.down();owner.close();helper.clean();}
+            try{owner.open(()->{});captured("10.79.0.2");automatic.up(profile);firstHandshake("auto",automatic);}finally{automatic.down();owner.close();helper.clean();}
             // Manual: Android begins to capture it at some moment of the start.
             TunnelEngine manual=TunnelEngine.create(context,Transport.AWG,up->{},everything);
             try{manual.up(profile);firstHandshake("manual",manual);}finally{manual.down();helper.clean();}
@@ -149,10 +160,10 @@ public class AppVpnRuntimeTest {
             AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
             AutomaticNormalEngine automatic=new AutomaticNormalEngine(context,owner,Transport.AWG);
             // The profile without an IPv6 address: the phone gets one in Auto, but the server knows nothing about it.
-            try{owner.open(()->{});automatic.up(ProfileValidator.validate(ipv4,Transport.AWG));refused("auto",ordinary,"1.1.1.1");refused("auto",null,"2606:4700:4700::1111");}
+            try{owner.open(()->{});automatic.up(ProfileValidator.validate(ipv4,Transport.AWG));captured("10.78.0.4");refused("auto",ordinary,"1.1.1.1");refused("auto",null,"2606:4700:4700::1111");}
             finally{automatic.down();owner.close();helper.clean();}
             TunnelEngine manual=TunnelEngine.create(context,Transport.AWG,up->{},everything);
-            try{manual.up(ProfileValidator.validate(profile,Transport.AWG));refused("manual",ordinary,"1.1.1.1");}finally{manual.down();helper.clean();}
+            try{manual.up(ProfileValidator.validate(profile,Transport.AWG));captured("10.78.0.4");refused("manual",ordinary,"1.1.1.1");}finally{manual.down();helper.clean();}
         }finally{receipt("awg-refusal");}
     }
     @Test public void independentUidsUseRealBuildersAndTraffic()throws Exception{

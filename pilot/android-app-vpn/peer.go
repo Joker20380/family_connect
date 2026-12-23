@@ -28,7 +28,9 @@ func run() error {
     if err=engine.IpcSet(input.Config);err!=nil{return err};if err=engine.Up();err!=nil{return err}
     for _,address:=range addresses[:3]{
         listener,err:=stack.ListenTCPAddrPort(netip.AddrPortFrom(address,51904));if err!=nil{return err}
-        server:=&http.Server{ReadHeaderTimeout:5*time.Second,Handler:http.HandlerFunc(func(response http.ResponseWriter,request *http.Request){fmt.Fprintf(response,"VPN_AWG%s",request.URL.Path)})}
+        // No ReadHeaderTimeout: in this netstack a later deadline does not wake a read that began under an earlier one,
+        // so the server sometimes kept an answered connection open, and a client that reads to its end waited in vain.
+        server:=&http.Server{Handler:http.HandlerFunc(func(response http.ResponseWriter,request *http.Request){fmt.Fprintf(response,"VPN_AWG%s",request.URL.Path)})}
         go server.Serve(tls.NewListener(listener,&tls.Config{MinVersion:tls.VersionTLS12,Certificates:[]tls.Certificate{certificate}}))
     }
     dns,err:=stack.ListenUDP(&net.UDPAddr{IP:net.ParseIP("1.1.1.1"),Port:53});if err!=nil{return err}
