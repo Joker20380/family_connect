@@ -6,7 +6,10 @@ namespace FamilyConnect;
 // closed selector and every list row with the application's terminal palette.
 internal sealed class ModernComboBox : ComboBox
 {
-    bool hovered;
+    bool hovered;string? fixedText;
+    // Shown in place of the selection while the choice does not apply; the list keeps its items.
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    internal string? Fixed{get=>fixedText;set{if(fixedText==value)return;fixedText=value;Invalidate();}}
     internal Func<int,Color[]?>? FlagBands;
     internal Func<int,string?>? Detail;
     public ModernComboBox(){
@@ -83,14 +86,15 @@ internal sealed class ModernComboBox : ComboBox
         using var fill=new SolidBrush(DroppedDown||hovered?Color.FromArgb(16,61,46):BackColor);
         using var pen=new Pen(tint,scale);g.FillPath(fill,path);g.DrawPath(pen,path);
         int pad=(int)Math.Round(10*scale),arrow=(int)Math.Round(30*scale);
-        int left=pad;var bands=FlagBands?.Invoke(SelectedIndex);
+        int left=pad;var bands=fixedText is null?FlagBands?.Invoke(SelectedIndex):null;
         if(bands is {Length:3}){
             int fw=(int)Math.Round(22*scale),fh=(int)Math.Round(14*scale);int fy=1+(Height-2-fh)/2;
             for(int b=0;b<3;b++){using var band=new SolidBrush(bands[b]);g.FillRectangle(band,pad,fy+((fh*b)/3),fw,Math.Max(1,(fh+2)/3));}
             using var border=new Pen(tint,scale);g.DrawRectangle(border,pad,fy,fw-1,fh-1);
             left=pad+fw+pad;
         }
-        TextRenderer.DrawText(g,Text,Font,new Rectangle(left,1,Math.Max(1,Width-arrow-left),Height-2),Enabled?ForeColor:Color.FromArgb(117,152,138),TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
+        TextRenderer.DrawText(g,fixedText??Text,Font,new Rectangle(left,1,Math.Max(1,Width-(fixedText is null?arrow:pad)-left),Height-2),Enabled?ForeColor:Color.FromArgb(117,152,138),TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
+        if(fixedText is not null)return;
         float x=Width-16*scale,y=Height/2f;float direction=DroppedDown?-1:1;
         g.DrawLines(pen,new PointF[]{new(x-4*scale,y-direction*2*scale),new(x,y+direction*2*scale),new(x+4*scale,y-direction*2*scale)});
     }

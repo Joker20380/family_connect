@@ -25,15 +25,17 @@ internal sealed class LiveNetworkPanel : UserControl
         int x=Width/2+D(10),w=Math.Max(1,Width-x-D(12));
         country.SetBounds(x,D(78),w,country.Height);protocol.SetBounds(x,D(114),w,protocol.Height);
     }
+    // Adapters of this application's own tunnels: AWG, TCP REALITY and HTTP (fctcp), MESH.
+    static bool Tunnel(string name)=>name.StartsWith("fcawg",StringComparison.Ordinal)||name.StartsWith("fctcp",StringComparison.Ordinal)||name.StartsWith("fcmesh",StringComparison.Ordinal);
     internal void Connection(bool russian,string status){if(ru==russian&&state==status)return;ru=russian;state=status;Invalidate();}
     void Sample(){
         try{
             var power=SystemInformation.PowerStatus;
             battery=(power.BatteryChargeStatus&BatteryChargeStatus.NoSystemBattery)!=0||power.BatteryLifePercent<0?"—":$"{power.BatteryLifePercent*100:F0}%";
             var interfaces=NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up&&n.NetworkInterfaceType!=NetworkInterfaceType.Loopback);
-            var current=interfaces.OrderBy(n=>n.Name.StartsWith("fcawg")||n.Name.StartsWith("fctcp")?0:n.NetworkInterfaceType==NetworkInterfaceType.Wireless80211?1:2).FirstOrDefault();
+            var current=interfaces.OrderBy(n=>Tunnel(n.Name)?0:n.NetworkInterfaceType==NetworkInterfaceType.Wireless80211?1:2).FirstOrDefault();
             if(current is null){network="—";adapter=null;previousTime=0;rate="—";history.Clear();Invalidate();return;}
-            network=current.Name.StartsWith("fcawg")||current.Name.StartsWith("fctcp")?"VPN":current.NetworkInterfaceType==NetworkInterfaceType.Wireless80211?"Wi-Fi":"Ethernet";
+            network=Tunnel(current.Name)?"VPN":current.NetworkInterfaceType==NetworkInterfaceType.Wireless80211?"Wi-Fi":"Ethernet";
             var counters=current.GetIPStatistics();long now=Environment.TickCount64;
             if(adapter==current.Id&&previousTime>0&&now>previousTime&&counters.BytesReceived>=rx&&counters.BytesSent>=tx){
                 float down=(counters.BytesReceived-rx)*1000f/(now-previousTime)/1024,up=(counters.BytesSent-tx)*1000f/(now-previousTime)/1024;

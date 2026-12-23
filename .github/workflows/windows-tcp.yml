@@ -1,9 +1,9 @@
 name: Windows TCP native pilot
 on:
   push:
-    paths: ['pilot/windows-tcp/**', 'clients/windows/*.cs', 'clients/windows/*.ps1', 'clients/windows/Core/**', '.github/workflows/windows-tcp.yml']
+    paths: ['pilot/windows-tcp/**', 'clients/windows/*.cs', 'clients/windows/*.ps1', 'clients/windows/Core/**', 'clients/windows/Tests/**', 'scripts/xhttp_gateway_config.py', 'clients/desktop/profile_config.py', '.github/workflows/windows-tcp.yml']
   pull_request:
-    paths: ['pilot/windows-tcp/**', 'clients/windows/*.cs', 'clients/windows/*.ps1', 'clients/windows/Core/**', '.github/workflows/windows-tcp.yml']
+    paths: ['pilot/windows-tcp/**', 'clients/windows/*.cs', 'clients/windows/*.ps1', 'clients/windows/Core/**', 'clients/windows/Tests/**', 'scripts/xhttp_gateway_config.py', 'clients/desktop/profile_config.py', '.github/workflows/windows-tcp.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,10 +31,17 @@ jobs:
       - name: Build pinned Xray and verify signed Wintun
         shell: pwsh
         run: ./pilot/windows-tcp/build.ps1 -Output "$env:RUNNER_TEMP/fc-windows-tcp-engine"
-      - name: Native TUN and local VLESS data, forced stop and cleanup
+      - name: Engine configurations the Windows client builds for HTTP/2 and HTTP/3 profiles
         shell: pwsh
         run: |
-          python pilot/windows-tcp/check.py "$env:RUNNER_TEMP/fc-windows-tcp-engine" "$env:RUNNER_TEMP/fc-windows-tcp-engine/acceptance.json" "$env:RUNNER_TEMP/fc-windows-tcp-owner/Host.exe" 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/fc-windows-tcp-engine/acceptance.log"
+          dotnet run --project clients/windows/Tests/Tests.csproj -c Release -- --windows-http-configs "$env:RUNNER_TEMP/windows-http-configs.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install cryptography==46.0.7
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native TUN with local VLESS, HTTP/2 over TLS and HTTP/3 over QUIC data, forced stop and cleanup
+        shell: pwsh
+        run: |
+          python pilot/windows-tcp/check.py "$env:RUNNER_TEMP/fc-windows-tcp-engine" "$env:RUNNER_TEMP/fc-windows-tcp-engine/acceptance.json" "$env:RUNNER_TEMP/fc-windows-tcp-owner/Host.exe" "$env:RUNNER_TEMP/windows-http-configs.json" 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/fc-windows-tcp-engine/acceptance.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build isolated LocalSystem session broker
         shell: pwsh

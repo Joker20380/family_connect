@@ -8,9 +8,15 @@ using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Crypto.Signers;
 namespace FamilyConnect;
 
+// Version 1 is REALITY, version 2 the original HTTP/2 packet-up profile. Version 3 carries
+// the vless-xhttp-h2-v1 / vless-xhttp-h3-v1 contract: Http selects HTTP/2 over TLS (TCP) or
+// HTTP/3 over QUIC (UDP), XhttpMode the upload mode. ALPN, fingerprint and QUIC parameters
+// are derived, never read from the signed profile.
 public sealed record TcpGrant(int Version, string DevicePublicKey, long Sequence, long ExpiresAt,
     string Server, int Port, string Id, string PublicKey, string ServerName, string ShortId,
-    [property: JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] string? XhttpPath=null);
+    [property: JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] string? XhttpPath=null,
+    [property: JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] string? XhttpMode=null,
+    [property: JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] string? Http=null);
 
 public static class TcpProfile
 {
@@ -52,7 +58,7 @@ public static class TcpProfile
     }
     public static void Validate(TcpGrant p)
     {
-        if((p.Version!=1&&p.Version!=2)||p.Sequence<1||p.Sequence>9007199254740991||p.ExpiresAt<1||p.ExpiresAt>253402300799)
+        if(p.Version is not (1 or 2 or 3)||p.Sequence<1||p.Sequence>9007199254740991||p.ExpiresAt<1||p.ExpiresAt>253402300799)
             throw new FormatException("version or sequence");
         if(p.DevicePublicKey is null||p.Server is null||p.Id is null||p.PublicKey is null||p.ServerName is null||p.ShortId is null)
             throw new FormatException("missing field");
@@ -62,12 +68,16 @@ public static class TcpProfile
             throw new FormatException("endpoint");
         if(!Guid.TryParseExact(p.Id,"D",out var id)||id==Guid.Empty||id.ToString("D")!=p.Id)throw new FormatException("identity");
         if(p.ServerName.Length>253||!Host.IsMatch(p.ServerName))throw new FormatException("TLS server name");
-        if(p.Version==2){
+        if(p.Version is 2 or 3){
             if(p.PublicKey!=""||p.ShortId!=""||p.XhttpPath is null||!Regex.IsMatch(p.XhttpPath,@"\A/[A-Za-z0-9_-]{16,128}/\z"))
                 throw new FormatException("XHTTP profile");
+            // Version 2 stays byte-for-byte what older clients accept: no transport or mode field.
+            if(p.Version==2?(p.XhttpMode is not null||p.Http is not null)
+                :(p.Http is not ("h2" or "h3")||p.XhttpMode is not ("stream-one" or "packet-up")))
+                throw new FormatException("HTTP transport");
             return;
         }
-        if(p.XhttpPath is not null)throw new FormatException("Unexpected XHTTP path");
+        if(p.XhttpPath is not null||p.XhttpMode is not null||p.Http is not null)throw new FormatException("Unexpected XHTTP field");
         if(!Regex.IsMatch(p.PublicKey,@"\A[A-Za-z0-9_-]{43}\z"))throw new FormatException("key");
         var key=Convert.FromBase64String(p.PublicKey.Replace('-','+').Replace('_','/')+"=");
         if(key.All(b=>b==0)||Convert.ToBase64String(key).TrimEnd('=').Replace('+','-').Replace('/','_')!=p.PublicKey)
@@ -80,10 +90,31 @@ public static class TcpProfile
         if(previous is not null&&(next.Sequence<previous.Sequence||(next.Sequence==previous.Sequence&&next!=previous)))
             throw new FormatException("profile rollback");
     }
+    // Session transport name shown by the broker: "tcp" (REALITY and the original XHTTP),
+    // "http2" or "http3".
+    public static string Kind(TcpGrant p)=>p.Version==3?(p.Http=="h3"?"http3":"http2"):"tcp";
+    // HTTP/3 runs over QUIC, so the engine opens one UDP socket instead of TCP connections.
+    public static bool Quic(TcpGrant p)=>p.Version==3&&p.Http=="h3";
     public static string Config(TcpGrant p,string adapter,string? uplink=null)
     {
         Validate(p);
         if(!Regex.IsMatch(adapter,@"\Afctcp[0-9a-f]{8}\z"))throw new FormatException("adapter");
+        if(p.Version==3){
+            // QUIC has no uTLS fingerprint; ALPN alone selects HTTP/3 over UDP in the pinned core.
+            // sockopt.interface binds the TCP connections and the QUIC UDP socket alike to the
+            // physical uplink, so neither follows the tunnel's own routes.
+            object tls=Quic(p)?new {serverName=p.ServerName,alpn=new[]{"h3"}}
+                :new {serverName=p.ServerName,fingerprint="chrome",alpn=new[]{"h2"}};
+            return JsonSerializer.Serialize(new {
+                log=new {loglevel="none"},
+                inbounds=new[]{new {tag="tun",protocol="tun",settings=new {name=adapter,MTU=1280}}},
+                outbounds=new[]{new {tag="vpn",protocol="vless",settings=new {vnext=new[]{new {
+                    address=p.Server,port=p.Port,users=new[]{new {id=p.Id,encryption="none"}}
+                }}},streamSettings=new {network="xhttp",security="tls",sockopt=new {@interface=uplink??""},
+                    tlsSettings=tls,
+                    xhttpSettings=new {host=p.ServerName,path=p.XhttpPath,mode=p.XhttpMode}}}}
+            });
+        }
         if(p.Version==2)return JsonSerializer.Serialize(new {
             log=new {loglevel="none"},
             inbounds=new[]{new {tag="tun",protocol="tun",settings=new {name=adapter,MTU=1280}}},

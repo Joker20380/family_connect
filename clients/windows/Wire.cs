@@ -3,7 +3,11 @@ using System.IO.Pipes;
 using System.Text.Json;
 namespace FamilyConnect;
 public sealed record Request(string Action, string? Activation=null);
-public sealed record Reply(bool Ok, string State, string? Code=null, string? Error=null, bool TcpReady=false, string? Transport=null, bool AwgReady=false,bool Automatic=false,bool FriendsReady=false,string? Device=null);
+// Http2Ready/Http3Ready: a signed HTTP profile is stored for this user. MeshAvailable: the MESH
+// worker is installed. Notice is information about a working session, never a failure.
+// Detail is the native reason code behind a MESH Error, for the user and for support.
+public sealed record Reply(bool Ok, string State, string? Code=null, string? Error=null, bool TcpReady=false, string? Transport=null, bool AwgReady=false,bool Automatic=false,bool FriendsReady=false,string? Device=null,
+    bool Http2Ready=false,bool Http3Ready=false,bool MeshAvailable=false,string? Notice=null,string? Detail=null);
 public static class Wire
 {
     public const string Pipe="FamilyConnect.Broker.v1";

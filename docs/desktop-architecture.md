@@ -48,7 +48,10 @@ ReliableStream, VP8/RTP, Family TLS or Mux in Python/C#:
   DNS targets1.1.1.1/9.9.9.9 and source10.79.1.2 use the current TUN, not the protected
   underlying socket path; Linux clears the underlay mark, Windows binds its TUN
   interface. Cancellation/interface replacement cannot produce a positive sample.
-  Linux treats HEALTH_UNAVAILABLE as transient. Windows service wiring is still open.
+  Linux treats HEALTH_UNAVAILABLE as transient. The Windows service is wired in the
+  unreleased 0.2.17 source candidate and treats it as transient too
+  ([service contract](windows-mesh.ru.md), [checks and limits](releases/2026-12-23-windows-http-mesh.ru.md));
+  nothing there is installed or accepted.
 - The106 record budget operates on a copy, retains first/latest detail and
   first-cause/counter summaries, counts every omitted middle detail, fails rather
   than returning truncated JSON. It is **not** a privacy filter. Its input must
@@ -59,6 +62,8 @@ The generic Unix bootstrap cache retains0600/no-follow/nonblocking flock.
 Windows explicitly rejects that filesystem cache instead of pretending mode0600
 is DPAPI/ACL protection. Windows must supply validated readiness from its existing
 broker-owned protected vault to the in-memory provisioned path.
+The 0.2.17 source candidate does so: the broker keeps the worker-validated materials in a
+per-user DPAPI vault and hands them to each worker over its pipe.
 
 GTK's MESH option is gated by the installed, root-owned component capability check.
 It calls FriendsOwner.connect_mesh with this computer's existing identity; a

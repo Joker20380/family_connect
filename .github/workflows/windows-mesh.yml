@@ -1,0 +1,68 @@
+name: Windows MESH session pilot
+on:
+  push:
+    paths: ['pilot/windows-mesh/**', 'pilot/windows-tcp/build.ps1', 'pilot/windows-tcp/broker/**', 'clients/windows/*.cs', 'clients/windows/*.ps1', 'clients/windows/Core/**', 'clients/windows/Tests/**', '.github/workflows/windows-mesh.yml']
+  pull_request:
+    paths: ['pilot/windows-mesh/**', 'pilot/windows-tcp/build.ps1', 'pilot/windows-tcp/broker/**', 'clients/windows/*.cs', 'clients/windows/*.ps1', 'clients/windows/Core/**', 'clients/windows/Tests/**', '.github/workflows/windows-mesh.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  session:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.1'
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build pinned Xray and verify signed Wintun
+        shell: pwsh
+        run: ./pilot/windows-tcp/build.ps1 -Output "$env:RUNNER_TEMP/fc-mesh-engine"
+      - name: Build the stand-in worker and the session broker that accepts only it
+        id: build
+        shell: pwsh
+        run: |
+          $hash = ./pilot/windows-mesh/build.ps1 -Engine "$env:RUNNER_TEMP/fc-mesh-engine" -Output "$env:RUNNER_TEMP/fc-mesh-stand-in"
+          if ($hash -notmatch '^[0-9a-f]{64}$') { throw 'Stand-in worker hash missing' }
+          dotnet publish pilot/windows-tcp/broker/SessionHost.csproj -c Release -r win-x64 --self-contained true "-p:MeshWorkerSha256=$hash" -o "$env:RUNNER_TEMP/fc-mesh-session" 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/fc-mesh-session-build.txt"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: The service's own pipes and supervisor against the stand-in, without the service
+        shell: pwsh
+        env:
+          FC_MESH_STAND_IN: ${{ runner.temp }}/fc-mesh-stand-in/fc-mesh.exe
+        run: |
+          dotnet run --project clients/windows/Tests/Tests.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # Runs whenever both were built, also after the step above failed: the two failures are told apart in one run.
+      - name: MESH session through the LocalSystem service with routes DNS recovery and cancellation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 20
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse "$env:RUNNER_TEMP/fc-mesh-stand-in" "$env:RUNNER_TEMP/fc-mesh-session/mesh"
+          python pilot/windows-mesh/session_check.py "$env:RUNNER_TEMP/fc-mesh-session" "$env:RUNNER_TEMP/mesh-session-acceptance.json" 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/mesh-session-acceptance.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Remove isolated session service
+        if: always()
+        shell: pwsh
+        run: |
+          $hostExe="$env:RUNNER_TEMP/fc-mesh-session/FamilyConnect.exe"
+          if (Test-Path $hostExe) { & $hostExe /remove-service }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FamilyConnect-Windows-MESH-session-pilot
+          path: |
+            ${{ runner.temp }}/fc-mesh-session-build.txt
+            ${{ runner.temp }}/mesh-session-acceptance.*
+            ${{ runner.temp }}/fc-mesh-session/*error.txt
+            ${{ runner.temp }}/fc-mesh-session/mesh/stand-in-*
+            ${{ runner.temp }}/fc-mesh-stand-in/stand-in-*
