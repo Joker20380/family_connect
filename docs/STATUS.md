@@ -1,6 +1,16 @@
 # Текущее состояние / Current state
 
-**23 December14:10UTC — REL-ANDROID131-20261223: SOURCE_CANDIDATE; not built, signed or public.**
+**23 December14:23UTC — OWNER-SUCCESSOR-20261223: INSTALLED; new deadline24December13:49:59UTC.**
+Finite successor `recovery-20261223-135827-d7e9c1eb` replaces the route expiring today20:09:59UTC;
+four consumers rebound, own timers restored, ordinary scheduled renewal through it succeeded
+14:21:50–14:22:59 (CRL27658, leaf expiry18:22:19UTC). Configuration, AWG and TCP pass on both NLs,
+MESH passes on NL1. **MESH NL2 first check failed: DNS2/3, one query over5s.** One separately declared
+window then passed18/18, slowest7.331s of the8s limit; NL2 intermittency stays OPEN.
+Still laptop-dependent and at most24hours: another successor or a permanent custody decision is needed
+before the new deadline. No phone or Russian-network result.
+[Timeline, checks and recovery](releases/2026-12-23-owner-successor.md).
+
+**23 December14:07UTC — REL-ANDROID131-20261223: SOURCE_CANDIDATE; not built, signed or public.**
 Version0.1.18-beta131/code131 on merged PR52 (main5f7f40ab, its CI passed): the AWG/TCP settings
 request that never left the phone in129/130 is fixed; all130 changes are included. The review found
 no path back to the old lock wait and no weakened TLS/device/signature/denial check.48 contract tests

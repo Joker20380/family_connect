@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+**OWNER-SUCCESSOR-20261223 — owner-selected continuity; INSTALLED, deadline24December13:49:59UTC.**
+Dependencies met: live predecessor, strict current material, receipt-bound MESH pin transition.
+Gate: configuration, AWG and TCP on both NLs and a genuine scheduled renewal PASS; MESH NL1 PASS;
+MESH NL2 first check FAILED and is retained, a declared window passed with almost no latency margin.
+Remaining: another finite successor before the deadline or the owner's permanent custody decision;
+NL2 MESH latency needs its own selected task.
+[Record](releases/2026-12-23-owner-successor.md).
+
 **MESH-BOOT-RECOVERY-20261223 — owner-selected admin incident; RECOVERED / BOTH_NL_BOUNDED_DATA_PASS.**
 Dependencies: fresh actual NL/OWNER/RU prestate, accepted unit/binary/profile bindings,
 current COMMITTED/CLEANED material and existing activation conditions, strict SSH pins,
