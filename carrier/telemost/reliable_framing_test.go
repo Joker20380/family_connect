@@ -27,6 +27,7 @@ type framedReliableEndpoint struct {
 	assembler  *reassembler
 	reorder    *reorderBuffer
 	frame      vp8FrameState
+	early      vp8FrameState
 	sender     uint32
 	message    uint32
 	sequence   uint16
@@ -46,6 +47,7 @@ func framedReliablePair() (*framedReliableEndpoint, *framedReliableEndpoint) {
 			case <-point.done:
 			}
 		})
+		point.reorder.ahead = func(packet *rtp.Packet) { point.assemble(&point.early, packet) }
 		points[index] = point
 	}
 	points[0].peer, points[1].peer = points[1], points[0]
@@ -95,7 +97,11 @@ func (point *framedReliableEndpoint) SendContext(ctx context.Context, data []byt
 }
 
 func (point *framedReliableEndpoint) deliver(ordered *rtp.Packet) {
-	frame := point.frame.process(ordered)
+	point.assemble(&point.frame, ordered)
+}
+
+func (point *framedReliableEndpoint) assemble(state *vp8FrameState, ordered *rtp.Packet) {
+	frame := state.process(ordered)
 	if frame == nil {
 		return
 	}
@@ -149,6 +155,7 @@ func TestFramedReliableEndpointExpiresGapWithoutAnotherPacket(test *testing.T) {
 	left, right := framedReliablePair()
 	defer left.Close()
 	defer right.Close()
+	right.reorder.ahead = nil // the deadline itself is under test
 	left.dropUntil = 1
 	ctx, cancel := context.WithTimeout(context.Background(), 2*reorderGapTimeout)
 	defer cancel()

@@ -30,6 +30,7 @@ type mediaPath struct {
 	floor, ceiling   float64       // bytes per second
 	patience         time.Duration // longest queue that survives a key frame
 	loss             float64       // share of packets lost on the way to the subscriber
+	repair           time.Duration // when a lost packet is sent again, zero for never
 }
 
 const (
@@ -156,9 +157,23 @@ func (server *mediaServer) receive(packet *rtp.Packet) {
 
 func (server *mediaServer) schedule(packet *rtp.Packet, now time.Time) {
 	raw, err := packet.Marshal()
-	if err != nil || mathrand.Float64() < server.loss {
+	if err != nil {
 		return
 	}
+	if mathrand.Float64() < server.loss {
+		if server.repair > 0 {
+			time.AfterFunc(server.repair, func() {
+				server.mu.Lock()
+				defer server.mu.Unlock()
+				server.enqueue(raw, time.Now())
+			})
+		}
+		return
+	}
+	server.enqueue(raw, now)
+}
+
+func (server *mediaServer) enqueue(raw []byte, now time.Time) {
 	start := now
 	if server.busyUntil.After(start) {
 		start = server.busyUntil

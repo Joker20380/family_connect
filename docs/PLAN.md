@@ -28,14 +28,19 @@ VR-2/server recovery or further phone actions are selected by completion of this
 [Delivery, checks and rollback boundaries](releases/2026-12-23-android129-publication.md).
 
 **MESH-SPEED-20261223 — employee-requested MESH acceleration; SOURCE_CHECKPOINT, rollout NOT_STARTED.**
-Source, tests and SFU-model bench exist for whole DATA frames, short frames first and the
-ReliableStream bound on bytes in flight. Next, each with its own gate and owner decision: review;
-gateway build with re-pinned sources on one node and a test device (several downloads at once on a
-slow network, `FlightLimit`/`FlightHighWater` over minutes, one long download against the previous
-build, loss and jitter); application build for uploads; P1 decision only from new live
-measurements. Rollback is the previous build of either side; `FlightSlack = 0` disables the bound.
-Open after this task: recovery time after packet loss, which the change does not shorten.
-[Bench and live acceptance](releases/2026-12-23-mesh-speed.ru.md).
+Source, tests and SFU-model bench exist for whole DATA frames, short frames first, the
+ReliableStream bound on bytes in flight and the Telemost receive that releases a complete frame
+behind missing packets. Next, each with its own gate and owner decision: review; gateway build with
+re-pinned sources on one node and a test device (several downloads at once on a slow network,
+`FlightLimit`/`FlightHighWater` over minutes, one long download against the previous build, loss
+and jitter with `RECEIVE_QUEUE_FULL` closes and ReliableStream `Timeouts`, `Retransmissions` and
+`Duplicates`); application build, which sends uploads and receives downloads, so under loss the
+full gain needs both ends; P1 decision only from new live measurements. Rollback is the previous
+build of either side; `FlightSlack = 0` disables the bound. Open after this task: requests whose
+retransmission is lost again two or three times in a row (ReliableStream backoff, unchanged
+without a new live measurement).
+[Sender bench and live acceptance](releases/2026-12-23-mesh-speed.ru.md).
+[Receive under packet loss](releases/2026-12-23-mesh-packet-loss.ru.md).
 
 **VPN-RELIABILITY-20261222 — owner-selected supplied specification; VR-0_MESH_INTERMITTENCY_OPEN / VR-1_ANDROID129_PUBLIC_FIELD_DEFERRED.**
 Source of scope: [unchanged original ТЗ](vpn-reliability-spec-2026-12-22.ru.md).

@@ -1,8 +1,9 @@
 # Текущее состояние / Current state
 
-**23 December 07:55UTC — MESH-SPEED-20261223: MESH sender throughput changes, SOURCE + SFU_MODEL_BENCH only.**
-Employee request: maximum MESH acceleration. Three sender-only changes; wire format, receiver,
-windows, timeouts and P0/P1 profiles are unchanged and an updated end interoperates with an old one.
+**23 December 07:55UTC — MESH-SPEED-20261223: MESH sender throughput and receive under packet loss, SOURCE + SFU_MODEL_BENCH only.**
+Employee request: maximum MESH acceleration. Three sender changes and one receive change; wire
+format, windows, timeouts and P0/P1 profiles are unchanged and an updated end interoperates with an
+old one.
 `tcpforward` sends whole DATA frames instead of cutting them to leftover credit, reads one frame at
 a time, and lets DATA frames of at most half a frame leave ahead of bulk within one frame per bulk
 frame. `reliablestream` bounds payload bytes in flight by the measured delivery rate over the
@@ -11,10 +12,16 @@ initial4 blocks and only once a loaded path has been measured. Telemost model, m
 alternating runs each: one4MiB download P0 1.64–1.67 → 1.99–2.08Mbit/s, P1 3.04–3.10 → 3.15–3.23;
 4MiB upload P0 1.50–1.66 → 1.94–1.95; four downloads at once on the slow path: new HTTPS request
 3.9–5.4s → 2.5–2.6s, discarded packets 52–650 → 0–67; unloaded requests and the8s continuity
-check unchanged. With0.3% packet loss requests stay about three times slower than without, before
-and after. No live Telemost, phone, gateway, APK, catalog or publication change. Downloads are sent
+check unchanged. Receive (`carrier/telemost`): a frame whose packets have all arrived is handed
+over at once even when earlier packets are missing; the missing packet is still awaited for750ms
+and completes its own message, and ReliableStream restores block order. Loaded sessions with0.3%
+packet loss, median new request: main 2.4–2.6s, sender changes alone 2.2s, receive change alone
+1.1–1.2s, both 1.0–1.1s. With0.3% of packets0.45s late main closes26 of96 sessions in45s
+(`RECEIVE_QUEUE_FULL`) and none close with either change. Under loss the full gain needs both ends
+updated. No live Telemost, phone, gateway, APK, catalog or publication change. Downloads are sent
 by the gateway and need a gateway build under the owner's process.
-[Cause, bench, checks and live acceptance](releases/2026-12-23-mesh-speed.ru.md).
+[Sender: cause, bench, checks and live acceptance](releases/2026-12-23-mesh-speed.ru.md).
+[Receive under packet loss](releases/2026-12-23-mesh-packet-loss.ru.md).
 
 **23 December 01:33UTC — REL-ANDROID130-20261223: BUILT_UNSIGNED; not signed, not public.**
 Version0.1.18-beta130/code130 selected on top of merged PR46 (main1d6d662c): MESH frame delivery,

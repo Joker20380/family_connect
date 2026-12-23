@@ -632,16 +632,21 @@ func TestBenchLongSession(test *testing.T) {
 }
 
 // TestBenchLoadedSessions opens new HTTPS connections while downloads run in the
-// same session, without and with packet loss that nothing below repairs.
+// same session: without packet loss, with loss that nothing below repairs, and
+// with lost packets that come 450 ms late, as recorded on 22 October.
 func TestBenchLoadedSessions(test *testing.T) {
 	benchOnly(test)
 	const budget = 8 * time.Second
-	for _, loss := range []float64{0, .003} {
-		test.Run(fmt.Sprintf("loss %.1f %%", 100*loss), func(test *testing.T) {
+	for _, network := range []struct {
+		name   string
+		loss   float64
+		repair time.Duration
+	}{{"loss 0.0 %", 0, 0}, {"loss 0.3 %", .003, 0}, {"loss 0.3 % repaired", .003, 450 * time.Millisecond}} {
+		test.Run(network.name, func(test *testing.T) {
 			test.Parallel()
 			var mu sync.Mutex
 			var elapsed []time.Duration
-			broken := 0
+			finished, broken := 0, 0
 			test.Run("sessions", func(test *testing.T) {
 				for index := range 24 {
 					profile := []sessionprofile.Profile{sessionprofile.P0, sessionprofile.P1}[index%2]
@@ -650,7 +655,7 @@ func TestBenchLoadedSessions(test *testing.T) {
 						ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 						defer cancel()
 						path := steadyPath
-						path.loss = loss
+						path.loss, path.repair = network.loss, network.repair
 						tunnel := newBenchTunnel(test, ctx, path, profile, time.Duration(index)*83*time.Millisecond)
 						fetch := func(size int, limit time.Duration) error {
 							ctx, cancel := context.WithTimeout(ctx, limit)
@@ -668,11 +673,14 @@ func TestBenchLoadedSessions(test *testing.T) {
 						go func() {
 							defer close(done)
 							for time.Now().Before(stop) {
-								if fetch(1<<20, 25*time.Second) != nil {
-									mu.Lock()
+								err := fetch(1<<20, 25*time.Second)
+								mu.Lock()
+								if err != nil {
 									broken++
-									mu.Unlock()
+								} else {
+									finished++
 								}
+								mu.Unlock()
 							}
 						}()
 						time.Sleep(2 * time.Second)
@@ -694,7 +702,7 @@ func TestBenchLoadedSessions(test *testing.T) {
 					late++
 				}
 			}
-			test.Logf("requests: %s; %d of %d over %v; %d downloads broken", summary(elapsed), late, len(elapsed), budget, broken)
+			test.Logf("requests: %s; %d of %d over %v; %d downloads of 1 MiB, %d broken", summary(elapsed), late, len(elapsed), budget, finished, broken)
 		})
 	}
 }
