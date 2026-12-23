@@ -1,6 +1,7 @@
 import datetime
 import http.server
 import importlib.util
+import itertools
 import json
 import os
 from pathlib import Path
@@ -136,25 +137,37 @@ WIFI_BEFORE_ANDROID_12 = 'NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTED/C
 MOBILE = 'NetworkAgentInfo{network{101}  handle{437197393933}  ni{MOBILE[LTE] CONNECTED extra: internet} nc{WIFI}}'
 
 
+def one_network(monkeypatch, states):
+    module, asked, clock = load('run'), [], itertools.count()
+    monkeypatch.setattr(module, 'ask', lambda adb, query: asked.append(query[1:]) or (next(states) if 'dumpsys' in query else ''))
+    monkeypatch.setattr(module, 'NETWORK_TIMEOUT', 5)
+    monkeypatch.setattr(module.time, 'sleep', lambda seconds: None)
+    monkeypatch.setattr(module.time, 'monotonic', lambda: next(clock))
+    return module.leave_one_network, asked
+
+
 @pytest.mark.parametrize('wifi', [WIFI_NOW, WIFI_BEFORE_ANDROID_12])
 def test_probes_start_only_on_the_mobile_network(monkeypatch, wifi):
-    module = load('run')
     states = iter([f'Active default network: 100\n{wifi}\n{MOBILE}', f'Active default network: 101\n{wifi}\n{MOBILE}',
                    'Active default network: none', f'Active default network: 101\n{MOBILE}'])
-    asked = []
-    monkeypatch.setattr(module, 'ask', lambda adb, query: asked.append(query) or (next(states) if 'dumpsys' in query else ''))
-    monkeypatch.setattr(module.time, 'sleep', lambda seconds: None)
-    module.leave_mobile_network(['adb'])
-    assert asked[0] == ['shell', 'svc', 'wifi', 'disable'] and next(states, None) is None
+    leave, asked = one_network(monkeypatch, states)
+    assert leave(['adb']) == 'mobile' and next(states, None) is None
+    assert [query for query in asked if query[0] == 'svc'] == [['svc', 'wifi', 'disable']]
 
 
-def test_emulator_that_keeps_its_wifi_is_an_error(monkeypatch):
-    module = load('run')
-    monkeypatch.setattr(module, 'NETWORK_TIMEOUT', .1)
-    monkeypatch.setattr(module, 'ask', lambda adb, query: f'Active default network: 100\n{WIFI_NOW}\n{MOBILE}')
-    monkeypatch.setattr(module.time, 'sleep', lambda seconds: None)
-    with pytest.raises(RuntimeError, match='mobile network'):
-        module.leave_mobile_network(['adb'])
+def test_emulator_without_a_mobile_network_keeps_its_wifi(monkeypatch, capsys):
+    states = iter(['Active default network: none']*7+[f'Active default network: 104\n{WIFI_NOW}'])
+    leave, asked = one_network(monkeypatch, states)
+    assert leave(['adb']) == 'Wi-Fi' and next(states, None) is None
+    assert [query for query in asked if query[0] == 'svc'] == [['svc', 'wifi', 'disable'], ['svc', 'data', 'disable'], ['svc', 'wifi', 'enable']]
+    assert 'No mobile network' in capsys.readouterr().out
+
+
+def test_emulator_without_any_network_is_an_error(monkeypatch, capsys):
+    leave, _ = one_network(monkeypatch, itertools.repeat('Active default network: none'))
+    with pytest.raises(RuntimeError, match='neither'):
+        leave(['adb'])
+    assert 'No Wi-Fi network' in capsys.readouterr().out
 
 
 def test_failed_instrumentation_is_explained_in_the_job_log(monkeypatch, capsys):
