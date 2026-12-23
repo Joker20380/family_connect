@@ -107,3 +107,11 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -dns-server 1.1.1.1
           script: python3 -u .github/auto-dns-check/measure.py ${{ matrix.api }} "$RUNNER_TEMP/builds" "$RUNNER_TEMP/soak" 5 2
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soak-${{ matrix.api }}
+          path: |
+            ${{ runner.temp }}/soak/logcat.txt
+            ${{ runner.temp }}/soak/wire.txt
+          retention-days: 1

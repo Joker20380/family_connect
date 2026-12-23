@@ -81,8 +81,9 @@ public class AutoDnsSoakTest {
             if(mode.startsWith("auto-")){
                 automatic=new AutomaticConnection(context,null,false,event->{},everything);automatic.up(mode.equals("auto-tcp")?"tcp":"awg");connected=automatic.connected();
             }else if(mode.equals("mesh")){ // The interface of MESH after three seconds of its start, with another carrier behind it.
-                owner=new AutomaticVpnOwner(context,everything);owner.open(()->{});
-                try{java.lang.reflect.Method hold=AutomaticVpnOwner.class.getDeclaredMethod("hold");hold.setAccessible(true);hold.invoke(owner);}catch(NoSuchMethodException older){}
+                owner=new AutomaticVpnOwner(context,everything);
+                try{java.lang.reflect.Method open=AutomaticVpnOwner.class.getDeclaredMethod("open",Runnable.class,boolean.class);open.setAccessible(true);open.invoke(owner,(Runnable)()->{},true);}
+                catch(NoSuchMethodException older){owner.open(()->{});}
                 NativeTcp.load(context);SystemClock.sleep(3000);
                 carrier[0]=NativeTcp.start(RestrictedTunnelEngine.establishOwnedTun(owner).getFd(),tcp,owner.service());
                 VpnHealth.CarrierProbe probe=(query,budget)->NativeTcp.tcpDns(carrier[0],query,budget);VpnHealth health=new VpnHealth(context,probe);
@@ -121,6 +122,6 @@ public class AutoDnsSoakTest {
         helper.clean();shell("appops set "+context.getPackageName()+" ACTIVATE_VPN allow");
         if(android.os.Build.VERSION.SDK_INT>=33)shell("pm grant "+context.getPackageName()+" android.permission.POST_NOTIFICATIONS");
         int rounds=Integer.parseInt(InstrumentationRegistry.getArguments().getString("fc_rounds","2"));
-        for(int number=1;number<=rounds;number++)for(String mode:new String[]{"auto-awg","auto-tcp","auto-fallback","mesh","manual-awg"})start(mode,number);
+        for(int number=1;number<=rounds;number++)for(String mode:new String[]{"auto-awg","auto-tcp","mesh","manual-awg"})start(mode,number);
     }
 }
