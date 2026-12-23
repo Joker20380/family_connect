@@ -15,8 +15,11 @@ Next within this selected incident: attribute the retained NL2 failure and quali
 targeted correction. Do not retry until green, weaken admission or infer sustained repair.
 Merged6f443f07 media fix is now projected onto the accepted canonical capsule, with
 its extra queue instrumentation preserved. Source/native/mixed-reader checks qualified;
-canonical runtime bindings, owned rollback and live NL2 canary remain before activation.
-Candidate3730ca99 is NOT_DEPLOYED; retained isolated lease-fixture failure is documented.
+canonical runtime bindings and owned rollback were verified before the NL2 canary.
+Candidate3730ca99 is installed on NL2 at11:58:29UTC: independent runtime/current proof,
+initial auth/HTTPS4/DNS3/egress and18/18 same-session8s continuation PASS. Timers restored.
+Next: guarded NL1 promotion and final both-node/runtime/panel verification. The first
+data failure and isolated lease-fixture failure remain documented; no long-term PASS.
 Actual reboot verification not run; Android129/public catalog10 unchanged, physical tests
 remain owner-deferred. Other queued tasks are not selected automatically.
 [Receipt and rollback](releases/2026-12-23-mesh-boot-recovery.md) ·

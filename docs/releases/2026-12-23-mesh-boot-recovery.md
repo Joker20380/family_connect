@@ -143,3 +143,53 @@ common writer only in a bounded window with automatic timer restoration, preserv
 all actual paid129 consumers. NL2 is the first canary; retain all first data failures
 and require current material, DNS/HTTPS/egress and same-session continuity. Until
 then the accepted70e6c0fc remains running on both nodes and NL2 data acceptance is open.
+
+## NL2 live canary
+
+Source checkpoint8216779f4dd98cd47148deddd201ed5303b1352a was pushed and independently
+read back from origin/main. The committed materializer emits the same300 tested
+members, and a second host build is exactly3730ca99. Initial staging preserved one
+loader failure: the operation's0077 umask made its newly created executable directory
+0700. After readback proved the exact owned directory/member/hash, its intended0755
+mode was restored; service-user `-help` then exited0. No production service had changed.
+
+Prepared transition changes exactly four files: NL2 canonical locator publisher
+contract, node config's locator digest, snapshot config's locator digest, and the
+existing unit's executable path. The old binary remains untouched. New binary path:
+`/usr/local/lib/fc-profile-tools/frame-8216779f/gateway`. Private preimages/metadata,
+intent and installed receipt are at `/root/fc-mesh-frame-8216779f-20261223` on NL2.
+Apply failure restores only owned file versions and starts the old binary; rollback
+preserves the current profile, including any intervening normal renewal.
+
+RU timers were held11:58:16UTC with an8-minute automatic resume watchdog; existing
+oneshots drained and the current transaction/material revalidated. NL2 installation
+completed11:58:29UTC. Timers resumed11:58:38UTC and the temporary watchdog stopped.
+No forced issuance, owner/key/policy change or database rollback. Independent12:01
+readback confirms PID56139/invocation4a18855a2a534cebb551025133607878, zero restarts,
+boot enabled, actual executable3730ca99, unchanged ordinary services and exact new
+bindings. Profile/provider bytes remained unchanged across activation.
+
+NL2 expected node config changed from77fb7f68 to
+`a6683b757385fa5c9fdbe2b417ea8ed566b512bf11e23aafd78f912f71a23642`; locator changed to
+`400314e9b9ee5eed6d14bf9bd5079474bab0e6c58ce1e6ea6e3b78f8946c8e38`.
+The immutable historical observer retains its old pin. Current verification uses the
+same unchanged strict remote program and validation rules, supplying the exact new
+config digest computed **before** mutation and independently matched to the installed
+receipt. The private `frame_verify.py` records both receipt hashes and this explicit
+transition; it does not accept an arbitrary observed digest or modify old observer files.
+At11:59:24UTC full RU/NL1/NL2 proof passes: current scheduled operation
+`scheduled-1798025803-a312dc71ad438d96`, CRL27657, headroom13078s. This genuine normal
+issuance occurred before the candidate; no post-candidate issuance claim is made.
+
+One declared old-client/new-gateway canary11:59:53–12:01:42UTC passes readiness200,
+native import0, Family authentication, all4 public HTTPS streams,3 DNS cases, expected
+NL2 egress, mux and exit0. It then passes18/18 checks in the same session: six DNS,
+six new HTTPS and six existing HTTPS requests, unchanged8-second per-round deadline,
+no connection replacement or identity mutation. Client transport code is unchanged;
+the existing correlated observer binary is adf9708c. An initial summary reader looked
+for `fleet_probe_egress`; this observer emits `mesh2_probe_egress`. Raw event confirms
+TLS/HTTP200/expected-egress PASS; the first reader result is retained separately.
+
+The pre-change3/4 failure is not erased, and a single accepted window does not close
+historical sustained/phone stability. NL1 remains70e6c0fc until its separately guarded
+promotion. Actual host reboot acceptance and physical Android checks remain deferred.
