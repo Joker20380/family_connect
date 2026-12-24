@@ -351,19 +351,23 @@ func TestNothingGoesOnAfterTheEnd(test *testing.T) {
 	}
 }
 
-// Over UDP the end may stay unnoticed for half a minute, as one datagram tells
-// of it. The stream above asks for a sign of life sooner.
+// Over UDP only the silence tells of the end.
 func TestEndOfTheConnection(test *testing.T) {
-	service := mtslinktest.New(test, mtslinktest.Network{})
-	device := join(test, service, "one", Media{Stream: true})
-	service.Drop()
-	ctx, cancel := context.WithTimeout(test.Context(), 2*time.Second)
-	defer cancel()
-	if _, err := device.Recv(ctx); err != errEnded {
-		test.Error("the end of the connection stays unnoticed: ", err)
-	}
-	if err := device.Send(0, []byte("late"), false); err != errEnded {
-		test.Error(err)
+	for way, limit := range map[Media]time.Duration{{Stream: true}: 2 * time.Second, {}: silence + 4*time.Second} {
+		test.Run(fmt.Sprintf("%+v", way), func(test *testing.T) {
+			test.Parallel()
+			service := mtslinktest.New(test, mtslinktest.Network{})
+			device := join(test, service, "one", way)
+			service.Drop()
+			ctx, cancel := context.WithTimeout(test.Context(), limit)
+			defer cancel()
+			if _, err := device.Recv(ctx); err != errEnded {
+				test.Error("the end of the connection stays unnoticed: ", err)
+			}
+			if err := device.Send(0, []byte("late"), false); err != errEnded {
+				test.Error(err)
+			}
+		})
 	}
 }
 
