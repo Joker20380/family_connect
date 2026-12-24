@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/reliablestream"
+	"github.com/Joker20380/family_connect/carrier/sessiontrace"
 )
 
 const (
@@ -98,6 +99,7 @@ type engine struct {
 	lanes     []*lane
 	buffer    []byte
 	err       error
+	lost      sessiontrace.Event // tells more about ErrExhausted
 
 	unsent   []byte // lies at the end of storage
 	storage  []byte
@@ -201,6 +203,27 @@ func (engine *engine) fail(err error) {
 	if engine.err == nil {
 		engine.err = err
 	}
+}
+
+// exhausted ends a stream whose peer cannot be reached any more. The phone
+// connects again by itself only after a loss that is told like this.
+func (engine *engine) exhausted(reason string, now time.Time) {
+	if engine.err != nil {
+		return
+	}
+	engine.err = reliablestream.ErrExhausted
+	age := func(since time.Time) uint64 { return uint64(max(0, now.Sub(since).Milliseconds())) }
+	flow := engine.flow()
+	engine.lost = sessiontrace.Event{Stage: "CARRIER", State: "FAILED", Reason: reason, CloseSource: "RELIABLE_EXHAUSTION",
+		ReliablePending: uint64(len(engine.segments)), ReliableACKAgeMS: age(engine.heard), Delivery: &sessiontrace.Delivery{Flow: &flow}}
+	if len(engine.segments) > 0 {
+		engine.lost.ReliableAgeMS = age(engine.segments[0].first)
+	}
+}
+
+func (engine *engine) flow() sessiontrace.Flow {
+	return sessiontrace.Flow{SendBase: engine.base, SendNext: engine.next, ReceiveNext: engine.received,
+		Pending: uint32(len(engine.segments)), Buffered: uint32(len(engine.waiting))}
 }
 
 // input takes one packet that the veil has opened.
@@ -479,11 +502,15 @@ func reached(at, now time.Time) bool { return !at.IsZero() && !now.Before(at) }
 
 // tick does what is due by the clock alone.
 func (engine *engine) tick(now time.Time) {
-	if now.Sub(engine.heard) >= engine.config.MaxAge || len(engine.segments) > 0 && now.Sub(engine.segments[0].first) >= engine.config.MaxAge {
-		engine.fail(reliablestream.ErrExhausted)
-		return
+	switch gone := now.Sub(engine.heard) >= engine.config.MaxAge; {
+	case gone && engine.remote == 0:
+		engine.exhausted("RELIABLE_HANDSHAKE_TIMEOUT", now)
+	case gone:
+		engine.exhausted("RELIABLE_IDLE_TIMEOUT", now)
+	case len(engine.segments) > 0 && now.Sub(engine.segments[0].first) >= engine.config.MaxAge:
+		engine.exhausted("RELIABLE_FRAME_TIMEOUT", now)
 	}
-	if engine.remote == 0 {
+	if engine.err != nil || engine.remote == 0 {
 		return
 	}
 	for _, lane := range engine.lanes {
@@ -664,7 +691,7 @@ func (engine *engine) send(index int, segment *segment, now time.Time) []byte {
 	lane := engine.lanes[index]
 	number := lane.first + uint32(len(lane.sent))
 	if number == math.MaxUint32 {
-		engine.fail(reliablestream.ErrExhausted)
+		engine.exhausted("RELIABLE_RETRY_EXHAUSTED", now)
 	}
 	raw := engine.begin(index, number)
 	if segment == nil {

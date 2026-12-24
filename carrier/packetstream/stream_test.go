@@ -8,12 +8,14 @@ import (
 	"math/rand/v2"
 	"net"
 	"runtime"
+	"strings"
 	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/reliablestream"
+	"github.com/Joker20380/family_connect/carrier/sessiontrace"
 )
 
 // memory is a link inside the process.
@@ -21,6 +23,7 @@ type memory struct {
 	lanes  int
 	delay  time.Duration
 	loss   float64
+	limit  int // longer packets get lost, 0 for none
 	mu     sync.Mutex
 	random *rand.Rand
 	in     chan []byte
@@ -46,7 +49,7 @@ func (link *memory) Send(_ int, packet []byte, _ bool) error {
 	default:
 	}
 	link.mu.Lock()
-	failure, lost := link.fail, link.random.Float64() < link.loss
+	failure, lost := link.fail, link.random.Float64() < link.loss || link.limit > 0 && len(packet) > link.limit
 	link.mu.Unlock()
 	if failure != nil {
 		return failure
@@ -253,6 +256,66 @@ func TestNobodyThere(test *testing.T) {
 			test.Fatal(waited)
 		}
 	})
+}
+
+func (link *memory) change(loss float64, limit int) {
+	link.mu.Lock()
+	defer link.mu.Unlock()
+	link.loss, link.limit = loss, limit
+}
+
+func TestLossOfThePeerIsTold(test *testing.T) {
+	for _, item := range []struct {
+		reason string
+		pend   bool // the bytes that went last did not arrive
+		cause  func(client, server *Stream, there, back *memory)
+	}{
+		{"RELIABLE_HANDSHAKE_TIMEOUT", false, nil},
+		{"RELIABLE_IDLE_TIMEOUT", false, func(_, _ *Stream, there, back *memory) { there.change(1, 0); back.change(1, 0) }},
+		{"RELIABLE_FRAME_TIMEOUT", true, func(client, _ *Stream, there, _ *memory) {
+			there.change(0, 300)
+			client.SendContext(context.Background(), make([]byte, 600))
+		}},
+		{"", false, func(client, _ *Stream, _, _ *memory) { client.Close() }},
+		{"", false, func(_, server *Stream, _, _ *memory) { server.Close() }},
+	} {
+		synctest.Test(test, func(test *testing.T) {
+			trace := sessiontrace.New(strings.Repeat("ab", 32), nil)
+			one, two := link(1, 30*time.Millisecond, 0)
+			client, err := New(sessiontrace.With(context.Background(), trace), one, usual)
+			if err != nil {
+				test.Fatal(err)
+			}
+			if item.cause != nil {
+				server, err := New(context.Background(), two, usual)
+				if err != nil {
+					test.Fatal(err)
+				}
+				defer server.Close()
+				time.Sleep(time.Second)
+				item.cause(client, server, one, two)
+			}
+			// The upper layer closes as soon as it hears about the end, and that is not what happened first.
+			reading, stop := context.WithTimeout(context.Background(), time.Minute)
+			defer stop()
+			if _, err := client.Recv(reading); err == nil {
+				test.Fatal("the stream goes on")
+			}
+			trace.Add("LOCAL_CLOSE", "STARTED", "NONE")
+			client.Close()
+			first := trace.Snapshot().FirstFailure
+			if item.reason == "" {
+				if first != nil {
+					test.Fatalf("told as a loss: %+v", first)
+				}
+				return
+			}
+			if terminal := client.Stats().Terminal; terminal != "recovery_exhausted" || first == nil || first.Stage != "CARRIER" || first.State != "FAILED" ||
+				first.Reason != item.reason || first.CloseSource != "RELIABLE_EXHAUSTION" || (first.ReliablePending > 0) != item.pend || (first.ReliableAgeMS >= 20000) != item.pend {
+				test.Fatalf("wanted %s, got %s and %+v", item.reason, terminal, first)
+			}
+		})
+	}
 }
 
 func TestUnusableConfigurationsAreRefused(test *testing.T) {

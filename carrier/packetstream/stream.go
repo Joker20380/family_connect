@@ -100,7 +100,11 @@ func (stream *Stream) finish(ctx context.Context, failed <-chan error, workers *
 	if known {
 		stream.engine.stats.Resets++
 	}
+	lost := stream.engine.lost
 	stream.mu.Unlock()
+	if lost.Reason != "" {
+		sessiontrace.From(ctx).Record(lost)
+	}
 	stream.cancel()
 	// The writer has to end before its buffer is used for the last words. A
 	// carrier that does not let it go is closed first.
@@ -308,7 +312,6 @@ func (stream *Stream) Stats() reliablestream.Stats {
 			Lost: int(lane.losses * 1000 / max(1, lane.packets))})
 	}
 	stats.SendDepth, stats.ReorderDepth = len(engine.segments), len(engine.waiting)
-	stats.Flow = sessiontrace.Flow{SendBase: engine.base, SendNext: engine.next, ReceiveNext: engine.received,
-		Pending: uint32(len(engine.segments)), Buffered: uint32(len(engine.waiting))}
+	stats.Flow = engine.flow()
 	return stats
 }
