@@ -218,7 +218,7 @@ func (world *world) work(end int) {
 			}
 		}
 		for !world.paused[end] {
-			data := engine.read(32<<10, world.clock())
+			data := engine.read(world.clock())
 			if data == nil {
 				break
 			}

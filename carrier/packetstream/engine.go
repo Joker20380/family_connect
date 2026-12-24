@@ -20,6 +20,7 @@ const (
 	queueTime       = 25 * time.Millisecond // of unsent bytes, so that a short message soon has its turn
 	leastQueue      = 4 << 10
 	soon            = 4 * time.Millisecond // a packet that follows within it pushes the one before
+	leastPiece      = 256                  // bytes on average that pieces behind a gap must have to fill the window
 )
 
 // Config bounds one stream.
@@ -173,19 +174,14 @@ func (engine *engine) write(data []byte) {
 	engine.unsent = append(engine.unsent, data...)
 }
 
-// read returns what is ready, up to about limit bytes, or nothing.
-func (engine *engine) read(limit int, now time.Time) []byte {
+// read returns the next bytes that are ready, or nothing.
+func (engine *engine) read(now time.Time) []byte {
 	if len(engine.ready) == 0 {
 		return nil
 	}
 	data := engine.ready[0]
 	engine.ready[0] = nil
 	engine.ready = engine.ready[1:]
-	for len(engine.ready) > 0 && len(data)+len(engine.ready[0]) <= limit {
-		data = append(data, engine.ready[0]...)
-		engine.ready[0] = nil
-		engine.ready = engine.ready[1:]
-	}
 	engine.consumed += uint64(len(data))
 	engine.stats.BufferedBytes -= len(data)
 	if engine.consumed+uint64(engine.config.Window)-engine.told >= uint64(engine.config.Window/4) {
@@ -255,6 +251,10 @@ func (engine *engine) input(raw []byte, now time.Time) {
 		engine.acknowledged(ack, now)
 	}
 	engine.release()
+	if len(value.data) > 0 && value.offset > engine.received && len(engine.waiting) >= engine.config.Window/leastPiece {
+		engine.stats.Stale++ // As if it was lost: many tiny pieces cost more than their bytes.
+		return
+	}
 	if value.number != 0 {
 		engine.stats.DataReceived++
 		if !engine.seen[value.lane].add(value.number, now) {
@@ -301,7 +301,11 @@ func (engine *engine) accept(offset uint64, data []byte) {
 	}
 	for ok := true; ok; data, ok = engine.waiting[engine.received] {
 		delete(engine.waiting, engine.received)
-		engine.ready = append(engine.ready, data)
+		if last := len(engine.ready) - 1; last >= 0 && len(engine.ready[last])+len(data) <= readSize {
+			engine.ready[last] = append(engine.ready[last], data...)
+		} else {
+			engine.ready = append(engine.ready, data)
+		}
 		engine.received += uint64(len(data))
 		engine.stats.DeliveredBytes += uint64(len(data))
 	}

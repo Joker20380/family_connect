@@ -1,6 +1,7 @@
 package packetstream
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
@@ -332,6 +333,39 @@ func TestMemoryIsBounded(test *testing.T) {
 	}
 	world.run(25 * second)
 	world.alive()
+}
+
+// A peer that cuts the stream into single bytes cannot make an end keep much
+// more than the bytes themselves.
+func TestTinyPiecesCostLittle(test *testing.T) {
+	world := newWorld(test, 15, usual, roads(1, 16, 60*time.Millisecond, 0), roads(1, 16, 60*time.Millisecond, 0))
+	world.run(second)
+	engine, number := world.ends[0], uint32(1<<20)
+	start := engine.received
+	piece := func(offset uint64) {
+		number += 2
+		engine.input(appendData(appendHeader(nil, engine.local, 0, number), offset, pattern(offset, 1)), world.clock())
+	}
+	const count = 100_000
+	for offset := start + 1; offset < start+count; offset += 2 {
+		piece(offset)
+	}
+	if len(engine.waiting) != usual.Window/leastPiece || engine.err != nil {
+		test.Fatal(len(engine.waiting), engine.err)
+	}
+	for offset := start; offset < start+count; offset++ {
+		piece(offset)
+	}
+	if engine.received != start+count || len(engine.waiting) != 0 || len(engine.ready) > count/readSize+1 || engine.err != nil {
+		test.Fatal(engine.received-start, len(engine.waiting), len(engine.ready), engine.err)
+	}
+	for offset := start; offset < start+count; {
+		data := engine.read(world.clock())
+		if len(data) == 0 || len(data) > readSize || !bytes.Equal(data, pattern(offset, len(data))) {
+			test.Fatal("wrong bytes at ", offset-start)
+		}
+		offset += uint64(len(data))
+	}
 }
 
 func TestEndIsTold(test *testing.T) {

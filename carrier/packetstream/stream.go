@@ -31,7 +31,7 @@ type Link interface {
 }
 
 const (
-	readSize  = 64 << 10 // the most that Recv returns at once
+	readSize  = 64 << 10 // about the most that Recv returns at once
 	farewells = 3        // the end is told so often, each may be lost
 )
 
@@ -252,7 +252,7 @@ func (stream *Stream) Recv(ctx context.Context) ([]byte, error) {
 	for {
 		stream.mu.Lock()
 		due := stream.engine.ackAt
-		data := stream.engine.read(readSize, time.Now())
+		data := stream.engine.read(time.Now())
 		changed := stream.engine.ackAt != due
 		stream.mu.Unlock()
 		if changed {
