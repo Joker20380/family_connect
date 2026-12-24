@@ -60,4 +60,4 @@ fork, LiveKit, VPN, TUN or proxy implementation is imported.
 media server and the key frame that it knows a video by. The code and that frame are our own;
 the [notice and license](licenses/olcrtc-ghostlane.txt) (Apache-2.0) are retained all the same.
 `pion/ice/v4` and `golang.org/x/sys/unix` are now imported directly at the versions above.
-Only `cmd/mesh-speed` links the package.
+Besides `cmd/mesh-speed` the gateway and the device core link the package, through `meeting`.

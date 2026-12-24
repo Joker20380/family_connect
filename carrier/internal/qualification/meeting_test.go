@@ -2,7 +2,10 @@ package qualification
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/json"
 	"errors"
+	"io"
 	"slices"
 	"sync"
 	"testing"
@@ -11,7 +14,10 @@ import (
 	"github.com/Joker20380/family_connect/carrier/familysession"
 	"github.com/Joker20380/family_connect/carrier/gatewayruntime"
 	"github.com/Joker20380/family_connect/carrier/internal/disposable"
+	"github.com/Joker20380/family_connect/carrier/meeting"
 	"github.com/Joker20380/family_connect/carrier/meeting/meetingtest"
+	"github.com/Joker20380/family_connect/carrier/mtslink"
+	"github.com/Joker20380/family_connect/carrier/mtslink/mtslinktest"
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 	"github.com/Joker20380/family_connect/carrier/startupdiag"
 	"github.com/Joker20380/family_connect/carrier/underlay"
@@ -27,6 +33,7 @@ const (
 type waiting struct {
 	*host
 	hall *meetingtest.Hall
+	door meeting.Join // of the devices
 
 	mu    sync.Mutex
 	order *roombroker.MeetingOrder
@@ -45,11 +52,12 @@ func (gateway *waiting) wants(order *roombroker.MeetingOrder) {
 
 func waits(test *testing.T, profile []byte, order *roombroker.MeetingOrder) *waiting {
 	test.Helper()
-	gateway := &waiting{hall: meetingtest.New(), order: order}
+	hall := meetingtest.New()
+	gateway := &waiting{hall: hall, door: hall.Door(false), order: order}
 	gateway.host = prepared(test, profile)
 	gateway.veiled = true
 	gateway.extend = func(config *gatewayruntime.Config) {
-		config.Meeting = gateway.hall.Door(true)
+		config.Meeting = hall.Door(true)
 		config.Meetings = func() (*roombroker.MeetingOrder, error) {
 			gateway.mu.Lock()
 			defer gateway.mu.Unlock()
@@ -84,7 +92,7 @@ func (gateway *waiting) reach(test *testing.T, profile []byte, known *roombroker
 	}
 	test.Cleanup(func() { network.Close() })
 	device := Provider{Address: gateway.provider.Address, DialContext: network.DialContext}
-	transport := wholedevice.PacketTransport{Seed: gateway.seed(device), Dedicated: device.Gateway, Meeting: gateway.hall.Door(false), Meetings: known}
+	transport := wholedevice.PacketTransport{Seed: gateway.seed(device), Dedicated: device.Gateway, Meeting: gateway.door, Meetings: known}
 	if !telemost {
 		transport.Seed = func(_, ready context.Context, _ roombroker.Room) (familysession.PacketEndpoint, error) {
 			<-ready.Done()
@@ -275,5 +283,55 @@ func TestDeviceFailsLikeWithoutMeetingsIfNothingAnswers(test *testing.T) {
 	}
 	if result := startupdiag.Snapshot(ctx); result.Status != "FAILED" || result.Stage != "SEED_CONNECT" {
 		test.Fatal(*result)
+	}
+}
+
+// A whole session over an imitation of the real service, which passes on 16
+// Mbit/s each way, as the video of a guest.
+func TestSessionThroughMTSLink(test *testing.T) {
+	for name, media := range map[string]mtslink.Media{"TCP": {Stream: true}, "UDP": {}} {
+		test.Run(name, func(test *testing.T) {
+			test.Parallel()
+			devices, profile := disposable.Family(test, 1)
+			var names familysession.Credentials
+			if err := json.Unmarshal(profile, &names); err != nil {
+				test.Fatal(err)
+			}
+			service := mtslinktest.New(test, mtslinktest.Network{Delay: 20 * time.Millisecond, Speed: 2e6, Queue: 100 * time.Millisecond, Loss: .005})
+			config := mtslink.Config{HTTPClient: service.Client()}
+			gateway := &waiting{host: prepared(test, profile)}
+			gateway.extend = func(options *gatewayruntime.Config) {
+				options.Meeting = meeting.Door(config, names.Family, names.Gateway, true)
+				options.Meetings = func() (*roombroker.MeetingOrder, error) { return ordered(3, mtslinktest.Link), nil }
+			}
+			gateway.run(test)
+			gateway.expect(test, "meeting_entered")
+			config.Media = media
+			gateway.door = meeting.Door(config, names.Family, names.Gateway, false)
+			started := gateway.reached(test, devices[0], &roombroker.Meetings{Links: []string{mtslinktest.Link}, First: true}, false)
+			defer started.session.Close()
+			stream, err := started.session.OpenService(test.Context(), "chat-mailbox")
+			if err != nil {
+				test.Fatal(err)
+			}
+			defer stream.Reset()
+			const size = 4 << 20
+			began, sent := time.Now(), make(chan error, 1)
+			go func() {
+				_, err := io.Copy(stream, io.LimitReader(rand.Reader, size))
+				sent <- err
+			}()
+			if _, err := io.CopyN(io.Discard, stream, size); err != nil {
+				test.Fatal(err)
+			}
+			took := time.Since(began)
+			if err := <-sent; err != nil {
+				test.Fatal(err)
+			}
+			test.Logf("open after %v, %.1f Mbit/s there and back", started.took.Round(10*time.Millisecond), size*8/took.Seconds()/1e6)
+			if took > 30*time.Second {
+				test.Fatal("too slow")
+			}
+		})
 	}
 }

@@ -220,7 +220,8 @@ func (stream *Stream) wait(ctx context.Context, channel chan struct{}, send bool
 }
 
 // Meet returns when the peer has been heard. Nothing has been said to it by
-// then but that this end is there.
+// then but that this end is there. Like every other call it ends the stream if
+// its context is over first.
 func (stream *Stream) Meet(ctx context.Context) error {
 	for {
 		stream.mu.Lock()

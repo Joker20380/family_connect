@@ -26,7 +26,8 @@ const (
 type stand struct {
 	*Host
 	test *testing.T
-	hall *meetingtest.Hall
+	hall *meetingtest.Hall // unless it is elsewhere
+	door Join              // of the devices
 	stop func()
 
 	mu       sync.Mutex
@@ -51,6 +52,13 @@ func (stand *stand) seen() []string {
 	events := stand.events
 	stand.events = nil
 	return events
+}
+
+// served counts the devices that have been introduced.
+func (stand *stand) served() int {
+	stand.mu.Lock()
+	defer stand.mu.Unlock()
+	return stand.sessions
 }
 
 // introduce is what the broker does without all that has to do with trust.
@@ -92,35 +100,41 @@ func (stand *stand) introduce(ctx context.Context, endpoint familysession.Packet
 	_, _ = endpoint.Recv(ctx)
 }
 
+// open starts the gateway. It enters its meetings through a door of its own.
+func (stand *stand) open(ctx context.Context, door Join) {
+	stand.Host = NewHost(HostConfig{Join: door, Introduce: stand.introduce,
+		Order: func() (*roombroker.MeetingOrder, error) {
+			stand.mu.Lock()
+			defer stand.mu.Unlock()
+			return stand.order, stand.failure
+		},
+		Event: func(event string) {
+			stand.mu.Lock()
+			defer stand.mu.Unlock()
+			stand.events = append(stand.events, event)
+		},
+		Trouble: func(error) {
+			stand.mu.Lock()
+			defer stand.mu.Unlock()
+			stand.troubles++
+		}})
+	ctx, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		stand.Run(ctx)
+	}()
+	stand.stop = func() { cancel(); <-done }
+}
+
 // standsIn runs a gateway in virtual time.
 func standsIn(test *testing.T, run func(ctx context.Context, stand *stand), links ...string) {
 	test.Helper()
 	synctest.Test(test, func(test *testing.T) {
-		stand := &stand{test: test, hall: meetingtest.New()}
+		hall := meetingtest.New()
+		stand := &stand{test: test, hall: hall, door: hall.Door(false)}
 		stand.wants(links...)
-		stand.Host = NewHost(HostConfig{Join: stand.hall.Door(true), Introduce: stand.introduce,
-			Order: func() (*roombroker.MeetingOrder, error) {
-				stand.mu.Lock()
-				defer stand.mu.Unlock()
-				return stand.order, stand.failure
-			},
-			Event: func(event string) {
-				stand.mu.Lock()
-				defer stand.mu.Unlock()
-				stand.events = append(stand.events, event)
-			},
-			Trouble: func(error) {
-				stand.mu.Lock()
-				defer stand.mu.Unlock()
-				stand.troubles++
-			}})
-		ctx, cancel := context.WithCancel(test.Context())
-		done := make(chan struct{})
-		go func() {
-			defer close(done)
-			stand.Run(ctx)
-		}()
-		stand.stop = func() { cancel(); <-done }
+		stand.open(test.Context(), hall.Door(true))
 		defer stand.stop()
 		synctest.Wait()
 		run(test.Context(), stand)
@@ -179,7 +193,7 @@ func (stand *stand) visit(ctx context.Context, search *Search) (*device, error) 
 
 func (stand *stand) device(ctx context.Context, links ...string) *device {
 	stand.test.Helper()
-	device, err := stand.visit(ctx, NewSearch(roombroker.Meetings{Links: links}, stand.hall.Door(false)))
+	device, err := stand.visit(ctx, NewSearch(roombroker.Meetings{Links: links}, stand.door))
 	if err != nil {
 		stand.test.Fatal(err)
 	}
@@ -224,7 +238,7 @@ func TestDevicesShareAMeeting(test *testing.T) {
 		first, second := stand.device(ctx, firstLink), stand.device(ctx, firstLink)
 		stand.check(ctx, time.Second, first, second)
 		// The third one finds no place, and not even in vain a second time.
-		search := NewSearch(roombroker.Meetings{Links: []string{firstLink}}, stand.hall.Door(false))
+		search := NewSearch(roombroker.Meetings{Links: []string{firstLink}}, stand.door)
 		if _, err := stand.visit(ctx, search); err != errFullHere {
 			test.Fatal(err)
 		}
@@ -297,7 +311,7 @@ func TestSilenceBringsADeviceBack(test *testing.T) {
 		// A gateway that is deaf comes anew when it has had no device for long.
 		device.close()
 		stand.hall.Deafen(firstLink)
-		if _, err := stand.visit(ctx, NewSearch(roombroker.Meetings{Links: []string{firstLink}}, stand.hall.Door(false))); !errors.Is(err, context.DeadlineExceeded) {
+		if _, err := stand.visit(ctx, NewSearch(roombroker.Meetings{Links: []string{firstLink}}, stand.door)); !errors.Is(err, context.DeadlineExceeded) {
 			test.Fatal(err)
 		}
 		time.Sleep(hostIdle)
@@ -424,7 +438,7 @@ func TestIntroductionsAreLimited(test *testing.T) {
 		stand.silent = true
 		var visits []*Visit
 		for range introductions + 1 {
-			visit, err := NewSearch(roombroker.Meetings{Links: []string{firstLink}}, stand.hall.Door(false)).Round(ctx, ctx)
+			visit, err := NewSearch(roombroker.Meetings{Links: []string{firstLink}}, stand.door).Round(ctx, ctx)
 			if len(visits) == introductions {
 				if err == nil {
 					test.Fatal("the gateway has answered too many")

@@ -179,6 +179,48 @@ func TestOnlyThoseWithTheSecretUnderstand(test *testing.T) {
 	}
 }
 
+// One gateway may have many devices in a meeting. They do not hear each other.
+func TestDevicesHearNobodyButTheGateway(test *testing.T) {
+	service := mtslinktest.New(test, mtslinktest.Network{})
+	enter := func(own, others string) *Session {
+		session, err := Join(test.Context(), Config{Room: mtslinktest.Link, Secret: own, Others: others, HTTPClient: service.Client()})
+		if err != nil {
+			test.Fatal(err)
+		}
+		test.Cleanup(func() { session.Close() })
+		return session
+	}
+	gateway, first, second := enter("gateway", "device"), enter("device", "gateway"), enter("device", "gateway")
+	for _, device := range []*Session{first, second} {
+		meet(test, gateway, device)
+		meet(test, device, gateway)
+	}
+	for _, session := range []*Session{gateway, first, second} {
+		for len(session.arrived) != 0 {
+			<-session.arrived
+		}
+	}
+	for count := range 10 {
+		for index, device := range []*Session{first, second} {
+			if err := device.Send(0, []byte{byte(index), byte(count)}, false); err != nil {
+				test.Fatal(err)
+			}
+			if got := receive(test, gateway); !bytes.Equal(got, []byte{byte(index), byte(count)}) {
+				test.Fatal(got)
+			}
+		}
+		if err := gateway.Send(0, []byte{byte(count)}, false); err != nil {
+			test.Fatal(err)
+		}
+		for _, device := range []*Session{first, second} {
+			if got := receive(test, device); !bytes.Equal(got, []byte{byte(count)}) {
+				test.Fatal(got)
+			}
+		}
+	}
+	eventually(test, "the devices are not in one meeting", func() bool { return first.Stats().Foreign >= 10 && second.Stats().Foreign >= 10 })
+}
+
 // What the service can see of a session is a guest without a name that shows a
 // grey picture again and again.
 func TestWhatTheServiceSees(test *testing.T) {

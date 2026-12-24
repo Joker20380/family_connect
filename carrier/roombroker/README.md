@@ -67,6 +67,8 @@ All endpoints are POST JSON and require admitted device mTLS:
 
 Other bodies use `{"setup_id":"<authorization>"}`. The descriptor contains only
 `transport`, `setup_id`, `join_url`, `expires_at`. Keep it private and ephemeral.
+A device that asks for them in the [BOOT-1 exchange](../bootstrap/README.md) also gets
+`packets` and `meetings`, both of which the operator switches on.
 HTTP responses disable caching; routine events contain no device/room identifiers.
 
 After existing Family TLS admission, a small adapter sends a fresh 32-byte
