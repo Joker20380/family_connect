@@ -1,5 +1,7 @@
 # Documentation
 
+[iPhone 0.1.0 · кандидат в исходниках, не выпущен: приложение с активацией по приглашению и MESH; сборка Xcode ещё не выполнена, на iPhone не ставилось](releases/2026-12-24-ios-app.ru.md) · [сборка, подпись и приёмка](../clients/ios/README.md).
+
 [Windows 0.2.17 · кандидат в исходниках, не выпущен: HTTP/2, HTTP/3 и MESH в клиенте; проверено в Windows CI, настоящий шлюз и настоящий компьютер ещё впереди](releases/2026-12-23-windows-http-mesh.ru.md) · [MESH в Windows](windows-mesh.ru.md).
 
 [OWNER · 23 December, second successor: finite route until24December20:09:59UTC; NL2 MESH loss open](releases/2026-12-23-owner-successor-2.md).

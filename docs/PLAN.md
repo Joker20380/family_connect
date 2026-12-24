@@ -2,6 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
+**IOS-APP-20261224 — employee-requested iPhone application; SOURCE_CHECKPOINT, Xcode build pending, device NOT_RUN.**
+Dependencies met: the accepted iOS packet bridge (PR 41), `carrier/desktopmesh`, the Friends wire format. Gate for
+the merge: `iOS MESH unsigned boundary` PASS on the exact source (both targets built, closure without sing, twelve
+self-test groups in the simulator). Remaining after the merge: the HTTP/2 and HTTP/3 transport for iOS (next step of
+this task). Owner side: a paid Apple Developer team, development signing on the owner's Mac, the first
+signed-iPhone acceptance and a memory measurement of the extension; distribution beyond registered devices is a
+separate decision. Rollback is one revert; only `clients/ios`, its test and documentation change.
+[Record](releases/2026-12-24-ios-app.ru.md).
+
 **PARALLEL-ANDROID-CHECK-20261223 — employee-requested; the Android check on six emulators at the same time; CI only.**
 Gate: one complete `Client builds` with all six emulators and `android-release` PASS. Remaining after the
 merge: nothing for users. Rollback is one revert.

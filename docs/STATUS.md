@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+**24 December 01:20 UTC — IOS-APP-20261224: iPhone application 0.1.0 (3) with invitation activation and MESH, SOURCE_CHECKPOINT; Xcode build NOT_RUN yet.**
+Employee request: a version of the application for iOS; continue the existing code or rewrite it. Decision: continue.
+The tunnel core of the laboratory candidate 0.0.1 (2) is kept (packet bridge, packet tunnel provider, interface
+scoping, unsigned CI); its shell is replaced by an application an owner can use: activation by invitation code or
+link through the Friends service, a device key created once in the Keychain, a MESH session that fetches and
+stores its own access data and dials with `carrier/desktopmesh` (the path of the Linux and Windows worker), stages
+and refusal reasons in Russian. iOS ends a tunnel whose start takes over 60 seconds while a MESH start may take 150,
+so after 20 seconds the tunnel is configured and reported started with nothing passing until the session is ready.
+The laboratory start from hand-made material is removed. HTTP/2 and HTTP/3 are not in this build and are not
+offered. Source `7e6217c0`, branch `claude/project-thread-pmlp0y`. Linux: 29 bridge tests three times with the race
+detector, the iOS module closure without sing, both Swift targets type-checked against stand-in Apple modules and
+the twelve isolated self-test groups against the real Go library PASS. macOS CI NOT_RUN: GitHub had no macOS
+runner for run 51476743005 ("not acquired by Runner"), so the Xcode build and the simulator run of this code are
+unproven; the job is being retried. NOT run anywhere: a signed build, an iPhone, the system VPN, the Friends
+service, a gateway, Telemost, extension memory. No server, catalog, public file or other client changed.
+[Report, checks, limits and what an installation needs](releases/2026-12-24-ios-app.ru.md) · [Build, signing and acceptance](../clients/ios/README.md).
+
 **23 December 23:05 UTC — WIN-HTTP-MESH-20261223: Windows 0.2.17 with HTTP/2, HTTP/3 and MESH is MERGED to main; not built from main, signed or released.**
 Owner accepted PR 56 (head `18f25d28`) and approved publication to all Windows users on 24 December. Code review found
 eight reliability faults in the new modes: six fixed in source, two kept open on purpose (replacing an unreadable
