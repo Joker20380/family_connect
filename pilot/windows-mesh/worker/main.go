@@ -53,7 +53,7 @@ type plan struct {
 	Port      int      `json:"port"`      // local fixture, TCP and UDP
 	Materials string   `json:"materials"` // refuse the refresh with this code
 	Delay     int      `json:"delay_ms"`  // how long the refresh takes
-	Attempts  []string `json:"attempts"`  // per start attempt: ok, exit, hold, fail:CODE, drop:CODE
+	Attempts  []string `json:"attempts"`  // per start attempt: ok, exit, hold, fail:CODE, lose:CODE, drop:CODE
 }
 
 type attemptIDs struct {
@@ -627,6 +627,13 @@ func (w *worker) run() {
 
 func (w *worker) confirm() {
 	time.Sleep(500 * time.Millisecond)
+	if w.kind == "lose" {
+		// The session ends after its routes were acknowledged and before CONNECTED. The accepted
+		// worker reports that as FAILED with UNKNOWN, whatever closed its transport.
+		w.halt()
+		w.fail(w.code)
+		return
+	}
 	if !w.set("ROUTE_CONFIRMING", "CONNECTED") {
 		return
 	}
@@ -660,7 +667,7 @@ func (w *worker) handle(call *request) (workerReply, int) {
 		_, device, _ := derive(body.Identity)
 		step := w.steps.Attempts[min(int(body.Attempt)-1, len(w.steps.Attempts)-1)]
 		w.kind, w.code, _ = strings.Cut(step, ":")
-		if (w.kind == "fail" || w.kind == "drop") && !code.MatchString(w.code) {
+		if (w.kind == "fail" || w.kind == "lose" || w.kind == "drop") && !code.MatchString(w.code) {
 			note(w.dir, map[string]any{"mode": "session", "event": "rejected", "reason": "plan step"})
 			answer := w.reply(call.ID, false)
 			answer.Error = "START_REJECTED"

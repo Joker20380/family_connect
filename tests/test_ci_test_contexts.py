@@ -50,6 +50,19 @@ def test_umask_changes_are_isolated_without_changing_test_permissions(tmp_path):
                    umask=0o022, timeout=20)
 
 
+def test_a_long_value_does_not_become_the_name_of_a_test(tmp_path):
+    (tmp_path / 'test_names.py').write_text('import pytest\n'
+        '@pytest.mark.parametrize("body", ["short", "a" * 1000000, "b" * 1000000, b"c" * 70000])\n'
+        'def test_body(body):\n    assert body\n')
+    listing = subprocess.run([sys.executable, '-m', 'pytest', '-q', '--collect-only', '-p', 'scripts.ci_pytest_context',
+                              str(tmp_path / 'test_names.py')], cwd=android.ROOT, check=True, capture_output=True,
+                             text=True, timeout=20).stdout
+    names = [line.split('::')[1] for line in listing.splitlines() if '::' in line]
+    assert names[0] == 'test_body[short]'
+    assert [name.rsplit('-', 1)[0] for name in names[1:]] == ['test_body[body-1000000'] * 2 + ['test_body[body-70000']
+    assert len(set(names)) == 4 and max(map(len, names)) < 60
+
+
 def test_android_historical_snapshot_matches_the_committed_transition(tmp_path):
     relative = 'clients/android/app/src/main/python/fc_rns_transport.py'
     target = tmp_path / relative

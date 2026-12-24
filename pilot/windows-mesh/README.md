@@ -34,14 +34,16 @@ Files:
 - `build.ps1 -Engine <pilot/windows-tcp/build.ps1 output> -Output <fresh folder>`: builds
   the stand-in, puts the pinned Xray and the signed Wintun next to it and prints the
   SHA-256 for `-p:MeshWorkerSha256=`.
-- `session_check.py <session broker folder> <result.json>`: eleven steps through the
+- `session_check.py <session broker folder> <result.json>`: twelve steps through the
   service's pipe. Refuses to run outside GitHub Actions, with an existing service or
   store, or with MESH network settings already present.
 
 Plan steps, one per start attempt: `ok`, `exit` (the process ends after accepting the
 start, which is what the accepted worker does today when its dial is refused),
 `hold` (never gets past connecting), `fail:CODE` (reports the failure before a packet path
-exists), `drop:CODE` (reports it four seconds after the connection is established).
+exists), `lose:CODE` (reports it after the service has acknowledged its routes and before
+the connection is established; the accepted worker's code there is `UNKNOWN`),
+`drop:CODE` (reports it four seconds after the connection is established).
 `materials` refuses the access-material refresh with a code, `delay_ms` makes it slow.
 
 Before the service is involved, `clients/windows/Tests` runs the service's access-material

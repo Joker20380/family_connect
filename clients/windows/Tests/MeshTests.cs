@@ -664,6 +664,51 @@ internal static class MeshTests
         await supervisor.Run(material, default);
         Check(supervisor.Status.Detail == "WORKER_PROTOCOL_REJECTED" && platform.Workers.Count == 1, "a live worker that refuses its routes is still a protocol violation");
 
+        // What the accepted worker answers when a session ends between its packet path and CONNECTED
+        // (clients/mesh/worker/server.go): UNKNOWN, whether the transport closed after the routes were
+        // acknowledged or its own 30 seconds for the routes ran out and it refused the acknowledgement.
+        var interrupted = new (string Name, MeshWorkerReply[] Replies)[]
+        {
+            ("the transport closes while the routes are confirmed", new[] { Connecting, Packet, Confirming, Failed("UNKNOWN") }),
+            ("the worker stops waiting for the routes", new[] { Connecting, Packet, new(false, "FAILED", "ROUTE_ACK_REJECTED", null, null), Failed("UNKNOWN") })
+        };
+        foreach (var (name, replies) in interrupted)
+        {
+            (platform, native, supervisor) = Session();
+            using var cancel = new CancellationTokenSource();
+            platform.Scripts.Enqueue(worker => { foreach (var reply in replies) worker.Replies.Enqueue(reply); });
+            platform.Scripts.Enqueue(Healthy);
+            (string State, string? Error, string? Detail, string? Notice) paused = default;
+            platform.Tick = current =>
+            {
+                if (current.Workers.Count == 1 && current.Delays.Last() == 2) paused = supervisor.Status;
+                if (supervisor.Status.State == "on") cancel.Cancel();
+                return Task.CompletedTask;
+            };
+            await supervisor.Run(material, cancel.Token);
+            Check(platform.Workers.Count == 2 && paused == ("pending", "mesh-retrying", "ROUTING_INTERRUPTED", null) && supervisor.Status == ("off", null, null, null),
+                "a session lost during route setup is retried: " + name);
+        }
+        (platform, native, supervisor) = Session();
+        for (int index = 0; index < MeshSupervisor.Attempts; index++)
+            platform.Scripts.Enqueue(worker => { foreach (var reply in new[] { Connecting, Packet, Confirming, Failed("UNKNOWN") }) worker.Replies.Enqueue(reply); });
+        await supervisor.Run(material, default);
+        Check(supervisor.Status == ("off", "mesh-recovery-exhausted", "ROUTING_INTERRUPTED", null) && platform.Workers.Count == MeshSupervisor.Attempts &&
+            platform.Delays.Where(delay => delay != 1).SequenceEqual(new double[] { 2, 4, 8, 16 }), "route setup that keeps losing the session ends after the usual attempts");
+        // Outside that window an unnamed failure may be a refusal, and is not retried.
+        (platform, native, supervisor) = Session();
+        platform.Scripts.Enqueue(worker => { worker.Replies.Enqueue(Connecting); worker.Replies.Enqueue(Failed("UNKNOWN")); });
+        await supervisor.Run(material, default);
+        Check(supervisor.Status == ("off", "mesh-session-failed", "AUTH_OR_STARTUP_FAILED", null) && platform.Workers.Count == 1, "an unnamed failure before the packet path is not retried");
+        (platform, native, supervisor) = Session();
+        platform.Scripts.Enqueue(worker => { Healthy(worker); worker.Replies.Enqueue(Failed("UNKNOWN")); });
+        await supervisor.Run(material, default);
+        Check(supervisor.Status == ("off", "mesh-session-failed", "AUTH_OR_STARTUP_FAILED", null) && platform.Workers.Count == 1, "an unnamed failure of a connected session is not retried");
+        (platform, native, supervisor) = Session();
+        platform.Scripts.Enqueue(worker => { foreach (var reply in new[] { Connecting, Packet, Confirming, Failed("FAMILY_REJECTED") }) worker.Replies.Enqueue(reply); });
+        await supervisor.Run(material, default);
+        Check(supervisor.Status == ("off", "mesh-access-denied", "FAMILY_REJECTED", null) && platform.Workers.Count == 1, "a refusal during route setup is still a refusal");
+
         // The worker keeps a cooldown even for a failed fetch and answers MISSING when a refresh is not required.
         (platform, native, supervisor) = Session();
         native.Answers["refresh"] = request => request.GetProperty("required").GetBoolean() ? Reply(1, "CHALLENGE_TEMPORARY_SERVER_FAILURE", ok: false) : Reply(1, "MISSING", ok: false);
@@ -698,7 +743,8 @@ internal static class MeshTests
                 "a session that slept for an hour gets its waiting time again: " + string.Join(",", pauses));
         }
 
-        Check(MeshSupervisor.IsTransient("WORKER_EXITED") && !MeshSupervisor.IsTransient("AUTHORIZATION_REJECTED"), "transient classification");
+        Check(MeshSupervisor.IsTransient("WORKER_EXITED") && MeshSupervisor.IsTransient("ROUTING_INTERRUPTED") && !MeshSupervisor.IsTransient("AUTHORIZATION_REJECTED") &&
+            !MeshSupervisor.IsTransient("AUTH_OR_STARTUP_FAILED") && !MeshSupervisor.IsTransient("UNKNOWN"), "transient classification");
     }
 
     // The real worker: only actions that need no network and change nothing on the computer.
@@ -845,6 +891,104 @@ internal static class MeshTests
         string output = process.StandardOutput.ReadToEnd().Trim();
         process.WaitForExit();
         return process.ExitCode == 0 ? output : $"failed with {process.ExitCode}: {output} {failure.Result.Trim()}";
+    }
+
+    // The "cleanup" of MeshNetwork.ps1 with the Windows network cmdlets replaced by functions, so
+    // that an adapter which Windows removes in the middle of it can be played out. The script is
+    // started the way the service starts it: one encoded command, the request on its input.
+    static async Task Cleanup()
+    {
+        string? shell = OperatingSystem.IsWindows()
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe")
+            : Environment.GetEnvironmentVariable("FC_TEST_POWERSHELL");
+        if (string.IsNullOrEmpty(shell))
+        {
+            Console.WriteLine("SKIP MESH network cleanup script (no PowerShell on this host; FC_TEST_POWERSHELL names one).");
+            return;
+        }
+        string script = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "MeshNetwork.ps1"));
+        // found: how many lookups still list the adapter (-1: it stays). fault: the cmdlet that fails
+        // the way a cmdlet does when its interface is gone. rules: the DNS rule under the client's name.
+        async Task<(int Exit, string Output, string[] Calls, string Errors)> Play(int found, string fault, string rules)
+        {
+            string replaced = "$ProgressPreference='SilentlyContinue';$global:found=" + found + ";$global:fault='" + fault + "';$global:rules='" + rules + "';$global:looked=0\n" + """
+                function Note($text){[Console]::Error.WriteLine('CALL '+$text)}
+                function Get-NetAdapter{$global:looked++;if($global:found -lt 0 -or $global:looked -le $global:found){[pscustomobject]@{Name='fcmesh0';ifIndex=77}}}
+                function Get-DnsClientNrptRule{
+                 if($global:rules -eq 'own'){[pscustomobject]@{Name='{own}';DisplayName='FamilyConnect MESH fcmesh0';Namespace=@('.fcmesh-ci.invalid');NameServers=@('198.18.0.1')}}
+                 if($global:rules -eq 'foreign'){[pscustomobject]@{Name='{foreign}';DisplayName='FamilyConnect MESH fcmesh0';Namespace=@('.');NameServers=@('198.18.0.1')}}
+                 [pscustomobject]@{Name='{other}';DisplayName='Another product';Namespace=@('.corp');NameServers=@('10.0.0.1')}
+                }
+                function Remove-DnsClientNrptRule{param($Name) Note ('Remove-DnsClientNrptRule '+$Name)}
+                function Get-NetRoute{param($InterfaceIndex,$DestinationPrefix) [pscustomobject]@{InterfaceIndex=$InterfaceIndex;DestinationPrefix=$DestinationPrefix}}
+                function Remove-NetRoute{process{Note ('Remove-NetRoute '+$_.InterfaceIndex+' '+$_.DestinationPrefix);if($global:fault -eq 'Remove-NetRoute'){Write-Error 'REPLACEDFAULT'}}}
+                function Get-NetIPAddress{param($InterfaceIndex) foreach($address in '10.79.1.2','fd79:fc:1::2','fe80::77'){[pscustomobject]@{InterfaceIndex=$InterfaceIndex;IPAddress=$address}}}
+                function Remove-NetIPAddress{process{Note ('Remove-NetIPAddress '+$_.IPAddress);if($global:fault -eq 'Remove-NetIPAddress'){Write-Error 'REPLACEDFAULT'}}}
+                function Set-DnsClientServerAddress{param($InterfaceIndex,[switch]$ResetServerAddresses) Note ('Set-DnsClientServerAddress '+$InterfaceIndex+' '+$ResetServerAddresses);if($global:fault -eq 'Set-DnsClientServerAddress'){Write-Error 'REPLACEDFAULT'}}
+
+                """;
+            var info = new ProcessStartInfo(shell)
+            {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
+            };
+            foreach (var argument in new[] { "-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(replaced + script)) })
+                info.ArgumentList.Add(argument);
+            // A PowerShell 7 parent leaves its module path in the environment; Windows PowerShell needs its own.
+            if (OperatingSystem.IsWindows()) info.Environment.Remove("PSModulePath");
+            using var process = Process.Start(info) ?? throw new IOException("powershell start");
+            try
+            {
+                var output = process.StandardOutput.ReadToEndAsync();
+                var errors = process.StandardError.ReadToEndAsync();
+                await process.StandardInput.WriteAsync("{\"operation\":\"cleanup\",\"test\":true}");
+                process.StandardInput.Close();
+                using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+                await process.WaitForExitAsync(limit.Token);
+                string text = await errors;
+                var calls = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(line => line.StartsWith("CALL ", StringComparison.Ordinal)).Select(line => line[5..]).ToArray();
+                return (process.ExitCode, (await output).Trim(), calls, text);
+            }
+            finally
+            {
+                if (!process.HasExited) { process.Kill(true); process.WaitForExit(10000); }
+            }
+        }
+        const string Rule = "Remove-DnsClientNrptRule {own}", Route4 = "Remove-NetRoute 77 198.18.0.1/32", Route6 = "Remove-NetRoute 77 fd79:fc:1::1/128",
+            Address4 = "Remove-NetIPAddress 10.79.1.2", Address6 = "Remove-NetIPAddress fd79:fc:1::2", Dns = "Set-DnsClientServerAddress 77 True", Clean = "{\"clean\":true}";
+        // Two of these wait out the script's 15 seconds for the adapter, so they all run at once.
+        var gone = Play(0, "", "none");
+        var leaves = Play(3, "", "own");
+        var route = Play(1, "Remove-NetRoute", "own");
+        var address = Play(1, "Remove-NetIPAddress", "own");
+        var servers = Play(1, "Set-DnsClientServerAddress", "own");
+        var stuck = Play(-1, "Remove-NetRoute", "own");
+        var stays = Play(-1, "", "own");
+        var foreign = Play(0, "", "foreign");
+        int before = checks;
+        string Seen((int Exit, string Output, string[] Calls, string Errors) result) => $"exit {result.Exit}, output [{result.Output}], calls [{string.Join("; ", result.Calls)}], errors [{result.Errors.Trim()}]";
+        var played = await gone;
+        Check(played.Exit == 0 && played.Output == Clean && played.Calls.Length == 0, "nothing to clean is clean: " + Seen(played));
+        played = await leaves;
+        Check(played.Exit == 0 && played.Output == Clean && played.Calls.SequenceEqual(new[] { Rule, Route4, Route6, Address4, Address6, Dns }),
+            "an adapter that leaves once the worker has stopped is cleaned of exactly the client's settings: " + Seen(played));
+        played = await route;
+        Check(played.Exit == 0 && played.Output == Clean && played.Calls.SequenceEqual(new[] { Rule, Route4 }), "an adapter that disappears while a route is removed is clean: " + Seen(played));
+        played = await address;
+        Check(played.Exit == 0 && played.Output == Clean && played.Calls.SequenceEqual(new[] { Rule, Route4, Route6, Address4 }), "an adapter that disappears while an address is removed is clean: " + Seen(played));
+        played = await servers;
+        Check(played.Exit == 0 && played.Output == Clean && played.Calls.SequenceEqual(new[] { Rule, Route4, Route6, Address4, Address6, Dns }),
+            "an adapter that disappears before its DNS servers are reset is clean: " + Seen(played));
+        played = await stuck;
+        // The script ends with the failed step's own error, not with the general "adapter remains".
+        Check(played.Exit != 0 && !played.Output.Contains("clean", StringComparison.Ordinal) && played.Errors.Contains("REPLACEDFAULT", StringComparison.Ordinal) &&
+            played.Calls.SequenceEqual(new[] { Rule, Route4 }), "a step that fails on an adapter that stays is reported under its own error: " + Seen(played));
+        played = await stays;
+        Check(played.Exit != 0 && !played.Output.Contains("clean", StringComparison.Ordinal) && played.Errors.Contains("adapter remains", StringComparison.Ordinal) &&
+            played.Calls.SequenceEqual(new[] { Rule, Route4, Route6, Address4, Address6, Dns }), "an adapter that stays is not reported as clean: " + Seen(played));
+        played = await foreign;
+        Check(played.Exit != 0 && !played.Output.Contains("clean", StringComparison.Ordinal) && played.Errors.Contains("ownership conflict", StringComparison.Ordinal) && played.Calls.Length == 0,
+            "a DNS rule under the client's name that is not its own is left alone and reported: " + Seen(played));
+        Console.WriteLine($"MESH network cleanup script: {checks - before} checks with replaced cmdlets passed.");
     }
 
     // The Windows session pilot replaces the worker by a stand-in (pilot/windows-mesh/worker).
@@ -1041,6 +1185,7 @@ internal static class MeshTests
         var executable = Environment.GetEnvironmentVariable("FC_MESH_WORKER");
         if (!string.IsNullOrEmpty(executable)) await Conformance(executable);
         else Console.WriteLine("MESH worker wire conformance skipped: FC_MESH_WORKER is not set.");
+        await Cleanup();
         var standIn = Environment.GetEnvironmentVariable("FC_MESH_STAND_IN");
         if (!string.IsNullOrEmpty(standIn)) await StandIn(standIn);
     }

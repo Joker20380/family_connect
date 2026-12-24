@@ -32,7 +32,7 @@ renaming it or its event IDs is not necessary for this product change.
   video frame of its own, repeats only lost ones and finds the speed of the path. Both
   ends use it when the gateway's operator has switched it on (`mesh-packets`) and the
   device can follow; otherwise ReliableStream carries the session as before.
-  [`cmd/mesh-speed`](cmd/mesh-speed) compares both in a real room.
+  [`cmd/mesh-speed`](cmd/mesh-speed) compares both in real rooms, also over three at once.
   [Details](../docs/releases/2026-12-24-mesh-packets.ru.md).
 - **Lifecycle:** ordinary activation retains Device Identity; existing readiness
   fetch/cache validates material; bootstrap obtains the dedicated descriptor;

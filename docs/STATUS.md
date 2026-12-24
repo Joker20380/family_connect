@@ -1,15 +1,22 @@
 # Текущее состояние / Current state
 
-**24 December 01:40UTC — MESH-PACKETS-20261224: MESH repeats only the lost packet and finds the speed of the network, SOURCE + LOCAL STAND only, OFF.**
+**24 December 02:30UTC — MESH-PACKETS-20261224: MESH repeats only the lost packet and finds the speed of the network, SOURCE + LOCAL STAND only, OFF.**
 Until now one lost packet repeated a block of fifteen, blocks left in bursts that the service drops, the amount on its
 way was fixed, and one download waited for credit every 64 or 128KB. Now each packet is a frame of its own, leaves
 evenly paced and is repeated alone, and windows grow up to 1MB within 8MB for the whole phone. On a local copy of
-Telemost that lets through 16Mbit/s with a round trip of 150ms, one download makes 7.2 instead of 1.1Mbit/s at 1% loss
-and 4.6 at 10%, where the old way breaks off; an outage of eight seconds is survived. The gateway decides: without the
+Telemost that lets through 16Mbit/s with a round trip of 150ms, one download makes 6.4 instead of 1.1Mbit/s at 1% loss
+and 5.5 at 10%, where the old way breaks off; an outage of eight seconds is survived. The gateway decides: without the
 file `mesh-packets` nothing changes, old and new versions work in every pair, and a phone whose first minute fails
 returns to the old way for ten minutes. A phone no longer waits up to ten seconds for a silent name server between the
-two rooms. The real service is not measured; `mesh-speed` compares five variants in five minutes on a gateway host. No
-version, server or build changed. [Causes, figures, switch and rollback](releases/2026-12-24-mesh-packets.ru.md).
+two rooms. The real service is not measured; `mesh-speed` compares six variants in six minutes on a gateway host, one of
+them with three rooms at once, which make 30–36 instead of 14Mbit/s on the copy. No version, server or build changed.
+[Causes, figures, switch and rollback](releases/2026-12-24-mesh-packets.ru.md).
+
+**24 December 01:50UTC — CI-SHORT-NAMES-20261224: the failover check no longer needs half an hour to print one line, CI only.**
+One test was named after its data, a million letters. `docker build` printed that line for up to thirty minutes, while
+the tests themselves need twelve, and hid everything after it. The data of a test is now named by size and digest when
+it is longer than 200 characters. The same tests run. Application, servers, versions and signing are unchanged.
+[Record](releases/2026-12-23-parallel-android-check.ru.md).
 
 **23 December 23:50UTC — MESH-PRIVACY-20261223: the conference service can no longer read whose call it is, SOURCE + LOCAL STAND only.**
 The content of MESH was always inside TLS, but participants were called "Family …", tracks began with
@@ -28,6 +35,14 @@ Owner accepted PR 56 (head `18f25d28`) and approved publication to all Windows u
 eight reliability faults in the new modes: six fixed in source, two kept open on purpose (replacing an unreadable
 HTTP profile or MESH access cache would drop rollback protection); none is a security fault or changes AWG, TCP or Auto. Before
 publication: Client builds on the merge commit, the downloaded installer checked, release `windows-v0.2.17`, catalog 13.
+Publication is ON HOLD: on 23 December 23:55 UTC the employee's thread was told not to publish 0.2.17. The reason and the
+end of the hold are the owner's to record here; nothing is published until then.
+Follow-up 24 December, source `85227118`: the fix of finding 1 did not retry with the accepted worker, which answers
+`UNKNOWN` when a session ends while its routes are being set; that window now retries as `ROUTING_INTERRUPTED`. Fixes 4, 5
+and 8 got the tests they lacked: two HTTP/3 steps in the session pilot (return to HTTP/3 after one attempt without
+traffic, HTTP/2 after two, country after the fallback) and the MESH cleanup script with replaced cmdlets. Windows CI
+PASS: MESH pilot 12/12 (51471970580), TCP pilot with six HTTP steps (51471970375), Client builds (51471970274). Not run
+for it: a real gateway, the real worker's own session, a real computer.
 Employee request: rework the Windows client, HTTP protocols and MESH first. Exact source `ffd5cb06`, branch
 `claude/project-thread-03k9f6`, PR 56. Signed activation version 3 with one protected slot
 per user for HTTP/2 and one for HTTP/3, and a fallback from HTTP/3 to HTTP/2. The LocalSystem service runs the
