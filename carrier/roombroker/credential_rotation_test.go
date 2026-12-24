@@ -167,6 +167,13 @@ func replaceRotationProfile(test *testing.T, path string, credentials familysess
 
 func openRotationPair(test *testing.T, ctx context.Context, clientRaw, serverRaw []byte) (*familysession.Session, *familysession.Session) {
 	test.Helper()
+	return openPair(test, ctx, clientRaw, serverRaw, func(ctx context.Context, pipe packets, raw []byte, server bool) (*familysession.Session, error) {
+		return familysession.Open(ctx, pipe, raw, server)
+	})
+}
+
+func openPair(test *testing.T, ctx context.Context, clientRaw, serverRaw []byte, open func(context.Context, packets, []byte, bool) (*familysession.Session, error)) (*familysession.Session, *familysession.Session) {
+	test.Helper()
 	forward, reverse := make(chan []byte, 256), make(chan []byte, 256)
 	stopped, once := make(chan struct{}), new(sync.Once)
 	clientPipe, serverPipe := packets{reverse, forward, stopped, once}, packets{forward, reverse, stopped, once}
@@ -177,10 +184,10 @@ func openRotationPair(test *testing.T, ctx context.Context, clientRaw, serverRaw
 	}
 	ready := make(chan result, 1)
 	go func() {
-		session, err := familysession.Open(ctx, serverPipe, serverRaw, true)
+		session, err := open(ctx, serverPipe, serverRaw, true)
 		ready <- result{session, err}
 	}()
-	client, err := familysession.Open(ctx, clientPipe, clientRaw, false)
+	client, err := open(ctx, clientPipe, clientRaw, false)
 	if err != nil {
 		test.Fatal(err)
 	}

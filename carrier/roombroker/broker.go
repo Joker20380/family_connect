@@ -39,6 +39,8 @@ type Descriptor struct {
 	SetupID   string    `json:"setup_id"`
 	JoinURL   string    `json:"join_url"`
 	ExpiresAt time.Time `json:"expires_at"`
+	// Packets is only for a device that has said that it can follow it.
+	Packets *PacketPlan `json:"packets,omitempty"`
 	// Veiled is set by a device that got the descriptor under the veil, so
 	// that both ends know what the other can do in the dedicated room.
 	Veiled bool `json:"-"`
@@ -46,13 +48,16 @@ type Descriptor struct {
 
 // Room is the dedicated room as the device joins it.
 func (descriptor Descriptor) Room() Room {
-	return dedicatedRoom(Room{JoinURL: descriptor.JoinURL}, descriptor.SetupID, descriptor.Veiled)
+	return dedicatedRoom(Room{JoinURL: descriptor.JoinURL}, descriptor.SetupID, descriptor.Veiled, descriptor.Packets)
 }
 
 // dedicatedRoom adds the secret that the setup id is: only the two ends of the
-// protected exchange have ever seen it.
-func dedicatedRoom(room Room, setupID string, veiled bool) Room {
-	if veiled {
+// protected exchange have ever seen it. Packets have one of their own, so that
+// they can never be taken for messages.
+func dedicatedRoom(room Room, setupID string, veiled bool, packets *PacketPlan) Room {
+	if packets != nil {
+		room.Secret, room.Packets = veil.Secret("dedicated-packets", setupID), packets
+	} else if veiled {
 		room.Secret = veil.Secret("dedicated", setupID)
 	}
 	return room
@@ -386,8 +391,12 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 	}
 	broker.transition(current, Created)
 	broker.transition(current, GatewayJoining)
+	var packets *PacketPlan
+	if planner, ok := broker.gateway.(PacketPlanner); ok && TakesPackets(ctx) {
+		packets = planner.PacketPlan(current.identity)
+	}
 	ready, cancel := context.WithTimeout(current.ctx, broker.limits.Ready)
-	gateway, err := broker.gateway.Start(current.ctx, ready, dedicatedRoom(room, id, veiled(ctx)), id, current.identity)
+	gateway, err := broker.gateway.Start(current.ctx, ready, dedicatedRoom(room, id, veiled(ctx), packets), id, current.identity)
 	readyErr := ready.Err()
 	cancel()
 	if err != nil || readyErr != nil || gateway == nil {
@@ -416,7 +425,7 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 	current.state = Ready
 	broker.emit(current, Ready, "")
 	current.deadline = time.Now().Add(broker.limits.Unused)
-	descriptor := Descriptor{Transport: "telemost-webrtc", SetupID: id, JoinURL: room.JoinURL, ExpiresAt: current.deadline}
+	descriptor := Descriptor{Transport: "telemost-webrtc", SetupID: id, JoinURL: room.JoinURL, ExpiresAt: current.deadline, Packets: packets}
 	current.state = ClientIssued
 	broker.emit(current, ClientIssued, "")
 	broker.unlock()

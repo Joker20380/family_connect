@@ -11,8 +11,11 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
+	"fmt"
 	"io"
 	"net"
+	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -27,10 +30,20 @@ const MaxPayload = 65536
 
 var ErrRejected = errors.New("family session rejected")
 
+// ErrInterrupted wraps what cut an opening off before the two ends knew each
+// other: the connection, the room or the time was gone. Nobody was refused.
+var ErrInterrupted = errors.New("family session interrupted")
+
 type PacketEndpoint interface {
 	SendContext(context.Context, []byte) error
 	Recv(context.Context) ([]byte, error)
 	Close() error
+}
+
+// ReliableEndpoint keeps the order of what it carries and repeats what was lost.
+type ReliableEndpoint interface {
+	PacketEndpoint
+	Stats() reliablestream.Stats
 }
 
 type Credentials struct {
@@ -45,14 +58,24 @@ type Credentials struct {
 }
 
 func Configuration(raw []byte, server bool) (*tls.Config, time.Time, error) {
-	return configuration(raw, server, false)
+	return configuration(raw, server, Protocol)
 }
 
 func MuxConfiguration(raw []byte, server, credit128 bool) (*tls.Config, time.Time, error) {
-	return configuration(raw, server, credit128)
+	if credit128 {
+		return configuration(raw, server, MuxCredit128Protocol, Protocol)
+	}
+	return configuration(raw, server, Protocol)
 }
 
-func configuration(raw []byte, server, credit128 bool) (*tls.Config, time.Time, error) {
+// SessionConfiguration checks a session that is already open, whichever protocol
+// its Mux has.
+func SessionConfiguration(raw []byte, server bool) (*tls.Config, time.Time, error) {
+	return configuration(raw, server, MuxWideProtocol, MuxCredit128Protocol, Protocol)
+}
+
+// configuration accepts the given protocols, the best one first.
+func configuration(raw []byte, server bool, protocols ...string) (*tls.Config, time.Time, error) {
 	if len(raw) > 48<<10 {
 		return nil, time.Time{}, ErrRejected
 	}
@@ -96,17 +119,14 @@ func configuration(raw []byte, server, credit128 bool) (*tls.Config, time.Time, 
 	config := &tls.Config{
 		MinVersion: tls.VersionTLS13, MaxVersion: tls.VersionTLS13,
 		Certificates: []tls.Certificate{identity}, RootCAs: roots, ClientCAs: roots,
-		ServerName: "gateway.family-connect.test", NextProtos: []string{Protocol},
+		ServerName: "gateway.family-connect.test", NextProtos: protocols,
 		SessionTicketsDisabled: true,
 	}
 	if server {
 		config.ClientAuth = tls.RequireAndVerifyClientCert
 	}
-	if credit128 {
-		config.NextProtos = []string{MuxCredit128Protocol, Protocol}
-	}
 	config.VerifyConnection = func(state tls.ConnectionState) error {
-		allowed := state.NegotiatedProtocol == Protocol || credit128 && state.NegotiatedProtocol == MuxCredit128Protocol
+		allowed := slices.Contains(protocols, state.NegotiatedProtocol)
 		if state.Version != tls.VersionTLS13 || !allowed || state.DidResume || len(state.PeerCertificates) != 1 || len(state.VerifiedChains) == 0 {
 			return ErrRejected
 		}
@@ -251,7 +271,7 @@ type Session struct {
 	recvSequence uint64
 	sendMu       sync.Mutex
 	recvMu       sync.Mutex
-	reliable     *reliablestream.Stream
+	reliable     ReliableEndpoint
 	claimMu      sync.Mutex
 	tcpClaimed   bool
 	server       bool
@@ -292,8 +312,20 @@ func OpenMuxReliable(ctx context.Context, endpoint PacketEndpoint, raw []byte, s
 	return openReliable(ctx, endpoint, raw, server, reliability, credit128)
 }
 
+// OpenMuxStream opens a session for a Mux over an endpoint that needs no
+// reliablestream. Both ends know from before that the other one can do it. The
+// endpoint is closed if that fails.
+func OpenMuxStream(ctx context.Context, endpoint ReliableEndpoint, raw []byte, server bool) (*Session, error) {
+	config, expiry, err := configuration(raw, server, MuxWideProtocol)
+	if err != nil {
+		endpoint.Close()
+		return nil, err
+	}
+	return secure(ctx, endpoint, raw, server, config, expiry)
+}
+
 func openReliable(ctx context.Context, endpoint PacketEndpoint, raw []byte, server bool, reliability reliablestream.Config, credit128 bool) (*Session, error) {
-	config, expiry, err := configuration(raw, server, credit128)
+	config, expiry, err := MuxConfiguration(raw, server, credit128)
 	if err != nil {
 		return nil, err
 	}
@@ -301,6 +333,10 @@ func openReliable(ctx context.Context, endpoint PacketEndpoint, raw []byte, serv
 	if err != nil {
 		return nil, err
 	}
+	return secure(ctx, reliable, raw, server, config, expiry)
+}
+
+func secure(ctx context.Context, reliable ReliableEndpoint, raw []byte, server bool, config *tls.Config, expiry time.Time) (*Session, error) {
 	transport := bridge(ctx, reliable)
 	var connection *tls.Conn
 	if server {
@@ -309,11 +345,11 @@ func openReliable(ctx context.Context, endpoint PacketEndpoint, raw []byte, serv
 		connection = tls.Client(transport, config)
 	}
 	handshakeContext, cancel := context.WithTimeout(ctx, 30*time.Second)
-	err = connection.HandshakeContext(handshakeContext)
+	err := connection.HandshakeContext(handshakeContext)
 	cancel()
 	if err != nil {
 		transport.Close()
-		return nil, ErrRejected
+		return nil, openingFailure(err)
 	}
 	expiry = minTime(expiry, connection.ConnectionState().PeerCertificates[0].NotAfter)
 	state, err := initialRenewalState(raw, connection.ConnectionState())
@@ -322,6 +358,17 @@ func openReliable(ctx context.Context, endpoint PacketEndpoint, raw []byte, serv
 		return nil, ErrRejected
 	}
 	return &Session{connection: connection, stream: transport, expiry: expiry, renewal: state, reliable: reliable, server: server, trace: sessiontrace.From(ctx)}, nil
+}
+
+// openingFailure tells a connection that was cut off from a peer that was
+// refused, which every other error of the handshake is.
+func openingFailure(err error) error {
+	for _, cut := range []error{context.Canceled, context.DeadlineExceeded, os.ErrDeadlineExceeded, io.EOF, io.ErrUnexpectedEOF, io.ErrClosedPipe} {
+		if errors.Is(err, cut) {
+			return fmt.Errorf("%w: %w", ErrInterrupted, err)
+		}
+	}
+	return ErrRejected
 }
 
 func (session *Session) ReliabilityStats() reliablestream.Stats { return session.reliable.Stats() }
@@ -342,10 +389,14 @@ func (session *Session) SendContext(ctx context.Context, payload []byte) (failur
 	defer func() { traceFailure(ctx, session.trace, failure) }()
 	session.sendMu.Lock()
 	defer session.sendMu.Unlock()
-	if len(payload) > MaxPayload || session.sendSequence == ^uint64(0) || !session.beginSecurityIO(ctx, true) {
+	err := ErrRejected
+	if len(payload) <= MaxPayload && session.sendSequence != ^uint64(0) {
+		err = session.beginSecurityIO(ctx, true)
+	}
+	if err != nil {
 		session.traceStop(ctx, "FAMILY_CONTRACT")
 		session.stream.stop()
-		return ErrRejected
+		return err
 	}
 	defer session.endSecurityIO(true)
 	stop := context.AfterFunc(ctx, func() { session.traceStop(ctx, "FAMILY_CONTEXT"); session.stream.stop() })
@@ -367,11 +418,15 @@ func (session *Session) Recv(ctx context.Context) (data []byte, failure error) {
 	defer func() { traceFailure(ctx, session.trace, failure) }()
 	session.recvMu.Lock()
 	defer session.recvMu.Unlock()
-	if session.recvSequence == ^uint64(0) || !session.beginSecurityIO(ctx, false) {
-		observeReceive(ctx, ErrRejected)
+	err := ErrRejected
+	if session.recvSequence != ^uint64(0) {
+		err = session.beginSecurityIO(ctx, false)
+	}
+	if err != nil {
+		observeReceive(ctx, err)
 		session.traceStop(ctx, "FAMILY_CONTRACT")
 		session.stream.stop()
-		return nil, ErrRejected
+		return nil, err
 	}
 	defer session.endSecurityIO(false)
 	stop := context.AfterFunc(ctx, func() { session.traceStop(ctx, "FAMILY_CONTEXT"); session.stream.stop() })

@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-INTERRUPTIONS-20261224 — employee-requested; a cut MESH connection is repeated instead of being told as a refusal; SOURCE only.**
+Dependencies met: the second server (MESH-SECOND-SERVER-20261224), which takes over a cut start at once. Gate: Go and
+JVM tests, complete `Client builds` PASS. Remaining: a build after 132 by the release owner and one check on a phone
+whose networks are switched off for a few seconds during a MESH start. Rollback is one revert, the servers are not
+involved. [Record](releases/2026-12-24-mesh-interruptions.ru.md).
+
 **MESH-SECOND-SERVER-20261224 — employee-requested; MESH on Android goes on to the other Dutch server; SOURCE only.**
 Dependencies met: both servers accept MESH and the phone may ask for the settings of either. Gate: JVM tests, the main
 screen on the emulators, complete `Client builds` PASS. Remaining: a build after 132 by the release owner and one check
@@ -174,6 +180,14 @@ each with a page opened at once, the same in MESH, and one start where AWG is bl
 catalog change. Rollback is the previous application build. Open after this task: where AWG and TCP are
 blocked, Auto begins MESH only after about 30 seconds, because each of them is tried for twelve.
 [Causes, figures and phone check](releases/2026-12-23-auto-waiting-dns.ru.md).
+
+**MESH-PACKETS-20261224 — employee-requested; single packets and a speed that MESH finds by itself; SOURCE_CHECKPOINT, switched OFF, rollout NOT_STARTED.**
+Depends on MESH-PRIVACY-20261223, whose sealed rooms carry the agreement. Next, each with its own gate and owner
+decision: `mesh-speed` on a gateway host against the real service, which chooses the variant; a gateway build with
+re-pinned sources on one node and an application build; `mesh-packets` for one test device, then for all. The
+diagnostics server needs no change. Rollback is removing the file. Then, as a separate change, several rooms at once
+for one phone, because the service limits each video; `mesh-speed` measures three already. [Causes, figures, switch and
+rollback](releases/2026-12-24-mesh-packets.ru.md).
 
 **MESH-PRIVACY-20261223 — employee-requested; names and service data of MESH hidden from the conference service; SOURCE_CHECKPOINT, rollout NOT_STARTED.**
 Next, each with its own gate and owner decision: review; the gateway and `cold-provision-entry` with

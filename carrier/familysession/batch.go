@@ -28,10 +28,14 @@ func (session *Session) SendBatchContext(ctx context.Context, payloads [][]byte)
 		}
 		size += BatchMessageHeaderSize + len(payload)
 	}
-	if !valid || !session.beginSecurityIO(ctx, true) {
+	err := ErrRejected
+	if valid {
+		err = session.beginSecurityIO(ctx, true)
+	}
+	if err != nil {
 		session.traceStop(ctx, "FAMILY_CONTRACT")
 		session.stream.stop()
-		return ErrRejected
+		return err
 	}
 	defer session.endSecurityIO(true)
 	stop := context.AfterFunc(ctx, func() { session.traceStop(ctx, "FAMILY_CONTEXT"); session.stream.stop() })

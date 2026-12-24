@@ -3,6 +3,8 @@ package tcpforward
 import (
 	"encoding/binary"
 	"errors"
+
+	"github.com/Joker20380/family_connect/carrier/familysession"
 )
 
 const MuxWindow = 64 << 10
@@ -14,6 +16,10 @@ const muxDNSQuery byte = 9
 const muxDNSResponse byte = 10
 const muxDNSError byte = 11
 const muxDNSCancel byte = 12
+
+// muxBlocked says that a stream has more to send than its window allows. Only
+// a session with wide windows knows it.
+const muxBlocked byte = 13
 const MuxMaxDNS = 16
 const MuxMaxDNSMessage = 4096
 
@@ -42,7 +48,7 @@ func decodeMux(encoded []byte) (muxFrame, error) {
 
 func decodeMuxWindow(encoded []byte, window int) (muxFrame, error) {
 	var frame muxFrame
-	if window != MuxWindow && window != 131072 {
+	if window != MuxWindow && window != 131072 && window != familysession.MuxWideWindow {
 		return frame, ErrProtocol
 	}
 	if len(encoded) < headerSize || len(encoded) > headerSize+MaxData || encoded[0] != 2 || binary.BigEndian.Uint32(encoded[6:10]) != uint32(len(encoded)-headerSize) {
@@ -63,6 +69,10 @@ func decodeMuxWindow(encoded []byte, window int) (muxFrame, error) {
 		return frame, ErrProtocol
 	}
 	switch frame.kind {
+	case muxBlocked:
+		if window != familysession.MuxWideWindow || len(frame.payload) != 0 {
+			return frame, ErrProtocol
+		}
 	case openFrame, openError:
 		if len(frame.payload) == 0 || len(frame.payload) > 512 {
 			return frame, ErrProtocol

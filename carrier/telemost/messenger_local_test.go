@@ -24,7 +24,7 @@ func messengerPeer(test *testing.T, ctx context.Context) (*Session, *webrtc.Peer
 		test.Fatal(err)
 	}
 	test.Cleanup(func() { session.Close() })
-	api, err := diagnosticWebRTCAPI(nil, nil)
+	api, err := diagnosticWebRTCAPI(context.Background(), nil, nil)
 	if err != nil {
 		test.Fatal(err)
 	}

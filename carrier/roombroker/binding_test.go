@@ -5,8 +5,11 @@ import (
 	"crypto/ed25519"
 	"crypto/tls"
 	"encoding/json"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -42,19 +45,75 @@ func (pipe packets) Recv(ctx context.Context) ([]byte, error) {
 	}
 }
 
-func TestBoundSetupOverExistingFamilyTLS(t *testing.T) {
+func bindingProfiles(t *testing.T) (client, server []byte) {
+	t.Helper()
 	directory := os.Getenv("FC_FAMILY_TEST_FIXTURES")
 	if directory == "" {
 		t.Skip("requires disposable ProductStore profiles")
 	}
-	clientRaw, err := os.ReadFile(filepath.Join(directory, "valid.json"))
+	client, err := os.ReadFile(filepath.Join(directory, "valid.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	serverRaw, err := os.ReadFile(filepath.Join(directory, "gateway.json"))
+	server, err = os.ReadFile(filepath.Join(directory, "gateway.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	return client, server
+}
+
+func TestBindingTellsACutConnectionFromARefusal(t *testing.T) {
+	clientRaw, serverRaw := bindingProfiles(t)
+	say := func(ctx context.Context, session *familysession.Session, words ...string) {
+		for _, word := range words {
+			if session.SendContext(ctx, []byte(word)) != nil {
+				return
+			}
+			session.Recv(ctx)
+		}
+	}
+	nonce := strings.Repeat("n", 32)
+	for _, item := range []struct {
+		name  string
+		words []string
+		cut   bool
+	}{
+		{"gone at once", nil, true},
+		{"gone after the proof", []string{nonce}, true},
+		{"not a nonce", []string{"short"}, false},
+		{"not the end of a binding", []string{nonce, "another word"}, false},
+	} {
+		t.Run(item.name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			incoming, outgoing, stop, once := make(chan []byte, 256), make(chan []byte, 256), make(chan struct{}), new(sync.Once)
+			phone, gateway := packets{incoming, outgoing, stop, once}, packets{outgoing, incoming, stop, once}
+			defer phone.Close()
+			finished := make(chan struct{})
+			go func() {
+				defer close(finished)
+				if secured, err := familysession.Open(ctx, gateway, serverRaw, true); err == nil {
+					say(ctx, secured, item.words...)
+					secured.Close()
+				}
+			}()
+			secured, err := familysession.Open(ctx, phone, clientRaw, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = BindClient(ctx, secured, Descriptor{SetupID: "setup"}, clientRaw)
+			secured.Close()
+			<-finished
+			refused := errors.Is(err, Code("binding_rejected"))
+			if err == nil || refused == item.cut || item.cut && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrClosedPipe) {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestBoundSetupOverExistingFamilyTLS(t *testing.T) {
+	clientRaw, serverRaw := bindingProfiles(t)
 	var credentials familysession.Credentials
 	if json.Unmarshal(clientRaw, &credentials) != nil {
 		t.Fatal("credentials")

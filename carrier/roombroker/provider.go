@@ -24,11 +24,12 @@ func (code Code) Error() string { return "room broker: " + string(code) }
 
 // Room is a conference to meet in. Secret is what both ends know about it and
 // the service does not; empty keeps the messages in the open format of versions
-// before the veil.
+// before the veil. Packets is there if both ends agreed to do without messages.
 type Room struct {
 	ID      string
 	JoinURL string
-	Secret  string `json:"-"`
+	Secret  string      `json:"-"`
+	Packets *PacketPlan `json:"-"`
 }
 
 func (Room) String() string   { return "[ephemeral room redacted]" }

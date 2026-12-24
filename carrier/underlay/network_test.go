@@ -30,6 +30,43 @@ func TestProtectionBeforeTCPAndUDP(test *testing.T) {
 	}
 }
 
+func TestSearchForANameEndsWithTheSession(test *testing.T) {
+	network, err := New(context.Background(), "127.0.0.1:53", func(int) bool { return true })
+	if err != nil {
+		test.Fatal(err)
+	}
+	asked := make(chan struct{}, 4)
+	network.resolver = &net.Resolver{PreferGo: true, Dial: func(context.Context, string, string) (net.Conn, error) {
+		asked <- struct{}{}
+		silent, _ := net.Pipe()
+		return silent, nil
+	}}
+	ctx, end := context.WithCancel(context.Background())
+	session := network.During(ctx)
+	for _, resolve := range []func() error{
+		func() error { _, err := session.ResolveUDPAddr("udp4", "stun.example:3478"); return err },
+		func() error { _, err := session.ResolveIPAddr("ip4", "stun.example"); return err },
+	} {
+		done := make(chan error, 1)
+		go func() { done <- resolve() }()
+		if ctx.Err() == nil {
+			<-asked
+			end()
+		}
+		select {
+		case err := <-done:
+			if err == nil {
+				test.Fatal("an address without an answer")
+			}
+		case <-time.After(3 * time.Second):
+			test.Fatal("the search outlives the session")
+		}
+	}
+	if address, err := network.During(context.Background()).ResolveUDPAddr("udp4", "192.0.2.7:3478"); err != nil || address.String() != "192.0.2.7:3478" {
+		test.Fatal(address, err)
+	}
+}
+
 func TestProtectedPionAndFactoryPaths(test *testing.T) {
 	network, err := New(context.Background(), "127.0.0.1:53", func(fd int) bool { return fd > 0 })
 	if err != nil {

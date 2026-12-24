@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"testing/synctest"
@@ -409,5 +410,112 @@ func TestUnknownFeaturesDoNotStopTheExchange(test *testing.T) {
 	}
 	if received, err := receive(ctx, service, "REQUEST_TRANSPORT", "one"); err != nil || len(received.Features) != 2 {
 		test.Fatal("refused", err)
+	}
+}
+
+type planningStarter struct {
+	starterFunc
+	plan *roombroker.PacketPlan
+}
+
+func (starter planningStarter) PacketPlan(roombroker.Identity) *roombroker.PacketPlan {
+	return starter.plan
+}
+
+// Packets take a device that can, a lease under the veil and an operator who
+// wants them. Nobody else sees that there is such a thing.
+func TestPacketsTakeBothEndsAndTheOperator(test *testing.T) {
+	plan := &roombroker.PacketPlan{Start: 1000, Ceiling: 2000, Window: 1024}
+	for _, item := range []struct {
+		name            string
+		device, gateway bool
+		plan            *roombroker.PacketPlan
+	}{{"all of them", true, true, plan}, {"switched off", true, true, nil}, {"older gateway", true, false, plan}, {"older device", false, true, plan}} {
+		test.Run(item.name, func(test *testing.T) {
+			test.Parallel()
+			ctx, cancel := context.WithTimeout(context.Background(), olderGateway+10*time.Second)
+			defer cancel()
+			deviceProfile, gatewayProfile := disposable.Profiles(test)
+			path := filepath.Join(test.TempDir(), "gateway.json")
+			if err := os.WriteFile(path, gatewayProfile, 0600); err != nil {
+				test.Fatal(err)
+			}
+			hosted := make(chan roombroker.Room, 1)
+			broker, err := roombroker.New(providerFunc(func(context.Context) (roombroker.Room, error) {
+				return roombroker.Room{ID: "test", JoinURL: "https://telemost.yandex.ru/j/dedicated-test"}, nil
+			}), planningStarter{func(_, _ context.Context, room roombroker.Room, _ string, _ roombroker.Identity) (roombroker.Gateway, error) {
+				hosted <- room
+				return &gateway{closed: make(chan struct{})}, nil
+			}, item.plan}, roombroker.DefaultLimits(), nil)
+			if err != nil {
+				test.Fatal(err)
+			}
+			defer broker.Close()
+			shared, served := &meeting{}, make(chan struct{})
+			device := veiledSeat{shared.enter()}
+			var service familysession.PacketEndpoint = shared.enter()
+			if item.gateway {
+				service = veiledSeat{service.(*seat)}
+			}
+			go func() {
+				defer close(served)
+				ServeCarrier(ctx, service, func(ctx context.Context, endpoint familysession.PacketEndpoint) {
+					OpenServer(ctx, endpoint, path, broker, func(string) {})
+				})
+			}()
+			defer func() { cancel(); <-served }()
+			asking := ctx
+			if item.device {
+				asking = roombroker.WithPackets(ctx)
+			}
+			descriptor, err := recoverCarrier(asking, device, deviceProfile, func(string) {})
+			if err != nil {
+				test.Fatal(err)
+			}
+			expected := item.device && item.gateway && item.plan != nil
+			ours, theirs := descriptor.Room(), <-hosted
+			if (ours.Packets != nil) != expected || (theirs.Packets != nil) != expected || ours.Secret != theirs.Secret {
+				test.Fatal("packets:", ours.Packets, theirs.Packets)
+			}
+			if expected && *ours.Packets != *plan {
+				test.Fatal("another plan", *ours.Packets)
+			}
+		})
+	}
+}
+
+func TestDeviceRefusesAPlanItCannotFollow(test *testing.T) {
+	good := roombroker.PacketPlan{Start: 1000, Ceiling: 2000, Window: 1024}
+	for _, item := range []struct {
+		name     string
+		plan     roombroker.PacketPlan
+		features []string
+		accepted bool
+	}{
+		{"asked for", good, []string{featurePackets}, true},
+		{"not asked for", good, nil, false},
+		{"without a speed", roombroker.PacketPlan{Window: 1024}, []string{featurePackets}, false},
+	} {
+		ctx := bounded(test)
+		client, server := pair()
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			defer server.Close()
+			id := strings.Repeat("ab", 32)
+			_ = send(ctx, server, message{Type: "HELLO", SetupID: id})
+			_, _ = receive(ctx, server, "REQUEST_TRANSPORT", id)
+			_ = send(ctx, server, message{Type: "TRANSPORT_READY", SetupID: id, Descriptor: &roombroker.Descriptor{Transport: "telemost-webrtc", SetupID: id,
+				JoinURL: "https://telemost.yandex.ru/j/test-only", ExpiresAt: time.Now().Add(time.Minute), Packets: &item.plan}})
+			if _, err := receive(ctx, server, "BYE", id); err == nil {
+				_ = send(ctx, server, message{Type: "BYE", SetupID: id})
+				_, _ = receive(ctx, server, "BYE", id)
+			}
+		}()
+		if _, err := requestTransport(ctx, client, item.features...); (err == nil) != item.accepted {
+			test.Error(item.name, err)
+		}
+		client.Close()
+		<-done
 	}
 }

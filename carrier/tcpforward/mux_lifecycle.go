@@ -234,7 +234,7 @@ func (mux *Mux) lifeFrameLocked(frame muxFrame, liveViolation bool) {
 }
 
 func (mux *Mux) lifeClassifyLocked(frame muxFrame, retired *MuxLifeStream) (string, string) {
-	if _, err := decodeMuxWindow(frame.encode(), mux.window); err != nil {
+	if _, err := decodeMuxWindow(frame.encode(), mux.widest()); err != nil {
 		return "violation", "malformed"
 	}
 	if retired.PeerTerminal {
@@ -276,7 +276,7 @@ func (mux *Mux) lifeClassifyLocked(frame muxFrame, retired *MuxLifeStream) (stri
 		return "expected", "inflight_data_on_abort"
 	case muxWindowUpdate:
 		credit := int(binary.BigEndian.Uint32(frame.payload))
-		if credit > mux.window-retired.SendCredit {
+		if credit > mux.widest()-retired.SendCredit {
 			return "violation", "credit_overflow"
 		}
 		retired.SendCredit += credit

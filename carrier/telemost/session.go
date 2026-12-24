@@ -73,6 +73,9 @@ const (
 	ModeVP8 Mode = iota
 	// ModeDataChannel carries bytes over a native data channel.
 	ModeDataChannel
+	// ModePackets carries single packets of at most MaxPacket bytes, each in a
+	// video frame of its own. They may be lost, repeated or late. See Packets.
+	ModePackets
 )
 
 // String returns a stable, machine-readable mode name.
@@ -82,6 +85,8 @@ func (m Mode) String() string {
 		return "vp8"
 	case ModeDataChannel:
 		return "datachannel"
+	case ModePackets:
+		return "packets"
 	default:
 		return "unknown"
 	}
@@ -101,6 +106,8 @@ type Config struct {
 	// Bilingual also takes the open format of versions without the veil and
 	// sends it when asked, for rooms where both kinds of versions meet.
 	Bilingual bool
+	// Packets is how ModePackets uses the video. That mode needs a Secret.
+	Packets PacketMedia
 	// Timeouts, zero means default.
 	ConnectTimeout time.Duration
 	MaxVideoTracks int
@@ -149,6 +156,7 @@ type Session struct {
 	pcPub         atomic.Pointer[webrtc.PeerConnection]
 	dc            atomic.Pointer[webrtc.DataChannel]
 	track         *webrtc.TrackLocalStaticSample
+	packets       *packetVideo // instead of track in ModePackets
 	ctx           context.Context
 	cancel        context.CancelFunc
 	initMu        sync.Mutex
@@ -159,6 +167,9 @@ type Session struct {
 	connectedOnce sync.Once
 	errMu         sync.Mutex
 	recvQueue     chan receiveMessage
+	arrived       chan []byte // instead of recvQueue in ModePackets
+	overrun       atomic.Uint64
+	slotsKey      atomic.Uint32
 	disconnects   atomic.Uint32
 	pendingICE    map[string][]webrtc.ICECandidateInit
 
@@ -229,8 +240,11 @@ func New(ctx context.Context, cfg Config) (*Session, error) {
 	if !validRoom(cfg.RoomURL) {
 		return nil, errors.New("telemost: invalid room URL")
 	}
-	if cfg.Mode != ModeVP8 && cfg.Mode != ModeDataChannel {
+	if cfg.Mode != ModeVP8 && cfg.Mode != ModeDataChannel && cfg.Mode != ModePackets {
 		return nil, errors.New("telemost: unsupported mode")
+	}
+	if cfg.Mode == ModePackets && (cfg.Secret == "" || cfg.Bilingual || !cfg.Packets.valid()) {
+		return nil, errors.New("telemost: invalid packet mode")
 	}
 	if cfg.ConnectTimeout <= 0 {
 		cfg.ConnectTimeout = 60 * time.Second
@@ -262,6 +276,9 @@ func New(ctx context.Context, cfg Config) (*Session, error) {
 	s.ctx, s.cancel = context.WithCancel(ctx)
 	s.cleanupDone = make(chan struct{})
 	s.recvQueue = make(chan receiveMessage, receiveQueueSize)
+	if cfg.Mode == ModePackets {
+		s.arrived = make(chan []byte, packetQueue)
+	}
 	s.pendingICE = make(map[string][]webrtc.ICECandidateInit)
 	s.reassembler = newReassembler(s.senderID, s.deliver)
 	s.reassembler.trace = cfg.Trace
@@ -313,6 +330,9 @@ func (s *Session) Recv(ctx context.Context) ([]byte, error) {
 
 // RecvAs also tells whether the message came in the open format.
 func (s *Session) RecvAs(ctx context.Context) (payload []byte, open bool, err error) {
+	if s.mode == ModePackets {
+		return nil, false, errNoMessages
+	}
 	select {
 	case <-s.closeCh:
 		return nil, false, s.failure()
@@ -393,6 +413,9 @@ func (s *Session) Connect(ctx context.Context) (connectError error) {
 
 	s.startWorker(s.signalingLoop)
 	s.startWorker(s.writerLoop)
+	if s.mode == ModePackets && s.cfg.Packets.Refresh > 0 {
+		s.startWorker(s.refreshSlots)
+	}
 	s.startWorker(s.heartbeatLoop)
 	s.startWorker(func() {
 		ticker := time.NewTicker(time.Second)
@@ -450,6 +473,9 @@ func (s *Session) SendContext(ctx context.Context, payload []byte) error {
 // SendAs delivers one message, open for an end without the veil. A session
 // without a secret knows the open format only, any other refuses to use it.
 func (s *Session) SendAs(ctx context.Context, payload []byte, open bool) error {
+	if s.mode == ModePackets {
+		return errNoMessages
+	}
 	if open && s.veil != nil && s.older == nil {
 		return errors.New("telemost: open message in a veiled room")
 	}
@@ -463,7 +489,7 @@ func (s *Session) SendAs(ctx context.Context, payload []byte, open bool) error {
 		return ErrMessageTooLarge
 	}
 	if !s.established() && (!s.subReady.Load() || !s.pubReady.Load()) || (s.mode == ModeDataChannel && s.dcOpen() == nil) {
-		return errors.New("telemost: carrier not ready")
+		return errNotReady
 	}
 	msgID := s.msgID.Add(1)
 	frames, err := encodeFragments(s.senderID, msgID, payload)
@@ -546,7 +572,7 @@ func (s *Session) Stats() Stats {
 	return Stats{
 		Delivery:          delivery,
 		SendQueueDepth:    len(s.sendQueue),
-		ReceiveQueueDepth: len(s.recvQueue),
+		ReceiveQueueDepth: len(s.recvQueue) + len(s.arrived),
 		Mode:              s.mode.String(),
 		SetupMs:           setupMs,
 		BytesSent:         bs,
@@ -650,7 +676,7 @@ func (s *Session) dcOpen() *webrtc.DataChannel {
 }
 
 func (s *Session) setupPeerConnections(config webrtc.Configuration) error {
-	api, err := diagnosticWebRTCAPI(s.cfg.Underlay, &boundaryFactory{trace: s.cfg.Trace, writes: &s.rtpWrites})
+	api, err := s.webRTCAPI()
 	if err != nil {
 		return err
 	}
@@ -675,16 +701,32 @@ func (s *Session) setupPeerConnections(config webrtc.Configuration) error {
 	return nil
 }
 
+func (s *Session) webRTCAPI() (*webrtc.API, error) {
+	if s.mode == ModePackets {
+		return registeredWebRTCAPI(s.ctx, s.cfg.Underlay, s.cfg.Packets.register)
+	}
+	return diagnosticWebRTCAPI(s.ctx, s.cfg.Underlay, &boundaryFactory{trace: s.cfg.Trace, writes: &s.rtpWrites})
+}
+
 func newWebRTCAPI(networks ...*underlay.Network) (*webrtc.API, error) {
 	var network *underlay.Network
 	if len(networks) > 0 {
 		network = networks[0]
 	}
-	return diagnosticWebRTCAPI(network, nil)
+	return diagnosticWebRTCAPI(context.Background(), network, nil)
 }
 
-func diagnosticWebRTCAPI(network *underlay.Network, diagnostic interceptor.Factory) (*webrtc.API, error) {
-	settings, err := webRTCSettings(network)
+func diagnosticWebRTCAPI(ctx context.Context, network *underlay.Network, diagnostic interceptor.Factory) (*webrtc.API, error) {
+	return registeredWebRTCAPI(ctx, network, func(engine *webrtc.MediaEngine, registry *interceptor.Registry) error {
+		if diagnostic != nil {
+			registry.Add(diagnostic)
+		}
+		return webrtc.RegisterDefaultInterceptors(engine, registry)
+	})
+}
+
+func registeredWebRTCAPI(ctx context.Context, network *underlay.Network, register func(*webrtc.MediaEngine, *interceptor.Registry) error) (*webrtc.API, error) {
+	settings, err := webRTCSettings(ctx, network)
 	if err != nil {
 		return nil, err
 	}
@@ -693,10 +735,7 @@ func diagnosticWebRTCAPI(network *underlay.Network, diagnostic interceptor.Facto
 		return nil, fmt.Errorf("telemost: register codecs: %w", err)
 	}
 	registry := &interceptor.Registry{}
-	if diagnostic != nil {
-		registry.Add(diagnostic)
-	}
-	if err := webrtc.RegisterDefaultInterceptors(mediaEngine, registry); err != nil {
+	if err := register(mediaEngine, registry); err != nil {
 		return nil, fmt.Errorf("telemost: interceptors: %w", err)
 	}
 	return webrtc.NewAPI(
@@ -706,11 +745,11 @@ func diagnosticWebRTCAPI(network *underlay.Network, diagnostic interceptor.Facto
 	), nil
 }
 
-func webRTCSettings(network *underlay.Network) (webrtc.SettingEngine, error) {
+func webRTCSettings(ctx context.Context, network *underlay.Network) (webrtc.SettingEngine, error) {
 	settings := webrtc.SettingEngine{}
 	settings.SetICETimeouts(iceDisconnectedTimeout, iceFailedTimeout, iceKeepaliveInterval)
 	if network != nil {
-		settings.SetNet(network)
+		settings.SetNet(network.During(ctx))
 	}
 	logger := logging.NewDefaultLoggerFactory()
 	logger.Writer = io.Discard
@@ -731,8 +770,8 @@ func webRTCSettings(network *underlay.Network) (webrtc.SettingEngine, error) {
 // setupTransport attaches the mode-specific local media/data to the publisher.
 func (s *Session) setupTransport() error {
 	pub := s.pcPub.Load()
-	if s.mode == ModeVP8 {
-		track, err := newVP8Track()
+	if s.video() {
+		track, err := s.newTrack()
 		if err != nil {
 			return fmt.Errorf("telemost: new vp8 track: %w", err)
 		}
@@ -740,7 +779,6 @@ func (s *Session) setupTransport() error {
 		if err != nil {
 			return fmt.Errorf("telemost: add vp8 track: %w", err)
 		}
-		s.track = track
 		s.startWorker(func() {
 			buffer := make([]byte, 1500)
 			for {
@@ -776,6 +814,19 @@ func (s *Session) setupTransport() error {
 	return nil
 }
 
+// video reports whether the session carries its bytes as video.
+func (s *Session) video() bool { return s.mode != ModeDataChannel }
+
+func (s *Session) newTrack() (webrtc.TrackLocal, error) {
+	var err error
+	if s.mode == ModePackets {
+		s.packets, err = newPacketVideo(s.cfg.Packets, s.veil)
+		return s.packets, err
+	}
+	s.track, err = newVP8Track()
+	return s.track, err
+}
+
 func (s *Session) onSubscriberTrack(track *webrtc.TrackRemote, receiver *webrtc.RTPReceiver) {
 	if s.cfg.MaxVideoTracks > 0 {
 		if track.Kind() != webrtc.RTPCodecTypeVideo || track.Codec().MimeType != webrtc.MimeTypeVP8 || s.videoTracks.Add(1) > int32(s.cfg.MaxVideoTracks) {
@@ -786,15 +837,28 @@ func (s *Session) onSubscriberTrack(track *webrtc.TrackRemote, receiver *webrtc.
 			_ = receiver.Stop()
 			return
 		}
-		s.startWorker(func() { defer s.videoTracks.Add(-1); s.readVP8Track(track) })
+		s.startWorker(func() { defer s.videoTracks.Add(-1); s.readTrack(track) })
 		return
 	}
-	if s.mode != ModeVP8 || track.Kind() != webrtc.RTPCodecTypeVideo || track.Codec().MimeType != webrtc.MimeTypeVP8 {
+	if !s.video() || track.Kind() != webrtc.RTPCodecTypeVideo || track.Codec().MimeType != webrtc.MimeTypeVP8 {
 		s.startWorker(func() { drainTrack(track) })
 		return
 	}
 	s.recordEvidence(Evidence{Stage: "VP8_MEDIA_ACTIVE", Target: "SUBSCRIBER"})
-	s.startWorker(func() { s.readVP8Track(track) })
+	s.startWorker(func() { s.readTrack(track) })
+}
+
+func (s *Session) readTrack(track *webrtc.TrackRemote) {
+	if s.mode != ModePackets {
+		s.readVP8Track(track)
+		return
+	}
+	if s.cfg.Packets.Estimate > 0 {
+		ended := make(chan struct{})
+		defer close(ended)
+		s.startWorker(func() { s.claimSpeed(uint32(track.SSRC()), ended) })
+	}
+	s.readPackets(track)
 }
 
 func (s *Session) onSubscriberDataChannel(dc *webrtc.DataChannel) {
@@ -853,7 +917,7 @@ func (s *Session) established() bool {
 
 func (s *Session) maybeConnected() {
 	switch s.mode {
-	case ModeVP8:
+	case ModeVP8, ModePackets:
 		if s.subReady.Load() && s.pubReady.Load() {
 			s.connectedOnce.Do(func() { close(s.connected) })
 		}

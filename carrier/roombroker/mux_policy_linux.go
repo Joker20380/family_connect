@@ -11,7 +11,9 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-func muxOperatorValue(name string) (string, error) {
+func muxOperatorValue(name string) (string, error) { return muxOperatorValueLimit(name, 32) }
+
+func muxOperatorValueLimit(name string, limit int64) (string, error) {
 	directory := os.Getenv("FC_DIAGNOSTIC_CONTROL_DIR")
 	if directory == "" {
 		return "", nil
@@ -37,8 +39,8 @@ func muxOperatorValue(name string) (string, error) {
 	if unix.Fstat(fileDescriptor, &info) != nil || info.Uid != uint32(os.Geteuid()) || info.Mode&0777 != 0600 || info.Mode&unix.S_IFMT != unix.S_IFREG {
 		return "", Code("mux_profile_configuration")
 	}
-	raw, err := io.ReadAll(io.LimitReader(file, 33))
-	if err != nil || len(raw) > 32 {
+	raw, err := io.ReadAll(io.LimitReader(file, limit+1))
+	if err != nil || int64(len(raw)) > limit {
 		return "", Code("mux_profile_configuration")
 	}
 	return strings.TrimSpace(string(raw)), nil

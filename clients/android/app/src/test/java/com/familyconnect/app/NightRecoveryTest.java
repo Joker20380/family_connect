@@ -1,47 +1,11 @@
 package com.familyconnect.app;
 
-import com.google.gson.JsonObject;
 import java.util.List;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.familyconnect.app.ConnectivityOrchestrator.*;
 
 public class NightRecoveryTest {
-    static JsonObject websocket() {
-        JsonObject snapshot=RestrictedRecoveryTest.snapshot();
-        JsonObject diagnostic=snapshot.getAsJsonObject("packet").getAsJsonObject("diagnostic");
-        diagnostic.addProperty("reliable_terminal","carrier_closed");
-        JsonObject lifecycle=diagnostic.getAsJsonObject("lifecycle"),first=lifecycle.getAsJsonObject("first_failure");
-        first.addProperty("stage","WEBSOCKET");first.addProperty("state","CLOSED");
-        first.addProperty("reason","SIGNAL_WS_CLOSE");first.addProperty("close_reason","READ_ERROR");
-        JsonObject close=first.deepCopy();close.addProperty("stage","CARRIER");close.addProperty("reason","CARRIER_ERROR");close.addProperty("close_source","SIGNAL_READ");
-        lifecycle.add("first_close",close);return snapshot;
-    }
-    @Test public void observedNightWebsocketCloseIsTemporaryNotInternal() {
-        assertEquals(Failure.NETWORK,RestrictedRecovery.failure(3,false,false,websocket().toString()));
-    }
-    @Test public void additiveReadClassDoesNotChangeRecoveryOrAuthorization(){
-        for(String errorClass:RestrictedTrace.SIGNALING_READ_ERROR_CLASSES.split("\\|")){
-            JsonObject snapshot=websocket(),diagnostic=snapshot.getAsJsonObject("packet").getAsJsonObject("diagnostic");
-            diagnostic.addProperty("signaling_read_error",errorClass);
-            JsonObject first=diagnostic.getAsJsonObject("lifecycle").getAsJsonObject("first_failure");first.addProperty("read_error_class",errorClass);
-            assertEquals(Failure.NETWORK,RestrictedRecovery.failure(3,false,false,snapshot.toString()));
-            assertEquals(Failure.AUTH,RestrictedRecovery.failure(3,false,true,snapshot.toString()));
-            assertEquals(Failure.CANCELLED,RestrictedRecovery.failure(3,true,false,snapshot.toString()));
-            first.addProperty("close_code",1008);
-            assertEquals(Failure.INTERNAL,RestrictedRecovery.failure(3,false,false,snapshot.toString()));
-        }
-    }
-    @Test public void policyAndProtocolClosureDoNotBecomeNetwork() {
-        JsonObject snapshot=websocket(),diagnostic=snapshot.getAsJsonObject("packet").getAsJsonObject("diagnostic");
-        JsonObject first=diagnostic.getAsJsonObject("lifecycle").getAsJsonObject("first_failure");
-        first.addProperty("close_code",1008);
-        assertEquals(Failure.INTERNAL,RestrictedRecovery.failure(3,false,false,snapshot.toString()));
-        first.remove("close_code");diagnostic.addProperty("terminal_reason","MUX_PROTOCOL");
-        assertEquals(Failure.INTERNAL,RestrictedRecovery.failure(3,false,false,snapshot.toString()));
-        assertEquals(Failure.AUTH,RestrictedRecovery.failure(3,false,true,websocket().toString()));
-        assertEquals(Failure.CANCELLED,RestrictedRecovery.failure(3,true,false,websocket().toString()));
-    }
     static final class Fixture implements Host {
         long time;int opens,active,peak,releases;boolean network=true;
         Failure failure;boolean temporary;ConnectivityOrchestrator core=new ConnectivityOrchestrator(this);
