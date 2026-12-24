@@ -2,12 +2,21 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID-STANDING-MEETING-20261224 — employee-requested; Android goes to МТС Линк when Telemost is closed; SOURCE only.**
+Dependencies met: a gateway that waits in a meeting (MESH-STANDING-MEETING-20261224) and a phone that begins with kept
+settings (MESH-LIMITED-NETWORKS-20261224). Gate: JVM tests, the key store on the emulators, Go and contract tests, complete
+`Client builds` PASS. Remaining with the release owner, in this order: the measurement of MESH-MTS-LINK-20261224, the meeting
+on one gateway for one device, a build after 132 with library and application from the same commit, one check on a phone
+with `telemost.yandex.ru` closed on the home router. Next step in source: the links on iPhone, Windows and Linux. Rollback
+is one revert.
+[Record](releases/2026-12-24-android-standing-meeting.ru.md).
+
 **MESH-STANDING-MEETING-20261224 — employee-requested; a gateway waits in a meeting of МТС Линк for devices that Telemost does not let through; SOURCE only, switched off.**
 Dependencies met: the entry and the media of the service (MESH-MTS-LINK-20261224) and single packets
 (MESH-PACKETS-20261224). Gate: Go tests with an imitated service and a whole gateway, builds for all systems, complete
-`Client builds` PASS. Next step in source: Android keeps the links and hands them to the device core; the other applications
-after it. Remaining with the owner: the measurement of MESH-MTS-LINK-20261224 first, then the packages and one function of
-the program in the production gateway, and `mesh-meetings` for one test device. Rollback is removing that file.
+`Client builds` PASS. The application for it is ANDROID-STANDING-MEETING-20261224. Remaining with the owner: the
+measurement of MESH-MTS-LINK-20261224 first, then the packages and one function of the program in the production gateway,
+and `mesh-meetings` for one test device. Rollback is removing that file.
 [Record](releases/2026-12-24-mesh-standing-meeting.ru.md).
 
 **MESH-MTS-LINK-20261224 — employee-requested; МТС Линк as a second path for MESH; library and measuring program, not in use.**

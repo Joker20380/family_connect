@@ -13,7 +13,9 @@ final class NativeRestricted {
     static native String readiness(String directory);
     static native boolean validateDelivery(byte[] response, byte[] publicIdentity, byte[] anchor);
     static native int validationCode(byte[] response, byte[] publicIdentity, byte[] anchor);
-    static native long beginReady(byte[] response, byte[] identity, byte[] anchor, String resolver, long budgetMillis, Object protector, int speedProfile);
+    static native long beginReady(byte[] response, byte[] identity, byte[] anchor, String resolver, long budgetMillis, Object protector, int speedProfile, byte[] meetings);
+    /** Where the server waits from now on: empty for nowhere, null as long as it has not said it. */
+    static native String meetings(long handle);
     static native boolean stop(long handle);
     static native boolean renew(long handle, byte[] response, byte[] identity);
     static native long chatAcquire(byte[] response, byte[] identity, byte[] anchor, String resolver, Object protector);

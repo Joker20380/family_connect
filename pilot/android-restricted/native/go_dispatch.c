@@ -70,17 +70,31 @@ int64_t isolatedRestrictedBegin(struct text directory, struct text control, stru
     return arguments.result;
 }
 
-struct isolatedRestrictedBeginReadyArgs { struct text response; struct text identity; struct text anchor; struct text resolver; int64_t budget; uintptr_t owner; int32_t speed; int64_t result; };
+struct isolatedRestrictedBeginReadyArgs { struct text response; struct text identity; struct text anchor; struct text resolver; int64_t budget; uintptr_t owner; int32_t speed; struct text meetings; int64_t result; };
 static void *isolatedRestrictedBeginReadyInvoke(void *opaque) {
     struct isolatedRestrictedBeginReadyArgs *arguments = opaque;
-    arguments->result = fcRestrictedBeginReady(arguments->response, arguments->identity, arguments->anchor, arguments->resolver, arguments->budget, arguments->owner, arguments->speed);
+    arguments->result = fcRestrictedBeginReady(arguments->response, arguments->identity, arguments->anchor, arguments->resolver, arguments->budget, arguments->owner, arguments->speed, arguments->meetings);
     return NULL;
 }
-int64_t isolatedRestrictedBeginReady(struct text response, struct text identity, struct text anchor, struct text resolver, int64_t budget, uintptr_t owner, int32_t speed) {
-    struct isolatedRestrictedBeginReadyArgs arguments = { .response = response, .identity = identity, .anchor = anchor, .resolver = resolver, .budget = budget, .owner = owner, .speed = speed };
+int64_t isolatedRestrictedBeginReady(struct text response, struct text identity, struct text anchor, struct text resolver, int64_t budget, uintptr_t owner, int32_t speed, struct text meetings) {
+    struct isolatedRestrictedBeginReadyArgs arguments = { .response = response, .identity = identity, .anchor = anchor, .resolver = resolver, .budget = budget, .owner = owner, .speed = speed, .meetings = meetings };
     if (!dispatch(isolatedRestrictedBeginReadyInvoke, &arguments)) {
         fcRestrictedRelease(owner);
         return 0;
+    }
+    return arguments.result;
+}
+
+struct isolatedRestrictedMeetingsArgs { int64_t handle; char * result; };
+static void *isolatedRestrictedMeetingsInvoke(void *opaque) {
+    struct isolatedRestrictedMeetingsArgs *arguments = opaque;
+    arguments->result = fcRestrictedMeetings(arguments->handle);
+    return NULL;
+}
+char * isolatedRestrictedMeetings(int64_t handle) {
+    struct isolatedRestrictedMeetingsArgs arguments = { .handle = handle };
+    if (!dispatch(isolatedRestrictedMeetingsInvoke, &arguments)) {
+        return NULL;
     }
     return arguments.result;
 }

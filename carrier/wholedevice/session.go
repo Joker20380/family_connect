@@ -395,7 +395,7 @@ func openDirectoryWithTransport(ctx context.Context, raw []byte, directory boots
 	if transport == nil || transport.Meetings == nil {
 		return alone(ctx, usual, event)
 	}
-	second := &visits{raw: raw, search: meeting.NewSearch(*transport.Meetings, transport.Meeting), network: network}
+	second := &visits{raw: raw, meetings: *transport.Meetings, join: transport.Meeting, network: network}
 	return race(ctx, usual, second, transport.Meetings.First, event)
 }
 

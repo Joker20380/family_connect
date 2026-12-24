@@ -6,6 +6,17 @@ in Russia. Their failed state is expected, not an incident to repair, and paid r
 `gateway-ru` as unavailable. The sites on that server (`/opt/apps/zololenta`, `/opt/apps/family_connect-site` and their
 stopped containers, image and database volume) are needed: never remove them in a cleanup.
 
+**24 December 11:45UTC — ANDROID-STANDING-MEETING-20261224: Android keeps where its MESH servers wait in МТС Линк and goes there when Telemost is closed, SOURCE only.**
+After every MESH connection the phone asks the gateway where it waits, keeps the links encrypted for each of the two
+servers and hands them to the native library at the next start, which tries Telemost alone for five seconds and then both.
+A server that the phone has not met yet is looked for where the other one waits. With Telemost closed and a dead server,
+the phone goes on to the other server after about 22 seconds instead of 45. The diagnostics that a person sends tell with
+one field whether a meeting was known, tried or used, and hold no links. Screens, versions, servers and the reports to the
+server are unchanged; without a meeting named on the gateway nothing changes at all. The connection code of the
+application with its real library against two whole gateways and imitated services, on a computer: Telemost closed 5.7
+seconds the first time and 0.4 afterwards, a server gone 18, a guest cut off 9 in the same session. Not checked: a phone
+and the real service. [What it does, what is needed, limits](releases/2026-12-24-android-standing-meeting.ru.md).
+
 **24 December — RU-CLEANUP-20261224: old downloads, build leftovers and MicroTrader removed from the RU server.**
 Disk 84% to 59%. Public links of Android before126 and Windows before0.2.14 and 0.2.15 now answer 404; a checked copy is
 on the owner laptop. Running services, databases, keys and recovery records untouched. Keep the APK of every version in

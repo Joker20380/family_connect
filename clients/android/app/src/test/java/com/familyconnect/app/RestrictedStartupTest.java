@@ -39,6 +39,13 @@ public class RestrictedStartupTest {
         assertFalse(RestrictedStartup.project(failed).has("seed_room"));
         assertFalse(RestrictedStartup.project(result(4,100,true)).has("seed_room"));
     }
+    @Test public void theRecordTellsWhatTheSecondCallServiceHasDone(){
+        JsonObject source=result(4,100,true);assertFalse(RestrictedStartup.project(source).has("meeting"));
+        for(String state:new String[]{"KNOWN","TRIED","USED"}){
+            source.addProperty("meeting",state);assertEquals(state,RestrictedStartup.project(source).get("meeting").getAsString());
+        }
+        source.addProperty("meeting","private-room-url");assertFalse(RestrictedStartup.project(source).has("meeting"));
+    }
     @Test public void ringRejectsOldProcessAttemptAndCleanupOverwrite(){
         DiagnosticRing ring=new DiagnosticRing("support","research",80,31);
         ring.event(new ConnectivityOrchestrator.Event("connect_requested","restricted",null,ConnectivityOrchestrator.State.CONNECTING,0),100);

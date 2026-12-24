@@ -130,7 +130,13 @@ func TestDeviceTakesTheWayThatLeadsToTheGateway(test *testing.T) {
 				} else if stage == "" {
 					stage, cause = "STARTUP", "NONE"
 				}
-				if result := startupdiag.Snapshot(ctx); result.Status != status || result.Stage != stage || result.Cause != cause {
+				meeting := "KNOWN"
+				if item.winner == second {
+					meeting = "USED"
+				} else if item.second.finds.Load() > 0 {
+					meeting = "TRIED"
+				}
+				if result := startupdiag.Snapshot(ctx); result.Status != status || result.Stage != stage || result.Cause != cause || result.Meeting != meeting {
 					test.Fatalf("%+v", *result)
 				}
 				if err == nil {

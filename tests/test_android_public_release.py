@@ -396,6 +396,13 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'ConnectivityOrchestrator.java': '6969b329a2d135e24eab0f76f8f85b45801fb382a818af83b030e1a2e53d00cd',
         'RestrictedHealthPolicy.java': '81ab1b7d3aa7f7269c119141a9e596f9f44b3c7ca0b4507e60c83cdacf262788',
     }
+    # MESH keeps where its servers wait in a second call service and goes there when the first one is closed; source only.
+    reviewed_mesh_meetings_source_only_20261224 = {
+        'NativeRestricted.java': '706aeb1c3f767375941dd77c4f824f0d7337b7c8465960c36962384320f30dc5',
+        'RestrictedStartup.java': 'a6963de5b07d02cc8e89c12e5825bd950aa3538050a0ea31de93a5fcb7132b4e',
+        'RestrictedTunnelEngine.java': 'e53914dd777b8ad03c027296bb9a91fd5cd10b372fd0be34f7768695ec98a2ac',
+        'RestrictedVault.java': 'd03008ba588a53fbfe7fe6125745be73204f0f6296c2145c389973c01c29434f',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
@@ -403,6 +410,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_interruptions_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_limited_networks_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_auto_closed_networks_source_only_20261224)
+    reviewed_transfer_source_only_20261222.update(reviewed_mesh_meetings_source_only_20261224)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)
@@ -430,7 +438,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_transfer_source_only_20261222,
                          **reviewed_http_tunnel_source_only_20261223,
                          **reviewed_seed_room_source_only_20261223,
-                         **reviewed_single_packets_source_only_20261224}
+                         **reviewed_single_packets_source_only_20261224,
+                         **reviewed_mesh_meetings_source_only_20261224}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',

@@ -25,10 +25,15 @@ int64_t isolatedRestrictedBegin(struct text directory, struct text control, stru
 #ifndef FC_GO_DISPATCH_IMPLEMENTATION
 #define fcRestrictedBegin isolatedRestrictedBegin
 #endif
-int64_t fcRestrictedBeginReady(struct text response, struct text identity, struct text anchor, struct text resolver, int64_t budget, uintptr_t owner, int32_t speed);
-int64_t isolatedRestrictedBeginReady(struct text response, struct text identity, struct text anchor, struct text resolver, int64_t budget, uintptr_t owner, int32_t speed);
+int64_t fcRestrictedBeginReady(struct text response, struct text identity, struct text anchor, struct text resolver, int64_t budget, uintptr_t owner, int32_t speed, struct text meetings);
+int64_t isolatedRestrictedBeginReady(struct text response, struct text identity, struct text anchor, struct text resolver, int64_t budget, uintptr_t owner, int32_t speed, struct text meetings);
 #ifndef FC_GO_DISPATCH_IMPLEMENTATION
 #define fcRestrictedBeginReady isolatedRestrictedBeginReady
+#endif
+char * fcRestrictedMeetings(int64_t handle);
+char * isolatedRestrictedMeetings(int64_t handle);
+#ifndef FC_GO_DISPATCH_IMPLEMENTATION
+#define fcRestrictedMeetings isolatedRestrictedMeetings
 #endif
 int32_t fcRestrictedTun(int64_t handle, int32_t fd);
 int32_t isolatedRestrictedTun(int64_t handle, int32_t fd);

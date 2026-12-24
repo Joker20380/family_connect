@@ -39,6 +39,7 @@ final class RestrictedTunnelEngine implements TunnelEngine {
     private MeshServers.Silence silence=new MeshServers.Silence(0);
     private long nextStep;
     private MeshSettings settings;
+    private MeshMeetings meetings;
     RestrictedTunnelEngine observed(String attempt){diagnosticAttempt=attempt;return this;}
     /** Another server is left: this one is given up once it has been silent in the shared room for so long. */
     RestrictedTunnelEngine answeredWithin(long patience){silence=new MeshServers.Silence(patience);return this;}
@@ -109,8 +110,9 @@ final class RestrictedTunnelEngine implements TunnelEngine {
                 Diagnostics.readiness(context,settings!=null);
                 if(settings==null)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE);
                 byte[] response=settings.response;
+                meetings=MeshMeetings.of(context,gateway);
                 byte[] full=identity.material(),material=java.util.Arrays.copyOf(full,64);java.util.Arrays.fill(full,(byte)0);
-                try{checkAccess();stage(ConnectionAttempts.Stage.ENGINE);startupStage="NATIVE_BEGIN_READY";handle=NativeRestricted.beginReady(response,material,ControlTrust.anchor(context),resolver,deadline-SystemClock.elapsedRealtime(),underlay,SpeedProfile.read(context));}
+                try{checkAccess();stage(ConnectionAttempts.Stage.ENGINE);startupStage="NATIVE_BEGIN_READY";handle=NativeRestricted.beginReady(response,material,ControlTrust.anchor(context),resolver,deadline-SystemClock.elapsedRealtime(),underlay,SpeedProfile.read(context),meetings.known());}
                 finally{java.util.Arrays.fill(material,(byte)0);java.util.Arrays.fill(response,(byte)0);}
             }
         } else {
@@ -157,6 +159,7 @@ final class RestrictedTunnelEngine implements TunnelEngine {
         note(ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE);
         state.accept(true);
         startupStage="READY";
+        if(meetings!=null)meetings.told(NativeRestricted.meetings(handle));
     }
 
     private void awaitSettings(long deadline) throws Exception {
