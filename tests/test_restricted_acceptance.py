@@ -52,8 +52,8 @@ def test_auto_requires_real_normal_exhaustion_and_protected_underlay(monkeypatch
 
 
 def test_route_parser_rejects_duplicate_owners():
-    line = 'NetworkAgentInfo{ ni{VPN CONNECTED sessionId=Family Connect'
-    assert not ACCEPTANCE.vpn_routes(line+'\n'+line, 'Family Connect')['active']
+    line = 'NetworkAgentInfo{ ni{VPN CONNECTED sessionId=Tact VPN'
+    assert not ACCEPTANCE.vpn_routes(line+'\n'+line, 'Tact VPN')['active']
 
 
 def test_debug_suffix_does_not_change_java_component_namespace():

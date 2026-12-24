@@ -37,7 +37,7 @@ def install(source, python, data, applications):
         if '\n' in value or '\r' in value:raise ValueError('Invalid desktop path')
         return '"'+value.replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$').replace('%','%%')+'"'
     command=quote(python)+' '+quote(target/'scripts/run_control_preview.py')+' gui %u'
-    entry='[Desktop Entry]\nType=Application\nName=family_connect\nExec='+command+'\nTerminal=false\nCategories=Network;\nStartupWMClass=com.familyconnect.Client\nMimeType=x-scheme-handler/familyconnect;\n'
+    entry='[Desktop Entry]\nType=Application\nName=Tact VPN\nExec='+command+'\nTerminal=false\nCategories=Network;\nStartupWMClass=com.familyconnect.Client\nMimeType=x-scheme-handler/familyconnect;\n'
     applications.mkdir(parents=True,exist_ok=True)
     path=applications/'family-connect.desktop'
     if path.is_symlink():raise ValueError('Unsafe launcher')
@@ -51,7 +51,7 @@ def main():
     target=install(source,Path(sys.executable).absolute(),data/'family-connect',data/'applications')
     if shutil.which('update-desktop-database'):subprocess.run(['update-desktop-database',str(data/'applications')],check=True)
     subprocess.run(['xdg-mime','default','family-connect.desktop','x-scheme-handler/familyconnect'],check=True)
-    print('Installed family_connect invitation handler:',target)
+    print('Installed Tact VPN invitation handler:',target)
 
 
 if __name__=='__main__':main()

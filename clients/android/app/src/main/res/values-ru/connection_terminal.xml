@@ -1,6 +1,6 @@
 <resources>
     <string-array name="connection_terminal_compact">
-        <item>Подготовка</item><item>AWG</item><item>TCP</item><item>MESH</item><item>Восстановление</item><item>VPN готов</item><item>Настройка чата</item><item>DIRECT · настройки</item><item>Служебный канал</item><item>EXIT · настройки</item><item>Ожидание sync</item><item>Недоступно</item><item>Отказ доступа</item><item>Ошибка</item><item>Отменено</item>
+        <item>Подготовка</item><item>AWG</item><item>TCP</item><item>MESH</item><item>Восстановление</item><item>VPN готов</item><item>Настройка чата</item><item>DIRECT · настройки</item><item>Служебный канал</item><item>VPN · настройки</item><item>Ожидание sync</item><item>Недоступно</item><item>Отказ доступа</item><item>Ошибка</item><item>Отменено</item>
         <item>Ожидание повтора</item>
     </string-array>
     <string name="connection_terminal_vpn">VPN · подключение</string>

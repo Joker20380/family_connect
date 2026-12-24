@@ -41,8 +41,9 @@ public static class FcBrokerDiagnostic {
 '@
     $result.stage = 'server-identity'
     $serverPath = [FcBrokerDiagnostic]::ServerPath($pipe.SafePipeHandle)
-    $installed = Join-Path $env:ProgramFiles 'Family Connect\FamilyConnect.exe'
-    $result.serverMatchesDefaultInstall = [string]::Equals($serverPath,$installed,[StringComparison]::OrdinalIgnoreCase)
+    # An update keeps the folder of the earlier name.
+    $installed = @('Tact VPN','Family Connect') | ForEach-Object {Join-Path $env:ProgramFiles "$_\FamilyConnect.exe"}
+    $result.serverMatchesDefaultInstall = $installed -contains $serverPath
     # The broker path is discovered from the pipe, not supplied over it.
     $result.serverFileVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($serverPath).FileVersion
     $result.stage = 'status-reply'

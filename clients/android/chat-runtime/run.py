@@ -1,4 +1,4 @@
-"""Isolated emulator acceptance; never targets a real Family Connect package."""
+"""Isolated emulator acceptance; never targets a real Tact VPN package."""
 from pathlib import Path
 import subprocess
 

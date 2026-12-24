@@ -1937,7 +1937,7 @@ class LinuxMesh(LinuxTCP):
     def profiles(self):
         result = super().profiles()
         if self.mesh_available():
-            result.append(('fcmesh0', 'Family Connect · MESH'))
+            result.append(('fcmesh0', 'Tact VPN · MESH'))
         return result
 
     def active(self, ident):

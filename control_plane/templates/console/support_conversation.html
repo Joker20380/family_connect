@@ -1,36 +1,11 @@
-{% extends 'console/base.html' %}{% load static %}
-{% block title %}Сообщения поддержки{% endblock %}
-{% block mode %}Личная переписка · отдельное право отправки{% endblock %}
-{% block content %}
-<div class="breadcrumbs"><a href="{% url 'console:inventory_device' pseudonym %}">Карточка устройства</a> / Сообщения</div>
-<h1>Сообщения поддержки</h1>
-<section class="panel"><h2>Адресат</h2><dl class="release-details">
-<dt>Карточка · полный HMAC</dt><dd><code>{{ pseudonym }}</code></dd>
-<dt>Каноническая device identity</dt><dd><code>{{ history.binding.device|default:'Не подтверждена' }}</code></dd>
-<dt>Chat address</dt><dd><code>{{ history.binding.address|default:'Не зарегистрирован' }}</code></dd>
-<dt>Отправитель поддержки</dt><dd><code>{{ history.sender|default:'Не введён в эксплуатацию' }}</code></dd></dl>
-{% if blocked %}<p class="notice error-notice">{{ blocked }}</p>{% endif %}
-{% if error %}<p role="alert" class="notice error-notice">{{ error }}</p>{% endif %}
-<p>Только диалог с поддержкой. Личные контакты клиента недоступны. Подтверждения прочтения протокол не предоставляет.</p></section>
-<section class="panel"><h2>Автоматические уведомления подписки</h2>
-{% if history.notifications.error %}<p>Нет свежего источника уведомлений. Сохранённые записи не удаляются.</p>{% endif %}
-{% for job in history.notifications.jobs %}
-<article><p>{{ job.source.event_type|default:job.source.kind }} · {{ job.status_label }} · {{ job.created_label }}</p>
-<p>{{ job.reason_label|default:'' }} <code>{{ job.source.event_id|default:job.key }}</code></p>
-{% if job.delivery_label %}<p>Доставка сообщения: {{ job.delivery_label }}</p>{% endif %}
-{% if job.message_id %}<a href="#message-{{ job.message_id }}">Сообщение в этом диалоге</a>{% endif %}</article>
-{% empty %}<p>Новых заданий нет. Исторические события не рассылаются.</p>{% endfor %}</section>
-<section class="panel"><h2>История</h2>{% for message in history.messages %}
-<article id="message-{{ message.id }}"><h3>{% if message.outgoing %}Поддержка → клиент{% else %}Клиент → поддержка{% endif %}</h3>
-<pre>{{ message.text }}</pre><p>{{ message.status_label }} · <code>{{ message.id }}</code></p></article>
-{% empty %}<p>Сохранённых сообщений нет.</p>{% endfor %}</section>
-{% if perms.console.send_support_message %}{% if ready %}
-<section class="panel"><form method="post" action="{% url 'console:support_send' pseudonym %}" data-support-send>
-{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
-<label for="support-text">Текст · до 4096 байт UTF-8</label><textarea id="support-text" name="text" maxlength="4096" rows="6" required>{{ text }}</textarea>
-<p role="alert" class="notice error-notice" data-support-result hidden></p>
-<button type="submit">Отправить этому адресату от поддержки</button></form></section>
-<script src="{% static 'console/support.js' %}" defer></script>
-{% endif %}{% else %}<p class="notice">Нет разрешения на отправку сообщений.</p>{% endif %}
-<p><a href="{% url 'console:support_history' pseudonym %}">Обновить историю</a> · Статус не означает доступность сети.</p>
-{% endblock %}
+{% load panel_words %}<section class="talk" aria-label="Переписка"><div class="bubbles" id="bubbles" data-live data-end>{% if error %}<p role="alert" class="notice error-notice">{{ error }}</p>{% endif %}{% if blocked %}<p class="notice">{{ blocked }}</p>{% endif %}
+{% for message in history.messages %}<article id="message-{{ message.id }}" class="{% if message.outgoing %}mine{% else %}theirs{% endif %}"><pre>{{ message.text }}</pre><p class="s m">{{ message.at|when }}{% if message.outgoing %}. {{ message.status_label }}{% endif %}</p></article>{% empty %}{% if history %}<p class="m">Сообщений ещё нет.</p>{% endif %}{% endfor %}</div>
+{% if perms.console.send_support_message %}{% if ready %}{% url 'console:support_send' pseudonym as action %}{% include 'console/reply.html' with note='Ответ придёт в приложение' %}{% elif current.waiting %}<div class="reply"><div class="row send">{% include 'console/settle.html' %}</div></div>{% endif %}{% else %}<p class="notice">Нет разрешения на отправку сообщений.</p>{% endif %}</section>
+<aside class="about"><div><h2>{{ person.name|default:'Устройство' }}</h2><p class="m">{{ person.model|default:'' }}</p></div>
+{% if person.hint %}<div class="hint t-{{ person.hint.css }}"><p class="tag t-{{ person.hint.css }}">{{ person.hint.title }}</p><p class="s">{{ person.hint.text }}</p></div>{% endif %}
+{% if person %}<dl class="facts one"><dt>Подписка</dt><dd><span class="tag t-{{ person.sub_css }}">{{ person.sub }}</span>{% if person.rest %}, до {{ person.until }}{% endif %}</dd><dt>Связь</dt><dd>{% if person.online %}Сейчас, {{ person.transport }}{% elif person.last %}Последний раз {{ person.last|when }}{% else %}Ещё не выходил на связь{% endif %}</dd><dt>Сеть</dt><dd>{{ person.net|default:person.technical.label }}</dd><dt>Приложение</dt><dd>{% if person.version %}Версия {{ person.version }}{% if person.old %}, есть {{ person.latest }}{% endif %}{% else %}Версия неизвестна{% endif %}</dd><dt>Последний сбой</dt><dd>{{ person.error|default:'нет сведений' }}</dd></dl>{% endif %}
+<a class="btn" href="{% url 'console:inventory_device' pseudonym %}">Открыть карточку</a>
+<details><summary>Адресат и уведомления</summary><dl class="facts one s"><dt>Код устройства</dt><dd><code>{{ pseudonym }}</code></dd><dt>Подтверждённое устройство</dt><dd><code>{{ history.binding.device|default:'Не подтверждено' }}</code></dd><dt>Адрес чата</dt><dd><code>{{ history.binding.address|default:'Не зарегистрирован' }}</code></dd><dt>Отправитель поддержки</dt><dd><code>{{ history.sender|default:'Не введён в эксплуатацию' }}</code></dd></dl>
+<h3>Автоматические уведомления подписки</h3>{% if history.notifications.error %}<p class="s">Нет свежего источника уведомлений. Сохранённые записи не удаляются.</p>{% endif %}
+{% for job in history.notifications.jobs %}<article class="s"><p>{{ job.source.event_type|default:job.source.kind }} · {{ job.status_label }} · {{ job.created_label }}</p><p>{{ job.reason_label|default:'' }} <code>{{ job.source.event_id|default:job.key }}</code></p>{% if job.delivery_label %}<p>Доставка: {{ job.delivery_label }}</p>{% endif %}{% if job.message_id %}<a href="#message-{{ job.message_id }}">Сообщение в этой переписке</a>{% endif %}</article>{% empty %}<p class="s m">Новых заданий нет.</p>{% endfor %}
+<p class="s m">Отметки о прочтении приложение не присылает.</p></details></aside>

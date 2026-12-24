@@ -12,7 +12,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from fastapi import FastAPI, HTTPException
 
 DOMAIN = b"family-connect/network-state/v1\x00"
-app = FastAPI(title="Family Connect — private Phase 0", docs_url=None, redoc_url=None)
+app = FastAPI(title="Tact VPN — private Phase 0", docs_url=None, redoc_url=None)
 
 
 def sign_state(payload, key):

@@ -243,15 +243,15 @@ def build_deb(bundle, version, output):
         'Package: family-connect\n'
         f'Version: {version}\n'
         'Architecture: amd64\n'
-        'Maintainer: Family Connect <maintainers@family-connect.invalid>\n'
+        'Maintainer: Tact VPN <maintainers@family-connect.invalid>\n'
         f'Installed-Size: {installed_size(staging / "usr")}\n'
         'Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-secret-1, gir1.2-gstreamer-1.0, gir1.2-gst-plugins-base-1.0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-pulseaudio, libcodec2-1.2, librsvg2-common, network-manager, libqrencode4, libzbar0, systemd, dbus-user-session\n'
         'Recommends: fonts-noto-color-emoji\n'
         'Section: net\n'
         'Priority: optional\n'
         'Homepage: https://github.com/Joker20380/family_connect\n'
-        'Description: Family Connect desktop client\n'
-        ' Private family VPN client (GTK 4 / libadwaita).\n'
+        'Description: Tact VPN desktop client\n'
+        ' Fast private VPN client (GTK 4 / libadwaita).\n'
         ' Bundled application dependencies; GTK/GI/NetworkManager are host deps.\n'
     )
     (staging / 'DEBIAN' / 'control').write_text(control)

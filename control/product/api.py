@@ -38,7 +38,7 @@ async def _body(request):
 
 
 def create_app(store):
-    app = FastAPI(title='Family Connect product enrollment', docs_url=None,
+    app = FastAPI(title='Tact VPN product enrollment', docs_url=None,
                   redoc_url=None, openapi_url=None)
 
     @app.middleware('http')

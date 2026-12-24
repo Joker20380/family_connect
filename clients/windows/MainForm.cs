@@ -62,7 +62,7 @@ internal sealed class MainForm:Form
         saveLanguage=!smoke&&!layoutTest;
         if(saveLanguage)try{using var preferences=Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\family_connect");var saved=preferences?.GetValue("Language") as string;if(saved is "ru" or "en")ru=saved=="ru";}catch(System.Security.SecurityException){}catch(UnauthorizedAccessException){}catch(IOException){}
         AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96,96);
-        Text=$"family_connect · {Application.ProductVersion.Split('+')[0]}";ClientSize=new(560,800);MinimumSize=new(360,420);
+        Text=$"Tact VPN · {Application.ProductVersion.Split('+')[0]}";ClientSize=new(560,800);MinimumSize=new(360,420);
         DoubleBuffered=true;
         BackColor=Color.FromArgb(3,17,14);ForeColor=Color.FromArgb(218,255,242);
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -78,7 +78,7 @@ internal sealed class MainForm:Form
         content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         for(int i=0;i<15;i++)content.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         viewport.Controls.Add(content);
-        title.Text="family_connect";title.ForeColor=Color.FromArgb(218,255,242);title.Font=new Font(Font.FontFamily,14,FontStyle.Bold);
+        title.Text="Tact VPN";title.ForeColor=Color.FromArgb(218,255,242);title.Font=new Font(Font.FontFamily,14,FontStyle.Bold);
         using var brandStream=typeof(MainForm).Assembly.GetManifestResourceStream("FamilyConnect.Brand.png")!;
         using var brandSource=Image.FromStream(brandStream);
         var emblem=new PictureBox{Image=new Bitmap(brandSource),SizeMode=PictureBoxSizeMode.Zoom,Height=28,Dock=DockStyle.Fill,Margin=new Padding(0,0,10,0)};
@@ -99,7 +99,7 @@ internal sealed class MainForm:Form
         detail.ForeColor=Color.FromArgb(255,173,70);notice.ForeColor=Color.FromArgb(153,196,181);
         header.Dock=DockStyle.Fill;header.Margin=new Padding(0,0,0,8);
         shell.Controls.Add(header,0,0);
-        var tagline=new Label{Text=T("Связь для вашей семьи","Connection for your family"),Name="tagline",AutoSize=true,Dock=DockStyle.Fill,ForeColor=Color.FromArgb(153,196,181),Margin=new Padding(0,0,0,16)};
+        var tagline=new Label{Text=T("Связь на высоких скоростях","High-speed connection"),Name="tagline",AutoSize=true,Dock=DockStyle.Fill,ForeColor=Color.FromArgb(153,196,181),Margin=new Padding(0,0,0,16)};
         card.AutoSize=true;card.Dock=DockStyle.Fill;card.ColumnCount=1;card.RowCount=5;
         card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         for(int i=0;i<5;i++)card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -166,7 +166,7 @@ internal sealed class MainForm:Form
             if(busy)return;
             string? text;
             using(var dialog=new OpenFileDialog{Title=activate.Text,CheckFileExists=true,RestoreDirectory=true,
-                Filter=T("Профиль Family Connect|*.fchttpactivation;*.json|Все файлы|*.*","Family Connect profile|*.fchttpactivation;*.json|All files|*.*")}){
+                Filter=T("Профиль Tact VPN|*.fchttpactivation;*.json|Все файлы|*.*","Tact VPN profile|*.fchttpactivation;*.json|All files|*.*")}){
                 if(dialog.ShowDialog(this)!=DialogResult.OK)return;
                 text=ReadProfile(dialog.FileName);
             }
@@ -201,7 +201,7 @@ internal sealed class MainForm:Form
             var reference=identity.RootElement.GetProperty("device").GetString();
             if(reference is null||!System.Text.RegularExpressions.Regex.IsMatch(reference,@"\A[0-9a-f]{32}\z"))throw new IOException();
             accessPage.SetDevice(reference);
-        }catch(Exception){detail.Text=T("Не удалось создать или открыть ключ устройства. Проверьте службу Family Connect в настройках доступа.","Could not create or open the device key. Check Family Connect service in access settings.");}
+        }catch(Exception){detail.Text=T("Не удалось создать или открыть ключ устройства. Проверьте службу Tact VPN в настройках доступа.","Could not create or open the device key. Check Tact VPN service in access settings.");}
         finally{PaintState();}
     }
     async Task AcceptInvitation(){
@@ -280,7 +280,7 @@ internal sealed class MainForm:Form
             if(form.Selected!=key||(form.country.Fixed is null)!=(protocol<2))throw new InvalidOperationException("Transport list and country field disagree: "+key);
             form.Scale(new SizeF(scale,scale));
             form.ClientSize=new Size((int)(size.Width*scale),(int)(size.Height*scale));
-            form.detail.Text=russian?"Служба Family Connect недоступна. Повторно запустите установщик приложения.":"Family Connect service is unavailable. Run the application installer again.";
+            form.detail.Text=russian?"Служба Tact VPN недоступна. Повторно запустите установщик приложения.":"Tact VPN service is unavailable. Run the application installer again.";
             form.Show();Application.DoEvents();form.PaintState();
             form.ClientSize=new Size((int)(size.Width*scale),(int)(size.Height*scale));
             form.FitContent();form.PerformLayout();form.content.PerformLayout();
@@ -680,7 +680,7 @@ internal sealed class MainForm:Form
         "mesh-recovery-exhausted"=>T("MESH не подключился за несколько попыток. Проверьте сеть и подключитесь снова.","MESH did not connect after several attempts. Check your network and connect again.")+TransportChoice.Reason(reason,ru),
         "mesh-access-denied"=>T("Этому устройству не выдан доступ к MESH. Обратитесь к владельцу семьи.","This device has not been given MESH access. Contact the family owner.")+TransportChoice.Reason(reason,ru),
         "mesh-session-failed"=>T("Не удалось включить MESH.","Could not start MESH.")+TransportChoice.Reason(reason,ru),
-        "mesh-cleanup-required"=>T("Настройки сети после MESH не восстановлены. Нажмите «Отменить подключение» ещё раз или перезапустите службу Family Connect.","Network settings were not restored after MESH. Press Cancel connection again or restart the Family Connect service.")+TransportChoice.Reason(reason,ru),
+        "mesh-cleanup-required"=>T("Настройки сети после MESH не восстановлены. Нажмите «Отменить подключение» ещё раз или перезапустите службу Tact VPN.","Network settings were not restored after MESH. Press Cancel connection again or restart the Tact VPN service.")+TransportChoice.Reason(reason,ru),
         "activation-invalid"=>T("Активация недействительна, истекла или выдана другому устройству.","Activation is invalid, expired or belongs to another device."),
         "activation-required"=>T("Откройте файл активации выбранного подключения.","Open the activation file for the selected connection."),
         "other-user"=>T("Сначала отключите VPN в другой учётной записи Windows.","Disconnect the VPN in the other Windows account first."),
@@ -689,13 +689,13 @@ internal sealed class MainForm:Form
         "tcp-engine-missing"=>T("Компонент TCP отсутствует. Повторно запустите установщик.","TCP component is missing. Run the installer again."),
         "auto-switching"=>T("Проверяем соединение и выбираем доступный транспорт…","Checking connectivity and selecting a transport…"),
         "auto-exhausted"=>T("Доступные транспорты исчерпаны. Проверьте сеть и подключитесь повторно.","No working transport remains. Check your network and connect again."),
-        "auto-cleanup-required"=>T("Переключение остановлено: сеть не очищена. Перезапустите службу Family Connect.","Switching stopped: network cleanup failed. Restart the Family Connect service."),
+        "auto-cleanup-required"=>T("Переключение остановлено: сеть не очищена. Перезапустите службу Tact VPN.","Switching stopped: network cleanup failed. Restart the Tact VPN service."),
         "auto-session-failed"=>T("Автоматическое подключение не удалось.","Automatic connection failed."),
         "tcp-reconnecting"=>T("VPN прервался. Повторяем подключение; можно отменить.","VPN was interrupted. Retrying; you can cancel."),
         "tcp-recovery-exhausted"=>T("VPN не удалось восстановить за три попытки. Проверьте сеть и подключитесь вручную.","VPN recovery stopped after three attempts. Check your network and connect manually."),
         "tcp-engine-exited"=>T("VPN остановился. Можно подключиться повторно.","VPN stopped. You can connect again."),
         "tcp-session-failed"=>T("Не удалось включить VPN. Проверьте настройки сети и повторите попытку.","Could not start VPN. Check network settings and try again."),
-        "tcp-cleanup-required"=>T("Не удалось восстановить настройки сети. Перезапустите службу Family Connect или Windows.","Could not restore network settings. Restart the Family Connect service or Windows."),
+        "tcp-cleanup-required"=>T("Не удалось восстановить настройки сети. Перезапустите службу Tact VPN или Windows.","Could not restore network settings. Restart the Tact VPN service or Windows."),
         _=>T("Не удалось выполнить действие. Код: ","Operation failed. Code: ")+error
     };
     void SaveSelection()
@@ -754,7 +754,7 @@ internal sealed class MainForm:Form
     {
         if(busy)return;
         if(text is null){
-            actionFailed=true;detail.Text=T("Файл не прочитан или не является профилем Family Connect.","The file could not be read or is not a Family Connect profile.");PaintState();return;
+            actionFailed=true;detail.Text=T("Файл не прочитан или не является профилем Tact VPN.","The file could not be read or is not a Tact VPN profile.");PaintState();return;
         }
         var reply=await Execute(new("activate-http",text));
         if(reply is {Ok:false,Error:"activation-invalid"}){
@@ -785,7 +785,7 @@ internal sealed class MainForm:Form
             if(!error){http2Ready=reply.Http2Ready;http3Ready=reply.Http3Ready;meshAvailable=reply.MeshAvailable;}
             SyncModes();
             string told=reply.Error is null?NoticeText(reply.Notice):ErrorText(reply.Error,reply.Detail);
-            if(error){detail.Text=T("Служба Family Connect недоступна. Повторно запустите установщик приложения.","Family Connect service is unavailable. Run the application installer again.");actionFailed=false;}
+            if(error){detail.Text=T("Служба Tact VPN недоступна. Повторно запустите установщик приложения.","Tact VPN service is unavailable. Run the application installer again.");actionFailed=false;}
             else if(told.Length>0||!actionFailed||state is "on" or "pending"){detail.Text=told;actionFailed=false;}
             pollError=error;PaintState();
         }finally{polling=false;}
@@ -813,7 +813,7 @@ internal sealed class MainForm:Form
             }
             else if(!quiet)detail.Text=NoticeText(reply.Notice) is {Length:>0} told?told:(action.Action is "activate" or "activate-tcp" or "activate-awg")?T("Устройство активировано. Нажмите «Подключить».","Device activated. Click Connect."):"";
             return reply;
-        }catch(Exception){state="unknown";detail.Text=T("Служба Family Connect недоступна. Повторно запустите установщик приложения.","Family Connect service is unavailable. Run the application installer again.");return null;}
+        }catch(Exception){state="unknown";detail.Text=T("Служба Tact VPN недоступна. Повторно запустите установщик приложения.","Tact VPN service is unavailable. Run the application installer again.");return null;}
         finally{busy=false;PaintState();}
     }
 }

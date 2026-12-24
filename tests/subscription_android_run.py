@@ -66,7 +66,7 @@ def navigate(work, label, cold):
     raw = adb('shell', 'cat', '/sdcard/subscription-notifications.xml').stdout
     (work / 'logs' / (label + '-notification.xml')).write_text(raw)
     nodes = ET.fromstring(raw).iter('node')
-    target = next(node for node in nodes if node.get('text') == 'Family Connect')
+    target = next(node for node in nodes if node.get('text') == 'Tact VPN')
     bounds = [int(number) for number in re.findall(r'\d+', target.get('bounds'))]
     adb('shell', 'input', 'tap', str((bounds[0] + bounds[2]) // 2), str((bounds[1] + bounds[3]) // 2))
     deadline = time.monotonic() + 30

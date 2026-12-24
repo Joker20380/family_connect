@@ -23,7 +23,7 @@ LABELS = {"accepted": "принята", "running": "выполняется", "wa
 HOME = Path.home()
 CONFIG = HOME / ".config/even-codex/config.json"
 STATE = HOME / ".local/state/even-codex"
-INSTRUCTIONS = """Это выделенная личная сессия Even G2 для проекта Family Connect.
+INSTRUCTIONS = """Это выделенная личная сессия Even G2 для проекта Tact VPN.
 Не управляй соседним MicroTrader, другими сессиями Codex или самим мостом Even.
 Соблюдай AGENTS.md и действующую политику разрешений; не начинай следующую задачу
 из PLAN автоматически. Не выводи секреты, auth.json или токены подключения.
@@ -337,10 +337,10 @@ class Bridge:
         if not self.job:
             if self.requests:
                 identity = next(iter(self.requests))
-                return "Family Connect. Ожидает ответа. " + self.request_summary(identity, self.requests[identity])
-            return "Family Connect. " + ("Готов к задаче." if self.ready else self.problem)
+                return "Tact VPN. Ожидает ответа. " + self.request_summary(identity, self.requests[identity])
+            return "Tact VPN. " + ("Готов к задаче." if self.ready else self.problem)
         job = self.job
-        text = f"Family Connect. Задача {job['id']}: {LABELS[job['status']]}."
+        text = f"Tact VPN. Задача {job['id']}: {LABELS[job['status']]}."
         if self.requests:
             identity = next(iter(self.requests))
             text += " " + self.request_summary(identity, self.requests[identity])
@@ -372,7 +372,7 @@ class Bridge:
         action = action.lower()
         request = self.requests.get(identity)
         if request is None:
-            return f"Family Connect. Запрос {identity} неактуален. Скажите «статус»."
+            return f"Tact VPN. Запрос {identity} неактуален. Скажите «статус»."
         if request.get("answer_sent"):
             return f"Ответ на запрос {identity} уже отправлен; ожидаю подтверждение Codex."
         method, params = request["method"], request["params"]
@@ -415,7 +415,7 @@ class Bridge:
         self.store.log("user_answer", {"request": identity, "method": method, "response": response})
         self.rpc.send({"id": request["id"], "result": response})
         request["answer_sent"] = True
-        return f"Family Connect. Ответ на запрос {identity} отправлен Codex. Скажите «статус»."
+        return f"Tact VPN. Ответ на запрос {identity} отправлен Codex. Скажите «статус»."
 
     async def command(self, text, request_key=None):
         normalized = " ".join(text.lower().split()).rstrip(".!?…").strip()
@@ -426,7 +426,7 @@ class Bridge:
         if normalized in ("кто ты", "какой агент", "какая модель", "на каком агенте ты сейчас работаешь"):
             runtime = self.store.data.get("runtime", {})
             model = runtime.get("model") or self.config.get("model", "не определена")
-            return f"Family Connect. Исполнитель — Codex, модель {model}. " + (
+            return f"Tact VPN. Исполнитель — Codex, модель {model}. " + (
                 "Выделенная постоянная сессия очков. " + self.status()
                 if self.ready else self.problem)
         if normalized in ("останови текущую задачу", "останови", "стоп"):
@@ -438,7 +438,7 @@ class Bridge:
         if self.job and self.job["status"] in ACTIVE:
             return self.status() + " Новое выполнение не запущено и в очередь не добавлено. Повторите поручение после завершения или остановки."
         if not self.ready:
-            return "Family Connect. " + self.problem
+            return "Tact VPN. " + self.problem
         if self.job and self.job["status"] == "unknown":
             return self.status() + " Продолжение заблокировано до локальной сверки неизвестного результата."
         fingerprint = hashlib.sha256(text.strip().encode()).hexdigest()
@@ -447,10 +447,10 @@ class Bridge:
         if receipt and (request_key or time.time() - receipt["time"] < 180):
             if receipt["fingerprint"] != fingerprint:
                 return "Этот идентификатор уже использован для другого текста. Новая задача не запущена."
-            return f"Family Connect. Задача {receipt['job_id']} уже принята; повтор не запущен. Скажите «статус»."
+            return f"Tact VPN. Задача {receipt['job_id']} уже принята; повтор не запущен. Скажите «статус»."
         if normalized == "продолжай":
             if not self.job:
-                return "Family Connect. Пока нет задачи для продолжения. Дайте поручение."
+                return "Tact VPN. Пока нет задачи для продолжения. Дайте поручение."
             text = "Продолжи предыдущую задачу с учётом уже выполненного. Не повторяй операции с неизвестным результатом."
         identity = len(self.store.data["jobs"]) + 1
         self.store.data["jobs"].append({"id": identity, "status": "accepted", "prompt": text,
@@ -459,7 +459,7 @@ class Bridge:
         self.store.save()
         self.finished.clear()
         self.spawn(self.run_job())
-        return f"Family Connect. Задача {identity} принята. Выполняю… Результат: «статус» или «покажи результат»."
+        return f"Tact VPN. Задача {identity} принята. Выполняю… Результат: «статус» или «покажи результат»."
 
     async def run_job(self):
         job = self.job

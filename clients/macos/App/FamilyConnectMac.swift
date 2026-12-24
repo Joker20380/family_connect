@@ -37,7 +37,7 @@ struct FamilyConnectMac: App {
 
     var body: some Scene {
         // One window: a second one would be a second owner of the same connection.
-        Window("Family Connect", id: "main") {
+        Window("Tact VPN", id: "main") {
             RootView(model: model)
                 .frame(minWidth: 460, idealWidth: 480, maxWidth: 720, minHeight: 560, idealHeight: 700)
         }
@@ -81,7 +81,7 @@ struct ActivationView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Family Connect").font(.largeTitle).bold()
+            Text("Tact VPN").font(.largeTitle).bold()
             Text("Введите код приглашения или вставьте ссылку из приглашения.")
                 .fixedSize(horizontal: false, vertical: true)
             TextField("FC-XXXX-XXXX-… или ссылка", text: $invitation)
@@ -102,7 +102,7 @@ struct ActivationView: View {
                 Text(model.message).foregroundColor(.red).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("activation-message")
             }
-            Text("Приглашение выдаёт участник Family Connect. Один код активирует одно устройство.")
+            Text("Приглашение выдаёт участник Tact VPN. Один код активирует одно устройство.")
                 .font(.footnote).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
             Spacer()
         }
@@ -270,7 +270,7 @@ enum Preview {
         let size = NSSize(width: 480, height: 760)
         let view = NSHostingView(rootView: RootView(model: model).frame(width: size.width, height: size.height))
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
-        window.title = "Family Connect"
+        window.title = "Tact VPN"
         window.isReleasedWhenClosed = false
         window.contentView = view
         window.center()

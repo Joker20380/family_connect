@@ -35,7 +35,7 @@ def test_ios_project_has_real_native_extension_and_unsigned_targets(tmp_path):
         assert info['FCTunnelBundleID'] == 'org.familyconnect.mesh.lab.tunnel'
         assert (info['CFBundleShortVersionString'], info['CFBundleVersion']) == (PROJECT.VERSION, PROJECT.BUILD)
         assert re.fullmatch(r'[0-9]{1,4}(\.[0-9]{1,4}){1,3}', PROJECT.VERSION) and int(PROJECT.BUILD) > 0
-    assert plistlib.loads((tmp_path / 'FamilyConnect.plist').read_bytes())['CFBundleDisplayName'] == 'Family Connect'
+    assert plistlib.loads((tmp_path / 'FamilyConnect.plist').read_bytes())['CFBundleDisplayName'] == 'Tact VPN'
 
 
 def test_ios_project_compiles_every_swift_source_once(tmp_path):

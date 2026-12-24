@@ -60,7 +60,7 @@ final class AutomaticVpnOwner {
      * follows at once brings its own, every other way goes through {@link #hold}, and no name leaves the phone while it waits.
      */
     private VpnService.Builder closed() {
-        return service.new Builder().setSession("Family Connect").setMtu(1280)
+        return service.new Builder().setSession("Tact VPN").setMtu(1280)
             .addAddress("10.79.0.2",32).addAddress("fd79:fc::2",128)
             .addRoute("0.0.0.0",0).addRoute("::",0).setBlocking(false);
     }

@@ -1,0 +1,6 @@
+<form class="reply" method="post" action="{{ action }}" data-support-send>{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+<div class="chips" data-quick hidden>{% for name,phrase in quick %}<button class="chip s" type="button" data-fill="{{ phrase }}">{{ name }}</button>{% endfor %}</div>
+<label for="support-text">{{ note }}</label><textarea id="support-text" name="text" maxlength="4096" rows="3" required placeholder="Напишите ответ">{{ text }}</textarea>
+<p role="alert" class="notice error-notice" data-support-result hidden></p>
+<div class="row send"><button class="btn go" type="submit">Отправить</button>{% if current.waiting %}<button class="btn" type="submit" form="settle">Ответ не нужен</button>{% endif %}</div></form>
+{% if current.waiting %}{% include 'console/settle.html' with hidden=1 %}{% endif %}

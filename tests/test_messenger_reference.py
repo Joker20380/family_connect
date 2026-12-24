@@ -79,8 +79,9 @@ def test_gtk_chat_strings_are_verbatim_accepted_resource_values():
     assignment = next(item for item in tree.body if isinstance(item, ast.Assign))
     strings = ast.literal_eval(assignment.value)
     assert len(strings) == 89
+    # The accepted resources called the product EXIT; the name is the only difference allowed.
     for name, values in strings.items():
-        assert values == (contract['strings']['ru'][name], contract['strings']['en'][name])
+        assert values == tuple(contract['strings'][language][name].replace('EXIT', 'Tact VPN') for language in ('ru', 'en'))
 
 
 def test_announcement_contract_pins_existing_server_authority_and_exact_actions():

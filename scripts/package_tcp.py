@@ -12,7 +12,7 @@ def build(binary,output):
         'systemd/family-connect-tcp@.service':'clients/linux/family-connect-tcp@.service',
         'install.py':'clients/linux/install-tcp-bundle.py'}
     files={name:(ROOT/src).read_bytes() for name,src in sources.items()};files['bin/xray']=raw
-    files['README.txt']=b'''Family Connect TCP components (Linux amd64 pilot)
+    files['README.txt']=b'''Tact VPN TCP components (Linux amd64 pilot)
 Requires Python 3, iproute2, procps, curl, systemd + systemd-resolved, pkexec, /dev/net/tun.
 On Debian 12: apt install python3 iproute2 procps curl systemd systemd-resolved pkexec
 Use only a trusted archive; manifest hashes detect corruption, NOT authenticity.

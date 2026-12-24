@@ -41,7 +41,7 @@ public class ChatNotificationRuntimeTest {
         try{
             assertTrue(ChatNotifications.message(c,"service",message,true,null));
             Notification found=await(c,"chat:service",100);
-            assertNotNull(found);assertEquals(ChatNotifications.EVENTS,found.getChannelId());assertEquals("Family Connect",found.extras.getString(Notification.EXTRA_TITLE));
+            assertNotNull(found);assertEquals(ChatNotifications.EVENTS,found.getChannelId());assertEquals("Tact VPN",found.extras.getString(Notification.EXTRA_TITLE));
             assertEquals(c.getPackageName(),found.contentIntent.getCreatorPackage());
         }finally{ChatNotifications.cancel(c,"service");}
     }

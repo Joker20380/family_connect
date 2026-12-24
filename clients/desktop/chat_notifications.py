@@ -63,8 +63,8 @@ class Notifications:
         body = STRINGS['service_events' if peer == 'service' else 'chat_new_message'][0 if ru else 1]
         if unread > 1:
             body += ' · ' + str(unread)
-        values = ('Family Connect', self.items.get(peer, 0), 'com.familyconnect.Client',
-                  'Family Connect', body, ['default', 'Открыть' if ru else 'Open'],
+        values = ('Tact VPN', self.items.get(peer, 0), 'com.familyconnect.Client',
+                  'Tact VPN', body, ['default', 'Открыть' if ru else 'Open'],
                   {'category': GLib.Variant('s', 'im.received'), 'desktop-entry': GLib.Variant('s', 'com.familyconnect.Client')}, -1)
         def finished(connection, result):
             self.pending.pop(peer, None)

@@ -190,7 +190,7 @@ def main():
         return routes(raw)['active']
 
     def routes(raw):
-        return vpn_routes(raw, 'Family Connect' if args.orchestrator else 'Family restricted diagnostic')
+        return vpn_routes(raw, 'Tact VPN' if args.orchestrator else 'Family restricted diagnostic')
 
     def auto_events():
         return json.loads(private('cat files/connectivity-events.json'))

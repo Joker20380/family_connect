@@ -1,8 +1,8 @@
 # Third-party components / Сторонние компоненты
 
-Family Connect includes WireGuard's embeddable tunnel service (wireguard-windows v1.0.1, tag object a4b7f47672b393698127ca14a58f5953bc8b5217) and the official WireGuardNT 1.1 SDK binary. Their original notices are distributed in this directory. WireGuard is a registered trademark of Jason A. Donenfeld. Family Connect is an independent product.
+Tact VPN includes WireGuard's embeddable tunnel service (wireguard-windows v1.0.1, tag object a4b7f47672b393698127ca14a58f5953bc8b5217) and the official WireGuardNT 1.1 SDK binary. Their original notices are distributed in this directory. WireGuard is a registered trademark of Jason A. Donenfeld. Tact VPN is an independent product.
 
-Family Connect включает встраиваемую службу WireGuard и официальный бинарный компонент WireGuardNT. Оригинальные лицензии поставляются в этом каталоге. Family Connect — независимый продукт.
+Tact VPN включает встраиваемую службу WireGuard и официальный бинарный компонент WireGuardNT. Оригинальные лицензии поставляются в этом каталоге. Tact VPN — независимый продукт.
 
 .NET runtime: Microsoft and contributors, MIT; https://github.com/dotnet/runtime/blob/main/LICENSE.TXT . Bundled runtime files retain their signatures and notices.
 

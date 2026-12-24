@@ -1,7 +1,7 @@
 # Disposable GitHub runner only: exercise the installed URI handler without live claims.
 $ErrorActionPreference='Stop'
 if($env:GITHUB_ACTIONS -ne 'true'){throw 'Disposable CI runner required'}
-$app=Join-Path $env:ProgramFiles 'Family Connect/FamilyConnect.exe'
+$app=Join-Path $env:ProgramFiles 'Tact VPN/FamilyConnect.exe'
 $rule='FamilyConnect-Invitation-CI-'+[Guid]::NewGuid().ToString('N')
 Add-Type @'
 using System;

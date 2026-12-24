@@ -4,7 +4,7 @@ from django.contrib.auth.admin import UserAdmin, GroupAdmin
 from django.contrib.auth.models import Group
 from . import models, workflow
 
-admin.site.site_header = 'Family Connect · Панель управления'
+admin.site.site_header = 'Tact VPN · Панель управления'
 admin.site.site_title = 'Панель демо Beta-0'
 admin.site.index_title = 'Операционные метаданные · не источник решений о доступе'
 admin.site.index_template = 'admin/console_index.html'

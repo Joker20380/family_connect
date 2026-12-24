@@ -1,4 +1,4 @@
-/* Family Connect, main page. No build step: this file is the source. */
+/* Tact VPN, main page. No build step: this file is the source. */
 
 @font-face { font-family: 'FC Matrix'; src: url(fonts/fc-matrix.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'FC Matrix Solid'; src: url(fonts/fc-matrix-solid.woff2) format('woff2'); font-display: swap; }
@@ -137,7 +137,7 @@ a.button:hover { border-color: var(--amber-light); background: var(--amber-light
 .gear.spring { top: 63.69%; left: 55.52%; width: 14.29%; animation: spring .7s cubic-bezier(.37, 0, .63, 1) infinite alternate; }
 .gear.balance { top: 58.1%; left: 49.92%; width: 25.48%; animation: balance .7s cubic-bezier(.37, 0, .63, 1) infinite alternate; }
 .gear.bridge { top: 55.36%; left: 47.18%; width: 30.95%; }
-.asleep, .asleep * { animation-play-state: paused !important; }
+.dial:not(.going) * { animation-play-state: paused !important; }
 
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes fork { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }

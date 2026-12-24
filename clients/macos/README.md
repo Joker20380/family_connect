@@ -1,4 +1,4 @@
-# Family Connect for Mac
+# Tact VPN for Mac
 
 Version **0.1.0 (build 1)**, task MACOS-APP-20261224: the application of the iPhone on a Mac,
 with activation by invitation and three modes: MESH, HTTP/2 and HTTP/3. It is a **source
@@ -34,7 +34,7 @@ One window, in Russian, with the wording of `clients/ios/App/Texts.swift`.
 
 The connection is the system's VPN: it goes on when the window is closed or the application
 quit, and can also be switched off in System Settings, VPN. The saved configuration is named
-Family Connect.
+Tact VPN.
 
 ## What differs from the iPhone
 

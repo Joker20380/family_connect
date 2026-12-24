@@ -85,7 +85,7 @@ def vault_archive(args):
             raise ValueError('vault size limit')
         if args.vault_password_dialog:
             result = subprocess.run(['/usr/bin/zenity', '--password',
-                '--title=Family Connect: master password for local signing'],
+                '--title=Tact VPN: master password for local signing'],
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=600)
             if result.returncode:
                 raise ValueError('password entry cancelled')

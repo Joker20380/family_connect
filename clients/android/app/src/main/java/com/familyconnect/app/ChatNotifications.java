@@ -29,11 +29,11 @@ final class ChatNotifications {
         if(!manager.areNotificationsEnabled())return false;
         String channel=service?EVENTS:MESSAGES;
         if(manager.getNotificationChannel(channel).getImportance()==NotificationManager.IMPORTANCE_NONE)return false;
-        String title=service?"Family Connect":name!=null?name:c.getString(R.string.chat_contact)+" "+peer.substring(0,8);
+        String title=service?"Tact VPN":name!=null?name:c.getString(R.string.chat_contact)+" "+peer.substring(0,8);
         boolean subscription=service&&message.has("subscription_event");
         String text=subscription?SubscriptionPresentation.event(message,SubscriptionUi.text(c)):service?message.get("title").getAsString():c.getString(R.string.chat_new_message);
         PendingIntent target=subscription?PendingIntent.getActivity(c,0,SubscriptionUi.intent(c),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE):open(c,peer);
-        Notification publicView=new Notification.Builder(c,channel).setSmallIcon(R.drawable.ic_shield).setContentTitle("Family Connect").setContentText(c.getString(R.string.chat_new_message)).build();
+        Notification publicView=new Notification.Builder(c,channel).setSmallIcon(R.drawable.ic_shield).setContentTitle("Tact VPN").setContentText(c.getString(R.string.chat_new_message)).build();
         Notification notification=new Notification.Builder(c,channel).setSmallIcon(R.drawable.ic_shield).setContentTitle(title).setContentText(text).setCategory(Notification.CATEGORY_MESSAGE).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(publicView).setContentIntent(target).setOnlyAlertOnce(subscription).setAutoCancel(true).setNumber(message.has("unread")?message.get("unread").getAsInt():1).build();
         String tag=subscription?"chat:subscription:"+message.get("id").getAsString():"chat:"+peer;
         try{

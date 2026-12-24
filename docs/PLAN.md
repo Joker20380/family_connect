@@ -2,6 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
+**RENAME-TACT-VPN-20261224 — employee-requested; the product is called Tact VPN and has a new mark; SOURCE only.**
+Panel: installed. Remaining: invitation page and bot put in place, new builds of the applications; LICENSE and guides.
+Rollback is one revert. [Record](releases/2026-12-24-rename-tact-vpn.md).
+
+**PANEL-REDESIGN-20261224 — employee-requested; the operator panel after the approved mock-up; INSTALLED on the owner laptop.**
+Dependencies met: the approved mock-up, conversations from Telegram (TELEGRAM-SUPPORT-20261224). Gate: the panel suite and the
+image in `Control panel`, every page compared with the mock-up in Chromium. Six sections open on working data: MET.
+The new name and the dial that stops: INSTALLED, image `57a59258…`. Remaining: HA-02 takes in that image.
+Rollback is the previous container, no migration. [Record](releases/2026-12-24-panel-redesign.md).
+
 **TELEGRAM-SUPPORT-20261224 — owner-selected; INSTALLED on the owner laptop.**
 Gate: tests against an imitated Telegram, suite equal to the previous image, both ways on the real one: MET. The website
 links to it. Remaining: owner decision on pictures, HA-02 rebinding.
@@ -9,8 +19,9 @@ links to it. Remaining: owner decision on pictures, HA-02 rebinding.
 
 **PUBLIC-SITE-20261224 — employee-requested; one-page public website on GitHub Pages.**
 Dependency met: the approved mock-up. Gate: `tests/test_site.py`, comparison with the mock-up in Chromium, every control
-pressed. Pages is on and the contact for support is in place (`@connectfamily_bot` in Telegram). Remaining: `Publish website`
-run by hand on `main`, the published address compared with `site/`, the download links opened once from an ordinary network. The page touches no gateway, service or client; rollback is taking it off the host.
+pressed. Published 24 December 20:30 UTC at https://joker20380.github.io/family_connect/, support is `@connectfamily_bot` in
+Telegram; the published files equal `site/`. Remaining: the download links opened once from an ordinary network.
+The page touches no gateway, service or client; rollback is taking it off the host.
 [Guide](../site/README.md).
 
 **MESH-ROLLOUT-20261224 — employee-requested; one order for everything of 23 and 24 December that waits for the release owner.**

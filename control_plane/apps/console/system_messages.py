@@ -7,9 +7,11 @@ from django.core import signing
 from django.db import transaction
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_safe
 
+from . import panel
 from .models import AuditRecord, SystemMessage
 from .views import staff
 
@@ -30,6 +32,8 @@ class MessageForm(forms.Form):
 
     def clean(self):
         values = super().clean()
+        if 'body' in values:
+            values['body'] = values['body'].replace('\r\n', '\n')  # a browser sends every line break as two characters
         platforms = values.get('platforms', [])
         if len(set(platforms)) != len(platforms):
             self.add_error('platforms', 'Платформы не должны повторяться.')
@@ -58,21 +62,29 @@ def audit(message, action):
                                target=message.pk.hex, details=dict(digest=digest(message)))
 
 
+def page(request, *, status=200, **values):
+    """The writing form or the chosen announcement on one side, everything already sent on the other."""
+    return render(request, 'console/announcements.html', dict(dict(
+        production_page=True, section='messages', tab='news', now=timezone.now(),
+        records=SystemMessage.objects.select_related('created_by').order_by('-created_at')[:100]), **values), status=status)
+
+
+def new_token(request):
+    return signing.dumps(dict(id=uuid.uuid4().hex, actor=request.user.pk), salt='system-draft')
+
+
 @staff('view_system_messages')
 @require_safe
 def index(request):
-    return render(request, 'console/system_messages.html', dict(
-        production_page=True, section='system_messages',
-        records=SystemMessage.objects.select_related('created_by').order_by('-created_at')[:100]))
+    writing = dict(form=MessageForm(), token=new_token(request)) if request.user.has_perm('console.send_system_message') else {}
+    return page(request, **writing)
 
 
 @staff('send_system_message')
 @staff('view_system_messages')
 @require_safe
 def compose(request):
-    token = signing.dumps(dict(id=uuid.uuid4().hex, actor=request.user.pk), salt='system-draft')
-    return render(request, 'console/system_message_form.html', dict(
-        production_page=True, section='system_messages', form=MessageForm(), token=token))
+    return page(request, form=MessageForm(), token=new_token(request))
 
 
 @staff('send_system_message')
@@ -90,8 +102,7 @@ def preview(request):
         return HttpResponseBadRequest('Форма устарела. Откройте новую форму.')
     form = MessageForm(request.POST)
     if not form.is_valid():
-        return render(request, 'console/system_message_form.html', dict(
-            production_page=True, section='system_messages', form=form, token=token), status=400)
+        return page(request, form=form, token=token, status=400)
     with transaction.atomic():
         message, created = SystemMessage.objects.get_or_create(pk=ident, defaults=dict(
             created_by=request.user, **form.cleaned_data))
@@ -108,9 +119,9 @@ def preview(request):
 def detail(request, ident):
     message = get_object_or_404(SystemMessage, pk=ident)
     token = signing.dumps(dict(id=message.pk.hex, actor=request.user.pk, digest=digest(message)), salt='system-send')
-    return render(request, 'console/system_message.html', dict(
-        production_page=True, section='system_messages', message=message, token=token,
-        can_send=message.created_by_id == request.user.pk and message.status in ('draft', 'unknown', 'refused')))
+    return page(request, message=message, token=token, audience=[dict(PLATFORMS).get(name, name) for name in message.platforms],
+        kind=dict(KINDS).get(message.kind, message.kind), term=panel.plural(message.days, 'день', 'дня', 'дней'),
+        can_send=message.created_by_id == request.user.pk and message.status in ('draft', 'unknown', 'refused'))
 
 
 @staff('send_system_message')
