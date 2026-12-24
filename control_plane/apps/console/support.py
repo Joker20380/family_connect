@@ -132,7 +132,7 @@ def history(request, pseudonym):
 @sensitive_post_parameters('text', 'token')
 def send(request, pseudonym):
     known_device(pseudonym)
-    token, text = request.POST.get('token', ''), request.POST.get('text', '')
+    token, text = request.POST.get('token', ''), request.POST.get('text', '').replace('\r\n', '\n')
     try:
         values = signing.loads(token, salt='support-send', max_age=1800)
         if values['pseudonym'] != pseudonym or values['actor'] != str(request.user.pk):

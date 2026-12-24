@@ -1,6 +1,6 @@
 {% extends 'console/base.html' %}{% block title %}{{ view.name }}{% endblock %}{% block content %}
 <div class="body"><p class="s"><a class="more" href="{% url 'console:servers' %}">Все серверы</a></p><div class="line"><h1>{{ view.name }}</h1><span class="tag t-{{ view.css }}">{{ view.status }}</span></div>
-<div class="three"><section class="card col"><h2>Сейчас</h2>{% include 'console/meters.html' with meters=view.meters only %}<p class="s m">{{ view.foot|default:'Свежих данных ещё нет.' }}</p></section>
+<div class="three" id="state" data-live><section class="card col"><h2>Сейчас</h2>{% include 'console/meters.html' with meters=view.meters only %}<p class="s m">{{ view.foot|default:'Свежих данных ещё нет.' }}</p></section>
 <section class="card col"><h2>Службы</h2><ul class="services">{% for service in view.services_view %}<li><span>{{ service.name }}</span><span class="tag t-{{ service.css }} s">{{ service.text }}</span></li>{% endfor %}</ul></section>
 <section class="card col"><h2>На связи</h2><ul class="services">{% for item in view.counts %}<li><span><i class="key fill-{{ item.key }}"></i>{{ item.name }}</span><span class="n">{{ item.value|default_if_none:'нет данных' }}</span></li>{% endfor %}</ul><p class="s m">{{ server.address }}, {{ server.source }}. Работающая служба ещё не значит, что VPN открывает сайты у человека.</p></section></div>
 {% if server.issue %}<p class="notice">{{ server.issue }}</p>{% endif %}

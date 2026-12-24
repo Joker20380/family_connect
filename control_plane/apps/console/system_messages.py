@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_safe
 
+from . import panel
 from .models import AuditRecord, SystemMessage
 from .views import staff
 
@@ -31,6 +32,8 @@ class MessageForm(forms.Form):
 
     def clean(self):
         values = super().clean()
+        if 'body' in values:
+            values['body'] = values['body'].replace('\r\n', '\n')  # a browser sends every line break as two characters
         platforms = values.get('platforms', [])
         if len(set(platforms)) != len(platforms):
             self.add_error('platforms', 'Платформы не должны повторяться.')
@@ -117,6 +120,7 @@ def detail(request, ident):
     message = get_object_or_404(SystemMessage, pk=ident)
     token = signing.dumps(dict(id=message.pk.hex, actor=request.user.pk, digest=digest(message)), salt='system-send')
     return page(request, message=message, token=token, audience=[dict(PLATFORMS).get(name, name) for name in message.platforms],
+        kind=dict(KINDS).get(message.kind, message.kind), term=panel.plural(message.days, 'день', 'дня', 'дней'),
         can_send=message.created_by_id == request.user.pk and message.status in ('draft', 'unknown', 'refused'))
 
 

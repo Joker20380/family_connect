@@ -26,11 +26,12 @@ def main():
         for width in (1440, 390):
             page.set_viewport_size(dict(width=width, height=1000))
             page.goto(base + '/inventory/?city=controlled')
-            assert page.locator('body').inner_text().count('Controlled city') == 1
+            assert page.locator('.list tbody tr').count() == 1
             assert page.locator('input[name=city]').input_value() == 'controlled'
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             page.screenshot(path=str(args.output / f'list-{width}.png'), full_page=True)
-            page.goto(base + '/inventory/' + session['pseudonym'] + '/')
+            page.goto(base + '/inventory/' + session['pseudonym'] + '/#technical')
+            assert page.locator('#card').inner_text().count('Controlled city') == 1
             block = page.locator('#device-technical')
             assert 'Controlled city' in block.inner_text()
             block.locator('summary').click()
