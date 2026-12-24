@@ -7,7 +7,7 @@ services:
     restart: unless-stopped
     user: "1000:1000"
     init: true
-    command: [python, manage.py, telegram_support, --token-file, /run/secrets/telegram.token]
+    command: [python, -m, fc_control_plane.telegram_support, --token-file, /run/secrets/telegram.token]
     environment:
       CONTROL_PLANE_MODE: synthetic
       POSTGRES_HOST: postgres

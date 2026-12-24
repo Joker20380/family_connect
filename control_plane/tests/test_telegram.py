@@ -11,6 +11,7 @@ from django.utils import timezone
 import pytest
 
 from apps.console import telegram_worker
+from fc_control_plane.telegram_support import serve
 from apps.console.models import AuditRecord, TelegramBot, TelegramChat, TelegramMessage
 
 TOKEN = '1234567890:' + 'synthetic_' * 4
@@ -232,3 +233,27 @@ def test_token(tmp_path, telegram):
     with pytest.raises(telegram_worker.NotSent) as failure:
         telegram_worker.Api(TOKEN, f'http://127.0.0.1:{telegram.server_port}').call('getMe')
     assert TOKEN not in repr(failure.getrepr(showlocals=False))
+
+
+def test_service_survives_failures(telegram, console, tmp_path, monkeypatch):
+    bot = telegram_worker.Worker(telegram_worker.Api(TOKEN, f'http://127.0.0.1:{telegram.server_port}'), poll=0)
+    failures = [telegram_worker.Unknown(), OSError('gate'), telegram_worker.NotSent(0), telegram_worker.Refused(401), None, None]
+    cycle, reports = bot.cycle, []
+
+    class Stopped:
+        def is_set(self):
+            return not failures
+
+        def wait(self, delay):
+            pass
+
+    def broken():
+        failure = failures.pop(0)
+        if failure:
+            raise failure
+        cycle()
+    monkeypatch.setattr(bot, 'cycle', broken)
+    serve(bot, tmp_path / 'alive', Stopped(), reports.append)
+    assert reports == ['Telegram does not answer', 'The database is unavailable: OSError',
+                       'Telegram is not reached or asks to wait', 'Telegram refuses the bot: 401', 'Works']
+    assert (tmp_path / 'alive').exists() and TelegramBot.objects.get().seen_at
