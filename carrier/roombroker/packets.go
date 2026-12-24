@@ -56,13 +56,27 @@ func (room Room) Telemost() telemost.Config {
 	return config
 }
 
-// OpenPackets carries bytes in single packets, as the plan says.
-func OpenPackets(ctx context.Context, carrier GatewayCarrier, plan PacketPlan) (*packetstream.Stream, error) {
-	point, ok := carrier.(interface{ Packets() *telemost.Packets })
-	if !ok || point.Packets() == nil {
-		return nil, familysession.ErrRejected
+// OpenPackets carries bytes in single packets, as the plan says, over one
+// session or over several in rooms of their own.
+func OpenPackets(ctx context.Context, plan PacketPlan, carriers ...GatewayCarrier) (*packetstream.Stream, error) {
+	var lanes []*telemost.Packets
+	for _, carrier := range carriers {
+		point, ok := carrier.(interface{ Packets() *telemost.Packets })
+		if !ok || point.Packets() == nil {
+			return nil, familysession.ErrRejected
+		}
+		lanes = append(lanes, point.Packets())
 	}
-	return packetstream.New(ctx, point.Packets(), packetstream.Config{Packet: telemost.MaxPacket, Window: plan.Window << 10,
+	var link packetstream.Link
+	switch len(lanes) {
+	case 0:
+		return nil, familysession.ErrRejected
+	case 1:
+		link = lanes[0]
+	default:
+		link = telemost.JoinLanes(lanes...)
+	}
+	return packetstream.New(ctx, link, packetstream.Config{Packet: telemost.MaxPacket, Window: plan.Window << 10,
 		Start: plan.Start * 1000 / 8, Ceiling: plan.Ceiling * 1000 / 8, MaxAge: packetSilence})
 }
 
@@ -72,7 +86,7 @@ func OpenSession(ctx context.Context, carrier GatewayCarrier, room Room, raw []b
 	if room.Packets == nil {
 		return familysession.OpenMuxReliable(ctx, carrier, raw, server, credit128, reliability)
 	}
-	stream, err := OpenPackets(ctx, carrier, *room.Packets)
+	stream, err := OpenPackets(ctx, *room.Packets, carrier)
 	if err != nil {
 		return nil, err
 	}

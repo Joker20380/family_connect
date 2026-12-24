@@ -1,7 +1,7 @@
-// Command mesh-speed compares the ways in which MESH can send through a room of
+// Command mesh-speed compares the ways in which MESH can send through rooms of
 // the service. Both ends are in this program, so it measures the way from here
-// to the service and back. It sends nothing but zeros under the veil, asks for a
-// new room for each way unless it is given one, and prints no address.
+// to the service and back. It sends nothing but zeros under the veil, asks for
+// new rooms for each way unless it is given one, and prints no address.
 package main
 
 import (
@@ -36,8 +36,9 @@ const (
 
 // way is one of those to compare, without a plan the messages of today.
 type way struct {
-	name string
-	plan *roombroker.PacketPlan
+	name  string
+	plan  *roombroker.PacketPlan
+	rooms int
 }
 
 // ways differ in one thing each from the one before.
@@ -46,7 +47,7 @@ func ways() []way {
 	plain.KeyFrames, plain.Estimate, plain.Refresh = false, 0, 0
 	estimate.KeyFrames, estimate.Refresh = false, 0
 	keys.Refresh = 0
-	return []way{{"messages", nil}, {"packets", &plain}, {"+ estimate", &estimate}, {"+ key frames", &keys}, {"+ refresh (ON)", &usual}}
+	return []way{{"messages", nil, 1}, {"packets", &plain, 1}, {"+ estimate", &estimate, 1}, {"+ key frames", &keys, 1}, {"+ refresh (ON)", &usual, 1}, {"in 3 rooms", &usual, 3}}
 }
 
 func main() {
@@ -60,7 +61,7 @@ func main() {
 
 func run(ctx context.Context, output io.Writer, arguments []string) error {
 	flags := flag.NewFlagSet("mesh-speed", flag.ContinueOnError)
-	address := flags.String("room", "", "link of an empty call to use for everything; without it YANDEX_TELEMOST_OAUTH_TOKEN creates the rooms")
+	address := flags.String("room", "", "link of an empty call to use for everything that needs one room; without it YANDEX_TELEMOST_OAUTH_TOKEN creates the rooms")
 	down := flags.Duration("down", 40*time.Second, "how long to send towards the device; the service may stop a video after half a minute")
 	up := flags.Duration("up", 15*time.Second, "how long to send towards the gateway")
 	own := flags.String("plan", "", "one more way: fields of mesh-packets that differ from ON, as JSON")
@@ -76,7 +77,7 @@ func run(ctx context.Context, output io.Writer, arguments []string) error {
 		if json.Unmarshal([]byte(*own), &plan) != nil || !plan.Valid() {
 			return errors.New("unusable plan")
 		}
-		compared = append(compared, way{"own plan", &plan})
+		compared = append(compared, way{"own plan", &plan, 1})
 	}
 	var provider roombroker.RoomProvider
 	if *address == "" {
@@ -89,37 +90,45 @@ func run(ctx context.Context, output io.Writer, arguments []string) error {
 		"way", "joined", "down", "worst", "up", "worst", "delay", "loaded", "longest", "lost", "repeated",
 		"", "s", "Mbit/s", "second", "Mbit/s", "second", "ms", "ms", "ms", "%", "%")
 	for _, way := range compared {
-		room := roombroker.Room{JoinURL: *address}
-		if provider != nil {
-			var err error
-			if room, err = provider.CreateRoom(ctx); err != nil {
-				return err
+		if provider == nil && way.rooms > 1 {
+			continue
+		}
+		rooms := make([]roombroker.Room, way.rooms)
+		for index := range rooms {
+			rooms[index].JoinURL = *address
+			if provider != nil {
+				var err error
+				if rooms[index], err = provider.CreateRoom(ctx); err != nil {
+					return err
+				}
 			}
 		}
-		if _, err := fmt.Fprintf(output, "%-16s %s\n", way.name, measure(ctx, room, way.plan, *down, *up)); err != nil || ctx.Err() != nil {
+		if _, err := fmt.Fprintf(output, "%-16s %s\n", way.name, measure(ctx, rooms, way.plan, *down, *up)); err != nil || ctx.Err() != nil {
 			return errors.Join(err, ctx.Err())
 		}
 	}
 	return nil
 }
 
-// measure lets both ends into the room and sends in one direction after the
+// measure lets both ends into the rooms and sends in one direction after the
 // other. It returns the columns of the table.
-func measure(ctx context.Context, room roombroker.Room, plan *roombroker.PacketPlan, down, up time.Duration) string {
+func measure(ctx context.Context, rooms []roombroker.Room, plan *roombroker.PacketPlan, down, up time.Duration) string {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	var known [32]byte
 	if _, err := rand.Read(known[:]); err != nil {
 		return "failed: " + err.Error()
 	}
-	room.Secret, room.Packets = veil.Secret("mesh-speed", hex.EncodeToString(known[:])), plan
+	for index := range rooms {
+		rooms[index].Secret, rooms[index].Packets = veil.Secret("mesh-speed", hex.EncodeToString(known[:])), plan
+	}
 	started := time.Now()
-	gateway, err := join(ctx, room)
+	gateway, err := join(ctx, rooms)
 	if err != nil {
 		return "the gateway cannot join: " + err.Error()
 	}
 	defer gateway.Close()
-	device, err := join(ctx, room)
+	device, err := join(ctx, rooms)
 	if err != nil {
 		return "the device cannot join: " + err.Error()
 	}
@@ -133,35 +142,48 @@ func measure(ctx context.Context, room roombroker.Room, plan *roombroker.PacketP
 	}
 	stats, lost := gateway.Stats(), "-"
 	if len(stats.Paths) > 0 {
-		lost = fmt.Sprintf("%.1f", float64(stats.Paths[0].Lost)/10)
+		sum := 0
+		for _, path := range stats.Paths {
+			sum += path.Lost
+		}
+		lost = fmt.Sprintf("%.1f", float64(sum)/10/float64(len(stats.Paths)))
 	}
 	waits := slices.Concat(towards.waits, back.waits)
 	return fmt.Sprintf("%s %8d %8d %8d %8s %8.1f", speeds, middle(quiet.waits).Milliseconds(), middle(waits).Milliseconds(), slices.Max(waits).Milliseconds(),
 		lost, 100*float64(stats.RetransmittedBytes)/float64(max(1, quiet.sent+towards.sent)))
 }
 
-func join(ctx context.Context, room roombroker.Room) (familysession.ReliableEndpoint, error) {
-	session, err := telemost.New(ctx, room.Telemost())
-	if err != nil {
-		return nil, err
-	}
+// join is one end, which enters all rooms at once.
+func join(ctx context.Context, rooms []roombroker.Room) (end familysession.ReliableEndpoint, err error) {
+	var carriers []roombroker.GatewayCarrier
+	defer func() {
+		if err != nil {
+			for _, carrier := range carriers {
+				carrier.Close()
+			}
+		}
+	}()
 	ready, cancel := context.WithTimeout(ctx, joinTimeout)
 	defer cancel()
-	if err := session.Connect(ready); err != nil {
-		session.Close()
-		return nil, err
+	entered := make(chan error, len(rooms))
+	for _, room := range rooms {
+		session, err := telemost.New(ctx, room.Telemost())
+		if err != nil {
+			return nil, err
+		}
+		carriers = append(carriers, session)
+		go func() { entered <- session.Connect(ready) }()
 	}
-	var end familysession.ReliableEndpoint
-	if room.Packets != nil {
-		end, err = roombroker.OpenPackets(ctx, session, *room.Packets)
-	} else {
-		end, err = reliablestream.New(ctx, session, sessionprofile.P1.Reliable())
+	for range rooms {
+		err = errors.Join(err, <-entered)
 	}
 	if err != nil {
-		session.Close()
 		return nil, err
 	}
-	return end, nil
+	if plan := rooms[0].Packets; plan != nil {
+		return roombroker.OpenPackets(ctx, *plan, carriers...)
+	}
+	return reliablestream.New(ctx, carriers[0], sessionprofile.P1.Reliable())
 }
 
 // flow is what one end has sent to the other.

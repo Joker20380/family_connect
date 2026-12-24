@@ -75,7 +75,7 @@ func TestArguments(test *testing.T) {
 		}
 	}
 	for _, way := range ways() {
-		if way.plan != nil && !way.plan.Valid() {
+		if way.plan != nil && !way.plan.Valid() || way.plan == nil && way.rooms != 1 {
 			test.Error(way.name, "cannot be followed")
 		}
 	}
