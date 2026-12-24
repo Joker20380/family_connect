@@ -21,10 +21,11 @@ import (
 
 // host is a gateway whose shared room can be taken away.
 type host struct {
-	provider  Provider
-	directory string
-	events    chan string
-	stop      func() error
+	provider           Provider
+	profile, directory string
+	origin             netip.AddrPort
+	events             chan string
+	stop               func() error
 
 	mu     sync.Mutex
 	shared familysession.PacketEndpoint
@@ -81,12 +82,21 @@ func hosted(test *testing.T, profile []byte) *host {
 	if err := os.WriteFile(path, profile, 0600); err != nil {
 		test.Fatal(err)
 	}
-	gateway := &host{provider: Provider{Address: relay.Addr().String()}, directory: filepath.Join(filepath.Dir(path), "directory.json"), events: make(chan string, 256)}
-	running, stop := context.WithCancel(ctx)
+	gateway := &host{provider: Provider{Address: relay.Addr().String()}, profile: path, directory: filepath.Join(filepath.Dir(path), "directory.json"),
+		origin: origin.Addr().(*net.TCPAddr).AddrPort(), events: make(chan string, 256)}
+	gateway.run(test)
+	return gateway
+}
+
+// run starts the gateway, for the first time or again.
+func (gateway *host) run(test *testing.T) {
+	test.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
-	gateway.stop = func() error { stop(); err := <-done; done <- err; return err }
+	stop := func() error { cancel(); err := <-done; done <- err; return err }
+	gateway.stop = stop
 	go func() {
-		done <- gatewayruntime.Run(running, gatewayruntime.Config{Profile: path, Listen: "127.0.0.1:0", Directory: gateway.directory, Duration: time.Minute,
+		done <- gatewayruntime.Run(ctx, gatewayruntime.Config{Profile: gateway.profile, Listen: "127.0.0.1:0", Directory: gateway.directory, Duration: time.Minute,
 			Event: func(event string) { gateway.events <- event }}, gateway.provider,
 			func(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
 				shared, err := gateway.provider.Seed(lifetime, ready, room)
@@ -94,26 +104,31 @@ func hosted(test *testing.T, profile []byte) *host {
 				defer gateway.mu.Unlock()
 				gateway.shared = shared
 				return shared, err
-			}, roombroker.PacketGateway{TelemostGateway: roombroker.TelemostGateway{CredentialsPath: path,
-				Services: map[string]netip.AddrPort{"chat-mailbox.family-connect.invalid": origin.Addr().(*net.TCPAddr).AddrPort()}}, Connect: gateway.provider.Gateway})
+			}, roombroker.PacketGateway{TelemostGateway: roombroker.TelemostGateway{CredentialsPath: gateway.profile,
+				Services: map[string]netip.AddrPort{"chat-mailbox.family-connect.invalid": gateway.origin}}, Connect: gateway.provider.Gateway})
 	}()
 	test.Cleanup(func() {
-		if err := gateway.stop(); err != nil {
+		if err := stop(); err != nil {
 			test.Error(err)
 		}
 	})
 	gateway.expect(test, "bootstrap_seed_ready")
-	return gateway
 }
 
-func (gateway *host) connect(test *testing.T, profile []byte) *wholedevice.Session {
+// known is what a device hears of the gateway now.
+func (gateway *host) known(test *testing.T) []byte {
 	test.Helper()
-	ctx, cancel := context.WithCancel(context.Background())
-	test.Cleanup(cancel)
 	directory, err := os.ReadFile(gateway.directory)
 	if err != nil {
 		test.Fatal(err)
 	}
+	return directory
+}
+
+func (gateway *host) connect(test *testing.T, profile, directory []byte) *wholedevice.Session {
+	test.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	test.Cleanup(cancel)
 	network, err := underlay.New(ctx, "127.0.0.1:53", func(int) bool { return true })
 	if err != nil {
 		test.Fatal(err)
@@ -150,7 +165,7 @@ func works(test *testing.T, session *wholedevice.Session) {
 func TestWorkingDeviceOutlivesTheSharedRoom(test *testing.T) {
 	device, profile := disposable.Profiles(test)
 	gateway := hosted(test, profile)
-	session := gateway.connect(test, device)
+	session := gateway.connect(test, device, gateway.known(test))
 	works(test, session)
 	for range 2 {
 		gateway.lose()
@@ -160,13 +175,13 @@ func TestWorkingDeviceOutlivesTheSharedRoom(test *testing.T) {
 		works(test, session)
 	}
 	session.Close()
-	works(test, gateway.connect(test, device))
+	works(test, gateway.connect(test, device, gateway.known(test)))
 }
 
 func TestDeviceHearsAtOnceThatTheGatewayStops(test *testing.T) {
 	device, profile := disposable.Profiles(test)
 	gateway := hosted(test, profile)
-	session := gateway.connect(test, device)
+	session := gateway.connect(test, device, gateway.known(test))
 	works(test, session)
 	stopped := time.Now()
 	if err := gateway.stop(); err != nil {
@@ -177,5 +192,22 @@ func TestDeviceHearsAtOnceThatTheGatewayStops(test *testing.T) {
 			test.Fatal("the device still waits for a gateway that has stopped")
 		}
 		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestDeviceFindsARestartedGatewayByWhatItKnew(test *testing.T) {
+	device, profile := disposable.Profiles(test)
+	gateway := hosted(test, profile)
+	known := gateway.known(test)
+	for range 2 {
+		if err := gateway.stop(); err != nil {
+			test.Fatal(err)
+		}
+		gateway.run(test)
+		for _, directory := range [][]byte{known, gateway.known(test)} {
+			session := gateway.connect(test, device, directory)
+			works(test, session)
+			session.Close()
+		}
 	}
 }

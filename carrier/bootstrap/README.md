@@ -64,15 +64,15 @@ the directory is **not independently signed** and not claimed confidential.
 Already-provisioned devices must cache state **before** a restriction event.
 Fresh install while completely restricted is out of scope. Expiry, changed trust
 or loss of the sole seed fails closed; obtain a new directory through ordinary
-authenticated control. No recovery from a stale seed, automatic transport policy,
-multi-seed failover or persistent server restart recovery is claimed.
+authenticated control. No recovery from a stale seed, automatic transport policy or
+multi-seed failover is claimed. A restart of the gateway does not end a seed, see below.
 
 ## Seed and carrier
 
 `SeedManager` uses the existing `RoomProvider` once to create a separate seed,
 then joins through the existing Telemost VP8 adapter. The directory is published
 only after `Connect` returns READY, and withdrawn on failure/exit/expiry. This is
-not a normal per-device ten-minute broker setup. One published seed per process, no
+not a normal per-device ten-minute broker setup. One published seed at a time, no
 pool, no promise to delete provider conferences on shutdown. The gateway asks for two
 rooms at a time and asks a busy service again after 0.5, 1 and 2 seconds.
 
@@ -81,9 +81,26 @@ rooms of their own. The gateway goes back into the same room, which the devices 
 if that is over, it opens and publishes another one, valid no longer than the first.
 It waits 1, 2, 4, 8, 16 and then 30 seconds between attempts, checks its own profile
 before each, and goes on for as long as the seed lives. The first room of a process is
-different: if it cannot be opened, the process ends. Events: `bootstrap_seed_lost`,
-`bootstrap_seed_rejoined`, `bootstrap_seed_ready` for a published room and
-`bootstrap_seed_unavailable` with an allowlisted reason for a failed attempt.
+different: if it cannot be opened, the process ends, unless it still has a room of a run
+before. Events: `bootstrap_seed_lost`, `bootstrap_seed_rejoined`, `bootstrap_seed_ready`
+for a published room and `bootstrap_seed_unavailable` with an allowlisted reason for a
+failed attempt.
+
+A gateway that exports its directory also remembers its shared rooms, the last eight whose
+time is not over, in `<directory>.rooms` (mode 0600, as sensitive as the directory). Some
+devices know only such a room and cannot reach the control service to hear of another. So
+the next process goes back to each of them until its time is over, beside the new room that
+it opens and publishes as before. A published room therefore lasts for its whole lifetime
+and not only until the end of the process. A remembered room is neither published again nor
+prolonged nor replaced, and a device proves its access there as anywhere, against the
+current profile. If the gateway cannot join one, it waits 1, 2, 4 and so on up to 300 seconds
+between attempts and tells the reasons of the first five only. While it has such a room, it
+asks for a first room of its own every 30 seconds instead of ending.
+`bootstrap_previous_seed_retired` is the end of a remembered room and
+`bootstrap_seed_not_remembered` a memory that could not be written. To leave all earlier
+rooms behind, remove the directory and `<directory>.rooms` before a start. Programs other
+than `bootstrap-broker` set `SeedManager.Rooms`, see `carrier/gatewayruntime`.
+[Reasons, figures and rollout](../../docs/releases/2026-12-24-mesh-same-room.ru.md).
 
 The existing adapter consumes SFU video slots, not authenticated per-device
 connections. **A shared raw ReliableStream is unsafe.** BOOT-1 wraps carrier

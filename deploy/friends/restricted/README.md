@@ -897,6 +897,8 @@ Do not expose the legacy mTLS cache-preparation listener publicly.
   authenticated Telemost `join_url`. Deployment seed process55min; restart30s.
   Export occurs only after READY. A dead seed may remain in a valid cached snapshot
   until expiry; single-seed rotation/restart can temporarily reduce availability.
+  Since 24 December 2026 a restarted gateway goes back to the seeds of such snapshots;
+  it remembers them in `directory.json.rooms` beside its export.
 - Device certificate <=1h and bounded by grant/delegation/current CRL. This CRL
   publisher uses **15min**, so actual readiness is at most15min and may be shorter.
   Dedicated unused descriptor remains60s, established session default10min;

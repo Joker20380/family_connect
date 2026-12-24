@@ -299,9 +299,16 @@ def test_switch_restore_and_owned_retire(runtime):
     runtime.switch(target)
     assert runtime.pointer()==target
     assert runtime.sysctl.read_bytes()==SYSCTL
+    names=('ready.json','ready.json.lock','ready.json.rooms')
+    for name in names:
+        write_private(runtime.run_directory/name,b'left by an earlier start')
     runtime.start(target)
+    assert not list(runtime.run_directory.iterdir())
+    for name in names:
+        write_private(runtime.run_directory/name,b'left by the gateway')
     runtime.stop()
     runtime.retire()
+    assert not runtime.run_directory.exists()
     assert unrelated.read_bytes()==b'keep'
     assert runtime.executor.table is None
     assert runtime.executor.forward==b'0\n'

@@ -1,6 +1,7 @@
 package bootstrap
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -15,6 +16,8 @@ import (
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 )
 
+const conferenceURL = "https://telemost.yandex.ru/j/"
+
 // conferences is a service for shared rooms that can lose a connection, end a
 // room and be out of reach.
 type conferences struct {
@@ -23,9 +26,12 @@ type conferences struct {
 	rooms    int
 	over     map[string]bool
 	refuse   error
+	busy     error         // instead of a new room
+	slow     time.Duration // to create a room
 	joins    []string
 	inside   map[string]*pipe // the device's end of the last connection
 	happened []string
+	stop     func() // the gateway
 }
 
 func (service *conferences) note(format string, values ...any) {
@@ -41,14 +47,19 @@ func (service *conferences) told() string {
 	return strings.Join(service.happened, "\n")
 }
 
-func (service *conferences) CreateRoom(context.Context) (roombroker.Room, error) {
+func (service *conferences) CreateRoom(ctx context.Context) (roombroker.Room, error) {
+	select {
+	case <-time.After(service.slow):
+	case <-ctx.Done():
+		return roombroker.Room{}, roombroker.Code("provider_timeout")
+	}
 	service.mu.Lock()
 	defer service.mu.Unlock()
-	if service.refuse != nil {
-		return roombroker.Room{}, service.refuse
+	if err := cmp.Or(service.refuse, service.busy); err != nil {
+		return roombroker.Room{}, err
 	}
 	service.rooms++
-	return roombroker.Room{ID: fmt.Sprint(service.rooms), JoinURL: fmt.Sprintf("https://telemost.yandex.ru/j/%d", service.rooms)}, nil
+	return roombroker.Room{ID: fmt.Sprint(service.rooms), JoinURL: conferenceURL + fmt.Sprint(service.rooms)}, nil
 }
 
 func (service *conferences) join(_, _ context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
@@ -57,12 +68,13 @@ func (service *conferences) join(_, _ context.Context, room roombroker.Room) (fa
 	if room.Secret != seedSecret(testFamily, testGateway) {
 		return nil, errors.New("the room has no secret")
 	}
-	service.joins = append(service.joins, room.ID)
-	if service.refuse != nil || service.over[room.ID] {
+	name := strings.TrimPrefix(room.JoinURL, conferenceURL)
+	service.joins = append(service.joins, name)
+	if service.refuse != nil || service.over[name] {
 		return nil, roombroker.Code("seed_join_failed")
 	}
 	device, gateway := pair()
-	service.inside[room.ID] = device
+	service.inside[name] = device
 	return gateway, nil
 }
 
@@ -78,6 +90,12 @@ func (service *conferences) refuseAll(err error) {
 	service.mu.Lock()
 	defer service.mu.Unlock()
 	service.refuse = err
+}
+
+func (service *conferences) createNone(err error) {
+	service.mu.Lock()
+	defer service.mu.Unlock()
+	service.busy = err
 }
 
 // reached tells whether a device that knows the room meets the gateway there.
@@ -104,13 +122,22 @@ func (service *conferences) reached(test *testing.T, room string) bool {
 // host runs a gateway with shared rooms of the service in virtual time.
 func host(test *testing.T, manager *SeedManager, ttl time.Duration, run func(test *testing.T, service *conferences, done <-chan error)) {
 	test.Helper()
+	hostAt(test, &conferences{}, manager, ttl, func(time.Time) {}, run)
+}
+
+func hostAt(test *testing.T, service *conferences, manager *SeedManager, ttl time.Duration, before func(now time.Time), run func(test *testing.T, service *conferences, done <-chan error)) {
+	test.Helper()
 	synctest.Test(test, func(test *testing.T) {
-		service := &conferences{started: time.Now(), over: map[string]bool{}, inside: map[string]*pipe{}}
+		service.started, service.inside = time.Now(), map[string]*pipe{}
+		if service.over == nil {
+			service.over = map[string]bool{}
+		}
+		before(time.Now())
 		manager.Event = func(event string) { service.note("%s", strings.TrimPrefix(event, "bootstrap_")) }
 		manager.Trouble = func(code roombroker.Code) { service.note("%s", string(code)) }
 		publish := manager.Publish
 		manager.Publish = func(directory Directory) error {
-			service.note("publishes %s", strings.TrimPrefix(directory.Seeds[0].JoinURL, "https://telemost.yandex.ru/j/"))
+			service.note("publishes %s", strings.TrimPrefix(directory.Seeds[0].JoinURL, conferenceURL))
 			if publish != nil {
 				return publish(directory)
 			}
@@ -126,7 +153,8 @@ func host(test *testing.T, manager *SeedManager, ttl time.Duration, run func(tes
 				}
 			})
 		}()
-		defer func() { cancel(); <-finished }()
+		service.stop = func() { cancel(); <-finished }
+		defer service.stop()
 		synctest.Wait()
 		run(test, service, done)
 	})
@@ -169,7 +197,7 @@ func TestNewSharedRoomTakesThePlaceOfOneThatIsOver(test *testing.T) {
 		}
 		manager.mu.Lock()
 		defer manager.mu.Unlock()
-		if manager.directory.Seeds[0].JoinURL != "https://telemost.yandex.ru/j/2" || !manager.directory.ExpiresAt.Equal(expires) {
+		if manager.directory.Seeds[0].JoinURL != conferenceURL+"2" || !manager.directory.ExpiresAt.Equal(expires) {
 			test.Fatal("the devices are told ", manager.directory)
 		}
 	})
@@ -299,7 +327,8 @@ func TestFailedRotationIsRepeated(test *testing.T) {
 		time.Sleep(time.Minute + 15*time.Second)
 		service.refuseAll(nil)
 		time.Sleep(time.Minute)
-		expect(test, service, "3h0m0s seed_rotation_failed", "3h0m30s seed_rotation_failed", "3h1m0s seed_rotation_failed", "3h1m30s publishes 2", "3h1m30s seed_ready")
+		expect(test, service, "3h0m0s provider_unavailable", "3h0m0s seed_rotation_failed", "3h0m30s provider_unavailable", "3h0m30s seed_rotation_failed",
+			"3h1m0s provider_unavailable", "3h1m0s seed_rotation_failed", "3h1m30s publishes 2", "3h1m30s seed_ready")
 	})
 }
 

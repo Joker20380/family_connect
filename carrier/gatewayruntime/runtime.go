@@ -95,6 +95,11 @@ func Run(parent context.Context, options Config, provider roombroker.RoomProvide
 			}
 			return cache.Store(raw, time.Now())
 		}
+		manager.Rooms = &bootstrap.Rooms{Path: options.Directory + ".rooms", Family: credentials.Family, Gateway: credentials.Gateway}
+		// A version without that memory has left only this.
+		if last, err := cache.Load(time.Now()); err == nil {
+			_ = manager.Rooms.Add(last, time.Now())
+		}
 	}
 	server := &http.Server{Handler: manager.Handler(options.Profile), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Second,
 		WriteTimeout: 5 * time.Second, IdleTimeout: time.Second, MaxHeaderBytes: 4096, ErrorLog: log.New(io.Discard, "", 0)}
