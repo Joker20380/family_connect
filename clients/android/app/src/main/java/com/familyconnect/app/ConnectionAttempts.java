@@ -75,15 +75,18 @@ final class ConnectionAttempts {
             default:return Code.INTERNAL;
         }
     }
-    synchronized void readiness(String id,JsonObject trace,String network,long now,long waiting){
+    synchronized void readiness(String id,JsonObject trace,String network,long now,long waiting){readiness(id,trace,network,now,waiting,false);}
+    /** Without a late answer the start goes on all the same, so this must not become the reason of a later failure. */
+    synchronized void readiness(String id,JsonObject trace,String network,long now,long waiting,boolean late){
         if(current(id)==null)return;
         String outcome=trace.has("refresh_result")?text(trace.get("refresh_result")):"INTERNAL_ERROR";
         int http=trace.has("http_status")?trace.get("http_status").getAsInt():0;
         String selected=trace.has("selected_source")?text(trace.get("selected_source")):"NONE";
         Source source="CACHE".equals(selected)?Source.CACHE:"REFRESH".equals(selected)||http!=0?Source.SERVER:Source.NONE;
         boolean failedFetch="FETCH_FAILED".equals(outcome)||"AUTHORIZATION_REJECTED".equals(outcome)||"INTERNAL_ERROR".equals(outcome);
-        event(id,Stage.CONFIG_FETCH,"restricted",network,failedFetch?Result.FAILED:Result.OK,failedFetch?readinessCode(outcome,http):Code.NONE,Source.SERVER,http,now,waiting,null);
-        if(source==Source.CACHE)event(id,Stage.CONFIG_FETCH,"restricted",network,Result.OK,Code.CONFIG_CACHED,source,0,now,waiting,null);
+        boolean goesOn=late&&"FETCH_FAILED".equals(outcome);
+        event(id,Stage.CONFIG_FETCH,"restricted",network,goesOn?Result.SKIPPED:failedFetch?Result.FAILED:Result.OK,failedFetch?readinessCode(outcome,http):Code.NONE,Source.SERVER,http,now,waiting,null);
+        if(source==Source.CACHE&&!late)event(id,Stage.CONFIG_FETCH,"restricted",network,Result.OK,Code.CONFIG_CACHED,source,0,now,waiting,null);
         if(trace.has("import_stages"))for(JsonElement raw:trace.getAsJsonArray("import_stages")){
             JsonObject item=raw.getAsJsonObject();String stage=text(item.get("stage"));if(!stage.equals("CONFIG_VERIFY")&&!stage.equals("CONFIG_SAVE"))continue;
             Code code=readinessCode(text(item.get("result")),0);

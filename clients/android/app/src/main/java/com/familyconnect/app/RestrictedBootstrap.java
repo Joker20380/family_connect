@@ -19,8 +19,13 @@ final class RestrictedBootstrap {
             availabilityFailure=unavailable&&!rejected;
         }
     }
-    static byte[] select(byte[] response,boolean availabilityFailure,boolean restoring)throws ConnectivityOrchestrator.Rejected{
-        if(availabilityFailure&&(restoring||response==null))
+    /**
+     * Valid settings that the phone has kept serve a restored session just as a new one. A network that lets only allowed
+     * sites through closes the way to the settings server for hours, and MESH, which works there, would stay cut off until
+     * somebody connects by hand.
+     */
+    static byte[] select(byte[] response,boolean availabilityFailure)throws ConnectivityOrchestrator.Rejected{
+        if(availabilityFailure&&response==null)
             throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE,true);
         return response==null?null:response.clone();
     }

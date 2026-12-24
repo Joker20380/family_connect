@@ -99,7 +99,7 @@
     <string name="gateway_amsterdam_2">Нидерланды 2</string>
     <string name="gateway_mesh_unavailable">MESH на сервере «Россия» пока недоступен. Выберите AWG, TCP или Auto — сервер останется прежним.</string>
     <string name="gateway_mesh_unavailable_short">MESH пока недоступен</string>
-    <string name="gateway_mesh_substitute">%1$s: MESH не отвечает. Соединение через %2$s.</string>
+    <string name="gateway_mesh_substitute">Соединение через %2$s вместо %1$s.</string>
     <string name="gateway_default">По умолчанию</string>
     <string name="gateway_unavailable">Сначала получите действующую подписанную конфигурацию через Reticulum.</string>
     <string name="friends_access">Тест по приглашению · без срока окончания</string>

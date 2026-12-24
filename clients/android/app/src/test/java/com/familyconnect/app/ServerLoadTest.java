@@ -22,6 +22,19 @@ public class ServerLoadTest {
         ServerLoad secondary=ServerLoad.parse(nodes(),"nl-amsterdam-2",1010);
         assertEquals(80,secondary.percent,0);assertEquals("nl-amsterdam-2",secondary.country);
     }
+    private static ServerLoad sample(double at,double cpu,Double percent){return new ServerLoad("nl",at,cpu,0,0,percent,true);}
+    @Test public void onlyAClearAndFreshDifferenceMakesAServerBusier(){
+        assertTrue(ServerLoad.busier(sample(1000,10,70.0),sample(1000,10,40.0),1010));
+        assertFalse(ServerLoad.busier(sample(1000,10,69.9),sample(1000,10,40.0),1010));
+        assertFalse("the other one is the busy one",ServerLoad.busier(sample(1000,10,40.0),sample(1000,10,70.0),1010));
+        assertFalse(ServerLoad.busier(sample(1000,10,90.0),null,1010));assertFalse(ServerLoad.busier(null,sample(1000,10,0.0),1010));
+        assertFalse(ServerLoad.busier(sample(1000,10,90.0),sample(1000,10,0.0),1046));
+        assertFalse(ServerLoad.busier(sample(1000,10,90.0),sample(950,10,0.0),1010));
+        // A share of the line is comparable only with another one, the processor always.
+        assertTrue(ServerLoad.busier(sample(1000,80,null),sample(1000,50,50.0),1010));
+        assertFalse(ServerLoad.busier(sample(1000,20,95.0),sample(1000,10,null),1010));
+        assertFalse("nothing was shown yet",ServerLoad.busier("nl-amsterdam-1","nl-amsterdam-2",1010));
+    }
     @Test public void countryAggregateNeverSubstitutesForMissingNode(){
         assertFalse(ServerLoad.parseAll(JSON,1010).containsKey("nl-amsterdam-1"));
         assertFalse(ServerLoad.parseAll(JSON,1010).containsKey("nl-amsterdam-2"));

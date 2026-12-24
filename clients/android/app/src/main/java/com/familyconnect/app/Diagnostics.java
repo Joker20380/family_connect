@@ -48,8 +48,9 @@ final class Diagnostics {
     static void dataAttempt(Context context,String id,String mode,DataTransferProbe.Result result){
         try{Diagnostics store=get(context);synchronized(store){store.attempts.data(id,mode,store.physicalNetwork(),result,System.currentTimeMillis());store.saveAttempts();}SupportAutomation.tick(context);}catch(Exception unavailable){}
     }
-    static void readinessAttempt(Context context,String id,JsonObject trace,long waiting){
-        try{Diagnostics store=get(context);synchronized(store){store.attempts.readiness(id,trace,store.physicalNetwork(),System.currentTimeMillis(),waiting);store.saveAttempts();}}catch(Exception unavailable){}
+    /** A late answer comes when the start has already gone on with the settings that the phone keeps. */
+    static void readinessAttempt(Context context,String id,JsonObject trace,long waiting,boolean late){
+        try{Diagnostics store=get(context);synchronized(store){store.attempts.readiness(id,trace,store.physicalNetwork(),System.currentTimeMillis(),waiting,late);store.saveAttempts();}}catch(Exception unavailable){}
     }
     static void terminated(Context context,String id,String mode,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Actor actor,long duration){
         try{Diagnostics store=get(context);synchronized(store){store.attempts.terminated(id,mode,store.physicalNetwork(),result,code,actor,System.currentTimeMillis(),duration);store.saveAttempts();}SupportAutomation.tick(context);}catch(Exception unavailable){}

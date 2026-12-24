@@ -88,7 +88,7 @@ public class RestrictedBootstrapTest {
     @Test public void unavailableApiWithoutUsableCacheRemainsTemporaryButCannotUseExpiredBytes()throws Exception{
         RestrictedBootstrap.Selection empty=run(this::refused);
         assertNull(empty.response);assertTrue(empty.availabilityFailure);
-        try{RestrictedBootstrap.select(empty.response,empty.availabilityFailure,true);fail();}
+        try{RestrictedBootstrap.select(empty.response,empty.availabilityFailure);fail();}
         catch(ConnectivityOrchestrator.Rejected expected){assertTrue(expected.temporaryBootstrap);}
         provision(response(1000,2000));clock.set(2000);
         RestrictedBootstrap.Selection expired=run(this::refused);assertNull(expired.response);assertTrue(expired.availabilityFailure);

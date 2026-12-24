@@ -14,10 +14,12 @@ public class MeshServersTest {
     private static class Phone implements MeshServers.Host {
         long time=1000;
         long wall=5_000_000_000L,since;
-        String silent,used="chosen";
+        String silent,used="chosen",busy;
         Failure stop;
         int open;
         boolean cleanupFails;
+        final List<String> prepared=new ArrayList<>(List.of(FIRST,SECOND));
+        final Map<String,Integer> outdated=new HashMap<>();
         final Map<String,Exception> refusals=new HashMap<>();
         final Map<String,Long> cost=new HashMap<>(),deadlines=new HashMap<>(),patience=new HashMap<>();
         final List<String> steps=new ArrayList<>();
@@ -30,12 +32,15 @@ public class MeshServersTest {
             assertEquals("only one MESH session at a time",0,open);assertEquals(server,used);
             open++;steps.add("open "+server);deadlines.put(server,deadline);this.patience.put(server,patience);
             time=Math.min(deadline,time+cost.getOrDefault(server,10L));
+            if(outdated.merge(server,-1,Integer::sum)>=0)throw new MeshServers.Outdated();
             Exception refusal=refusals.get(server);if(refusal!=null)throw refusal;
         }
-        public void close()throws Exception{steps.add("close");if(cleanupFails)throw new IllegalStateException();open=0;}
+        public void close(boolean fault)throws Exception{steps.add(fault?"close":"renew");if(cleanupFails)throw new IllegalStateException();open=0;}
         public void uses(String server){used=server;steps.add("uses "+server);}
         public String avoided(){return MeshServers.avoided(since,wall)?silent:null;}
         public void avoid(String server){silent=server;since=wall;}
+        public boolean prepared(String server){return prepared.contains(server);}
+        public boolean busier(String server,String other){return server.equals(busy);}
         Phone refuses(String server,Exception failure){refusals.put(server,failure);return this;}
         String result(MeshServers servers,long budget){
             open=0;
@@ -90,7 +95,7 @@ public class MeshServersTest {
             assertEquals(reason.name(),phone.result(new MeshServers(phone,MeshServers.of(FIRST)),200000));
             assertEquals(1,phone.deadlines.size());
         }
-        Phone closing=new Phone(){@Override public void close()throws Exception{super.close();stop=Failure.CANCELLED;}};
+        Phone closing=new Phone(){@Override public void close(boolean fault)throws Exception{super.close(fault);stop=Failure.CANCELLED;}};
         closing.refuses(FIRST,silence());
         assertEquals("CANCELLED",closing.result(new MeshServers(closing,MeshServers.of(FIRST)),200000));
         assertFalse(closing.deadlines.containsKey(SECOND));
@@ -155,16 +160,87 @@ public class MeshServersTest {
         assertTrue(MeshServers.avoided(phone.wall,phone.wall));
     }
 
-    @Test public void aRestoredSessionBeginsWithTheServerThatWorked(){
-        Phone phone=new Phone().refuses(FIRST,silence());
+    @Test public void aLostSessionGoesOnThroughTheOtherServerAtOnce(){
+        for(String chosen:List.of(FIRST,SECOND)){
+            String other=chosen.equals(FIRST)?SECOND:FIRST;
+            Phone phone=new Phone();MeshServers servers=new MeshServers(phone,MeshServers.of(chosen));
+            assertEquals(chosen,phone.result(servers,200000));
+            // The first one may be gone, and it still holds the session of a phone that has changed its network.
+            for(String next:List.of(other,chosen,other)){
+                phone.steps.clear();assertEquals(next,phone.result(servers,200000));
+                assertEquals(List.of("uses "+next,"open "+next),phone.steps);
+            }
+            assertNull("a lost session says nothing about the server",phone.silent);
+        }
+    }
+
+    @Test public void aLostSessionReturnsToItsServerWhenTheOtherOneIsNoHelp(){
+        // Without valid settings the other one would have to wait for the settings server.
+        Phone phone=new Phone();phone.prepared.remove(SECOND);
         MeshServers servers=new MeshServers(phone,MeshServers.of(FIRST));
+        assertEquals(FIRST,phone.result(servers,200000));phone.steps.clear();
+        assertEquals(FIRST,phone.result(servers,200000));
+        assertEquals(List.of("uses "+FIRST,"open "+FIRST),phone.steps);
+        // It is silent.
+        phone.prepared.add(SECOND);phone.refuses(SECOND,silence());phone.steps.clear();
+        assertEquals(FIRST,phone.result(servers,200000));
+        assertEquals(List.of("uses "+SECOND,"open "+SECOND,"close","uses "+FIRST,"open "+FIRST),phone.steps);
+        // And for half an hour it is not asked first again.
+        phone.steps.clear();assertEquals(FIRST,phone.result(servers,200000));
+        assertEquals(List.of("uses "+FIRST,"open "+FIRST),phone.steps);
+        phone.wall+=MeshServers.AVOID_MS;phone.refusals.clear();
         assertEquals(SECOND,phone.result(servers,200000));
-        phone.wall+=2*MeshServers.AVOID_MS;phone.steps.clear();
+    }
+
+    @Test public void aServerWithoutTrafficIsAskedSecondEvenAfterBothHaveFailed(){
+        Phone phone=new Phone();MeshServers servers=new MeshServers(phone,MeshServers.of(FIRST));
+        servers.carriesNothing();assertNull("nothing works yet",phone.silent);
+        assertEquals(FIRST,phone.result(servers,200000));
+        servers.carriesNothing();assertEquals(FIRST,phone.silent);
+        phone.refuses(FIRST,silence()).refuses(SECOND,silence());
+        assertEquals("BOOTSTRAP_UNAVAILABLE",phone.result(servers,200000));
+        phone.refusals.clear();phone.steps.clear();
         assertEquals(SECOND,phone.result(servers,200000));
         assertEquals(List.of("uses "+SECOND,"open "+SECOND),phone.steps);
-        // When that one dies, the session returns to the chosen server.
-        phone.refusals.clear();phone.refuses(SECOND,silence());phone.steps.clear();
-        assertEquals(FIRST,phone.result(servers,200000));assertEquals(FIRST,phone.used);
+        // A single server is never avoided.
+        Phone alone=new Phone();MeshServers one=new MeshServers(alone,List.of(FIRST));
+        assertEquals(FIRST,alone.result(one,200000));one.carriesNothing();assertNull(alone.silent);
+    }
+
+    @Test public void aNewConnectionBeginsWithTheServerThatHasLessToDo(){
+        Phone phone=new Phone();phone.busy=FIRST;
+        MeshServers servers=new MeshServers(phone,MeshServers.of(FIRST));
+        assertEquals(SECOND,phone.result(servers,200000));
+        assertEquals("the screen names the server in use",List.of("uses "+SECOND,"open "+SECOND),phone.steps);
+        assertNull(phone.silent);
+        // It is only a preference: a silent server is worse than a busy one.
+        Phone silent=new Phone();silent.busy=FIRST;silent.avoid(SECOND);
+        assertEquals(FIRST,silent.result(new MeshServers(silent,MeshServers.of(FIRST)),200000));
+        assertEquals(1,silent.deadlines.size());
+        Phone gone=new Phone().refuses(SECOND,silence());gone.busy=FIRST;
+        assertEquals(FIRST,gone.result(new MeshServers(gone,MeshServers.of(FIRST)),200000));
+    }
+
+    @Test public void newerSettingsStartTheSameServerOnceMore(){
+        Phone phone=new Phone();phone.outdated.put(FIRST,1);
+        assertEquals(FIRST,phone.result(new MeshServers(phone,MeshServers.of(FIRST)),200000));
+        assertEquals("nobody is at fault",List.of("uses "+FIRST,"open "+FIRST,"renew","open "+FIRST),phone.steps);
+        assertNull(phone.silent);
+        // Not without an end: the other server takes over.
+        Phone again=new Phone();again.outdated.put(FIRST,5);
+        assertEquals(SECOND,again.result(new MeshServers(again,MeshServers.of(FIRST)),200000));
+        assertEquals(List.of("uses "+FIRST,"open "+FIRST,"renew","open "+FIRST,"close","uses "+SECOND,"open "+SECOND),again.steps);
+        // The same holds for the second server and for a single one.
+        Phone second=new Phone().refuses(FIRST,silence());second.outdated.put(SECOND,1);
+        assertEquals(SECOND,second.result(new MeshServers(second,MeshServers.of(FIRST)),200000));
+        Phone alone=new Phone();alone.outdated.put(FIRST,1);
+        assertEquals(FIRST,alone.result(new MeshServers(alone,List.of(FIRST)),200000));
+        alone.outdated.put(FIRST,5);assertEquals("NETWORK",alone.result(new MeshServers(alone,List.of(FIRST)),200000));
+        // A stop in between wins.
+        Phone stopped=new Phone(){@Override public void close(boolean fault)throws Exception{super.close(fault);stop=Failure.CANCELLED;}};
+        stopped.outdated.put(FIRST,1);
+        assertEquals("CANCELLED",stopped.result(new MeshServers(stopped,MeshServers.of(FIRST)),200000));
+        assertEquals(List.of("uses "+FIRST,"open "+FIRST,"renew"),stopped.steps);
     }
 
     @Test public void oneServerIsAskedAsBefore(){
@@ -181,9 +257,10 @@ public class MeshServersTest {
         silence.step("bootstrap_carrier_connected",100000);
         assertFalse(silence.over(100000+MeshServers.ANSWER_MS-1));assertTrue(silence.over(100000+MeshServers.ANSWER_MS));
         silence.step("bootstrap_family_auth",100000+MeshServers.ANSWER_MS);
-        assertFalse(silence.over(Long.MAX_VALUE));assertFalse(silence.watches());
+        assertFalse(silence.over(Long.MAX_VALUE));assertTrue(silence.answered());
 
         MeshServers.Silence patient=new MeshServers.Silence(0);
-        patient.step("bootstrap_carrier_connected",1);assertFalse(patient.watches());assertFalse(patient.over(Long.MAX_VALUE));
+        patient.step("bootstrap_carrier_connected",1);assertFalse(patient.answered());assertFalse(patient.over(Long.MAX_VALUE));
+        patient.step("bootstrap_family_auth",2);assertTrue(patient.answered());
     }
 }

@@ -7,11 +7,24 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** Informational host utilization, never a VPN health or routing decision. */
+/**
+ * Host utilization for the screen. It says nothing about the health of the VPN; only a new MESH connection, which works
+ * through either server, begins with the one that has clearly less to do.
+ */
 final class ServerLoad {
+    /** So many points of difference are more than a passing download of one phone. */
+    static final double BUSIER=30;
+    private static volatile Map<String,ServerLoad> latest=Map.of();
     final String country;final double observed,cpu,rx,tx;final Double percent;final boolean estimated;
     ServerLoad(String c,double t,double p,double r,double x,Double v,boolean e){country=c;observed=t;cpu=p;rx=r;tx=x;percent=v;estimated=e;}
     boolean fresh(double now){return now-observed>=-15&&now-observed<=45;}
+    /** By what the screen has shown last. Without fresh numbers of both servers neither counts as busier. */
+    static boolean busier(String server,String other,double now){return busier(latest.get(server),latest.get(other),now);}
+    static boolean busier(ServerLoad server,ServerLoad other,double now){
+        if(server==null||other==null||!server.fresh(now)||!other.fresh(now))return false;
+        boolean whole=server.percent!=null&&other.percent!=null;
+        return (whole?server.percent-other.percent:server.cpu-other.cpu)>=BUSIER;
+    }
     static double number(JsonObject o,String name,double min,double max){
         JsonElement e=o.get(name);if(e==null||!e.isJsonPrimitive()||!e.getAsJsonPrimitive().isNumber())throw new IllegalArgumentException();
         double v=e.getAsDouble();if(!Double.isFinite(v)||v<min||v>max)throw new IllegalArgumentException();return v;
@@ -52,7 +65,7 @@ final class ServerLoad {
             ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[1024];
             try(InputStream in=c.getInputStream()){int n;while((n=in.read(buffer))!=-1){out.write(buffer,0,n);if(out.size()>8192)throw new IOException();}}
             Map<String,ServerLoad> result=parseAll(out.toString(StandardCharsets.UTF_8.name()),System.currentTimeMillis()/1000.0);
-            if(result.isEmpty())throw new IOException();return result;
+            if(result.isEmpty())throw new IOException();latest=result;return result;
         }finally{c.disconnect();}
     }
     static ServerLoad fetch(String country)throws IOException {

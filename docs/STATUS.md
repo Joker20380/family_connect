@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**24 December 06:59UTC — MESH-LIMITED-NETWORKS-20261224: MESH on Android no longer depends on the settings server, ANDROID SOURCE only.**
+A network that lets only allowed sites through has Telemost but no settings server. There a start waited almost a
+minute, a lost session never came back by itself although the phone kept valid settings, and a cut TLS handshake or a
+refusal of outdated settings ended the start for good. Now a start with valid kept settings waits three seconds at most
+and none while they are fresh; the request goes on meanwhile and its answer has the last word: a refusal ends the start
+or the running session, another room moves the start there, newer certificates reach the session. A lost session goes on
+through the other Dutch server first, a new one begins with the clearly less busy server unless one was picked by hand,
+and any mode that works through a Dutch server renews the MESH settings of both every 20 minutes. Real connection code
+on a computer with imitated rooms: a start 51 to 10 seconds, a loss from "not back in six minutes" to 10 seconds, an
+ordinary start 8 seconds as before. Signatures, lifetimes, revocation, servers and versions are unchanged. This changes
+the rule of 22 October against restoring with kept settings. Not checked on a phone.
+[Causes, figures and the changed rules](releases/2026-12-24-mesh-limited-networks.ru.md).
+
 **24 December 06:00UTC — MESH-MANY-PHONES-20261224: the MESH gateway takes many phones at once and no longer loses them with the shared room, GATEWAY SOURCE + LOCAL STAND only.**
 The gateway introduced one phone at a time and heard four in the shared room: of twelve that came together four gave
 up. A lost connection of that room ended the process with every working session, as on NL1 on 27 November, and after

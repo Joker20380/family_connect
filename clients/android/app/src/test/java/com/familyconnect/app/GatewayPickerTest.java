@@ -38,10 +38,12 @@ public class GatewayPickerTest {
         for(String gateway:ControlFriendsCatalog.GATEWAYS)assertTrue(java.util.Arrays.asList(GatewayPicker.targets("auto")).contains(gateway));
     }
 
-    @Test public void secondaryAutoAndMeshRefreshTheirOwnCacheAndThePrimaryChatCache(){
+    @Test public void autoAndMeshRefreshBothServersAndOtherModesOnlyThePrimaryChatCache(){
         for(String transport:new String[]{"auto","telemost"}){
-            assertArrayEquals(new String[]{"nl-amsterdam-1","nl-amsterdam-2"},GatewayPicker.readinessTargets("nl-amsterdam-2",transport));
-            for(String target:new String[]{"nl-amsterdam-1","nl","ru","unknown",null})
+            // MESH goes on through the other server when the chosen one does not answer.
+            for(String target:new String[]{"nl-amsterdam-2","nl-amsterdam-1","nl",null})
+                assertArrayEquals(new String[]{"nl-amsterdam-1","nl-amsterdam-2"},GatewayPicker.readinessTargets(target,transport));
+            for(String target:new String[]{"ru","unknown"})
                 assertArrayEquals(new String[]{"nl-amsterdam-1"},GatewayPicker.readinessTargets(target,transport));
         }
         for(String transport:new String[]{"awg","tcp","unknown",null})

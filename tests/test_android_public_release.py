@@ -381,11 +381,21 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'RestrictedRecovery.java': '346ac861f9b207d28cae019b6be29131c86cde8d102e6940a3bd8ea4aff4973f',
         'RestrictedTunnelEngine.java': '24a138ec528610b81200c33dd626812916569688ab58db4fc0799e3c3f299424',
     }
+    # A MESH start does not depend on the settings server any more, and a lost one goes on through the other server; source only.
+    reviewed_mesh_limited_networks_source_only_20261224 = {
+        'AutomaticConnection.java': 'd08c103d747f4035ad1eee22954f8e8fad3757927d61ad1b8f8f8807465e9568',
+        'Diagnostics.java': '260ab75026338cca6a3b4df34234e002c3a35154fa6e78f7cfb6c27908e35027',
+        'FriendsRestricted.java': '0666f1f1a9a0a60429b02ca2726bb51d78120d562b96e50e985da7fb8dd98773',
+        'RestrictedBootstrap.java': '2e6b5337d23a03d175da3ccf92784aea04f7805b9cd99271d844f7906be5cc8a',
+        'RestrictedTunnelEngine.java': '125f853733f99beaf42728c81382b8e3ae6436d9354855d7ac60df8efabd0668',
+        'ServerLoad.java': '2b43a7f4068e7096434c6f07bd10355b812d0ca1b1502ac9bf9b6a64ce87945b',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_second_server_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_interruptions_source_only_20261224)
+    reviewed_transfer_source_only_20261222.update(reviewed_mesh_limited_networks_source_only_20261224)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)
@@ -440,9 +450,15 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/values-ru/strings.xml': 'c6f2af15a8d5ba9c9a8498bbdeeac5e173d918907e89f13347eeeb67e3dce738',
         'clients/android/app/src/main/res/values/strings.xml': 'e3bc2193a37b75f5043160c31725e8db3ab25fb24a9bef579803ef10374d1158',
     }
+    # The other server may take over after a loss as well, so the line names no fault; source only.
+    reviewed_mesh_limited_networks_resources_20261224 = {
+        'clients/android/app/src/main/res/values-ru/strings.xml': 'f2bf27a77d371564d150806ac476d86dc0b560a91ef2126ad30f31213183cb81',
+        'clients/android/app/src/main/res/values/strings.xml': 'abd80041a84b47408083cf2dda542dcea96f2c3955ed8e49ac981c88219242af',
+    }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,
-                          **reviewed_support_resources_beta124, **reviewed_mesh_second_server_resources_20261224}
+                          **reviewed_support_resources_beta124, **reviewed_mesh_second_server_resources_20261224,
+                          **reviewed_mesh_limited_networks_resources_20261224}
     changes = {'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ChatAudio.java'}
