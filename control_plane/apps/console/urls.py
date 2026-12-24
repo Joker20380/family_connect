@@ -17,6 +17,7 @@ urlpatterns = [
     path('system-messages/<uuid:ident>/send/', system_messages.send, name='system_message_send'),
     path('messages/', support.inbox, name='support_inbox'),
     path('messages/telegram/<int:pk>/', telegram.history, name='telegram_history'),
+    path('messages/telegram/<int:pk>/alerts/', telegram.alerts, name='telegram_alerts'),
     path('messages/telegram/<int:pk>/send/', telegram.send, name='telegram_send'),
     path('messages/telegram/<int:pk>/retry/<uuid:ident>/', telegram.retry, name='telegram_retry'),
     path('inventory/<str:pseudonym>/messages/', support.history, name='support_history'),

@@ -257,3 +257,39 @@ def test_service_survives_failures(telegram, console, tmp_path, monkeypatch):
     assert reports == ['Telegram does not answer', 'The database is unavailable: OSError',
                        'Telegram is not reached or asks to wait', 'Telegram refuses the bot: 401', 'Works']
     assert (tmp_path / 'alive').exists() and TelegramBot.objects.get().seen_at
+
+
+def test_alerts(telegram, client):
+    telegram.write(1, 'mine', chat=900)
+    bot = worker(telegram)
+    bot.cycle()
+    bot.cycle()
+    mine = TelegramChat.objects.get()
+    url = reverse('console:telegram_alerts', args=[mine.pk])
+    assert Client().post(url, dict(alerts='on')).status_code == 302 and not TelegramChat.objects.filter(alerts=True).exists()
+    assert client.post(url, dict(alerts='on')).status_code == 302
+    telegram.sent.clear()
+    telegram.write(2, '/start')
+    telegram.write(3, 'x' * 600)
+    telegram.write(4, 'again')
+    telegram.write(5, 'my own', chat=900)
+    bot.cycle()
+    bot.cycle()
+    [note] = [item['text'] for item in telegram.sent if item['chat_id'] == 900]
+    assert 'Анна (@anna)' in note and 'x' * 500 + '…' in note and 'x' * 501 not in note
+    TelegramMessage.objects.filter(outgoing=False).update(created_at=timezone.now() - telegram_worker.QUIET)
+    telegram.write(6, 'later')
+    bot.cycle()
+    bot.cycle()
+    assert 'later' in [item['text'] for item in telegram.sent if item['chat_id'] == 900][1]
+    assert client.get(reverse('console:support_inbox')).content.decode().count('ждёт ответа') == 2
+    old = timezone.now() - telegram_worker.KEEP - timedelta(days=1)
+    TelegramChat.objects.update(changed_at=old)
+    TelegramMessage.objects.update(created_at=old)
+    bot.cleaned_at = None
+    bot.clean()
+    assert TelegramChat.objects.get() == mine and not TelegramMessage.objects.exists()
+    client.post(url, dict(alerts='off'))
+    telegram.write(7, 'quiet')
+    bot.cycle()
+    assert not TelegramMessage.objects.filter(chat=mine).exists()

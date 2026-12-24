@@ -88,3 +88,15 @@ def retry(request, pk, ident):
         message.save(update_fields=['status'])
         AuditRecord.objects.create(actor=request.user, action='telegram.retry', target=ident.hex, details=dict(chat=pk))
     return redirect('console:telegram_history', pk=pk)
+
+
+@staff('send_support_message')
+@staff('view_support_messages')
+@require_POST
+def alerts(request, pk):
+    with transaction.atomic():
+        chat = get_object_or_404(TelegramChat.objects.select_for_update(), pk=pk)
+        chat.alerts = request.POST.get('alerts') == 'on'
+        chat.save(update_fields=['alerts'])
+        AuditRecord.objects.create(actor=request.user, action='telegram.alerts', target=str(pk), details=dict(on=chat.alerts))
+    return redirect('console:telegram_history', pk=pk)
