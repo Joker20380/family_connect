@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"strings"
 	"sync"
@@ -13,6 +14,7 @@ import (
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/desktopmesh"
+	"github.com/Joker20380/family_connect/carrier/familysession"
 	"github.com/Joker20380/family_connect/carrier/startupdiag"
 	"github.com/Joker20380/family_connect/carrier/wholedevice"
 )
@@ -234,6 +236,16 @@ func TestMeshGatewayFailureNamesStageAndCause(test *testing.T) {
 		"carrier": {&startupdiag.Result{Stage: "SEED_READ", Cause: "CARRIER_CLOSED"}, io.EOF, ReasonNetwork, "SEED_READ/CARRIER_CLOSED"},
 		"expired": {&startupdiag.Result{Stage: "PROFILE", Cause: "UNKNOWN"}, errors.New("profile"), StartupFailed, "PROFILE/UNKNOWN"},
 		"bare":    {nil, io.EOF, ReasonNetwork, "EOF"},
+		// A start that was cut off while the two ends proved who they are. The carrier
+		// tells what cut it, and it is a loss of the network: nobody was refused.
+		"cut": {&startupdiag.Result{Stage: "DEDICATED_AUTH", Cause: "EXCHANGE_CLOSED"},
+			fmt.Errorf("%w: %w", familysession.ErrInterrupted, io.EOF), ReasonNetwork, "DEDICATED_AUTH/EXCHANGE_CLOSED"},
+		"cut pipe": {&startupdiag.Result{Stage: "DEDICATED_AUTH", Cause: "CLOSED_PIPE"},
+			fmt.Errorf("%w: %w", familysession.ErrInterrupted, io.ErrClosedPipe), ReasonNetwork, "DEDICATED_AUTH/CLOSED_PIPE"},
+		"cut late": {&startupdiag.Result{Stage: "DEDICATED_AUTH", Cause: "DEADLINE"},
+			fmt.Errorf("%w: %w", familysession.ErrInterrupted, context.DeadlineExceeded), ReasonGatewayTimeout, "DEDICATED_AUTH/DEADLINE"},
+		"cut bare":     {nil, fmt.Errorf("%w: %w", familysession.ErrInterrupted, io.EOF), ReasonNetwork, "EOF"},
+		"refused bare": {nil, familysession.ErrRejected, ReasonAccessDenied, "FAMILY_REJECTED"},
 	} {
 		fixture := &meshFixture{resolve: readyResolve(desktopmesh.ReadinessSaved), startup: item.startup, dialError: item.err,
 			post: func(context.Context, string, []byte, string) ([]byte, error) { return nil, errors.New("unused") }}
