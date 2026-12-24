@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Joker20380/family_connect/carrier/familysession"
 	"github.com/Joker20380/family_connect/carrier/reliablestream"
 	"github.com/Joker20380/family_connect/carrier/telemost"
 )
@@ -137,5 +138,44 @@ func TestOtherCarriersKeepMessages(test *testing.T) {
 	room := dedicatedRoom(Room{}, "setup", true, &usualPackets)
 	if _, err := OpenSession(test.Context(), nil, room, nil, true, false, reliablestream.DefaultConfig()); err == nil {
 		test.Fatal("a session in packets over a carrier that has none")
+	}
+}
+
+// surePackets is a link that loses nothing, as packetstream is.
+type surePackets struct{ packets }
+
+func (surePackets) Stats() reliablestream.Stats { return reliablestream.Stats{} }
+
+func TestAccessIsCheckedAgainInEverySession(test *testing.T) {
+	profiles := newRotationProfiles(test, false)
+	device, gateway := rotationRaw(test, profiles.client), rotationRaw(test, profiles.server)
+	path := filepath.Join(test.TempDir(), "gateway.json")
+	if err := os.WriteFile(path, gateway, 0600); err != nil {
+		test.Fatal(err)
+	}
+	for name, open := range map[string]func(context.Context, packets, []byte, bool) (*familysession.Session, error){
+		"messages": func(ctx context.Context, pipe packets, raw []byte, server bool) (*familysession.Session, error) {
+			return familysession.OpenMux(ctx, pipe, raw, server, false)
+		},
+		"more credit": func(ctx context.Context, pipe packets, raw []byte, server bool) (*familysession.Session, error) {
+			return familysession.OpenMux(ctx, pipe, raw, server, true)
+		},
+		"packets": func(ctx context.Context, pipe packets, raw []byte, server bool) (*familysession.Session, error) {
+			return familysession.OpenMuxStream(ctx, surePackets{pipe}, raw, server)
+		},
+	} {
+		test.Run(name, func(test *testing.T) {
+			_, secured := openPair(test, test.Context(), device, gateway, open)
+			var known Identity
+			if err := sessionAccess(path, secured)(test.Context(), func(identity Identity, deadline time.Time) error {
+				known = identity
+				return nil
+			}); err != nil {
+				test.Fatal("the gateway refuses a session that it has just let in: ", err)
+			}
+			if identity, err := SessionAuthorizer(path, secured.ConnectionState())(test.Context()); err != nil || identity != known || known.Family != profiles.client.Family {
+				test.Fatal(identity, known, err)
+			}
+		})
 	}
 }

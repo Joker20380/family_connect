@@ -62,6 +62,12 @@ func MuxConfiguration(raw []byte, server, credit128 bool) (*tls.Config, time.Tim
 	return configuration(raw, server, Protocol)
 }
 
+// SessionConfiguration checks a session that is already open, whichever protocol
+// its Mux has.
+func SessionConfiguration(raw []byte, server bool) (*tls.Config, time.Time, error) {
+	return configuration(raw, server, MuxWideProtocol, MuxCredit128Protocol, Protocol)
+}
+
 // configuration accepts the given protocols, the best one first.
 func configuration(raw []byte, server bool, protocols ...string) (*tls.Config, time.Time, error) {
 	if len(raw) > 48<<10 {

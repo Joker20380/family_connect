@@ -102,7 +102,7 @@ func profileIdentity(ctx context.Context, raw []byte, state *tls.ConnectionState
 	}
 	config, _, err := familysession.Configuration(raw, true)
 	if !httpControl {
-		config, _, err = familysession.MuxConfiguration(raw, true, true)
+		config, _, err = familysession.SessionConfiguration(raw, true)
 	}
 	if err != nil {
 		return Identity{}, Code("unauthorized")
