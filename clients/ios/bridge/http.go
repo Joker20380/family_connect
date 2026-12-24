@@ -249,7 +249,9 @@ func newHTTPPlane(parent context.Context, profile *HTTPProfile, protect func(int
 	return plane, nil
 }
 
-// release ends every stream at once when the session is over.
+// release ends every stream at once when the session is over. Nothing is sent for
+// them any more, not even the farewell of httpStream.shut: over QUIC the gateway
+// lets go of what was open after its idle timeout.
 func (plane *httpPlane) release() {
 	plane.mu.Lock()
 	plane.released = true

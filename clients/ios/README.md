@@ -128,7 +128,9 @@ or QUIC connection; at most 64 exist at a time, and a 65th waits up to ten secon
 one. When the device ends a connection, however it does it, the gateway is told at once and
 lets go of the target: over HTTP/2 the socket closes, over HTTP/3 the QUIC connection is closed
 first, because a gateway hears nothing from a UDP socket that is gone and would keep the
-connection to the target for its idle timeout of 30 seconds. DNS questions of the whole device share one VLESS UDP stream per resolver (`1.1.1.1`,
+connection to the target for its idle timeout of 30 seconds. The end of the whole session is
+the exception: its sockets close at once and nothing more is sent, so what was open over
+HTTP/3 at that moment stays at the gateway for those 30 seconds. DNS questions of the whole device share one VLESS UDP stream per resolver (`1.1.1.1`,
 then `9.9.9.9` after 1.5 seconds without an answer). Sockets are made only for a stream of
 the running session, only to the gateway of its record, and only bound to the physical
 interface; Xray's own dialer and logger are replaced process-wide for that.
