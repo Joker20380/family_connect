@@ -1,7 +1,8 @@
 // Command mesh-speed compares the ways in which MESH can send through rooms of
-// the service. Both ends are in this program, so it measures the way from here
-// to the service and back. It sends nothing but zeros under the veil, asks for
-// new rooms for each way unless it is given one, and prints no address.
+// a conference service. Both ends are in this program, so it measures the way
+// from here to the service and back. It sends nothing but zeros under the veil
+// and prints no address. Telemost gives it new rooms for each way unless it is
+// told one, МТС Линк has one meeting for all.
 package main
 
 import (
@@ -21,6 +22,8 @@ import (
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/familysession"
+	"github.com/Joker20380/family_connect/carrier/mtslink"
+	"github.com/Joker20380/family_connect/carrier/packetstream"
 	"github.com/Joker20380/family_connect/carrier/reliablestream"
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 	"github.com/Joker20380/family_connect/carrier/sessionprofile"
@@ -33,6 +36,11 @@ const (
 	joinTimeout = time.Minute
 	silence     = 30 * time.Second // after which nothing more is expected
 )
+
+// head names the columns of the table.
+var head = fmt.Sprintf("%-16s %8s %8s %8s %8s %8s %8s %8s %8s %8s %8s\n%-16s %8s %8s %8s %8s %8s %8s %8s %8s %8s %8s\n",
+	"way", "joined", "down", "worst", "up", "worst", "delay", "loaded", "longest", "lost", "repeated",
+	"", "s", "Mbit/s", "second", "Mbit/s", "second", "ms", "ms", "ms", "%", "%")
 
 // way is one of those to compare, without a plan the messages of today.
 type way struct {
@@ -50,6 +58,17 @@ func ways() []way {
 	return []way{{"messages", nil, 1}, {"packets", &plain, 1}, {"+ estimate", &estimate, 1}, {"+ key frames", &keys, 1}, {"+ refresh (ON)", &usual, 1}, {"in 3 rooms", &usual, 3}}
 }
 
+// meetingWay is one through a meeting of МТС Линк: how the device uses it. The
+// gateway stays where UDP passes.
+type meetingWay struct {
+	name  string
+	media mtslink.Media
+}
+
+func meetingWays() []meetingWay {
+	return []meetingWay{{"UDP", mtslink.Media{}}, {"TCP", mtslink.Media{Stream: true}}, {"UDP + repair", mtslink.Media{Repair: true}}, {"UDP, one a frame", mtslink.Media{Alone: true}}}
+}
+
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -62,6 +81,7 @@ func main() {
 func run(ctx context.Context, output io.Writer, arguments []string) error {
 	flags := flag.NewFlagSet("mesh-speed", flag.ContinueOnError)
 	address := flags.String("room", "", "link of an empty call to use for everything that needs one room; without it YANDEX_TELEMOST_OAUTH_TOKEN creates the rooms")
+	meeting := flags.String("mts", "", "link of an empty permanent meeting of МТС Линк, to measure there instead")
 	down := flags.Duration("down", 40*time.Second, "how long to send towards the device; the service may stop a video after half a minute")
 	up := flags.Duration("up", 15*time.Second, "how long to send towards the gateway")
 	own := flags.String("plan", "", "one more way: fields of mesh-packets that differ from ON, as JSON")
@@ -70,6 +90,12 @@ func run(ctx context.Context, output io.Writer, arguments []string) error {
 	}
 	if flags.NArg() != 0 || *down < 3*time.Second || *up < 3*time.Second || *down+*up > 10*time.Minute || *address != "" && !roombroker.ValidJoinURL(*address) {
 		return errors.New("unusable arguments")
+	}
+	if *meeting != "" {
+		if _, known := mtslink.ParseRoom(*meeting); !known || *address != "" || *own != "" {
+			return errors.New("unusable arguments")
+		}
+		return compareMeeting(ctx, output, mtslink.Config{Room: *meeting}, meetingWays(), *down, *up)
 	}
 	compared := ways()
 	if *own != "" {
@@ -86,9 +112,7 @@ func run(ctx context.Context, output io.Writer, arguments []string) error {
 			return err
 		}
 	}
-	fmt.Fprintf(output, "%-16s %8s %8s %8s %8s %8s %8s %8s %8s %8s %8s\n%-16s %8s %8s %8s %8s %8s %8s %8s %8s %8s %8s\n",
-		"way", "joined", "down", "worst", "up", "worst", "delay", "loaded", "longest", "lost", "repeated",
-		"", "s", "Mbit/s", "second", "Mbit/s", "second", "ms", "ms", "ms", "%", "%")
+	fmt.Fprint(output, head)
 	for _, way := range compared {
 		if provider == nil && way.rooms > 1 {
 			continue
@@ -103,32 +127,70 @@ func run(ctx context.Context, output io.Writer, arguments []string) error {
 				}
 			}
 		}
-		if _, err := fmt.Fprintf(output, "%-16s %s\n", way.name, measure(ctx, rooms, way.plan, *down, *up)); err != nil || ctx.Err() != nil {
+		secret := newSecret()
+		for index := range rooms {
+			rooms[index].Secret, rooms[index].Packets = secret, way.plan
+		}
+		enter := func(ctx context.Context) (familysession.ReliableEndpoint, error) { return join(ctx, rooms) }
+		if _, err := fmt.Fprintf(output, "%-16s %s\n", way.name, measure(ctx, enter, enter, *down, *up)); err != nil || ctx.Err() != nil {
 			return errors.Join(err, ctx.Err())
 		}
 	}
 	return nil
 }
 
-// measure lets both ends into the rooms and sends in one direction after the
-// other. It returns the columns of the table.
-func measure(ctx context.Context, rooms []roombroker.Room, plan *roombroker.PacketPlan, down, up time.Duration) string {
+// compareMeeting goes through the ways of a meeting. Below each it tells what
+// both ends have counted, as the service asks for a key frame after a loss and
+// may change a packet on its way.
+func compareMeeting(ctx context.Context, output io.Writer, config mtslink.Config, ways []meetingWay, down, up time.Duration) error {
+	usual := roombroker.UsualPackets()
+	limits := packetstream.Config{Packet: mtslink.MaxPacket, Window: usual.Window << 10, Start: usual.Start * 1000 / 8, Ceiling: usual.Ceiling * 1000 / 8, MaxAge: silence}
+	fmt.Fprint(output, head)
+	for _, way := range ways {
+		config.Secret = newSecret()
+		var ends []*mtslink.Session
+		enter := func(media mtslink.Media) func(context.Context) (familysession.ReliableEndpoint, error) {
+			return func(ctx context.Context) (familysession.ReliableEndpoint, error) {
+				config := config
+				config.Media = media
+				session, err := mtslink.Join(ctx, config)
+				if err != nil {
+					return nil, err
+				}
+				ends = append(ends, session)
+				return packetstream.New(ctx, session, limits)
+			}
+		}
+		fmt.Fprintf(output, "%-16s %s\n", way.name, measure(ctx, enter(mtslink.Media{}), enter(way.media), down, up))
+		for index, end := range ends {
+			stats := end.Stats()
+			fmt.Fprintf(output, "%-16s the %s: %d key frames asked for, %d packets changed, %d dropped\n", "", []string{"gateway", "device"}[index], stats.Requests, stats.Foreign, stats.Dropped)
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+	}
+	return nil
+}
+
+func newSecret() string {
+	var known [32]byte
+	rand.Read(known[:])
+	return veil.Secret("mesh-speed", hex.EncodeToString(known[:]))
+}
+
+// measure lets both ends enter and sends in one direction after the other. It
+// returns the columns of the table.
+func measure(ctx context.Context, enterGateway, enterDevice func(context.Context) (familysession.ReliableEndpoint, error), down, up time.Duration) string {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	var known [32]byte
-	if _, err := rand.Read(known[:]); err != nil {
-		return "failed: " + err.Error()
-	}
-	for index := range rooms {
-		rooms[index].Secret, rooms[index].Packets = veil.Secret("mesh-speed", hex.EncodeToString(known[:])), plan
-	}
 	started := time.Now()
-	gateway, err := join(ctx, rooms)
+	gateway, err := enterGateway(ctx)
 	if err != nil {
 		return "the gateway cannot join: " + err.Error()
 	}
 	defer gateway.Close()
-	device, err := join(ctx, rooms)
+	device, err := enterDevice(ctx)
 	if err != nil {
 		return "the device cannot join: " + err.Error()
 	}

@@ -52,3 +52,12 @@ and relay/tunnel/rtc/vp8tunnel. Original protocol maps and byte constants recove
 from DeepSeek overlap these references; conservatively retain both notices rather
 than claim wholly independent origin. No whole reference project, KCP, headless
 fork, LiveKit, VPN, TUN or proxy implementation is imported.
+
+24.12: [`mtslink`](mtslink) follows what the authors of
+[olcrtc](https://github.com/ghostlane-project/olcrtc) have measured of МТС Линк, revision
+`af62c02284588d5ab54bde6dd1eda9f4de66322a`: `internal/auth/mtslink` for the calls of a guest,
+`internal/engine/mtslink` and `internal/transport/vp8channel` for the offer, the limits of the
+media server and the key frame that it knows a video by. The code and that frame are our own;
+the [notice and license](licenses/olcrtc-ghostlane.txt) (Apache-2.0) are retained all the same.
+`pion/ice/v4` and `golang.org/x/sys/unix` are now imported directly at the versions above.
+Only `cmd/mesh-speed` links the package.

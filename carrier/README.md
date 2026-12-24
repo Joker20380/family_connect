@@ -34,6 +34,9 @@ renaming it or its event IDs is not necessary for this product change.
   device can follow; otherwise ReliableStream carries the session as before.
   [`cmd/mesh-speed`](cmd/mesh-speed) compares both in real rooms, also over three at once.
   [Details](../docs/releases/2026-12-24-mesh-packets.ru.md).
+- **Second service:** [`mtslink`](mtslink) carries the same single packets through a permanent
+  meeting of МТС Линк, over UDP or one TCP connection. Neither the gateway nor any application
+  uses it yet; `cmd/mesh-speed -mts` measures it. [Details](../docs/releases/2026-12-24-mesh-mts-link.ru.md).
 - **Lifecycle:** ordinary activation retains Device Identity; existing readiness
   fetch/cache validates material; bootstrap obtains the dedicated descriptor;
   the existing Android connection service owns VPN/session setup and cleanup.

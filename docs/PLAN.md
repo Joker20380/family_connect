@@ -2,6 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-MTS-LINK-20261224 — employee-requested; МТС Линк as a second path for MESH; library and measuring program, not in use.**
+Dependencies met: single packets that repeat only what is lost (MESH-PACKETS-20261224) and sealed content
+(MESH-PRIVACY-20261223). Gate: Go tests with an imitated service, builds for all systems, complete `Client builds` PASS.
+Remaining with the owner: a separate free account with a permanent meeting, then `mesh-speed -mts` for four minutes on a Dutch
+server and, if possible, on a computer in Russia. Next step in source, which does not wait for it: the gateway stays in its
+meeting as a guest, tells the link only to devices that can use it, and a device goes there when Telemost does not answer;
+switched off until the measurement. Nothing to roll back.
+[Record](releases/2026-12-24-mesh-mts-link.ru.md).
+
 **AUTO-CLOSED-NETWORKS-20261224 — employee-requested; Auto on Android begins with MESH where only MESH gets through and goes back to TCP; SOURCE only.**
 Dependencies met: MESH starts with kept settings and through either Dutch server (MESH-LIMITED-NETWORKS-20261224). Gate: JVM
 tests, the question to the real TCP server on the emulators, complete `Client builds` PASS. Remaining: a build after 132 by

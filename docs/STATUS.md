@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**24 December 09:45UTC — MESH-MTS-LINK-20261224: a second conference service for MESH, МТС Линк, LIBRARY + MEASURING PROGRAM only.**
+All of MESH rests on Telemost. `carrier/mtslink` enters a permanent meeting of МТС Линк as a guest, without an account, and
+carries single sealed packets as the video that guests show each other, over UDP or through one TCP connection past the VPN;
+others measured 7 to 14 Mbit/s over TCP in a Russian mobile network that lets only allowed sites through. VK, the other
+choice, has closed calls to guests on 2 December. On a local copy of the service with 16 Mbit/s: 14 Mbit/s each way, 13.6
+with 1% loss, 11.6 to 13.0 with 5%. `mesh-speed -mts` compares four variants on the real service in four minutes. No
+application and no gateway uses any of it yet; versions, servers and the behaviour of MESH are unchanged. The real service
+is not touched: the measurement needs a separate free account with a permanent meeting and is up to the owner.
+[Why this one, figures, account and measurement](releases/2026-12-24-mesh-mts-link.ru.md).
+
 **24 December 09:20UTC — AUTO-CLOSED-NETWORKS-20261224: Auto on Android finds the working mode sooner and leaves MESH by itself, ANDROID SOURCE only.**
 Where only MESH gets through, Auto gave AWG and TCP twelve seconds each at every start and after every loss, and one
 short disturbance left a phone in MESH, the slowest mode, until the session ended. Now an empty connection to the address
