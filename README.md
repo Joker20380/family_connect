@@ -93,7 +93,7 @@ lifecycle. Automatic orchestration across normal and restricted transports is
 | --- | --- |
 | Android8.1+ / ARM64 | **0.1.18-beta129 / code129**; optional catalog10; verified saved AWG/TCP configuration and attempt journal. Same signer/public bytes verified. Physical/field/performance tests deferred by owner; installed owner phone remains126. RU degradation/NL2 MESH intermittency open. |
 | Linux | **0.2.11**, GTK 4/libadwaita; AppImage and DEB, legacy archive retained for advanced/manual use and updater compatibility. System dependencies and VPN helpers still require setup. |
-| Windows 10 1809+ / 11 x64 | **0.2.17**; MESH mode, explicit Amsterdam1/2 for AWG/TCP, invitation activation, independent signed update catalog13; installer has no trusted publisher signature. Prior installers remain immutable; affected Windows 10 device acceptance is pending. |
+| Windows 10 1809+ / 11 x64 | **0.2.18**; MESH mode, explicit Amsterdam1/2 for AWG/TCP, invitation activation, independent signed update catalog14; installer has no trusted publisher signature. Prior installers remain immutable; affected Windows 10 device acceptance is pending. |
 | macOS / iOS | No client release. iOS: source candidate **0.2.0** with invitation activation, MESH, HTTP/2 and HTTP/3, unsigned and never installed on an iPhone ([record](docs/releases/2026-12-24-ios-http.ru.md)). macOS: none. |
 
 These are the last documented public/invitation versions, not a new artifact or
@@ -102,7 +102,7 @@ installed-device audit. See [versions and checksums](docs/releases.md),
 and [Linux packaging](docs/linux-appimage-deb.ru.md). Windows 0.2.12 and earlier
 need one manual transition before using the independent update catalog.
 
-Windows 0.2.17 with HTTP/2, HTTP/3 and MESH modes was released on 24 December after Windows CI; the new modes
+Windows 0.2.18 (24 December) replaces the slow MESH engine of 0.2.17, which brought HTTP/2, HTTP/3 and MESH; the new modes
 have not yet run against a production gateway or on a real computer. The invitation page offers it too.
 [Checks and limits](docs/releases/2026-12-23-windows-http-mesh.ru.md).
 

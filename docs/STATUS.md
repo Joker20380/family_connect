@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+**24 December — REL-WINDOWS0218-20261224: Windows 0.2.18 PUBLIC, signed catalog 14; replaces 0.2.17.**
+A tester found MESH slow on Windows: the worker of 0.2.17 was built from the sources of 2 November and had none of the
+December delivery, speed and loss fixes. 0.2.18 takes the carrier of Android 132 through its own source pin
+`packaging/windows/native-reference.json`; Linux and the gateways are unchanged, the profile stays P0. Windows CI, engine
+tests on Windows and the pilots pass; public bytes equal CI bytes. Not measured: MESH speed from Windows on a production
+gateway, a real computer. [Cause, checks and rollback](releases/2026-12-24-windows0218-mesh-engine.ru.md).
+
 **24 December — TRANSPORT-SELF-RECOVERY-20261224: AWG/TCP return by themselves after a paid-watch stall, INSTALLED on NL1 and NL2 15:10UTC.**
 Source `207ffa4b`, checked `healthy` first, runs every ten seconds without a restart so far; AWG, TCP and paid-watch kept
 their processes; configuration, AWG and TCP pass on both NLs afterwards. **It has not met a real failure yet** and was not
