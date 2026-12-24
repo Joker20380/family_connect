@@ -166,7 +166,7 @@ func (gateway *telemostGateway) Run(ctx context.Context, active func() error) er
 		trace.Add("GATEWAY_SESSION", "FAILED", "GATEWAY_CLOSE")
 		return err
 	}
-	config := tcpforward.MuxConfig{Lifecycle: lifecyclePolicy(gateway.identity), MaxStreams: DedicatedMaxStreams, DNSUpstream: gateway.dnsUpstream, Policy: tcpforward.Policy{Services: gateway.services, ServicesOnly: len(gateway.services) > 0 && !gateway.allowInternet}}
+	config := tcpforward.MuxConfig{MaxStreams: DedicatedMaxStreams, Lifecycle: lifecyclePolicy(gateway.identity), DNSUpstream: gateway.dnsUpstream, Policy: tcpforward.Policy{Services: gateway.services, ServicesOnly: len(gateway.services) > 0 && !gateway.allowInternet}}
 	if binding, ok := ctx.Value(leaseKey{}).(*leaseBinding); ok {
 		if err := binding.configure(ctx, gateway.credentialsPath, secured, &config); err != nil {
 			return err
