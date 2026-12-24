@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**PUBLIC-SITE-20261224 — employee-requested; one-page public website, SOURCE only, not hosted.**
+Dependency met: the approved mock-up. Gate: `tests/test_site.py`, comparison with the mock-up in Chromium, every control
+pressed. Remaining with the owner: Pages turned on in the repository settings and a contact for support in the footer; then
+`Publish website` is run by hand and the download links are opened once from an ordinary network. The page touches no gateway, service or client; rollback is taking it off the host.
+[Guide](../site/README.md).
+
 **MESH-ROLLOUT-20261224 — employee-requested; one order for everything of 23 and 24 December that waits for the release owner.**
 Step 1 is done on NL2 on 24 December 17:28UTC ([record](releases/2026-12-24-mesh-gateway-from-main.md)); NL1 follows after a day and still runs the frame fix of 23 December. Order: gateway on one node, then on the other; a build after 132;
 ten minutes of `mesh-speed`; then, by its result, `mesh-packets` and `mesh-meetings`. Every step works with the versions

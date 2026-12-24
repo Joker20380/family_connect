@@ -1,0 +1,33 @@
+name: Publish website
+# Puts site/ on GitHub Pages. Only by hand: Actions -> Publish website -> Run workflow, on main.
+# The repository owner first chooses "GitHub Actions" as the source in Settings -> Pages.
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the page and its download links
+        run: pipx run pytest -q tests/test_site.py
+      - name: Leave out what visitors do not need
+        run: rm -r site/README.md site/fonts/source
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
