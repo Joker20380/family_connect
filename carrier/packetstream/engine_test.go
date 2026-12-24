@@ -257,32 +257,45 @@ func TestLaneReturns(test *testing.T) {
 	world.alive()
 }
 
-// A short message among nothing else takes half a round trip, and when it is
-// lost, the sender finds out without the help of later packets.
+// A short message among nothing else takes half a round trip, and when a part
+// of it is lost, the sender finds out without the help of later packets. The
+// service holds the last packet of each lane until something follows it.
 func TestShortMessagesAreQuick(test *testing.T) {
-	for _, loss := range []float64{0, 0.05, 0.12} {
-		test.Run(fmt.Sprint(loss), func(test *testing.T) {
-			test.Parallel()
-			world := newWorld(test, 8, usual, roads(1, 16, 100*time.Millisecond, loss), roads(1, 16, 100*time.Millisecond, loss))
-			next := second
-			world.want[0] = func(now time.Duration) int {
-				if now < next {
-					return 0
+	for _, message := range []struct {
+		lanes, size int
+		half        time.Duration // of the messages arrive within it
+	}{{1, 200, 53 * time.Millisecond}, {1, 8192, 75 * time.Millisecond}, {3, 200, 53 * time.Millisecond}, {3, 1200, 53 * time.Millisecond}, {3, 8192, 60 * time.Millisecond}} {
+		for _, loss := range []struct {
+			share      float64
+			most, last time.Duration // 95 and 99.5 % arrive within it
+		}{{0, message.half + 5*time.Millisecond, message.half + 5*time.Millisecond}, {0.03, 260 * time.Millisecond, 500 * time.Millisecond}, {0.12, 700 * time.Millisecond, 1500 * time.Millisecond}} {
+			test.Run(fmt.Sprintf("lanes=%d/bytes=%d/loss=%v", message.lanes, message.size, loss.share), func(test *testing.T) {
+				test.Parallel()
+				var ages []time.Duration
+				for seed := range uint64(6) {
+					world := newWorld(test, seed, usual, roads(message.lanes, 16, 100*time.Millisecond, loss.share), roads(message.lanes, 16, 100*time.Millisecond, loss.share))
+					next := second
+					world.want[0] = func(now time.Duration) int {
+						if now < next {
+							return 0
+						}
+						next += 300 * time.Millisecond
+						return message.size
+					}
+					world.run(61 * second)
+					world.alive()
+					if len(world.ages[1]) < 190 {
+						test.Fatalf("%d messages arrived", len(world.ages[1]))
+					}
+					ages = append(ages, world.ages[1]...)
 				}
-				next += 300 * time.Millisecond
-				return 200
-			}
-			world.run(61 * second)
-			world.alive()
-			ages := world.ages[1]
-			if len(ages) < 195 {
-				test.Fatalf("%d messages arrived", len(ages))
-			}
-			middle, late := percentile(ages, 0.5), percentile(ages, 0.99)
-			if middle > 65*time.Millisecond || loss == 0 && late > 80*time.Millisecond || late > 700*time.Millisecond {
-				test.Errorf("half within %v, most within %v", middle, late)
-			}
-		})
+				half, most, last := percentile(ages, 0.5), percentile(ages, 0.95), percentile(ages, 0.995)
+				test.Logf("half within %v, most within %v, nearly all within %v", half, most, last)
+				if loss.share < 0.1 && half > message.half+2*time.Millisecond || most > loss.most || last > loss.last {
+					test.Error("too slow")
+				}
+			})
+		}
 	}
 }
 

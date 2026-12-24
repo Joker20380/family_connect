@@ -75,16 +75,17 @@ type world struct {
 	written [2]uint64
 	read    [2]uint64
 	marks   [2][]mark
-	ages    [2][]time.Duration
+	ages    [2][]time.Duration // from each write until all of it is read
 	paused  [2]bool
 	each    func(now time.Duration)
 	idle    int    // wake-ups that had nothing to do
 	sent    [2]int // bytes on the wire
 }
 
+// mark is one write.
 type mark struct {
-	offset uint64
-	at     time.Duration
+	end uint64
+	at  time.Duration
 }
 
 func constant(megabits float64) func(time.Duration) float64 {
@@ -212,8 +213,8 @@ func (world *world) work(end int) {
 					break
 				}
 				data := pattern(world.written[end], size)
-				world.marks[end] = append(world.marks[end], mark{world.written[end], world.now})
 				world.written[end] += uint64(size)
+				world.marks[end] = append(world.marks[end], mark{world.written[end], world.now})
 				engine.write(data)
 			}
 		}
@@ -226,7 +227,7 @@ func (world *world) work(end int) {
 				world.test.Fatalf("%v: end %d read something wrong from %d on", world.now, end, world.read[end])
 			}
 			world.read[end] += uint64(len(data))
-			for other := 1 - end; len(world.marks[other]) > 0 && world.marks[other][0].offset < world.read[end]; {
+			for other := 1 - end; len(world.marks[other]) > 0 && world.marks[other][0].end <= world.read[end]; {
 				world.ages[end] = append(world.ages[end], world.now-world.marks[other][0].at)
 				world.marks[other] = world.marks[other][1:]
 			}

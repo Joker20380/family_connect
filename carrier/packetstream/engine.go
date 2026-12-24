@@ -16,7 +16,7 @@ const (
 	silent          = 2 // timeouts after which a lane is out of use until something arrives
 	calmPeriod      = 5 * time.Second
 	firstProbe      = 400 * time.Millisecond
-	longestProbe    = 2 * time.Second
+	longestProbe    = time.Second
 	queueTime       = 25 * time.Millisecond // of unsent bytes, so that a short message soon has its turn
 	leastQueue      = 4 << 10
 	soon            = 4 * time.Millisecond // a packet that follows within it pushes the one before
@@ -365,7 +365,6 @@ func (engine *engine) acknowledged(news ack, now time.Time) {
 		}
 	}
 	lane.largest = max(lane.largest, largest)
-	lane.last = now // It is not silent.
 	engine.detect(lane, now, false)
 	lane.control.settle(now)
 }
@@ -471,9 +470,9 @@ func (lane *lane) probeAt() time.Time {
 	}
 	wait := firstProbe
 	if lane.smoothed > 0 {
-		wait = lane.smoothed + max(4*lane.variation, 10*time.Millisecond) + longAckDelay + 5*time.Millisecond
+		wait = max(lane.smoothed, lane.latest) + max(4*lane.variation, 10*time.Millisecond) + longAckDelay + 5*time.Millisecond
 	}
-	return lane.last.Add(min(wait<<min(lane.probes, 6), longestProbe))
+	return lane.last.Add(min(wait<<min(lane.probes, 6), max(wait, longestProbe)))
 }
 
 func reached(at, now time.Time) bool { return !at.IsZero() && !now.Before(at) }
@@ -496,10 +495,8 @@ func (engine *engine) tick(now time.Time) {
 			engine.stats.Timeouts++
 			lane.last = now
 			lane.probes++
-			lane.owed = 1
-			if lane.probes < silent {
-				lane.owed = 2
-			} else {
+			lane.owed = 2
+			if lane.probes >= silent {
 				// Another lane may bring it.
 				engine.detect(lane, now, true)
 			}
@@ -511,8 +508,47 @@ func (engine *engine) tick(now time.Time) {
 }
 
 // pending reports whether there is anything of the stream to send.
-func (engine *engine) pending() bool {
-	return len(engine.repeats) > 0 || len(engine.unsent) > 0 && engine.next < engine.limit
+func (engine *engine) pending() bool { return engine.waits(1) }
+
+// waits reports whether there are as many packets to send.
+func (engine *engine) waits(count int) bool {
+	for _, segment := range engine.repeats {
+		if segment.arrived {
+			continue
+		}
+		if count--; count == 0 {
+			return true
+		}
+	}
+	return engine.next < engine.limit && min(uint64(len(engine.unsent)), engine.limit-engine.next) > uint64((count-1)*engine.segmentSize())
+}
+
+// usable reports whether the lane may carry something new. The first timeout
+// often means a short loss, so a lane that is alone goes on.
+func (engine *engine) usable(lane *lane) bool {
+	return lane.inflight < lane.control.room() && (lane.probes == 0 || lane.probes < silent && len(engine.lanes) == 1)
+}
+
+// follows reports whether another packet leaves on the lane soon. The other
+// lanes take theirs first.
+func (engine *engine) follows(index int, now time.Time) bool {
+	lane, count := engine.lanes[index], 1
+	if !engine.usable(lane) || lane.pace.Sub(now) > soon {
+		return false
+	}
+	for other, rival := range engine.lanes {
+		if other == index || !engine.usable(rival) {
+			continue
+		}
+		next := rival.pace
+		if earliest := now.Add(-soon); next.Before(earliest) {
+			next = earliest
+		}
+		if ahead := lane.pace.Sub(next); ahead >= 0 {
+			count += 1 + int(ahead.Seconds()*rival.control.speed())/engine.config.Packet
+		}
+	}
+	return engine.waits(count)
 }
 
 // take returns the segment to send next.
@@ -582,7 +618,7 @@ func (engine *engine) poll(now time.Time) (index int, raw []byte, more, ok bool)
 	}
 	best := -1
 	for index, lane := range engine.lanes {
-		if now.Before(lane.pace) || lane.probes > 0 || lane.inflight >= lane.control.room() {
+		if now.Before(lane.pace) || !engine.usable(lane) {
 			continue
 		}
 		if best < 0 || lane.pace.Before(engine.lanes[best].pace) {
@@ -600,8 +636,7 @@ func (engine *engine) poll(now time.Time) (index int, raw []byte, more, ok bool)
 		return 0, nil, false, false
 	}
 	raw = engine.send(best, segment, now)
-	lane := engine.lanes[best]
-	return best, raw, engine.pending() && lane.inflight < lane.control.room() && lane.pace.Sub(now) <= soon, true
+	return best, raw, engine.follows(best, now), true
 }
 
 // oldest returns the segment that has waited longest for its arrival, or the
@@ -734,7 +769,7 @@ func (engine *engine) deadline() time.Time {
 	for _, lane := range engine.lanes {
 		sooner(lane.suspect)
 		sooner(lane.probeAt())
-		if pending && lane.probes == 0 && lane.inflight < lane.control.room() {
+		if pending && engine.usable(lane) {
 			sooner(lane.pace)
 		}
 	}
