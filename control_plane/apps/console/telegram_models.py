@@ -20,6 +20,7 @@ class TelegramChat(models.Model):
     username = models.CharField(max_length=64, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     changed_at = models.DateTimeField(db_index=True)
+    alerts = models.BooleanField(default=False)  # The operator hears of new messages here.
 
     class Meta:
         default_permissions = ()

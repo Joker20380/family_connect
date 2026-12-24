@@ -4,7 +4,7 @@
 
 **TELEGRAM-SUPPORT-20261224 — owner-selected; INSTALLED on the owner laptop.**
 Gate: tests against an imitated Telegram, suite equal to the previous image, both ways on the real one: MET. Remaining: the
-link on the website, owner decision on alerts and pictures, HA-02 rebinding.
+link on the website, owner decision on pictures, HA-02 rebinding.
 [Record](releases/2026-12-24-telegram-support.md).
 
 **PUBLIC-SITE-20261224 — employee-requested; one-page public website, SOURCE only, not hosted.**

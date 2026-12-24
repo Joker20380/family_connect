@@ -24,6 +24,7 @@ GREETING = ('Здравствуйте! Это поддержка Family Connect.
             'Не присылайте ссылки-приглашения, пароли и ключи. Картинки и голосовые бот пока не принимает, только текст.')
 DAILY = 200  # Messages of one person that are kept in a day.
 KEEP = timedelta(days=180)
+QUIET = timedelta(minutes=10)  # One person causes one alert in this time.
 KINDS = dict(photo='картинка', voice='голосовое', audio='звук', video='видео', video_note='видео', document='файл',
              sticker='стикер', animation='анимация', contact='контакт', location='место')
 
@@ -101,6 +102,16 @@ def clean(value, limit):
     return value.replace('\0', '').encode('utf-8', 'replace').decode()[:limit]
 
 
+def alert(chat, text, now):
+    """Tells the operator, in the chats chosen in the panel. A message of the operator is no news."""
+    if chat.alerts or chat.messages.filter(outgoing=False, created_at__gt=now - QUIET).exists():
+        return
+    name = (chat.name or 'Без имени') + (f' (@{chat.username})' if chat.username else '')
+    note = f'Новое обращение в поддержку: {name}\n\n{text[:500]}{"…" if len(text) > 500 else ""}\n\nОтветить можно в панели, не здесь.'
+    TelegramMessage.objects.bulk_create(TelegramMessage(chat=target, outgoing=True, automatic=True, text=note, status='queued')
+                                        for target in TelegramChat.objects.filter(alerts=True))
+
+
 def store(update):
     """Keeps one message. Runs together with the shift of the queue, so none is lost or doubled."""
     message = update.get('message')
@@ -120,6 +131,7 @@ def store(update):
         text = f'[{kind}] {text}'.strip()
     recent = chat.messages.filter(outgoing=False, created_at__gt=now - timedelta(days=1)).count()
     if text != '/start' and recent < DAILY:
+        alert(chat, text, now)
         TelegramMessage.objects.get_or_create(update=update['update_id'], defaults=dict(
             chat=chat, outgoing=False, text=text, status='received'))
     chat.save()
@@ -191,5 +203,7 @@ class Worker:
     def clean(self):
         if self.cleaned_at is None or time.monotonic() - self.cleaned_at > 3600:
             with operation():
-                TelegramChat.objects.filter(changed_at__lt=timezone.now() - KEEP).delete()
+                old = timezone.now() - KEEP
+                TelegramChat.objects.filter(changed_at__lt=old, alerts=False).delete()
+                TelegramMessage.objects.filter(chat__alerts=True, created_at__lt=old).delete()  # Alerts quote others.
             self.cleaned_at = time.monotonic()
