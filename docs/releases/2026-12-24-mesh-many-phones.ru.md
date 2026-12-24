@@ -133,6 +133,8 @@ defer context.AfterFunc(ctx, broker.Close)()     // прощание до все
 ## Проверки
 
 - Много телефонов: `TestDevicesThatStartTogetherAreServedTogether`, `TestVanishedDevicesDoNotHoldUpTheOthers`.
+  Второй раньше изредка падал зря, примерно раз на 500 запусков: следующий телефон просил место на мгновение раньше, чем
+  шлюз его освобождал. Теперь тест этого дожидается, шлюз не менялся.
 - Общая комната, девять тестов в `seed_reopen_test.go`: возврат в ту же комнату, новая вместо закрытой, паузы, конец
   срока, смена комнат по расписанию, неудачная публикация, шлюз без доступа.
 - Вернувшийся телефон: `TestReturningDeviceEndsItsUnfinishedIntroduction`,
