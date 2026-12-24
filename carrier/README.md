@@ -39,10 +39,13 @@ renaming it or its event IDs is not necessary for this product change.
   the existing Android connection service owns VPN/session setup and cleanup.
   MESH selection uses the existing exact-media path, whereas Auto retains its
   existing selection/fallback rules. No policy, timeout or connection code changes.
-- **Reconnect:** use the existing bootstrap/recovery and provider seed-supervisor
-  implementations. The name adds no seamless handover, session preservation or
-  successful reconnect guarantee. Historical and current verification scope is
-  recorded in STATUS and the dated reports, not inferred from a label.
+- **Reconnect:** a gateway that loses its shared room goes back to it or publishes a
+  new one, and the sessions in rooms of their own go on. A device that comes back takes
+  the place of the session it has left behind, and a gateway that stops says so.
+  [Details](../docs/releases/2026-12-24-mesh-many-phones.ru.md). There is no seamless
+  handover and no guarantee of a successful reconnect. Historical and current
+  verification scope is recorded in STATUS and the dated reports, not inferred from a
+  label.
 - **Diagnostics:** display MESH to users. Export keeps schema1, Support ID,
   `transport_class=restricted`, lifecycle/event identifiers, disconnect reasons,
   recovery/fallback outcomes and all prior fields. Optional `transport_metadata`
