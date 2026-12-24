@@ -1,5 +1,12 @@
 # Release distribution / Выпуски
 
+**24 December — Windows 0.2.17 PUBLIC, signed Windows catalog 13.**
+[Installer](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.17/FamilyConnect-Setup-0.2.17-pilot-unsigned.exe),
+62333822 bytes, SHA256 `c8739751384ab7dc6725be188e760cab5e8fc5155548bd0f6e6e05391e847756`; source `49452178`, Client builds
+51529226786. Public bytes match CI. Adds MESH, and HTTP/2 and HTTP/3 for devices with a profile. No production gateway or
+real computer check yet; no publisher signature. The invitation page still offers 0.2.16. The 0.2.16 release is retained.
+[Record and rollback](releases/2026-12-23-windows-http-mesh.ru.md#публикация-24-декабря).
+
 **23 December — Android0.1.18-beta129/code129 PUBLIC, optional catalog10.**
 Invitations/updater and immutable APK/full-source/audio are verified, using the existing
 signer. Verified AWG/TCP configuration caching, connection deadlines, attempt diagnostics
@@ -351,7 +358,7 @@ Python3.14's implicit-directory imports must not hide a broken isolated archive.
 The [client workflow](../.github/workflows/clients.yml) defines platform builds and
 release conditions. CI artifacts do not by themselves establish a release. Validate native
 UI/runtime and downloaded artifacts before signing/publishing. Windows cross-build alone
-is insufficient. The current public releases are Android0.1.18-beta129, Linux0.2.11 and Windows0.2.16; see [current Android delivery](releases/2026-12-23-android129-publication.md) and [desktop delivery](releases/2026-11-02-gateway-selection.md). The [FIELD report](releases/2026-10-03-field1-release-final.md), [desktop cross-platform report](releases/2026-09-26-server-list-crossplatform.ru.md) and [Windows0.2.14 report](releases/2026-09-24-windows0214-installer.ru.md) are historical evidence.
+is insufficient. The current public releases are Android0.1.18-beta129, Linux0.2.11 and Windows0.2.17; see [current Android delivery](releases/2026-12-23-android129-publication.md) and [desktop delivery](releases/2026-11-02-gateway-selection.md). The [FIELD report](releases/2026-10-03-field1-release-final.md), [desktop cross-platform report](releases/2026-09-26-server-list-crossplatform.ru.md) and [Windows0.2.14 report](releases/2026-09-24-windows0214-installer.ru.md) are historical evidence.
 
 Desktop catalogs use offline signing with increasing sequence numbers. Keep keys out of
 CI and servers; never replace an existing version/tag with different binaries.

@@ -82,14 +82,13 @@ merge: nothing for users. Rollback is one revert. Since 24 December the failover
 tests, which takes about twenty minutes less (CI-SHORT-NAMES-20261224).
 [Record](releases/2026-12-23-parallel-android-check.ru.md).
 
-**WIN-HTTP-MESH-20261223 — employee-selected Windows HTTP/2, HTTP/3 and MESH; MERGED, RELEASE APPROVED, NOT PUBLISHED.**
+**WIN-HTTP-MESH-20261223 — employee-selected Windows HTTP/2, HTTP/3 and MESH; PUBLIC 24 December, catalog 13.**
 Dependencies met: accepted native sources and their Windows worker build, pinned Xray and Wintun, the existing
 broker and DPAPI boundary. Gate reached: Windows CI on exact source `ffd5cb06` as listed in the record; no
 release or installed gate is claimed. This delivers the VPN part of W01 for MESH P0 as source; W01 stays QUEUED
 for P1, the D05 provider model and the chat endpoint, and W02 Auto is untouched.
 Remaining: the owner's decision on review findings 6 and 7 in the record; a check on a real Windows computer (window, MESH to a gateway from an
-authorized device, disconnect, sleep, network change); the approved 0.2.17 release (main CI, artifact check,
-publication, catalog 13), ON HOLD (word of 23 December 23:55 UTC) until the owner lifts it; the HTTP/2 and HTTP/3 server
+authorized device, disconnect, sleep, network change); the invitation page (still 0.2.16); the HTTP/2 and HTTP/3 server
 side, shared with the other platforms and not started; a new worker acceptance if its exit on a refused dial is to be fixed.
 Follow-up `85227118` (24 December): a MESH session lost while its routes are set is retried, and review fixes 4, 5 and 8
 have tests; Windows CI on that source is in the record.
