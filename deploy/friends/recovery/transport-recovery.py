@@ -12,6 +12,7 @@ Nothing here changes a unit, a timeout, a profile or an access decision.
 
 An operator keeps the script idle with /run/family-connect-transport-recovery.hold.
 A masked unit or a watcher stopped with `systemctl stop` is also left alone.
+So is the Russian gateway: its AWG and TCP stay stopped by the owner's decision.
 """
 import argparse
 import json
@@ -28,6 +29,9 @@ UNITS = (WATCH, *ENGINES)
 PROPERTIES = ('LoadState', 'ActiveState', 'SubState', 'Result', 'Type', 'Job', 'After', 'BindsTo')
 
 GATEWAY = Path('/opt/apps/family_connect/friends-awg/awg-gateway.py')
+# Names the node. AWG and TCP are started again only on these ones.
+ENFORCEMENT = GATEWAY.with_name('transport-enforcement.json')
+NODES = ('nl-amsterdam-1', 'nl-amsterdam-2')
 # Left by the watcher after a failure; the gateway itself validates and removes them.
 LATCHES = ('application-failed', 'application-incomplete')
 NOTIFIER = Path('/opt/apps/family_connect/monitoring/notify.py')
@@ -36,7 +40,7 @@ STATE = Path('/var/lib/family-connect-transport-recovery/state.json')
 ATTEMPTS = 3
 WINDOW_SECONDS = 600
 CONFIRM_SECONDS = 3
-STOP_SECONDS = 20
+STOP_SECONDS = 30  # a unit whose process survives SIGKILL needs four times TimeoutStopSec=5
 START_SECONDS = 50
 READ_SECONDS = 2
 STABLE_READS = 3
@@ -59,9 +63,18 @@ def reason(error):
     return type(error).__name__
 
 
-def decide(units):
+def node_name(path):
+    try:
+        return json.loads(path.read_text())['node']
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def decide(units, node):
     """Name the situation. Only 'down' allows a restart."""
     watch = units[WATCH]
+    if node not in NODES:
+        return 'excluded-node'
     if any(unit['LoadState'] != 'loaded' for unit in units.values()):
         return 'not-managed'
     if watch['Type'] != 'notify' or any(
@@ -78,9 +91,12 @@ def decide(units):
 
 class Recovery:
     def __init__(self, *, run=execute, clock=time.time, monotonic=time.monotonic, sleep=time.sleep,
-                 state=STATE, gateway=GATEWAY, notifier=NOTIFIER):
+                 state=STATE, gateway=GATEWAY, notifier=NOTIFIER, enforcement=ENFORCEMENT):
         self.run, self.clock, self.monotonic, self.sleep = run, clock, monotonic, sleep
-        self.state, self.gateway, self.notifier = state, gateway, notifier
+        self.state, self.gateway, self.notifier, self.enforcement = state, gateway, notifier, enforcement
+
+    def verdict(self, units):
+        return decide(units, node_name(self.enforcement))
 
     def units(self):
         found = {}
@@ -93,10 +109,10 @@ class Recovery:
     def observe(self):
         """A second look rejects short transitions, such as a planned TCP restart."""
         units = self.units()
-        if decide(units) == 'down':
+        if self.verdict(units) == 'down':
             self.sleep(CONFIRM_SECONDS)
             units = self.units()
-        return decide(units), units
+        return self.verdict(units), units
 
     def load(self):
         empty = dict(attempts=[], alerted=False, unfinished=False, cause='unknown')
@@ -143,9 +159,9 @@ class Recovery:
                     return name + ':' + reason(error)
         for attempt in range(STABLE_READS):
             self.sleep(READ_SECONDS)
-            if decide(self.units()) not in ('healthy', 'changing'):
+            if self.verdict(self.units()) not in ('healthy', 'changing'):
                 return 'unstable'
-        return None if decide(self.units()) == 'healthy' else 'unstable'
+        return None if self.verdict(self.units()) == 'healthy' else 'unstable'
 
     def step(self):
         verdict, units = self.observe()
@@ -197,7 +213,7 @@ def main():
     recovery = Recovery()
     if options.check:
         units = recovery.units()
-        print(json.dumps(dict(verdict=decide(units), units=units), indent=1, sort_keys=True))
+        print(json.dumps(dict(verdict=recovery.verdict(units), units=units), indent=1, sort_keys=True))
         return 0
     if os.geteuid() != 0:
         raise SystemExit('Root is required')

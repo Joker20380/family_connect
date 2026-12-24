@@ -24,11 +24,14 @@ class Node:
                       TCP: self.unit(After=order, BindsTo=module.WATCH)}
         self.gateway = tmp_path/'friends-awg/awg-gateway.py'
         self.gateway.parent.mkdir()
+        self.enforcement = tmp_path/'transport-enforcement.json'
+        self.enforcement.write_text('{"node": "nl-amsterdam-1"}')
         self.notifier = tmp_path/'notify.py'
         self.notifier.write_text('')
         self.state = tmp_path/'state.json'
         self.recovery = module.Recovery(run=self.run, clock=lambda: self.now, monotonic=lambda: self.now,
-            sleep=self.sleep, state=self.state, gateway=self.gateway, notifier=self.notifier)
+            sleep=self.sleep, state=self.state, gateway=self.gateway, notifier=self.notifier,
+            enforcement=self.enforcement)
 
     @staticmethod
     def unit(**values):
@@ -170,6 +173,40 @@ def test_deliberate_stop_or_unproven_order_is_left_alone(node, prepare):
     prepare(node)
     assert node.recovery.step() == 0
     assert node.calls == []
+
+
+@pytest.mark.parametrize('content', ['{"node": "gateway-ru"}', '{"node": "nl-new"}', '{}', '[]', 'broken', None])
+def test_russian_or_unknown_node_is_never_started(node, content):
+    if content is None:
+        node.enforcement.unlink()
+    else:
+        node.enforcement.write_text(content)
+    node.watcher_failed()
+    assert node.recovery.step() == 0
+    assert node.calls == []
+
+
+def test_storage_stall_of_24_december(node):
+    """Unit states of both Dutch servers from 14:32:33 UTC; AWG and TCP stayed down until a manual restart."""
+    node.set('deactivating', module.WATCH, SubState='stop-watchdog', Result='watchdog')
+    node.set('deactivating', AWG, SubState='stop-sigterm', Job='411')
+    node.set('inactive', TCP, SubState='dead')
+    for tick in range(2):  # processes survive SIGKILL; systemd is still working on the stop
+        assert node.recovery.step() == 0
+        node.sleep(10)
+    assert node.calls == []
+    node.set('failed', AWG, SubState='failed', Result='timeout', Job='')
+    node.set('active', module.WATCH, SubState='running', Result='success')  # restarted, but without the engines
+    assert node.recovery.step() == 0
+    assert node.calls == ['stop', 'reset-failed', 'start']
+    assert all(unit['ActiveState'] == 'active' for unit in node.units.values())
+
+
+def test_stop_limit_covers_a_process_that_survives_sigkill():
+    paid = (ROOT/'deploy/friends/paid-transport/paid-dependency.conf').read_text()
+    watch = (ROOT/'deploy/friends/paid-transport/family-connect-paid-watch.service').read_text()
+    assert 'TimeoutStopSec=5\n' in paid and 'TimeoutStopSec=5\n' in watch
+    assert module.STOP_SECONDS > 4*5 + 1
 
 
 def test_short_transition_is_not_a_failure(node):
