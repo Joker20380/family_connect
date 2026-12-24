@@ -43,7 +43,7 @@ internal static class Native
         try{_ = service.Status;}
         catch(InvalidOperationException e) when(e.InnerException is Win32Exception {NativeErrorCode:1060}) {
             Sc("create",TunnelName,"binPath=",$"\"{Exe}\" /tunnel-service \"{profile}\"","start=","demand","depend=","Nsi/TcpIp",
-                "DisplayName=","Family Connect Tunnel");
+                "DisplayName=","Tact VPN Tunnel");
         }
         // WireGuard's restricted service token requires an unrestricted service SID.
         Sc("sidtype",TunnelName,"unrestricted");service.Refresh();service.Start();
@@ -57,9 +57,9 @@ internal static class Native
         InstallStage="secure-storage";
         Store.SecureRoot();
         InstallStage="create-service";
-        Sc("create",BrokerName,"binPath=",$"\"{Exe}\" /broker","start=","auto","DisplayName=","Family Connect Connection Service");
+        Sc("create",BrokerName,"binPath=",$"\"{Exe}\" /broker","start=","auto","DisplayName=","Tact VPN Connection Service");
         InstallStage="service-description";
-        Sc("description",BrokerName,"Manages local Family Connect activation and encrypted VPN sessions.");
+        Sc("description",BrokerName,"Manages local Tact VPN activation and encrypted VPN sessions.");
         InstallStage="service-recovery";
         Sc("failure",BrokerName,"reset=","86400","actions=","restart/1000/restart/5000/restart/10000");
         InstallStage="start-service";

@@ -1,4 +1,4 @@
-"""Regenerate historical dodecahedron artwork only; current launchers use the door mark."""
+"""Regenerate historical dodecahedron artwork only; current launchers use the mark in ic_brand.xml."""
 from pathlib import Path
 import math,itertools,base64,io
 from PIL import Image,ImageDraw

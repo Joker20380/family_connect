@@ -1,6 +1,6 @@
 Linux voice runtime dependency boundary
 
-Family Connect does not implement Opus or Codec2. Its Linux adapter dynamically
+Tact VPN does not implement Opus or Codec2. Its Linux adapter dynamically
 uses the installed GStreamer plugins and the public Codec2 shared-library API.
 No Android library or Sideband/LXST implementation is copied into desktop binaries.
 

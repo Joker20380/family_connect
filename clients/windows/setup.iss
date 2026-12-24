@@ -6,11 +6,11 @@
 #endif
 [Setup]
 AppId={{68D949A5-515C-4328-901F-C870A270FD01}
-AppName=family_connect
+AppName=Tact VPN
 AppVersion={#AppVersion}
-AppPublisher=family_connect
-DefaultDirName={autopf}\Family Connect
-DefaultGroupName=family_connect
+AppPublisher=Tact VPN
+DefaultDirName={autopf}\Tact VPN
+DefaultGroupName=Tact VPN
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 PrivilegesRequired=admin
@@ -37,15 +37,18 @@ Source: "prepare-install.ps1"; Flags: dontcopy
 Source: "app.ico"; DestDir: "{app}"; DestName: "family-connect-door.ico"; Flags: ignoreversion
 Source: "build\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [InstallDelete]
+; Shortcuts of the versions named Family Connect and family_connect.
 Type: files; Name: "{autoprograms}\Family Connect.lnk"
 Type: files; Name: "{autodesktop}\Family Connect.lnk"
+Type: files; Name: "{autoprograms}\family_connect.lnk"
+Type: files; Name: "{autodesktop}\family_connect.lnk"
 [Registry]
-Root: HKLM; Subkey: "Software\Classes\familyconnect"; ValueType: string; ValueData: "URL:family_connect invitation"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "Software\Classes\familyconnect"; ValueType: string; ValueData: "URL:Tact VPN invitation"; Flags: uninsdeletekey
 Root: HKLM; Subkey: "Software\Classes\familyconnect"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKLM; Subkey: "Software\Classes\familyconnect\shell\open\command"; ValueType: string; ValueData: """{app}\FamilyConnect.exe"" ""%1"""
 [Icons]
-Name: "{autoprograms}\family_connect"; Filename: "{app}\FamilyConnect.exe"; IconFilename: "{app}\family-connect-door.ico"
-Name: "{autodesktop}\family_connect"; Filename: "{app}\FamilyConnect.exe"; IconFilename: "{app}\family-connect-door.ico"; Tasks: desktopicon
+Name: "{autoprograms}\Tact VPN"; Filename: "{app}\FamilyConnect.exe"; IconFilename: "{app}\family-connect-door.ico"
+Name: "{autodesktop}\Tact VPN"; Filename: "{app}\FamilyConnect.exe"; IconFilename: "{app}\family-connect-door.ico"; Tasks: desktopicon
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 [UninstallRun]
@@ -71,7 +74,7 @@ begin
       Params, '', SW_HIDE, ewWaitUntilTerminated, ExitCode) then
     Result := 'Cannot start service preparation. / Не удалось запустить подготовку служб.' + FailureDetail(ReportPath, ExitCode)
   else if ExitCode <> 0 then
-    Result := 'Cannot prepare Family Connect services. / Не удалось подготовить службы Family Connect.' + FailureDetail(ReportPath, ExitCode);
+    Result := 'Cannot prepare Tact VPN services. / Не удалось подготовить службы Tact VPN.' + FailureDetail(ReportPath, ExitCode);
 end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var ExitCode: Integer; ReportPath: String;
@@ -81,8 +84,8 @@ begin
     ReportPath := ExpandConstant('{tmp}\service-result.txt');
     if not Exec(ExpandConstant('{app}\FamilyConnect.exe'), '/install-service "' + ReportPath + '"',
         '', SW_HIDE, ewWaitUntilTerminated, ExitCode) then
-      RaiseException('Cannot start Family Connect. / Не удалось запустить Family Connect.' + FailureDetail(ReportPath, ExitCode))
+      RaiseException('Cannot start Tact VPN. / Не удалось запустить Tact VPN.' + FailureDetail(ReportPath, ExitCode))
     else if ExitCode <> 0 then
-      RaiseException('Cannot install Family Connect service. / Не удалось установить службу Family Connect.' + FailureDetail(ReportPath, ExitCode));
+      RaiseException('Cannot install Tact VPN service. / Не удалось установить службу Tact VPN.' + FailureDetail(ReportPath, ExitCode));
   end;
 end;

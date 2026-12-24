@@ -46,7 +46,7 @@ enum Texts {
         case -10:
             return mode == "mesh" ? "Этому устройству не выдан доступ к MESH. Обратитесь к тому, кто вас пригласил."
                 : "Шлюз \(name) не принял это устройство. Нужен новый файл активации."
-        case -11: return "Не удалось получить данные доступа к MESH: сервис Family Connect не ответил из этой сети. Попробуйте позже или из другой сети."
+        case -11: return "Не удалось получить данные доступа к MESH: сервис Tact VPN не ответил из этой сети. Попробуйте позже или из другой сети."
         case -12:
             return mode == "mesh" ? "Устройство не активировано. Введите код приглашения заново."
                 : "Для режима \(name) нужен файл активации."
@@ -75,12 +75,12 @@ enum Texts {
         case "access_rejected": return "Приглашение не подошло: код неверный, уже использован или отозван."
         case "invalid_invitation": return "Это не похоже на код или ссылку приглашения. Код выглядит так: FC-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX."
         case "rate_limited": return "Слишком много попыток. Подождите пару минут и повторите."
-        case "service_unavailable": return "Сервис Family Connect сейчас недоступен. Повторите позже."
+        case "service_unavailable": return "Сервис Tact VPN сейчас недоступен. Повторите позже."
         case "invalid_response": return "Сервис ответил непонятно. Обновите приложение или повторите позже."
         case "clock_mismatch": return "Проверьте дату и время на устройстве и повторите."
         case "request_timeout": return "Сервис не ответил вовремя. Проверьте интернет и повторите."
         case "tls_failed": return "Не удалось проверить защищённое соединение с сервисом. Попробуйте другую сеть."
-        case "network_unavailable": return "Нет связи с сервисом Family Connect. Проверьте интернет."
+        case "network_unavailable": return "Нет связи с сервисом Tact VPN. Проверьте интернет."
         case "cancelled": return "Операция отменена."
         case "identity_rejected", "identity_unavailable": return "Ключ устройства повреждён или не создан."
         case "activation_rejected": return "Файл активации не подошёл: он повреждён, выдан другому устройству или устарел."

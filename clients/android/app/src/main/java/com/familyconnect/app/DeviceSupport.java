@@ -43,7 +43,7 @@ final class DeviceSupport {
         TextView label=TerminalUi.label(panel,activity.getString(R.string.support_unavailable),14,TerminalUi.TEXT);
         Button copy=TerminalUi.button(panel,R.string.support_copy,()->{
             String value=(String)label.getTag();if(!SupportId.valid(value))return;
-            activity.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Family Connect Support ID",value));
+            activity.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Tact VPN Support ID",value));
             Toast.makeText(activity,R.string.support_copied,Toast.LENGTH_SHORT).show();
         });copy.setEnabled(false);
         Consumer<String> render=value->activity.runOnUiThread(()->{

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Family Connect
+Name=Tact VPN
 Comment=Private family VPN client
 Exec=family-connect %u
 Icon=com.familyconnect.Client

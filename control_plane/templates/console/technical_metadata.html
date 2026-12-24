@@ -4,7 +4,7 @@
   <dl class="release-details">
     <dt>Устройство</dt><dd>{{ device.technical.profile.manufacturer|default:'—' }} {{ device.technical.profile.model|default:'—' }}</dd>
     <dt>Android / API</dt><dd>{{ device.technical.profile.android_version|default:'—' }} / {{ device.technical.profile.api_level|default:'—' }}</dd>
-    <dt>Family Connect</dt><dd>{{ device.technical.profile.app_version|default:'—' }} · code {{ device.technical.profile.version_code|default:'—' }}</dd>
+    <dt>Tact VPN</dt><dd>{{ device.technical.profile.app_version|default:'—' }} · code {{ device.technical.profile.version_code|default:'—' }}</dd>
     <dt>Исходная связь</dt><dd>{{ device.technical.network.kind|default:'Не наблюдалась' }} · {{ device.technical.network.scope|default:'unknown' }}</dd>
     <dt>Оператор SIM · SIM по умолчанию для данных</dt><dd>{{ device.technical.mobile.sim_operator|default:'Недоступен' }} · {{ device.technical.mobile.sim_reason }}</dd>
     <dt>Зарегистрированная сеть этой SIM</dt><dd>{{ device.technical.mobile.registered_operator|default:'Недоступна' }} · {{ device.technical.mobile.registered_reason }}</dd>

@@ -1,4 +1,4 @@
-"""Render the shared Android door vector into Windows launcher/installer icons."""
+"""Render the shared Android mark into Windows launcher/installer icons."""
 import base64
 from pathlib import Path
 import re

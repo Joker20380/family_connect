@@ -254,7 +254,7 @@ stdin (`BatchMode`, `StrictHostKeyChecking`, фиксированные RU185.25
 AMS1 185.10.158.212 и AMS2 185.10.158.196). Старый gateway-nl больше не опрашивается
 и не переименовывается в новый источник. Общий allowlist находится в collector.
 На шлюзе: только SQLite `mode=ro`/`query_only`/read transaction, `/proc`/disk stats
-и `systemctl show` для фиксированного перечня Family Connect служб. Без изменений
+и `systemctl show` для фиксированного перечня Tact VPN служб. Без изменений
 service/policy/schema, миграций, файлов collector на сервере или чтения приватных
 ключей, environment, raw logs и paid/payment таблиц. Готовый снимок импортируется
 в отдельные PG таблицы; они не связаны с платёжными FK и не определяют entitlement.

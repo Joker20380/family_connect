@@ -100,29 +100,31 @@ final class TerminalUi {
 
     private static final class BrandHeader extends View {
         private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private static final String NAME="Tact VPN";
         private final Drawable mark;
-        BrandHeader(Context context){super(context);mark=context.getDrawable(R.drawable.ic_brand);setBackground(frame(context,BACKGROUND,FRAME));setContentDescription("EXIT · Personal communications");}
+        BrandHeader(Context context){super(context);mark=context.getDrawable(R.drawable.ic_brand);setBackground(frame(context,BACKGROUND,FRAME));setContentDescription(NAME+" · Personal communications");}
         @Override protected void onDraw(Canvas canvas){
             float d=getResources().getDisplayMetrics().density,w=getWidth(),h=getHeight();
-            if(w<220*d){paint.setTypeface(Typeface.MONOSPACE);paint.setColor(TEXT);paint.setTextSize(18*getResources().getDisplayMetrics().scaledDensity);canvas.drawText("EXIT",(w-paint.measureText("EXIT"))/2,(h-paint.ascent()-paint.descent())/2,paint);return;}
+            if(w<220*d){paint.setTypeface(Typeface.MONOSPACE);paint.setColor(TEXT);paint.setTextSize(18*getResources().getDisplayMetrics().scaledDensity);fit(w-8*d);canvas.drawText(NAME,(w-paint.measureText(NAME))/2,(h-paint.ascent()-paint.descent())/2,paint);return;}
             if(h<60*d){
                 int size=dp(getContext(),30);mark.setBounds(dp(getContext(),12),(getHeight()-size)/2,dp(getContext(),12)+size,(getHeight()+size)/2);mark.draw(canvas);
                 paint.setTypeface(Typeface.MONOSPACE);paint.setColor(TEXT);paint.setTextSize(23*getResources().getDisplayMetrics().scaledDensity);
-                canvas.drawText("EXIT",54*d,(h-paint.ascent()-paint.descent())/2,paint);return;
+                fit(w-66*d);canvas.drawText(NAME,54*d,(h-paint.ascent()-paint.descent())/2,paint);return;
             }
             int logo=dp(getContext(),46);int x=dp(getContext(),19),y=(getHeight()-logo)/2;
             mark.setBounds(x,y,x+logo,y+logo);mark.draw(canvas);
             paint.setColor(AMBER);for(int i=0;i<3;i++)canvas.drawRect(7*d,h/2-10*d+i*7*d,11*d,h/2-6*d+i*7*d,paint);
             float left=76*d,available=w-left-14*d;
             paint.setTypeface(Typeface.create(Typeface.MONOSPACE,Typeface.NORMAL));paint.setTextSize(27*d);paint.setTextScaleX(1);
-            paint.setTextSize(32*d);paint.setColor(TEXT);
-            canvas.drawText("EXIT",left,h*.49f,paint);
+            paint.setTextSize(26*d);paint.setColor(TEXT);fit(available);
+            canvas.drawText(NAME,left,h*.49f,paint);
             paint.setTypeface(Typeface.MONOSPACE);paint.setTextScaleX(1);paint.setTextSize(9*d);paint.setColor(MINT);
             String sub="PERSONAL COMMUNICATIONS";paint.setTextSize(Math.min(9*d,paint.getTextSize()*available/paint.measureText(sub)));
             canvas.drawText(sub,left,h*.73f,paint);
             float ruleWidth=paint.measureText(sub);paint.setStrokeWidth(stroke(getContext(),STROKE_FINE));paint.setColor(0x38438e79);
             canvas.drawLine(left,h*.55f,left+ruleWidth,h*.55f,paint);canvas.drawLine(left,h*.81f,left+ruleWidth,h*.81f,paint);
         }
+        private void fit(float available){paint.setTextSize(Math.min(paint.getTextSize(),paint.getTextSize()*available/paint.measureText(NAME)));}
     }
 
     static TextView compactLabel(LinearLayout root,String value,int size,int color) {

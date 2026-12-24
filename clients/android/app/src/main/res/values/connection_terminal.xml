@@ -1,6 +1,6 @@
 <resources>
     <string-array name="connection_terminal_compact">
-        <item>Preparing</item><item>AWG</item><item>TCP</item><item>MESH</item><item>Restoring</item><item>VPN ready</item><item>Chat config</item><item>Direct config</item><item>Service config</item><item>EXIT config</item><item>Sync pending</item><item>Unavailable</item><item>Auth rejected</item><item>Failed</item><item>Cancelled</item>
+        <item>Preparing</item><item>AWG</item><item>TCP</item><item>MESH</item><item>Restoring</item><item>VPN ready</item><item>Chat config</item><item>Direct config</item><item>Service config</item><item>VPN config</item><item>Sync pending</item><item>Unavailable</item><item>Auth rejected</item><item>Failed</item><item>Cancelled</item>
         <item>Waiting to retry</item>
     </string-array>
     <string name="connection_terminal_vpn">VPN · connection</string>

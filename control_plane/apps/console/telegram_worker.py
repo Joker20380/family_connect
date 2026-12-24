@@ -18,7 +18,7 @@ from fc_control_plane.capture import operation
 from .models import TelegramBot, TelegramChat, TelegramMessage
 from .system_publisher import NoRedirect
 
-GREETING = ('Здравствуйте! Это поддержка Family Connect. Отвечает человек, обычно не сразу.\n\n'
+GREETING = ('Здравствуйте! Это поддержка Tact VPN. Отвечает человек, обычно не сразу.\n\n'
             'Опишите, что случилось, на каком устройстве и в какой версии приложения. Если приложение уже подключалось, '
             'пришлите Support ID из раздела «О приложении / Диагностика».\n\n'
             'Не присылайте ссылки-приглашения, пароли и ключи. Картинки и голосовые бот пока не принимает, только текст.')

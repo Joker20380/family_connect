@@ -23,19 +23,19 @@ internal sealed class TerminalHeader : Control
         using var frame=ModernButton.Cut(new RectangleF(1,1,Width-3,Height-3),12*scale);g.DrawPath(border,frame);
         var saved=g.Save();g.TranslateTransform(17*scale,15*scale);g.ScaleTransform(.48f*scale,.48f*scale);
         void Polygon(Color color,PointF[] points){using var brush=new SolidBrush(color);g.FillPolygon(brush,points);}
-        using(var logo=new GraphicsPath(FillMode.Alternate))
-        {
-            logo.AddPolygon(new PointF[]{new(50,3),new(90,25),new(90,77),new(50,99),new(10,77),new(10,25)});
-            logo.AddPolygon(new PointF[]{new(50,12),new(18,30),new(18,73),new(50,91),new(82,73),new(82,30)});
-            using var brush=new SolidBrush(Color.FromArgb(152,247,216));g.FillPath(brush,logo);
-        }
-        Polygon(Color.FromArgb(141,235,205),new PointF[]{new(23,36),new(50,20),new(50,99),new(23,81)});
-        Polygon(Color.FromArgb(193,255,233),new PointF[]{new(55,50),new(60,50),new(60,65),new(55,65)});
-        Polygon(Color.FromArgb(37,94,78),new PointF[]{new(50,12),new(82,30),new(82,36),new(50,19)});g.Restore(saved);
+        // Six beats of the dial, the current one is amber, and the letter T: res/drawable/ic_brand.xml.
+        var mark=Color.FromArgb(152,247,216);
+        Polygon(mark,new PointF[]{new(92,28.6f),new(92,71.4f),new(82.8f,67.4f),new(82.8f,32.6f)});
+        Polygon(mark,new PointF[]{new(89.7f,75.3f),new(52.3f,96.7f),new(51.1f,86.8f),new(81.6f,69.4f)});
+        Polygon(mark,new PointF[]{new(47.7f,96.7f),new(10.3f,75.3f),new(18.4f,69.4f),new(48.9f,86.8f)});
+        Polygon(mark,new PointF[]{new(8,71.4f),new(8,28.6f),new(17.2f,32.6f),new(17.2f,67.4f)});
+        Polygon(mark,new PointF[]{new(10.3f,24.7f),new(47.7f,3.3f),new(48.9f,13.2f),new(18.4f,30.6f)});
+        Polygon(mark,new PointF[]{new(29,32),new(71,32),new(71,44),new(56,44),new(56,73),new(44,73),new(44,44),new(29,44)});
+        Polygon(Color.FromArgb(255,173,70),new PointF[]{new(52.3f,3.3f),new(89.7f,24.7f),new(81.6f,30.6f),new(51.1f,13.2f)});g.Restore(saved);
         using var font=new Font("Consolas",(Width/scale>=350?19:16)*scale,FontStyle.Regular,GraphicsUnit.Pixel);
         using var small=new Font("Consolas",9*scale,FontStyle.Regular,GraphicsUnit.Pixel);
         using var text=new SolidBrush(Color.FromArgb(218,255,242));using var mint=new SolidBrush(Color.FromArgb(152,247,216));
-        g.DrawString("family_connect",font,text,77*scale,17*scale);
+        g.DrawString("Tact VPN",font,text,77*scale,17*scale);
         g.DrawString("SECURE NETWORK TERMINAL",small,mint,78*scale,44*scale);
         using var faint=new Pen(Color.FromArgb(55,67,142,121),scale);
         g.DrawLine(faint,78*scale,40*scale,205*scale,40*scale);g.DrawLine(faint,78*scale,60*scale,205*scale,60*scale);

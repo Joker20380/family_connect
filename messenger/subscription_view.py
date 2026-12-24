@@ -169,7 +169,7 @@ def accept(previous, status, *, device, confirmed_at, event=None):
                 kind = 'renewed'
         notice = dict(id='subscription:' + str(current['version']) + ':' + current['last_event_id'],
                       kind='subscription', subscription_event=kind, created=incoming['occurred_at'],
-                      author='Family Connect', read=False, notified=False)
+                      author='Tact VPN', read=False, notified=False)
     return dict(device=device, cohort=True, snapshot=current, confirmed_at=confirmed_at, event=incoming or saved_event, notice=notice)
 
 

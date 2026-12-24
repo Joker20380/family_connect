@@ -59,7 +59,7 @@ final class Once<Value>: @unchecked Sendable {
         let settings = NETunnelProviderProtocol()
         settings.providerBundleIdentifier = provider
         settings.providerConfiguration = plan.configuration
-        settings.serverAddress = "Family Connect"
+        settings.serverAddress = "Tact VPN"
         settings.includeAllNetworks = false; settings.enforceRoutes = false
         #if os(macOS)
         // A session does not outlive the sleep of the computer: its connections are gone
@@ -67,7 +67,7 @@ final class Once<Value>: @unchecked Sendable {
         settings.disconnectOnSleep = true
         #endif
         manager.protocolConfiguration = settings
-        manager.localizedDescription = "Family Connect"
+        manager.localizedDescription = "Tact VPN"
         manager.isEnabled = true; manager.isOnDemandEnabled = false; manager.onDemandRules = []
     }
     func save() async throws {

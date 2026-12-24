@@ -1,7 +1,7 @@
 """Verbatim RU/EN chat labels from the pinned Android106 resources."""
 
 STRINGS = {
-    'exit_official': ('EXIT · Проверенный LXMF-издатель', 'EXIT · Verified LXMF publisher'),
+    'exit_official': ('Tact VPN · Проверенный LXMF-издатель', 'Tact VPN · Verified LXMF publisher'),
     'event_information': ('ИНФОРМАЦИЯ', 'INFORMATION'),
     'event_update': ('ОБНОВЛЕНИЕ', 'UPDATE NOTICE'),
     'event_server_change': ('ИЗМЕНЕНИЕ СЕРВИСА', 'SERVICE CHANGE'),
@@ -11,11 +11,11 @@ STRINGS = {
     'notice_edited': ('Изменено', 'Edited'),
     'update_check': ('Проверить обновления', 'Check for updates'),
     'chat_notifications': ('Сообщения', 'Messages'),
-    'chat_background': ('Мессенджер EXIT', 'EXIT messenger'),
+    'chat_background': ('Мессенджер Tact VPN', 'Tact VPN messenger'),
     'chat_background_hint': ('Получение сообщений в фоне', 'Receiving messages in the background'),
     'chat_enable_notifications': ('Включить уведомления', 'Enable notifications'),
     'chat_new_message': ('Новое сообщение', 'New message'),
-    'service_events': ('EXIT · события', 'EXIT · service notices'),
+    'service_events': ('Tact VPN · события', 'Tact VPN · service notices'),
     'service_events_empty': ('Служебных сообщений пока нет', 'No service notices yet'),
     'service_events_unavailable': ('Не удалось обновить объявления. Показаны сохранённые сообщения.', 'Could not refresh announcements. Showing saved messages.'),
     'chat_title': ('Мессенджер', 'Messenger'),

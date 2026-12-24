@@ -49,7 +49,7 @@ struct ActivationView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Family Connect").font(.largeTitle).bold()
+                Text("Tact VPN").font(.largeTitle).bold()
                 Text("Введите код приглашения или вставьте ссылку из приглашения.")
                 TextField("FC-XXXX-XXXX-… или ссылка", text: $invitation)
                     .textFieldStyle(.roundedBorder)
@@ -65,7 +65,7 @@ struct ActivationView: View {
                 if !model.message.isEmpty {
                     Text(model.message).foregroundColor(.red).accessibilityIdentifier("activation-message")
                 }
-                Text("Приглашение выдаёт участник Family Connect. Один код активирует одно устройство.")
+                Text("Приглашение выдаёт участник Tact VPN. Один код активирует одно устройство.")
                     .font(.footnote).foregroundColor(.secondary)
             }
             .padding()
@@ -134,7 +134,7 @@ struct MainView: View {
                     Text(Texts.limits).font(.footnote).foregroundColor(.secondary)
                 }
             }
-            .navigationTitle("Family Connect")
+            .navigationTitle("Tact VPN")
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .plainText, .data]) { result in
             if case .success(let url) = result { Task { await model.importFile(url) } }

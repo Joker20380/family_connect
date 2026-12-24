@@ -95,12 +95,12 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
             info['NSExtension'] = dict(NSExtensionPointIdentifier='com.apple.networkextension.packet-tunnel',
                                       NSExtensionPrincipalClass='$(PRODUCT_MODULE_NAME).PacketTunnelProvider')
         elif mac:
-            info.update(CFBundleDisplayName='Family Connect', NSPrincipalClass='NSApplication', NSHighResolutionCapable=True,
+            info.update(CFBundleDisplayName='Tact VPN', NSPrincipalClass='NSApplication', NSHighResolutionCapable=True,
                         LSApplicationCategoryType='public.app-category.utilities')
             if pictures:
                 info['CFBundleIconFile'] = Path(icon).stem
         else:
-            info.update(UILaunchScreen={}, LSRequiresIPhoneOS=True, CFBundleDisplayName='Family Connect')
+            info.update(UILaunchScreen={}, LSRequiresIPhoneOS=True, CFBundleDisplayName='Tact VPN')
         plist = output / (name+'.plist')
         plist.write_bytes(plistlib.dumps(info))
         entitlements = output / (name+'.entitlements')

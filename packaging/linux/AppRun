@@ -12,7 +12,7 @@ integrate() {
     cat > "$app_dir/com.familyconnect.Client.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Family Connect
+Name=Tact VPN
 Comment=Private family VPN client
 Exec="$APPIMAGE" %u
 Icon=com.familyconnect.Client
@@ -23,7 +23,7 @@ MimeType=x-scheme-handler/familyconnect;
 DESKTOP
     command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$app_dir" >/dev/null 2>&1 || true
     command -v xdg-mime >/dev/null 2>&1 && xdg-mime default com.familyconnect.Client.desktop x-scheme-handler/familyconnect >/dev/null 2>&1 || true
-    echo "Family Connect added to the application menu." >&2
+    echo "Tact VPN added to the application menu." >&2
     exit 0
 }
 

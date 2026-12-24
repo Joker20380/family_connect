@@ -403,6 +403,18 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'RestrictedTunnelEngine.java': 'e53914dd777b8ad03c027296bb9a91fd5cd10b372fd0be34f7768695ec98a2ac',
         'RestrictedVault.java': 'd03008ba588a53fbfe7fe6125745be73204f0f6296c2145c389973c01c29434f',
     }
+    # Tact VPN instead of Family Connect and EXIT, and the size of the name in the header; source only.
+    reviewed_rename_source_only_20261224 = {
+        'AutomaticNormalEngine.java': '3fa7dfc9c87630ae9c3d51e1658fea6d1df77a301c72e8ef8bf0769c1c72ff04',
+        'AutomaticVpnOwner.java': 'e4428a56091b65bfe76b75a45603c90265b73d8bb3d4359017f93effe4d5f2ff',
+        'ChatNotifications.java': '351d1d91037745086730bfffd025e2b8992c472963830b189bfaaaa3c611db64',
+        'DeviceSupport.java': 'ac4c96a336f64bd0c3a8c8444042b477d90e499479dd1b905cd82564dac7d539',
+        'DiagnosticsProvider.java': 'e0cfb1af598e5c5891474274f686276010220ce4bd53e3bbfcda967438615313',
+        'ReferralActivity.java': 'e3a68bceeb9053c5dd75ae9d8d3e25acdd5307beebcd05ddbc746b257a09c169',
+        'TcpTunnelEngine.java': '33a2371a6b70a5e7fbfdc33c958883086c1714a8603a69c30e5a2af21915ec4b',
+        'TerminalUi.java': 'eb6e7a1d016d40da6ef1a62e12f1298396117db485f4373402306f2f7ad07978',
+        'UpdateApkProvider.java': '37a0a8f981e2e218f87190f9cfbdf8c9a70e3e6e5794734b849b08eeda4aae0c',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
@@ -411,6 +423,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_limited_networks_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_auto_closed_networks_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_meetings_source_only_20261224)
+    reviewed_transfer_source_only_20261222.update(reviewed_rename_source_only_20261224)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)
@@ -439,7 +452,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_http_tunnel_source_only_20261223,
                          **reviewed_seed_room_source_only_20261223,
                          **reviewed_single_packets_source_only_20261224,
-                         **reviewed_mesh_meetings_source_only_20261224}
+                         **reviewed_mesh_meetings_source_only_20261224,
+                         **reviewed_rename_source_only_20261224}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',
@@ -471,10 +485,26 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/values-ru/strings.xml': 'f2bf27a77d371564d150806ac476d86dc0b560a91ef2126ad30f31213183cb81',
         'clients/android/app/src/main/res/values/strings.xml': 'abd80041a84b47408083cf2dda542dcea96f2c3955ed8e49ac981c88219242af',
     }
+    # The names and the new mark.
+    reviewed_rename_resources_20261224 = {
+        'clients/android/app/src/main/res/drawable/ic_brand.xml': 'a95e6daf6303a30c6abf5b1bfc7fcff88c413e75c6035aa2a4dea640ff4f3c1e',
+        'clients/android/app/src/main/res/drawable/ic_launcher_foreground.xml': '56942aba7ecce400735b761bcd690bee20b9c2e6fe069ac322a6403228493381',
+        'clients/android/app/src/main/res/drawable/ic_launcher_monochrome.xml': '451744fe1819ee8a44ff59df64e8387f173c99bbf8727d31e0b858b037cd8c64',
+        'clients/android/app/src/main/res/drawable/ic_shield.xml': '4cbdc11de1852785796eb822ac8add42e9f3276cd30098a15b96dd9be083b50d',
+        'clients/android/app/src/main/res/values-ru/connection_terminal.xml': 'd96e3e97637d2be460433e22e973c37c3b6effb4c14ab96a46e92d72c22c8b61',
+        'clients/android/app/src/main/res/values-ru/exit_radio.xml': 'aedc6d482909c9cfc22ff817d51dfc8025795fafffac8a8296dae8ef8cb67f09',
+        'clients/android/app/src/main/res/values-ru/readiness.xml': '597d7fc004d17c6ce3892b2042596d579fcb4168d29b91fa5c8fef52722ea85e',
+        'clients/android/app/src/main/res/values-ru/strings.xml': '05eddf2b2370fe65c36c0caa6374037749cb44d28b53284ab5282f29c4ff2569',
+        'clients/android/app/src/main/res/values/connection_terminal.xml': '829111cba260b09a67288f97d5c2cba6dde08e93825a828983d3f6dd07c18374',
+        'clients/android/app/src/main/res/values/exit_radio.xml': '171b71f001fea2cedec5fb34f3c563aeefababaf04216573aea0eca34d7d6027',
+        'clients/android/app/src/main/res/values/readiness.xml': 'd98ca00249b65b048fa4236ed37d02fb3e54d4572071a8c0b3a875b0ab7de9a8',
+        'clients/android/app/src/main/res/values/strings.xml': 'ddf966c462a79fe1dcaf49b410e6db17d38680dc4546a8a40885fcfe318d3ea6',
+    }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,
                           **reviewed_support_resources_beta124, **reviewed_mesh_second_server_resources_20261224,
-                          **reviewed_mesh_limited_networks_resources_20261224}
+                          **reviewed_mesh_limited_networks_resources_20261224,
+                          **reviewed_rename_resources_20261224}
     changes = {'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ChatAudio.java'}

@@ -53,7 +53,7 @@ function Wait-UpgradedBroker([int]$PreviousPid,[DateTime]$Started,[string]$App){
 }
 try {
     Write-Host "::notice::Windows integration stage: $Stage"
-    $app="$env:ProgramFiles/Family Connect/FamilyConnect.exe"
+    $app="$env:ProgramFiles/Tact VPN/FamilyConnect.exe"
     switch($Stage){
         'Install' {
             # Reproduce a first attempt that left an unusable client executable.
@@ -67,18 +67,18 @@ try {
             if((Get-FileHash $icon -Algorithm SHA256).Hash -ne (Get-FileHash "$PSScriptRoot/app.ico" -Algorithm SHA256).Hash){throw 'Installed launcher icon differs from accepted artwork'}
             $handler=Get-Item 'Registry::HKEY_LOCAL_MACHINE\Software\Classes\familyconnect\shell\open\command'
             if($handler.GetValue('') -ne ('"'+$app.Replace('/','\')+'" "%1"')){throw 'Invitation handler command mismatch'}
-            $tcp="$env:ProgramFiles/Family Connect/tcp"
+            $tcp="$env:ProgramFiles/Tact VPN/tcp"
             $expected=@{'xray.exe'='74475d8c4f68dd07bef754e56778eb2a9061e4dfcc954fa008b912a989bd848a';'wintun.dll'='e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce'}
             foreach($name in $expected.Keys){if((Get-FileHash "$tcp/$name" -Algorithm SHA256).Hash.ToLower() -ne $expected[$name]){throw "Installed TCP hash mismatch: $name"}}
             foreach($name in @('licenses/Xray.txt','licenses/Wintun.txt','build.json')){if(-not(Test-Path "$tcp/$name")){throw "TCP notice missing: $name"}}
-            $awg="$env:ProgramFiles/Family Connect/awg"
+            $awg="$env:ProgramFiles/Tact VPN/awg"
             if((Get-FileHash "$awg/fc-awg.exe" -Algorithm SHA256).Hash.ToLower() -ne 'e3d11b9552eb8ed84776cf16a8c240e90b4b9ff0d361519c840909ca5f97fdb6'){throw 'Installed AWG worker mismatch'}
             if((Get-FileHash "$awg/wintun.dll" -Algorithm SHA256).Hash.ToLower() -ne 'e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce'){throw 'Installed AWG driver mismatch'}
             if(Test-Path "$awg/peer-fixture.exe"){throw 'CI peer included in installer'}
             foreach($name in @('licenses/AmneziaWG.txt','licenses/Wintun.txt','build.json')){if(-not(Test-Path "$awg/$name")){throw 'AWG notice missing'}}
             # MESH is packaged only when the build was given the accepted worker. Then the installed
             # copy must be that worker, from the accepted sources, with its driver and notices.
-            $mesh="$env:ProgramFiles/Family Connect/mesh"
+            $mesh="$env:ProgramFiles/Tact VPN/mesh"
             if(Test-Path $mesh){
                 $meshManifest=Get-Content "$mesh/build.json" -Raw | ConvertFrom-Json -AsHashtable
                 $meshReference=Get-Content "$PSScriptRoot/../../packaging/windows/native-reference.json" -Raw | ConvertFrom-Json
@@ -130,7 +130,7 @@ try {
                 Receive-Job $watch | Add-Content upgrade-service.jsonl
                 Remove-Job $watch
                 Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Service Control Manager';StartTime=$started} -ErrorAction SilentlyContinue |
-                    Where-Object {$_.Message -match 'Family Connect|FamilyConnectBroker'} |
+                    Where-Object {$_.Message -match 'Tact VPN|Family Connect|FamilyConnectBroker'} |
                     ForEach-Object {[ordered]@{utc=$_.TimeCreated.ToUniversalTime().ToString('o');event_id=$_.Id;message=$_.Message} | ConvertTo-Json -Compress} |
                     Add-Content upgrade-service.jsonl
                 Get-Content upgrade-service.jsonl | ForEach-Object {Write-Host "::notice::Broker lifecycle $_"}
@@ -140,12 +140,12 @@ try {
         'Broker' {Invoke-Checked $app '/broker-test' 60}
         'UI' {Invoke-Checked $app '/smoke' 30}
         'Uninstall' {
-            $uninstaller="$env:ProgramFiles/Family Connect/unins000.exe"
+            $uninstaller="$env:ProgramFiles/Tact VPN/unins000.exe"
             if(Test-Path $uninstaller){Invoke-Checked $uninstaller '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' 180}
             if(Get-Service FamilyConnectBroker -ErrorAction SilentlyContinue){throw 'Broker left behind'}
-            if(Test-Path "$env:ProgramFiles/Family Connect/tcp/xray.exe"){throw 'TCP payload left behind'}
-            if(Test-Path "$env:ProgramFiles/Family Connect/awg/fc-awg.exe"){throw 'AWG payload left behind'}
-            if(Test-Path "$env:ProgramFiles/Family Connect/mesh/fc-mesh.exe"){throw 'MESH payload left behind'}
+            if(Test-Path "$env:ProgramFiles/Tact VPN/tcp/xray.exe"){throw 'TCP payload left behind'}
+            if(Test-Path "$env:ProgramFiles/Tact VPN/awg/fc-awg.exe"){throw 'AWG payload left behind'}
+            if(Test-Path "$env:ProgramFiles/Tact VPN/mesh/fc-mesh.exe"){throw 'MESH payload left behind'}
         }
     }
     Write-Host "::notice::Windows integration passed: $Stage"
