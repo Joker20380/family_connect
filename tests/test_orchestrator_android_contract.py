@@ -135,6 +135,29 @@ def test_only_a_start_that_goes_on_at_once_leaves_names_to_the_ordinary_network(
     assert access.index('if(cached==null||!fresh)waiting.begin();') < access.index('refresh.select(cached,fresh,budget)')
 
 
+def test_mesh_goes_on_through_the_other_server_and_says_so():
+    host = source('AutomaticConnection')
+    servers = host.split('private MeshServers meshServers()', 1)[1].split('static void serverChosen(', 1)[0]
+    # A diagnostic build has the settings of one server only.
+    assert 'boolean both=context.getPackageName().equals("com.familyconnect.app.friends");' in servers
+    assert 'both?MeshServers.of(chosen):List.of(chosen)' in servers
+    # The first session is closed with the interface held, and the second one reads the phone's network anew.
+    assert 'closeCandidate();' in servers.split('public void close()', 1)[1].split('public void uses(', 1)[0]
+    second = servers.split('public void open(String server', 1)[1].split('public void close()', 1)[0]
+    assert second.index('owner.refreshUnderlay()') < second.index('new RestrictedTunnelEngine(') < second.index('.answeredWithin(patience)')
+    # The server in use is never changed silently: screen, journal and reports name it.
+    uses = host.split('private void uses(String server)', 1)[1].split('/** Connection worker', 1)[0]
+    assert 'ConnectionService.substituteGateway=' in uses and 'Diagnostics.attemptGateway(' in uses
+    service = source('ConnectionService')
+    assert 'TechnicalMetadataSnapshot.gateway(substituteGateway==null?country:substituteGateway)' in service
+    assert service.count('substituteGateway=null') == 2
+    screen = source('FriendsActivity')
+    assert 'getString(R.string.gateway_mesh_substitute,targetLabel(activeCountry),targetLabel(substitute))' in screen
+    assert 'AutomaticConnection.serverChosen(FriendsActivity.this)' in screen
+    # The load figures inform people, they do not choose a server.
+    assert 'ServerLoad' not in host and 'ServerLoad' not in source('MeshServers')
+
+
 def test_mesh_uses_one_pre_tun_underlay_for_dns_and_all_native_sockets():
     owner = source('AutomaticVpnOwner')
     opened = owner.split('void open(', 1)[1].split('TcpVpnService service()', 1)[0]

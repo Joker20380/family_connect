@@ -39,6 +39,9 @@ final class Diagnostics {
     static void attempt(Context context,String id,ConnectionAttempts.Stage stage,String transport,ConnectionAttempts.Result result,ConnectionAttempts.Code code,ConnectionAttempts.Source source,int status,long duration,java.util.Map<String,Long> counters){
         try{Diagnostics store=get(context);synchronized(store){store.attempts.event(id,stage,transport,store.physicalNetwork(),result,code,source,status,System.currentTimeMillis(),duration,counters);store.saveAttempts();}SupportAutomation.tick(context);}catch(Exception unavailable){}
     }
+    static void attemptGateway(Context context,String id,String gateway){
+        try{Diagnostics store=get(context);synchronized(store){store.attempts.gateway(id,gateway);store.saveAttempts();}}catch(Exception unavailable){}
+    }
     static void attemptState(Context context,String id,String state){
         try{Diagnostics store=get(context);synchronized(store){store.attempts.state(id,state);store.saveAttempts();}}catch(Exception unavailable){}
     }

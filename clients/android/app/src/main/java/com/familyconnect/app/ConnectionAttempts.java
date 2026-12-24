@@ -48,6 +48,8 @@ final class ConnectionAttempts {
         JsonArray events=entry.getAsJsonArray("events");if(events.size()==EVENTS)events.remove(0);events.add(event);
         if(result==Result.FAILED&&code!=Code.NONE&&code!=Code.CONFIG_CACHED&&code!=Code.CANCELLED&&text(entry.get("first_error")).equals("NONE"))entry.addProperty("first_error",code.name());
     }
+    /** The attempt goes on through another server; what has happened until now stays with the first one. */
+    synchronized void gateway(String id,String gateway){JsonObject entry=current(id);if(entry!=null)entry.addProperty("gateway",gateway(gateway));}
     synchronized void state(String id,String state){JsonObject entry=current(id);if(entry!=null)entry.addProperty("state",STATES.contains(state)?state:"UNKNOWN");}
     synchronized void data(String id,String mode,String network,DataTransferProbe.Result result,long now){
         Result outcome=result.outcome==DataTransferProbe.Outcome.COMPLETE?Result.OK:

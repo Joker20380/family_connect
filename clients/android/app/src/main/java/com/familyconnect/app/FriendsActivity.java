@@ -35,7 +35,7 @@ public final class FriendsActivity extends LocalizedActivity {
     private boolean motion;
     private HomeBrand homeBrand;
     private TextView homeActiveTransport,homeBattery;
-    private String country,activeCountry,lastManualGateway;
+    private String country,activeCountry,lastManualGateway,notedSubstitute;
     private String[] gatewayTargets;
     private int targetIndex(){int index=java.util.Arrays.asList(gatewayTargets).indexOf(country);return index<0?0:index;}
     private void saveRoute(){getPreferences(MODE_PRIVATE).edit().putString("country",country.equals("ru")?"ru":"nl").putString("gateway_id",lastManualGateway).putString("transport",transport).apply();}
@@ -81,7 +81,7 @@ public final class FriendsActivity extends LocalizedActivity {
             public void onItemSelected(AdapterView<?> parent,android.view.View view,int position,long id){
                 if(!parent.isShown())return;
                 String next=(String)parent.getItemAtPosition(position);if(next.equals(country))return;
-                country=next;if(ControlFriendsCatalog.explicit(country))lastManualGateway=country;saveRoute();detail.setText("");
+                country=next;if(ControlFriendsCatalog.explicit(country))lastManualGateway=country;saveRoute();AutomaticConnection.serverChosen(FriendsActivity.this);detail.setText("");
                 if(!initializing&&!ConnectionService.status.equals("off")){reconnect=true;disconnect();}render();
             }
         });
@@ -294,7 +294,7 @@ public final class FriendsActivity extends LocalizedActivity {
         dial.update(value,ConnectionService.healthStatus);dial.setEnabled(!busy);
         text(status,getString(ConnectionService.failed?ConnectionService.failureMessage:Ui60Presentation.status(value,false)));
         text(connect,getString(Ui60Presentation.action(value)));connect.setChecked(on);connect.setPending(Ui60Presentation.pending(value));boolean enabled=getPreferences(MODE_PRIVATE).getBoolean("activated",false);connect.setEnabled(!busy);text(activate,getString(enabled?R.string.referral_title:R.string.friends_activate));activate.setEnabled(!busy);
-        String shownCountry=off?country:activeCountry;
+        String shownCountry=loadTarget(),substitute=off?null:ConnectionService.substituteGateway;
         String shownTransport=off?transport:ConnectionService.activeTransport;
         String transportLabel=shownTransport.equals("auto")?"Auto":shownTransport.equals("awg")?"AWG 3.1":shownTransport.equals("restricted")||shownTransport.equals("telemost")?TransportPresentation.MESH:"TCP REALITY";
         String summary=targetLabel(shownCountry)+"  /  "+transportLabel;
@@ -305,6 +305,9 @@ public final class FriendsActivity extends LocalizedActivity {
         if(dashboardMap!=null)dashboardMap.update(shownRegion,value,ConnectionService.healthStatus,false);
         if(routeMap!=null){routeMap.update(shownRegion,value,ConnectionService.healthStatus,motion);text(routeStatus,getString(off?R.string.route_selected:R.string.route_active)+" · "+summary+"\n"+getString(R.string.route_core)+": "+getString(off?R.string.route_waiting:on?R.string.on:R.string.connecting)+"\n"+getString(R.string.route_check)+": "+getString(ConnectionService.healthStatus.equals("ok")?R.string.health_ok:ConnectionService.healthStatus.equals("unavailable")?R.string.health_unavailable:off?R.string.route_waiting:R.string.health_checking));text(routeDetail,detail.getText().toString());}
         countries.setEnabled(Ui60Presentation.canSelectRoute(value,busy));check.setEnabled(!busy&&on);transports.setEnabled(Ui60Presentation.canSelectRoute(value,busy));
+        if(!java.util.Objects.equals(substitute,notedSubstitute)){
+            notedSubstitute=substitute;detail.setText(substitute==null?"":getString(R.string.gateway_mesh_substitute,targetLabel(activeCountry),targetLabel(substitute)));
+        }
         if(ConnectionService.failed)text(detail,getString(ConnectionService.failureMessage));
         if(Ui60Presentation.canReconnect(value,busy,reconnect)){reconnect=false;toggle();}
     }
@@ -399,7 +402,11 @@ public final class FriendsActivity extends LocalizedActivity {
             final String message=result;runOnUiThread(()->{if(isDestroyed())return;busy=false;detail.setText(session==ConnectionService.sessionId?message:getString(R.string.failed));render();});
         });
     }
-    private String loadTarget(){return ConnectionService.status.equals("off")?country:activeCountry;}
+    /** The server that is really used, which is another one than the chosen if that did not answer in MESH. */
+    private String loadTarget(){
+        if(ConnectionService.status.equals("off"))return country;
+        String substitute=ConnectionService.substituteGateway;return substitute==null?activeCountry:substitute;
+    }
     private void renderLoad(){
         if(loadLabel==null)return;
         boolean ru=getResources().getConfiguration().getLocales().get(0).getLanguage().equals("ru");
