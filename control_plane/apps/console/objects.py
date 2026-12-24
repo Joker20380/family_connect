@@ -152,7 +152,9 @@ def production(now):
         row['remaining'] = None
         if row['subscription'] and row['subscription']['entitlement_until']:
             seconds = (row['subscription']['entitlement_until'] - now).total_seconds()
-            row['remaining'] = ('Срок наступил' if seconds <= 0 else f'Осталось ≈ {int(seconds // 3600)} ч')
+            hours = int(seconds // 3600)
+            row['remaining'] = ('Срок наступил' if seconds <= 0 else f'Осталось ≈ {hours} ч' if hours < 48
+                else 'Осталось ≈ ' + panel.plural(hours // 24, 'день', 'дня', 'дней'))
         row['problem'] = bool(row['issues'])
     return dict(devices=sorted(rows.values(), key=lambda row: row['label'].casefold()), servers=servers,
         registry=registry, canonical=canonical, canonical_fresh=canonical_ok, registry_fresh=registry_ok,

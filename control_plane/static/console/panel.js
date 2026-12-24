@@ -127,7 +127,10 @@
     if (!page || writing()) return;
     [...document.querySelectorAll('[data-live]')].forEach(old => {
       const fresh = page.getElementById(old.id);
-      if (fresh) old.replaceWith(document.adoptNode(fresh));
+      if (!fresh) return;
+      const top = old.scrollTop, end = old.scrollHeight - old.clientHeight - top < 4;
+      old.replaceWith(document.adoptNode(fresh));
+      fresh.scrollTop = end && fresh.hasAttribute('data-end') ? fresh.scrollHeight : top;
     });
     ['fresh', 'clock'].forEach(id => { const fresh = page.getElementById(id); if (fresh && byId(id)) byId(id).replaceWith(document.adoptNode(fresh)); });
     const menu = document.querySelector('.side nav'), next = page.querySelector('.side nav');

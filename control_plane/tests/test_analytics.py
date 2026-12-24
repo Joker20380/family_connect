@@ -6,7 +6,7 @@ from django.db import DatabaseError, transaction
 from django.utils import timezone
 import pytest
 
-from apps.console import activity, activity_collector, analytics, inventory, measurements
+from apps.console import activity, activity_collector, analytics, inventory, measurements, panel
 from apps.console.inventory import SnapshotError
 from apps.console.models import ActivitySnapshot, RegionSample
 from tests.test_objects import metrics
@@ -144,6 +144,7 @@ def test_one_city_on_two_servers_is_one_row(console, client):
     assert len(places) == 1 and places[0]['clients'] == 4
 
 
-def test_load_scale_lights_started_blocks():
-    lit = lambda value: sum(block['on'] for block in analytics.meter('Диск', value)['blocks'])
-    assert [lit(value) for value in (None, 0, 24, 58, 100)] == [0, 0, 3, 6, 10]
+def test_load_scale_lights_its_share_of_marks():
+    lit = lambda share: panel.ticks(share)['on'].count('M')
+    assert [lit(share) for share in (None, 0, .01, .24, .5, 1)] == [0, 0, 1, 5, 10, 20]
+    assert all(panel.ticks(share)['on'].count('M') + panel.ticks(share)['rest'].count('M') == 20 for share in (None, .3, 1))

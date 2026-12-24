@@ -12,7 +12,7 @@ from django.views.decorators.http import require_safe
 from .collector import ACTIVE_SOURCES, SOURCES
 from .models import (ActivitySnapshot, DeviceLabel, InventorySnapshot, MeasurementSnapshot, RegionSample,
     TechnicalMetadata)
-from .names import PLATFORMS, city
+from .names import PLATFORMS, SERVERS, city, country
 from .views import staff
 
 TRANSPORTS = ('AWG', 'TCP', 'MESH')
@@ -62,10 +62,10 @@ def presence(now):
             active = [entry for entry in measured.devices if (entry['last_handshake'] or 0) >= edge]
             counts['AWG'] = len(active)
             people += [dict(pseudonym=entry['pseudonym'], label=labels.get(entry['pseudonym'], 'Устройство ' + entry['pseudonym'][:10]),
-                server=SOURCES[source]['label'], transport='AWG', age=int(now.timestamp() - entry['last_handshake'])) for entry in active]
+                server=SERVERS[source], transport='AWG', age=int(now.timestamp() - entry['last_handshake'])) for entry in active]
         if fresh(activity):
             counts['TCP'], counts['MESH'] = activity.tcp_clients, activity.mesh_active
-        rows.append(dict(source=source, label=SOURCES[source]['label'], address=SOURCES[source]['host'],
+        rows.append(dict(source=source, label=SERVERS[source], address=SOURCES[source]['host'],
             counts=[dict(name=name, value=counts[name], key=name.lower()) for name in TRANSPORTS],
             total=sum(value for value in counts.values() if value is not None) if any(value is not None for value in counts.values()) else None,
             fresh=fresh(server), observed=server.observed_at if server else None, activity=activity,
@@ -74,14 +74,6 @@ def presence(now):
     totals = [dict(name=name, key=name.lower(), value=sum(count['value'] for count in known if count['name'] == name)
         if any(count['name'] == name for count in known) else None) for name in TRANSPORTS]
     return dict(nodes=rows, people=people, totals=totals, partial=any(row['value'] is None for row in totals), total=sum(count['value'] for count in known) if known else None)
-
-
-def meter(name, value, detail='', warn=75, bad=90):
-    return dict(name=name, value=value, detail=detail,
-        # Ten blocks, a started one is lit: the same scale as the server list of the application.
-        blocks=[dict(x=index * 20, on=value is not None and value > index * 10) for index in range(10)],
-        state='unknown' if value is None else 'bad' if value >= bad else 'warn' if value >= warn else 'good',
-        word='нет данных' if value is None else 'критично' if value >= bad else 'высоко' if value >= warn else 'норма')
 
 
 def server_load(snapshot, measured):
@@ -96,11 +88,8 @@ def server_load(snapshot, measured):
             if 0 < seconds <= FRESH and total > 0:
                 cpu = max(0, min(100, 100 * (1 - (measured.node['cpu_idle'] - previous.node['cpu_idle']) / total)))
                 rx, tx = (max(0, measured.node[name] - previous.node[name]) / seconds for name in ('rx', 'tx'))
-    cores = measured.node['cpu_count'] if measured and measured.node else None
-    return dict(meters=[meter('Процессор', cpu, f'{cores} ядра' if cores else ''),
-        meter('Память', server.memory_used_percent), meter('Диск', server.disk_used_percent, warn=80)],
-        rx=rx, tx=tx, load=server.load_1m, uptime=None if server.uptime_seconds is None else f'{server.uptime_seconds // 86400} дн.' if server.uptime_seconds >= 86400
-        else f'{server.uptime_seconds // 3600} ч')
+    return dict(meters=[dict(name=name, value=value) for name, value in (
+        ('Процессор', cpu), ('Память', server.memory_used_percent), ('Диск', server.disk_used_percent))], rx=rx, tx=tx)
 
 
 def connection_history(now, period):
@@ -153,10 +142,10 @@ def node_history(now, period):
     for row in rows:
         points[row['bucket']]['cpu:' + row['source']] = float(row['cpu'])
         points[row['bucket']]['speed:' + row['source']] = float(row['speed'])
-        volume[SOURCES.get(row['source'], {'label': row['source']})['label']] += int(row['rx'] + row['tx'])
+        volume[SERVERS.get(row['source'], row['source'])] += int(row['rx'] + row['tx'])
     ordered = [dict(points[key], at=key) for key in sorted(points)]
     graph = lambda title, unit, prefix: dict(title=title, unit=unit, gap=bucket * 2, points=ordered,
-        series=[dict(key=prefix + source, label=SOURCES[source]['label']) for source in ACTIVE_SOURCES])
+        series=[dict(key=prefix + source, label=SERVERS[source]) for source in ACTIVE_SOURCES])
     return graph('Процессор серверов', '%', 'cpu:'), graph('Скорость на сетевом интерфейсе', 'Б/с', 'speed:'), volume
 
 
@@ -171,10 +160,10 @@ def regions(now, period):
                 .values('source', 'transport', 'country', 'region', 'city', 'organization')
                 .annotate(total=Sum('clients'), peak=Max('clients'), last=Max('observed_at'))):
         average = row['total'] / max(1, passes.get(row['source'], 1))
-        place = ', '.join(part for part in (city(row['city']), None if row['city'] and row['country'] == 'RU' else row['country']) if part)
+        place = ', '.join(part for part in (city(row['city']), None if row['city'] and row['country'] == 'RU' else country(row['country'])) if part)
         cities[place] += average
         providers[row['organization']] += average
-        countries[row['country']] += average
+        countries[country(row['country'])] += average
         entry = table[place or BLANK, row['region'], row['organization'] or BLANK]
         entry[row['transport']] += average
         entry['peak'] = max(entry['peak'], row['peak'])
@@ -287,7 +276,7 @@ def availability(now, period):
           percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_ms) FILTER (WHERE outcome = 'reachable') AS delay
         FROM console_networkprobe WHERE observed_at BETWEEN %(since)s AND %(now)s GROUP BY source''',
         since=now - timedelta(seconds=PERIODS[period][1]), now=now)}
-    return [dict(rows[source], label=SOURCES[source]['label'], percent=100 * rows[source]['good'] / rows[source]['total'])
+    return [dict(rows[source], label=SERVERS[source], percent=100 * rows[source]['good'] / rows[source]['total'])
             for source in ACTIVE_SOURCES if source in rows]
 
 

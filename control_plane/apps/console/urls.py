@@ -7,6 +7,7 @@ from . import analytics
 from . import journal
 from . import system_messages
 from . import telegram
+from . import threads
 
 app_name = 'console'
 urlpatterns = [
@@ -16,6 +17,7 @@ urlpatterns = [
     path('system-messages/<uuid:ident>/', system_messages.detail, name='system_message'),
     path('system-messages/<uuid:ident>/send/', system_messages.send, name='system_message_send'),
     path('messages/', support.inbox, name='support_inbox'),
+    path('messages/settle/', threads.settle, name='support_settle'),
     path('messages/telegram/<int:pk>/', telegram.history, name='telegram_history'),
     path('messages/telegram/<int:pk>/alerts/', telegram.alerts, name='telegram_alerts'),
     path('messages/telegram/<int:pk>/send/', telegram.send, name='telegram_send'),

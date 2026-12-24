@@ -1,0 +1,1 @@
+<form id="settle" method="post" action="{% url 'console:support_settle' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ current.key }}"><input type="hidden" name="last" value="{{ current.last }}">{% if not hidden %}<button class="btn" type="submit">Ответ не нужен</button>{% endif %}</form>

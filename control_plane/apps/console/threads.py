@@ -2,17 +2,26 @@
 from datetime import datetime, timezone as utc
 
 from django.core.cache import cache
+from django.shortcuts import redirect
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from . import objects, panel, support, telegram
-from .models import DeviceLabel
+from .models import AuditRecord, DeviceLabel
+from .views import staff
 
 LIMIT = 60
+SETTLED = 'support.settled'
 
 
 def short(text, length=90):
     text = ' '.join(text.split())
     return text if len(text) <= length else text[:length - 1].rstrip() + '…'
+
+
+def settled():
+    """The last message of every conversation which the operator marked as needing no answer."""
+    return dict(AuditRecord.objects.filter(action=SETTLED).order_by('pk').values_list('target', 'details__message'))
 
 
 def from_application():
@@ -22,12 +31,13 @@ def from_application():
         history = support.invoke('history', pseudonym=thread['pseudonym'])
         # Automatic subscription notes answer nobody, so they are not the last word.
         automatic = {job.get('message_id') for job in history.get('notifications', {}).get('jobs', [])}
-        messages = [message for message in history['messages'] if message['id'] not in automatic]
-        last = max(messages, key=lambda message: message['timestamp'], default=None)
+        order = lambda message: (message['id'] not in automatic, message['timestamp'])
+        last = max(history['messages'], key=order, default=None)
         rows.append(dict(key=thread['pseudonym'], origin='app', name=labels.get(thread['pseudonym'], 'Устройство ' + thread['pseudonym'][:10]),
             href=reverse('console:support_history', args=[thread['pseudonym']]), text=short(last['text']) if last else 'Сообщений нет',
             at=datetime.fromtimestamp(last['timestamp'], utc.utc) if last else None,
-            outgoing=bool(last and last['outgoing']), waiting=bool(last and not last['outgoing'])))
+            last=last and last['id'],
+            automatic=bool(last and last['id'] in automatic), outgoing=bool(last and last['outgoing']), waiting=bool(last and not last['outgoing'])))
     return rows
 
 
@@ -37,7 +47,8 @@ def from_telegram(overview):
         last = chat.messages.filter(automatic=False).order_by('-created_at').first()
         rows.append(dict(key=str(chat.pk), origin='telegram', name=chat.name or 'Без имени', username=chat.username,
             href=reverse('console:telegram_history', args=[chat.pk]), text=short(last.text) if last else 'Сообщений нет',
-            at=last.created_at if last else chat.changed_at, outgoing=bool(last and last.outgoing), waiting=chat.waiting))
+            at=last.created_at if last else chat.changed_at,
+            last=last and str(last.pk), alerts=chat.alerts, outgoing=bool(last and last.outgoing), waiting=chat.waiting))
     return rows
 
 
@@ -52,6 +63,9 @@ def threads(user):
         result['rows'] += from_application()
     except support.SupportUnavailable as failure:
         result['error'] = str(failure)
+    done = settled()
+    for row in result['rows']:
+        row['waiting'] = row['waiting'] and done.get(row['key']) != row['last']
     oldest = datetime.min.replace(tzinfo=utc.utc)
     result['rows'].sort(key=lambda row: row['at'] or oldest, reverse=True)
     cache.set('threads:waiting', sum(row['waiting'] for row in result['rows']), 30)
@@ -80,5 +94,18 @@ def frame(request, now, *, key=None, pseudonym=None):
     if pseudonym:
         data = objects.production(now)
         person = next((row for row in panel.people(data, now) if row['pseudonym'] == pseudonym), None)
-    return dict(threads=result['rows'], telegram=result['telegram'], worker_error=support.ERRORS.get(result['error']), person=person,
+    current = next((row for row in result['rows'] if row['open']), None)
+    return dict(threads=result['rows'], current=current, telegram=result['telegram'], worker_error=support.ERRORS.get(result['error']), person=person,
                 quick=QUICK, tab='talks')
+
+
+@staff('send_support_message')
+@staff('view_support_messages')
+@require_POST
+def settle(request):
+    """«Ответ не нужен» is a note of this panel: nobody else hears of it, and a newer message waits for an answer again."""
+    row = next((row for row in threads(request.user)['rows'] if row['key'] == request.POST.get('key')), None)
+    if row and row['waiting'] and row['last'] == request.POST.get('last'):
+        AuditRecord.objects.create(actor=request.user, action=SETTLED, target=row['key'], details=dict(message=row['last']))
+        cache.delete('threads:waiting')
+    return redirect('console:support_inbox')

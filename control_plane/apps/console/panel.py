@@ -4,14 +4,13 @@ import math
 from zoneinfo import ZoneInfo
 
 from .analytics import ERROR_LABELS, FRESH, HANDSHAKE, NETWORK_LABELS, TRANSPORTS, query
-from .collector import ACTIVE_SOURCES, SOURCES
+from .collector import ACTIVE_SOURCES
 from .models import MeasurementSnapshot, NetworkProbe
-from .names import PLATFORMS, city
+from .names import PLATFORMS, SERVERS as NAMES, city
 
 MOSCOW = ZoneInfo('Europe/Moscow')
 MONTHS = ('января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря')
 WEEKDAYS = ('пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс')
-NAMES = {source: value['label'].split(' · ')[0] for source, value in SOURCES.items()}
 SOON = 7
 FAILURES = ('AUTH', 'READINESS', 'NETWORK', 'TIMEOUT', 'TRANSPORT', 'PERMISSION')
 SUBSCRIPTIONS = {'active': ('Активна', 'ok'), 'trial': ('Пробный период', 'ok'), 'grace': ('Льготный период', 'warn'),
@@ -47,6 +46,12 @@ def when(value, now=None):
     return f'{day_text(value, now)}, {clock(value)}'
 
 
+def brief(value, now=None):
+    """The shortest form for a narrow list: «22:28», «вчера», «22 декабря»."""
+    word = day_text(value, now)
+    return clock(value) if word == 'сегодня' else word
+
+
 def ago(seconds):
     seconds = max(0, int(seconds))
     if seconds < 60:
@@ -79,6 +84,11 @@ def listing(names, limit=3):
 
 def capital(text):
     return text[:1].upper() + text[1:]
+
+
+def inside(text):
+    """The same words in the middle of a sentence; «AWG остановлен» keeps its capitals."""
+    return text[:1].lower() + text[1:] if text[1:2].islower() else text
 
 
 # Drawings: paths of SVG elements, because the page allows no inline styles
@@ -222,7 +232,7 @@ def device_view(row, now, seen, newest):
     share = 1 if days is None else min(1, days / 30)
     return dict(row, name=row['label'], model=model, version=version, old=old, latest=latest[1] if latest else None,
         online=transport is not None, transport=transport, server=NAMES.get(source), hint=hint, soon=soon, days=days,
-        sub=label, sub_css=css, last=last, rest=rest, rest_css='warn' if days is not None and days <= SOON else 'off',
+        sub=label, sub_css=css, last=last, rest=rest, rest_css='warn' if days is not None and days <= SOON else 'off', scale_css='warn' if days is not None and days <= SOON else 'ok',
         until=date_text(entitled, now) if rest else {'noncohort': 'Без срока', 'unknown': 'Нет данных'}.get(state, 'Закрыт'),
         scale=ticks(share if state not in ('expired', 'revoked', 'unknown') else 0, 30),
         net=net or None, error=None if error in (None, 'NONE') else ERROR_LABELS.get(error, 'Неизвестно'), error_at=failed_at,
@@ -245,9 +255,9 @@ def advise(state, rest, soon, broken, error, old, version, latest, preference, w
             return note('Не подключается', 'Сервер не принял устройство. Сверьте срок доступа и правила на странице «Серверы».')
         if error == 'NETWORK':
             return note('Не подключается', 'У устройства пропадала сеть. Попросите проверить, открываются ли сайты без VPN.')
-        steps = [f'обновить приложение, сейчас стоит {version}, а есть {latest[1]}'] if old else []
-        if preference not in (None, 'AUTO'):
-            steps.append('включить режим «Авто»')
+        steps = [] if preference in (None, 'AUTO') else ['включить режим «Авто»']
+        if old:
+            steps.append(f'обновить приложение: стоит {version}, а есть {latest[1]}')
         return note('Не подключается', 'Посоветуйте ' + ' и '.join(steps) + '.' if steps else
             'Сервер не ответил или сеть не пропускает VPN. Попросите попробовать другую сеть и прислать журнал.')
     if state == 'grace':
@@ -262,7 +272,7 @@ def advise(state, rest, soon, broken, error, old, version, latest, preference, w
 
 CHIPS = {'all': 'Все', 'now': 'Сейчас на связи', 'care': 'Нужно внимание', 'soon': 'Доступ кончается', 'closed': 'Срок истёк', 'old': 'Старая версия'}
 CHECKS = {'all': lambda row: True, 'now': lambda row: row['online'], 'care': lambda row: bool(row['hint'] and row['hint']['care']),
-    'soon': lambda row: row['soon'], 'closed': lambda row: row['state_key'] == 'expired', 'old': lambda row: row['old']}
+    'soon': lambda row: row['soon'] or row['state_key'] == 'grace', 'closed': lambda row: row['state_key'] == 'expired', 'old': lambda row: row['old']}
 
 
 def people(data, now):
@@ -304,22 +314,28 @@ def server_view(row, node, probe, now):
         css='warn' if item['value'] is not None and item['value'] >= 90 else 'ok',
         **ticks(None if item['value'] is None else item['value'] / 100)) for item in (load['meters'] if load else [])]
     down = [service['name'].split(' · ')[0] for service in row['services'] if service['state'] in ('failed', 'inactive', 'deactivating')]
-    hot = next((METERS[item['name']] for item in meters if item['css'] == 'warn'), None)
+    hot = next((item for item in meters if item['css'] == 'warn'), None)
     silent = bool(probe) and all(outcome != 'reachable' for outcome in probe)
+    note = ''
     if row['snapshot'] is None:
         css, state = 'off', 'Данных ещё нет'
     elif down:
         css, state = 'bad', listing(down) + (': остановлены' if len(down) > 1 else ' остановлен')
+        note = 'Этим способом к серверу сейчас не подключиться. Службу нужно запустить на сервере.'
     elif silent:
-        css, state = 'bad', 'Не отвечает'
+        css, state, note = 'bad', 'Не отвечает', 'Последние проверки подряд не дождались ответа.'
     elif row['state'] in ('stale', 'clock_skew'):
         css, state = 'warn', 'Данные устарели'
     elif hot:
-        css, state = 'warn', hot
+        css, state = 'warn', METERS[hot['name']]
+        note = f'{"Загружен на" if hot["name"] == "Процессор" else "Занято"} {hot["text"]}'
     elif row['state'] == 'degraded':
-        css, state = 'warn', 'Не все службы работают'
+        css, state, note = 'warn', 'Не все службы работают', 'Откройте сервер, чтобы увидеть, какая именно.'
+    elif row['transport_fresh'] and row['pending_count']:
+        css, state = 'warn', 'Правила доступа ждут сверки'
+        note = 'Ещё не подтверждены для ' + plural(row['pending_count'], 'устройства', 'устройств', 'устройств') + '. Обычно это занимает пару минут.'
     elif row['issue']:
-        css, state = 'warn', 'Правила доступа не подтверждены'
+        css, state, note = 'warn', 'Правила доступа не подтверждены', 'Новые оплаты и отзывы могут примениться с задержкой.'
     else:
         css, state = 'ok', 'Работает'
     foot = []
@@ -345,7 +361,7 @@ def server_view(row, node, probe, now):
     else:
         rules = 'нет подтверждения', 'warn' if row['attempt'] else 'off'
     services.append(dict(name='Правила доступа', text=rules[0], css=rules[1]))
-    return dict(row, name=NAMES[row['source']], total=node['total'], counts=node['counts'], css=css, status=state, meters=meters,
+    return dict(row, name=NAMES[row['source']], total=node['total'], counts=node['counts'], css=css, status=state, note=note, hot=hot, meters=meters,
         foot=' '.join(foot), services_view=services, answers=css in ('ok', 'warn') and row['state'] not in ('stale', 'clock_skew'))
 
 
@@ -381,7 +397,7 @@ def server_history(now):
           percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_ms) FILTER (WHERE outcome = 'reachable') AS delay
         FROM console_networkprobe WHERE scope = 'production' AND observed_at BETWEEN %(since)s AND %(now)s
         GROUP BY 1, 2 ORDER BY 2''', since=since, now=now)
-    result = {source: dict(memory=[], delay=[], slots={}) for source in SOURCES}
+    result = {source: dict(memory=[], delay=[], slots={}) for source in NAMES}
     for row in memory:
         result[row['source']]['memory'].append((row['bucket'], float(row['value'])))
     for row in probes:
@@ -402,7 +418,7 @@ def line(points, now, top, text):
         run.append((at, value))
         if index + 1 == len(points) or points[index + 1][0] - at > 1800:
             joined = 'L'.join(place(*item) for item in run)
-            path += 'M' + joined + (f'h.1' if len(run) == 1 else '')
+            path += 'M' + joined + ('h.1' if len(run) == 1 else '')
             areas += f'M{place(run[0][0], 0)}L{joined}L{place(run[-1][0], 0)}Z'
             run = []
     return dict(line=path, area=areas, points=[[round(max(0, min(320, (at + 450 - start) / 270)), 1),
@@ -480,13 +496,14 @@ def todo(rows, servers, waiting, data, now):
         grace = all(row['state_key'] == 'grace' for row in ending)
         add('clock', ('Льготный период: ' if grace else 'Доступ кончается: ') + plural(len(ending), 'устройство', 'устройства', 'устройств'),
             listing(row['name'] for row in ending) + ', ' + (ending[0]['rest'] or 'меньше суток' if first == last else f'от {first} до {plural(last, "дня", "дней", "дней")}'),
-            'Показать', 'devices', show='care' if grace else 'soon', device=ending[0]['pseudonym'])
+            'Показать', 'devices', show='soon', device=ending[0]['pseudonym'])
+    troubles = {}
     for server in servers:
         if server['css'] in ('warn', 'bad') and server['state'] not in ('stale', 'clock_skew'):
-            hot = next((item for item in server['meters'] if item['css'] == 'warn'), None)
-            note = f'Занято {hot["text"]}' if hot and hot['name'] != 'Процессор' else f'Загружен на {hot["text"]}' if hot else server['foot']
-            add('server', f'{server["name"]}: {server["status"][:1].lower() if server["status"][1:2].islower() else server["status"][:1]}{server["status"][1:]}',
-                note, 'Проверить', 'servers', metric='memory' if hot and hot['name'] == 'Память' else 'cpu')
+            troubles.setdefault((server['status'], server['note']), []).append(server)
+    for (status, note), group in troubles.items():
+        metric = 'memory' if group[0]['hot'] and group[0]['hot']['name'] == 'Память' else 'cpu'
+        add('server', f'{listing(server["name"] for server in group)}: {inside(status)}', note, 'Проверить', 'servers', metric=metric)
     if not data['registry_fresh'] or not data['canonical_fresh'] or any(server['state'] in ('stale', 'clock_skew') for server in servers):
         if data['registry'] or data['canonical'] or any(server['snapshot'] for server in servers):
             add('server', 'Панель давно не получала данных', 'Показано последнее, что сохранилось. Проверьте, что сбор данных запущен.', 'Проверить', 'sources')
