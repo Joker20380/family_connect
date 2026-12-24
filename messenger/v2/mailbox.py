@@ -136,6 +136,7 @@ class Mailbox:
         self.attempted = []
         self._busy = threading.Lock()
         self._session = None
+        self._running = None            # The session of the exchange in progress: it is connected too.
         self._destination = None
         self._format = None             # None: not known yet; 1 or 2 once the node answered.
         self._format_at = 0
@@ -168,12 +169,12 @@ class Mailbox:
 
     @property
     def connected(self):
-        session = self._session
+        session = self._session or self._running
         return session is not None and self._alive(session)
 
     @property
     def watching(self):
-        session = self._session
+        session = self._session or self._running
         return session is not None and session.watching and self._alive(session)
 
     def reset(self):
@@ -394,7 +395,8 @@ class Mailbox:
         if not self._busy.acquire(blocking=False):
             raise MailboxError('busy')
         try:
-            session, self._session = self._session, None
+            session = self._running = self._session     # Never out of sight of ``connected``.
+            self._session = None
             if self.expires is not None and time.time() >= self.expires:
                 if session is not None:
                     self._close(session)
@@ -421,7 +423,7 @@ class Mailbox:
                 self.attempted.append(name)
                 share = (deadline - time.monotonic()) / (len(routes) - index)
                 try:
-                    session = self._connect(name, connect, time.monotonic() + share, cancel)
+                    session = self._running = self._connect(name, connect, time.monotonic() + share, cancel)
                     return self._run(session, deadline, cancel, keep)
                 except MailboxError as error:
                     if str(error) not in ROUTE_FAILURES:
@@ -430,6 +432,7 @@ class Mailbox:
                     failure = error
             raise failure if len(routes) == 1 and failure is not None else MailboxError('unavailable')
         finally:
+            self._running = None
             self._busy.release()
 
     def _run(self, session, deadline, cancel, keep):
@@ -481,20 +484,28 @@ class Mailbox:
         return relayed, False
 
     def _publish(self, session, ident, deadline, cancel):
-        """'stored', 'rate_limited', or 'rejected' for a message that the node refuses for this recipient."""
+        """'stored', 'rate_limited', 'rejected' for a message that the node refuses for this recipient,
+        or 'gone' for one that cannot be sent now, such as one that the user deleted a moment ago."""
         entry = self.core.store.outbox_entry(ident)
-        token = self.core.begin_attempt(ident)
+        try:
+            token = self.core.begin_attempt(ident)
+        except ValueError:
+            return 'gone'
         relayed = defer = False
         try:
             response = None
-            saved = entry['transient']
-            if entry['relay_attempts'] and saved and entry['weight'] > self.SMALL and self._format == 2:
+            saved = entry['transient'] if entry is not None else None
+            if saved and entry['relay_attempts'] and entry['weight'] > self.SMALL and self._format == 2:
                 # A repeat of something large: ask first whether the node still holds it.
                 held = bytes.fromhex(saved)
                 if self._request(session, held, deadline, cancel, path=PUT_PATH) == ['held', held]:
                     relayed = True
                     return 'stored'
-            blob = self.core.blob(ident, token, short=self._format == 2)
+            try:
+                blob = self.core.blob(ident, token, short=self._format == 2)
+            except ValueError:
+                defer = True        # Deleted a moment ago, or unreadable: it does not hold up the others.
+                return 'gone'
             transient = RNS.Identity.full_hash(blob)
             response = self._request(session, blob, deadline, cancel, path=PUT_PATH, small=len(blob) <= self.SMALL)
             if response == ['stored', transient]:

@@ -138,7 +138,7 @@ def test_node_of_the_first_format_is_polled_and_takes_padded_envelopes(stand):
     wait_for(lambda: texts(alice, bench.address['bob'])[-1] == ['ок', 'received'])
     wait_for(lambda: texts(bob, bench.address['alice'])[-1] == ['ок', 'recipient_stored'])
     state = alice.call('state')
-    assert state['connected'] and not state['watching'] and state['failures'] == 0
+    assert (state['connected'], state['watching'], state['failures']) == (True, False, 0), state
     stats = node.call('stats')
     assert stats['watchers'] == 0
     wait_for(lambda: node.call('stats')['count'] == 0)

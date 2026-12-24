@@ -505,6 +505,14 @@ class Store:
         with self.transaction():
             self._db.execute('DELETE FROM bodies WHERE id=? AND part=1', (bytes.fromhex(ident),))
 
+    def put_signed(self, ident, raw):
+        """The signed bytes of a message that the first core queued, to be sent exactly as they are."""
+        with self.transaction():
+            self._put_body(bytes.fromhex(ident), 2, raw)
+
+    def signed(self, ident):
+        return self.body(ident, 2)
+
     # Outbox ------------------------------------------------------------------
 
     def outbox(self):
@@ -529,7 +537,7 @@ class Store:
             raw = bytes.fromhex(ident)
             with self.transaction():
                 self._db.execute('DELETE FROM outbox WHERE id=?', (raw,))
-                self._db.execute('DELETE FROM bodies WHERE id=? AND part=1', (raw,))
+                self._db.execute('DELETE FROM bodies WHERE id=? AND part IN (1, 2)', (raw,))
             self._outbox.pop(ident, None)
 
     def stats(self):

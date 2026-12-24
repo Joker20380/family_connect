@@ -24,7 +24,9 @@ from .store import StoreFull
 
 HELLO = 'fc2:hello'
 HELLO_REVISION = 1000000
-HELLO_EVERY = 3600
+HELLO_EVERY = 86400         # The first wait before a contact that never answered is asked again; it doubles...
+HELLO_SLOWEST = 30 * 86400  # ...up to this.
+HELLO_AGAIN = 600           # A contact that has this core answers in one small message.
 LIFETIME = 7 * 86400
 RADIO_PAST = 30 * 86400
 RADIO_FUTURE = 86400
@@ -317,18 +319,42 @@ class Core:
                     revision=HELLO_REVISION)
 
     def _hello(self, peer, *, ask, radio=False):
-        """Queues a statement of what this application can do; at most one request an hour for a contact."""
+        """Queues a statement of what this application can do, as a question when ``ask``.
+
+        An application of the first core keeps every question as two hidden records
+        of its small history, so a contact that never answered is asked again after
+        a day, then after two, four and so on up to thirty; the header of its next
+        message after an update tells the same without being asked.
+        """
         contact = self.store.contact(peer)
         now = self.clock()
-        if contact is None or (ask and now - (contact.get('hello') or 0) < HELLO_EVERY):
+        if contact is None:
             return False
+        asks = contact.get('asks') or 0     # Questions that a contact without this core left unanswered.
+        if ask:
+            wait = HELLO_AGAIN if contact['v2'] or not asks else min(HELLO_EVERY << min(asks - 1, 5), HELLO_SLOWEST)
+            if now - (contact.get('hello') or 0) < wait:
+                return False
         if any(entry['peer'] == peer and entry['content']['kind'] == 'hello' for entry in self.store.outbox().values()):
             return False
         self._enqueue(peer, dict(kind='hello', text='', audio_modes=self.audio_modes, ask=ask,
                                  target=os.urandom(32).hex()), radio=radio)
         if ask:
-            self.store.update_contact(peer, hello=now)
+            self.store.update_contact(peer, hello=now, asks=0 if contact['v2'] else asks + 1)
         return True
+
+    def _introduce(self, peer, via):
+        """A contact's application has this core and has not said what voice it plays: ask.
+
+        The question also tells it what this application plays, so both sides can
+        choose the lightest voice mode without trying first. It is asked the way
+        the contact was heard, and not again for ten minutes.
+        """
+        if self.store.contact(peer).get('modes') is not None:
+            return
+        with self.store.transaction():
+            if self._hello(peer, ask=True, radio=via == 'radio'):
+                self._emit('queued', peer=peer)
 
     def greet(self, limit=8):
         """Asks the contacts of the most recent conversations, once each, whether they run this core.
@@ -352,6 +378,38 @@ class Core:
                 self._emit('queued')
         return count
 
+    def delete(self, ident):
+        """Removes one message from this device only; a copy that arrives later is not shown again.
+
+        One that has not left the device yet is not sent, and neither is an edit of it.
+        """
+        with self.guard():
+            head = self.store.message(ident)
+            if head is None:
+                return False
+            with self.store.transaction():
+                entry = self.store.outbox_entry(ident)
+                if (entry is not None and entry['status'] == 'queued' and not entry['relay_attempts']
+                        and not entry['radio']['sent']):
+                    for other, item in self.store.outbox().items():
+                        if item['content']['kind'] == 'edit' and item['content']['target'] == ident:
+                            self.store.drop_outbox(other)
+                self.store.delete_message(ident)
+            self._emit('deleted', peer=head['peer'], id=ident)
+            return True
+
+    def delete_conversation(self, peer):
+        """Removes every message with one contact from this device; the contact stays. Returns the count."""
+        count = 0
+        with self.guard():
+            while True:
+                heads = self.store.page(peer, limit=100)
+                if not heads:
+                    return count
+                with self.store.transaction():
+                    for head in heads:
+                        count += self.delete(head['id'])
+
     def content(self, entry):
         """Full content of an outbox entry, bytes included."""
         content = dict(entry['content'])
@@ -365,6 +423,9 @@ class Core:
 
     def packed(self, entry):
         """The signed LXMF form; identical bytes on every call."""
+        kept = self.store.signed(entry['id'])
+        if kept is not None:
+            return kept         # Queued by the first core: its bytes and its id stay.
         ident, raw = lform.pack(self.identity, self._public(entry['peer']), entry['timestamp'],
                                 self._lxmf(self.content(entry)))
         if ident.hex() != entry['id']:
@@ -567,7 +628,10 @@ class Core:
                 except ValueError:
                     modes = []
                 content = dict(kind='hello', audio_modes=modes, ask=True)
-            return self._accept(peer, message['id'], message['timestamp'], content, via='server')
+            added = self._accept(peer, message['id'], message['timestamp'], content, via='server')
+            if contact is not None and message['marker'] and content['kind'] not in ('hello', 'service'):
+                self._introduce(peer, 'server')
+            return added
 
     def _accept(self, peer, ident, stamp, content, *, via):
         kind = content['kind']
@@ -621,6 +685,11 @@ class Core:
         contact = self.store.contact(peer)
         modes = sorted({mode for mode in content['audio_modes'] if mode == model.OPUS or mode in model.RADIO_FRAMES})
         changes = dict(v2=True, modes=modes)
+        for entry in self.store.outbox().values():
+            if (entry['peer'] == peer and entry['content']['kind'] == 'hello' and entry['content']['ask']
+                    and entry['status'] == 'queued' and not entry['relay_attempts'] and not entry['radio']['sent']):
+                # Our own question has not left yet and is answered already: it goes as a statement.
+                self.store.put_outbox(dict(entry, content=dict(entry['content'], ask=False)))
         if (content.get('ask') and self.clock() - (contact.get('answered') or 0) >= 60
                 and self._hello(peer, ask=False, radio=via == 'radio')):
             changes['answered'] = self.clock()
@@ -706,6 +775,8 @@ class Core:
         if changes and self.store.update_contact(peer, **changes):
             self._emit('contact', peer=peer)
         kind = content['kind']
+        if kind != 'hello' and peer in self.contact_keys():
+            self._introduce(peer, via)
         if kind == 'ack':
             confirmed = [ident for ident, entry in self.store.outbox().items()
                          if entry['peer'] == peer and bytes.fromhex(ident)[:cform.ID_PREFIX] in content['ids']

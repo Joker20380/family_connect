@@ -265,25 +265,36 @@ def history(core, other):
     return [(message['text'] or message['kind'], message['status']) for message in core.store.page(other.address.hex())]
 
 
+def acquainted(first, second):
+    """True once both applications know what voice the other one plays."""
+    return (first.store.contact(second.address.hex()).get('modes') is not None
+            and second.store.contact(first.address.hex()).get('modes') is not None)
+
+
 def test_text_goes_by_radio_is_confirmed_and_then_addressed_to_the_contacts_device(bench):
     alice, alice_unit, bob, bob_unit = pair(bench)
     status = bench.parties['alice'][1].status()
     assert status == dict(ready=True, node=0xa11ce, name='Узел', transmits=True, queued=0, frames=12, paused=0,
                           heard=None)
     first = alice.queue(bob.address.hex(), dict(kind='text', text='Приём'))
-    bench.run(30, lambda: history(alice, bob) == [('Приём', 'recipient_stored')])
+    bench.run(30, lambda: history(alice, bob) == [('Приём', 'recipient_stored')] and acquainted(alice, bob))
     assert history(bob, alice) == [('Приём', 'received')]
     assert bob.store.message(first)['via'] == 'radio' and alice.store.message(first)['via'] == 'radio'
     # Nobody knew anybody's device: the message went to the channel, the confirmation back to its sender.
-    assert [(to, want_ack) for _, to, _, want_ack in alice_unit.sent] == [(meshtastic.BROADCAST, False)]
-    assert [(to, want_ack) for _, to, _, want_ack in bob_unit.sent] == [(0xa11ce, False)]
+    assert (alice_unit.sent[0][1], alice_unit.sent[0][3]) == (meshtastic.BROADCAST, False)
     assert len(alice_unit.sent[0][2]) == 5 + 8 + 16 + 1 + 5    # Header, nonce, seal, kind, one byte a letter.
+    assert {to for _, to, _, _ in bob_unit.sent} == {0xa11ce}
+    # Having heard each other, the applications said what voice they play: one 37-byte frame each way, once.
+    assert sorted(len(payload) for _, _, payload, _ in alice_unit.sent) == [35, 37]
+    assert sorted(len(payload) for _, _, payload, _ in bob_unit.sent) == [37, 38]
     assert alice.capabilities(bob.address.hex())['radio'] == 0xb0b
+    before = len(alice_unit.sent)
     alice.queue(bob.address.hex(), dict(kind='text', text='Как слышно?'))
     bob.queue(alice.address.hex(), dict(kind='text', text='Слышу хорошо'))
     bench.run(40, lambda: history(alice, bob)[1:] == [('Как слышно?', 'recipient_stored'), ('Слышу хорошо', 'received')]
               and history(bob, alice)[1:] == [('Слышу хорошо', 'recipient_stored'), ('Как слышно?', 'received')])
-    assert alice_unit.sent[1][1:] == (0xb0b, alice_unit.sent[1][2], True)      # Addressed, the mesh confirms each hop.
+    assert len(alice_unit.sent) == before + 2                   # Her message and her confirmation, nothing else.
+    assert any(item[1:] == (0xb0b, item[2], True) for item in alice_unit.sent[before:])    # Addressed, each hop confirmed.
     assert not alice.store.outbox() or all(entry['content']['kind'] == 'stored' for entry in alice.store.outbox().values())
     assert bench.parties['bob'][1].status()['heard'] is not None
 
@@ -343,13 +354,15 @@ def test_copies_disorder_and_strangers_change_nothing(bench):
 def test_device_that_may_not_transmit_or_does_not_reach_the_contact(bench):
     alice, alice_unit, bob, bob_unit = pair(bench)
     alice.queue(bob.address.hex(), dict(kind='text', text='раз'))
-    bench.run(30, lambda: history(alice, bob) == [('раз', 'recipient_stored')])
+    bench.run(30, lambda: history(alice, bob) == [('раз', 'recipient_stored')] and acquainted(alice, bob))
+    bench.run(10)
     radio = bench.parties['alice'][1]
+    before = len(alice_unit.sent)
     # The regulator's duty cycle: the device says so, and the carrier keeps quiet for a while.
     alice_unit.duty_limited = True
     alice.queue(bob.address.hex(), dict(kind='text', text='два'))
     bench.run(5)
-    assert radio.status()['paused'] > 20 and len(alice_unit.sent) == 1
+    assert radio.status()['paused'] > 20 and len(alice_unit.sent) == before     # Nothing more went on the air.
     alice_unit.duty_limited = False
     bench.run(120, lambda: history(alice, bob)[-1] == ('два', 'recipient_stored'))
     # The contact took another device: the addressed packet is not confirmed by the mesh, the channel is used.
@@ -379,8 +392,9 @@ def test_mailbox_first_radio_only_for_what_waits_too_long(bench):
     alice.finish_attempt(ident, token, relayed=True)    # It reached the node, and nobody confirmed it.
     bench.run(500)
     assert alice_unit.sent == []
-    bench.run(200, lambda: history(alice, bob) == [('обычное', 'recipient_stored')])
-    assert history(bob, alice) == [('обычное', 'received')] and len(alice_unit.sent) == 1
+    bench.run(200, lambda: history(alice, bob) == [('обычное', 'recipient_stored')] and acquainted(alice, bob))
+    # On the air: the message, and one small frame that says what voice this application plays.
+    assert history(bob, alice) == [('обычное', 'received')] and len(alice_unit.sent) == 2
 
 
 def test_handshake_keepalive_restart_and_bluetooth(bench):

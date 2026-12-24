@@ -70,9 +70,15 @@ def test_first_message_is_readable_by_any_application_then_everything_is_compact
     received = bob.store.page(hex_of(alice))
     assert [(message['id'], message['text'], message['status']) for message in received] == [(first, 'Привет', 'received')]
     assert bob.store.contact(hex_of(alice))['v2'] and bob.store.contact(hex_of(alice))['unread'] == [received[0]['seq']]
-    assert world.carry(bob, alice) == 1 and world.sizes[-1] == 112      # Its receipt already travels compact.
+    # Its receipt already travels compact, and with it Bob's application asks what voice Alice's plays.
+    assert world.carry(bob, alice) == 2 and world.sizes[-2:] == [112, 112]
     assert alice.store.message(first)['status'] == 'recipient_stored'
-    assert alice.store.outbox() == {} and bob.store.outbox() == {} and alice.store.contact(hex_of(bob))['v2']
+    assert bob.store.outbox() == {} and alice.store.contact(hex_of(bob))['v2']
+    # Alice's answer is one small message; after it both know everything and nothing is left to send.
+    assert world.carry(alice, bob) == 1 and world.sizes[-1] == 112 and world.carry(bob, alice) == 0
+    assert alice.store.outbox() == {} and bob.store.outbox() == {}
+    assert alice.capabilities(hex_of(bob))['audio_modes'] == bob.capabilities(hex_of(alice))['audio_modes'] == [7, 8, 9, 16]
+    assert alice.store.contact(hex_of(bob))['modes'] == bob.store.contact(hex_of(alice))['modes'] == [7, 8, 9, 16]
     # The same text again is another message; from now on it is 112 bytes for a node of the first
     # format and 53 for a node that takes short envelopes (47 around six letters).
     second = alice.queue(hex_of(bob), dict(kind='text', text='Привет'))
@@ -81,7 +87,8 @@ def test_first_message_is_readable_by_any_application_then_everything_is_compact
     assert world.sizes[-1] == 55 and alice.store.message(second)['status'] == 'recipient_stored'
     assert [message['id'] for message in bob.store.page(hex_of(alice))] == [first, second]
     kinds = [event['event'] for event in events]
-    assert kinds.count('queued') == 2 and kinds.count('contact') == 1 and 'status' in kinds
+    assert [event['id'] for event in events if event['event'] == 'queued' and 'id' in event] == [first, second]
+    assert kinds.count('contact') == 2 and 'status' in kinds     # It has this core; this is what it plays.
     assert [event['revision'] for event in events] == sorted(event['revision'] for event in events)
     assert alice.wait(0, .01) == alice.revision and alice.wait(alice.revision, .01) == alice.revision
 
@@ -350,6 +357,25 @@ def acknowledge(receiver, result):
     return receiver.radio_control(result['peer'], dict(kind='ack', ids=[bytes.fromhex(result['id'])[:8]]), MTU)
 
 
+def acquaint(nodes):
+    """Carries by radio the small frames in which applications say what they play. Returns their sizes."""
+    sizes, moved = [], True
+    while moved:
+        moved = False
+        for source in nodes:
+            for ident in source.radio_pending(mtu=MTU, max_frames=12, server_ok=True):
+                if source.store.outbox_entry(ident)['content']['kind'] != 'hello':
+                    continue
+                peer, frames = source.radio_frames(ident, MTU)
+                source.radio_sent(ident, wait=30)
+                target = next(core for core in nodes if hex_of(core) == peer)
+                assert len(frames) == 1 and target.radio_receive(frames[0], node=nodes[source]) == dict(
+                    kind='hello', peer=hex_of(source))
+                sizes.append(len(frames[0]))
+                moved = True
+    return sizes
+
+
 def test_radio_carries_what_the_mailbox_cannot_and_gives_up_after_four_attempts(world):
     alice, bob = world.pair()
     ident = alice.queue(hex_of(bob), dict(kind='text', text='Привет по радио'))
@@ -368,7 +394,10 @@ def test_radio_carries_what_the_mailbox_cannot_and_gives_up_after_four_attempts(
     answer = acknowledge(bob, result)
     assert len(answer) == 1 and len(answer[0]) == 38
     assert alice.radio_receive(answer[0], node=0x5678) == dict(kind='ack', peer=hex_of(bob), ids=[ident])
-    assert alice.store.message(ident)['status'] == 'recipient_stored' and alice.store.outbox() == {}
+    assert alice.store.message(ident)['status'] == 'recipient_stored'
+    # Having heard each other, the applications say once what voice they play: one small frame each way.
+    assert acquaint({alice: 0x1234, bob: 0x5678}) == [35, 35]
+    assert alice.store.outbox() == {} and alice.capabilities(hex_of(bob))['audio_modes'] == [7, 8, 9, 16]
     assert bob.radio_receive(frames[0], node=0x1234)['added'] is False
     # Nobody answers: four attempts, each waiting twice as long, and the mailbox still has it.
     silent = alice.queue(hex_of(bob), dict(kind='text', text='повтор'))
@@ -417,7 +446,7 @@ def test_radio_and_mailbox_copies_are_one_message_and_bad_frames_are_ignored(wor
     world.now -= 40 * 86400
     result = bob.radio_receive(alice.radio_frames(late, MTU)[1][0], node=7)
     alice.radio_receive(acknowledge(bob, result)[0], node=8)
-    assert alice.capabilities(hex_of(bob))['files']
+    assert alice.capabilities(hex_of(bob))['files'] and len(acquaint({alice: 7, bob: 8})) == 1
     small = alice.queue(hex_of(bob), dict(kind='file', name='точка.txt', data=b'55.75,37.61', text='мы тут'), radio=True)
     large = alice.queue(hex_of(bob), dict(kind='file', name='фото.jpg', data=os.urandom(20000)), radio=True)
     assert alice.radio_pending(mtu=MTU, max_frames=12, server_ok=True) == [small]

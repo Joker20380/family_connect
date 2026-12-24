@@ -3,7 +3,7 @@
 Roles: ``node`` is the closed relay as it is now; ``node1`` answers like a node
 released before format 2; ``client`` reaches the node through an RNS interface
 of its own; ``routed`` has no interface and hands the mailbox a socket, as the
-applications do.
+applications do. Clients go through ``LocalChat``, the door that applications use.
 """
 import json
 import os
@@ -15,11 +15,11 @@ import time
 
 import RNS
 
+import base64
+
 from messenger.relay import ClosedRelay, Spool
-from messenger.v2.core import Core, CoreError
-from messenger.v2.delivery import Delivery
+from messenger.v2.local import LocalChat, LocalError, contact_card
 from messenger.v2.mailbox import Mailbox, MailboxError, SessionLock
-from messenger.v2.store import Store
 
 role, directory, port, allowfile = sys.argv[1:]
 os.umask(0o077)
@@ -38,7 +38,7 @@ keyfile = root / 'synthetic.key'
 if not keyfile.exists():
     keyfile.write_bytes(os.urandom(32))
 events = []
-relay = spool = core = mailbox = delivery = None
+relay = spool = local = core = mailbox = None
 lock = SessionLock()
 if role in ('node', 'node1'):
     identity_file = root / 'node.identity'
@@ -64,8 +64,9 @@ if role in ('node', 'node1'):
         relay = FirstFormatRelay(identity, FirstFormatSpool(spool), allowed_public=allowed)
     public = identity.get_public_key()
 else:
-    core = Core(Store(root / 'chat', keyfile.read_bytes(), create=True), create_identity=True,
-                audio_modes=(16, 3, 4, 7, 8, 9))
+    # The applications' door to the core; the test made the account beforehand.
+    local = LocalChat(root / 'chat', keyfile.read_bytes(), create=False, audio_modes=(16, 3, 4, 7, 8, 9))
+    core = local._core
     core.subscribe(lambda event: events.append(event))
     public = core.public
 
@@ -108,16 +109,19 @@ for line in sys.stdin:
                               lifetimes=request.get('lifetimes'))
             result = True
         elif op == 'trust':
-            result = core.trust_contact(bytes.fromhex(request['public']))
+            result = local.trust_contact(request['public'], contact_card(request['public'])['fingerprint'])['address']
         elif op == 'queue':
-            content = dict(kind=request.get('kind', 'text'), text=request.get('text', ''))
-            if content['kind'] == 'audio':
-                content.update(audio=bytes.fromhex(request['audio']), audio_mode=request['mode'])
-            if content['kind'] == 'file':
-                content.update(name=request['name'], data=bytes.fromhex(request['data']))
-            if content['kind'] == 'edit':
-                content.update(target=request['target'], revision=request['revision'])
-            result = core.queue(request['peer'], content)
+            kind = request.get('kind', 'text')
+            if kind == 'audio':
+                result = local.queue_radio(request['peer'], base64.b64encode(bytes.fromhex(request['audio'])).decode(),
+                                           request['mode'], True)
+            elif kind == 'file':
+                result = local.queue_file(request['peer'], request['name'],
+                                          base64.b64encode(bytes.fromhex(request['data'])).decode(), request.get('text', ''))
+            elif kind == 'edit':
+                result = local.edit_message(request['peer'], request['target'], request['text'])
+            else:
+                result = local.queue(request['peer'], request['text'])
         elif op == 'exchange':
             result = dict(mailbox.exchange(timeout=request.get('timeout', 12), keep=request.get('keep', False)).__dict__)
         elif op == 'release':
@@ -128,23 +132,26 @@ for line in sys.stdin:
             if result:
                 lock.release()
         elif op == 'delivery':
-            delivery = Delivery(core, mailbox, **request.get('limits', {}))
+            local.attach_carrier(lambda _: mailbox, **request.get('limits', {}))
             result = True
         elif op == 'lifecycle':
-            result = delivery.update(online=request.get('online'), foreground=request.get('foreground'),
-                                     keep=request.get('keep'))
+            result = local.delivery_update(online=request.get('online'), foreground=request.get('foreground'),
+                                           keep=request.get('keep'))
         elif op == 'state':
-            result = delivery.snapshot()
+            result = local.delivery_state()
         elif op == 'close':
-            result = delivery.close()
+            local.close()
+            result = True
         elif op == 'history':
             result = [{name: message.get(name) for name in ('id', 'text', 'status', 'outgoing', 'kind', 'via', 'name',
                                                               'size', 'duration_ms', 'edited')}
-                      for message in core.store.page(request['peer'], limit=request.get('limit', 100))]
+                      for message in local.page(request['peer'], limit=request.get('limit', 100))['messages']]
         elif op == 'body':
-            result = core.store.body(request['id']).hex()
+            message = core.store.message(request['id'])
+            item = local.audio(request['id']) if message['kind'] == 'audio' else local.file(request['id'])
+            result = base64.b64decode(item['audio' if message['kind'] == 'audio' else 'data']).hex()
         elif op == 'contact':
-            result = core.capabilities(request['peer'])
+            result = dict(local.capabilities(request['peer']), v2=core.capabilities(request['peer'])['v2'])
         elif op == 'outbox':
             result = [dict(id=ident, kind=entry['content']['kind'], status=entry['status'])
                       for ident, entry in core.store.outbox().items()]
@@ -156,5 +163,5 @@ for line in sys.stdin:
         else:
             raise ValueError('Unknown fixture operation')
         emit(result)
-    except (MailboxError, CoreError) as error:
+    except (MailboxError, LocalError) as error:
         emit({'error': str(error)})
