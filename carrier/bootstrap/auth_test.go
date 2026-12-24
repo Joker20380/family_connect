@@ -116,12 +116,13 @@ func TestAuthenticatedBusyExchangeReportsChallengeReason(test *testing.T) {
 	if err != nil {
 		test.Fatal("invalid disposable certificate")
 	}
-	identity := roombroker.Identity{Family: credentials.Family, Device: certificate.Subject.SerialNumber}
-	copy(identity.PublicKey[:], certificate.PublicKey.(ed25519.PublicKey))
-	authorize := func(context.Context) (roombroker.Identity, error) { return identity, nil }
+	other := roombroker.Identity{Family: credentials.Family, Device: strings.Repeat("a", 32)}
+	copy(other.PublicKey[:], certificate.PublicKey.(ed25519.PublicKey))
 	var calls atomic.Int32
-	broker, _ := testBroker(test, &calls, nil, "")
-	if _, err := broker.Challenge(ctx, authorize); err != nil {
+	limits := roombroker.DefaultLimits()
+	limits.Outstanding = 1
+	broker, _ := testBroker(test, &calls, nil, "", limits)
+	if _, err := broker.Challenge(ctx, func(context.Context) (roombroker.Identity, error) { return other, nil }); err != nil {
 		test.Fatal(err)
 	}
 	client, server := pair()
@@ -139,7 +140,7 @@ func TestAuthenticatedBusyExchangeReportsChallengeReason(test *testing.T) {
 	<-finished
 	select {
 	case report := <-reports:
-		if report != (ExchangeFailure{Stage: "challenge", Reason: "device_busy"}) {
+		if report != (ExchangeFailure{Stage: "challenge", Reason: "outstanding_limit"}) {
 			test.Fatal("server reason missing", report)
 		}
 	default:

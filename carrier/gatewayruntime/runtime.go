@@ -27,6 +27,8 @@ type Config struct {
 	State                                func(roombroker.State, roombroker.Code)
 	Trace                                func(sessiontrace.Event) bool
 	AdmissionFailure, ExchangeFailure    func(bootstrap.ExchangeFailure)
+	SeedFailure                          func(roombroker.Code)
+	Devices                              int // that may have a session at once, zero for the default
 }
 
 func Run(parent context.Context, options Config, provider roombroker.RoomProvider, connect bootstrap.SeedConnector, starter roombroker.GatewayStarter) error {
@@ -56,7 +58,12 @@ func Run(parent context.Context, options Config, provider roombroker.RoomProvide
 	if err != nil {
 		return err
 	}
-	broker, err := roombroker.New(provider, starter, roombroker.DefaultLimits(), options.State, options.Trace)
+	limits := roombroker.DefaultLimits()
+	if options.Devices != 0 {
+		limits.Outstanding = options.Devices
+	}
+	provider = roombroker.Patient(provider)
+	broker, err := roombroker.New(provider, starter, limits, options.State, options.Trace)
 	if err != nil {
 		return err
 	}
@@ -68,6 +75,8 @@ func Run(parent context.Context, options Config, provider roombroker.RoomProvide
 	defer listener.Close()
 	ctx, cancel := context.WithTimeout(parent, options.Duration)
 	defer cancel()
+	// The devices hear at once that the gateway stops, whatever else takes time.
+	defer context.AfterFunc(ctx, broker.Close)()
 	if options.Observer != "" {
 		closeObserver, err := roombroker.ObservePublication(ctx, options.Observer, options.Profile)
 		if err != nil {
@@ -75,7 +84,8 @@ func Run(parent context.Context, options Config, provider roombroker.RoomProvide
 		}
 		defer closeObserver()
 	}
-	manager := &bootstrap.SeedManager{Event: options.Event, RotateAfter: options.RotateAfter, ContinueRotation: options.ContinueSeedRotation}
+	manager := &bootstrap.SeedManager{Event: options.Event, RotateAfter: options.RotateAfter, ContinueRotation: options.ContinueSeedRotation,
+		Reopen: true, Trouble: options.SeedFailure, Check: func() error { _, err := roombroker.ServerTLS(options.Profile); return err }}
 	if options.Directory != "" {
 		cache := &bootstrap.Cache{Path: options.Directory, Family: credentials.Family, Gateway: credentials.Gateway}
 		manager.Publish = func(directory bootstrap.Directory) error {

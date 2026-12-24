@@ -81,6 +81,14 @@ type Gateway interface {
 	Close() error
 }
 
+// listening is a Gateway that knows when its device was last heard.
+type listening interface{ HeardAt() time.Time }
+
+// silence is how long an active session has heard nothing when its device asks
+// for a new one, for the old to be over. A device that is there says something
+// every second, or every two seconds in packets.
+const silence = 3 * time.Second
+
 type GatewayStarter interface {
 	Start(lifetime, ready context.Context, room Room, setupID string, identity Identity) (Gateway, error)
 }
@@ -89,6 +97,9 @@ type Limits struct {
 	Create, Ready, Unused, Lifetime, Recheck time.Duration
 	Outstanding                              int
 }
+
+// MaxOutstanding bounds how many devices an operator may let in at once.
+const MaxOutstanding = 256
 
 func DefaultLimits() Limits {
 	return Limits{CreationTimeout, 45 * time.Second, 60 * time.Second, 10 * time.Minute, time.Second, 32}
@@ -109,6 +120,7 @@ type setup struct {
 	claimed       bool
 	done          chan struct{}
 	lease         *leaseLifetime
+	gateway       Gateway
 	renewal       uint64
 	lastLease     LeaseReceipt
 	lastRequest   LeaseReceipt
@@ -134,7 +146,7 @@ func New(provider RoomProvider, gateway GatewayStarter, limits Limits, event fun
 	if provider == nil || gateway == nil || limits.Create <= 0 || limits.Create > CreationTimeout ||
 		limits.Ready <= 0 || limits.Ready > time.Minute || limits.Unused <= 0 || limits.Unused > 2*time.Minute ||
 		limits.Lifetime <= 0 || limits.Lifetime > time.Hour || limits.Recheck <= 0 || limits.Recheck > time.Second ||
-		limits.Outstanding < 1 || limits.Outstanding > 32 {
+		limits.Outstanding < 1 || limits.Outstanding > MaxOutstanding {
 		return nil, Code("invalid_limits")
 	}
 	if event == nil {
@@ -203,6 +215,10 @@ func (broker *Broker) Challenge(ctx context.Context, authorize Authorize) (strin
 	return current.id, nil
 }
 
+// ChallengeAfterCleanup is for a device that has just proved who it is. It has
+// one session at a time, so what it has left behind ends first: an introduction
+// that it did not finish, or a session that hears nothing from it any more.
+// While it still speaks in the old session the new one waits.
 func (broker *Broker) ChallengeAfterCleanup(ctx context.Context, authorize Authorize) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
@@ -240,18 +256,18 @@ func (broker *Broker) ChallengeAfterCleanup(ctx context.Context, authorize Autho
 				break
 			}
 		}
-		waitable := pending == nil || pending.state == Active || pending.started && terminal(pending.state)
-		if pending != nil && waitable {
+		if pending != nil {
 			broker.ownershipLocked(ctx, pending, &identity, "wait", "device_busy")
 		}
 		broker.unlock()
-		if !waitable {
-			return "", err
-		}
 		if pending == nil {
 			continue
 		}
-		err = waitForCleanup(ctx, pending.done, broker.limits.Recheck, check)
+		broker.supersede(pending)
+		err = waitForCleanup(ctx, pending.done, broker.limits.Recheck, func(ctx context.Context) (Identity, error) {
+			broker.supersede(pending)
+			return check(ctx)
+		})
 		broker.mu.Lock()
 		broker.ownershipLocked(ctx, pending, &identity, "wait_end", ownershipReason(err))
 		broker.unlock()
@@ -259,6 +275,27 @@ func (broker *Broker) ChallengeAfterCleanup(ctx context.Context, authorize Autho
 			return "", err
 		}
 	}
+}
+
+// supersede ends what a device has left behind and leaves alone what it uses.
+func (broker *Broker) supersede(previous *setup) {
+	broker.mu.Lock()
+	defer broker.unlock()
+	if terminal(previous.state) {
+		return
+	}
+	if previous.state == Active {
+		gateway, ok := previous.gateway.(listening)
+		if !ok {
+			return
+		}
+		if heard := gateway.HeardAt(); heard.IsZero() || time.Since(heard) < silence {
+			return
+		}
+	}
+	previous.state = Cancelled
+	broker.emit(previous, Cancelled, "superseded")
+	previous.cancel()
 }
 
 func waitForCleanup(ctx context.Context, done <-chan struct{}, interval time.Duration, authorize Authorize) error {
@@ -422,7 +459,7 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 		_ = gateway.Close()
 		return Descriptor{}, Code("cancelled")
 	}
-	current.state = Ready
+	current.state, current.gateway = Ready, gateway
 	broker.emit(current, Ready, "")
 	current.deadline = time.Now().Add(broker.limits.Unused)
 	descriptor := Descriptor{Transport: "telemost-webrtc", SetupID: id, JoinURL: room.JoinURL, ExpiresAt: current.deadline, Packets: packets}

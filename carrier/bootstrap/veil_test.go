@@ -206,19 +206,21 @@ func meet(test *testing.T, run func(ctx context.Context, room *meeting, workers 
 }
 
 func TestNewEndsNeverSpeakInTheOpen(test *testing.T) {
-	for name, veiled := range map[string]bool{"while it serves a new device": true, "while it serves an old device": false} {
+	for name, veiled := range map[string]bool{"while it serves new devices": true, "while it serves old devices": false} {
 		test.Run(name, func(test *testing.T) {
 			meet(test, func(ctx context.Context, room *meeting, workers *sync.WaitGroup) {
 				room.gatewayIn(ctx, workers, true, 20*time.Second)
-				first := room.deviceIn(ctx, veiled)
-				if first.err != nil || first.sealed != veiled || first.took >= time.Second {
-					test.Fatalf("first device: %+v", first)
+				for number := range MaxExchanges {
+					served := room.deviceIn(ctx, veiled)
+					if served.err != nil || served.sealed != veiled || served.took >= time.Second {
+						test.Fatalf("device %d: %+v", number, served)
+					}
 				}
-				second := room.deviceIn(ctx, true)
-				if second.err != nil || !second.sealed || second.took < 19*time.Second {
-					test.Fatalf("second device: %+v", second)
+				waited := room.deviceIn(ctx, true)
+				if waited.err != nil || !waited.sealed || waited.took < 19*time.Second {
+					test.Fatalf("the device after them: %+v", waited)
 				}
-				if words := room.openFrom(second.seat); len(words) != 0 {
+				if words := room.openFrom(waited.seat); len(words) != 0 {
 					test.Fatalf("the waiting device spoke in the open %d times", len(words))
 				}
 				if veiled && len(room.open) != 0 {

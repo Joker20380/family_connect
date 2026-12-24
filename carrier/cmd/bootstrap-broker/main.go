@@ -33,9 +33,10 @@ func run() error {
 	duration := flag.Duration("duration", 10*time.Minute, "isolated process/seed lifetime, at most four hours; long windows require compatible clients")
 	export := flag.String("directory-export", "", "optional protected READY seed snapshot for Friends control")
 	publication := flag.String("publication-observer", "", "optional root-private online qualification socket")
+	devices := flag.Int("devices", roombroker.DefaultLimits().Outstanding, "devices that may have a session at once")
 	flag.Parse()
 	host, _, err := net.SplitHostPort(*address)
-	if err != nil || net.ParseIP(host) == nil || *duration <= 0 || *duration > bootstrap.MaxAge ||
+	if err != nil || net.ParseIP(host) == nil || *duration <= 0 || *duration > bootstrap.MaxAge || *devices < 1 || *devices > roombroker.MaxOutstanding ||
 		*export != "" && !filepath.IsAbs(*export) {
 		return roombroker.Code("invalid_options")
 	}
@@ -77,15 +78,21 @@ func run() error {
 		defer output.Unlock()
 		_ = json.NewEncoder(os.Stdout).Encode(map[string]any{"event": "bootstrap_exchange_rejected", "utc": time.Now().UTC(), "stage": failure.Stage, "reason": failure.Reason})
 	}
-	return gatewayruntime.Run(ctx, gatewayruntime.Config{Profile: *path, Listen: *address, Duration: *duration,
-		Directory: *export, Observer: *publication, Event: emit, State: state, Trace: traceSink,
+	seedFailure := func(code roombroker.Code) {
+		output.Lock()
+		defer output.Unlock()
+		_ = json.NewEncoder(os.Stdout).Encode(map[string]any{"event": "bootstrap_seed_unavailable", "utc": time.Now().UTC(), "reason": brokerReason(code)})
+	}
+	return gatewayruntime.Run(ctx, gatewayruntime.Config{Profile: *path, Listen: *address, Duration: *duration, Devices: *devices,
+		Directory: *export, Observer: *publication, Event: emit, State: state, Trace: traceSink, SeedFailure: seedFailure,
 		AdmissionFailure: admissionFailure, ExchangeFailure: exchangeFailure}, provider, bootstrap.TelemostSeed,
 		roombroker.TelemostGateway{CredentialsPath: *path, Event: emit, Diagnostic: diagnostic})
 }
 
 func brokerReason(code roombroker.Code) string {
 	switch code {
-	case "", "cancelled", "lifetime_expired", "authorization_changed", "unused_expired", "gateway_session_failed", "gateway_failed", "gateway_ready_timeout",
+	case "", "cancelled", "superseded", "lifetime_expired",
+		"credentials_rejected", "seed_join_failed", "seed_not_ready", "authorization_changed", "unused_expired", "gateway_session_failed", "gateway_failed", "gateway_ready_timeout",
 		"provider_failure", "provider_response", "provider_cancelled", "provider_timeout", "provider_transport", "provider_request", "provider_bad_request", "provider_unauthorized", "provider_forbidden", "provider_rate_limited", "provider_unavailable", "provider_status", "provider_body", "provider_json", "provider_id", "provider_join_url":
 		return string(code)
 	default:

@@ -65,6 +65,10 @@ const (
 	receiveQueueSize = 64
 )
 
+// VideoSlots is how many other participants a session asks the service to show
+// it, and so the most that it can ever hear at once.
+const VideoSlots = 8
+
 // Mode selects the carrier transport.
 type Mode int
 
@@ -134,6 +138,7 @@ type Stats struct {
 	ApplicationPongs  uint64
 	ApplicationPings  uint64
 	SignalingACKs     uint64
+	HeardAt           time.Time // when the last whole message of others arrived
 }
 
 // Session owns one Telemost conference join and one carrier direction.
@@ -204,6 +209,7 @@ type Session struct {
 	bytesRecv        uint64
 	msgsSent         uint64
 	msgsRecv         uint64
+	heardAt          time.Time
 	setupStarted     time.Time
 	setupDone        time.Time
 	evidence         []Evidence
@@ -234,7 +240,7 @@ func New(ctx context.Context, cfg Config) (*Session, error) {
 	if cfg.Underlay != nil {
 		cfg.HTTPClient = cfg.Underlay.HTTPClient()
 	}
-	if cfg.MaxVideoTracks < 0 || cfg.MaxVideoTracks > 4 {
+	if cfg.MaxVideoTracks < 0 || cfg.MaxVideoTracks > VideoSlots {
 		return nil, errors.New("telemost: invalid track limit")
 	}
 	if !validRoom(cfg.RoomURL) {
@@ -314,6 +320,7 @@ func (s *Session) enqueue(message receiveMessage) {
 	s.statsMu.Lock()
 	s.bytesRecv += uint64(len(message.payload))
 	s.msgsRecv++
+	s.heardAt = time.Now()
 	s.statsMu.Unlock()
 	select {
 	case s.recvQueue <- message:
@@ -535,7 +542,7 @@ func (s *Session) SendAs(ctx context.Context, payload []byte, open bool) error {
 func (s *Session) Stats() Stats {
 	s.statsMu.Lock()
 	bs, br, ms, mr := s.bytesSent, s.bytesRecv, s.msgsSent, s.msgsRecv
-	setupDone := s.setupDone
+	setupDone, heardAt := s.setupDone, s.heardAt
 	evidence := append([]Evidence(nil), s.evidence...)
 	for index := range evidence {
 		evidence[index].ReasonKeywords = append([]string(nil), evidence[index].ReasonKeywords...)
@@ -589,6 +596,7 @@ func (s *Session) Stats() Stats {
 		ApplicationPongs:  applicationPongs,
 		ApplicationPings:  applicationPings,
 		SignalingACKs:     signalingACKs,
+		HeardAt:           heardAt,
 	}
 }
 

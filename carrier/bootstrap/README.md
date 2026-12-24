@@ -72,19 +72,30 @@ multi-seed failover or persistent server restart recovery is claimed.
 `SeedManager` uses the existing `RoomProvider` once to create a separate seed,
 then joins through the existing Telemost VP8 adapter. The directory is published
 only after `Connect` returns READY, and withdrawn on failure/exit/expiry. This is
-not a normal per-device ten-minute broker setup. One seed per process, no pool,
-no provider retries, no promise to delete provider conferences on shutdown.
+not a normal per-device ten-minute broker setup. One published seed per process, no
+pool, no promise to delete provider conferences on shutdown. The gateway asks for two
+rooms at a time and asks a busy service again after 0.5, 1 and 2 seconds.
+
+The connection of the gateway to its seed can be lost without harm to the devices in
+rooms of their own. The gateway goes back into the same room, which the devices know;
+if that is over, it opens and publishes another one, valid no longer than the first.
+It waits 1, 2, 4, 8, 16 and then 30 seconds between attempts, checks its own profile
+before each, and goes on for as long as the seed lives. The first room of a process is
+different: if it cannot be opened, the process ends. Events: `bootstrap_seed_lost`,
+`bootstrap_seed_rejoined`, `bootstrap_seed_ready` for a published room and
+`bootstrap_seed_unavailable` with an allowlisted reason for a failed attempt.
 
 The existing adapter consumes SFU video slots, not authenticated per-device
 connections. **A shared raw ReliableStream is unsafe.** BOOT-1 wraps carrier
 packets in a small `FCB1` envelope: kind, random32-byte client exchange identifier,
-random32-byte server lease identifier, payload. OPEN/ACCEPT select one lease;
+random32-byte server lease identifier, payload. OPEN/ACCEPT select a lease;
 lost OPEN is retried once per second within the admission deadline; ACCEPT
 replies for that same lease are rate-limited to two per second, not new workers.
 client/server DATA directions and both identifiers must match. This is routing,
 not authentication or cryptography. Family TLS provides the security boundary.
-No competing exchange is queued or started. Others boundedly observe
-`seed_busy_or_unavailable` at admission timeout and may explicitly retry later.
+Up to eight leases exist at a time, as many as the gateway can hear participants, each
+with its own exchange. The devices after them are not queued: they repeat OPEN, take the
+next free place, or observe `seed_busy_or_unavailable` at admission timeout.
 
 Since 23 December 2026 the envelope travels under the [veil](../veil/veil.go): the
 conference service sees random bytes instead of `FCB1`, the lease identifiers and
@@ -108,7 +119,7 @@ version sends none and ignores what it receives.
 [Reasons, compatibility and rollout](../../docs/releases/2026-12-23-mesh-privacy.ru.md).
 
 An authenticated exchange waiting for an earlier active setup also ends when its
-Family stream closes; it must not retain the seed slot until the120-second deadline
+Family stream closes; it must not retain its place until the120-second deadline
 after its caller has gone away. This cancellation does not preempt that active setup.
 The client drains secure-stream RESET writes before closing its owned carrier and
 lease reader; all existing admission/authentication deadlines still apply.
@@ -116,17 +127,18 @@ No packet from a different lease enters the admitted byte stream. Malicious SFU
 or participants can still deny service; confidentiality/integrity/authorization
 do not rely on room secrecy. SFU slot selection can cause bounded failure, not a
 claim of safe simultaneous multi-party service. Bootstrap-only track readers are
-capped at four; normal dedicated carrier configuration is unchanged.
+capped at eight, the number of slots that the gateway asks for; normal dedicated
+carrier configuration is unchanged.
 
 ## Authenticated protocol and handoff
 
 1. Lease → existing ReliableStream → existing Family TLS1.3 (no new stack).
 2. `SessionAuthorizer` reuses the control authorizer with the original Family
    ALPN, certificate chain, role, Family, identity, revision, CRL and expiry checks.
-3. `Broker.ChallengeAfterCleanup` waits if this authenticated identity still owns
-   an active/closing dedicated session, then uses the existing `Broker.Challenge`
-   to generate the one-use server setup ID, sent in `HELLO`. The client echoes
-   exactly that ID in `REQUEST_TRANSPORT`.
+3. `Broker.ChallengeAfterCleanup` ends what this authenticated identity has left
+   behind, waits if it still uses an active session, then uses the existing
+   `Broker.Challenge` to generate the one-use server setup ID, sent in `HELLO`. The
+   client echoes exactly that ID in `REQUEST_TRANSPORT`.
 4. Existing `Broker.Create` waits for dedicated gateway READY. `Claim` binds the
    same authenticated identity. Only then `TRANSPORT_READY` carries the descriptor.
 5. Client `BYE`, server `BYE`, final client `BYE`; server permits up to3s final
@@ -149,11 +161,13 @@ pretending that a disconnected receiver's delivery state is knowable.
 
 The cleanup wait is part of the existing120s authenticated exchange budget (or
 the caller's earlier deadline), not an additional timeout or client retry. It
-waits for gateway close and broker slot removal without cancelling the old session.
-The same Family/device/key authorization is rechecked at the broker's existing
-interval and before the new challenge. Revocation, changed identity, cancellation
-and expiry fail closed. Non-active unfinished setup duplicates still reject
-immediately; HTTP challenge semantics and outstanding limits are unchanged.
+waits for gateway close and broker slot removal. A device that changes its network
+comes back while its old session is still there: an unfinished setup of the same
+Family/device/key ends at once, an active one if it has heard nothing for three
+seconds. A session in which the device still speaks is never ended by a new one.
+The same authorization is rechecked at the broker's existing interval and before the
+new challenge. Revocation, changed identity, cancellation and expiry fail closed.
+HTTP challenge semantics and outstanding limits are unchanged.
 `bootstrap_exchange_rejected` logs only UTC, a fixed stage and an allowlisted reason
 on the server; unknown/raw errors become `unknown`. No descriptor, URL, identity,
 key or certificate details are included. The wire still carries only generic ERROR,
@@ -164,21 +178,21 @@ and the existing `bootstrap_exchange_failed` event is retained.
 | Resource | Limit |
 | --- | --- |
 | Directory / seed count / validity | 8192 bytes / 4 (one published) / ≤1h |
-| Active bootstrap exchanges | 1 per single seed/process; no pending queue |
+| Active bootstrap exchanges | 8 per seed; no pending queue |
 | Bootstrap carrier connect / unauthenticated admission | 45s / 30s |
 | Exchange / final BYE drain | 120s / ≤3s |
 | Control request / READY reply | 256 bytes / 4096 bytes |
 | Routing envelope / payload / inbound queue | 69 bytes / 33000 bytes / 16 packets |
-| Bootstrap VP8 readers / cache-prep HTTP sockets | 4 / 8 |
+| Bootstrap VP8 readers / cache-prep HTTP sockets | 8 / 8 |
 | Provider / dedicated READY | 15s / 45s (existing broker) |
-| Dedicated outstanding / per-device | 32 / 1 (existing broker) |
+| Dedicated outstanding / per-device | 32, `-devices` up to 256 / 1 (existing broker) |
 | Dedicated unused / lifetime / auth recheck | 60s / 10min / 1s |
 
 Existing bounded Telemost reassembly and ReliableStream windows remain in force.
 Revocation requires publication of the existing fresh signed CRL/profile; no new
 instantaneous ProductStore-to-gateway revocation distribution is introduced.
-One rejected or timed-out exchange does not spawn a competing exchange while its
-worker is still exiting. Seed shutdown joins owned exchange workers.
+A rejected or timed-out exchange keeps its place until its worker has ended. Seed
+shutdown joins owned exchange workers.
 
 ## Isolated physical acceptance (PASS, 30 September)
 

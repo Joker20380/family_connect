@@ -285,6 +285,7 @@ func (s *Session) readPackets(track vp8PacketReader) {
 			media.BinaryFrames++
 			s.bytesRecv += uint64(len(message))
 			s.msgsRecv++
+			s.heardAt = time.Now()
 		}
 		s.statsMu.Unlock()
 		if message == nil {
