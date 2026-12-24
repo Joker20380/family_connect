@@ -6,12 +6,12 @@ was replaced for it, 5 seconds away; the previous container is kept stopped. The
 messages for a day. No alerts, text only. Next: the link in the footer of the website. Paused HA-02 has to take in the new
 panel image and the bot. [Record and rollback](releases/2026-12-24-telegram-support.md).
 
-**24 December 19:45 UTC — PUBLIC-SITE-20261224: a one-page public website in `site/`, SOURCE only; not hosted anywhere.**
+**24 December 19:45 UTC — PUBLIC-SITE-20261224: a one-page public website in `site/`, published by hand to GitHub Pages.**
 An employee of the project approved the mock-up and asked for the page itself. Plain files without a build, libraries or
 requests to other hosts; it offers the same four files as the invitation page, and `tests/test_site.py` holds the two
 together. Chromium at 1440, 1100, 760, 390 and 360 px matches the mock-up; every control pressed. Not checked: Safari,
-Firefox, a real phone, the download addresses themselves (closed from the development network). It is to live on
-GitHub Pages: the owner turns Pages on, then `Publish website` is run by hand. Before that: a contact for support.
+Firefox, a real phone, the download addresses themselves (closed from the development network). It lives on GitHub Pages,
+which is on since 24 December; each change goes out only by hand with `Publish website`. Support: `@connectfamily_bot`.
 [Page and guide](../site/README.md).
 
 **24 December 17:28UTC — MESH-GATEWAY-MAIN-20261224: NL2 runs the MESH gateway built from `main`; NL1 not yet.**

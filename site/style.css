@@ -285,6 +285,8 @@ a.button:hover { border-color: var(--amber-light); background: var(--amber-light
 .answers summary svg { flex: none; stroke: var(--amber); }
 .answers [open] summary svg { transform: rotate(45deg); }
 .answers p { padding: 0 40px 26px 0; color: #c4ebe1; }
+.answers p a { border-bottom: 1px solid; color: var(--amber); }
+.answers p a:hover { color: var(--amber-light); }
 
 /* ---------- footer ---------- */
 
