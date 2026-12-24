@@ -211,6 +211,11 @@ MVP Auto: `ConnectivityOrchestrator` — pure deterministic policy/tests;
 `RestrictedRecoveryTest` + `ConnectivityOrchestratorTest` cover retry exhaustion,
 one fresh attempt, cleanup/denial/cancellation and owner AUTH race. Unknown causes
 stay terminal; runtime adapter samples evidence once before cleanup.
+`MeshNetworks` и `PhoneNetwork` — сети, где проходит только MESH: там он идёт первым, не дольше 12 часов после
+доказательства; `Knock` — пустое соединение с адресом TCP, по которому `NormalReadiness` решает, сколько ждать молчащий
+режим; `TcpBeside` — вопрос DNS через настоящий модуль TCP рядом с MESH; `ReturnTimes` — когда спрашивать и когда
+возвращаться. Тесты: `MeshFirstTest`, `KnockTest`, `TcpBesideTest`, `ReturnTimesTest`, `MeshNetworksTest`, на эмуляторе
+`TcpBesideRuntimeTest`. [Причина и измерения](../releases/2026-12-24-auto-closed-networks.ru.md).
 `AutomaticConnection` — adapter/lifecycle host на existing ConnectionService worker;
 `AutomaticVpnOwner` — full-route guard и TUN handover в existing TcpVpnService; первый guard без DNS,
 `hold()` закрывает и имена, `attach()` отдаёт этот же интерфейс MESH; прежний интерфейс остаётся открытым до

@@ -12,7 +12,18 @@ import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
 public class AutoRuntimeTest {
  final AwgRuntimeTest helper=new AwgRuntimeTest();final Context context=helper.context;
+ private static boolean reached;
+ /** An emulator sometimes starts with a network that leads nowhere. Until the first answer only that can be the reason. */
  void control(String mode)throws Exception{
+  long until=android.os.SystemClock.elapsedRealtime()+(reached?0:60000);
+  for(boolean switched=false;;switched=true)try{request(mode);reached=true;return;}
+  catch(java.io.IOException unavailable){
+   if(android.os.SystemClock.elapsedRealtime()>=until)throw unavailable;
+   if(!switched)for(String radio:new String[]{"svc wifi disable","svc data disable","svc data enable","svc wifi enable"})helper.shell(radio);
+   Thread.sleep(2000);
+  }
+ }
+ private void request(String mode)throws Exception{
   ConnectivityManager manager=context.getSystemService(ConnectivityManager.class);
   java.io.IOException unavailable=new java.io.IOException("No reachable emulator control network");
   for(Network network:manager.getAllNetworks()){

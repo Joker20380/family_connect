@@ -390,12 +390,19 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'RestrictedTunnelEngine.java': '125f853733f99beaf42728c81382b8e3ae6436d9354855d7ac60df8efabd0668',
         'ServerLoad.java': '2b43a7f4068e7096434c6f07bd10355b812d0ca1b1502ac9bf9b6a64ce87945b',
     }
+    # Auto begins with MESH where only MESH gets through, and goes back to TCP as soon as it passes; source only.
+    reviewed_auto_closed_networks_source_only_20261224 = {
+        'AutomaticConnection.java': 'c6b03a713f68e918fcef5c7e79904cd438fe225fe2890cb61c997f1b4c9f10d0',
+        'ConnectivityOrchestrator.java': '6969b329a2d135e24eab0f76f8f85b45801fb382a818af83b030e1a2e53d00cd',
+        'RestrictedHealthPolicy.java': '81ab1b7d3aa7f7269c119141a9e596f9f44b3c7ca0b4507e60c83cdacf262788',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_second_server_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_interruptions_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_limited_networks_source_only_20261224)
+    reviewed_transfer_source_only_20261222.update(reviewed_auto_closed_networks_source_only_20261224)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)

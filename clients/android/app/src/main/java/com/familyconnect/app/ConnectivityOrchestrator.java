@@ -17,6 +17,10 @@ final class ConnectivityOrchestrator {
     static final long RECOVERY_BACKOFF_MS=30000, MAX_RECOVERY_BACKOFF_MS=120000;
     static final long RECOVERY_COOLDOWN_MS=300000, STABLE_TRAFFIC_MS=120000;
     static final long STALL_MEMORY_MS=600000;
+    /** MESH that goes first has so long: the other modes are still waiting for their turn. */
+    static final long AHEAD_TIMEOUT_MS=60000;
+    /** Android needs a moment between two interfaces, however long the mode before was silent. */
+    static final long NEXT_MODE_MS=500;
     static final String RESTRICTED="restricted";
     static final class Rejected extends Exception {
         final Failure category;
@@ -26,6 +30,11 @@ final class ConnectivityOrchestrator {
             super(category.name());this.category=category;
             this.temporaryBootstrap=category==Failure.BOOTSTRAP_UNAVAILABLE&&temporaryBootstrap;
         }
+    }
+    /** Another mode has answered beside the one that is being opened, so the connection goes on with that one. */
+    static final class Heard extends Exception {
+        final String mode;
+        Heard(String mode) { super("Another mode answers");this.mode=mode; }
     }
     static final class Event {
         final String name,candidate;
@@ -45,6 +54,12 @@ final class ConnectivityOrchestrator {
         long now();
         default long jitter(long maximum) { return 0; }
         default boolean networkAvailable() { return true; }
+        /** The name of the present network of the phone, the same whenever it comes back there, or null. */
+        default String network() { return null; }
+        /** Whether lately nothing but MESH has worked in this network. */
+        default boolean onlyRestricted(String network) { return false; }
+        /** What has just been seen in this network. */
+        default void onlyRestricted(String network,boolean only) {}
         default List<String> configure(List<String> configured,long deadline) throws Exception { return configured; }
         void pause(long millis) throws Exception;
         void open(String candidate,long deadline) throws Exception;
@@ -69,6 +84,9 @@ final class ConnectivityOrchestrator {
     private long healthySince=-1;
     // Modes whose real transfers froze, until the time when they may lead again.
     private final Map<String,Long> stalled=new HashMap<>();
+    // The network where AWG and TCP were last in vain. It says nothing about any other network.
+    private final Map<String,String> silentIn=new HashMap<>();
+    private boolean restrictedAhead;
     ConnectivityOrchestrator(Host host) { this.host=host; }
     State state() { return state; }
     String selected() { return selected; }
@@ -82,7 +100,9 @@ final class ConnectivityOrchestrator {
         ordered.addAll(allowed);ordered.add(RESTRICTED);
         return Collections.unmodifiableList(ordered);
     }
-    private boolean stalledRecently(String candidate) {
+    /** MESH is being opened before the other modes, because lately nothing else has worked in this network. */
+    boolean restrictedAhead() { return restrictedAhead; }
+    boolean stalledRecently(String candidate) {
         Long until=stalled.get(candidate);return until!=null&&host.now()<until;
     }
     /** A mode that recently froze stays available, but only after every other mode. */
@@ -93,7 +113,7 @@ final class ConnectivityOrchestrator {
     }
     void connect(List<String> configured,String preferred,String lastGood) {
         if(state!=State.DISCONNECTED)return;
-        stalled.clear();started=host.now();restorations=0;failedSeries=0;bootstrapRecoveries=0;retryAt=0;requested=true;state=State.CONNECTING;emit("connect_requested",null,null);
+        stalled.clear();silentIn.clear();started=host.now();restorations=0;failedSeries=0;bootstrapRecoveries=0;retryAt=0;requested=true;state=State.CONNECTING;emit("connect_requested",null,null);
         try { candidates=order(host.configure(configured,started+30000),preferred,lastGood);check(started+CONNECT_TIMEOUT_MS); }
         catch(Exception|LinkageError failure) {
             Failure reason=interrupted!=null?interrupted:classify(failure);
@@ -136,6 +156,13 @@ final class ConnectivityOrchestrator {
     void transferRestored() {
         if(state==State.CONNECTED)emit("transfer_restored",selected,null);
     }
+    /** AWG or TCP has answered beside a working MESH session, which is much slower: the connection goes on there. */
+    void heard(String mode) {
+        if(state!=State.CONNECTED||!RESTRICTED.equals(selected)||interrupted!=null||RESTRICTED.equals(mode)||!candidates.contains(mode))return;
+        state=State.RESTORING;started=host.now();restorations=0;
+        emit("restoration_attempted",selected,null);
+        run(true,mode);
+    }
     /** The phone dropped the network under this session; the server is not at fault, so reconnect at once. */
     void networkLost() { restorations=0;lost(Failure.NETWORK); }
     /** Results from the previous network say nothing about this one, so do not wait for them either. */
@@ -160,41 +187,77 @@ final class ConnectivityOrchestrator {
         if(healthySince<0)healthySince=host.now();
         if(host.now()-healthySince>=STABLE_TRAFFIC_MS){restorations=0;failedSeries=0;bootstrapRecoveries=0;}
     }
-    private void run(boolean restoring) {
-        long deadline=started+CONNECT_TIMEOUT_MS;
+    private void run(boolean restoring) { run(restoring,null); }
+    private void run(boolean restoring,String heard) {
+        long deadline=started+CONNECT_TIMEOUT_MS,attempted=host.now();
         Failure last=Failure.TRANSPORT_UNAVAILABLE;
         boolean temporaryBootstrap=false;
-        for(int index=0;index<candidates.size();index++) {
-            String candidate=candidates.get(index);
+        List<String> pass=heard!=null?heardFirst(heard):new ArrayList<>(candidates);
+        boolean ahead=heard==null&&candidates.size()>1&&host.onlyRestricted(host.network());
+        if(ahead)pass.add(0,RESTRICTED);
+        for(int index=0;index<pass.size();index++) {
+            String candidate=pass.get(index),network=null;
+            restrictedAhead=ahead&&index==0;
             try {
                 check(deadline);host.closeCandidate();check(deadline);
                 if(!host.networkAvailable())throw new Rejected(Failure.TRANSPORT_UNAVAILABLE);
-                if(index>0||restoring) {
+                if(index>0||restoring&&heard==null) {
                     emit("fallback",candidate,last);
-                    long until=Math.min(deadline,host.now()+Math.min(4000,1000L<<index));
+                    // A mode that was silent for its whole time has already made the pause for the next one.
+                    long pause=index==0?1000:2000,until=Math.min(deadline,Math.max(attempted+pause,host.now()+Math.min(pause,NEXT_MODE_MS)));
                     while(host.now()<until) { check(deadline);host.pause(Math.min(100,until-host.now())); }
                 }
                 check(deadline);emit("candidate_attempted",candidate,null);
-                long candidateDeadline=Math.min(deadline,host.now()+(RESTRICTED.equals(candidate)?RESTRICTED_TIMEOUT_MS:NORMAL_TIMEOUT_MS));
+                attempted=host.now();network=host.network();
+                long limit=!RESTRICTED.equals(candidate)?NORMAL_TIMEOUT_MS:restrictedAhead?AHEAD_TIMEOUT_MS:RESTRICTED_TIMEOUT_MS;
+                long candidateDeadline=Math.min(deadline,attempted+limit);
                 host.open(candidate,candidateDeadline);check(candidateDeadline);
                 selected=candidate;state=State.CONNECTED;retryAt=0;healthySince=-1;
                 if(!RESTRICTED.equals(candidate))host.remember(candidate);
+                worked(candidate);
                 emit("candidate_succeeded",candidate,null);emit("time_to_connected",candidate,null);
                 if(restoring)emit("restoration_succeeded",candidate,null);
                 return;
             } catch(Exception|LinkageError failure) {
+                if(failure instanceof Heard&&restrictedAhead&&interrupted==null) {
+                    // Nothing is wrong with MESH, and the next mode need not wait: its server has just answered.
+                    heard=((Heard)failure).mode;pass=heardFirst(heard);ahead=false;index=-1;continue;
+                }
                 last=interrupted!=null?interrupted:classify(failure);
                 temporaryBootstrap=interrupted==null&&failure instanceof Rejected&&((Rejected)failure).temporaryBootstrap;
                 emit("candidate_failed",candidate,last);
                 try { host.closeCandidate(); }
                 catch(Exception|LinkageError cleanup) { finish(Failure.INTERNAL,restoring,false,last,classify(cleanup));return; }
                 if(terminal(last)||host.now()>=deadline) { finish(last,restoring,temporaryBootstrap);return; }
+                if(!RESTRICTED.equals(candidate)) {
+                    if(network!=null&&network.equals(host.network()))silentIn.put(candidate,network);
+                    else silentIn.remove(candidate); // The phone had no network or has moved to another one.
+                }
             }
         }
         finish(last,restoring,temporaryBootstrap);
     }
+    /** If the mode that has just answered fails all the same, MESH is still the surest way. */
+    private List<String> heardFirst(String heard) {
+        LinkedHashSet<String> result=new LinkedHashSet<>(List.of(heard,RESTRICTED));
+        result.addAll(candidates);return new ArrayList<>(result);
+    }
+    /** Remembers for the next start where MESH alone gets through, and forgets it as soon as another mode does. */
+    private void worked(String candidate) {
+        String network=host.network();
+        if(!RESTRICTED.equals(candidate)) {
+            silentIn.remove(candidate);
+            if(network!=null)host.onlyRestricted(network,false);
+            return;
+        }
+        if(network==null||restrictedAhead||candidates.size()<2)return; // Nobody has asked the other modes this time.
+        for(String normal:candidates)
+            if(!RESTRICTED.equals(normal)&&!network.equals(silentIn.get(normal))&&!stalledRecently(normal))return;
+        host.onlyRestricted(network,true);
+    }
     static Failure classify(Throwable failure) {
         if(failure instanceof Rejected)return ((Rejected)failure).category;
+        if(failure instanceof Heard)return Failure.TRANSPORT_UNAVAILABLE;
         if(failure instanceof SecurityException)return Failure.AUTH;
         if(failure instanceof IllegalArgumentException)return Failure.CONFIGURATION;
         if(failure instanceof java.io.IOException)return Failure.NETWORK;

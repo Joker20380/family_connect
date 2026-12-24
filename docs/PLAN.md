@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+**AUTO-CLOSED-NETWORKS-20261224 — employee-requested; Auto on Android begins with MESH where only MESH gets through and goes back to TCP; SOURCE only.**
+Dependencies met: MESH starts with kept settings and through either Dutch server (MESH-LIMITED-NETWORKS-20261224). Gate: JVM
+tests, the question to the real TCP server on the emulators, complete `Client builds` PASS. Remaining: a build after 132 by
+the release owner; one check on a phone, twice in a network where only MESH works and once on the way to an open one. Next
+step in source: prepare MESH while AWG and TCP are still silent, which takes the last ten seconds from the first start in
+an unknown network. Rollback is one revert, the servers are not involved.
+[Record](releases/2026-12-24-auto-closed-networks.ru.md).
+
 **MESH-SAME-ROOM-20261224 — employee-requested; a restarted MESH gateway goes back to its earlier shared rooms; SOURCE only.**
 Dependencies met: a gateway that opens a lost room again (MESH-MANY-PHONES-20261224) and an application that begins with
 kept settings (MESH-LIMITED-NETWORKS-20261224). Gate: Go, contract and `fleet` tests, complete `Client builds` PASS.

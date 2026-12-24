@@ -20,6 +20,20 @@ public class RestrictedHealthPolicyTest {
         assertFalse(policy.observe(false,sample(100,70000)).recover);
         assertTrue(policy.observe(false,sample(100,105000)).recover);
     }
+    @Test public void quietMomentIsOneWithoutRealTraffic(){
+        long rate=RestrictedHealthPolicy.QUIET_BYTES_PER_SECOND;
+        assertTrue(RestrictedHealthPolicy.quiet(sample(100,0),sample(100,5000)));
+        // Both directions count together, and the sample here has the same number in each.
+        assertTrue(RestrictedHealthPolicy.quiet(sample(100,0),sample(100+rate*5/2-1,5000)));
+        assertFalse(RestrictedHealthPolicy.quiet(sample(100,0),sample(100+rate*5/2,5000)));
+        assertFalse(RestrictedHealthPolicy.quiet(sample(0,0),new RestrictedHealthPolicy.Sample(SESSION,rate*5,0,5000)));
+        assertFalse(RestrictedHealthPolicy.quiet(sample(0,0),new RestrictedHealthPolicy.Sample(SESSION,0,rate*5,5000)));
+    }
+    @Test public void withoutTwoMomentsOfOneSessionNothingIsQuiet(){
+        assertFalse(RestrictedHealthPolicy.quiet(null,sample(100,5000)));assertFalse(RestrictedHealthPolicy.quiet(sample(100,0),null));
+        assertFalse(RestrictedHealthPolicy.quiet(sample(100,5000),sample(100,5000)));
+        assertFalse(RestrictedHealthPolicy.quiet(sample(100,0),new RestrictedHealthPolicy.Sample("b".repeat(64),100,100,5000)));
+    }
     @Test public void transmitAloneIsNotDelivery(){
         RestrictedHealthPolicy policy=new RestrictedHealthPolicy();policy.begin(sample(100,0));
         for(int index=1;index<=3;index++){

@@ -40,6 +40,14 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     private long candidateStarted;
     private boolean candidateFailureRecorded;
     private Boolean restrictedDns;
+    private final TcpBeside beside=new TcpBeside();
+    private final ReturnTimes returnTimes=new ReturnTimes();
+    private RestrictedHealthPolicy.Sample traffic;
+    /** While MESH is only being opened, an answer of TCP ends that. Later the return has a time of its own. */
+    private volatile boolean meshOpening;
+    private Knock knock;
+    /** A changed network was no good for AWG and TCP earlier, so the first silence is enough now. */
+    private boolean doubtful;
     private volatile ConnectionAttempts.Actor diagnosticActor=ConnectionAttempts.Actor.UNKNOWN;
     void stopActor(ConnectionAttempts.Actor actor){if(actor!=ConnectionAttempts.Actor.UNKNOWN)diagnosticActor=actor;}
     AutomaticConnection observed(String attempt){diagnosticAttempt=attempt;return this;}
@@ -72,6 +80,19 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         return false;
     }
     public void pause(long millis) throws InterruptedException { Thread.sleep(millis); }
+    private android.content.SharedPreferences hints() { return context.getSharedPreferences("connectivity",Context.MODE_PRIVATE); }
+    private MeshNetworks meshNetworks() { return MeshNetworks.decode(hints().getString("mesh_networks",null)); }
+    public String network() {
+        try { return restrictedOnly?null:PhoneNetwork.name(context); }
+        catch(RuntimeException unavailable) { return null; } // A phone that does not tell it keeps the usual order.
+    }
+    public boolean onlyRestricted(String network) { return meshNetworks().holds(network,System.currentTimeMillis()); }
+    public void onlyRestricted(String network,boolean only) {
+        MeshNetworks known=meshNetworks();
+        if(only)known.add(network,System.currentTimeMillis(),orchestrator.stalledRecently(Transport.TCP.id));
+        else if(!known.remove(network))return;
+        hints().edit().putString("mesh_networks",known.encode()).apply();
+    }
     public List<String> configure(List<String> ignored,long deadline) throws Exception {
         orchestrator.check(deadline);starting=false;
         owner.open(()->{diagnosticActor=ConnectionAttempts.Actor.SYSTEM;interrupt(ConnectivityOrchestrator.Failure.AUTH);});ownerOpen=true;
@@ -95,12 +116,14 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         orchestrator.check(deadline);ConnectionService.activeTransport=id;
         if(ConnectivityOrchestrator.RESTRICTED.equals(id)) {
             if(!GatewayPicker.meshSupported(country))throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE);
-            meshServers().open(deadline);ConnectionService.vpnSource="10.79.0.2";restrictedDns=null;
+            owner.hold();openMesh(deadline);ConnectionService.vpnSource="10.79.0.2";restrictedDns=null;
         } else {
-            uses(country);
+            uses(country);beside.end();
             if(debug&&context.getSharedPreferences("orchestrator-diagnostic",Context.MODE_PRIVATE).getBoolean("deny_"+id,false))
                 throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE);
             Transport transport=Transport.parse(id);
+            if(knock==null||!knock.recent())knock=knock();
+            final Knock knocked=knock;
             AutomaticNormalEngine normal=new AutomaticNormalEngine(context,owner,transport);
             candidate=normal;normal.up(profiles.get(transport));ConnectionService.vpnSource=normal.source;
             engineReady(id);
@@ -113,6 +136,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
                 public boolean dns(long until){boolean good=health.check(normal.source,until);Diagnostics.dns(context,good);return good;}
                 public boolean handshake(){return normal.handshakeConfirmed();}
                 public boolean handshakeNeedsDns(){return transport==Transport.TCP;}
+                public long patience(){return knocked==null?Long.MAX_VALUE:knocked.patience(transport==Transport.TCP);}
                 public void dnsStarted(){Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.DNS,id,ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,0);}
                 public void dnsResult(boolean good,long duration){Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.DNS,id,good?ConnectionAttempts.Result.OK:ConnectionAttempts.Result.FAILED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,duration);}
                 public void accepted(long duration){Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.HANDSHAKE,id,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,duration,normal.normalStats());}
@@ -127,7 +151,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
                 throw unavailable;
             }
         }
-        orchestrator.check(deadline);unhealthy=0;nextHealth=0;restrictedHealth=new RestrictedHealthPolicy();
+        orchestrator.check(deadline);unhealthy=0;doubtful=false;nextHealth=0;restrictedHealth=new RestrictedHealthPolicy();
         transferWarning=false;
         if(health==null)health=new VpnHealth(context,applicationUsesVpn?null:candidate::probeDns);
         owner.answerWaiting(candidate::probeDns);
@@ -137,6 +161,58 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         interrupted=reason;orchestrator.interrupt(reason);
         VpnHealth probe=health;if(probe!=null)probe.cancel();
         FriendsAccessAndroid pending=access;if(pending!=null)pending.cancel();
+        beside.cancel();
+    }
+    /** Connection worker. Where MESH goes first, TCP is asked at the same time, in case the network has changed its mind. */
+    private void openMesh(long deadline) throws Exception {
+        boolean asked=orchestrator.restrictedAhead()&&returnTimes.worth(now())&&askTcp();
+        meshOpening=true;
+        try { meshServers().open(deadline); }
+        catch(Exception|LinkageError failure) {
+            if(asked&&interrupted==null&&beside.answered()) { returnTimes.returned(now());throw new ConnectivityOrchestrator.Heard(Transport.TCP.id); }
+            throw failure;
+        }
+        finally { meshOpening=false; }
+        returnTimes.begin(now(),asked);traffic=null;
+    }
+    /** False where the answer would be worth nothing: there are no settings of TCP, or it has frozen in this network. */
+    private boolean askTcp() throws Exception {
+        String profile=profiles.get(Transport.TCP);
+        if(profile==null||meshNetworks().freezes(network(),System.currentTimeMillis())
+            ||debug&&context.getSharedPreferences("orchestrator-diagnostic",Context.MODE_PRIVATE).getBoolean("deny_tcp",false))return false;
+        beside.ask(TcpBeside.through(context,owner.service(),ProfileValidator.validate(profile,Transport.TCP),now()+TcpBeside.BUDGET_MS));return true;
+    }
+    /** MESH is the slowest of the modes, so it gives way as soon as TCP passes again. */
+    private void returnToTcp(RestrictedHealthPolicy.Sample sample) {
+        boolean quiet=RestrictedHealthPolicy.quiet(traffic,sample);traffic=sample;
+        try {
+            if(beside.answered()) { beside.end();returnTimes.returned(now());orchestrator.heard(Transport.TCP.id); }
+            else if(beside.finished()) { beside.end();returnTimes.silent(now()); }
+            else if(!beside.asking()&&returnTimes.due(now(),quiet)&&!askTcp())returnTimes.silent(now());
+        } catch(Exception unavailable) { returnTimes.silent(now()); } // MESH goes on.
+    }
+    /** Null where the address of TCP cannot be tried this way. */
+    private Knock knock() {
+        String profile=profiles.get(Transport.TCP);
+        if(profile==null)return null;
+        try {
+            Map<String,String> address=TcpProfile.parse(profile);
+            if(TcpProfile.isQuic(address))return null;
+            java.net.InetSocketAddress server=new java.net.InetSocketAddress(java.net.InetAddress.getByName(address.get("server")),Integer.parseInt(address.get("port")));
+            TcpVpnService service=owner.service();
+            return new Knock(new Knock.Door() {
+                private volatile java.net.Socket current;
+                public void open(int timeoutMs) throws java.io.IOException {
+                    try(java.net.Socket socket=new java.net.Socket()) {
+                        current=socket;
+                        socket.bind(new java.net.InetSocketAddress(0)); // Only a bound socket exists and can be taken out of the VPN.
+                        if(!service.protect(socket))throw new java.io.IOException("Knock refused");
+                        socket.connect(server,timeoutMs);
+                    }
+                }
+                public void close() throws java.io.IOException { java.net.Socket last=current;if(last!=null)last.close(); }
+            },this::now,TcpBeside.EXECUTOR);
+        } catch(Exception unusable) { return null; }
     }
     private MeshServers meshServers() {
         if(mesh!=null)return mesh;
@@ -148,7 +224,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             public void check(long deadline)throws Exception{orchestrator.check(deadline);}
             public void open(String server,long deadline,long patience)throws Exception{
                 owner.refreshUnderlay();
-                RestrictedTunnelEngine restricted=new RestrictedTunnelEngine(context,()->interrupted!=null,up->{},owner,deadline,server);
+                RestrictedTunnelEngine restricted=new RestrictedTunnelEngine(context,()->interrupted!=null||meshOpening&&beside.answered(),up->{},owner,deadline,server);
                 candidate=restricted;
                 try{restricted.observed(diagnosticAttempt).answeredWithin(patience).up("");}
                 catch(Exception|LinkageError failure){candidateFailureRecorded=true;throw failure;}
@@ -189,9 +265,9 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     /** Connection worker: AWG and TCP continue on the new network, MESH only if its own one is gone. */
     void networkChanged(boolean available) {
         if(!available||interrupted!=null)return;
-        orchestrator.networkChanged();
+        orchestrator.networkChanged();returnTimes.networkChanged(now());
         if(orchestrator.state()==ConnectivityOrchestrator.State.CONNECTED&&candidate instanceof AutomaticNormalEngine) {
-            networkNote(orchestrator.selected());unhealthy=0;candidate.networkChanged();
+            networkNote(orchestrator.selected());unhealthy=0;doubtful=onlyRestricted(network());candidate.networkChanged();
         }
         poll();
     }
@@ -234,15 +310,16 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
                 RestrictedHealthPolicy.Decision decision=restrictedHealth.observe(good,restricted.healthSample());
                 if(!good&&decision.progress)Diagnostics.dnsProgress(context);
                 orchestrator.trafficHealthy(good||decision.progress);
-                if(decision.recover){if(mesh!=null)mesh.carriesNothing();orchestrator.lost(ConnectivityOrchestrator.Failure.NETWORK);}
+                if(decision.recover){if(mesh!=null)mesh.carriesNothing();orchestrator.lost(ConnectivityOrchestrator.Failure.NETWORK);return;}
             }
+            returnToTcp(restricted.healthSample());
         } else if(active instanceof AutomaticNormalEngine) {
             boolean good=health.check(((AutomaticNormalEngine)active).source);
             Diagnostics.dns(context,good);
             orchestrator.trafficHealthy(good);
             if(interrupted!=null)orchestrator.lost(interrupted);
-            else if(good)unhealthy=0;
-            else if(++unhealthy>=2)orchestrator.lost(ConnectivityOrchestrator.Failure.NETWORK);
+            else if(good){unhealthy=0;if(doubtful){doubtful=false;onlyRestricted(network(),false);}}
+            else if(++unhealthy>=(doubtful?1:2))orchestrator.lost(ConnectivityOrchestrator.Failure.NETWORK);
         }
     }
     boolean connected() { return orchestrator.state()==ConnectivityOrchestrator.State.CONNECTED; }
@@ -262,7 +339,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         } else if(starting)starting=false; // The first of AWG and TCP comes next, with an interface of its own.
         else owner.hold();
     }
-    public void release() throws Exception { FriendsAccessAndroid request=access;if(request!=null)request.cancel();access=null;owner.close();ownerOpen=false;profiles.clear(); }
+    public void release() throws Exception { FriendsAccessAndroid request=access;if(request!=null)request.cancel();access=null;Knock last=knock;if(last!=null)last.close();beside.end();owner.close();ownerOpen=false;profiles.clear(); }
     public void down() throws Exception {
         orchestrator.disconnect();
         if(ownerOpen)throw new IllegalStateException("Owner cleanup required");
