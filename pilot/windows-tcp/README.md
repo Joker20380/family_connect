@@ -38,3 +38,11 @@ verify3 IPv4 +3 IPv6 HTTP requests, OS resolver through NRPT/UDP and foreign-SID
 a fifth cancels startup. All verify no child/TUN/routes/journal and unchanged host network
 settings. The test account is created/deleted by Windows APIs without a shell password.
 The compile-time test mode is absent from the normal client and cannot be selected by IPC.
+
+The HTTP/2 and HTTP/3 part of the session check signs its own version 3 profiles. They name
+the two server addresses of the client's country table, only so that the country a session
+reports can be checked; SessionHost sends its engine to 127.0.0.1 whatever a profile says,
+so nothing connects to those addresses. A local relay in front of the VLESS server lets
+the check take the path of the HTTP/3 profile away and give it back: a session that worked
+over HTTP/3 must return to HTTP/3 after one attempt that carried nothing, and go on over
+HTTP/2 after two.

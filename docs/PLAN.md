@@ -14,8 +14,10 @@ release or installed gate is claimed. This delivers the VPN part of W01 for MESH
 for P1, the D05 provider model and the chat endpoint, and W02 Auto is untouched.
 Remaining: the owner's decision on review findings 6 and 7 in the record; a check on a real Windows computer (window, MESH to a gateway from an
 authorized device, disconnect, sleep, network change); the approved 0.2.17 release (main CI, artifact check,
-publication, catalog 13); the HTTP/2 and HTTP/3 server side, shared with the other platforms and not started;
-a new worker acceptance if its exit on a refused dial is to be fixed.
+publication, catalog 13), ON HOLD (word of 23 December 23:55 UTC) until the owner lifts it; the HTTP/2 and HTTP/3 server
+side, shared with the other platforms and not started; a new worker acceptance if its exit on a refused dial is to be fixed.
+Follow-up `85227118` (24 December): a MESH session lost while its routes are set is retried, and review fixes 4, 5 and 8
+have tests; Windows CI on that source is in the record.
 [Record](releases/2026-12-23-windows-http-mesh.ru.md).
 
 **PANEL-ANALYTICS-20261223 — owner-selected; INSTALLED on the owner laptop.**

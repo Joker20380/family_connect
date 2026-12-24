@@ -98,7 +98,8 @@ internal static class ChoiceTests
         foreach (var code in new[] {
             "DEADLINE", "NETWORK_TIMEOUT", "NETWORK_ERROR", "EOF", "IO_CLOSED", "RELIABLE_CLOSED", "REMOTE_RESET",
             "RELIABLE_EXHAUSTED", "WORKER_EXITED", "UNDERLAY_UNAVAILABLE", "UNDERLAY_CHANGED", "HEALTH_UNAVAILABLE",
-            "CHALLENGE_TIMEOUT", "CHALLENGE_TEMPORARY_SERVER_FAILURE", "FETCH_TEMPORARY_SERVER_FAILURE", "FETCH_NETWORK_FAILURE" })
+            "CHALLENGE_TIMEOUT", "CHALLENGE_TEMPORARY_SERVER_FAILURE", "FETCH_TEMPORARY_SERVER_FAILURE", "FETCH_NETWORK_FAILURE",
+            "ROUTING_INTERRUPTED" })
         {
             Check(MeshSupervisor.IsTransient(code), code + " is a reason the session retries");
             foreach (bool russian in new[] { true, false })
