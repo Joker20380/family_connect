@@ -155,9 +155,9 @@ blocked, Auto begins MESH only after about 30 seconds, because each of them is t
 Depends on MESH-PRIVACY-20261223, whose sealed rooms carry the agreement. Next, each with its own gate and owner
 decision: `mesh-speed` on a gateway host against the real service, which chooses the variant; a gateway build with
 re-pinned sources on one node and an application build; `mesh-packets` for one test device, then for all. The
-diagnostics server must accept the profile `WIDE` before an application sends it. Rollback is removing the file. Then,
-as a separate change, several videos at once for one phone, because the service limits each video. [Causes, figures,
-switch and rollback](releases/2026-12-24-mesh-packets.ru.md).
+diagnostics server needs no change. Rollback is removing the file. Then, as a separate change, several videos at once
+for one phone, because the service limits each video. [Causes, figures, switch and
+rollback](releases/2026-12-24-mesh-packets.ru.md).
 
 **MESH-PRIVACY-20261223 — employee-requested; names and service data of MESH hidden from the conference service; SOURCE_CHECKPOINT, rollout NOT_STARTED.**
 Next, each with its own gate and owner decision: review; the gateway and `cold-provision-entry` with

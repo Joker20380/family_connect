@@ -17,6 +17,14 @@ public class SupportSnapshotTest {
         JsonObject metrics=SupportSnapshot.project(ring,98,1).getAsJsonObject("metrics");
         for(String key:new String[]{"protocol_errors","retry_bytes","received_bytes","sent_bytes","session_tag"})assertFalse(metrics.has(key));
     }
+    /** The server refuses a report with a name that it does not know. */
+    @Test public void singlePacketsAreKnownByTheirWindow(){
+        JsonObject ring=JsonParser.parseString("{\"restricted_session\":{\"mux_profile\":\"WIDE\",\"mux_window\":262144,\"paths\":[{\"kbit\":1500}]}}").getAsJsonObject();
+        JsonObject metrics=SupportSnapshot.project(ring,133,1).getAsJsonObject("metrics");
+        assertEquals("UNKNOWN",metrics.get("mux_profile").getAsString());
+        assertEquals(262144,metrics.get("mux_window").getAsInt());
+        assertFalse(metrics.has("paths"));
+    }
     @Test public void usbPermissionExpiresAndCannotBeGrantedByCaller(){
         SupportAccess access=new SupportAccess();assertFalse(access.allows(2000,1));access.enable(100);
         assertTrue(access.allows(2000,101));assertFalse(access.allows(10001,101));assertFalse(access.allows(0,101));

@@ -381,6 +381,10 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     reviewed_seed_room_source_only_20261223 = {
         'RestrictedStartup.java': '69dfc182c49065b3a21fff87f8caeef5e2814cf1c0dd62527f371ca8d05a51df',
     }
+    # What each lane of single packets has measured, in the exported record; source only.
+    reviewed_single_packets_source_only_20261224 = {
+        'SpeedReceipt.java': '9f6c0bb4452d2e2fd3200ce30d11fc6bc0f05be8bcef7a90c57fcea975492c27',
+    }
     reviewed_handlers = {**reviewed_ui109, **reviewed_gateway_selection, **reviewed_android81,
                          **reviewed_gateway_readiness, **reviewed_slow_link_recovery,
                          **reviewed_idle_ack_recovery, **reviewed_signaling_read_diagnostics,
@@ -391,7 +395,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_underlay_source_only_20261222, **reviewed_reliability_source_only_20261222,
                          **reviewed_transfer_source_only_20261222,
                          **reviewed_http_tunnel_source_only_20261223,
-                         **reviewed_seed_room_source_only_20261223}
+                         **reviewed_seed_room_source_only_20261223,
+                         **reviewed_single_packets_source_only_20261224}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',
