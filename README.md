@@ -103,7 +103,7 @@ and [Linux packaging](docs/linux-appimage-deb.ru.md). Windows 0.2.12 and earlier
 need one manual transition before using the independent update catalog.
 
 Windows 0.2.17 with HTTP/2, HTTP/3 and MESH modes was released on 24 December after Windows CI; the new modes
-have not yet run against a production gateway or on a real computer. The invitation page still offers 0.2.16.
+have not yet run against a production gateway or on a real computer. The invitation page offers it too.
 [Checks and limits](docs/releases/2026-12-23-windows-http-mesh.ru.md).
 
 Desktop feature parity with Android messaging is not claimed. Android screen-off
