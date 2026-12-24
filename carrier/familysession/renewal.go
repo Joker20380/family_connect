@@ -13,6 +13,7 @@ import (
 	"encoding/pem"
 	"errors"
 	"io"
+	"os"
 	"time"
 )
 
@@ -208,19 +209,27 @@ func securityBound(expiry, bound time.Time) time.Time {
 	return minTime(expiry, bound)
 }
 
-func (session *Session) beginSecurityIO(ctx context.Context, write bool) bool {
+// beginSecurityIO bounds the reading or writing that follows by the certificates
+// and the caller. A session that is over says why: nobody refuses it.
+func (session *Session) beginSecurityIO(ctx context.Context, write bool) error {
 	session.securityMu.Lock()
 	defer session.securityMu.Unlock()
-	if ctx.Err() != nil || !session.securityAlive() {
-		return false
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	if !session.securityAlive() {
+		if !time.Now().Before(session.expiry) {
+			return os.ErrDeadlineExceeded
+		}
+		return io.ErrClosedPipe
 	}
 	bound, _ := ctx.Deadline()
 	if write {
 		session.writeBound = bound
-		return session.connection.SetWriteDeadline(securityBound(session.expiry, bound)) == nil
+		return session.connection.SetWriteDeadline(securityBound(session.expiry, bound))
 	}
 	session.readBound = bound
-	return session.connection.SetReadDeadline(securityBound(session.expiry, bound)) == nil
+	return session.connection.SetReadDeadline(securityBound(session.expiry, bound))
 }
 
 func (session *Session) endSecurityIO(write bool) {

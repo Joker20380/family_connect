@@ -3,6 +3,7 @@ package com.familyconnect.app;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.Collections;
+import java.util.List;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static com.familyconnect.app.ConnectivityOrchestrator.*;
@@ -31,39 +32,61 @@ public class AuthenticatedBootstrapRecoveryTest {
     private static boolean recoverable(JsonObject value) {
         return RestrictedRecovery.bootstrapRetryable(4,3,false,false,snapshot(value));
     }
-    @Test public void correlatedAuthenticatedHelloCloseIsEligibleForExistingBoundedRecovery() {
+    private static JsonObject failed(String stage,String cause) {
+        JsonObject value=startup();value.addProperty("stage",stage);value.addProperty("cause",cause);
+        value.getAsJsonObject("observation").addProperty("error_category",cause);return value;
+    }
+    private static final List<String> ENTERING=List.of("SEED_CONNECT","SEED_ADMISSION","DEDICATED_CONNECT");
+    private static final List<String> TALKING=List.of("SEED_READ","FAMILY_AUTH","HELLO_RECEIVE","REQUEST_SEND","DESCRIPTOR_RECEIVE","BYE_SEND","BYE_RECEIVE","DEDICATED_AUTH","DEDICATED_BIND");
+    private static final List<String> OWN=List.of("STARTUP","OWNERSHIP_DRAIN","PROFILE","DIRECTORY","SEED_CREATE","DESCRIPTOR_VALIDATE","DEDICATED_CREATE","DEDICATED_MUX","CONTROL_REFRESH","UNKNOWN","");
+    private static final List<String> CUT=List.of("DEADLINE","IO_DEADLINE","TIMEOUT_UNQUALIFIED","CLOSED_PIPE","EOF","CARRIER_CLOSED","EXCHANGE_CLOSED");
+    private static final List<String> REFUSED=List.of("NONE","CANCELLED","CERTIFICATE_TIME_INVALID","CERTIFICATE_INVALID","CERTIFICATE_AUTHORITY","CERTIFICATE_HOSTNAME","PROTOCOL_REJECTED","CREDENTIALS_REJECTED","DESCRIPTOR_REJECTED");
+
+    @Test public void aStartThatWasCutOffIsRepeatedAtEveryStepBetweenThePhoneAndTheServer() {
+        for(String cause:CUT) {
+            for(String stage:ENTERING)assertTrue(stage+" "+cause,recoverable(failed(stage,cause)));
+            for(String stage:TALKING)assertTrue(stage+" "+cause,recoverable(failed(stage,cause)));
+            for(String stage:OWN)assertFalse(stage+" "+cause,recoverable(failed(stage,cause)));
+        }
+        for(List<String> stages:List.of(ENTERING,TALKING,OWN))for(String stage:stages)
+            assertEquals("the room was offered too long ago","DESCRIPTOR_VALIDATE".equals(stage),recoverable(failed(stage,"DESCRIPTOR_EXPIRED")));
+    }
+    @Test public void refusalsStayFinalEverywhere() {
+        for(String cause:REFUSED)for(List<String> stages:List.of(ENTERING,TALKING,OWN))for(String stage:stages)
+            assertFalse(stage+" "+cause,recoverable(failed(stage,cause)));
+    }
+    @Test public void anUnknownErrorCanOnlyBeARefusalOnceTheTwoEndsTalk() {
+        for(String cause:List.of("UNKNOWN","PROVIDER_API","A_CAUSE_OF_A_LATER_VERSION")) {
+            for(String stage:ENTERING)assertTrue(stage+" "+cause,recoverable(failed(stage,cause)));
+            for(String stage:TALKING)assertFalse(stage+" "+cause,recoverable(failed(stage,cause)));
+            for(String stage:OWN)assertFalse(stage+" "+cause,recoverable(failed(stage,cause)));
+        }
+    }
+    @Test public void aStartThatUsedUpItsTimeIsRepeatedWhereverItStood() {
+        for(String stage:TALKING) {
+            JsonObject value=failed(stage,"CANCELLED");value.addProperty("status","CANCELLED");
+            value.getAsJsonObject("observation").addProperty("context_state","CANCELLED");
+            value.getAsJsonObject("observation").addProperty("stop_at_observation","STARTUP_BUDGET");
+            assertFalse(recoverable(value));
+            value.getAsJsonObject("local_stop").addProperty("source","STARTUP_BUDGET");assertTrue(stage,recoverable(value));
+            value.addProperty("complete",false);assertFalse("it is not over yet",recoverable(value));
+        }
+    }
+    @Test public void aStopByThePersonIsNotRepeated() {
         assertTrue(recoverable(startup()));
-    }
-    @Test public void missingConflictingAndDroppedAuthenticationFactsAreNotRecoverable() {
-        JsonObject value=startup();value.remove("bootstrap_exchanges");assertFalse(recoverable(value));
-        value=startup();value.getAsJsonArray("bootstrap_exchanges").get(0).getAsJsonObject().addProperty("family_authenticated",false);assertFalse(recoverable(value));
-        value=startup();value.getAsJsonArray("bootstrap_exchanges").get(0).getAsJsonObject().addProperty("bootstrap_exchange_tag","b".repeat(64));assertFalse(recoverable(value));
-        value=startup();value.getAsJsonArray("bootstrap_exchanges").add(value.getAsJsonArray("bootstrap_exchanges").get(0).deepCopy());assertFalse(recoverable(value));
-        value=startup();value.addProperty("bootstrap_exchanges_dropped",1);assertFalse(recoverable(value));
-        value=startup();value.getAsJsonObject("observation").remove("bootstrap_exchange_tag");assertFalse(recoverable(value));
-    }
-    @Test public void securityProtocolTimeoutAndLaterExchangeFailuresStayTerminal() {
-        for(String cause:new String[]{"CERTIFICATE_AUTHORITY","CERTIFICATE_INVALID","CREDENTIALS_REJECTED","PROTOCOL_REJECTED","DEADLINE","IO_DEADLINE","EOF","UNKNOWN"}) {
-            JsonObject value=startup();value.addProperty("cause",cause);value.getAsJsonObject("observation").addProperty("error_category",cause);
-            assertFalse(cause,recoverable(value));
-        }
-        for(String stage:new String[]{"FAMILY_AUTH","REQUEST_SEND","DESCRIPTOR_RECEIVE","DESCRIPTOR_VALIDATE","DEDICATED_AUTH"}) {
-            JsonObject value=startup();value.addProperty("stage",stage);assertFalse(stage,recoverable(value));
-        }
         String raw=snapshot(startup());
         assertFalse(RestrictedRecovery.bootstrapRetryable(4,3,false,true,raw));
         assertFalse(RestrictedRecovery.bootstrapRetryable(4,3,true,false,raw));
-        assertFalse(RestrictedRecovery.bootstrapRetryable(5,3,false,false,raw));
+        assertFalse("the report of another start",RestrictedRecovery.bootstrapRetryable(5,3,false,false,raw));
         assertFalse(RestrictedRecovery.bootstrapRetryable(4,5,false,false,raw));
-    }
-    @Test public void cancellationCleanupAndContextMustNotBeReclassified() {
-        for(String context:new String[]{"DEADLINE","CANCELLED","UNKNOWN"}) {
+        for(String context:new String[]{"CANCELLED","UNKNOWN"}) {
             JsonObject value=startup();value.getAsJsonObject("observation").addProperty("context_state",context);assertFalse(recoverable(value));
         }
-        JsonObject value=startup();value.getAsJsonObject("observation").addProperty("point","STARTUP_CALLER");assertFalse(recoverable(value));
-        value=startup();value.getAsJsonObject("observation").addProperty("stop_at_observation","CONNECT_CANCEL");assertFalse(recoverable(value));
-        value=startup();value.getAsJsonObject("local_stop").addProperty("elapsed_ms",14938);assertFalse(recoverable(value));
+        JsonObject value=startup();value.getAsJsonObject("observation").addProperty("stop_at_observation","CONNECT_CANCEL");assertFalse(recoverable(value));
+        value=startup();value.getAsJsonObject("local_stop").addProperty("source","CONNECT_CANCEL");assertFalse(recoverable(value));
+        value=startup();value.getAsJsonObject("local_stop").addProperty("elapsed_ms",14938);assertFalse("the stop came first",recoverable(value));
         value=startup();value.addProperty("complete",false);assertFalse(recoverable(value));
+        value=startup();value.getAsJsonObject("observation").addProperty("error_category","PROTOCOL_REJECTED");assertFalse("two different causes",recoverable(value));
     }
     private static final class ProbeHost implements Host {
         long time;int opens;boolean recovered;

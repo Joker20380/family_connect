@@ -11,8 +11,10 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
+	"fmt"
 	"io"
 	"net"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -27,6 +29,10 @@ const Protocol = "family-connect-5n3-test-v1"
 const MaxPayload = 65536
 
 var ErrRejected = errors.New("family session rejected")
+
+// ErrInterrupted wraps what cut an opening off before the two ends knew each
+// other: the connection, the room or the time was gone. Nobody was refused.
+var ErrInterrupted = errors.New("family session interrupted")
 
 type PacketEndpoint interface {
 	SendContext(context.Context, []byte) error
@@ -343,7 +349,7 @@ func secure(ctx context.Context, reliable ReliableEndpoint, raw []byte, server b
 	cancel()
 	if err != nil {
 		transport.Close()
-		return nil, ErrRejected
+		return nil, openingFailure(err)
 	}
 	expiry = minTime(expiry, connection.ConnectionState().PeerCertificates[0].NotAfter)
 	state, err := initialRenewalState(raw, connection.ConnectionState())
@@ -352,6 +358,17 @@ func secure(ctx context.Context, reliable ReliableEndpoint, raw []byte, server b
 		return nil, ErrRejected
 	}
 	return &Session{connection: connection, stream: transport, expiry: expiry, renewal: state, reliable: reliable, server: server, trace: sessiontrace.From(ctx)}, nil
+}
+
+// openingFailure tells a connection that was cut off from a peer that was
+// refused, which every other error of the handshake is.
+func openingFailure(err error) error {
+	for _, cut := range []error{context.Canceled, context.DeadlineExceeded, os.ErrDeadlineExceeded, io.EOF, io.ErrUnexpectedEOF, io.ErrClosedPipe} {
+		if errors.Is(err, cut) {
+			return fmt.Errorf("%w: %w", ErrInterrupted, err)
+		}
+	}
+	return ErrRejected
 }
 
 func (session *Session) ReliabilityStats() reliablestream.Stats { return session.reliable.Stats() }
@@ -372,10 +389,14 @@ func (session *Session) SendContext(ctx context.Context, payload []byte) (failur
 	defer func() { traceFailure(ctx, session.trace, failure) }()
 	session.sendMu.Lock()
 	defer session.sendMu.Unlock()
-	if len(payload) > MaxPayload || session.sendSequence == ^uint64(0) || !session.beginSecurityIO(ctx, true) {
+	err := ErrRejected
+	if len(payload) <= MaxPayload && session.sendSequence != ^uint64(0) {
+		err = session.beginSecurityIO(ctx, true)
+	}
+	if err != nil {
 		session.traceStop(ctx, "FAMILY_CONTRACT")
 		session.stream.stop()
-		return ErrRejected
+		return err
 	}
 	defer session.endSecurityIO(true)
 	stop := context.AfterFunc(ctx, func() { session.traceStop(ctx, "FAMILY_CONTEXT"); session.stream.stop() })
@@ -397,11 +418,15 @@ func (session *Session) Recv(ctx context.Context) (data []byte, failure error) {
 	defer func() { traceFailure(ctx, session.trace, failure) }()
 	session.recvMu.Lock()
 	defer session.recvMu.Unlock()
-	if session.recvSequence == ^uint64(0) || !session.beginSecurityIO(ctx, false) {
-		observeReceive(ctx, ErrRejected)
+	err := ErrRejected
+	if session.recvSequence != ^uint64(0) {
+		err = session.beginSecurityIO(ctx, false)
+	}
+	if err != nil {
+		observeReceive(ctx, err)
 		session.traceStop(ctx, "FAMILY_CONTRACT")
 		session.stream.stop()
-		return nil, ErrRejected
+		return nil, err
 	}
 	defer session.endSecurityIO(false)
 	stop := context.AfterFunc(ctx, func() { session.traceStop(ctx, "FAMILY_CONTEXT"); session.stream.stop() })

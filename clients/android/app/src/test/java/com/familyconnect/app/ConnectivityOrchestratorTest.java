@@ -165,9 +165,9 @@ public class ConnectivityOrchestratorTest {
         assertEquals(State.FAILED,fixture.core.state());assertEquals(1,fixture.opens);assertTrue(fixture.guard);
         assertEquals(1,fixture.count("restoration_failed"));
     }
-    @Test public void provenRestrictedRetryLossStartsOneFreshSessionAfterCleanup(){
+    @Test public void lostRestrictedSessionStartsOneFreshSessionAfterCleanup(){
         Fixture fixture=new Fixture();fixture.core.connect(new ArrayList<>(),null,null);
-        Failure reason=RestrictedRecovery.failure(3,false,false,RestrictedRecoveryTest.snapshot().toString());
+        Failure reason=RestrictedRecovery.failure(3,false,false);
         fixture.core.lost(reason);
         assertEquals(State.CONNECTED,fixture.core.state());assertEquals(Arrays.asList(RESTRICTED,RESTRICTED),fixture.attempts);
         assertEquals(Arrays.asList("bootstrap","broker","dedicated","bootstrap","broker","dedicated"),fixture.phases);
@@ -225,7 +225,7 @@ public class ConnectivityOrchestratorTest {
         for(Failure interruption:new Failure[]{null,Failure.AUTH,Failure.CANCELLED}){
             Fixture fixture=new Fixture();fixture.core.connect(new ArrayList<>(),null,null);
             if(interruption==null)fixture.cleanupFailure=true;else fixture.core.interrupt(interruption);
-            fixture.core.lost(RestrictedRecovery.failure(3,false,false,RestrictedRecoveryTest.snapshot().toString()));
+            fixture.core.lost(RestrictedRecovery.failure(3,false,false));
             assertEquals(1,fixture.opens);assertEquals(0,fixture.count("restoration_succeeded"));
             assertEquals(interruption==Failure.CANCELLED?State.DISCONNECTED:State.FAILED,fixture.core.state());
         }
@@ -234,7 +234,7 @@ public class ConnectivityOrchestratorTest {
         for(Failure rejection:new Failure[]{Failure.AUTH,Failure.CONFIGURATION,Failure.BOOTSTRAP_UNAVAILABLE,Failure.INTERNAL}){
             Fixture fixture=new Fixture();fixture.core.connect(new ArrayList<>(),null,null);
             fixture.failures.put(RESTRICTED,rejection);
-            fixture.core.lost(RestrictedRecovery.failure(3,false,false,RestrictedRecoveryTest.snapshot().toString()));
+            fixture.core.lost(RestrictedRecovery.failure(3,false,false));
             assertEquals(State.FAILED,fixture.core.state());assertEquals(2,fixture.opens);assertEquals(0,fixture.active);
             assertEquals(1,fixture.count("restoration_failed"));assertTrue(fixture.guard);
             fixture.core.lost(Failure.NETWORK);assertEquals(2,fixture.opens);
@@ -243,14 +243,14 @@ public class ConnectivityOrchestratorTest {
     @Test public void revocationOrCancellationDuringRecoveryDelayPreventsFreshDescriptor(){
         for(Failure reason:new Failure[]{Failure.AUTH,Failure.CANCELLED}){
             Fixture fixture=new Fixture();fixture.core.connect(new ArrayList<>(),null,null);fixture.pauseInterruption=reason;
-            fixture.core.lost(RestrictedRecovery.failure(3,false,false,RestrictedRecoveryTest.snapshot().toString()));
+            fixture.core.lost(RestrictedRecovery.failure(3,false,false));
             assertEquals(1,fixture.opens);assertEquals(0,fixture.active);assertEquals(0,fixture.count("restoration_succeeded"));
             assertEquals(reason==Failure.CANCELLED?State.DISCONNECTED:State.FAILED,fixture.core.state());
         }
     }
     @Test public void ownerAuthInterruptionIsNotDowngradedBySnapshotCancellation(){
         Fixture fixture=new Fixture();fixture.core.connect(new ArrayList<>(),null,null);fixture.core.interrupt(Failure.AUTH);
-        fixture.core.lost(RestrictedRecovery.failure(3,true,false,RestrictedRecoveryTest.snapshot().toString()));
+        fixture.core.lost(RestrictedRecovery.failure(3,true,false));
         assertEquals(State.FAILED,fixture.core.state());assertEquals(1,fixture.opens);assertTrue(fixture.guard);
         assertEquals(0,fixture.releases);
         Event last=fixture.core.events().get(fixture.core.events().size()-1);

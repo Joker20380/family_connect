@@ -104,6 +104,8 @@ func bindingMessage(id string, nonce []byte) []byte {
 	return append([]byte("family-connect/room-setup/v1\x00"+id+"\x00"), nonce...)
 }
 
+// BindClient proves that this device was given the room. A connection that was
+// cut off meanwhile keeps its own error.
 func BindClient(ctx context.Context, session *familysession.Session, descriptor Descriptor, raw []byte) error {
 	var credentials familysession.Credentials
 	if json.Unmarshal(raw, &credentials) != nil {
@@ -118,15 +120,21 @@ func BindClient(ctx context.Context, session *familysession.Session, descriptor 
 		return Code("binding_rejected")
 	}
 	nonce, err := session.Recv(ctx)
-	if err != nil || len(nonce) != 32 {
+	if err != nil {
+		return err
+	}
+	if len(nonce) != 32 {
 		return Code("binding_rejected")
 	}
 	signature := ed25519.Sign(key, bindingMessage(descriptor.SetupID, nonce))
-	if session.SendContext(ctx, signature) != nil {
-		return Code("binding_rejected")
+	if err := session.SendContext(ctx, signature); err != nil {
+		return err
 	}
 	ack, err := session.Recv(ctx)
-	if err != nil || string(ack) != "room-active-v1" {
+	if err != nil {
+		return err
+	}
+	if string(ack) != "room-active-v1" {
 		return Code("binding_rejected")
 	}
 	return nil

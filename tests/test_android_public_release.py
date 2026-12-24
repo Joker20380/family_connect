@@ -58,7 +58,7 @@ def test_android120_field_entry_matches_canonical_nl1_not_retired_gateway():
     assert 'never copy a key' in binding['identity_rule']
 
 
-def test_signaling_read_classes_match_without_changing_legacy_recovery():
+def test_signaling_read_classes_match_and_only_describe_what_happened():
     native = (ROOT / 'carrier/sessiontrace/trace.go').read_text()
     android = ROOT / 'clients/android/app/src/main/java/com/familyconnect/app'
     java = (android / 'RestrictedTrace.java').read_text()
@@ -68,8 +68,10 @@ def test_signaling_read_classes_match_without_changing_legacy_recovery():
     assert len(set(native_classes.split('|'))) == 12
     assert 'ReadErrorClass' in native and 'read_error_class,omitempty' in native
     assert 'signaling_read_error' in (android / 'DiagnosticRing.java').read_text()
-    assert hashlib.sha256((android / 'RestrictedRecovery.java').read_bytes()).hexdigest() == (
-        '5fc3a518a74c1e05de1d99216ee9196e400fad3338994b8150caaa207cb75a00')
+    # A session that carried traffic is made again whatever ended it, so its trace decides nothing.
+    recovery = (android / 'RestrictedRecovery.java').read_text()
+    assert 'static Failure failure(int phase,boolean cancelled,boolean denied) {' in recovery
+    assert 'read_error' not in recovery and 'terminal_reason' not in recovery
 
 
 def test_public_invitation_offers_android129_and_corresponding_sources():
@@ -374,10 +376,16 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'Diagnostics.java': '6b38e03893ec0e77c43ead758c0592feb30140ba0fe7fd5b6b25325fa6bd06d4',
         'RestrictedTunnelEngine.java': '9c9188bd180aaded4ccb9a1cee1b9b801c229f5f2386b41e19acdd25e8a56d31',
     }
+    # A cut connection is made again by itself and is no longer told as a refused access; source only.
+    reviewed_mesh_interruptions_source_only_20261224 = {
+        'RestrictedRecovery.java': '346ac861f9b207d28cae019b6be29131c86cde8d102e6940a3bd8ea4aff4973f',
+        'RestrictedTunnelEngine.java': '24a138ec528610b81200c33dd626812916569688ab58db4fc0799e3c3f299424',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_second_server_source_only_20261224)
+    reviewed_transfer_source_only_20261222.update(reviewed_mesh_interruptions_source_only_20261224)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)

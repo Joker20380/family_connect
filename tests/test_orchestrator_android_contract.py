@@ -310,9 +310,9 @@ def test_restricted_loss_uses_typed_cause_before_cleanup_and_revalidates_access(
     assert 'orchestrator.lost(ConnectivityOrchestrator.Failure.INTERNAL)' not in poll
     engine = source('RestrictedTunnelEngine')
     failure = engine.split('ConnectivityOrchestrator.Failure connectionFailure()', 1)[1].split('static void failure(', 1)[0]
-    assert failure.count('NativeRestricted.stats(handle)') == 1
-    assert 'evidence(new JSONObject(snapshot))' in failure
-    assert 'authorizationDenied(),snapshot)' in failure
+    # The record of the session is kept before its end is told, and only a refused access or a stop is final.
+    assert failure.index('phase=NativeRestricted.state(handle);') < failure.index('evidence();') < failure.index(
+        'return RestrictedRecovery.failure(phase,cancelled.getAsBoolean(),authorizationDenied());')
     startup = engine.split('public void up(', 1)[1].split('boolean healthy()', 1)[0]
     assert startup.index('checkAccess();') < startup.index('NativeRestricted.load()')
     assert startup.index('FriendsRestricted.ready(') < startup.index('NativeRestricted.beginReady(')

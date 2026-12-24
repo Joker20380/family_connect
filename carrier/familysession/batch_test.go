@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"net"
+	"os"
 	"sync"
 	"testing"
 	"time"
@@ -138,7 +139,7 @@ func TestBatchRejectionBeforeWrite(test *testing.T) {
 			clientProfile, serverProfile := profiles(test)
 			client, _ := connect(test, ctx, clientProfile, serverProfile)
 			payloads := [][]byte{[]byte("never sent")}
-			sendContext := ctx
+			sendContext, want := ctx, ErrRejected
 			switch kind {
 			case "empty":
 				payloads = nil
@@ -151,13 +152,15 @@ func TestBatchRejectionBeforeWrite(test *testing.T) {
 				payloads = [][]byte{nil, nil}
 			case "expired":
 				client.expiry = time.Now().Add(-time.Second)
+				want = os.ErrDeadlineExceeded
 			case "cancelled":
 				var stop context.CancelFunc
 				sendContext, stop = context.WithCancel(ctx)
 				stop()
+				want = context.Canceled
 			}
 			sequence := client.sendSequence
-			if err := client.SendBatchContext(sendContext, payloads); err != ErrRejected {
+			if err := client.SendBatchContext(sendContext, payloads); err != want {
 				test.Fatalf("unexpected %v", err)
 			}
 			if client.sendSequence != sequence {

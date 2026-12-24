@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**24 December 05:00UTC — MESH-INTERRUPTIONS-20261224: a cut connection is no longer told as a refused access, and MESH connects again by itself, ANDROID + CARRIER SOURCE only.**
+A start that lost its connection while the two ends proved who they are ended as "access denied", without the second
+server and without another try; at most other steps it was final as well. A working session stayed down when the service
+ended the call or when its certificates ran out while the settings server was away. The carrier now tells a cut from a
+refusal and keeps its cause; the application repeats a cut start at once through the other server, then after 30 and 60
+seconds and five minutes, and restores a session that carried traffic whatever ended it. On a local copy of Telemost 39
+starts were cut at 13 moments in three ways: 39 instead of 8 are repeated and none instead of 14 is told as refused. A
+refusal stays final: a foreign, revoked or expired certificate, another server, a protocol fault. Every attempt still
+asks the settings server for access first, and nothing passes beside the VPN while it waits. The iPhone application
+gets the same causes; Windows, Linux, servers, limits and versions are unchanged. Not checked on a phone.
+[Record](releases/2026-12-24-mesh-interruptions.ru.md).
+
 **24 December 04:00UTC — MESH-SECOND-SERVER-20261224: a phone goes on to the second Dutch MESH server by itself, ANDROID SOURCE only.**
 MESH knew only the chosen server: a silent one was asked three times and then again after five minutes, a full one
 (32 phones including the connected ones) refused, and the other server was never tried. Now a server that says nothing

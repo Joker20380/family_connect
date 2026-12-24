@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-INTERRUPTIONS-20261224 — employee-requested; a cut MESH connection is repeated instead of being told as a refusal; SOURCE only.**
+Dependencies met: the second server (MESH-SECOND-SERVER-20261224), which takes over a cut start at once. Gate: Go and
+JVM tests, complete `Client builds` PASS. Remaining: a build after 132 by the release owner and one check on a phone
+whose networks are switched off for a few seconds during a MESH start. Rollback is one revert, the servers are not
+involved. [Record](releases/2026-12-24-mesh-interruptions.ru.md).
+
 **MESH-SECOND-SERVER-20261224 — employee-requested; MESH on Android goes on to the other Dutch server; SOURCE only.**
 Dependencies met: both servers accept MESH and the phone may ask for the settings of either. Gate: JVM tests, the main
 screen on the emulators, complete `Client builds` PASS. Remaining: a build after 132 by the release owner and one check
