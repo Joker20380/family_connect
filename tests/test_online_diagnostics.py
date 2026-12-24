@@ -180,6 +180,12 @@ def test_same_contract_all_platforms(setup, platform):
     assert submit(setup, report(platform=platform))['schema'] == 1
 
 
+@pytest.mark.parametrize('profile', ['LEGACY64', 'CREDIT128', 'WIDE', 'UNKNOWN'])
+def test_every_profile_of_the_restricted_session_is_known(profile):
+    raw = report(metrics={'mux_profile': profile, 'mux_window': 1048576})
+    assert diagnostics.validate(raw)['metrics']['mux_profile'] == profile
+
+
 def test_variable_request_duration_needs_completion_based_cooldown(setup):
     setup[4][0] = 1014
     submit(setup, report())

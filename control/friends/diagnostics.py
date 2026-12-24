@@ -26,7 +26,7 @@ ENUMS = {
     'network': {'WIFI', 'CELLULAR', 'ETHERNET', 'VPN', 'NONE', 'UNKNOWN'},
     'readiness': {'READY', 'NOT_READY', 'UNKNOWN'},
     'speed_profile': {'P0', 'P1', 'P2', 'UNKNOWN'},
-    'mux_profile': {'LEGACY64', 'CREDIT128', 'UNKNOWN'},
+    'mux_profile': {'LEGACY64', 'CREDIT128', 'WIDE', 'UNKNOWN'},
     'terminal_reason': {'NONE', 'CANCELLED', 'REMOTE_RESET', 'RELIABLE_EXHAUSTED', 'IO_CLOSED',
                         'MUX_PROTOCOL', 'RELIABLE_PROTOCOL', 'FAMILY_REJECTED', 'DEADLINE',
                         'NETWORK_TIMEOUT', 'UNKNOWN'},

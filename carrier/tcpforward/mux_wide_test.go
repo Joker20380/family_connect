@@ -206,15 +206,18 @@ func TestWideWindowsShareTheMemory(test *testing.T) {
 				}
 			}()
 		}
+		grown := 0
 		for range 40 {
 			time.Sleep(100 * time.Millisecond)
-			if sum, _, _ := client.windows(); sum > wideMemory {
-				test.Fatal("more than the memory is promised", sum)
+			now, _, _ := client.windows()
+			if now > wideMemory {
+				test.Fatal("more than the memory is promised", now)
 			}
+			grown = max(grown, now)
 		}
 		readers.Wait()
-		if _, _, most := client.windows(); most <= wideStart {
-			test.Fatal("no window has grown", most)
+		if grown <= sum {
+			test.Fatal("no window has grown", grown)
 		}
 		checkQuiet(test, client, server)
 	})
