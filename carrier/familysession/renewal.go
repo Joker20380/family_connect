@@ -29,7 +29,7 @@ type Authorization struct {
 }
 
 func (authorization Authorization) CheckPolicy(raw []byte, server bool) error {
-	if _, _, err := configuration(raw, server, true); err != nil || authorization.credentials == nil {
+	if _, _, err := MuxConfiguration(raw, server, true); err != nil || authorization.credentials == nil {
 		return ErrRejected
 	}
 	next, err := initialRenewalState(raw, authorization.State)
@@ -138,7 +138,7 @@ func sameRenewalHolder(previous, next *x509.Certificate) bool {
 }
 
 func (session *Session) prepareRenewal(raw []byte) (*renewalState, ed25519.PrivateKey, time.Time, error) {
-	config, _, err := configuration(raw, session.server, true)
+	config, _, err := MuxConfiguration(raw, session.server, true)
 	if err != nil {
 		return nil, nil, time.Time{}, ErrRejected
 	}

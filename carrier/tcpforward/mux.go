@@ -83,7 +83,8 @@ type MuxStats struct {
 
 type Mux struct {
 	life          muxLifeBuffer
-	window        int
+	window        int  // of a stream when it begins
+	wide          bool // it can grow
 	mu            sync.Mutex
 	ctx           context.Context
 	cancel        context.CancelFunc
@@ -168,11 +169,15 @@ func newMuxWindow(parent context.Context, endpoint familysession.PacketEndpoint,
 	mux := &Mux{ctx: ctx, cancel: cancel, endpoint: endpoint, server: server, config: config, streams: make(map[uint32]*MuxStream), nextID: 1, changed: make(chan struct{}), done: make(chan struct{}), jobs: make(chan struct{}, config.MaxStreams), lookup: net.DefaultResolver, dns: make(map[uint32]*dnsCall), dnsNext: 1, dnsJobs: make(chan struct{}, MuxMaxDNS)}
 	mux.leaseJobs = make(chan struct{}, 1)
 	mux.window = window
-	mux.stats.Window = window
 	mux.stats.Profile = "LEGACY64"
-	if window == 131072 {
+	switch window {
+	case 131072:
 		mux.stats.Profile = "CREDIT128"
+	case familysession.MuxWideWindow:
+		mux.window, mux.wide = MuxWindow, true
+		mux.stats.Profile = "WIDE"
 	}
+	mux.stats.Window = mux.window
 	if batch, ok := endpoint.(interface {
 		SendBatchContext(context.Context, [][]byte) error
 	}); ok {
@@ -203,7 +208,7 @@ func (mux *Mux) run() {
 			mux.fail(err)
 			break
 		}
-		frame, err := decodeMuxWindow(encoded, mux.window)
+		frame, err := decodeMuxWindow(encoded, mux.widest())
 		if err != nil {
 			mux.fail(err)
 			break
@@ -347,7 +352,7 @@ func (mux *Mux) pickLocked(dataOnly bool) (muxFrame, bool) {
 		if stream == nil {
 			continue
 		}
-		if !dataOnly && stream.creditPending > 0 && stream.terminal == nil {
+		if !dataOnly && stream.creditPending > 0 && stream.terminal == nil && (!mux.wide || stream.creditPending >= stream.window/4) {
 			credit := make([]byte, 4)
 			binary.BigEndian.PutUint32(credit, uint32(stream.creditPending))
 			stream.creditPending = 0
@@ -483,6 +488,9 @@ func (mux *Mux) dispatchLocked(frame muxFrame) {
 		return
 	}
 	stream := mux.streams[frame.id]
+	if mux.wide && (frame.kind == muxWindowUpdate || frame.kind == muxBlocked) && (stream == nil || stream.terminal != nil) {
+		return // It was on its way when the stream ended.
+	}
 	if frame.kind == openFrame && mux.server && stream == nil {
 		if frame.id <= mux.lastID {
 			mux.protocolErrorLocked(&mux.stats.ProtocolErrorReasons.OpenReplay)
@@ -550,10 +558,7 @@ func (mux *Mux) dispatchLocked(frame muxFrame) {
 			invalid = true
 		} else {
 			stream.receiveCredit -= len(frame.payload)
-			for _, value := range frame.payload {
-				stream.receive[(stream.head+stream.used)%len(stream.receive)] = value
-				stream.used++
-			}
+			stream.storeLocked(frame.payload)
 			stream.received += uint64(len(frame.payload))
 			stream.receiveHighWater = max(stream.receiveHighWater, stream.used)
 			mux.stats.ReceivedBytes += uint64(len(frame.payload))
@@ -561,10 +566,19 @@ func (mux *Mux) dispatchLocked(frame muxFrame) {
 	case muxWindowUpdate:
 		reason = &mux.stats.ProtocolErrorReasons.CreditState
 		credit := int(binary.BigEndian.Uint32(frame.payload))
-		if !stream.opened || credit > len(stream.receive)-stream.sendCredit {
+		if !stream.opened && !mux.wide || credit > mux.widest()-stream.sendCredit {
 			invalid = true
 		} else {
 			stream.sendCredit += credit
+			stream.blocked = false
+		}
+	case muxBlocked:
+		reason = &mux.stats.ProtocolErrorReasons.CreditState
+		if !stream.opened || stream.remoteFIN {
+			invalid = true
+		} else {
+			stream.wanted = time.Now()
+			stream.growLocked()
 		}
 	case finFrame:
 		reason = &mux.stats.ProtocolErrorReasons.FINState

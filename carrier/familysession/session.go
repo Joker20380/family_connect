@@ -13,6 +13,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -33,6 +34,12 @@ type PacketEndpoint interface {
 	Close() error
 }
 
+// ReliableEndpoint keeps the order of what it carries and repeats what was lost.
+type ReliableEndpoint interface {
+	PacketEndpoint
+	Stats() reliablestream.Stats
+}
+
 type Credentials struct {
 	Certificate     string `json:"certificate"`
 	PrivateKey      string `json:"private_key"`
@@ -45,14 +52,18 @@ type Credentials struct {
 }
 
 func Configuration(raw []byte, server bool) (*tls.Config, time.Time, error) {
-	return configuration(raw, server, false)
+	return configuration(raw, server, Protocol)
 }
 
 func MuxConfiguration(raw []byte, server, credit128 bool) (*tls.Config, time.Time, error) {
-	return configuration(raw, server, credit128)
+	if credit128 {
+		return configuration(raw, server, MuxCredit128Protocol, Protocol)
+	}
+	return configuration(raw, server, Protocol)
 }
 
-func configuration(raw []byte, server, credit128 bool) (*tls.Config, time.Time, error) {
+// configuration accepts the given protocols, the best one first.
+func configuration(raw []byte, server bool, protocols ...string) (*tls.Config, time.Time, error) {
 	if len(raw) > 48<<10 {
 		return nil, time.Time{}, ErrRejected
 	}
@@ -96,17 +107,14 @@ func configuration(raw []byte, server, credit128 bool) (*tls.Config, time.Time, 
 	config := &tls.Config{
 		MinVersion: tls.VersionTLS13, MaxVersion: tls.VersionTLS13,
 		Certificates: []tls.Certificate{identity}, RootCAs: roots, ClientCAs: roots,
-		ServerName: "gateway.family-connect.test", NextProtos: []string{Protocol},
+		ServerName: "gateway.family-connect.test", NextProtos: protocols,
 		SessionTicketsDisabled: true,
 	}
 	if server {
 		config.ClientAuth = tls.RequireAndVerifyClientCert
 	}
-	if credit128 {
-		config.NextProtos = []string{MuxCredit128Protocol, Protocol}
-	}
 	config.VerifyConnection = func(state tls.ConnectionState) error {
-		allowed := state.NegotiatedProtocol == Protocol || credit128 && state.NegotiatedProtocol == MuxCredit128Protocol
+		allowed := slices.Contains(protocols, state.NegotiatedProtocol)
 		if state.Version != tls.VersionTLS13 || !allowed || state.DidResume || len(state.PeerCertificates) != 1 || len(state.VerifiedChains) == 0 {
 			return ErrRejected
 		}
@@ -251,7 +259,7 @@ type Session struct {
 	recvSequence uint64
 	sendMu       sync.Mutex
 	recvMu       sync.Mutex
-	reliable     *reliablestream.Stream
+	reliable     ReliableEndpoint
 	claimMu      sync.Mutex
 	tcpClaimed   bool
 	server       bool
@@ -292,8 +300,20 @@ func OpenMuxReliable(ctx context.Context, endpoint PacketEndpoint, raw []byte, s
 	return openReliable(ctx, endpoint, raw, server, reliability, credit128)
 }
 
+// OpenMuxStream opens a session for a Mux over an endpoint that needs no
+// reliablestream. Both ends know from before that the other one can do it. The
+// endpoint is closed if that fails.
+func OpenMuxStream(ctx context.Context, endpoint ReliableEndpoint, raw []byte, server bool) (*Session, error) {
+	config, expiry, err := configuration(raw, server, MuxWideProtocol)
+	if err != nil {
+		endpoint.Close()
+		return nil, err
+	}
+	return secure(ctx, endpoint, raw, server, config, expiry)
+}
+
 func openReliable(ctx context.Context, endpoint PacketEndpoint, raw []byte, server bool, reliability reliablestream.Config, credit128 bool) (*Session, error) {
-	config, expiry, err := configuration(raw, server, credit128)
+	config, expiry, err := MuxConfiguration(raw, server, credit128)
 	if err != nil {
 		return nil, err
 	}
@@ -301,6 +321,10 @@ func openReliable(ctx context.Context, endpoint PacketEndpoint, raw []byte, serv
 	if err != nil {
 		return nil, err
 	}
+	return secure(ctx, reliable, raw, server, config, expiry)
+}
+
+func secure(ctx context.Context, reliable ReliableEndpoint, raw []byte, server bool, config *tls.Config, expiry time.Time) (*Session, error) {
 	transport := bridge(ctx, reliable)
 	var connection *tls.Conn
 	if server {
@@ -309,7 +333,7 @@ func openReliable(ctx context.Context, endpoint PacketEndpoint, raw []byte, serv
 		connection = tls.Client(transport, config)
 	}
 	handshakeContext, cancel := context.WithTimeout(ctx, 30*time.Second)
-	err = connection.HandshakeContext(handshakeContext)
+	err := connection.HandshakeContext(handshakeContext)
 	cancel()
 	if err != nil {
 		transport.Close()
