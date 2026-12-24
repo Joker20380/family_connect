@@ -42,5 +42,5 @@ applications are left to CI of the pull request.
 
 ## Remaining
 
-Put the invitation page on its server, rebuild and install the panel and the bot, release new builds. Until then installed
+The panel is installed on the owner laptop. Put the invitation page on its server, update the bot, release new builds. Until then installed
 applications show the earlier names. Rollback is one revert.

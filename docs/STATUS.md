@@ -3,15 +3,16 @@
 **24 December — RENAME-TACT-VPN-20261224: the product is called Tact VPN instead of Family Connect and EXIT; SOURCE only.**
 Names that people see are changed on the website, in the panel and in every client. Identifiers, addresses, storage and
 names of published files are kept, because installed versions check them. The mark is new too. The website has the new
-name since 22:30 UTC (run 51678315429); nothing else is published or installed yet. [Record](releases/2026-12-24-rename-tact-vpn.md).
+name since 22:30 UTC (run 51678315429); the panel on the owner laptop shows it too. The bot,
+the invitation page and the applications still have the earlier name. [Record](releases/2026-12-24-rename-tact-vpn.md).
 
 **24 December 21:25 UTC — PANEL-REDESIGN-20261224: the operator panel is rebuilt after the approved mock-up, INSTALLED on the owner laptop.**
 Six sections instead of nine: overview with a list of things to do, devices with a card beside the list, servers, one inbox for
 the application and Telegram, analytics, one log. Every earlier address and every technical detail is kept; no migration, no new
 collector, no change of access. Fixed on the way: an announcement with line breaks was refused by the form. Checked on
 PostgreSQL, in Chromium from 320 to 1440 px and on the working database; not in Safari or on a real phone. AWG and TCP in
-Russia are shown as not used, by the decision of the owner. The previous container is kept stopped. In source only: the
-movement of the dial stops after three swings, a press winds it up again. [Record, installation, rollback](releases/2026-12-24-panel-redesign.md).
+Russia are shown as not used, by the decision of the owner. The previous containers are kept stopped. At 22:47 UTC the panel
+got the name Tact VPN and the dial that stops after three swings (image `57a59258…`); the support bot was not touched. [Record, installation, rollback](releases/2026-12-24-panel-redesign.md).
 
 **24 December 20:12 UTC — TELEGRAM-SUPPORT-20261224: support bot @connectfamily_bot INSTALLED on the owner laptop.**
 People write to the bot, the owner answers in the panel under `/messages/`; checked both ways on the real Telegram. The panel
