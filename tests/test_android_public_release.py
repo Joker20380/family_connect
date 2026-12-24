@@ -137,8 +137,10 @@ def test_android81_acceptance_preserves_modern_gates_and_native_lifecycle():
     workflow = (ROOT / '.github/workflows/clients.yml').read_text()
     assert 'api-level: 35' in workflow and 'api-level: 27' in workflow
     assert workflow.count('python3 -u pilot/android-awg/run.py 2>&1 | tee ') == 2
-    assert workflow.count('run: python3 pilot/android-awg/report_control_ci.py') == 2
-    assert 'android-runtime-matrix/api35' in workflow
+    phones = workflow.split('  android-phones:\n', 1)[1].split('  android-release:\n', 1)[0]
+    transports = [phone for phone in phones.split('          - phone: ')[1:] if 'pilot/android-awg/run.py' in phone]
+    assert len(transports) == 2 and all('            transports: true\n' in phone for phone in transports)
+    assert '        if: matrix.transports\n        run: python3 pilot/android-awg/report_control_ci.py\n' in phones
     assert "bash -o pipefail -c 'python3 -u pilot/android-awg/friends_ci.py --legacy 2>&1 | tee android-legacy-friends-runtime.log'" in workflow
     helper = (ROOT / 'pilot/android-awg/friends_ci.py').read_text()
     assert 'if args.legacy and sdk != 27:' in helper

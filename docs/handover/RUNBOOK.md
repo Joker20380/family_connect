@@ -107,10 +107,12 @@ SDK subset compilation не равен компиляции всего прил�
 `sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358'`
 устанавливает declared Android inputs после принятия сотрудником необходимых licences.
 
-Полный порядок — [Android job](../../.github/workflows/clients.yml), не запуск
-всего YAML как shell: control conformance → native race/contracts → pinned AWG →
-audio corresponding source → Xray/restricted JNI → isolated runtime tests →
-release native → unsigned ARM64 → payload/provenance check.
+Полный порядок — [Android jobs](../../.github/workflows/clients.yml), не запуск
+всего YAML как shell. `android`: control conformance → native race/contracts → pinned AWG →
+audio corresponding source → Xray/restricted JNI → release native → unsigned ARM64 →
+payload/provenance check. `android-phones`: isolated runtime tests на шести эмуляторах
+одновременно, все с одной и той же сборкой. `android-release` появляется, только когда
+прошли все шесть, и отдаёт ARM64 для подписи.
 Core команды после подготовки **всех** generated inputs и согласования версии:
 
 ```bash
@@ -123,7 +125,8 @@ python3.10 pilot/android-restricted/package_ci.py --source-commit "$(git rev-par
 Это не самодостаточная трёхстрочная полная сборка: промежуточные native/audio steps
 обязательны, ссылка сохраняет один источник команд. Нельзя обходить provenance
 guard старым `generated` или ручным редактированием receipt. Результат в GitHub
-Actions → exact `Client builds` run → `FamilyConnect-Android-restricted-arm64`;
+Actions → exact `Client builds` run → `FamilyConnect-Android-restricted-arm64`
+(не `Android-arm64-before-phones`: это та же сборка до проверки на эмуляторах);
 скачивание через собственный login, сверка SHA/manifest/signature-state. Public126
 baseline и source/audio доступны по [immutable manifest](../releases/2026-11-16-android126-publication.md).
 Истёкший CI artifact восстанавливается новой сборкой exact source с новыми receipts,

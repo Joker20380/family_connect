@@ -43,6 +43,15 @@ and the invitation page are unchanged. Two findings are recorded and not fixed h
 exits instead of reporting a refused dial, and a process's own .NET interface list keeps a removed adapter.
 [Report, checks, limits and rollback](releases/2026-12-23-windows-http-mesh.ru.md) · [MESH on Windows](windows-mesh.ru.md).
 
+**24 December 00:05UTC — PARALLEL-ANDROID-CHECK-20261223: the Android check runs on six emulators at the same time, CI only.**
+One job used to build and then start Android 15, 8.1, 9 and 12 one after another, 50 to 55 minutes in all.
+Now `android` builds once, six emulators test that build side by side, and `android-release` hands out
+`FamilyConnect-Android-restricted-arm64` only when all six have passed. No check is removed or weaker, and
+signing takes the same artifact by the same name. The storage fixture now waits until its emulator is really
+offline, and the panel test knows the paid release129, which had kept `Control panel` red on main.
+Application, servers, versions and signing are unchanged.
+[Jobs, first run and rollback](releases/2026-12-23-parallel-android-check.ru.md).
+
 **23 December 22:45UTC — AUTO-WAITING-DNS-20261223: no more 5 to 10 seconds without DNS after Auto or MESH connects, SOURCE + EMULATOR only.**
 Android sends a DNS question to the server that the VPN names at that moment and repeats a lost one
 only after five seconds. The blocking interface of Auto and MESH had no DNS behind it, and the AWG
