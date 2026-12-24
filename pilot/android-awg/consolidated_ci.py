@@ -2,13 +2,17 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
+import time
 
 from friends_ci import ready_emulator
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = 'com.familyconnect.app.friends'
+# The line of a connected network in dumpsys connectivity, on Android 8.1 as on 15.
+NETWORK = re.compile(r'NetworkAgentInfo\{.*\bni\{(?:\[type: )?(?:WIFI|MOBILE)\b.*')
 
 
 def main():
@@ -24,6 +28,20 @@ def main():
     results = []
     def run(command, **kwargs):
         return subprocess.run(command, check=True, timeout=600, **kwargs)
+    def offline():
+        """Switch Wi-Fi and mobile data off and wait until the emulator has neither."""
+        deadline = time.monotonic()+60
+        while True:
+            # Every time, not once: a command given right after the boot can be lost.
+            for network in ('wifi', 'data'):
+                run(adb+['shell', 'svc', network, 'disable'])
+            state = run(adb+['shell', 'dumpsys', 'connectivity'], capture_output=True, text=True, errors='replace').stdout
+            left = NETWORK.findall(state)
+            if not left and 'Active default network: none' in state:
+                return
+            if time.monotonic() > deadline:
+                raise RuntimeError('The emulator is still online: '+'; '.join(line[:200] for line in left[:4]))
+            time.sleep(1)
     def build_version(version, init):
         init.write_text("allprojects { afterEvaluate { project -> if (project.path == ':app') { "
                         "android.sourceSets.androidTest.java.srcDir('"+str(ROOT/'tests/android-consolidated/java')+"'); "
@@ -47,12 +65,12 @@ def main():
         if 'OK (1 test)' not in result.stdout:
             raise RuntimeError('Storage fixture instrumentation failed')
     try:
-        run(adb+['shell', 'svc', 'wifi', 'disable'])
-        run(adb+['shell', 'svc', 'data', 'disable'])
+        offline()
         with tempfile.TemporaryDirectory(prefix='fc-upgrade-ci-') as temporary:
             init = Path(temporary)/'version-fixture.gradle'
             for version in (119, 120, 121):
                 build_version(version, init)
+                offline()  # The build took minutes, and a phone may bring a network back after its start.
                 instrument('prepareHistoricalFormat', version)
                 run(adb+['shell', 'am', 'force-stop', PACKAGE])
                 build_version(122, init)
