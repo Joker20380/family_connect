@@ -14,6 +14,48 @@ signature. Only required country/region/city/ASN/organization values are retaine
 no location coordinates or invented accuracy/confidence. Source preparation only,
 not a completed production deployment or blanket license audit of older releases.
 
+## iOS HTTP/2 and HTTP/3 closure — 2026-12-24
+
+The HTTP modes of `clients/ios` link the XHTTP client of the pinned Xray. The module list of
+the iPhone library (`GOOS=ios GOARCH=arm64 go list -deps ./native`, tag `fc_packet_endpoint`)
+grows from 31 to 41 modules. License files of the ten new ones were read in the module cache
+at the exact versions:
+
+| Module | Version | License | Brought by |
+| --- | --- | --- | --- |
+| `github.com/apernet/quic-go` | `v0.59.1-0.20260217092621-db4786c77a22` | MIT | XHTTP over HTTP/3; the fork Xray pins |
+| `github.com/quic-go/qpack` | `v0.6.0` | MIT | HTTP/3 |
+| `github.com/refraction-networking/utls` | `v1.8.3-0.20260301010127-aa6edf4b11af` | BSD-3-Clause | TLS fingerprint of HTTP/2 |
+| `github.com/andybalholm/brotli` | `v1.0.6` | MIT | uTLS certificate compression |
+| `github.com/klauspost/compress` | `v1.17.4` | BSD-3-Clause; its LICENSE also covers parts under Apache-2.0 and MIT | uTLS certificate compression (zstd) |
+| `github.com/klauspost/cpuid/v2` | `v2.3.0` | MIT | Xray `common/utils` |
+| `github.com/miekg/dns` | `v1.1.72` | BSD-3-Clause | Xray `transport/internet/tls` |
+| `github.com/pires/go-proxyproto` | `v0.11.0` | Apache-2.0, no NOTICE file | Xray `transport/internet` |
+| `golang.org/x/text` | `v0.35.0` | BSD-3-Clause | `x/net/idna` for HTTP/3 |
+| `google.golang.org/grpc` | `v1.79.3` | Apache-2.0 with `NOTICE.txt` | Xray `transport/internet/tls` (one package, `credentials`) |
+
+Kept out of what is linked, and refused by the build on every host (`EXCLUDED` in
+`clients/ios/build.py`, tested in `tests/test_ios_project.py`):
+
+- `github.com/sagernet/sing`, GPL-3.0-or-later. Besides the dispatcher, Xray's system dialer
+  and listener import one function type from it; `xray-transport-without-sing.patch` declares
+  that type in Xray instead.
+- `github.com/xtls/reality` (MPL-2.0) and with it `github.com/juju/ratelimit` (LGPL-3.0 with
+  a linking exception) and `github.com/cloudflare/circl` (BSD-3-Clause). XHTTP imports
+  REALITY unconditionally; no mode of this client uses it. `xray-xhttp-without-reality.patch`
+  leaves it out under the build tag of this client and changes nothing without the tag. The
+  exception of juju/ratelimit would permit static linking; not linking it avoids the question
+  for an application that may be distributed through Apple.
+
+Xray is modified by four patch files of this client and the Android packet patch; all are MPL
+modifications shipped as patches with the notices, not relicensed. The build copies every
+LICENSE, NOTICE, COPYING and COPYRIGHT file of each linked module and archives the dependency
+sources. The server of `TestHTTPThroughTheRealXray` is Xray built unmodified, with its whole
+module list including sing; it is a tool of that test, stays in the temporary workspace and is
+neither linked into the library nor part of any artifact.
+No approval of a release, of App Store distribution or of the Android and desktop
+distributions is claimed. [Scope and reproduction](../../clients/ios/README.md).
+
 ## iOS endpoint closure — 2026-11-17
 
 `clients/ios` reuses pinned Xray/gVisor and Family carrier, not JNI. Inspection

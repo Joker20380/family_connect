@@ -1,0 +1,182 @@
+diff --git a/transport/internet/splithttp/dialer.go b/transport/internet/splithttp/dialer.go
+index 25e5b5c..2cd2307 100644
+--- a/transport/internet/splithttp/dialer.go
++++ b/transport/internet/splithttp/dialer.go
+@@ -27,7 +27,6 @@ import (
+ 	"github.com/xtls/xray-core/transport/internet/browser_dialer"
+ 	"github.com/xtls/xray-core/transport/internet/hysteria/congestion"
+ 	"github.com/xtls/xray-core/transport/internet/hysteria/udphop"
+-	"github.com/xtls/xray-core/transport/internet/reality"
+ 	"github.com/xtls/xray-core/transport/internet/stat"
+ 	"github.com/xtls/xray-core/transport/internet/tls"
+ 	"github.com/xtls/xray-core/transport/pipe"
+@@ -45,7 +44,7 @@ var (
+ )
+ 
+ func getHTTPClient(ctx context.Context, dest net.Destination, streamSettings *internet.MemoryStreamConfig) (DialerClient, *XmuxClient) {
+-	realityConfig := reality.ConfigFromStreamSettings(streamSettings)
++	realityConfig := realitySettings(streamSettings)
+ 
+ 	if browser_dialer.HasBrowserDialer() && realityConfig == nil {
+ 		return &BrowserDialerClient{transportConfig: streamSettings.ProtocolSettings.(*Config)}, nil
+@@ -79,7 +78,7 @@ func getHTTPClient(ctx context.Context, dest net.Destination, streamSettings *in
+ 	return xmuxClient.XmuxConn.(DialerClient), xmuxClient
+ }
+ 
+-func decideHTTPVersion(tlsConfig *tls.Config, realityConfig *reality.Config) string {
++func decideHTTPVersion(tlsConfig *tls.Config, realityConfig *realityOptions) string {
+ 	if realityConfig != nil {
+ 		return "2"
+ 	}
+@@ -100,7 +99,7 @@ func decideHTTPVersion(tlsConfig *tls.Config, realityConfig *reality.Config) str
+ 
+ func createHTTPClient(dest net.Destination, streamSettings *internet.MemoryStreamConfig) DialerClient {
+ 	tlsConfig := tls.ConfigFromStreamSettings(streamSettings)
+-	realityConfig := reality.ConfigFromStreamSettings(streamSettings)
++	realityConfig := realitySettings(streamSettings)
+ 
+ 	httpVersion := decideHTTPVersion(tlsConfig, realityConfig)
+ 	if httpVersion == "3" {
+@@ -131,7 +130,7 @@ func createHTTPClient(dest net.Destination, streamSettings *internet.MemoryStrea
+ 		}
+ 
+ 		if realityConfig != nil {
+-			return reality.UClient(conn, realityConfig, ctxInner, dest)
++			return realityClient(conn, realityConfig, ctxInner, dest)
+ 		}
+ 
+ 		if gotlsConfig != nil {
+@@ -373,7 +372,7 @@ func init() {
+ 
+ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.MemoryStreamConfig) (stat.Connection, error) {
+ 	tlsConfig := tls.ConfigFromStreamSettings(streamSettings)
+-	realityConfig := reality.ConfigFromStreamSettings(streamSettings)
++	realityConfig := realitySettings(streamSettings)
+ 
+ 	httpVersion := decideHTTPVersion(tlsConfig, realityConfig)
+ 	if httpVersion == "3" {
+@@ -451,7 +450,7 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+ 		memory2 := streamSettings.DownloadSettings
+ 		dest2 := *memory2.Destination // just panic
+ 		tlsConfig2 := tls.ConfigFromStreamSettings(memory2)
+-		realityConfig2 := reality.ConfigFromStreamSettings(memory2)
++		realityConfig2 := realitySettings(memory2)
+ 		httpVersion2 := decideHTTPVersion(tlsConfig2, realityConfig2)
+ 		if httpVersion2 == "3" {
+ 			dest2.Network = net.Network_UDP
+diff --git a/transport/internet/splithttp/hub.go b/transport/internet/splithttp/hub.go
+index 1ffdf6f..2acf406 100644
+--- a/transport/internet/splithttp/hub.go
++++ b/transport/internet/splithttp/hub.go
+@@ -16,7 +16,6 @@ import (
+ 
+ 	"github.com/apernet/quic-go"
+ 	"github.com/apernet/quic-go/http3"
+-	goreality "github.com/xtls/reality"
+ 	"github.com/xtls/xray-core/common"
+ 	"github.com/xtls/xray-core/common/buf"
+ 	"github.com/xtls/xray-core/common/errors"
+@@ -25,7 +24,6 @@ import (
+ 	"github.com/xtls/xray-core/common/signal/done"
+ 	"github.com/xtls/xray-core/transport/internet"
+ 	"github.com/xtls/xray-core/transport/internet/hysteria/congestion"
+-	"github.com/xtls/xray-core/transport/internet/reality"
+ 	"github.com/xtls/xray-core/transport/internet/stat"
+ 	"github.com/xtls/xray-core/transport/internet/tls"
+ )
+@@ -569,8 +567,8 @@ func ListenXH(ctx context.Context, address net.Address, port net.Port, streamSet
+ 				l.listener = gotls.NewListener(l.listener, tlsConfig)
+ 			}
+ 		}
+-		if config := reality.ConfigFromStreamSettings(streamSettings); config != nil {
+-			l.listener = goreality.NewListener(l.listener, config.GetREALITYConfig())
++		if config := realitySettings(streamSettings); config != nil {
++			l.listener = realityListener(l.listener, config)
+ 		}
+ 
+ 		handler.localAddr = l.listener.Addr()
+diff --git a/transport/internet/splithttp/reality_absent.go b/transport/internet/splithttp/reality_absent.go
+new file mode 100644
+index 0000000..35016a4
+--- /dev/null
++++ b/transport/internet/splithttp/reality_absent.go
+@@ -0,0 +1,47 @@
++//go:build fc_packet_endpoint
++
++package splithttp
++
++import (
++	"context"
++
++	"github.com/xtls/xray-core/common/errors"
++	"github.com/xtls/xray-core/common/net"
++	"github.com/xtls/xray-core/transport/internet"
++	"github.com/xtls/xray-core/transport/internet/tls"
++)
++
++// The packet endpoint carries XHTTP over TLS or in the clear, as its settings
++// say. REALITY and the server library it brings are not linked into that build.
++// Security settings of any other kind are never taken for none: a connection
++// that asks for them fails.
++type realityOptions struct {
++	ServerName string
++}
++
++func realitySettings(settings *internet.MemoryStreamConfig) *realityOptions {
++	if settings == nil || settings.SecuritySettings == nil {
++		return nil
++	}
++	if _, known := settings.SecuritySettings.(*tls.Config); known {
++		return nil
++	}
++	return &realityOptions{}
++}
++
++func realityClient(conn net.Conn, _ *realityOptions, _ context.Context, _ net.Destination) (net.Conn, error) {
++	conn.Close()
++	return nil, errors.New("REALITY is not part of this build")
++}
++
++func realityListener(listener net.Listener, _ *realityOptions) net.Listener {
++	return refusing{listener}
++}
++
++type refusing struct {
++	net.Listener
++}
++
++func (refusing) Accept() (net.Conn, error) {
++	return nil, errors.New("REALITY is not part of this build")
++}
+diff --git a/transport/internet/splithttp/reality_linked.go b/transport/internet/splithttp/reality_linked.go
+new file mode 100644
+index 0000000..d14bcd5
+--- /dev/null
++++ b/transport/internet/splithttp/reality_linked.go
+@@ -0,0 +1,26 @@
++//go:build !fc_packet_endpoint
++
++package splithttp
++
++import (
++	"context"
++
++	goreality "github.com/xtls/reality"
++	"github.com/xtls/xray-core/common/net"
++	"github.com/xtls/xray-core/transport/internet"
++	"github.com/xtls/xray-core/transport/internet/reality"
++)
++
++type realityOptions = reality.Config
++
++func realitySettings(settings *internet.MemoryStreamConfig) *realityOptions {
++	return reality.ConfigFromStreamSettings(settings)
++}
++
++func realityClient(conn net.Conn, options *realityOptions, ctx context.Context, dest net.Destination) (net.Conn, error) {
++	return reality.UClient(conn, options, ctx, dest)
++}
++
++func realityListener(listener net.Listener, options *realityOptions) net.Listener {
++	return goreality.NewListener(listener, options.GetREALITYConfig())
++}

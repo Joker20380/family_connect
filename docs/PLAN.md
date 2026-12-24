@@ -22,14 +22,20 @@ on a phone with MESH stopped on one server; then a gateway that takes more than 
 in the shared room. Rollback is one revert, the servers are not involved.
 [Record](releases/2026-12-24-mesh-second-server.ru.md).
 
-**IOS-APP-20261224 — employee-requested iPhone application; SOURCE_CHECKPOINT, unsigned build and simulator PASS, device NOT_RUN.**
-Dependencies met: the accepted iOS packet bridge (PR 41), `carrier/desktopmesh`, the Friends wire format. Gate for
-the merge reached: `iOS MESH unsigned boundary` PASS on `aed5e93f`, run 51480487512 (both targets built, closure
-without sing, twelve self-test groups in the simulator). Remaining after the merge: the HTTP/2 and HTTP/3
-transport for iOS (next step of this task). Owner side: a paid Apple Developer team, development signing on the owner's Mac, the first
-signed-iPhone acceptance and a memory measurement of the extension; distribution beyond registered devices is a
-separate decision. Rollback is one revert; only `clients/ios`, its test and documentation change.
-[Record](releases/2026-12-24-ios-app.ru.md).
+**IOS-APP-20261224 — employee-requested iPhone application; SOURCE_CHECKPOINT, device NOT_RUN.**
+Step 1, merged (PR 60): 0.1.0 (3) with invitation activation and MESH; `iOS MESH unsigned boundary` PASS on
+`aed5e93f`, run 51480487512. [Record](releases/2026-12-24-ios-app.ru.md).
+Step 2, pull request 64: 0.2.0 (4) adds HTTP/2 and HTTP/3. Dependencies met: the pinned Xray XHTTP transport, the
+signed activation file of `scripts/activate_windows_tcp.py`, the gateway inbound of
+`scripts/xhttp_gateway_config.py`. Gate for the merge: `iOS MESH unsigned boundary` PASS on the head of the pull
+request (Go tests on macOS including the real Xray server, both targets built, module list without sing, REALITY and
+juju/ratelimit, self-tests in the simulator); reached on `7b900d01`, run 51516499488, and repeated on the head with
+`main` `9e5b0056` merged in.
+Remaining after the merge, owner side: a paid Apple Developer team, development signing on the owner's Mac, the first
+signed-iPhone acceptance with a memory measurement of the extension in every mode, one start of HTTP/2 and HTTP/3
+against a gateway of the family with an operator-issued activation file; distribution beyond registered devices is a
+separate decision. Not planned here: AWG and TCP for iPhone. Rollback is one revert; only `clients/ios`, its test and
+documentation change. [Record](releases/2026-12-24-ios-http.ru.md).
 
 **PARALLEL-ANDROID-CHECK-20261223 — employee-requested; the Android check on six emulators at the same time; CI only.**
 Gate: one complete `Client builds` with all six emulators and `android-release` PASS. Remaining after the

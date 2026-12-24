@@ -1,0 +1,192 @@
+{
+  "h2/packet-up": {
+    "protocol": "splithttp",
+    "quic": false,
+    "security": {
+      "serverName": "gateway.example",
+      "nextProtocol": [
+        "h2"
+      ],
+      "fingerprint": "chrome"
+    },
+    "securityType": "xray.transport.internet.tls.Config",
+    "socket": false,
+    "transport": {
+      "host": "gateway.example",
+      "path": "/0123456789abcdef/",
+      "mode": "packet-up",
+      "xPaddingBytes": {},
+      "scMaxEachPostBytes": {},
+      "scMinPostsIntervalMs": {},
+      "scStreamUpServerSecs": {},
+      "xmux": {
+        "maxConcurrency": {
+          "from": 1,
+          "to": 1
+        },
+        "maxConnections": {},
+        "cMaxReuseTimes": {},
+        "hMaxRequestTimes": {
+          "from": 600,
+          "to": 900
+        },
+        "hMaxReusableSecs": {
+          "from": 1800,
+          "to": 3000
+        }
+      },
+      "xPaddingKey": "x_padding",
+      "xPaddingHeader": "X-Padding",
+      "xPaddingPlacement": "queryInHeader",
+      "xPaddingMethod": "repeat-x",
+      "uplinkHTTPMethod": "POST",
+      "sessionPlacement": "path",
+      "seqPlacement": "path",
+      "uplinkDataPlacement": "auto",
+      "uplinkDataKey": "X-Data",
+      "uplinkChunkSize": {}
+    }
+  },
+  "h2/stream-one": {
+    "protocol": "splithttp",
+    "quic": false,
+    "security": {
+      "serverName": "gateway.example",
+      "nextProtocol": [
+        "h2"
+      ],
+      "fingerprint": "chrome"
+    },
+    "securityType": "xray.transport.internet.tls.Config",
+    "socket": false,
+    "transport": {
+      "host": "gateway.example",
+      "path": "/0123456789abcdef/",
+      "mode": "stream-one",
+      "xPaddingBytes": {},
+      "scMaxEachPostBytes": {},
+      "scMinPostsIntervalMs": {},
+      "scStreamUpServerSecs": {},
+      "xmux": {
+        "maxConcurrency": {
+          "from": 1,
+          "to": 1
+        },
+        "maxConnections": {},
+        "cMaxReuseTimes": {},
+        "hMaxRequestTimes": {
+          "from": 600,
+          "to": 900
+        },
+        "hMaxReusableSecs": {
+          "from": 1800,
+          "to": 3000
+        }
+      },
+      "xPaddingKey": "x_padding",
+      "xPaddingHeader": "X-Padding",
+      "xPaddingPlacement": "queryInHeader",
+      "xPaddingMethod": "repeat-x",
+      "uplinkHTTPMethod": "POST",
+      "sessionPlacement": "path",
+      "seqPlacement": "path",
+      "uplinkDataPlacement": "auto",
+      "uplinkDataKey": "X-Data",
+      "uplinkChunkSize": {}
+    }
+  },
+  "h3/packet-up": {
+    "protocol": "splithttp",
+    "quic": false,
+    "security": {
+      "serverName": "gateway.example",
+      "nextProtocol": [
+        "h3"
+      ]
+    },
+    "securityType": "xray.transport.internet.tls.Config",
+    "socket": false,
+    "transport": {
+      "host": "gateway.example",
+      "path": "/0123456789abcdef/",
+      "mode": "packet-up",
+      "xPaddingBytes": {},
+      "scMaxEachPostBytes": {},
+      "scMinPostsIntervalMs": {},
+      "scStreamUpServerSecs": {},
+      "xmux": {
+        "maxConcurrency": {
+          "from": 1,
+          "to": 1
+        },
+        "maxConnections": {},
+        "cMaxReuseTimes": {},
+        "hMaxRequestTimes": {
+          "from": 600,
+          "to": 900
+        },
+        "hMaxReusableSecs": {
+          "from": 1800,
+          "to": 3000
+        }
+      },
+      "xPaddingKey": "x_padding",
+      "xPaddingHeader": "X-Padding",
+      "xPaddingPlacement": "queryInHeader",
+      "xPaddingMethod": "repeat-x",
+      "uplinkHTTPMethod": "POST",
+      "sessionPlacement": "path",
+      "seqPlacement": "path",
+      "uplinkDataPlacement": "auto",
+      "uplinkDataKey": "X-Data",
+      "uplinkChunkSize": {}
+    }
+  },
+  "h3/stream-one": {
+    "protocol": "splithttp",
+    "quic": false,
+    "security": {
+      "serverName": "gateway.example",
+      "nextProtocol": [
+        "h3"
+      ]
+    },
+    "securityType": "xray.transport.internet.tls.Config",
+    "socket": false,
+    "transport": {
+      "host": "gateway.example",
+      "path": "/0123456789abcdef/",
+      "mode": "stream-one",
+      "xPaddingBytes": {},
+      "scMaxEachPostBytes": {},
+      "scMinPostsIntervalMs": {},
+      "scStreamUpServerSecs": {},
+      "xmux": {
+        "maxConcurrency": {
+          "from": 1,
+          "to": 1
+        },
+        "maxConnections": {},
+        "cMaxReuseTimes": {},
+        "hMaxRequestTimes": {
+          "from": 600,
+          "to": 900
+        },
+        "hMaxReusableSecs": {
+          "from": 1800,
+          "to": 3000
+        }
+      },
+      "xPaddingKey": "x_padding",
+      "xPaddingHeader": "X-Padding",
+      "xPaddingPlacement": "queryInHeader",
+      "xPaddingMethod": "repeat-x",
+      "uplinkHTTPMethod": "POST",
+      "sessionPlacement": "path",
+      "seqPlacement": "path",
+      "uplinkDataPlacement": "auto",
+      "uplinkDataKey": "X-Data",
+      "uplinkChunkSize": {}
+    }
+  }
+}

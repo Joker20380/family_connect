@@ -35,7 +35,8 @@ final class FixtureSettings: SettingsStore {
 }
 
 /// Answers offline questions with the real Go code and network ones from a script.
-final class FixtureControl: ControlChannel {
+/// Everything it keeps is behind its lock.
+final class FixtureControl: ControlChannel, @unchecked Sendable {
     private let lock = NSLock()
     private var scripts: [String: (ControlQuestion) -> ControlAnswer] = [:]
     private var asked: [ControlQuestion] = []
@@ -226,6 +227,25 @@ enum ProductTests {
         try SelfTests.require(offline.state == -8, "terminal-error-after-release")
         try SelfTests.require(stored == 0 && fc_ios_handles() == 0, "nothing-to-store-and-released")
         try SelfTests.require(Texts.failure(BridgeFailure(code: -8) as NSError, mode: "mesh") == Texts.failure(code: -8, mode: "mesh"), "system-error-maps-to-sentence")
+
+        // HTTP/2 and HTTP/3, offline: the real code refuses a file nobody signed for this
+        // device, and a session does not start on a stored record that does not open.
+        for text in ["", "{}", #"{"version":3,"devicePublicKey":"x"}"#, String(repeating: "A", count: 9000)] {
+            let unsigned = NativeControl().call(ControlQuestion(action: "http-import", identity: key, activation: text))
+            try SelfTests.require(!unsigned.ok && unsigned.error == "activation_rejected" && unsigned.record == nil && unsigned.kind == nil, "unsigned-activation-rejected")
+        }
+        try store.write(.http2, Data("not a signed record".utf8))
+        try store.write(.http3, Data("not a signed record".utf8))
+        for mode in ["http2", "http3"] {
+            let request = try SessionRequest.make(plan: try TunnelPlan(mode: mode), interface: "synthetic0", store: store, version: "0.2.0", build: 4, attempt: 1)
+            let forged = try NativeSession(config: request, mode: 3)
+            try SelfTests.require(terminal(forged) == -12, "forged-profile-ends-as-not-activated")
+            guard let refusal = forged.info().flatMap({ SessionInfo($0) }) else { throw NSError(domain: "isolated.http-session-info", code: 1) }
+            try SelfTests.require(refusal.transport == mode && refusal.stage == "failed" && refusal.reason == -12 && refusal.detail == "PROFILE", "forged-profile-is-named")
+            forged.stop()
+        }
+        try SelfTests.require(fc_ios_handles() == 0, "http-sessions-released")
+        try SelfTests.require(Texts.failure(BridgeFailure(code: -12) as NSError, mode: "http3") == "Для режима HTTP/3 нужен файл активации.", "http-refusal-maps-to-sentence")
     }
 
     static func model() throws {

@@ -27,6 +27,8 @@ final class ProviderLifecycle {
         var native: NativeSession?
         var interface: String?
         var closing = false
+        /// The system answered the request for network settings; it is asked once per run.
+        var configured = false
         var startup: ((Error?) -> Void)?
         var failure: ((Error) -> Void)?
         var stops: [() -> Void] = []
@@ -71,11 +73,10 @@ final class ProviderLifecycle {
                             self.queue.async {
                                 guard self.current === run && !run.closing else { reply(BridgeFailure(code: -2)); return }
                                 self.settingsPending = true
-                                var answered = false
                                 configure { error in
                                     self.queue.async {
-                                        guard !answered else { return }
-                                        answered = true; self.settingsPending = false
+                                        guard !run.configured else { return }
+                                        run.configured = true; self.settingsPending = false
                                         reply(error)
                                     }
                                 }
