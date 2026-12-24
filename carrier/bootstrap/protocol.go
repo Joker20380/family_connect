@@ -29,8 +29,12 @@ type message struct {
 // busy with the previous session of this device, or gets no room.
 const gaveUp = "ERROR"
 
-// featurePackets is a device that can follow a roombroker.PacketPlan.
-const featurePackets = "packets1"
+const (
+	// featurePackets is a device that can follow a roombroker.PacketPlan.
+	featurePackets = "packets1"
+	// featureMeetings is a device that keeps roombroker.Meetings for later.
+	featureMeetings = "meetings1"
+)
 
 func receive(ctx context.Context, endpoint familysession.PacketEndpoint, kind, id string) (message, error) {
 	raw, err := endpoint.Recv(ctx)
@@ -83,9 +87,11 @@ func exchange(ctx context.Context, endpoint familysession.PacketEndpoint, broker
 	defer endpoint.Close()
 	defer func() {
 		if resultErr != nil {
-			bounded, cancel := context.WithTimeout(ctx, 200*time.Millisecond)
+			bounded, cancel := context.WithTimeout(ctx, time.Second)
 			defer cancel()
-			_ = send(bounded, endpoint, message{Type: gaveUp})
+			if send(bounded, endpoint, message{Type: gaveUp}) == nil {
+				_, _ = endpoint.Recv(bounded) // The device leaves when it has heard that.
+			}
 		}
 	}()
 	id, err := broker.ChallengeAfterCleanup(ctx, authorize)
@@ -113,7 +119,10 @@ func exchange(ctx context.Context, endpoint familysession.PacketEndpoint, broker
 	stage = "create"
 	creating := ctx
 	if slices.Contains(request.Features, featurePackets) {
-		creating = roombroker.WithPackets(ctx)
+		creating = roombroker.WithPackets(creating)
+	}
+	if slices.Contains(request.Features, featureMeetings) {
+		creating = roombroker.WithMeetings(creating)
 	}
 	descriptor, err := broker.Create(creating, id, authorize)
 	if err != nil {
@@ -155,7 +164,33 @@ func exchange(ctx context.Context, endpoint familysession.PacketEndpoint, broker
 	return nil
 }
 
-func requestTransport(ctx context.Context, endpoint familysession.PacketEndpoint, features ...string) (result roombroker.Descriptor, failure error) {
+func requestTransport(ctx context.Context, endpoint familysession.PacketEndpoint, features ...string) (roombroker.Descriptor, error) {
+	return request{features: features}.send(ctx, endpoint)
+}
+
+// request is what a device asks its gateway for: a session in a room of its own
+// or, if they have met in a standing meeting, in that one.
+type request struct {
+	meeting  string
+	features []string
+}
+
+// accepts reports whether the device can follow the descriptor. What it cannot
+// use of the rest does not count.
+func (request request) accepts(descriptor *roombroker.Descriptor) bool {
+	if !slices.Contains(request.features, featureMeetings) || descriptor.Meetings != nil && !descriptor.Meetings.Valid() {
+		descriptor.Meetings = nil
+	}
+	if descriptor.Packets != nil && !(slices.Contains(request.features, featurePackets) && descriptor.Packets.Valid()) {
+		return false
+	}
+	if request.meeting != "" {
+		return descriptor.Transport == roombroker.MeetingTransport && descriptor.JoinURL == request.meeting && descriptor.Packets != nil
+	}
+	return descriptor.Transport == "telemost-webrtc" && roombroker.ValidJoinURL(descriptor.JoinURL)
+}
+
+func (request request) send(ctx context.Context, endpoint familysession.PacketEndpoint) (result roombroker.Descriptor, failure error) {
 	raw, err := endpoint.Recv(ctx)
 	var hello message
 	if err != nil {
@@ -180,7 +215,7 @@ func requestTransport(ctx context.Context, endpoint familysession.PacketEndpoint
 			trace.Add("DESCRIPTOR", "ISSUED", "NONE")
 		}
 	}()
-	if err := send(ctx, endpoint, message{Type: "REQUEST_TRANSPORT", SetupID: hello.SetupID, Features: features}); err != nil {
+	if err := send(ctx, endpoint, message{Type: "REQUEST_TRANSPORT", SetupID: hello.SetupID, Features: request.features}); err != nil {
 		startupdiag.Failure(ctx, "REQUEST_SEND", err)
 		return roombroker.Descriptor{}, err
 	}
@@ -190,8 +225,7 @@ func requestTransport(ctx context.Context, endpoint familysession.PacketEndpoint
 		return roombroker.Descriptor{}, err
 	}
 	descriptor := ready.Descriptor
-	if descriptor == nil || descriptor.SetupID != hello.SetupID || descriptor.Transport != "telemost-webrtc" || !roombroker.ValidJoinURL(descriptor.JoinURL) || !time.Now().Before(descriptor.ExpiresAt) || time.Until(descriptor.ExpiresAt) > 2*time.Minute ||
-		descriptor.Packets != nil && !(slices.Contains(features, featurePackets) && descriptor.Packets.Valid()) {
+	if descriptor == nil || descriptor.SetupID != hello.SetupID || !request.accepts(descriptor) || !time.Now().Before(descriptor.ExpiresAt) || time.Until(descriptor.ExpiresAt) > 2*time.Minute {
 		startupdiag.Failure(ctx, "DESCRIPTOR_VALIDATE", roombroker.Code("descriptor_rejected"))
 		return roombroker.Descriptor{}, roombroker.Code("descriptor_rejected")
 	}
@@ -231,7 +265,7 @@ func OpenServerObserved(ctx context.Context, endpoint familysession.PacketEndpoi
 	admission, cancel := context.WithTimeout(ctx, AdmissionTimeout)
 	stop := context.AfterFunc(admission, func() { endpoint.Close() })
 	event("bootstrap_family_open")
-	secured, err := familysession.Open(ctx, endpoint, raw, true)
+	secured, err := openFamily(ctx, endpoint, raw, true)
 	stop()
 	cancel()
 	if err != nil {
@@ -276,8 +310,21 @@ func OpenServerObserved(ctx context.Context, endpoint familysession.PacketEndpoi
 	broker.ExchangeEvent(ctx, "exchange_end", reason)
 }
 
+// openFamily protects what the two ends say to each other from here on.
+func openFamily(ctx context.Context, endpoint familysession.PacketEndpoint, raw []byte, server bool) (*familysession.Session, error) {
+	if stream, ok := endpoint.(familysession.ReliableEndpoint); ok {
+		return familysession.OpenStream(ctx, stream, raw, server)
+	}
+	return familysession.Open(ctx, endpoint, raw, server)
+}
+
 func Recover(ctx context.Context, directory Directory, raw []byte, event func(string), networks ...*underlay.Network) (roombroker.Descriptor, error) {
-	connect := func(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
+	return RecoverWithConnector(ctx, directory, raw, event, DeviceSeed(ctx, networks...))
+}
+
+// DeviceSeed is how a device enters the shared room.
+func DeviceSeed(ctx context.Context, networks ...*underlay.Network) SeedConnector {
+	return func(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
 		config := telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Bilingual: true, Mode: telemost.ModeVP8, MaxVideoTracks: telemost.VideoSlots}
 		if len(networks) > 0 {
 			config.Underlay = networks[0]
@@ -293,74 +340,152 @@ func Recover(ctx context.Context, directory Directory, raw []byte, event func(st
 		}
 		return carrier, nil
 	}
-	return RecoverWithConnector(ctx, directory, raw, event, connect)
 }
 
 func RecoverWithConnector(ctx context.Context, directory Directory, raw []byte, event func(string), connect SeedConnector) (roombroker.Descriptor, error) {
+	contact, err := Reach(ctx, directory, raw, event, connect)
+	if err != nil {
+		return roombroker.Descriptor{}, err
+	}
+	defer contact.Close()
+	return contact.Introduce(raw, event)
+}
+
+// Contact is a gateway that has answered in the shared room. It does not know
+// yet which device is there, and waits for AdmissionTimeout to be told.
+type Contact struct {
+	ctx       context.Context
+	admission context.Context
+	stop      context.CancelFunc // of the admission
+	session   *lease
+	room      string
+	leave     func()
+}
+
+// Reach finds the gateway in the shared room that the directory names.
+func Reach(ctx context.Context, directory Directory, raw []byte, event func(string), connect SeedConnector) (*Contact, error) {
 	if connect == nil {
-		return roombroker.Descriptor{}, roombroker.Code("bootstrap_carrier")
+		return nil, roombroker.Code("bootstrap_carrier")
 	}
 	var credentials familysession.Credentials
 	if json.Unmarshal(raw, &credentials) != nil {
 		startupdiag.Failure(ctx, "PROFILE", roombroker.Code("credentials_rejected"))
-		return roombroker.Descriptor{}, roombroker.Code("credentials_rejected")
+		return nil, roombroker.Code("credentials_rejected")
 	}
 	encoded, _ := json.Marshal(directory)
 	startupdiag.Directory(ctx, encoded)
 	if _, err := ParseDirectory(encoded, credentials.Family, credentials.Gateway, time.Now()); err != nil {
 		startupdiag.Failure(ctx, "DIRECTORY", err)
-		return roombroker.Descriptor{}, err
+		return nil, err
 	}
 	ctx, cancel := context.WithTimeout(ctx, ExchangeTimeout)
-	defer cancel()
 	connecting, stop := context.WithTimeout(ctx, ConnectTimeout)
 	carrier, err := connect(ctx, connecting, roombroker.Room{JoinURL: directory.Seeds[0].JoinURL, Secret: seedSecret(credentials.Family, credentials.Gateway)})
 	stop()
 	if err != nil || carrier == nil {
+		defer cancel()
 		if carrier != nil {
 			carrier.Close()
 		}
 		if err == roombroker.Code("bootstrap_carrier") {
-			return roombroker.Descriptor{}, err
+			return nil, err
 		}
 		startupdiag.Failure(ctx, "SEED_CONNECT", err)
-		return roombroker.Descriptor{}, roombroker.Code("bootstrap_connect_timeout")
+		return nil, roombroker.Code("bootstrap_connect_timeout")
 	}
-	defer carrier.Close()
 	event("bootstrap_carrier_connected")
-	descriptor, err := recoverCarrier(ctx, carrier, raw, event)
-	if err == nil && descriptor.JoinURL == directory.Seeds[0].JoinURL {
+	contact, err := approach(ctx, carrier)
+	if err != nil {
+		cancel()
+		return nil, err
+	}
+	context.AfterFunc(contact.ctx, cancel)
+	contact.room = directory.Seeds[0].JoinURL
+	return contact, nil
+}
+
+func recoverCarrier(ctx context.Context, carrier familysession.PacketEndpoint, raw []byte, event func(string)) (roombroker.Descriptor, error) {
+	contact, err := approach(ctx, carrier)
+	if err != nil {
+		return roombroker.Descriptor{}, err
+	}
+	defer contact.Close()
+	return contact.Introduce(raw, event)
+}
+
+// approach waits in the shared room until the gateway answers. The carrier ends
+// with the contact, or at once without one.
+func approach(ctx context.Context, carrier familysession.PacketEndpoint) (*Contact, error) {
+	ctx, cancel := context.WithTimeout(ctx, ExchangeTimeout)
+	admission, stop := context.WithTimeout(ctx, AdmissionTimeout)
+	session, err := connectLease(admission, carrier)
+	if err != nil {
+		startupdiag.Failure(ctx, "SEED_ADMISSION", err)
+		stop()
+		carrier.Close()
+		cancel()
+		return nil, err
+	}
+	ctx = startupdiag.Bootstrap(ctx, hex.EncodeToString(session.server[:]))
+	// What is still on its way is read to the end of the contact.
+	reading, stopReading := context.WithCancel(context.WithoutCancel(ctx))
+	read := make(chan struct{})
+	go func() {
+		defer close(read)
+		readLease(reading, session)
+	}()
+	return &Contact{ctx: ctx, admission: admission, stop: stop, session: session, leave: func() {
+		stopReading()
+		carrier.Close()
+		<-read
+		session.Close()
+		stop()
+		cancel()
+	}}, nil
+}
+
+// Close leaves the shared room.
+func (contact *Contact) Close() { contact.leave() }
+
+// Introduce tells the gateway who this device is and asks it for a session.
+func (contact *Contact) Introduce(raw []byte, event func(string)) (roombroker.Descriptor, error) {
+	ctx, session := contact.ctx, contact.session
+	closeAdmission := context.AfterFunc(contact.admission, func() { session.Close() })
+	secured, err := familysession.Open(ctx, session, raw, false)
+	closeAdmission()
+	contact.stop()
+	// An end without the veil is of a version that takes no features.
+	var features []string
+	if session.sealed && roombroker.TakesPackets(ctx) {
+		features = append(features, featurePackets)
+	}
+	if session.sealed && roombroker.TakesMeetings(ctx) {
+		features = append(features, featureMeetings)
+	}
+	descriptor, err := introduce(ctx, secured, err, request{features: features}, event)
+	descriptor.Veiled = session.sealed
+	if err == nil && descriptor.JoinURL == contact.room {
 		startupdiag.Failure(ctx, "DESCRIPTOR_VALIDATE", roombroker.Code("dedicated_room_required"))
 		return roombroker.Descriptor{}, roombroker.Code("dedicated_room_required")
-	}
-	if err == nil && !time.Now().Before(descriptor.ExpiresAt) {
-		startupdiag.Failure(ctx, "DESCRIPTOR_VALIDATE", roombroker.Code("descriptor_expired"))
-		return roombroker.Descriptor{}, roombroker.Code("descriptor_expired")
 	}
 	return descriptor, err
 }
 
-func recoverCarrier(ctx context.Context, carrier familysession.PacketEndpoint, raw []byte, event func(string)) (roombroker.Descriptor, error) {
-	ctx, cancel := context.WithTimeout(ctx, ExchangeTimeout)
+// IntroduceIn does the same in a standing meeting, whose link is given, over a
+// stream to the gateway. The session stays there.
+func IntroduceIn(ctx context.Context, meeting string, stream familysession.ReliableEndpoint, raw []byte, event func(string)) (roombroker.Descriptor, error) {
+	ctx, cancel := context.WithTimeout(ctx, AdmissionTimeout)
 	defer cancel()
-	defer carrier.Close()
-	admission, stop := context.WithTimeout(ctx, AdmissionTimeout)
-	defer stop()
-	session, err := connectLease(admission, carrier)
-	if err != nil {
-		startupdiag.Failure(ctx, "SEED_ADMISSION", err)
-		return roombroker.Descriptor{}, err
+	features := []string{featurePackets}
+	if roombroker.TakesMeetings(ctx) {
+		features = append(features, featureMeetings)
 	}
-	defer session.Close()
-	ctx = startupdiag.Bootstrap(ctx, hex.EncodeToString(session.server[:]))
-	reading, stopReading := context.WithCancel(context.WithoutCancel(ctx))
-	readerDone := make(chan struct{})
-	go func() { defer close(readerDone); readLease(reading, session) }()
-	defer func() { stopReading(); carrier.Close(); <-readerDone }()
-	closeAdmission := context.AfterFunc(admission, func() { session.Close() })
-	secured, err := familysession.Open(ctx, session, raw, false)
-	closeAdmission()
-	stop()
+	secured, err := familysession.OpenStream(ctx, stream, raw, false)
+	return introduce(ctx, secured, err, request{meeting: meeting, features: features}, event)
+}
+
+// introduce goes on from the attempt to protect the exchange.
+func introduce(ctx context.Context, secured *familysession.Session, err error, request request, event func(string)) (roombroker.Descriptor, error) {
 	if err != nil {
 		startupdiag.Failure(ctx, "FAMILY_AUTH", err)
 		if errors.Is(err, familysession.ErrInterrupted) {
@@ -371,15 +496,14 @@ func recoverCarrier(ctx context.Context, carrier familysession.PacketEndpoint, r
 	defer secured.Close()
 	event("bootstrap_family_auth")
 	startupdiag.BootstrapAuthenticated(ctx)
-	// An end without the veil is of a version that takes no features.
-	var features []string
-	if session.sealed && roombroker.TakesPackets(ctx) {
-		features = []string{featurePackets}
+	descriptor, err := request.send(ctx, secured)
+	if err != nil {
+		return descriptor, err
 	}
-	descriptor, err := requestTransport(ctx, secured, features...)
-	descriptor.Veiled = session.sealed
-	if err == nil {
-		event("bootstrap_descriptor_received")
+	event("bootstrap_descriptor_received")
+	if !time.Now().Before(descriptor.ExpiresAt) {
+		startupdiag.Failure(ctx, "DESCRIPTOR_VALIDATE", roombroker.Code("descriptor_expired"))
+		return roombroker.Descriptor{}, roombroker.Code("descriptor_expired")
 	}
-	return descriptor, err
+	return descriptor, nil
 }

@@ -219,6 +219,23 @@ func (stream *Stream) wait(ctx context.Context, channel chan struct{}, send bool
 	}
 }
 
+// Meet returns when the peer has been heard. Nothing has been said to it by
+// then but that this end is there. Like every other call it ends the stream if
+// its context is over first.
+func (stream *Stream) Meet(ctx context.Context) error {
+	for {
+		stream.mu.Lock()
+		met := stream.engine.remote != 0
+		stream.mu.Unlock()
+		if met {
+			return nil
+		}
+		if err := stream.wait(ctx, stream.writable, false); err != nil {
+			return err
+		}
+	}
+}
+
 // SendContext returns when the stream has taken all the data, which is before
 // the peer has it.
 func (stream *Stream) SendContext(ctx context.Context, data []byte) error {

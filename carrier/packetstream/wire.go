@@ -156,6 +156,13 @@ func decode(raw []byte) (packet, bool) {
 	return value, true
 }
 
+// Calls reports whether a packet comes from an end that has not heard its peer
+// yet. Where many meet, a new one can be told from the rest of an old one by it.
+func Calls(raw []byte) bool {
+	value, ok := decode(raw)
+	return ok && value.open && value.to == 0
+}
+
 func (value *packet) decodeAck(raw []byte) ([]byte, bool) {
 	if len(raw) < 9 || raw[0] >= maxLanes || len(value.acks) == maxLanes {
 		return nil, false

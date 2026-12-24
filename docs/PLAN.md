@@ -2,13 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-STANDING-MEETING-20261224 — employee-requested; a gateway waits in a meeting of МТС Линк for devices that Telemost does not let through; SOURCE only, switched off.**
+Dependencies met: the entry and the media of the service (MESH-MTS-LINK-20261224) and single packets
+(MESH-PACKETS-20261224). Gate: Go tests with an imitated service and a whole gateway, builds for all systems, complete
+`Client builds` PASS. Next step in source: Android keeps the links and hands them to the device core; the other applications
+after it. Remaining with the owner: the measurement of MESH-MTS-LINK-20261224 first, then the packages and one function of
+the program in the production gateway, and `mesh-meetings` for one test device. Rollback is removing that file.
+[Record](releases/2026-12-24-mesh-standing-meeting.ru.md).
+
 **MESH-MTS-LINK-20261224 — employee-requested; МТС Линк as a second path for MESH; library and measuring program, not in use.**
 Dependencies met: single packets that repeat only what is lost (MESH-PACKETS-20261224) and sealed content
 (MESH-PRIVACY-20261223). Gate: Go tests with an imitated service, builds for all systems, complete `Client builds` PASS.
 Remaining with the owner: a separate free account with a permanent meeting, then `mesh-speed -mts` for four minutes on a Dutch
-server and, if possible, on a computer in Russia. Next step in source, which does not wait for it: the gateway stays in its
-meeting as a guest, tells the link only to devices that can use it, and a device goes there when Telemost does not answer;
-switched off until the measurement. Nothing to roll back.
+server and, if possible, on a computer in Russia. The step in source that does not wait for it is
+MESH-STANDING-MEETING-20261224. Nothing to roll back.
 [Record](releases/2026-12-24-mesh-mts-link.ru.md).
 
 **AUTO-CLOSED-NETWORKS-20261224 — employee-requested; Auto on Android begins with MESH where only MESH gets through and goes back to TCP; SOURCE only.**

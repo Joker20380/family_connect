@@ -316,7 +316,16 @@ func OpenMuxReliable(ctx context.Context, endpoint PacketEndpoint, raw []byte, s
 // reliablestream. Both ends know from before that the other one can do it. The
 // endpoint is closed if that fails.
 func OpenMuxStream(ctx context.Context, endpoint ReliableEndpoint, raw []byte, server bool) (*Session, error) {
-	config, expiry, err := configuration(raw, server, MuxWideProtocol)
+	return openStream(ctx, endpoint, raw, server, MuxWideProtocol)
+}
+
+// OpenStream is Open over such an endpoint.
+func OpenStream(ctx context.Context, endpoint ReliableEndpoint, raw []byte, server bool) (*Session, error) {
+	return openStream(ctx, endpoint, raw, server, Protocol)
+}
+
+func openStream(ctx context.Context, endpoint ReliableEndpoint, raw []byte, server bool, protocol string) (*Session, error) {
+	config, expiry, err := configuration(raw, server, protocol)
 	if err != nil {
 		endpoint.Close()
 		return nil, err

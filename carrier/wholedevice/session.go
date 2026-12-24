@@ -14,6 +14,8 @@ import (
 
 	"github.com/Joker20380/family_connect/carrier/bootstrap"
 	"github.com/Joker20380/family_connect/carrier/familysession"
+	"github.com/Joker20380/family_connect/carrier/meeting"
+	"github.com/Joker20380/family_connect/carrier/mtslink"
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 	"github.com/Joker20380/family_connect/carrier/sessiondiag"
 	"github.com/Joker20380/family_connect/carrier/sessionprofile"
@@ -74,6 +76,7 @@ type Session struct {
 	diagnostic   func() sessiondiag.Report
 	terminal     string
 	credentials  *roombroker.SessionMaintenance
+	meetings     *roombroker.Meetings
 	Counters     Counters
 }
 
@@ -92,6 +95,10 @@ func Attach(parent context.Context, plane DataPlane, closeCarrier func()) *Sessi
 }
 
 func (session *Session) Failed() bool { return session.ctx.Err() != nil }
+
+// Meetings is where the gateway waits for this device from now on, or nothing.
+// It takes the place of what the device knew before.
+func (session *Session) Meetings() *roombroker.Meetings { return session.meetings }
 
 func (session *Session) Close() {
 	session.stop()
@@ -341,9 +348,19 @@ func OpenProvisioned(ctx context.Context, raw, directoryRaw []byte, network *und
 	return openProvisioned(ctx, raw, directoryRaw, network, event, nil)
 }
 
+// OpenProvisionedThrough is for a device that keeps what Meetings of a session
+// returns, for its next session with the same gateway. It goes there if Telemost
+// does not lead to the gateway. In the beginning there are no meetings.
+func OpenProvisionedThrough(ctx context.Context, raw, directoryRaw []byte, meetings *roombroker.Meetings, network *underlay.Network, event func(string)) (*Session, error) {
+	return openProvisioned(roombroker.WithMeetings(ctx), raw, directoryRaw, network, event, &PacketTransport{Meetings: meetings})
+}
+
 func OpenProvisionedWithTransport(ctx context.Context, raw, directoryRaw []byte, network *underlay.Network, event func(string), transport PacketTransport) (*Session, error) {
 	if transport.Seed == nil || transport.Dedicated == nil {
 		return nil, ErrClosed
+	}
+	if transport.Meeting != nil {
+		ctx = roombroker.WithMeetings(ctx)
 	}
 	return openProvisioned(ctx, raw, directoryRaw, network, event, &transport)
 }
@@ -362,6 +379,9 @@ func openProvisioned(ctx context.Context, raw, directoryRaw []byte, network *und
 		startupdiag.Failure(ctx, "DIRECTORY", err)
 		return nil, err
 	}
+	if transport != nil && transport.Meetings != nil && transport.Meeting == nil {
+		transport.Meeting = meeting.Door(mtslink.Config{Media: mtslink.Media{Stream: !transport.Meetings.UDP}, Underlay: network}, credentials.Family, credentials.Gateway, false)
+	}
 	return openDirectoryWithTransport(ctx, raw, directory, network, event, transport)
 }
 
@@ -371,22 +391,12 @@ func openDirectory(ctx context.Context, raw []byte, directory bootstrap.Director
 
 func openDirectoryWithTransport(ctx context.Context, raw []byte, directory bootstrap.Directory, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {
 	event("bootstrap_cache_loaded")
-	var descriptor roombroker.Descriptor
-	var err error
-	if transport == nil {
-		descriptor, err = bootstrap.Recover(offerPackets(ctx), directory, raw, event, network)
-	} else {
-		descriptor, err = bootstrap.RecoverWithConnector(ctx, directory, raw, event, transport.Seed)
+	usual := &rooms{raw: raw, directory: directory, network: network, transport: transport}
+	if transport == nil || transport.Meetings == nil {
+		return alone(ctx, usual, event)
 	}
-	if err != nil {
-		return nil, err
-	}
-	event("bootstrap_closed_before_dedicated")
-	session, err := openDedicated(ctx, raw, descriptor, network, event, transport)
-	if descriptor.Packets != nil {
-		judgePackets(ctx, session, err)
-	}
-	return session, err
+	second := &visits{raw: raw, search: meeting.NewSearch(*transport.Meetings, transport.Meeting), network: network}
+	return race(ctx, usual, second, transport.Meetings.First, event)
 }
 
 func openDedicated(ctx context.Context, raw []byte, descriptor roombroker.Descriptor, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {
@@ -403,7 +413,7 @@ func openDedicated(ctx context.Context, raw []byte, descriptor roombroker.Descri
 	defer finish()
 	var carrier roombroker.GatewayCarrier
 	var err error
-	if transport == nil {
+	if transport == nil || transport.Dedicated == nil {
 		carrier, err = connectTelemost(ctx, connect, descriptor, network)
 	} else {
 		carrier, err = transport.Dedicated(ctx, connect, descriptor.Room())
@@ -467,6 +477,7 @@ func openDedicated(ctx context.Context, raw []byte, descriptor roombroker.Descri
 		carrier.Close()
 		trace.Add("CLEANUP", "COMPLETED", "NONE")
 	})
+	session.meetings = descriptor.Meetings
 	session.startMaintenance(secured, mux, descriptor.SetupID)
 	session.diagnostic = func() sessiondiag.Report {
 		failure, failedAt := mux.Terminal()

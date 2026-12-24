@@ -35,8 +35,12 @@ renaming it or its event IDs is not necessary for this product change.
   [`cmd/mesh-speed`](cmd/mesh-speed) compares both in real rooms, also over three at once.
   [Details](../docs/releases/2026-12-24-mesh-packets.ru.md).
 - **Second service:** [`mtslink`](mtslink) carries the same single packets through a permanent
-  meeting of МТС Линк, over UDP or one TCP connection. Neither the gateway nor any application
-  uses it yet; `cmd/mesh-speed -mts` measures it. [Details](../docs/releases/2026-12-24-mesh-mts-link.ru.md).
+  meeting of МТС Линк, over UDP or one TCP connection; `cmd/mesh-speed -mts` measures it.
+  [Details](../docs/releases/2026-12-24-mesh-mts-link.ru.md). With the operator's file
+  `mesh-meetings` a gateway waits there for its devices all the time ([`meeting`](meeting)), and
+  [`wholedevice`](wholedevice/ways.go) goes there when Telemost does not lead to the gateway.
+  `OpenProvisionedThrough` is for applications that keep the links; none does yet.
+  [Details](../docs/releases/2026-12-24-mesh-standing-meeting.ru.md).
 - **Lifecycle:** ordinary activation retains Device Identity; existing readiness
   fetch/cache validates material; bootstrap obtains the dedicated descriptor;
   the existing Android connection service owns VPN/session setup and cleanup.

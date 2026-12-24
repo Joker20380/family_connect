@@ -11,6 +11,18 @@ Disk 84% to 59%. Public links of Android before126 and Windows before0.2.14 and 
 on the owner laptop. Running services, databases, keys and recovery records untouched. Keep the APK of every version in
 use from beta132 on: the application checks its connection with it. [Record](releases/2026-12-24-ru-server-cleanup.md).
 
+**24 December 10:50UTC — MESH-STANDING-MEETING-20261224: a MESH gateway also waits for its devices in a meeting of МТС Линк, GATEWAY AND DEVICE CORE SOURCE only, switched off.**
+The gateway sits as a guest in up to four permanent meetings that its operator names in the file `mesh-meetings`, and tells
+the links, inside the protected exchange, to devices that keep them. Such a device begins with Telemost and looks for the
+gateway in a meeting as well after five seconds, or at once if Telemost refuses; the way on which the gateway answers first
+gets the session, the other one remains for a failure, and both start together for an hour after a meeting has helped. The
+session stays in the meeting and outlives its end: both sides come back by themselves. Several devices share a meeting, so
+every session is sealed with a key of its own. On local copies: Telemost closed 5 to 7 seconds the first time and 1 to 2
+afterwards instead of no connection, back 0.4 to 1.5 seconds after everybody was thrown out, 11 to 12 Mbit/s both ways at
+once on a line of 16. Without the file nothing changes, and old and new versions work in every pair. No application keeps
+the links yet, Android is next. The real service is neither touched nor measured.
+[How it works, the operator's file, limits](releases/2026-12-24-mesh-standing-meeting.ru.md).
+
 **24 December 10:25UTC — REL-WINDOWS0217-20261224: Windows 0.2.17 PUBLIC, signed catalog 13.**
 Release `windows-v0.2.17`, source `49452178`, public bytes equal CI bytes. Installed clients 0.2.13+ are offered it by
 Check for updates. Not checked: a production gateway from Windows, a real computer, the update from an installed 0.2.16.

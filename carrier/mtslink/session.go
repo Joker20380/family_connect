@@ -61,6 +61,10 @@ type Media struct {
 type Config struct {
 	Room   string // the link of the meeting
 	Secret string // what both ends know and the service does not
+	// Others is the secret of the guests that this one hears, if it is not its
+	// own. Many devices can share a meeting with one gateway that way, and each
+	// hears nobody but the gateway.
+	Others string
 	Media  Media
 	// Underlay opens the sockets past the VPN. It may be nothing on a server.
 	Underlay   *underlay.Network
@@ -78,7 +82,7 @@ type Stats struct {
 // lost, repeated or late, to all other guests that know the secret.
 type Session struct {
 	media      Media
-	veil       *veil.Veil
+	others     *veil.Veil // opens what they send
 	video      *video
 	stream     *stream // unless the media travel over UDP
 	connection *webrtc.PeerConnection
@@ -99,16 +103,22 @@ func Join(ctx context.Context, config Config) (*Session, error) {
 	if !known {
 		return nil, errSetup
 	}
-	cover, err := veil.New(config.Secret, room.String())
+	own, err := veil.New(config.Secret, room.String())
 	if err != nil {
 		return nil, errSetup
 	}
-	session := &Session{media: config.Media, veil: cover, arrived: make(chan []byte, packetQueue), requests: make(chan struct{}, 1), done: make(chan struct{})}
+	others := own
+	if config.Others != "" {
+		if others, err = veil.New(config.Others, room.String()); err != nil {
+			return nil, errSetup
+		}
+	}
+	session := &Session{media: config.Media, others: others, arrived: make(chan []byte, packetQueue), requests: make(chan struct{}, 1), done: make(chan struct{})}
 	session.ctx, session.cancel = context.WithCancelCause(context.Background())
 	if config.Media.Stream {
 		session.stream = newStream(func(error) { session.cancel(errEnded) })
 	}
-	player, err := session.prepare(config.Underlay)
+	player, err := session.prepare(own, config.Underlay)
 	if err != nil {
 		session.cancel(err)
 		session.end()
@@ -140,7 +150,7 @@ func (session *Session) end() {
 // prepare lays out the media as the page of the service does, less what a
 // session has no use for. It returns the line for the sound of the meeting, of
 // which the server wants exactly one.
-func (session *Session) prepare(network *underlay.Network) (*webrtc.RTPTransceiver, error) {
+func (session *Session) prepare(own *veil.Veil, network *underlay.Network) (*webrtc.RTPTransceiver, error) {
 	settings, err := session.settings(network)
 	if err != nil {
 		return nil, err
@@ -162,7 +172,7 @@ func (session *Session) prepare(network *underlay.Network) (*webrtc.RTPTransceiv
 		return nil, err
 	}
 	session.connection = connection
-	if session.video, err = newVideo(picture, session.veil, session.media.Alone); err != nil {
+	if session.video, err = newVideo(picture, own, session.media.Alone); err != nil {
 		return nil, err
 	}
 	silence, err := webrtc.NewTrackLocalStaticRTP(sound, hexadecimal(16), hexadecimal(16))
@@ -400,7 +410,7 @@ func (session *Session) read(track *webrtc.TrackRemote) {
 		if track.Kind() != webrtc.RTPCodecTypeVideo || packet.Unmarshal(buffer[:count]) != nil || len(packet.Payload) == 0 {
 			continue
 		}
-		content, ours := unpack(session.veil, &descriptor, packet.Payload)
+		content, ours := unpack(session.others, &descriptor, packet.Payload)
 		if !ours {
 			session.foreign.Add(1)
 		}
