@@ -28,6 +28,12 @@ renaming it or its event IDs is not necessary for this product change.
   with a key of the room ([`veil`](veil/veil.go)), so our headers and the opening
   of the TLS session are not readable. Rooms shared with older versions still
   accept their open format. [Details](../docs/releases/2026-12-23-mesh-privacy.ru.md).
+- **Speed:** [`packetstream`](packetstream) sends a session in single packets, each a
+  video frame of its own, repeats only lost ones and finds the speed of the path. Both
+  ends use it when the gateway's operator has switched it on (`mesh-packets`) and the
+  device can follow; otherwise ReliableStream carries the session as before.
+  [`cmd/mesh-speed`](cmd/mesh-speed) compares both in a real room.
+  [Details](../docs/releases/2026-12-24-mesh-packets.ru.md).
 - **Lifecycle:** ordinary activation retains Device Identity; existing readiness
   fetch/cache validates material; bootstrap obtains the dedicated descriptor;
   the existing Android connection service owns VPN/session setup and cleanup.

@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**24 December 01:40UTC — MESH-PACKETS-20261224: MESH repeats only the lost packet and finds the speed of the network, SOURCE + LOCAL STAND only, OFF.**
+Until now one lost packet repeated a block of fifteen, blocks left in bursts that the service drops, the amount on its
+way was fixed, and one download waited for credit every 64 or 128KB. Now each packet is a frame of its own, leaves
+evenly paced and is repeated alone, and windows grow up to 1MB within 8MB for the whole phone. On a local copy of
+Telemost that lets through 16Mbit/s with a round trip of 150ms, one download makes 7.2 instead of 1.1Mbit/s at 1% loss
+and 4.6 at 10%, where the old way breaks off; an outage of eight seconds is survived. The gateway decides: without the
+file `mesh-packets` nothing changes, old and new versions work in every pair, and a phone whose first minute fails
+returns to the old way for ten minutes. A phone no longer waits up to ten seconds for a silent name server between the
+two rooms. The real service is not measured; `mesh-speed` compares five variants in five minutes on a gateway host. No
+version, server or build changed. [Causes, figures, switch and rollback](releases/2026-12-24-mesh-packets.ru.md).
+
 **23 December 23:50UTC — MESH-PRIVACY-20261223: the conference service can no longer read whose call it is, SOURCE + LOCAL STAND only.**
 The content of MESH was always inside TLS, but participants were called "Family …", tracks began with
 `fc-` and every packet opened with `FCB1` or `FRS1`. Now each participant is «Гость», the names of tracks
