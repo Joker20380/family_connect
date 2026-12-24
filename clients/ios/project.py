@@ -6,8 +6,8 @@ import uuid
 from pathlib import Path
 
 # The version the owner sees and the build number the MESH access service is told.
-VERSION = '0.1.0'
-BUILD = '3'
+VERSION = '0.2.0'
+BUILD = '4'
 
 
 def generate(root: Path, output: Path, native: Path, notices: Path, *,
