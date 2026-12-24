@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**24 December 04:00UTC — MESH-SECOND-SERVER-20261224: a phone goes on to the second Dutch MESH server by itself, ANDROID SOURCE only.**
+MESH knew only the chosen server: a silent one was asked three times and then again after five minutes, a full one
+(32 phones including the connected ones) refused, and the other server was never tried. Now a server that says nothing
+for 15 seconds in the shared room is left, a refusing one at once, and the same start goes on through the other server.
+The replaced server is asked second for 30 minutes, a choice by hand forgets that. A refused access, a stop and faults of
+the phone still end the attempt. The change of the server is shown on the screen, in the attempt journal and in reports,
+which replaces the rule of 2 November that Auto and MESH refuse an explicit server. AWG and TCP keep the chosen
+server; Windows, Linux, iPhone, gateways, access checks, deadlines and versions are unchanged. Not checked on a phone.
+[Record](releases/2026-12-24-mesh-second-server.ru.md).
+
 **24 December 01:50UTC — CI-SHORT-NAMES-20261224: the failover check no longer needs half an hour to print one line, CI only.**
 One test was named after its data, a million letters. `docker build` printed that line for up to thirty minutes, while
 the tests themselves need twelve, and hid everything after it. The data of a test is now named by size and digest when

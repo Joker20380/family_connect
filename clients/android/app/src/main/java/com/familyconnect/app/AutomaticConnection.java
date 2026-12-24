@@ -27,6 +27,8 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     private volatile ConnectivityOrchestrator.Failure interrupted;
     private int unhealthy;
     private RestrictedHealthPolicy restrictedHealth=new RestrictedHealthPolicy();
+    private MeshServers mesh;
+    private String gateway;
     private long nextHealth;
     private boolean ownerOpen;
     private boolean starting;
@@ -51,6 +53,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         this.restrictedOnly=restrictedOnly;
         applicationUsesVpn=applications.routesOwnUid();
         this.context=context;this.country=country;this.changed=changed;owner=new AutomaticVpnOwner(context,applications);
+        gateway=country;
         debug=(context.getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0;
     }
     public void up(String preferred) {
@@ -92,10 +95,9 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         orchestrator.check(deadline);ConnectionService.activeTransport=id;
         if(ConnectivityOrchestrator.RESTRICTED.equals(id)) {
             if(!GatewayPicker.meshSupported(country))throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE);
-            owner.refreshUnderlay();
-            RestrictedTunnelEngine restricted=new RestrictedTunnelEngine(context,()->interrupted!=null,up->{},owner,deadline,orchestrator.state()==ConnectivityOrchestrator.State.RESTORING,country!=null&&ControlFriendsCatalog.explicit(country)?country:null);
-            candidate=restricted;try{restricted.observed(diagnosticAttempt).up("");}catch(Exception|LinkageError failure){candidateFailureRecorded=true;throw failure;}ConnectionService.vpnSource="10.79.0.2";restrictedDns=null;
+            meshServers().open(deadline);ConnectionService.vpnSource="10.79.0.2";restrictedDns=null;
         } else {
+            uses(country);
             if(debug&&context.getSharedPreferences("orchestrator-diagnostic",Context.MODE_PRIVATE).getBoolean("deny_"+id,false))
                 throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.TRANSPORT_UNAVAILABLE);
             Transport transport=Transport.parse(id);
@@ -135,6 +137,49 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         interrupted=reason;orchestrator.interrupt(reason);
         VpnHealth probe=health;if(probe!=null)probe.cancel();
         FriendsAccessAndroid pending=access;if(pending!=null)pending.cancel();
+    }
+    private MeshServers meshServers() {
+        if(mesh!=null)return mesh;
+        String chosen=country!=null&&ControlFriendsCatalog.explicit(country)?country:RestrictedGateway.PRIMARY;
+        // Only the product has the settings of both servers, a diagnostic build has those of one.
+        boolean both=context.getPackageName().equals("com.familyconnect.app.friends");
+        return mesh=new MeshServers(new MeshServers.Host(){
+            public long now(){return AutomaticConnection.this.now();}
+            public void check(long deadline)throws Exception{orchestrator.check(deadline);}
+            public void open(String server,long deadline,long patience)throws Exception{
+                owner.refreshUnderlay();
+                RestrictedTunnelEngine restricted=new RestrictedTunnelEngine(context,()->interrupted!=null,up->{},owner,deadline,orchestrator.state()==ConnectivityOrchestrator.State.RESTORING,server);
+                candidate=restricted;
+                try{restricted.observed(diagnosticAttempt).answeredWithin(patience).up("");}
+                catch(Exception|LinkageError failure){candidateFailureRecorded=true;throw failure;}
+            }
+            public void close()throws Exception{
+                changed.accept(step("candidate_failed",ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE));
+                closeCandidate();
+                changed.accept(step("candidate_attempted",null));
+            }
+            private ConnectivityOrchestrator.Event step(String name,ConnectivityOrchestrator.Failure failure){
+                return new ConnectivityOrchestrator.Event(name,ConnectivityOrchestrator.RESTRICTED,failure,orchestrator.state(),0);
+            }
+            public void uses(String server){AutomaticConnection.this.uses(server.equals(chosen)?country:server);}
+            public String avoided(){
+                android.content.SharedPreferences saved=context.getSharedPreferences("connectivity",Context.MODE_PRIVATE);
+                return MeshServers.avoided(saved.getLong("mesh_silent_at",0),System.currentTimeMillis())?saved.getString("mesh_silent",null):null;
+            }
+            public void avoid(String server){
+                context.getSharedPreferences("connectivity",Context.MODE_PRIVATE).edit().putString("mesh_silent",server).putLong("mesh_silent_at",System.currentTimeMillis()).apply();
+            }
+        },both?MeshServers.of(chosen):List.of(chosen));
+    }
+    /** Another server was chosen by hand, so it is asked first whatever happened before. */
+    static void serverChosen(Context context) {
+        context.getSharedPreferences("connectivity",Context.MODE_PRIVATE).edit().remove("mesh_silent").remove("mesh_silent_at").apply();
+    }
+    /** Reports and the screen name the server that is really used. */
+    private void uses(String server) {
+        if(java.util.Objects.equals(gateway,server))return;
+        gateway=server;ConnectionService.substituteGateway=java.util.Objects.equals(country,server)?null:server;
+        Diagnostics.attemptGateway(context,diagnosticAttempt,server);
     }
     /** Connection worker: AWG and TCP continue on the new network, MESH only if its own one is gone. */
     void networkChanged(boolean available) {

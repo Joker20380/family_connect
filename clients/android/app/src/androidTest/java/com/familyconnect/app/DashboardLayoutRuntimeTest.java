@@ -299,6 +299,45 @@ public class DashboardLayoutRuntimeTest {
             lines.clear();lines.addAll(previous.lines);refresh.invoke(activity);
         }
     }
+    /** MESH may go on through another server by itself; the screen then names both of them, also in large text on a small phone. */
+    private void verifySubstitute(FriendsActivity activity,View root,int width,int height) throws ReflectiveOperationException {
+        if(!"true".equals(InstrumentationRegistry.getArguments().getString("fcInvitationCi")))return;
+        assertFalse("Synthetic connection requires an empty CI device",activity.getPreferences(0).getBoolean("activated",false));
+        assertEquals("off",ConnectionService.status);
+        java.lang.reflect.Field detailField=FriendsActivity.class.getDeclaredField("detail");detailField.setAccessible(true);
+        java.lang.reflect.Field captionField=FriendsActivity.class.getDeclaredField("routeCaption");captionField.setAccessible(true);
+        java.lang.reflect.Field chosenField=FriendsActivity.class.getDeclaredField("activeCountry");chosenField.setAccessible(true);
+        java.lang.reflect.Method refresh=FriendsActivity.class.getDeclaredMethod("render");refresh.setAccessible(true);
+        android.widget.TextView detail=(android.widget.TextView)detailField.get(activity),caption=(android.widget.TextView)captionField.get(activity);
+        Object previousChosen=chosenField.get(activity);String previousTransport=ConnectionService.activeTransport;CharSequence previousText=detail.getText();
+        String first=activity.getString(R.string.gateway_amsterdam_1),second=activity.getString(R.string.gateway_amsterdam_2);
+        try{
+            chosenField.set(activity,"nl-amsterdam-1");ConnectionService.activeTransport="restricted";ConnectionService.status="connecting";detail.setText("");
+            refresh.invoke(activity);
+            assertEquals("The chosen server needs no remark","",detail.getText().toString());assertTrue(caption.getText().toString().startsWith(first+"  /"));
+            ConnectionService.substituteGateway="nl-amsterdam-2";refresh.invoke(activity);
+            assertEquals(activity.getString(R.string.gateway_mesh_substitute,first,second),detail.getText().toString());
+            assertTrue("The replaced server must be named on the screen",detail.isShown());
+            assertTrue("The server in use must be the shown one",caption.getText().toString().startsWith(second+"  /"));
+            render(activity,root,TerminalUi.dp(activity,320),TerminalUi.dp(activity,512),"dashboard-mesh-substitute-320x512.png");
+            for(String language:new String[]{"ru","en"}){
+                android.content.res.Configuration configuration=new android.content.res.Configuration(activity.getResources().getConfiguration());
+                configuration.setLocale(java.util.Locale.forLanguageTag(language));configuration.fontScale=1.3f;
+                android.content.Context context=activity.createConfigurationContext(configuration);
+                android.widget.TextView line=TerminalUi.compactLabel(new android.widget.LinearLayout(context),context.getString(R.string.gateway_mesh_substitute,
+                    context.getString(R.string.gateway_amsterdam_1),context.getString(R.string.gateway_amsterdam_2)),12,TerminalUi.MUTED);
+                line.setMaxLines(detail.getMaxLines());line.setEllipsize(detail.getEllipsize());
+                line.measure(View.MeasureSpec.makeMeasureSpec(detail.getWidth(),View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+                line.layout(0,0,line.getMeasuredWidth(),line.getMeasuredHeight());assertPickerTextFits(line);
+            }
+            render(activity,root,width,height,"dashboard-mesh-substitute.png");
+            ConnectionService.substituteGateway=null;refresh.invoke(activity);
+            assertEquals("The remark ends together with the use of the other server","",detail.getText().toString());
+        }finally{
+            ConnectionService.status="off";ConnectionService.substituteGateway=null;ConnectionService.activeTransport=previousTransport;
+            chosenField.set(activity,previousChosen);refresh.invoke(activity);detail.setText(previousText);
+        }
+    }
     @Test public void workspaceScrollsIndependentlyAndNavigationFits() throws Exception {
         Instrumentation instrument=InstrumentationRegistry.getInstrumentation();
         String pkg=instrument.getTargetContext().getPackageName();
@@ -339,6 +378,7 @@ public class DashboardLayoutRuntimeTest {
                 }
                 verifyLoadRendering(activity,root,w,h);
                 verifyFailureControls(activity,root,w,h);
+                verifySubstitute(activity,root,w,h);
             }catch(ReflectiveOperationException e){throw new AssertionError(e);}
 
             assertNull("No duplicate route button",findButton(root,activity.getString(R.string.dashboard_route)));

@@ -17,6 +17,22 @@ public final class ConnectionAttemptsTest {
         String newer=history.begin("awg","nl-amsterdam-2","WIFI",17000);history.data(id,"tcp","WIFI",new DataTransferProbe.Result(DataTransferProbe.Outcome.COMPLETE,65536,200,100),18000);
         assertEquals(newer,history.latest(18000).get("id").getAsString());assertEquals(1,history.latest(18000).getAsJsonArray("events").size());
     }
+    @Test public void everyEventKeepsTheServerItBelongsTo()throws Exception{
+        ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("telemost","nl-amsterdam-1","WIFI",1000);
+        history.event(id,Stage.HANDSHAKE,"restricted","WIFI",Result.FAILED,Code.SERVER_NO_REPLY,Source.NONE,0,16000,15000,null);
+        history.gateway(id,"nl-amsterdam-2");
+        history.event(id,Stage.HANDSHAKE,"restricted","WIFI",Result.OK,Code.NONE,Source.NONE,0,20000,3000,null);
+        JsonObject entry=history.latest(20000);List<String> servers=new ArrayList<>();
+        for(JsonElement event:entry.getAsJsonArray("events"))servers.add(event.getAsJsonObject().get("gateway").getAsString());
+        assertEquals(List.of("nl-amsterdam-1","nl-amsterdam-1","nl-amsterdam-2"),servers);
+        assertEquals("nl-amsterdam-2",entry.get("gateway").getAsString());assertEquals("SERVER_NO_REPLY",entry.get("first_error").getAsString());
+        ConnectionAttempts restored=new ConnectionAttempts();restored.restore(history.encode(20000),20000);assertEquals(entry,restored.latest(20000));
+        assertNotNull(online(entry));
+        history.gateway(id,"https://example.invalid");assertEquals("UNKNOWN",history.latest(20000).get("gateway").getAsString());
+        String newer=history.begin("telemost","nl-amsterdam-1","WIFI",21000);history.gateway(id,"nl-amsterdam-2");
+        assertEquals("a late event of an old attempt changes nothing","nl-amsterdam-1",history.latest(21000).get("gateway").getAsString());
+        assertEquals(newer,history.latest(21000).get("id").getAsString());
+    }
     @Test public void terminationActorIsBoundedAndIndependentOfFirstCause(){
         ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("tcp","nl-amsterdam-1","WIFI",1000);
         history.event(id,Stage.HANDSHAKE,"tcp","WIFI",Result.FAILED,Code.TLS_FAILED,Source.NONE,0,1100,100,null);

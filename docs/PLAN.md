@@ -2,6 +2,13 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-SECOND-SERVER-20261224 — employee-requested; MESH on Android goes on to the other Dutch server; SOURCE only.**
+Dependencies met: both servers accept MESH and the phone may ask for the settings of either. Gate: JVM tests, the main
+screen on the emulators, complete `Client builds` PASS. Remaining: a build after 132 by the release owner and one check
+on a phone with MESH stopped on one server; then a gateway that takes more than 32 phones and several of them at once
+in the shared room. Rollback is one revert, the servers are not involved.
+[Record](releases/2026-12-24-mesh-second-server.ru.md).
+
 **PARALLEL-ANDROID-CHECK-20261223 — employee-requested; the Android check on six emulators at the same time; CI only.**
 Gate: one complete `Client builds` with all six emulators and `android-release` PASS. Remaining after the
 merge: nothing for users. Rollback is one revert. Since 24 December the failover check also prints short names of
