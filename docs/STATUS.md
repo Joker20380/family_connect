@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**24 December 01:50UTC — CI-SHORT-NAMES-20261224: the failover check no longer needs half an hour to print one line, CI only.**
+One test was named after its data, a million letters. `docker build` printed that line for up to thirty minutes, while
+the tests themselves need twelve, and hid everything after it. The data of a test is now named by size and digest when
+it is longer than 200 characters. The same tests run. Application, servers, versions and signing are unchanged.
+[Record](releases/2026-12-23-parallel-android-check.ru.md).
+
 **24 December 01:45 UTC — IOS-APP-20261224: iPhone application 0.1.0 (3) with invitation activation and MESH, SOURCE_CHECKPOINT; unsigned Xcode build and simulator checks PASS, device NOT_RUN.**
 Employee request: a version of the application for iOS; continue the existing code or rewrite it. Decision: continue.
 The tunnel core of the laboratory candidate 0.0.1 (2) is kept (packet bridge, packet tunnel provider, interface

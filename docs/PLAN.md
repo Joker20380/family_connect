@@ -13,7 +13,8 @@ separate decision. Rollback is one revert; only `clients/ios`, its test and docu
 
 **PARALLEL-ANDROID-CHECK-20261223 — employee-requested; the Android check on six emulators at the same time; CI only.**
 Gate: one complete `Client builds` with all six emulators and `android-release` PASS. Remaining after the
-merge: nothing for users. Rollback is one revert.
+merge: nothing for users. Rollback is one revert. Since 24 December the failover check also prints short names of
+tests, which takes about twenty minutes less (CI-SHORT-NAMES-20261224).
 [Record](releases/2026-12-23-parallel-android-check.ru.md).
 
 **WIN-HTTP-MESH-20261223 — employee-selected Windows HTTP/2, HTTP/3 and MESH; MERGED, RELEASE APPROVED, NOT PUBLISHED.**
