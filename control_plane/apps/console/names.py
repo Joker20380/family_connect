@@ -2,6 +2,17 @@
 from .collector import SOURCES
 
 SERVERS = {source: value['label'].split(' · ')[0] for source, value in SOURCES.items()}
+# Decision of the owner, 24 December 2026: AWG and TCP in Russia stay stopped, the networks there block them.
+RESTING = {'gateway-ru': ('family-connect-friends-awg.service', 'family-connect-friends-tcp.service')}
+STOPPED = ('failed', 'inactive', 'not_found')
+
+
+def resting(source, services):
+    """Services that are stopped on purpose. Once any of them runs, the server is judged like the others."""
+    units = RESTING.get(source, ())
+    return units if all(services.get(unit) in STOPPED for unit in units) else ()
+
+
 PLATFORMS = {'android': 'Android', 'windows': 'Windows', 'linux': 'Linux', 'ios': 'iPhone', 'macos': 'Mac'}
 # DB-IP Lite names cities in English only; an unknown name is shown as it is.
 CITIES = {'Moscow': 'Москва', 'Saint Petersburg': 'Санкт-Петербург', 'St Petersburg': 'Санкт-Петербург', 'Kazan': 'Казань',

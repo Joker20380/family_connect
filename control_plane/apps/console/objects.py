@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST, require_safe
 from . import analytics, panel, threads
 from .collector import ACTIVE_SOURCES, SOURCES
 from .measurements import counter_rates
-from .names import city
+from .names import city, resting
 from .models import (AuditRecord, DeviceLabel, InventoryDevice, InventorySnapshot,
     MeasurementSnapshot, SubscriptionEventObservation, SubscriptionSnapshot, TransportSnapshot)
 from .server_inventory import observation_state, STATE_LABELS
@@ -94,19 +94,23 @@ def production(now):
         fresh = is_fresh(transport, now, 90) and bool(application_attempt and application_attempt.details['status'] == 'ok')
         state = observation_state(source, snapshot, now)
         metrics = MeasurementSnapshot.objects.filter(source=source).order_by('-pk').first()
+        services = snapshot.server.services if snapshot else {}
+        rest = resting(source, services)
         issue = None if state == 'observed_active' else STATE_LABELS[state]
-        if application_attempt and application_attempt.details.get('status') not in ('ok', 'not_installed'):
+        if rest:
+            pass  # nothing here applies the access rules
+        elif application_attempt and application_attempt.details.get('status') not in ('ok', 'not_installed'):
             issue = ATTEMPTS.get(application_attempt.details['status'], 'Ошибка сбора / применения')
         elif not fresh:
             issue = issue or 'Нет свежего подтверждения применения'
-        services = snapshot.server.services if snapshot else {}
         for unit in ('family-connect-friends-awg.service', 'family-connect-friends-tcp.service'):
-            if snapshot and services.get(unit) in ('failed', 'inactive', 'deactivating'):
+            if unit not in rest and snapshot and services.get(unit) in ('failed', 'inactive', 'deactivating'):
                 issue = SERVICE_LABELS[unit] + ': ' + PROCESS_LABELS[services[unit]]
         server = dict(source=source, label=SOURCES[source]['label'], address=SOURCES[source]['host'],
             snapshot=snapshot, state=state, state_label=STATE_LABELS[state], issue=issue, transport=transport,
-            transport_fresh=fresh, attempt=application_attempt, devices=[], metrics=metrics, pending_count=0,
-            services=[dict(name=label, state=services.get(unit, 'unknown'), text=PROCESS_LABELS.get(services.get(unit, 'unknown'), 'Неизвестно'))
+            transport_fresh=fresh, attempt=application_attempt, devices=[], metrics=metrics, pending_count=0, resting=bool(rest),
+            services=[dict(name=label, resting=unit in rest, state=services.get(unit, 'unknown'),
+                           text='Не используется' if unit in rest else PROCESS_LABELS.get(services.get(unit, 'unknown'), 'Неизвестно'))
                       for unit, label in SERVICE_LABELS.items()])
         measured = {entry['pseudonym']: entry for entry in metrics.devices} if metrics and metrics.awg_status == 'ok' else {}
         for entry in transport.devices if transport else []:
@@ -125,7 +129,9 @@ def production(now):
                 applied_at=moment(entry['applied_at']), measured=measured.get(entry['pseudonym']))
             row['nodes'].append(binding)
             server['devices'].append(row)
-            if not binding['fresh']:
+            if rest:
+                binding['text'] = 'Не используется'
+            elif not binding['fresh']:
                 row['issues'].append(SOURCES[source]['label'] + ': ' + text.lower())
                 server['pending_count'] += 1
             elif canonical_ok and row['cohort'] and entry['registered'] and any(

@@ -1,12 +1,11 @@
 # Текущее состояние / Current state
 
-**24 December 21:05 UTC — PANEL-REDESIGN-20261224: the operator panel is rebuilt after the approved mock-up, SOURCE only, NOT installed.**
+**24 December 21:25 UTC — PANEL-REDESIGN-20261224: the operator panel is rebuilt after the approved mock-up, INSTALLED on the owner laptop.**
 Six sections instead of nine: overview with a list of things to do, devices with a card beside the list, servers, one inbox for
 the application and Telegram, analytics, one log. Every earlier address and every technical detail is kept; no migration, no new
-collector, no change of access. Fixed on the way: an announcement with line breaks was refused by the form. The complete
-panel suite and the image pass in `Control panel`; Chromium from 320 to 1440 px with made-up data; not checked on the working
-database, Safari or a real phone.
-The laptop still runs the panel of TELEGRAM-SUPPORT-20261224. [Record, installation, rollback](releases/2026-12-24-panel-redesign.md).
+collector, no change of access. Fixed on the way: an announcement with line breaks was refused by the form. Checked on
+PostgreSQL, in Chromium from 320 to 1440 px and on the working database; not in Safari or on a real phone. AWG and TCP in
+Russia are shown as not used, by the decision of the owner. The previous container is kept stopped. [Record, installation, rollback](releases/2026-12-24-panel-redesign.md).
 
 **24 December 20:12 UTC — TELEGRAM-SUPPORT-20261224: support bot @connectfamily_bot INSTALLED on the owner laptop.**
 People write to the bot, the owner answers in the panel under `/messages/`; checked both ways on the real Telegram. The panel
