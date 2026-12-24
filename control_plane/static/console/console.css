@@ -108,6 +108,7 @@ main{flex:1;min-width:0}
 .g6{left:55.52%;top:63.69%;width:14.29%;animation:spring .7s cubic-bezier(.37,0,.63,1) infinite alternate}
 .g7{left:49.92%;top:58.1%;width:25.48%;animation:balance .7s cubic-bezier(.37,0,.63,1) infinite alternate}
 .pallet{animation:pallet .7s cubic-bezier(.95,0,.05,1) infinite alternate}
+.dial:not(.going) *{animation-play-state:paused!important}
 .part{transition:opacity .25s}.dial.dim .part:not(.lit){opacity:.3}
 .dial text{font:400 34px/1 var(--solid)}.dial .big{font-size:130px}
 @keyframes turn{to{transform:rotate(360deg)}}

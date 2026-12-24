@@ -13,7 +13,7 @@ integrate() {
 [Desktop Entry]
 Type=Application
 Name=Tact VPN
-Comment=Private family VPN client
+Comment=Fast private VPN client
 Exec="$APPIMAGE" %u
 Icon=com.familyconnect.Client
 Terminal=false
