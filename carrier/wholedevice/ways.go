@@ -52,17 +52,18 @@ type rooms struct {
 	raw       []byte
 	directory bootstrap.Directory
 	network   *underlay.Network
-	transport *PacketTransport // instead of Telemost, for tests
+	transport *PacketTransport
 }
 
 func (*rooms) again() bool { return false }
 
 func (rooms *rooms) find(ctx context.Context, _ <-chan struct{}, event func(string)) (*answer, error) {
-	seed := bootstrap.DeviceSeed(ctx, rooms.network)
+	var seed bootstrap.SeedConnector
 	if rooms.transport != nil {
 		seed = rooms.transport.Seed
-	} else {
-		ctx = offerPackets(ctx)
+	}
+	if seed == nil {
+		seed, ctx = bootstrap.DeviceSeed(ctx, rooms.network), offerPackets(ctx)
 	}
 	contact, err := bootstrap.Reach(ctx, rooms.directory, rooms.raw, event, seed)
 	if err != nil {

@@ -320,8 +320,10 @@ def test_automatic_cached_path_has_no_fake_control_failure_request():
     native = (ROOT / 'pilot/android-restricted/native/main.go').read_text()
     assert 'if control == "auto"' in native and 'wholedevice.OpenCached(' in native
     cached = (ROOT / 'carrier/wholedevice/session.go').read_text().split('func OpenCached(', 1)[1]
-    assert 'BootstrapDirectory(' not in cached
-    assert cached.index('cache.Load(time.Now())') < cached.index('bootstrap.Recover(')
+    ways = (ROOT / 'carrier/wholedevice/ways.go').read_text()
+    assert 'BootstrapDirectory(' not in cached + ways
+    assert cached.index('cache.Load(time.Now())') < cached.index('return openDirectory(') < cached.index('alone(ctx, usual')
+    assert 'bootstrap.Reach(' in ways
     assert 'descriptor.Room()' in cached and 'roombroker.BindClient' in cached
 
 

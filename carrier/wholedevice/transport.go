@@ -8,7 +8,8 @@ import (
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 )
 
-// PacketTransport takes the place of the conference services.
+// PacketTransport takes the place of the conference services. What it does not
+// name is done by the services themselves.
 type PacketTransport struct {
 	Seed      bootstrap.SeedConnector
 	Dedicated func(context.Context, context.Context, roombroker.Room) (roombroker.GatewayCarrier, error)

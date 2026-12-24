@@ -345,14 +345,14 @@ func OpenCached(ctx context.Context, path, cachePath string, network *underlay.N
 }
 
 func OpenProvisioned(ctx context.Context, raw, directoryRaw []byte, network *underlay.Network, event func(string)) (*Session, error) {
-	return openProvisioned(ctx, raw, directoryRaw, nil, network, event, nil)
+	return openProvisioned(ctx, raw, directoryRaw, network, event, nil)
 }
 
 // OpenProvisionedThrough is for a device that keeps what Meetings of a session
 // returns, for its next session with the same gateway. It goes there if Telemost
 // does not lead to the gateway. In the beginning there are no meetings.
 func OpenProvisionedThrough(ctx context.Context, raw, directoryRaw []byte, meetings *roombroker.Meetings, network *underlay.Network, event func(string)) (*Session, error) {
-	return openProvisioned(roombroker.WithMeetings(ctx), raw, directoryRaw, meetings, network, event, nil)
+	return openProvisioned(roombroker.WithMeetings(ctx), raw, directoryRaw, network, event, &PacketTransport{Meetings: meetings})
 }
 
 func OpenProvisionedWithTransport(ctx context.Context, raw, directoryRaw []byte, network *underlay.Network, event func(string), transport PacketTransport) (*Session, error) {
@@ -362,10 +362,10 @@ func OpenProvisionedWithTransport(ctx context.Context, raw, directoryRaw []byte,
 	if transport.Meeting != nil {
 		ctx = roombroker.WithMeetings(ctx)
 	}
-	return openProvisioned(ctx, raw, directoryRaw, transport.Meetings, network, event, &transport)
+	return openProvisioned(ctx, raw, directoryRaw, network, event, &transport)
 }
 
-func openProvisioned(ctx context.Context, raw, directoryRaw []byte, meetings *roombroker.Meetings, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {
+func openProvisioned(ctx context.Context, raw, directoryRaw []byte, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {
 	if network == nil || event == nil {
 		return nil, ErrClosed
 	}
@@ -379,23 +379,24 @@ func openProvisioned(ctx context.Context, raw, directoryRaw []byte, meetings *ro
 		startupdiag.Failure(ctx, "DIRECTORY", err)
 		return nil, err
 	}
-	event("bootstrap_cache_loaded")
-	usual := &rooms{raw: raw, directory: directory, network: network, transport: transport}
-	if meetings == nil {
-		return alone(ctx, usual, event)
+	if transport != nil && transport.Meetings != nil && transport.Meeting == nil {
+		transport.Meeting = meeting.Door(mtslink.Config{Media: mtslink.Media{Stream: !transport.Meetings.UDP}, Underlay: network}, credentials.Family, credentials.Gateway, false)
 	}
-	var join meeting.Join
-	if transport != nil {
-		join = transport.Meeting
-	} else {
-		join = meeting.Door(mtslink.Config{Media: mtslink.Media{Stream: !meetings.UDP}, Underlay: network}, credentials.Family, credentials.Gateway, false)
-	}
-	return race(ctx, usual, &visits{raw: raw, search: meeting.NewSearch(*meetings, join), network: network}, meetings.First, event)
+	return openDirectoryWithTransport(ctx, raw, directory, network, event, transport)
 }
 
 func openDirectory(ctx context.Context, raw []byte, directory bootstrap.Directory, network *underlay.Network, event func(string)) (*Session, error) {
+	return openDirectoryWithTransport(ctx, raw, directory, network, event, nil)
+}
+
+func openDirectoryWithTransport(ctx context.Context, raw []byte, directory bootstrap.Directory, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {
 	event("bootstrap_cache_loaded")
-	return alone(ctx, &rooms{raw: raw, directory: directory, network: network}, event)
+	usual := &rooms{raw: raw, directory: directory, network: network, transport: transport}
+	if transport == nil || transport.Meetings == nil {
+		return alone(ctx, usual, event)
+	}
+	second := &visits{raw: raw, search: meeting.NewSearch(*transport.Meetings, transport.Meeting), network: network}
+	return race(ctx, usual, second, transport.Meetings.First, event)
 }
 
 func openDedicated(ctx context.Context, raw []byte, descriptor roombroker.Descriptor, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {
@@ -412,7 +413,7 @@ func openDedicated(ctx context.Context, raw []byte, descriptor roombroker.Descri
 	defer finish()
 	var carrier roombroker.GatewayCarrier
 	var err error
-	if transport == nil {
+	if transport == nil || transport.Dedicated == nil {
 		carrier, err = connectTelemost(ctx, connect, descriptor, network)
 	} else {
 		carrier, err = transport.Dedicated(ctx, connect, descriptor.Room())
