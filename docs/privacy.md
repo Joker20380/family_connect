@@ -84,6 +84,10 @@ the optional technical details setting. The address is used only in memory and i
 are kept for 180 days and are not linked to a device. With one connection in a city, a total can
 still describe one person. MESH has no city.
 
+A person who writes to the support bot in Telegram gives the owner's local panel the name, username and
+number of their Telegram account and the text of the messages. Telegram sees that conversation as well: it is not
+end-to-end encrypted. The panel deletes it after 180 days without a new message.
+
 ## Before sharing diagnostics
 
 Remove private keys, profiles, invitation URLs/codes, activation files, chat content and

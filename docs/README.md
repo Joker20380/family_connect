@@ -138,7 +138,7 @@ Linux catalog expiry25 декабря. [Текущее состояние](STATU
 
 [Android125 · 12 ноября: адресный обмен подтверждён; туннель выключен по подтверждению владельца](releases/2026-11-12-android125-owner-install.md).
 [SUPPORT-CHAT-1 · 11 ноября: beta125, адресный канал и точный статус ввода](releases/2026-11-11-support-chat-125.md).
-[Инструкция переписки](operators/support-chat.ru.md) · [Support chat guide](operators/support-chat.en.md).
+[Поддержка через Telegram](operators/telegram-support.ru.md) · [Инструкция переписки](operators/support-chat.ru.md) · [Support chat guide](operators/support-chat.en.md).
 
 [10 ноября: доступность локальной панели после перезапуска Docker](releases/2026-11-10-panel-availability.md).
 

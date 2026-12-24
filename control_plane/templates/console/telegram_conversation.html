@@ -1,0 +1,27 @@
+{% extends 'console/base.html' %}{% load static %}
+{% block title %}Переписка в Telegram{% endblock %}
+{% block mode %}Личная переписка · отдельное право отправки{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'console:support_inbox' %}">Входящие обращения</a> / Telegram</div>
+<h1>{{ chat.name|default:'Без имени' }}</h1>
+{% if error %}<p role="alert" class="notice error-notice">{{ error }}</p>{% endif %}
+<p>{% if chat.username %}@{{ chat.username }} · {% endif %}Имя человек выбрал сам, оно никого не подтверждает. Устройство можно найти по Support ID из приложения. Не отправляйте сюда ключи, профили и приглашения.</p>
+{% if perms.console.send_support_message %}<form method="post" action="{% url 'console:telegram_alerts' chat.pk %}">{% csrf_token %}
+{% if chat.alerts %}<p>В этот чат приходят оповещения о новых обращениях.</p><button type="submit" name="alerts" value="off">Не оповещать сюда</button>
+{% else %}<p>Если это ваш собственный чат, сюда можно присылать оповещения о новых обращениях с их текстом.</p><button type="submit" name="alerts" value="on">Оповещать в этот чат</button>{% endif %}</form>{% endif %}
+<section class="panel"><h2>Переписка</h2>{% for message in records %}
+<article><h3>{% if not message.outgoing %}Человек{% elif message.automatic %}Автоматически{% else %}Поддержка · {{ message.created_by.get_username }}{% endif %} · {{ message.created_at|date:'Y-m-d H:i' }} UTC</h3>
+<pre>{{ message.text }}</pre>{% if message.outgoing %}<p>{{ message.get_status_display }}</p>{% endif %}
+{% if perms.console.send_support_message and message.outgoing %}{% if message.status == 'unknown' or message.status == 'refused' %}
+<form method="post" action="{% url 'console:telegram_retry' chat.pk message.pk %}">{% csrf_token %}<button type="submit">Отправить ещё раз</button></form>{% endif %}{% endif %}</article>
+{% empty %}<p>Сообщений нет.</p>{% endfor %}</section>
+{% if perms.console.send_support_message %}
+<section class="panel"><form method="post" action="{% url 'console:telegram_send' chat.pk %}" data-support-send>
+{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+<label for="support-text">Ответ · до 4096 знаков</label><textarea id="support-text" name="text" maxlength="4096" rows="6" required>{{ text }}</textarea>
+<p role="alert" class="notice error-notice" data-support-result hidden></p>
+<button type="submit">Ответить в Telegram</button></form></section>
+<script src="{% static 'console/support.js' %}" defer></script>
+{% else %}<p class="notice">Нет разрешения на отправку сообщений.</p>{% endif %}
+<p><a href="{% url 'console:telegram_history' chat.pk %}">Обновить</a></p>
+{% endblock %}

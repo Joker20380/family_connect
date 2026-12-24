@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from .labels import LABELS, label
+from .telegram_models import TelegramBot, TelegramChat, TelegramMessage
 from .observability_models import (InventorySnapshot, InventoryDevice, ServerObservation, TechnicalSample,
     OperationSwitch, NetworkProbe, SubscriptionSnapshot, TransportSnapshot, DeviceLabel,
     MeasurementSnapshot, SubscriptionEventObservation, TechnicalMetadata, TechnicalMetadataSource, ActivitySnapshot, RegionSample)
