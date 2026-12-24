@@ -47,9 +47,10 @@ def when(value, now=None):
 
 
 def brief(value, now=None):
-    """The shortest form for a narrow list: «22:28», «вчера», «22 декабря»."""
+    """The shortest form for a narrow list: «22:28», «вчера», «22 декабря». Ten minutes ago is a time after midnight too."""
     word = day_text(value, now)
-    return clock(value) if word == 'сегодня' else word
+    recent = timedelta(0) <= (now or datetime.now(utc.utc)) - value < timedelta(hours=12)
+    return clock(value) if word == 'сегодня' or recent else word
 
 
 def ago(seconds):
@@ -361,7 +362,8 @@ def server_view(row, node, probe, now):
     else:
         rules = 'нет подтверждения', 'warn' if row['attempt'] else 'off'
     services.append(dict(name='Правила доступа', text=rules[0], css=rules[1]))
-    return dict(row, name=NAMES[row['source']], total=node['total'], counts=node['counts'], css=css, status=state, note=note, hot=hot, meters=meters,
+    speed = load['rx'] + load['tx'] if load and load['rx'] is not None else None
+    return dict(row, name=NAMES[row['source']], total=node['total'], counts=node['counts'], css=css, status=state, note=note, hot=hot, meters=meters, speed=speed,
         foot=' '.join(foot), services_view=services, answers=css in ('ok', 'warn') and row['state'] not in ('stale', 'clock_skew'))
 
 
@@ -447,8 +449,11 @@ def server_charts(servers, history, graphs, metric, now):
     for server in servers:
         points = series[server['source']]
         chart = line(points, now, top, text)
-        fresh = points and now.timestamp() - points[-1][0] < 1800
-        chart.update(id='line-' + server['source'], now=text(points[-1][1]) if fresh else 'нет данных', at='сейчас' if fresh else '', empty=not points)
+        # The same number as on the scales below; a point of the line is an average of several minutes.
+        latest = server['speed'] if metric == 'speed' else next((item['value'] for item in server['meters'] if item['name'] == METRICS[metric]), None)
+        if latest is None and points and now.timestamp() - points[-1][0] < 1800:
+            latest = points[-1][1]
+        chart.update(id='line-' + server['source'], now='нет данных' if latest is None else text(latest), at='' if latest is None else 'сейчас', empty=not points)
         slots = history[server['source']]['slots']
         good, bad, total, answered = '', '', 0, 0
         for index in range(48):

@@ -50,6 +50,7 @@ def test_words_follow_russian_and_moscow():
     night = datetime(2026, 12, 24, 21, 30, tzinfo=UTC)  # half past midnight on 25 December in Moscow
     assert panel.when(night - timedelta(minutes=40), night) == 'вчера, 23:50'
     assert panel.brief(night, night) == '00:30' and panel.brief(night - timedelta(days=30), night) == '25 ноября'
+    assert panel.brief(night - timedelta(minutes=40), night) == '23:50' and panel.brief(night - timedelta(hours=13), night) == 'вчера'
     assert panel.date_text(datetime(2027, 2, 3, tzinfo=UTC), night) == '3 февраля 2027'
     assert [panel.ago(value) for value in (59, 60, 7200, 86400 * 3)] == ['59 секунд назад', '1 минуту назад', '2 часа назад', '3 дня назад']
     assert [panel.size(value) for value in (512, 1536, 5 * 1024 ** 3)] == ['512 Б', '2 КБ', '5 ГБ'] and panel.decimal(99.95) == '100'
@@ -67,6 +68,19 @@ def test_missing_measurements_are_holes_not_zeros():
 
     line = panel.line([(slot - 7200, 10), (slot - 5400, 20), (slot, 30)], NOON, 100, lambda value: f'{value}%')
     assert line['line'].count('M') == 2 and line['points'][-1][1] == '30%, в 12:00'
+
+
+def test_chart_and_scales_of_a_server_say_the_same_number():
+    slot = int(NOON.timestamp()) // 900 * 900
+    history = {'gateway-ru': dict(memory=[(slot, 44.0)], delay=[], slots={slot // 1800: [30, 27]})}
+    graphs = [dict(points=[{'at': slot, 'cpu:gateway-ru': 20}]), dict(points=[{'at': slot, 'speed:gateway-ru': 1048576}])]
+    said = {}
+    for metric in panel.METRICS:
+        server = dict(source='gateway-ru', speed=3 * 1048576, meters=[dict(name='Процессор', value=61.2), dict(name='Память', value=None)])
+        panel.server_charts([server], history, graphs, metric, NOON)
+        said[metric] = server['chart']['now']
+    # Without a fresh sample the last point of the line stands in; without both nothing is claimed.
+    assert said == dict(cpu='61%', memory='44%', speed='3 МБ/с', delay='нет данных') and server['up'] == '90%'
 
 
 def test_dial_gives_every_transport_in_use_its_marks():
