@@ -24,14 +24,14 @@ internal sealed class TerminalHeader : Control
         var saved=g.Save();g.TranslateTransform(17*scale,15*scale);g.ScaleTransform(.48f*scale,.48f*scale);
         void Polygon(Color color,PointF[] points){using var brush=new SolidBrush(color);g.FillPolygon(brush,points);}
         // Six beats of the dial, the current one is amber, and the letter T: res/drawable/ic_brand.xml.
-        var mark=Color.FromArgb(152,247,216);
-        Polygon(mark,new PointF[]{new(92,28.6f),new(92,71.4f),new(82.8f,67.4f),new(82.8f,32.6f)});
-        Polygon(mark,new PointF[]{new(89.7f,75.3f),new(52.3f,96.7f),new(51.1f,86.8f),new(81.6f,69.4f)});
-        Polygon(mark,new PointF[]{new(47.7f,96.7f),new(10.3f,75.3f),new(18.4f,69.4f),new(48.9f,86.8f)});
-        Polygon(mark,new PointF[]{new(8,71.4f),new(8,28.6f),new(17.2f,32.6f),new(17.2f,67.4f)});
-        Polygon(mark,new PointF[]{new(10.3f,24.7f),new(47.7f,3.3f),new(48.9f,13.2f),new(18.4f,30.6f)});
-        Polygon(mark,new PointF[]{new(29,32),new(71,32),new(71,44),new(56,44),new(56,73),new(44,73),new(44,44),new(29,44)});
-        Polygon(Color.FromArgb(255,173,70),new PointF[]{new(52.3f,3.3f),new(89.7f,24.7f),new(81.6f,30.6f),new(51.1f,13.2f)});g.Restore(saved);
+        var mark=Color.FromArgb(152,245,217);
+        Polygon(mark,new PointF[]{new(91.569f,28.133f),new(91.569f,71.867f),new(82.331f,66.533f),new(82.332f,33.467f)});
+        Polygon(mark,new PointF[]{new(89.722f,75.067f),new(51.847f,96.933f),new(51.847f,86.267f),new(80.484f,69.733f)});
+        Polygon(mark,new PointF[]{new(48.152f,96.933f),new(10.278f,75.066f),new(19.516f,69.733f),new(48.152f,86.267f)});
+        Polygon(mark,new PointF[]{new(8.431f,71.867f),new(8.431f,28.133f),new(17.669f,33.467f),new(17.668f,66.533f)});
+        Polygon(mark,new PointF[]{new(10.278f,24.933f),new(48.153f,3.067f),new(48.153f,13.733f),new(19.516f,30.267f)});
+        Polygon(mark,new PointF[]{new(31.525f,31.525f),new(68.475f,31.525f),new(68.475f,40.762f),new(54.619f,40.762f),new(54.619f,68.475f),new(45.381f,68.475f),new(45.381f,40.762f),new(31.525f,40.762f)});
+        Polygon(Color.FromArgb(255,175,67),new PointF[]{new(51.848f,3.067f),new(89.722f,24.934f),new(80.484f,30.267f),new(51.848f,13.733f)});g.Restore(saved);
         using var font=new Font("Consolas",(Width/scale>=350?19:16)*scale,FontStyle.Regular,GraphicsUnit.Pixel);
         using var small=new Font("Consolas",9*scale,FontStyle.Regular,GraphicsUnit.Pixel);
         using var text=new SolidBrush(Color.FromArgb(218,255,242));using var mint=new SolidBrush(Color.FromArgb(152,247,216));

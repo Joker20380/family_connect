@@ -21,6 +21,9 @@ word of the employee; the rest is SOURCE only: nothing is built or installed.
   employee. The source is `res/drawable/ic_brand.xml`; `scripts/generate_*_icon.py` draw the pictures from its copy
   `clients/assets/linux-door.xml`. Names of the picture files are kept. The iPhone
   application has no icon yet. The large mark beside the questions on the website was missed in #88 and replaced later.
+  On 25 December the employee gave an exact drawing with even gaps: a regular hexagon, `#98F5D9`, `#FFAF43`, on
+  `#041812`. It is used everywhere as given; the icons for computers take the size of the mark from it too. Tests were not
+  run after this replacement, by the word of the employee.
 
 ## Kept on purpose
 

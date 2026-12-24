@@ -487,10 +487,11 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     }
     # The names, the new mark and the line under the name.
     reviewed_rename_resources_20261224 = {
-        'clients/android/app/src/main/res/drawable/ic_brand.xml': 'a95e6daf6303a30c6abf5b1bfc7fcff88c413e75c6035aa2a4dea640ff4f3c1e',
-        'clients/android/app/src/main/res/drawable/ic_launcher_foreground.xml': '56942aba7ecce400735b761bcd690bee20b9c2e6fe069ac322a6403228493381',
-        'clients/android/app/src/main/res/drawable/ic_launcher_monochrome.xml': '451744fe1819ee8a44ff59df64e8387f173c99bbf8727d31e0b858b037cd8c64',
-        'clients/android/app/src/main/res/drawable/ic_shield.xml': '4cbdc11de1852785796eb822ac8add42e9f3276cd30098a15b96dd9be083b50d',
+        'clients/android/app/src/main/res/values/colors.xml': '70ebba20fbd9a231bcd09fc85d409dafc0c041356fec81d694c2f96a89a252b3',
+        'clients/android/app/src/main/res/drawable/ic_brand.xml': '03cdd478b63b761a72a9a850e848d643bc31cf230c0c66f54316c8c5825506ce',
+        'clients/android/app/src/main/res/drawable/ic_launcher_foreground.xml': 'cd6365cab7e9856bb2aa7445af3acd84d503de0eadd75b29369e7391ddd7c986',
+        'clients/android/app/src/main/res/drawable/ic_launcher_monochrome.xml': 'ad4474e3d1e290d99da646a191d12e8fffc8b1b79d956894438a2caf595e0edc',
+        'clients/android/app/src/main/res/drawable/ic_shield.xml': '4f824f2dfd82325670e6799c1051803744f5f235434936424c7542e01cfb17af',
         'clients/android/app/src/main/res/values-ru/connection_terminal.xml': 'd96e3e97637d2be460433e22e973c37c3b6effb4c14ab96a46e92d72c22c8b61',
         'clients/android/app/src/main/res/values-ru/exit_radio.xml': 'aedc6d482909c9cfc22ff817d51dfc8025795fafffac8a8296dae8ef8cb67f09',
         'clients/android/app/src/main/res/values-ru/readiness.xml': '597d7fc004d17c6ce3892b2042596d579fcb4168d29b91fa5c8fef52722ea85e',
