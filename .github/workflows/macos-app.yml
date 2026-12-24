@@ -29,6 +29,19 @@ jobs:
         run: |
           set -o pipefail
           python3 -u clients/macos/build.py --out "$RUNNER_TEMP/macos-app" 2>&1 | tee "$RUNNER_TEMP/macos-build.log"
+      - name: Temporary, for the review of this pull request — the manifest and the pictures of the screens in the log
+        shell: bash
+        run: |
+          cat "$RUNNER_TEMP/macos-app/manifest.json"
+          cat "$RUNNER_TEMP"/macos-app/self-test-*.json
+          for picture in "$RUNNER_TEMP"/macos-app/screens/*.png; do
+            sips -g pixelWidth -g pixelHeight "$picture"
+            ls -l "$picture"
+            sips -s format jpeg -s formatOptions 70 -Z 1200 "$picture" --out "$RUNNER_TEMP/picture.jpg" >/dev/null
+            echo "FC_PICTURE_BEGIN $(basename "$picture")"
+            base64 -b 76 -i "$RUNNER_TEMP/picture.jpg"
+            echo "FC_PICTURE_END"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
