@@ -2,6 +2,11 @@
 
 ## Current engineering priority / Текущий critical path
 
+**TELEGRAM-SUPPORT-20261224 — owner-selected; INSTALLED on the owner laptop.**
+Gate: tests against an imitated Telegram, suite equal to the previous image, both ways on the real one: MET. Remaining: the
+link on the website, owner decision on alerts and pictures, HA-02 rebinding.
+[Record](releases/2026-12-24-telegram-support.md).
+
 **PUBLIC-SITE-20261224 — employee-requested; one-page public website, SOURCE only, not hosted.**
 Dependency met: the approved mock-up. Gate: `tests/test_site.py`, comparison with the mock-up in Chromium, every control
 pressed. Remaining with the owner: Pages turned on in the repository settings and a contact for support in the footer; then

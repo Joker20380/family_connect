@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**24 December 20:12 UTC — TELEGRAM-SUPPORT-20261224: support bot @connectfamily_bot INSTALLED on the owner laptop.**
+People write to the bot, the owner answers in the panel under `/messages/`; checked both ways on the real Telegram. The panel
+was replaced for it, 5 seconds away; the previous container is kept stopped. The laptop must be on: Telegram keeps new
+messages for a day. No alerts, text only. Next: the link in the footer of the website. Paused HA-02 has to take in the new
+panel image and the bot. [Record and rollback](releases/2026-12-24-telegram-support.md).
+
 **24 December 19:45 UTC — PUBLIC-SITE-20261224: a one-page public website in `site/`, SOURCE only; not hosted anywhere.**
 An employee of the project approved the mock-up and asked for the page itself. Plain files without a build, libraries or
 requests to other hosts; it offers the same four files as the invitation page, and `tests/test_site.py` holds the two
