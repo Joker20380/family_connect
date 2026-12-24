@@ -19,6 +19,8 @@ public final class ConnectionService extends Service {
     private AppVpnAndroid applications;
     static volatile AppVpnPolicy activeApplications;
     static volatile String observedGateway="UNKNOWN";
+    /** The server that carries MESH in place of the chosen one, otherwise null. */
+    static volatile String substituteGateway;
     private String connectionGateway;
     private volatile AutomaticConnection automaticConnection;
     private volatile FriendsAccessAndroid configurationAccess;
@@ -120,7 +122,7 @@ public final class ConnectionService extends Service {
                 if(stopping||closing){stopConnection();return;}
                 status="connecting";failed=false;failureMessage=R.string.failed;
                 String id=intent.getStringExtra("transport");requestedTransport=id==null?"auto":id;
-                connectionGateway=intent.getStringExtra("country");observedGateway="UNKNOWN";
+                connectionGateway=intent.getStringExtra("country");observedGateway="UNKNOWN";substituteGateway=null;
                 automatic="auto".equals(requestedTransport)||"telemost".equals(requestedTransport);
                 terminalAttempt=ConnectionTerminal.VPN.begin(ConnectionTerminal.Stage.PREPARING);
                 diagnosticStarted=SystemClock.elapsedRealtime();diagnosticFailure=ConnectionAttempts.Code.NONE;
@@ -246,7 +248,7 @@ public final class ConnectionService extends Service {
         cancelDataProbe();if(networkWatcher!=null){networkWatcher.stop();networkWatcher=null;}
         FriendsAccessAndroid configuration=configurationAccess;if(configuration!=null)configuration.cancel();configurationAccess=null;
         managedExpiry=0;Runnable lease=leaseTask;if(lease!=null){main.removeCallbacks(lease);leaseTask=null;}ControlTrafficHealth c=controlHealth;if(c!=null)c.cancel();
-        ++generation;sessionId=sessionCounter.incrementAndGet();vpnSource=null;healthStatus="off";if(pending!=null)pending.cancel(false);if(health!=null){health.cancel();health=null;}
+        ++generation;sessionId=sessionCounter.incrementAndGet();vpnSource=null;substituteGateway=null;healthStatus="off";if(pending!=null)pending.cancel(false);if(health!=null){health.cancel();health=null;}
         try{if(engine!=null){engine.down();engine=null;}automaticConnection=null;
             if((closing||stopping)&&applications!=null&&activeApplications==applications.policy)activeApplications=null;
             return true;}
@@ -265,7 +267,7 @@ public final class ConnectionService extends Service {
             if("restoration_attempted".equals(event.name)){sessionId=sessionCounter.incrementAndGet();vpnSource=null;}
             if(event.state!=ConnectivityOrchestrator.State.CONNECTED){cancelDataProbe();cancelRenewal();}
             switch(event.state){
-                case CONNECTED:observedGateway=TechnicalMetadataSnapshot.gateway(country);status="on";healthStatus=transferStalled?"unavailable":"ok";measureData();break;
+                case CONNECTED:observedGateway=TechnicalMetadataSnapshot.gateway(substituteGateway==null?country:substituteGateway);status="on";healthStatus=transferStalled?"unavailable":"ok";measureData();break;
                 case RESTORING:status="restoring";healthStatus="checking";break;
                 case FAILED:status="failed";healthStatus="unavailable";failed=true;failureMessage=AttemptView.message(AttemptView.reason(Diagnostics.latestAttempt(this)));forgetRequest(this);break;
                 case DISCONNECTED:status="disconnecting";healthStatus="off";break;

@@ -2,6 +2,13 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-SECOND-SERVER-20261224 — employee-requested; MESH on Android goes on to the other Dutch server; SOURCE only.**
+Dependencies met: both servers accept MESH and the phone may ask for the settings of either. Gate: JVM tests, the main
+screen on the emulators, complete `Client builds` PASS. Remaining: a build after 132 by the release owner and one check
+on a phone with MESH stopped on one server; then a gateway that takes more than 32 phones and several of them at once
+in the shared room. Rollback is one revert, the servers are not involved.
+[Record](releases/2026-12-24-mesh-second-server.ru.md).
+
 **IOS-APP-20261224 — employee-requested iPhone application; SOURCE_CHECKPOINT, unsigned build and simulator PASS, device NOT_RUN.**
 Dependencies met: the accepted iOS packet bridge (PR 41), `carrier/desktopmesh`, the Friends wire format. Gate for
 the merge reached: `iOS MESH unsigned boundary` PASS on `aed5e93f`, run 51480487512 (both targets built, closure

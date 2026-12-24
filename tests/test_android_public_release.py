@@ -124,7 +124,7 @@ def test_load_screenshots_export_only_from_disposable_emulator():
     helper = (ROOT / 'pilot/android-awg/friends_ci.py').read_text()
     assert 'os.environ.get("GITHUB_ACTIONS") != "true"' in helper
     assert 'if not serial.startswith("emulator-"):' in helper
-    assert 'for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png"):' in helper
+    assert 'for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "dashboard-mesh-substitute.png", "dashboard-mesh-substitute-320x512.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png"):' in helper
     assert '["adb", "-s", serial, "pull"' in helper
     assert '"-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"' in helper
     assert helper.index('"pull"') < helper.index('finally:') < helper.index('"uninstall"')
@@ -368,9 +368,16 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'RestrictedTunnelEngine.java': '6ad9a03891b395c0c78ada6b967c66ebeba470ef69154d9c6f8d94d2966b3b85',
         'VpnHealth.java': '047fb5621479118b98b763412592eb4da1b520ebb1a65a48c94116dfce162155',
     }
+    # MESH goes on through the other Dutch server when the chosen one is silent or full; source only.
+    reviewed_mesh_second_server_source_only_20261224 = {
+        'AutomaticConnection.java': 'd576711826181f4d0ceb6391f2442866d51b7d2fbbbad4337ecd990fe76b7407',
+        'Diagnostics.java': '6b38e03893ec0e77c43ead758c0592feb30140ba0fe7fd5b6b25325fa6bd06d4',
+        'RestrictedTunnelEngine.java': '9c9188bd180aaded4ccb9a1cee1b9b801c229f5f2386b41e19acdd25e8a56d31',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
+    reviewed_transfer_source_only_20261222.update(reviewed_mesh_second_server_source_only_20261224)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)
@@ -416,9 +423,13 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/values-ru/strings.xml': '8c0837cbf6c56fcc0917f4db3ff89a4f90726abc604b7fe58d4d909c606038fc',
         'clients/android/app/src/main/res/values/strings.xml': '42b13c1ef5351aaed6e8323f634e341b72ea34b5a588e9313b8b38d2b4da6288',
     }
+    reviewed_mesh_second_server_resources_20261224 = {
+        'clients/android/app/src/main/res/values-ru/strings.xml': 'c6f2af15a8d5ba9c9a8498bbdeeac5e173d918907e89f13347eeeb67e3dce738',
+        'clients/android/app/src/main/res/values/strings.xml': 'e3bc2193a37b75f5043160c31725e8db3ab25fb24a9bef579803ef10374d1158',
+    }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,
-                          **reviewed_support_resources_beta124}
+                          **reviewed_support_resources_beta124, **reviewed_mesh_second_server_resources_20261224}
     changes = {'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ChatAudio.java'}
@@ -535,6 +546,7 @@ def test_runtime_ui_checks_match_retained_async_and_scroll_contracts():
     assert 'verifyFailureControls(activity,root,w,h)' in layout
     assert 'selector.isShown()' in layout and 'selector.isEnabled()' in layout
     assert '"dashboard-failed-controls.png"' in layout
+    assert 'verifySubstitute(activity,root,w,h)' in layout and '"dashboard-mesh-substitute.png"' in layout
     assert 'Synthetic failure requires an empty CI device' in layout
     assert 'audio.selected("preview")&&audio.playing("preview")' in audio
     assert 'Async audio must prepare and start before pause/seek' in audio
