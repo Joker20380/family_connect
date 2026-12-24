@@ -2,15 +2,16 @@
 
 **24 December — RENAME-TACT-VPN-20261224: the product is called Tact VPN instead of Family Connect and EXIT; SOURCE only.**
 Names that people see are changed on the website, in the panel and in every client. Identifiers, addresses, storage and
-names of published files are kept, because installed versions check them. The mark is new too.
-Nothing is published yet. [Record](releases/2026-12-24-rename-tact-vpn.md).
+names of published files are kept, because installed versions check them. The mark is new too. The website goes out with the
+new name by the word of the employee; nothing else is published or installed yet. [Record](releases/2026-12-24-rename-tact-vpn.md).
 
 **24 December 21:25 UTC — PANEL-REDESIGN-20261224: the operator panel is rebuilt after the approved mock-up, INSTALLED on the owner laptop.**
 Six sections instead of nine: overview with a list of things to do, devices with a card beside the list, servers, one inbox for
 the application and Telegram, analytics, one log. Every earlier address and every technical detail is kept; no migration, no new
 collector, no change of access. Fixed on the way: an announcement with line breaks was refused by the form. Checked on
 PostgreSQL, in Chromium from 320 to 1440 px and on the working database; not in Safari or on a real phone. AWG and TCP in
-Russia are shown as not used, by the decision of the owner. The previous container is kept stopped. [Record, installation, rollback](releases/2026-12-24-panel-redesign.md).
+Russia are shown as not used, by the decision of the owner. The previous container is kept stopped. In source only: the
+movement of the dial stops after three swings, a press winds it up again. [Record, installation, rollback](releases/2026-12-24-panel-redesign.md).
 
 **24 December 20:12 UTC — TELEGRAM-SUPPORT-20261224: support bot @connectfamily_bot INSTALLED on the owner laptop.**
 People write to the bot, the owner answers in the panel under `/messages/`; checked both ways on the real Telegram. The panel
@@ -25,8 +26,10 @@ requests to other hosts; it offers the same four files as the invitation page, a
 together. Chromium at 1440, 1100, 760, 390 and 360 px matches the mock-up; every control pressed. Not checked: Safari,
 Firefox, a real phone, the download addresses themselves (closed from the development network). **Published 20:30 UTC** at
 https://joker20380.github.io/family_connect/ (GitHub Pages, run 51661881820). At 21:28 UTC all twelve published files were
-byte for byte those of `site/`; Chromium opened the address at 1440 and 390 px without an error, the sound plays. Each change
-goes out only by hand with `Publish website`. Support: `@connectfamily_bot`.
+byte for byte those of `site/`; Chromium opened the address at 1440 and 390 px without an error, the sound plays. Later that
+day, at the request of the employee and without tests: «скоростной VPN» instead of «семейный VPN», and the movement of the
+dial stops after three swings instead of running all the time. Each change goes out only by hand with `Publish website`; its
+last run shows what visitors see. Support: `@connectfamily_bot`.
 [Page and guide](../site/README.md).
 
 **24 December 17:28UTC — MESH-GATEWAY-MAIN-20261224: NL2 runs the MESH gateway built from `main`; NL1 not yet.**

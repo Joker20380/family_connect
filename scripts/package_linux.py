@@ -251,7 +251,7 @@ def build_deb(bundle, version, output):
         'Priority: optional\n'
         'Homepage: https://github.com/Joker20380/family_connect\n'
         'Description: Tact VPN desktop client\n'
-        ' Private family VPN client (GTK 4 / libadwaita).\n'
+        ' Fast private VPN client (GTK 4 / libadwaita).\n'
         ' Bundled application dependencies; GTK/GI/NetworkManager are host deps.\n'
     )
     (staging / 'DEBIAN' / 'control').write_text(control)

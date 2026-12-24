@@ -30,8 +30,14 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
     show('busy');
     timer = setTimeout(show, 2200, 'on');
   });
-  // The movement rests while it is out of sight.
-  new IntersectionObserver(([seen]) => dial.classList.toggle('asleep', !seen.isIntersecting)).observe(dial);
+  // The movement makes three full swings of the balance and stops: once when the dial comes into sight,
+  // then at each press. It stops at the end of a swing and goes on from there, so nothing jumps.
+  let swings;
+  const wind = () => { sight.disconnect(); swings = 0; dial.classList.add('going'); };
+  const sight = new IntersectionObserver(([seen]) => { if (seen.intersectionRatio >= 0.5) wind(); }, { threshold: 0.5 });
+  sight.observe(dial);
+  dial.addEventListener('click', wind);
+  $('.balance', dial).addEventListener('animationiteration', () => { if (++swings === 6) dial.classList.remove('going'); });
 }
 
 /* ---------- countries and the globe ---------- */

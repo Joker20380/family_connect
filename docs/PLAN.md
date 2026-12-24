@@ -3,14 +3,14 @@
 ## Current engineering priority / Текущий critical path
 
 **RENAME-TACT-VPN-20261224 — employee-requested; the product is called Tact VPN and has a new mark; SOURCE only.**
-Remaining: website, invitation page, panel and bot put in place, new builds of the applications; LICENSE and guides.
+Remaining: invitation page, panel and bot put in place, new builds of the applications; LICENSE and guides.
 Rollback is one revert. [Record](releases/2026-12-24-rename-tact-vpn.md).
 
 **PANEL-REDESIGN-20261224 — employee-requested; the operator panel after the approved mock-up; INSTALLED on the owner laptop.**
 Dependencies met: the approved mock-up, conversations from Telegram (TELEGRAM-SUPPORT-20261224). Gate: the panel suite and the
 image in `Control panel`, every page compared with the mock-up in Chromium. Six sections open on working data: MET.
-Remaining: the look of the owner; HA-02 takes in the new image. Rollback is the previous container, no
-migration. [Record](releases/2026-12-24-panel-redesign.md).
+Remaining: the look of the owner; one more image with the new name and the movement that stops; HA-02 takes in that image.
+Rollback is the previous container, no migration. [Record](releases/2026-12-24-panel-redesign.md).
 
 **TELEGRAM-SUPPORT-20261224 — owner-selected; INSTALLED on the owner laptop.**
 Gate: tests against an imitated Telegram, suite equal to the previous image, both ways on the real one: MET. The website

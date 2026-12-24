@@ -63,14 +63,24 @@
   });
   document.addEventListener('focusout', event => { if (event.target.matches?.('[data-scrub]')) rest(event.target); });
 
-  // Pointing at AWG, TCP or MESH dims the other two on the dial.
-  document.addEventListener('pointerover', event => {
-    const dial = document.querySelector('.dial');
-    if (!dial) return;
-    const kind = event.target.closest('[data-kind]')?.dataset.kind;
-    dial.classList.toggle('dim', Boolean(kind));
-    dial.querySelectorAll('.part').forEach(part => part.classList.toggle('lit', part.dataset.kind === kind));
-  });
+  const dial = document.querySelector('.dial');
+  if (dial) {
+    // Pointing at AWG, TCP or MESH dims the other two on the dial.
+    document.addEventListener('pointerover', event => {
+      const kind = event.target.closest('[data-kind]')?.dataset.kind;
+      dial.classList.toggle('dim', Boolean(kind));
+      dial.querySelectorAll('.part').forEach(part => part.classList.toggle('lit', part.dataset.kind === kind));
+    });
+
+    // The clockwork makes three full swings of the balance and stops: once when the dial comes into sight,
+    // then at each press. It stops at the end of a swing and goes on from there, so nothing jumps.
+    let swings;
+    const wind = () => { sight.disconnect(); swings = 0; dial.classList.add('going'); };
+    const sight = new IntersectionObserver(([seen]) => { if (seen.intersectionRatio >= .5) wind(); }, {threshold: .5});
+    sight.observe(dial);
+    dial.addEventListener('click', wind);
+    dial.querySelector('.g7').addEventListener('animationiteration', () => { if (++swings === 6) dial.classList.remove('going'); });
+  }
 
   // Quick replies and the preview of an announcement.
   document.addEventListener('click', event => {

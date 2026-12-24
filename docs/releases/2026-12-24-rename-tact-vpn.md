@@ -1,7 +1,8 @@
 # RENAME-TACT-VPN-20261224: the product is called Tact VPN
 
 An employee of the project chose the name on 24 December 2026: "Tact VPN" everywhere, "TactVPN" where a space is
-not possible. The second name, EXIT, is removed as well. SOURCE only: nothing is built, published or installed.
+not possible. The second name, EXIT, is removed as well. The website goes out with the new name on the same day, by the
+word of the employee; the rest is SOURCE only: nothing is built or installed.
 
 ## Changed
 
@@ -38,5 +39,5 @@ applications are left to CI of the pull request.
 
 ## Remaining
 
-Publish the website (`Publish website`, by hand), put the invitation page on its server, rebuild and install the panel
-and the bot, release new builds. Until then installed applications show the earlier names. Rollback is one revert.
+Put the invitation page on its server, rebuild and install the panel and the bot, release new builds. Until then installed
+applications show the earlier names. Rollback is one revert.
