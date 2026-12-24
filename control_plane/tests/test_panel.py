@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 import pytest
 
-from apps.console import activity, inventory, journal, measurements, network_probe, panel, subscriptions, threads
+from apps.console import activity, inventory, journal, measurements, network_probe, objects, panel, subscriptions, threads
 from apps.console.models import AuditRecord, DeviceLabel, NetworkProbe, SystemMessage, TelegramChat, TelegramMessage
 from tests.test_analytics import sample
 from tests.test_objects import metrics
@@ -255,3 +255,22 @@ def test_every_page_keeps_the_content_policy_and_can_refresh_in_place(console, c
     assert not re.search(r'\{[{%]|None|undefined', re.sub(r'<(script|pre|code)\b.*?</\1>', '', text, flags=re.S))
     if path != '/no-such-page/':
         assert 'https://db-ip.com/' in text and 'IP Geolocation by DB-IP' in text
+
+
+def test_services_stopped_on_purpose_are_no_trouble(db):
+    def russia(**services):
+        value = snapshot()
+        value['server']['services'].update({f'family-connect-friends-{name}.service': state for name, state in services.items()})
+        value['observed_at'] = timezone.now().isoformat()
+        inventory.ingest(value)
+        now = timezone.now()
+        data = objects.production(now)
+        [row] = [row for row in data['servers'] if row['source'] == 'gateway-ru']
+        node = dict(load=None, total=None, counts={})
+        return row, panel.server_view(row, node, ['reachable'] * 3, now)
+    row, view = russia(awg='failed', tcp='inactive')
+    assert row['issue'] is None and (view['css'], view['status']) == ('ok', 'Работает')
+    assert [service['text'] for service in view['services_view'] if service['name'] in ('AWG', 'TCP', 'Правила доступа')] == [
+        'не используется', 'не используется', 'не используются']
+    row, view = russia(awg='active', tcp='failed')
+    assert (view['css'], view['status']) == ('bad', 'TCP остановлен') and row['issue']
