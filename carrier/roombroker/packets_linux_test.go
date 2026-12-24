@@ -25,7 +25,8 @@ func TestPacketOrders(test *testing.T) {
 	owner, other := Identity{PublicKey: [32]byte{42}}, Identity{PublicKey: [32]byte{43}}
 	key := sha256.Sum256(owner.PublicKey[:])
 	name := hex.EncodeToString(key[:16])
-	slower := usualPackets
+	usual := UsualPackets()
+	slower := usual
 	slower.Ceiling, slower.KeyFrames, slower.Estimate = 6000, false, 0
 	for _, item := range []struct {
 		order    string
@@ -35,8 +36,8 @@ func TestPacketOrders(test *testing.T) {
 	}{
 		{order: ""},
 		{order: "OFF\n"},
-		{order: "ON\n", owner: &usualPackets, other: &usualPackets},
-		{order: `{"only":["` + name + `"]}`, owner: &usualPackets},
+		{order: "ON\n", owner: &usual, other: &usual},
+		{order: `{"only":["` + name + `"]}`, owner: &usual},
 		{order: `{"only":[]}`},
 		{order: `{"ceiling":6000,"key_frames":false,"estimate":0}`, owner: &slower, other: &slower},
 		{order: "on", rejected: true},
@@ -64,7 +65,7 @@ func TestPacketOrders(test *testing.T) {
 	if plan := (TelemostGateway{}).PacketPlan(owner); plan != nil {
 		test.Error("packets without an order")
 	}
-	if !usualPackets.Valid() {
+	if !usual.Valid() {
 		test.Error("the usual plan is not valid")
 	}
 }
@@ -78,7 +79,7 @@ func (gateway planningGateway) PacketPlan(Identity) *PacketPlan { return gateway
 
 func TestPacketsOnlyForADeviceThatTakesThem(test *testing.T) {
 	joined := make(chan Room, 1)
-	plan := usualPackets
+	plan := UsualPackets()
 	broker := makeBroker(test, providerFunc(fresh), planningGateway{func(_, _ context.Context, room Room, _ string, _ Identity) (Gateway, error) {
 		joined <- room
 		return &fakeGateway{run: waiting}, nil
@@ -135,7 +136,8 @@ func TestOtherCarriersKeepMessages(test *testing.T) {
 	if planner, ok := starter.(PacketPlanner); !ok || planner.PacketPlan(testIdentity) != nil {
 		test.Fatal("a carrier without packets has got a plan")
 	}
-	room := dedicatedRoom(Room{}, "setup", true, &usualPackets)
+	plan := UsualPackets()
+	room := dedicatedRoom(Room{}, "setup", true, &plan)
 	if _, err := OpenSession(test.Context(), nil, room, nil, true, false, reliablestream.DefaultConfig()); err == nil {
 		test.Fatal("a session in packets over a carrier that has none")
 	}

@@ -32,11 +32,13 @@ type PacketPlan struct {
 // packetSilence is how long the packets of a session may all be lost.
 const packetSilence = 20 * time.Second
 
-// usualPackets is the plan of an operator who asks for nothing special. Others
+// UsualPackets is the plan of an operator who asks for nothing special. Others
 // have measured the last three in rooms of the service: it passes on more when
 // it is told to, whatever was lost before a frame, and stops after half a minute
 // unless it is asked again.
-var usualPackets = PacketPlan{Start: 1500, Ceiling: 20000, Window: 4096, KeyFrames: true, Estimate: 20000, Refresh: 20}
+func UsualPackets() PacketPlan {
+	return PacketPlan{Start: 1500, Ceiling: 20000, Window: 4096, KeyFrames: true, Estimate: 20000, Refresh: 20}
+}
 
 // Valid reports whether an end can follow the plan.
 func (plan PacketPlan) Valid() bool {
@@ -54,19 +56,23 @@ func (room Room) Telemost() telemost.Config {
 	return config
 }
 
-// OpenSession protects the session in a dedicated room. The arguments after
-// server only matter without a plan for packets.
-func OpenSession(ctx context.Context, carrier GatewayCarrier, room Room, raw []byte, server, credit128 bool, reliability reliablestream.Config) (*familysession.Session, error) {
-	plan := room.Packets
-	if plan == nil {
-		return familysession.OpenMuxReliable(ctx, carrier, raw, server, credit128, reliability)
-	}
+// OpenPackets carries bytes in single packets, as the plan says.
+func OpenPackets(ctx context.Context, carrier GatewayCarrier, plan PacketPlan) (*packetstream.Stream, error) {
 	point, ok := carrier.(interface{ Packets() *telemost.Packets })
 	if !ok || point.Packets() == nil {
 		return nil, familysession.ErrRejected
 	}
-	stream, err := packetstream.New(ctx, point.Packets(), packetstream.Config{Packet: telemost.MaxPacket, Window: plan.Window << 10,
+	return packetstream.New(ctx, point.Packets(), packetstream.Config{Packet: telemost.MaxPacket, Window: plan.Window << 10,
 		Start: plan.Start * 1000 / 8, Ceiling: plan.Ceiling * 1000 / 8, MaxAge: packetSilence})
+}
+
+// OpenSession protects the session in a dedicated room. The arguments after
+// server only matter without a plan for packets.
+func OpenSession(ctx context.Context, carrier GatewayCarrier, room Room, raw []byte, server, credit128 bool, reliability reliablestream.Config) (*familysession.Session, error) {
+	if room.Packets == nil {
+		return familysession.OpenMuxReliable(ctx, carrier, raw, server, credit128, reliability)
+	}
+	stream, err := OpenPackets(ctx, carrier, *room.Packets)
 	if err != nil {
 		return nil, err
 	}
@@ -118,7 +124,7 @@ func orderedPackets(value string, identity Identity) (*PacketPlan, error) {
 	order := struct {
 		Only []string `json:"only"`
 		PacketPlan
-	}{PacketPlan: usualPackets}
+	}{PacketPlan: UsualPackets()}
 	switch value {
 	case "", "OFF":
 		return nil, nil
