@@ -9,6 +9,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -31,8 +32,7 @@ class Ingress:
         if not executable:
             pytest.skip('FC_TEST_NGINX required for real transition reproduction')
         self.material, self.backend, self.enabled, self.generation = material, backend, enabled, generation
-        self.root = material['temporary'] / ('ingress-' + str(port()))
-        self.root.mkdir()
+        self.root = Path(tempfile.mkdtemp(prefix='ingress-', dir=material['temporary']))
         self.port = port()
         self.origin = 'http://127.0.0.1:' + str(self.port)
         self.config = self.root / 'nginx.conf'
