@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**24 December 07:55UTC — MESH-SAME-ROOM-20261224: a restarted MESH gateway goes back to its earlier shared rooms, GATEWAY SOURCE + LOCAL STAND only.**
+A phone in a network that lets only allowed sites through cannot ask the settings server where the gateway is and goes
+to the shared room it remembers. After every restart, at least one in four hours, nobody was there; the end of kept
+settings was clipped to the end of the gateway process as well, so after a scheduled restart such a phone did not even
+begin. Now the gateway remembers its last eight shared rooms in `directory.json.rooms` and goes back to each until its
+time is over, beside the new room that it opens and publishes as before. A published room lasts for its whole lifetime of
+at most four hours, and a service that is away while the gateway starts no longer ends a gateway that has such a room. On
+a local copy of Telemost a phone that knows only the earlier room connects in 7.6 seconds after a stop, a kill, three
+restarts in a row and a scheduled end; with the code before it does after none of them. Phones of earlier versions gain as
+well. Certificates, revocation, access checks, clients, versions and units are unchanged. This lifts two limits of the
+records of 11 October. The real service and the servers are not touched; nobody knows yet how long Telemost keeps an empty
+room. [Causes, figures, server steps and rollback](releases/2026-12-24-mesh-same-room.ru.md).
+
 **24 December 06:59UTC — MESH-LIMITED-NETWORKS-20261224: MESH on Android no longer depends on the settings server, ANDROID SOURCE only.**
 A network that lets only allowed sites through has Telemost but no settings server. There a start waited almost a
 minute, a lost session never came back by itself although the phone kept valid settings, and a cut TLS handshake or a

@@ -2,12 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-SAME-ROOM-20261224 — employee-requested; a restarted MESH gateway goes back to its earlier shared rooms; SOURCE only.**
+Dependencies met: a gateway that opens a lost room again (MESH-MANY-PHONES-20261224) and an application that begins with
+kept settings (MESH-LIMITED-NETWORKS-20261224). Gate: Go, contract and `fleet` tests, complete `Client builds` PASS.
+Remaining, all with the release owner: carry `carrier/bootstrap` and four lines of the program over to the production
+gateway, best in one installation with MESH-MANY-PHONES-20261224; restart it once and look for `bootstrap_seed_rejoined`,
+which also shows whether Telemost keeps an empty room. Rollback is the previous binary.
+[Record](releases/2026-12-24-mesh-same-room.ru.md).
+
 **MESH-LIMITED-NETWORKS-20261224 — employee-requested; MESH on Android begins and returns without the settings server; SOURCE only.**
 Dependencies met: the second server and the repeated starts (MESH-SECOND-SERVER-20261224, MESH-INTERRUPTIONS-20261224).
 Gate: JVM tests, the main screen on the emulators, complete `Client builds` PASS. Remaining: a build after 132 by the
 release owner; one check on a phone with the settings server closed on the home router and Wi-Fi switched off for a few
-seconds; then a gateway that returns to its last shared room after a restart, because a phone in such a network cannot
-learn about a new one. Rollback is one revert, the servers are not involved.
+seconds. The gateway's half of it, back in its earlier room after a restart, is MESH-SAME-ROOM-20261224. Rollback is one
+revert, the servers are not involved.
 [Record](releases/2026-12-24-mesh-limited-networks.ru.md).
 
 **MESH-MANY-PHONES-20261224 — employee-requested; a MESH gateway for many phones that outlives its shared room; SOURCE only.**

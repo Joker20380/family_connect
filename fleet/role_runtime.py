@@ -26,6 +26,9 @@ from .rehearsal_materials import MaterialStore, possession_payload, verify_enrol
 from .rehearsal_templates import CURRENT, SYSCTL, TABLE, UNIT_NAMES, nftables, units
 from .role_config import ADDRESS, MTU, PORTS, awg_config, mesh_config, publisher_config, ready_check, tcp_config
 
+# The directory a gateway exports, its lock, and the shared rooms it goes back to after a restart.
+READY_FILES=('ready.json','ready.json.lock','ready.json.rooms')
+
 
 class Executor:
     def run(self, argv, *, input=None, check=True):
@@ -460,7 +463,7 @@ class Runtime:
         self.verify_configuration(bundle_id)
         if self.command('ip','link','show','dev','fcrh0',check=False).returncode==0:
             fail('awg_interface_preexisting')
-        for name in ('ready.json','ready.json.lock'):
+        for name in READY_FILES:
             path=self.run_directory/name
             if path.exists() or path.is_symlink():
                 remove_private(path,owner=self.service_account()[0])
@@ -695,7 +698,7 @@ class Runtime:
             fail('retire_interface_still_present')
         if self.run_directory.exists():
             checked(self.run_directory,directory=True,owner=self.service_account()[0])
-            if set(path.name for path in self.run_directory.iterdir())-{'ready.json','ready.json.lock'}:
+            if set(path.name for path in self.run_directory.iterdir())-{*READY_FILES}:
                 fail('retire_runtime_unowned_file')
             for path in self.run_directory.iterdir():
                 remove_private(path,owner=self.service_account()[0])

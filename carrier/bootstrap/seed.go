@@ -31,6 +31,10 @@ type SeedManager struct {
 	// opens a new one, for as long as the seed lives. The devices in rooms of
 	// their own do not need the shared one and notice nothing.
 	Reopen bool
+	// Rooms remembers the shared rooms until their time is over. The gateway goes
+	// back to those of the runs before, because some devices have no way to hear
+	// of a new one, and its own do not end with this run either. It needs Reopen.
+	Rooms *Rooms
 	// Check is asked whether a gateway may still open a room.
 	Check func() error
 	// Trouble hears why the shared room is away.
@@ -59,10 +63,10 @@ func (manager *SeedManager) Run(ctx context.Context, provider roombroker.RoomPro
 	if provider == nil || connect == nil || exchange == nil || ttl <= 0 || ttl > MaxAge || !hexID(family, 16) || !hexID(gateway, 16) {
 		return roombroker.Code("seed_configuration")
 	}
-	if manager.ContinueRotation && (manager.RotateAfter < ttl/2 || manager.RotateAfter == 0) {
+	if manager.ContinueRotation && (manager.RotateAfter < ttl/2 || manager.RotateAfter == 0) || manager.Rooms != nil && !manager.Reopen {
 		return roombroker.Code("seed_configuration")
 	}
-	if manager.RotateAfter != 0 {
+	if manager.RotateAfter != 0 || manager.Rooms != nil {
 		return manager.runOverlap(ctx, provider, connect, family, gateway, ttl, exchange)
 	}
 	manager.mu.Lock()
@@ -73,32 +77,8 @@ func (manager *SeedManager) Run(ctx context.Context, provider roombroker.RoomPro
 	manager.running = true
 	manager.mu.Unlock()
 	defer func() { manager.mu.Lock(); manager.directory = nil; manager.running = false; manager.mu.Unlock() }()
-	seed := &sharedRoom{manager: manager, provider: provider, connect: connect, family: family, gateway: gateway}
-	room, err := seed.create(ctx)
-	if err != nil {
-		return roombroker.Code("seed_creation_failed")
-	}
-	lifetime, stop := manager.withLifetime(ctx, ttl)
-	defer stop()
-	carrier, err := seed.join(lifetime, room, ConnectTimeout)
-	if err != nil {
-		return roombroker.Code("seed_not_ready")
-	}
-	if err := seed.publish(lifetime, room); err != nil {
-		carrier.Close()
-		return err
-	}
-	for {
-		opened := time.Now()
-		err := ServeCarrier(lifetime, carrier, exchange)
-		if !manager.Reopen || lifetime.Err() != nil {
-			return err
-		}
-		manager.event("bootstrap_seed_lost")
-		if carrier, err = seed.reopen(lifetime, &room, time.Since(opened)); err != nil {
-			return err
-		}
-	}
+	seed := &sharedRoom{manager: manager, provider: provider, connect: connect, exchange: exchange, family: family, gateway: gateway}
+	return seed.open(ctx, ttl)
 }
 
 func (manager *SeedManager) Handler(path string) http.Handler {

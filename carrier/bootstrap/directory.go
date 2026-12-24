@@ -190,7 +190,13 @@ func (cache *Cache) store(raw []byte, now time.Time) error {
 		}
 		return roombroker.Code("directory_stale")
 	}
-	pending := cache.Path + ".pending"
+	return replaceFile(cache.Path, raw)
+}
+
+// replaceFile writes a protected file, which is there before or after but never
+// in between.
+func replaceFile(path string, raw []byte) error {
+	pending := path + ".pending"
 	if err := os.Remove(pending); err != nil && !os.IsNotExist(err) {
 		return roombroker.Code("cache_write")
 	}
@@ -207,12 +213,12 @@ func (cache *Cache) store(raw []byte, now time.Time) error {
 		err = file.Close()
 	}
 	if err == nil {
-		err = os.Rename(file.Name(), cache.Path)
+		err = os.Rename(file.Name(), path)
 	}
 	if err != nil {
 		return roombroker.Code("cache_write")
 	}
-	folder, err := os.Open(filepath.Dir(cache.Path))
+	folder, err := os.Open(filepath.Dir(path))
 	if err != nil {
 		return roombroker.Code("cache_write")
 	}
