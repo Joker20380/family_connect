@@ -68,6 +68,8 @@ Auto/chat paths continue using primary readiness. No cache-floor weakening or id
 reset. `RestrictedGatewayTest`, `RestrictedCacheTest` and the opt-in disposable
 `RestrictedGatewayStorageRuntimeTest` cover targeting, replay floors, process restart,
 cross-node ciphertext substitution and lost-file/key refusal on API27/API35.
+`MeshMeetings` uses the same vault class under other names for the links of the second call service, which it may
+discard and learn again ([record](../releases/2026-12-24-android-standing-meeting.ru.md)).
 The second gateway/common writer and node-scoped HTTP backend are installed. Android112
 exposes both MESH targets; it is not yet public or a handset traffic acceptance claim.
 `GatewayPicker.readinessTargets` keeps primary foreground prewarm for Auto/chat and adds

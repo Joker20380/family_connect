@@ -142,7 +142,11 @@ func TestDeviceLearnsWhereTheGatewayWaits(test *testing.T) {
 	devices, profile := disposable.Family(test, 1)
 	gateway := waits(test, profile, ordered(3, firstMeeting, secondMeeting))
 	visits := func() int { return gateway.hall.Visits(firstMeeting) + gateway.hall.Visits(secondMeeting) }
-	session := gateway.reached(test, devices[0], nil, true).session
+	usual := gateway.reached(test, devices[0], nil, true)
+	if usual.result.Meeting != "" {
+		test.Fatal("a device that knows no meeting tells of one")
+	}
+	session := usual.session
 	told := session.Meetings()
 	if told == nil || len(told.Links) != 2 || !slices.Contains(told.Links, firstMeeting) || !slices.Contains(told.Links, secondMeeting) {
 		test.Fatal("the device does not know the meetings")
@@ -154,8 +158,16 @@ func TestDeviceLearnsWhereTheGatewayWaits(test *testing.T) {
 		test.Fatal("the meetings have mattered to a device that does not need them")
 	}
 	session.Close()
-	// Telemost is closed for the device from now on.
-	gateway.reached(test, devices[0], told, false).session.Close()
+	// Telemost is closed for the device from now on. It has kept the meetings as text.
+	raw, err := json.Marshal(told)
+	if err != nil {
+		test.Fatal(err)
+	}
+	kept, err := roombroker.ParseMeetings(raw)
+	if err != nil {
+		test.Fatal(err)
+	}
+	gateway.reached(test, devices[0], kept, false).session.Close()
 	if visits() != 1 {
 		test.Fatal(visits(), " visits")
 	}
@@ -170,11 +182,11 @@ func TestDeviceFindsTheGatewayInAMeeting(test *testing.T) {
 	if first.took < 5*time.Second || first.took > 7*time.Second {
 		test.Fatal("the first start took ", first.took)
 	}
-	steps := []string{"bootstrap_cache_loaded", "bootstrap_carrier_connected", "bootstrap_family_auth", "bootstrap_descriptor_received", "bootstrap_closed_before_dedicated", "dedicated_data_ready"}
+	steps := []string{"bootstrap_cache_loaded", "bootstrap_meeting_entered", "bootstrap_carrier_connected", "bootstrap_family_auth", "bootstrap_descriptor_received", "bootstrap_closed_before_dedicated", "dedicated_data_ready"}
 	if !slices.Equal(first.events, steps) {
 		test.Fatal(first.events)
 	}
-	if first.result.Status != "SUCCEEDED" || first.result.Cause != "NONE" || first.session.Meetings() == nil {
+	if first.result.Status != "SUCCEEDED" || first.result.Cause != "NONE" || first.result.Meeting != "USED" || first.session.Meetings() == nil {
 		test.Fatal(*first.result)
 	}
 	// Another device shares the meeting, and the next start does not wait.

@@ -212,6 +212,20 @@ def test_mesh_uses_one_pre_tun_underlay_for_dns_and_all_native_sockets():
     assert underlay.index('service.protect(descriptor)') < underlay.index('network.bindSocket(')
 
 
+def test_mesh_keeps_where_its_servers_wait_and_tells_nobody():
+    start = source('RestrictedTunnelEngine').split('private void start(', 1)[1].split('private void awaitSettings(', 1)[0]
+    assert 'SpeedProfile.read(context),meetings.known())' in start
+    # What the server has said is kept once the tunnel stands and does not hold it up.
+    assert start.index('state.accept(true);') < start.index('meetings.told(NativeRestricted.meetings(handle));')
+    assert 'new RestrictedVault(context,"mesh-meetings",gateway)' in source('MeshMeetings')
+    java = ROOT / 'clients/android/app/src/main/java/com/familyconnect/app'
+    assert [path.name for path in java.glob('*.java') if 'NativeRestricted.meetings(' in path.read_text()] == ['RestrictedTunnelEngine.java']
+    native = (ROOT / 'pilot/android-restricted/native/main.go').read_text()
+    assert native.count('session.Meetings()') == 1
+    assert 'session.Meetings()' in native.split('func fcRestrictedMeetings(', 1)[1].split('\n}', 1)[0]
+    assert 'jint speed,jbyteArray meetings)' in (ROOT / 'pilot/android-restricted/native/bridge.c').read_text()
+
+
 def test_readiness_routes_share_underlay_order_without_replaying_failed_requests():
     chat = source('ChatNetworkAndroid')
     rns = source('ControlRnsAndroid')

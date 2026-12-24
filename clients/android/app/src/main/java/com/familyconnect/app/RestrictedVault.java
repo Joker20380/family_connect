@@ -11,16 +11,17 @@ import javax.crypto.*;
 import javax.crypto.spec.GCMParameterSpec;
 import java.nio.charset.StandardCharsets;
 
-final class RestrictedVault implements RestrictedCache.Storage {
+final class RestrictedVault implements MeshMeetings.Storage {
     static final Object LOCK=new Object();
     private final String alias;
     private final byte[] aad;
     private final AtomicFile file;
     RestrictedVault(Context context){this(context,null);}
-    RestrictedVault(Context context,String gateway){
+    RestrictedVault(Context context,String gateway){this(context,"restricted-readiness",gateway);}
+    RestrictedVault(Context context,String content,String gateway){
         String suffix=RestrictedGateway.namespace(gateway);
-        alias="family-connect-restricted-readiness-v1"+suffix;aad=alias.getBytes(StandardCharsets.US_ASCII);
-        file=new AtomicFile(new File(context.getNoBackupFilesDir(),"restricted-readiness"+suffix+".enc"));
+        alias="family-connect-"+content+"-v1"+suffix;aad=alias.getBytes(StandardCharsets.US_ASCII);
+        file=new AtomicFile(new File(context.getNoBackupFilesDir(),content+suffix+".enc"));
     }
     private SecretKey key(boolean create)throws Exception{
         KeyStore keys=KeyStore.getInstance("AndroidKeyStore");keys.load(null);
@@ -55,5 +56,9 @@ final class RestrictedVault implements RestrictedCache.Storage {
                 try{if(!Arrays.equals(raw,persisted))throw new RestrictedCache.PersistenceFailure();}finally{if(persisted!=null)Arrays.fill(persisted,(byte)0);}
             }catch(Exception failure){if(output!=null)file.failWrite(output);throw failure;}
         }
+    }
+    /** Only for what the phone can get again. */
+    public void discard()throws Exception{
+        synchronized(LOCK){file.delete();KeyStore keys=KeyStore.getInstance("AndroidKeyStore");keys.load(null);keys.deleteEntry(alias);}
     }
 }

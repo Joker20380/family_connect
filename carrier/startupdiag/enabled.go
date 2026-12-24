@@ -282,6 +282,15 @@ func Seed(ctx context.Context, room SeedRoom) {
 	})
 }
 
+// Meeting keeps what the meetings that the device knows have done for it.
+func Meeting(ctx context.Context, state string) {
+	with(ctx, func(record *recorder) {
+		if !record.result.Complete {
+			record.result.Meeting = state
+		}
+	})
+}
+
 func Directory(ctx context.Context, encoded []byte) {
 	digest := sha256.Sum256(encoded)
 	with(ctx, func(record *recorder) {

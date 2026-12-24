@@ -33,7 +33,8 @@ char *fcProvisionClose(int64_t handle) { entered_go(); assert(handle == 71); ato
 #define NUMERIC_STUB(name, parameters, check) int32_t name parameters { entered_go(); assert(check); return -1; }
 #define TEXT_STUB(name, parameters, check) char *name parameters { entered_go(); assert(check); return NULL; }
 int64_t fcRestrictedBegin(struct text directory, struct text control, struct text resolver, int64_t budget, uintptr_t owner) { entered_go(); assert(directory.size == 0 && control.size == 0 && resolver.size == 0 && budget == 3000 && owner == 99); return 0; }
-int64_t fcRestrictedBeginReady(struct text response, struct text identity, struct text anchor, struct text resolver, int64_t budget, uintptr_t owner, int32_t speed) { entered_go(); assert(response.size == 0 && identity.size == 0 && anchor.size == 0 && resolver.size == 0 && budget == 3000 && owner == 99 && speed == 0); return 0; }
+int64_t fcRestrictedBeginReady(struct text response, struct text identity, struct text anchor, struct text resolver, int64_t budget, uintptr_t owner, int32_t speed, struct text meetings) { entered_go(); assert(response.size == 0 && identity.size == 0 && anchor.size == 0 && resolver.size == 0 && budget == 3000 && owner == 99 && speed == 0 && meetings.size == 5 && memcmp(meetings.str, "links", 5) == 0); return 0; }
+TEXT_STUB(fcRestrictedMeetings, (int64_t handle), handle == -1)
 NUMERIC_STUB(fcRestrictedTun, (int64_t handle, int32_t fd), handle == -1 && fd == -1)
 NUMERIC_STUB(fcRestrictedState, (int64_t handle), handle == -1)
 NUMERIC_STUB(fcRestrictedStop, (int64_t handle), handle == -1)
@@ -61,7 +62,7 @@ static void *post(void *unused) {
 int main(void) {
     runtime_slot = 1;
     struct provision_text locator = {"abc",3}, anchor = {"root",4}, gateway = {"node1",5}, resolver = {"dns:53",6};
-    struct text empty = {NULL,0};
+    struct text empty = {NULL,0}, meetings = {"links",5};
     struct chat_text chat = {NULL,0};
     char *report = NULL;
     assert(isolatedProvisionBegin(locator,anchor,gateway,resolver,3000,99,&report) == 71);
@@ -72,23 +73,23 @@ int main(void) {
     assert(strcmp(isolatedProvisionClose(71), "CLOSED") == 0);
     assert(pthread_join(posting, NULL) == 0);
     isolatedRestrictedBegin(empty,empty,empty,3000,99);
-    isolatedRestrictedBeginReady(empty,empty,empty,empty,3000,99,0);
+    isolatedRestrictedBeginReady(empty,empty,empty,empty,3000,99,0,meetings); isolatedRestrictedMeetings(-1);
     isolatedRestrictedTun(-1,-1); isolatedRestrictedState(-1); isolatedRestrictedStop(-1);
     isolatedRestrictedStats(-1); isolatedRestrictedReadiness(empty); isolatedRestrictedDns(-1,empty,1000);
     isolatedRestrictedValidateDelivery(empty,empty,empty); isolatedRestrictedValidationCode(empty,empty,empty);
     isolatedRestrictedRenew(-1,empty,empty); isolatedRestrictedFault(empty);
     isolatedChatAcquire(chat,chat,chat,chat,99); isolatedChatState(-1); isolatedChatRelease(-1);
     isolatedChatOpen(-1,1000); isolatedChatRequest(-1,chat,chat,1000);
-    assert(atomic_load(&entered) == 20 && runtime_slot == 1);
+    assert(atomic_load(&entered) == 21 && runtime_slot == 1);
     atomic_store(&fail_create,1);
     report = NULL;
     assert(isolatedProvisionBegin(locator,anchor,gateway,resolver,3000,99,&report) == 0);
     assert(report == NULL && atomic_load(&released) == 1);
     assert(isolatedRestrictedBegin(empty,empty,empty,3000,99) == 0);
-    assert(isolatedRestrictedBeginReady(empty,empty,empty,empty,3000,99,0) == 0);
+    assert(isolatedRestrictedBeginReady(empty,empty,empty,empty,3000,99,0,meetings) == 0);
     assert(isolatedChatAcquire(chat,chat,chat,chat,99) == 0);
-    assert(atomic_load(&released) == 4 && atomic_load(&entered) == 20);
-    assert(isolatedRestrictedDns(-1,empty,1000) == NULL && runtime_slot == 1);
+    assert(atomic_load(&released) == 4 && atomic_load(&entered) == 21);
+    assert(isolatedRestrictedDns(-1,empty,1000) == NULL && isolatedRestrictedMeetings(-1) == NULL && runtime_slot == 1);
     assert(isolatedRestrictedValidationCode(empty,empty,empty) == 1);
     assert(isolatedRestrictedValidateDelivery(empty,empty,empty) == 0);
     assert(isolatedRestrictedState(-1) == -1 && isolatedChatState(-1) == -1);

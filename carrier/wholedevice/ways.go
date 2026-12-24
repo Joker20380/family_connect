@@ -9,6 +9,7 @@ import (
 	"github.com/Joker20380/family_connect/carrier/bootstrap"
 	"github.com/Joker20380/family_connect/carrier/familysession"
 	"github.com/Joker20380/family_connect/carrier/meeting"
+	"github.com/Joker20380/family_connect/carrier/packetstream"
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 	"github.com/Joker20380/family_connect/carrier/startupdiag"
 	"github.com/Joker20380/family_connect/carrier/underlay"
@@ -86,17 +87,26 @@ func (rooms *rooms) find(ctx context.Context, _ <-chan struct{}, event func(stri
 
 // visits is the way into a standing meeting, where the session stays.
 type visits struct {
-	raw     []byte
-	search  *meeting.Search
-	network *underlay.Network
-	until   time.Time
+	raw      []byte
+	meetings roombroker.Meetings
+	join     meeting.Join
+	network  *underlay.Network
+	search   *meeting.Search
+	until    time.Time
 }
 
 func (*visits) again() bool { return true }
 
 func (visits *visits) find(ctx context.Context, last <-chan struct{}, event func(string)) (*answer, error) {
-	if visits.until.IsZero() {
+	if visits.search == nil {
 		visits.until = time.Now().Add(searchTime)
+		visits.search = meeting.NewSearch(visits.meetings, func(ctx context.Context, link string) (packetstream.Link, error) {
+			guest, err := visits.join(ctx, link)
+			if err == nil {
+				event("bootstrap_meeting_entered")
+			}
+			return guest, err
+		})
 	}
 	ready, cancel := context.WithDeadline(ctx, visits.until)
 	defer cancel()
@@ -154,7 +164,8 @@ var lately struct {
 func race(ctx context.Context, usual, second way, secondFirst bool, event func(string)) (*Session, error) {
 	contest := &contest{ctx: ctx, last: make(chan struct{}), news: make(chan report, 2), event: event, told: map[string]bool{}}
 	contest.usual, contest.meeting = contest.enter(usual), contest.enter(second)
-	contest.meeting.leave() // Only the usual way is in the diagnostics.
+	contest.meeting.leave() // Where and why a start fails is told of the usual way only.
+	startupdiag.Meeting(ctx, "KNOWN")
 	first, other := contest.usual, contest.meeting
 	if secondFirst {
 		first, other = other, first
@@ -228,6 +239,9 @@ func (contender *contender) event(name string) {
 // seek lets the contender look for the gateway.
 func (contender *contender) seek() {
 	contender.started, contender.busy = true, true
+	if contender == contender.contest.meeting {
+		startupdiag.Meeting(contender.contest.ctx, "TRIED")
+	}
 	go func() {
 		answer, err := contender.find(contender.ctx, contender.contest.last, contender.event)
 		contender.contest.news <- report{from: contender, answer: answer, err: err}
@@ -370,6 +384,7 @@ func (contest *contest) won(winner *contender, session *Session) *Session {
 	rest.dismiss()
 	if winner == contest.meeting {
 		startupdiag.Recovered(contest.ctx)
+		startupdiag.Meeting(contest.ctx, "USED")
 	}
 	session.maintenance.Add(1)
 	go func() {

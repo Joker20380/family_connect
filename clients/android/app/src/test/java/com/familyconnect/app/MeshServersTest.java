@@ -262,5 +262,10 @@ public class MeshServersTest {
         MeshServers.Silence patient=new MeshServers.Silence(0);
         patient.step("bootstrap_carrier_connected",1);assertFalse(patient.answered());assertFalse(patient.over(Long.MAX_VALUE));
         patient.step("bootstrap_family_auth",2);assertTrue(patient.answered());
+
+        // The first place where the phone can hear the server counts, whichever call service it belongs to.
+        MeshServers.Silence elsewhere=new MeshServers.Silence(MeshServers.ANSWER_MS);
+        elsewhere.step("bootstrap_meeting_entered",7000);elsewhere.step("bootstrap_carrier_connected",20000);
+        assertFalse(elsewhere.over(7000+MeshServers.ANSWER_MS-1));assertTrue(elsewhere.over(7000+MeshServers.ANSWER_MS));
     }
 }

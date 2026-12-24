@@ -82,7 +82,7 @@ func (owned *ownedSession) failure(err error) {
 
 //export fcRestrictedBegin
 func fcRestrictedBegin(directory, control, resolver string, budget int64, owner C.uintptr_t) int64 {
-	return begin(directory, control, resolver, nil, nil, nil, budget, owner, sessionprofile.P0)
+	return begin(directory, control, resolver, nil, nil, nil, nil, budget, owner, sessionprofile.P0)
 }
 
 //export fcRestrictedValidationCode
@@ -99,8 +99,11 @@ func fcRestrictedValidateDelivery(response, public, anchor string) int32 {
 	return 1
 }
 
+// fcRestrictedBeginReady takes the meetings as fcRestrictedMeetings has told
+// them for an earlier session, or nothing.
+//
 //export fcRestrictedBeginReady
-func fcRestrictedBeginReady(response, identity, anchor, resolver string, budget int64, owner C.uintptr_t, speed int32) int64 {
+func fcRestrictedBeginReady(response, identity, anchor, resolver string, budget int64, owner C.uintptr_t, speed int32, meetings string) int64 {
 	if speed < 0 || speed > 2 {
 		C.fcRestrictedRelease(owner)
 		return 0
@@ -112,10 +115,11 @@ func fcRestrictedBeginReady(response, identity, anchor, resolver string, budget 
 		C.fcRestrictedRelease(owner)
 		return 0
 	}
-	return begin("/", "provisioned", resolver, profile, directory, []byte(anchor), budget, owner, sessionprofile.Profile(speed))
+	known, _ := roombroker.ParseMeetings([]byte(meetings)) // Without them the device goes to Telemost only.
+	return begin("/", "provisioned", resolver, profile, directory, []byte(anchor), known, budget, owner, sessionprofile.Profile(speed))
 }
 
-func begin(directory, control, resolver string, profile, seed, anchor []byte, budget int64, owner C.uintptr_t, speed sessionprofile.Profile) int64 {
+func begin(directory, control, resolver string, profile, seed, anchor []byte, meetings *roombroker.Meetings, budget int64, owner C.uintptr_t, speed sessionprofile.Profile) int64 {
 	directory, control, resolver = strings.Clone(directory), strings.Clone(control), strings.Clone(resolver)
 	ownerMu.Lock()
 	defer ownerMu.Unlock()
@@ -190,7 +194,7 @@ func begin(directory, control, resolver string, profile, seed, anchor []byte, bu
 		}
 		var session *wholedevice.Session
 		if control == "provisioned" {
-			session, err = openProvisionedSession(ctx, profile, seed, network, owned.event)
+			session, err = openSessionThrough(ctx, profile, seed, meetings, network, owned.event)
 		} else if control == "auto" {
 			session, err = wholedevice.OpenCached(ctx, path, cache, network, owned.event)
 		} else {
@@ -224,6 +228,30 @@ func begin(directory, control, resolver string, profile, seed, anchor []byte, bu
 		owned.state = 1
 	}()
 	return owned.id
+}
+
+// fcRestrictedMeetings returns where the gateway of a session waits for this
+// device from now on. The text is empty if it does so nowhere, and there is none
+// as long as the gateway has not said it.
+//
+//export fcRestrictedMeetings
+func fcRestrictedMeetings(id int64) *C.char {
+	ownerMu.Lock()
+	defer ownerMu.Unlock()
+	if current == nil || current.id != id {
+		return nil
+	}
+	current.mu.Lock()
+	defer current.mu.Unlock()
+	if current.state != 1 && current.state != 2 {
+		return nil
+	}
+	meetings := current.session.Meetings()
+	if meetings == nil {
+		return C.CString("")
+	}
+	raw, _ := json.Marshal(meetings)
+	return C.CString(string(raw))
 }
 
 //export fcRestrictedTun

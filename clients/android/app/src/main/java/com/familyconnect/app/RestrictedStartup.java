@@ -24,6 +24,8 @@ final class RestrictedStartup {
         projectFacts(source,safe,"local_stop");
         projectBootstrap(source,safe);
         projectSeedRoom(source,safe);
+        String meeting=RestrictedTrace.text(source,"meeting"); // Whether the second call service was known, tried, used.
+        if(RestrictedTrace.allowed(meeting,"KNOWN|TRIED|USED"))safe.addProperty("meeting",meeting);
         return safe;
     }
     /** Counts of what the phone met in the shared room while it asked the gateway for a session. */

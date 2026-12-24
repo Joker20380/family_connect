@@ -97,7 +97,7 @@ final class MeshServers {
         return classify(failure)==Failure.NETWORK||failure instanceof Rejected&&((Rejected)failure).temporaryBootstrap;
     }
 
-    /** Tells from the steps of a start whether the server in the shared room says anything. */
+    /** Tells from the steps of a start whether the server says anything where this phone looks for it. */
     static final class Silence {
         private final long patience;
         private long joined=-1;
@@ -105,7 +105,7 @@ final class MeshServers {
         Silence(long patience) { this.patience=patience; }
         boolean answered() { return answered; }
         void step(String name,long now) {
-            if("bootstrap_carrier_connected".equals(name)&&joined<0)joined=now;
+            if(("bootstrap_carrier_connected".equals(name)||"bootstrap_meeting_entered".equals(name))&&joined<0)joined=now;
             else if("bootstrap_family_auth".equals(name))answered=true;
         }
         boolean over(long now) { return patience>0&&!answered&&joined>=0&&now-joined>=patience; }

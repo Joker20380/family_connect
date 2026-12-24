@@ -16,6 +16,10 @@ type Result struct {
 	BootstrapExchanges        []BootstrapExchange `json:"bootstrap_exchanges,omitempty"`
 	BootstrapExchangesDropped uint64              `json:"bootstrap_exchanges_dropped,omitempty"`
 	SeedRoom                  *SeedRoom           `json:"seed_room,omitempty"`
+	// Meeting is there if the device knows a standing meeting of its gateway:
+	// KNOWN (it was not needed so far), TRIED (the device looked for its gateway
+	// there) or USED (it found it there).
+	Meeting string `json:"meeting,omitempty"`
 }
 
 const BootstrapExchangeLimit = 4
