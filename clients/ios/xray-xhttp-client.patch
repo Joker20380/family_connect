@@ -1,0 +1,221 @@
+diff --git a/transport/internet/splithttp/client.go b/transport/internet/splithttp/client.go
+index c156509..5675557 100644
+--- a/transport/internet/splithttp/client.go
++++ b/transport/internet/splithttp/client.go
+@@ -8,6 +8,7 @@ import (
+ 	"net/http"
+ 	"net/http/httptrace"
+ 	"sync"
++	"sync/atomic"
+ 
+ 	"github.com/xtls/xray-core/common"
+ 	"github.com/xtls/xray-core/common/buf"
+@@ -31,7 +32,7 @@ type DialerClient interface {
+ type DefaultDialerClient struct {
+ 	transportConfig *Config
+ 	client          *http.Client
+-	closed          bool
++	closed          atomic.Bool
+ 	httpVersion     string
+ 	// pool of net.Conn, created using dialUploadConn
+ 	uploadRawPool  *sync.Pool
+@@ -39,7 +40,7 @@ type DefaultDialerClient struct {
+ }
+ 
+ func (c *DefaultDialerClient) IsClosed() bool {
+-	return c.closed
++	return c.closed.Load()
+ }
+ 
+ func (c *DefaultDialerClient) OpenStream(ctx context.Context, url string, sessionId string, body io.Reader, uploadOnly bool) (wrc io.ReadCloser, remoteAddr, localAddr net.Addr, err error) {
+@@ -67,7 +68,7 @@ func (c *DefaultDialerClient) OpenStream(ctx context.Context, url string, sessio
+ 		resp, err := c.client.Do(req)
+ 		if err != nil {
+ 			if !uploadOnly { // stream-down is enough
+-				c.closed = true
++				c.closed.Store(true)
+ 				errors.LogInfoInner(ctx, err, "failed to "+method+" "+url)
+ 			}
+ 			gotConn.Close()
+@@ -101,7 +102,7 @@ func (c *DefaultDialerClient) PostPacket(ctx context.Context, url string, sessio
+ 	if c.httpVersion != "1.1" {
+ 		resp, err := c.client.Do(req)
+ 		if err != nil {
+-			c.closed = true
++			c.closed.Store(true)
+ 			return err
+ 		}
+ 
+@@ -141,7 +142,7 @@ func (c *DefaultDialerClient) PostPacket(ctx context.Context, url string, sessio
+ 				if h1UploadConn.UnreadedResponsesCount > 0 {
+ 					resp, err := http.ReadResponse(h1UploadConn.RespBufReader, req)
+ 					if err != nil {
+-						c.closed = true
++						c.closed.Store(true)
+ 						return fmt.Errorf("error while reading response: %s", err.Error())
+ 					}
+ 					io.Copy(io.Discard, resp.Body)
+@@ -170,39 +171,48 @@ func (c *DefaultDialerClient) PostPacket(ctx context.Context, url string, sessio
+ 	return nil
+ }
+ 
++// WaitReadCloser is the response body of a request that is still on its way. Set and
++// Close come from different goroutines than Read, so the body is handed over under a
++// lock, and whichever of the two comes second finds the wait already ended.
+ type WaitReadCloser struct {
+ 	Wait chan struct{}
+ 	io.ReadCloser
++	mu    sync.Mutex
++	ended bool
+ }
+ 
+ func (w *WaitReadCloser) Set(rc io.ReadCloser) {
+-	w.ReadCloser = rc
+-	defer func() {
+-		if recover() != nil {
+-			rc.Close()
+-		}
+-	}()
++	w.mu.Lock()
++	defer w.mu.Unlock()
++	if w.ended {
++		rc.Close()
++		return
++	}
++	w.ReadCloser, w.ended = rc, true
+ 	close(w.Wait)
+ }
+ 
+ func (w *WaitReadCloser) Read(b []byte) (int, error) {
+-	if w.ReadCloser == nil {
+-		if <-w.Wait; w.ReadCloser == nil {
+-			return 0, io.ErrClosedPipe
+-		}
++	<-w.Wait
++	w.mu.Lock()
++	rc := w.ReadCloser
++	w.mu.Unlock()
++	if rc == nil {
++		return 0, io.ErrClosedPipe
+ 	}
+-	return w.ReadCloser.Read(b)
++	return rc.Read(b)
+ }
+ 
+ func (w *WaitReadCloser) Close() error {
+-	if w.ReadCloser != nil {
+-		return w.ReadCloser.Close()
++	w.mu.Lock()
++	rc := w.ReadCloser
++	if !w.ended {
++		w.ended = true
++		close(w.Wait)
++	}
++	w.mu.Unlock()
++	if rc != nil {
++		return rc.Close()
+ 	}
+-	defer func() {
+-		if recover() != nil && w.ReadCloser != nil {
+-			w.ReadCloser.Close()
+-		}
+-	}()
+-	close(w.Wait)
+ 	return nil
+ }
+diff --git a/transport/internet/splithttp/dialer.go b/transport/internet/splithttp/dialer.go
+index 0c351a5..a614dbe 100644
+--- a/transport/internet/splithttp/dialer.go
++++ b/transport/internet/splithttp/dialer.go
+@@ -306,13 +306,39 @@ func createHTTPClient(dest net.Destination, streamSettings *internet.MemoryStrea
+ 		if keepAlivePeriod < 0 {
+ 			keepAlivePeriod = 0
+ 		}
+-		transport = &http2.Transport{
+-			DialTLSContext: func(ctxInner context.Context, network string, addr string, cfg *gotls.Config) (net.Conn, error) {
+-				return dialContext(ctxInner)
+-			},
+-			IdleConnTimeout: net.ConnIdleTimeout,
+-			ReadIdleTimeout: keepAlivePeriod,
++		h2Transport := &http2.Transport{}
++		if windows := streamSettings.QuicParams; windows != nil && (windows.MaxStreamReceiveWindow > 0 || windows.MaxConnReceiveWindow > 0) {
++			// The same two limits as for QUIC: how much of a response, and of all
++			// responses of a connection, is kept while nobody reads it. Without them
++			// golang.org/x/net keeps up to 4 MiB of every response. It takes these
++			// limits only from the net/http transport it is attached to, so one is
++			// attached that is never used, and the HTTP/2 transport is told to keep
++			// dialling for itself. Attaching a new transport cannot fail.
++			attached, err := http2.ConfigureTransports(&http.Transport{HTTP2: &http.HTTP2Config{
++				MaxReceiveBufferPerStream:     int(windows.MaxStreamReceiveWindow),
++				MaxReceiveBufferPerConnection: int(windows.MaxConnReceiveWindow),
++			}})
++			if err == nil {
++				attached.ConnPool = nil
++				h2Transport = attached
++			}
++		}
++		h2Transport.DialTLSContext = func(ctxInner context.Context, network string, addr string, cfg *gotls.Config) (net.Conn, error) {
++			return dialContext(ctxInner)
+ 		}
++		// A connection that carries one stream and is never used again is closed with
++		// that stream; it has no idle time to wait for. With an idle timeout,
++		// golang.org/x/net arms its idle timer once more when it forgets the stream of
++		// a connection that has already failed, and the dead connection with all its
++		// buffers stays in memory until that timer fires.
++		h2Transport.IdleConnTimeout = net.ConnIdleTimeout
++		if transportConfig.Xmux != nil {
++			if reuse := transportConfig.Xmux.GetNormalizedCMaxReuseTimes(); reuse.From == 1 && reuse.To == 1 {
++				h2Transport.IdleConnTimeout = 0
++			}
++		}
++		h2Transport.ReadIdleTimeout = keepAlivePeriod
++		transport = h2Transport
+ 	} else {
+ 		httpDialContext := func(ctxInner context.Context, network string, addr string) (net.Conn, error) {
+ 			return dialContext(ctxInner)
+@@ -513,6 +539,13 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+ 		maxUploadSize,
+ 	}
+ 
++	// A gateway answers an upload request as soon as it has queued it, and queues
++	// scMaxBufferedPosts of them. While that many are unanswered the target is not
++	// taking what was sent; sending on would only pile it up in the memory of both
++	// sides, without end. The next request waits instead, the pipe fills, and the
++	// writer is held back like the sender of any connection that is not read.
++	unanswered := make(chan struct{}, transportConfiguration.GetNormalizedScMaxBufferedPosts())
++
+ 	go func() {
+ 		var seq int64
+ 		var lastWrite time.Time
+@@ -549,6 +582,8 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+ 					time.Sleep(time.Duration(scMinPostsIntervalMs.rand())*time.Millisecond - time.Since(lastWrite))
+ 				}
+ 
++				unanswered <- struct{}{}
++
+ 				lastWrite = time.Now()
+ 
+ 				if xmuxClient != nil && (xmuxClient.LeftRequests.Add(-1) <= 0 ||
+@@ -564,6 +599,7 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+ 						seqStr,
+ 						chunk,
+ 					)
++					<-unanswered
+ 					wroteRequest.Close()
+ 					if err != nil {
+ 						errors.LogInfoInner(ctx, err, "failed to send upload")
+@@ -607,11 +643,13 @@ func (w uploadWriter) Write(b []byte) (int, error) {
+ 
+ 	var writed int
+ 	for _, buff := range buffer.MultiBuffer {
++		// Once written, the buffer belongs to the reader of the pipe.
++		size := int(buff.Len())
+ 		err := w.WriteMultiBuffer(buf.MultiBuffer{buff})
+ 		if err != nil {
+ 			return writed, err
+ 		}
+-		writed += int(buff.Len())
++		writed += size
+ 	}
+ 	return writed, nil
+ }

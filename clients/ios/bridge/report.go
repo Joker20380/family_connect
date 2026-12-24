@@ -77,10 +77,12 @@ func (report *Report) source(name string) {
 	report.info.Source = name
 }
 
-func (report *Report) fallback() {
+// fallback records that the session goes on with another transport than the one the
+// owner chose.
+func (report *Report) fallback(transport string) {
 	report.mu.Lock()
 	defer report.mu.Unlock()
-	report.info.Fallback = true
+	report.info.Fallback, report.info.Transport, report.info.Detail = true, transport, ""
 }
 
 func (report *Report) counters(traffic func() (uint64, uint64)) {
