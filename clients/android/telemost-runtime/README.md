@@ -25,7 +25,7 @@ then removed, radios restored. Artifact hashes and exact regression revision sco
 are in the report; this diagnostic APK was never publicly distributed.
 
 This is a **separate debug-only APK**, `com.familyconnect.telemosttest`, not the
-Family Connect beta. No VpnService, TUN, production traffic, Chaquopy, AWG/Xray,
+Tact VPN beta. No VpnService, TUN, production traffic, Chaquopy, AWG/Xray,
 transport selection or automatic fallback is included. Historical code3 / `5N.4-test-only`
 adds one TCP stream above the existing authenticated Family TLS1.3 session.
 Without private operator credentials it remains the plaintext5N.2 diagnostic.

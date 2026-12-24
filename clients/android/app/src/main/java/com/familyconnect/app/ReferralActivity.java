@@ -50,7 +50,7 @@ public final class ReferralActivity extends LocalizedActivity {
                     ImageView qr=new ImageView(this);qr.setImageBitmap(bitmap);qr.setAdjustViewBounds(true);
                     qr.setContentDescription(getString(R.string.referral_qr));content.addView(qr,new LinearLayout.LayoutParams(-1,-2));
                     TerminalUi.button(content,R.string.referral_copy,()->{
-                        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Family Connect",url));
+                        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Tact VPN",url));
                         status.setVisibility(android.view.View.VISIBLE);status.setText(R.string.referral_copied);
                     });
                 });

@@ -2,6 +2,10 @@
 
 ## Current engineering priority / Текущий critical path
 
+**RENAME-TACT-VPN-20261224 — employee-requested; the product is called Tact VPN; SOURCE only.**
+Remaining: website, invitation page, panel and bot put in place, new builds of the applications; LICENSE and guides.
+Rollback is one revert. [Record](releases/2026-12-24-rename-tact-vpn.md).
+
 **PANEL-REDESIGN-20261224 — employee-requested; the operator panel after the approved mock-up; INSTALLED on the owner laptop.**
 Dependencies met: the approved mock-up, conversations from Telegram (TELEGRAM-SUPPORT-20261224). Gate: the panel suite and the
 image in `Control panel`, every page compared with the mock-up in Chromium. Six sections open on working data: MET.

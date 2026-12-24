@@ -35,7 +35,7 @@ internal sealed class TerminalHeader : Control
         using var font=new Font("Consolas",(Width/scale>=350?19:16)*scale,FontStyle.Regular,GraphicsUnit.Pixel);
         using var small=new Font("Consolas",9*scale,FontStyle.Regular,GraphicsUnit.Pixel);
         using var text=new SolidBrush(Color.FromArgb(218,255,242));using var mint=new SolidBrush(Color.FromArgb(152,247,216));
-        g.DrawString("family_connect",font,text,77*scale,17*scale);
+        g.DrawString("Tact VPN",font,text,77*scale,17*scale);
         g.DrawString("SECURE NETWORK TERMINAL",small,mint,78*scale,44*scale);
         using var faint=new Pen(Color.FromArgb(55,67,142,121),scale);
         g.DrawLine(faint,78*scale,40*scale,205*scale,40*scale);g.DrawLine(faint,78*scale,60*scale,205*scale,60*scale);

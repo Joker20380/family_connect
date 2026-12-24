@@ -35,7 +35,7 @@
     }
   },
   "additional_modules": {
-    "messenger/subscription_view.py": "bca7f4fb1c703019067c9d4bfe314993e61df019f3e59867510b9fa2a9c73b59"
+    "messenger/subscription_view.py": "300ccadfc87c0b20efe57fc23d87f9bdf852455bf8ae3038cf0117771f1830b8"
   },
   "ui_resources": {
     "clients/android/app/src/main/res/values/strings.xml": "0982299f670f909f34786997d9f8e1aff5cae7f8a5094a611ff58fd89a40152b",

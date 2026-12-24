@@ -132,14 +132,14 @@ def assemble(native, relay, destination, awg, tcp, *, native_source=None):
                 raise ValueError('Native dependency notice mismatch')
     if not {'licenses/Go.txt', 'licenses/Xray-modifications.patch'} <= set(payload):
         raise ValueError('Native toolchain/patch notices missing')
-    payload['README.txt'] = ("Family Connect L03.1 system/runtime component — private internal build.\n"
+    payload['README.txt'] = ("Tact VPN L03.1 system/runtime component — private internal build.\n"
         "Not a complete desktop installer or a runtime-accepted VPN release. Unsigned; hashes are integrity only.\n"
         "Includes manual MESH, Auto, protected DIRECT and service-only chat hosts, units, packaged public anchor and locked isolated Python runtime.\n"
         "Includes pinned AWG3.1 and Xray26.3.27 binaries/helpers/notices; no developer binary search is required at installation.\n"
         "The GUI application is delivered separately; this archive does not update or bundle the full desktop UI.\n"
         "Linux x86_64, matching Python ABI (python-runtime.json), systemd254+, systemd-resolved/resolvconf, iproute2, nftables, curl, bash, procps, polkit, /dev/net/tun required.\n"
         "Recovery retains private session material only in a systemd-held memory descriptor, not a new key file.\n"
-        "Disconnect Family Connect first. Explicit installation: pkexec /usr/bin/python3 -I ./install.py\n"
+        "Disconnect Tact VPN first. Explicit installation: pkexec /usr/bin/python3 -I ./install.py\n"
         "GUI never runs as root. Installation does not start services or alter user identity/configuration.\n"
         "AWG/TCP components are installed together under their locks. Failure restores previous own files.\n"
         "Root-owned template masks plus shared lifetime admission exclude starts throughout installation. Live owners and sticky MESH cleanup are refused, never stopped/cleared.\n"
@@ -150,7 +150,7 @@ def assemble(native, relay, destination, awg, tcp, *, native_source=None):
         "After successful install, rollback by reinstalling the previous verified component while disconnected.\n"
         "Retain the printed root-owned backup directory for operator recovery. No public catalog was changed.\n\n"
         "Компонент для закрытой разработки, не готовый desktop-релиз. Установщик не подписан.\n"
-        "Отключите Family Connect; разрешите штатный pkexec только для этого проверенного пакета.\n"
+        "Отключите Tact VPN; разрешите штатный pkexec только для этого проверенного пакета.\n"
         "Identity и пользовательские данные не переносятся и не удаляются. Служба не запускается.\n").encode()
     manifest = dict(schema=2, architecture='amd64', source_digest=build['source_digest'], signing='unsigned-private-component',
                     sha256={name: digest(raw) for name, raw in sorted(payload.items())},

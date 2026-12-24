@@ -1,4 +1,4 @@
-# Contributing to Family Connect
+# Contributing to Tact VPN
 
 Start with [STATUS](docs/STATUS.md), [PLAN](docs/PLAN.md) and the
 [documentation map](docs/README.md). They distinguish current behavior from dated experiments.

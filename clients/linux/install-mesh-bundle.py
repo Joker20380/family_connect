@@ -230,7 +230,7 @@ def acquire():
         idle_services()
         for link in json.loads(command('ip', '-j', 'link', 'show').stdout):
             if re.fullmatch(r'fc(?:mesh0|(?:awg|tcp)[a-f0-9]{8})', link.get('ifname', '')):
-                raise ValueError('Disconnect Family Connect before installation')
+                raise ValueError('Disconnect Tact VPN before installation')
         return descriptors
     except Exception:
         for descriptor in descriptors:
@@ -242,7 +242,7 @@ def idle_services():
     units = command('systemctl', 'list-units', *('family-connect-' + name + '@*.service' for name in (*UNITS, 'tcp')),
                     '--state=active,activating,deactivating', '--no-legend', '--plain').stdout
     if units.strip():
-        raise ValueError('Live Family Connect service owner; installation refused')
+        raise ValueError('Live Tact VPN service owner; installation refused')
 
 
 def mask_services(paths):

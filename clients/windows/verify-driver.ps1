@@ -12,7 +12,7 @@ public static class DriverCheck {
         try {
             var create=Marshal.GetDelegateForFunctionPointer<Create>(NativeLibrary.GetExport(library,"WireGuardCreateAdapter"));
             var close=Marshal.GetDelegateForFunctionPointer<Close>(NativeLibrary.GetExport(library,"WireGuardCloseAdapter"));
-            var adapter=create("FamilyConnect-CI","Family Connect",IntPtr.Zero);
+            var adapter=create("FamilyConnect-CI","Tact VPN",IntPtr.Zero);
             if(adapter==IntPtr.Zero)throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
             close(adapter);
         } finally {NativeLibrary.Free(library);}
@@ -20,7 +20,7 @@ public static class DriverCheck {
 }
 '@
 try {
-    [DriverCheck]::Run("$env:ProgramFiles/Family Connect/wireguard.dll")
+    [DriverCheck]::Run("$env:ProgramFiles/Tact VPN/wireguard.dll")
     Write-Host 'Signed driver loaded; test adapter created and removed without routes.'
 } catch {
     Write-Host "::error::Driver adapter check failed: $($_.Exception.Message)"

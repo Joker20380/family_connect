@@ -73,7 +73,7 @@ internal sealed class FriendsForm : UserControl
         "disconnect-first" or "busy"=>ru?"Сначала отключите VPN.":"Disconnect VPN first.",
         "invalid_response"=>ru?"Ответ сервера не прошёл проверку. Проверьте дату и версию приложения.":"The server response could not be verified. Check the date and app version.",
         "broker-timeout"=>ru?"Служба Windows не ответила. Перезапустите приложение.":"The Windows service did not respond. Restart the app.",
-        "broker-unavailable"=>ru?"Нет связи со службой FamilyConnectBroker. Повторно запустите установщик.":"Cannot reach FamilyConnectBroker. Run the installer again.",
+        "broker-unavailable"=>ru?"Нет связи со службой Tact VPN. Повторно запустите установщик.":"Cannot reach the Tact VPN service. Run the installer again.",
         _=>ru?"Действие не выполнено. Код: "+code:"Could not complete the action. Code: "+code
     };
     internal static void CheckUi()

@@ -8,7 +8,7 @@ It does not expose app-server or install another model/API credential.
 
 ## Installation and boundaries
 
-From the Family Connect checkout:
+From the Tact VPN checkout:
 
 ```sh
 python3 integrations/even_codex/install.py --project "$PWD" --lan YOUR_PRIVATE_LAN_IP
@@ -54,7 +54,7 @@ subsequent installs. Do not commit the private catalog or account cache.
 
 ## Быстрый старт: задачи через очки
 
-После «Hey Even» говорите поручение обычным языком. Проект Family Connect уже
+После «Hey Even» говорите поручение обычным языком. Проект Tact VPN уже
 выбран; это отдельная постоянная сессия, не автоматически общий контекст всех
 окон Codex. Формула поручения: **цель → ограничения → проверка результата**.
 
@@ -169,7 +169,7 @@ In Even's existing Custom agent, change only the URL to
 `http://ACTUAL_TAILSCALE_IP:18790/v1/chat/completions`; keep the same name and token.
 Never paste the placeholder: take the assigned numeric IP from `expose` after login.
 On Android install Tailscale and sign into the same tailnet, then connect it.
-**Android has one VPN slot**: this can disconnect Family Connect's VPN; switching
+**Android has one VPN slot**: this can disconnect Tact VPN's VPN; switching
 back can disconnect Tailscale. No simultaneous-VPN promise is made. Keep LAN for
 the first test without changing the phone VPN. Alternative simultaneous access
 requires separately designed/verified routing, not an unreviewed public relay.

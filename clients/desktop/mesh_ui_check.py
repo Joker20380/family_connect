@@ -33,7 +33,7 @@ class Driver:
 
     def mesh_available(self): return True
     def mesh_status(self): return self.current
-    def profiles(self): return [('fcmesh0','Family Connect · MESH')]
+    def profiles(self): return [('fcmesh0','Tact VPN · MESH')]
     def active(self,ident): return self.current['state']=='CONNECTED'
     def start_mesh(self,profile):
         self.starts.append(profile)

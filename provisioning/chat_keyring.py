@@ -34,7 +34,7 @@ class ChatKeyring:
                 encoded = base64.b64encode(os.urandom(32)).decode('ascii')
                 secret = Secret.Value.new(encoded, -1, 'text/plain')
                 if not service.store_sync(schema, attributes, Secret.COLLECTION_DEFAULT,
-                                          'Family Connect encrypted chat history', secret, cancel):
+                                          'Tact VPN encrypted chat history', secret, cancel):
                     raise KeyringUnavailable('keyring_unavailable')
                 stored = service.lookup_sync(schema, attributes, cancel)
                 if stored is None or stored.get_text() != encoded:

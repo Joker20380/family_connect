@@ -35,7 +35,7 @@ final class AutomaticNormalEngine implements TunnelEngine {
         NativeTcp.load(context);
         if(transport==Transport.TCP) {
             source="10.79.0.2";
-            VpnService.Builder builder=owner.service().new Builder().setSession("Family Connect").setMtu(1280)
+            VpnService.Builder builder=owner.service().new Builder().setSession("Tact VPN").setMtu(1280)
                 .addAddress(source,32).addAddress("fd79:fc::2",128).addRoute("0.0.0.0",0).addRoute("::",0)
                 .addDnsServer("1.1.1.1").setBlocking(false);
             tcp=NativeTcp.start(owner.replace(builder).getFd(),profile,owner.service());
@@ -43,7 +43,7 @@ final class AutomaticNormalEngine implements TunnelEngine {
             return;
         }
         Config config=Config.parse(new ByteArrayInputStream(profile.getBytes(StandardCharsets.UTF_8)));
-        VpnService.Builder builder=owner.service().new Builder().setSession("Family Connect")
+        VpnService.Builder builder=owner.service().new Builder().setSession("Tact VPN")
             .setMtu(config.getInterface().getMtu().orElse(1280)).addRoute("0.0.0.0",0).addRoute("::",0).setBlocking(true);
         boolean ipv6=false;
         for(InetNetwork address:config.getInterface().getAddresses()) {

@@ -225,9 +225,9 @@ class TerminalHeader(Gtk.Box):
     def __init__(self):
         super().__init__();self.set_size_request(-1,72)
     def do_snapshot(self,snapshot):
-        w=self.get_width();size=32 if w>=220 else 18
+        w=self.get_width();size=26 if w>=220 else 18
         logo='<g transform="translate(17 12) scale(.46)"><path fill-rule="evenodd" fill="#98f7d8" d="M50 3 L90 25 L90 77 L50 99 L10 77 L10 25 Z M50 12 L18 30 L18 73 L50 91 L82 73 L82 30 Z"/><path fill="#8debcd" d="M23 36 L50 20 L50 99 L23 81 Z"/><path fill="#c1ffe9" d="M55 50 H60 V65 H55 Z"/><path fill="#255e4e" d="M50 12 L82 30 V36 L50 19 Z"/></g>'
-        text=f'<text x="76" y="35" fill="#e2eee8" font-family="monospace" font-weight="400" font-size="{size}">EXIT</text><text x="76" y="53" fill="#a8dfce" font-family="monospace" font-size="9">PERSONAL COMMUNICATIONS</text><path d="M76 40 H203 M76 58 H203" stroke="#416861" opacity=".25"/><path d="M8 26 v4 M8 33 v4 M8 40 v4" stroke="#dbb674" stroke-width="3"/>'
+        text=f'<text x="76" y="35" fill="#e2eee8" font-family="monospace" font-weight="400" font-size="{size}">Tact VPN</text><text x="76" y="53" fill="#a8dfce" font-family="monospace" font-size="9">PERSONAL COMMUNICATIONS</text><path d="M76 40 H203 M76 58 H203" stroke="#416861" opacity=".25"/><path d="M8 26 v4 M8 33 v4 M8 40 v4" stroke="#dbb674" stroke-width="3"/>'
         terminal_frame(snapshot,self,'#071211','#416861',logo+text)
 
 
@@ -487,7 +487,7 @@ class App:
         self.load_pool=concurrent.futures.ThreadPoolExecutor(max_workers=1)
         self.pool=concurrent.futures.ThreadPoolExecutor(max_workers=1)
         self.poll_pool=concurrent.futures.ThreadPoolExecutor(max_workers=1)
-        self.window=Adw.ApplicationWindow(application=application,title='family_connect')
+        self.window=Adw.ApplicationWindow(application=application,title='Tact VPN')
         self.window.add_css_class('fc-window');self.window.set_default_size(390,-1)
         self.window.set_icon_name('com.familyconnect.Client')
         self.window.connect('close-request',self.on_close)
@@ -501,8 +501,8 @@ class App:
         header=Adw.HeaderBar();brand=Gtk.Box(spacing=9)
         texture=Gdk.Texture.new_from_bytes(GLib.Bytes.new(base64.b64decode(ICON_PNG)))
         icon=Gtk.Image.new_from_paintable(texture);icon.set_pixel_size(28);brand.append(icon)
-        name=Gtk.Label(label='family_connect');name.add_css_class('fc-brand');brand.append(name)
-        header.set_title_widget(Gtk.Label(label='Family Connect'));outer.append(header)
+        name=Gtk.Label(label='Tact VPN');name.add_css_class('fc-brand');brand.append(name)
+        header.set_title_widget(Gtk.Label(label='Tact VPN'));outer.append(header)
         brand_header=TerminalHeader();brand_header.set_margin_start(12);brand_header.set_margin_end(12);shell.append(brand_header)
         self.body=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8)
         for side in ('top','bottom','start','end'):getattr(self.body,'set_margin_'+side)(12)
@@ -1347,7 +1347,7 @@ class App:
         self.confirm(text,'Сохранить JSON' if self.ru else 'Save JSON',self.choose_diagnostic_file)
     def choose_diagnostic_file(self):
         chooser=Gtk.FileChooserNative(title='Сохранить диагностику' if self.ru else 'Save diagnostics',transient_for=self.window,action=Gtk.FileChooserAction.SAVE,accept_label='Сохранить' if self.ru else 'Save',cancel_label='Отмена' if self.ru else 'Cancel')
-        chooser.set_current_name('FamilyConnect-diagnostics-'+time.strftime('%Y%m%d-%H%M%S')+'.json')
+        chooser.set_current_name('TactVPN-diagnostics-'+time.strftime('%Y%m%d-%H%M%S')+'.json')
         filter_=Gtk.FileFilter();filter_.set_name('JSON');filter_.add_pattern('*.json');chooser.add_filter(filter_)
         def response(dialog,result):
             selected=dialog.get_file() if result==Gtk.ResponseType.ACCEPT else None
@@ -1485,6 +1485,7 @@ class App:
             entry=Path.home()/'.local/share/applications/family-connect.desktop'
             if entry.is_file() and not entry.is_symlink():
                 lines=[s for s in entry.read_text().splitlines() if not s.startswith(('Icon=','StartupWMClass='))]
+                lines=['Name=Tact VPN' if s in ('Name=family_connect','Name=Family Connect') else s for s in lines]
                 data=('\n'.join(lines)+'\nIcon='+str(icon_path)+'\nStartupWMClass=com.familyconnect.Client\n').encode()
                 if entry.read_bytes()!=data:atomic(entry,data)
                 alias=entry.with_name('com.familyconnect.Client.desktop');hidden=data+b'NoDisplay=true\n'

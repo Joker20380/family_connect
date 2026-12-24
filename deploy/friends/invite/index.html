@@ -2,19 +2,19 @@
 <html lang="ru">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#041310">
-<title>Приглашение — Family Connect</title>
+<title>Приглашение — Tact VPN</title>
 <style>
 :root{color-scheme:dark;--bg:#041310;--panel:#082219;--text:#dafff2;--muted:#99c4b5;--on:#70f4c6;--off:#ffad46;--line:#285347}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}.app{max-width:520px;min-height:100dvh;margin:auto;padding:18px 20px 40px;background:linear-gradient(90deg,#70f4c604 1px,transparent 1px),linear-gradient(#70f4c604 1px,transparent 1px);background-size:32px 32px}.header{display:flex;align-items:center;gap:12px;border:1px solid var(--line);padding:14px 16px;background:var(--bg)}.logo{width:37px;height:44px;flex:none;color:var(--on)}h1{font-size:22px;letter-spacing:.01em;font-weight:500;line-height:1.2;margin:0}.eyebrow{font-size:9px;letter-spacing:.1em;color:var(--on);margin-top:4px}.status{display:flex;align-items:center;gap:8px;margin:18px 2px 0;font-size:12px;color:var(--on)}.status[data-valid=false]{color:var(--off)}.led{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}.panel{background:var(--panel);border:1px solid var(--line);padding:20px;margin-top:18px}.cta,.alt,.open-btn{display:block;text-align:center;padding:15px 14px;border:1px solid var(--on);text-decoration:none;background:#70f4c60a;color:var(--on);font-weight:600;font-size:16px;margin-top:10px}.cta:active,.alt:active,.open-btn:active{transform:scale(.985)}.alt{border-color:var(--line);color:var(--text);font-size:15px}.open-btn{background:transparent;font-size:15px}.version{color:var(--muted);font-size:12px;margin:10px 0 0;text-align:center}.q{display:block;color:var(--muted);font-size:13px;margin:16px 0 0;text-align:center}.others{color:var(--muted);font-size:13px;margin:16px 0 0;line-height:2}.others a{color:var(--on);text-decoration:none;border-bottom:1px solid var(--line);padding:0 2px}.subhead{display:block;color:var(--text);font-size:16px;font-weight:600;text-align:center;margin-top:2px}.platforms{display:flex;flex-direction:column}.hint{color:var(--muted);font-size:12px;margin:14px 0 0}.footer{font-size:11px;text-align:center;margin:24px 0;color:var(--muted)}
 .pcard{margin-top:14px;line-height:1.5}.pname{display:block;color:var(--text);font-weight:600;font-size:14px}.others .mini{display:block;color:var(--on);font-size:13px;text-decoration:none;border-bottom:1px solid var(--line);padding:2px 0;margin-top:4px}.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
 </style>
 <main class="app">
-<header class="header"><svg class="logo" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 2 37 12v24L20 46 3 36V12Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m12 34 8 5V10l-8 5Z" fill="currentColor"/><path d="M27 17v12" stroke="currentColor" stroke-width="3"/></svg><div><h1>Family Connect</h1><div class="eyebrow">SECURE NETWORK TERMINAL</div></div></header>
+<header class="header"><svg class="logo" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 2 37 12v24L20 46 3 36V12Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m12 34 8 5V10l-8 5Z" fill="currentColor"/><path d="M27 17v12" stroke="currentColor" stroke-width="3"/></svg><div><h1>Tact VPN</h1><div class="eyebrow">SECURE NETWORK TERMINAL</div></div></header>
 <div id="invitation-status" class="status" role="status"><span class="led"></span><span id="invitation-label">Проверяем приглашение</span></div>
 <section class="panel">
-<p id="title" class="hint" style="margin-top:0">Чтобы получить доступ, установите Family Connect на это устройство.</p>
-<a id="primary" class="cta" href="#">Скачать Family Connect</a>
+<p id="title" class="hint" style="margin-top:0">Чтобы получить доступ, установите Tact VPN на это устройство.</p>
+<a id="primary" class="cta" href="#">Скачать Tact VPN</a>
 <p id="version" class="version" hidden></p>
-<div id="open" hidden><span class="q">Уже установили Family Connect?</span><a id="open-link" class="open-btn" href="#">Открыть Family Connect</a></div>
+<div id="open" hidden><span class="q">Уже установили Tact VPN?</span><a id="open-link" class="open-btn" href="#">Открыть Tact VPN</a></div>
 <div id="primary-options" class="others" hidden></div>
 <div id="others" class="others" hidden></div>
 <p id="hint" class="hint"></p>
@@ -47,7 +47,7 @@ function render(){
   others.hidden=false;others.innerHTML='<span class="subhead">Другие платформы</span>'+order.filter(k=>k!==platform).map(card).join('');
  }else{
   primary.hidden=true;version.hidden=true;open.hidden=true;options.hidden=true;
-  others.hidden=false;others.innerHTML='<span class="subhead">Скачать Family Connect</span>'+order.map(card).join('');
+  others.hidden=false;others.innerHTML='<span class="subhead">Скачать Tact VPN</span>'+order.map(card).join('');
  }
 }
 render();

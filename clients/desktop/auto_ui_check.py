@@ -29,7 +29,7 @@ class Driver:
     def mesh_available(self):return True
     def auto_available(self):return self.enabled
     def mesh_status(self):return mesh_state('DISCONNECTED',False)
-    def profiles(self):return [('fcmesh0','Family Connect · MESH')]
+    def profiles(self):return [('fcmesh0','Tact VPN · MESH')]
     def active(self,ident):return False
     def auto_status(self):return self.current
     def resolve_auto_status(self):

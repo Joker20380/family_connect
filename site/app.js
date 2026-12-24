@@ -1,4 +1,4 @@
-// Family Connect, main page. No libraries and no build step: this file is the source.
+// Tact VPN, main page. No libraries and no build step: this file is the source.
 // Without it the page still reads, links and downloads; only the demonstrations stand still.
 'use strict';
 

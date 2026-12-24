@@ -273,7 +273,7 @@ public class AppVpnRuntimeTest {
                 try{
                     long started=SystemClock.elapsedRealtime();
                     owner.open(()->{});owner.hold();
-                    owner.replace(owner.service().new Builder().setSession("Family Connect").setMtu(1280).addAddress("10.79.0.3",32).addAddress("fd79:fc::3",128)
+                    owner.replace(owner.service().new Builder().setSession("Tact VPN").setMtu(1280).addAddress("10.79.0.3",32).addAddress("fd79:fc::3",128)
                         .addRoute("0.0.0.0",0).addRoute("::",0).addDnsServer("10.79.0.1").setBlocking(false));
                     long replaced=SystemClock.elapsedRealtime();captured("10.79.0.3");
                     results.put(new JSONObject().put("scope","three interfaces at once").put("established_ms",replaced-started).put("captured_after_ms",SystemClock.elapsedRealtime()-replaced));

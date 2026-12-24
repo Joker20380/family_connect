@@ -1,6 +1,8 @@
-# Family Connect
+# Tact VPN
 
-**MESH (Media Encapsulated Secure Hop)** names Family Connect's secure media
+_Formerly Family Connect. The LICENSE, package identifiers, addresses and file names keep the earlier name._
+
+**MESH (Media Encapsulated Secure Hop)** names Tact VPN's secure media
 transport, independently of its current VP8/RTP carrier and Telemost provider.
 It is not decentralized mesh networking. Android108 includes the existing
 media path; Windows/Linux media clients remain incomplete.
@@ -33,7 +35,7 @@ the reserve. Headless/binary/RNS carrier and Android↔Windows acceptance remain
 Stage 5 targets a secure Android↔Windows Home PC connection under mobile
 allowlist restrictions. Reticulum handles discovery and connection negotiation;
 IP traffic uses a selected encrypted transport, direct or through a relay, then
-diagnostic Internet or the existing Family Connect VPN. Stable Device Identity, no per-user DDNS or manual key transfer. Experimental,
+diagnostic Internet or the existing Tact VPN VPN. Stable Device Identity, no per-user DDNS or manual key transfer. Experimental,
 not yet implemented; real Android↔Windows RNS-2 acceptance is still required.
 [Design and milestones](docs/reticulum/HOME_GATEWAY_DESIGN.md) · [Plan](docs/PLAN.md).
 
@@ -47,16 +49,16 @@ in README.md and README.ru.md only; update both together as described in
 
 ## License
 
-Family Connect is source-available proprietary software. The source repository
-being public does not make Family Connect open source. All rights are reserved
+Tact VPN is source-available proprietary software. The source repository
+being public does not make Tact VPN open source. All rights are reserved
 except where explicitly stated for third-party components. See [LICENSE](LICENSE),
 [Third-Party Notices](THIRD_PARTY_NOTICES.md) and the [license audit](docs/legal/DEPENDENCY_LICENSE_AUDIT.md).
 Public visibility grants no general reuse, derivative distribution, resale,
 substantial republication or branding permission. Existing third-party rights and
 prior valid grants are preserved. Classic smiley redistribution rights remain unresolved.
 
-Family Connect — проприетарное ПО с публично доступными исходниками (source-available).
-Публичный репозиторий не делает Family Connect open source. Все права сохранены,
+Tact VPN — проприетарное ПО с публично доступными исходниками (source-available).
+Публичный репозиторий не делает Tact VPN open source. Все права сохранены,
 кроме явно установленных условий сторонних компонентов. См. [LICENSE](LICENSE),
 [Third-Party Notices](THIRD_PARTY_NOTICES.md) и [аудит](docs/legal/DEPENDENCY_LICENSE_AUDIT.md).
 Публичность не разрешает использование кода в другом продукте, распространение

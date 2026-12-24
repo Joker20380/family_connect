@@ -1,4 +1,4 @@
-Family Connect Android audio profile — corresponding-source obligations.
+Tact VPN Android audio profile — corresponding-source obligations.
 
 Codec2 1.2.0, drowe67/codec2 commit 06d4c11e699b0351765f10398abb4f663a984f36.
 Unmodified upstream shared library, LGPL version 2.1; COPYING accompanies it.

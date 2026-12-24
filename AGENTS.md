@@ -1,4 +1,8 @@
-# Family Connect — session entry point
+# Tact VPN — session entry point
+
+The product was renamed from Family Connect on 24 December 2026. People see "Tact VPN"; where a space is not
+possible, "TactVPN". Identifiers, addresses, services, storage and published file names keep the earlier name,
+because installed versions check them: `docs/releases/2026-12-24-rename-tact-vpn.md`.
 
 Before starting work, read `docs/STATUS.md` and the **current-priority section** of
 `docs/PLAN.md`, then the selected task ID, its dependencies and completion gate.
@@ -66,7 +70,7 @@ uncommitted work. Do not assume a build is installed or a commit is deployed. Be
 ending, update STATUS (including any unfinished work), PLAN and the dated release
 report with exact versions, tests, rollout/rollback paths and remaining checks.
 
-Authorized Family Connect gateway host: `185.251.89.19:/opt/apps/family_connect`.
+Authorized Tact VPN gateway host: `185.251.89.19:/opt/apps/family_connect`.
 Owner confirmation, 2026-11-24: current NL1 `185.10.158.212:/opt/apps/family_connect`
 and NL2 `185.10.158.196:/opt/apps/family_connect` are authorized for HA-02 checks and
 isolated recovery without changes to working services. Use existing strict SSH pins.

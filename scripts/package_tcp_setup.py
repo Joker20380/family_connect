@@ -7,7 +7,7 @@ def build(output,version='0.1.0'):
     if not re.fullmatch(r'(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})',version):raise ValueError('Invalid setup version')
     files={n:(ROOT/n).read_bytes() for n in SOURCES}
     files['install.py']=(ROOT/'clients/linux/install-tcp-setup.py').read_bytes()
-    files['README.txt']=b'''Family Connect TCP updater setup - Debian 12 / Ubuntu, Linux amd64 pilot
+    files['README.txt']=b'''Tact VPN TCP updater setup - Debian 12 / Ubuntu, Linux amd64 pilot
 No Git checkout, VPN profile or private signing key is included or required.
 First trust: obtain this setup from an authenticated publisher channel and compare
 its SHA256 with an independently trusted expected value BEFORE executing it as root.

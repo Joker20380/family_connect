@@ -11,7 +11,7 @@ using Org.BouncyCastle.Crypto.Signers;
 using Org.BouncyCastle.Security;
 if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")!="true"||!new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator))
     throw new Exception("Isolated elevated Windows CI runner required");
-var install=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Family Connect");
+var install=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Tact VPN");
 var anchor=Path.Combine(install,"activation.pub");var originalAnchor=File.ReadAllBytes(anchor);
 var sid=WindowsIdentity.GetCurrent().User!.Value;
 var store=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),"FamilyConnect");

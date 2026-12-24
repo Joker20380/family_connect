@@ -1,4 +1,4 @@
-"""Letters of the FC Matrix fonts: 5x7 dots, drawn for Family Connect in the manner of a character display.
+"""Letters of the FC Matrix fonts: 5x7 dots, drawn for Tact VPN in the manner of a character display.
 
 Rows go from top to bottom. The third argument of d() moves the first row: -2 starts the letter two rows above
 the capitals, 2 starts it two rows below their top."""

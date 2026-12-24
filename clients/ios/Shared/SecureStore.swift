@@ -162,7 +162,7 @@ struct TunnelPlan: Equatable {
     init(configuration: [String: Any]?) throws {
         guard let config = configuration, Set(config.keys) == Set(["version", "mode"]),
               config["version"] as? Int == 2, let mode = config["mode"] as? String else {
-            throw SafeFailure(message: "Конфигурация VPN создана другой версией приложения. Откройте Family Connect и подключитесь заново.")
+            throw SafeFailure(message: "Конфигурация VPN создана другой версией приложения. Откройте Tact VPN и подключитесь заново.")
         }
         try self.init(mode: mode)
     }

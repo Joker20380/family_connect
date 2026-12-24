@@ -60,7 +60,7 @@ def test_mac_project_is_a_sandboxed_application_with_a_packet_tunnel(tmp_path):
     info = plistlib.loads((tmp_path / 'MeshPacketTunnel.plist').read_bytes())
     assert info['NSExtension']['NSExtensionPointIdentifier'] == 'com.apple.networkextension.packet-tunnel'
     info = plistlib.loads((tmp_path / 'FamilyConnect.plist').read_bytes())
-    assert info['CFBundleDisplayName'] == 'Family Connect' and info['NSPrincipalClass'] == 'NSApplication'
+    assert info['CFBundleDisplayName'] == 'Tact VPN' and info['NSPrincipalClass'] == 'NSApplication'
     assert 'CFBundleIconFile' not in info
     assert re.fullmatch(r'[0-9]{1,4}(\.[0-9]{1,4}){1,3}', PROJECT.MAC_VERSION) and int(PROJECT.MAC_BUILD) > 0
 

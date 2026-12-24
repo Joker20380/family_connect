@@ -1,11 +1,11 @@
 {% load static %}<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}Обзор{% endblock %} · Family Connect</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}Обзор{% endblock %} · Tact VPN</title>
 <link rel="preload" href="{% static 'console/fonts/fc-matrix-solid.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'console/fonts.css' %}"><link rel="stylesheet" href="{% static 'console/console.css' %}">{% block head %}{% endblock %}
 <script src="{% static 'console/panel.js' %}" defer></script><script src="{% static 'console/charts.js' %}" defer></script></head>
 <body><a class="skip-link" href="#content">К содержимому</a>
 <div class="shell">
-<aside class="side"><a class="brand" href="{% url 'console:dashboard' %}" aria-label="Family Connect, обзор"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 100 100"><path d="M50 3 90 25V77L50 99 10 77V25ZM50 12 18 30V73L50 91 82 73V30Z" fill="#98f7d8" fill-rule="evenodd"/><path d="M23 36 50 20V99L23 81Z" fill="#8debcd"/><path d="M55 50H60V65H55Z" fill="#c1ffe9"/></svg><span class="cond">Family<br>Connect</span></a>
+<aside class="side"><a class="brand" href="{% url 'console:dashboard' %}" aria-label="Tact VPN, обзор"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 100 100"><path d="M50 3 90 25V77L50 99 10 77V25ZM50 12 18 30V73L50 91 82 73V30Z" fill="#98f7d8" fill-rule="evenodd"/><path d="M23 36 50 20V99L23 81Z" fill="#8debcd"/><path d="M55 50H60V65H55Z" fill="#c1ffe9"/></svg><span class="cond">Tact<br>VPN</span></a>
 <nav aria-label="Разделы панели">
 <a {% if section == 'overview' %}aria-current="page"{% endif %} href="{% url 'console:dashboard' %}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Обзор</span></a>
 <a {% if section == 'devices' %}aria-current="page"{% endif %} href="{% url 'console:inventory' %}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M7 2H17V22H7ZM10 19h4"/></svg><span>Устройства</span></a>

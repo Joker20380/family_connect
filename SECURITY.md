@@ -1,6 +1,6 @@
 # Security
 
-Family Connect is an actively developed pilot. There is no independent security audit
+Tact VPN is an actively developed pilot. There is no independent security audit
 or long-term supported production release declared here. Public source and passing tests
 are useful evidence, not a security guarantee.
 

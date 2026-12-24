@@ -1,4 +1,4 @@
-# Family Connect for iPhone
+# Tact VPN for iPhone
 
 Version **0.2.0 (build 4)**, task IOS-APP-20261224: the application an owner can use, with
 activation by invitation and three modes: MESH, HTTP/2 and HTTP/3. It is a **source candidate**:

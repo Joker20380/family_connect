@@ -1,6 +1,8 @@
 [English →](README.md)
 
-# Family Connect
+# Tact VPN
+
+_Прежнее название: Family Connect. Оно остаётся в LICENSE, идентификаторах приложений, адресах и именах файлов._
 
 Принятый API/mailbox-адаптер restricted-чата выделен в общий Go-код; native VPN
 использует тот же координатор. В Linux добавлен отдельный ограниченный IPC-канал
@@ -55,7 +57,7 @@ RNS bootstrap теперь имеет ограниченный native-адапт
 [Полная матрица функций и статусов](docs/releases/2026-10-23-desktop-parity106.md).
 
 **MESH (Media Encapsulated Secure Hop)** — собственный защищённый медиатранспорт
-Family Connect. Текущий carrier — VP8/RTP, текущий медиапровайдер — Telemost;
+Tact VPN. Текущий carrier — VP8/RTP, текущий медиапровайдер — Telemost;
 название продукта от провайдера не зависит. Это пока не децентрализованная
 multi-hop mesh-сеть. Android108 включает этот медиатранспорт;
 медиатранспорт в desktop-клиенты ещё не интегрирован. См.
@@ -72,7 +74,7 @@ multi-hop mesh-сеть. Android108 включает этот медиатран
 
 **Устойчивая связь для семей и личных устройств.**
 
-Family Connect помогает оставаться на связи без необходимости понимать, какой
+Tact VPN помогает оставаться на связи без необходимости понимать, какой
 транспорт или сервер работает сегодня. Это не переключатель протоколов и не
 «ещё один VPN»: направление продукта — непрерывность связи и автоматическое
 восстановление. Быстрые недорогие VPN-транспорты остаются обычным путём;
@@ -152,7 +154,7 @@ Room Broker run использовал временный control ingress (SSH f
 
 ```text
 УСТАНОВИТЬ → принять семейное приглашение → ПОДКЛЮЧИТЬ
-           → Family Connect выбирает/восстанавливает доступный путь → ПОДКЛЮЧЕНО
+           → Tact VPN выбирает/восстанавливает доступный путь → ПОДКЛЮЧЕНО
 ```
 
 Обычные пользовательские состояния: **ПОДКЛЮЧЕНИЕ**, **ПОДКЛЮЧЕНО** и
@@ -219,8 +221,8 @@ plane**. Планируемый Connectivity Orchestrator выбирает до�
 
 ## License / Лицензия
 
-Family Connect — проприетарное ПО с публично доступными исходниками (source-available).
-Публичный репозиторий не делает Family Connect open source. Все права сохранены,
+Tact VPN — проприетарное ПО с публично доступными исходниками (source-available).
+Публичный репозиторий не делает Tact VPN open source. Все права сохранены,
 кроме явно установленных условий сторонних компонентов. См. [LICENSE](LICENSE),
 [Third-Party Notices](THIRD_PARTY_NOTICES.md) и [аудит](docs/legal/DEPENDENCY_LICENSE_AUDIT.md).
 Публичность не разрешает использование кода в другом продукте, распространение
@@ -228,8 +230,8 @@ Family Connect — проприетарное ПО с публично дост�
 бренда. Права третьих лиц и ранее выданные разрешения сохраняются. Права на
 распространение классических смайликов остаются неустановленными.
 
-Family Connect is source-available proprietary software. The source repository
-being public does not make Family Connect open source. All rights are reserved
+Tact VPN is source-available proprietary software. The source repository
+being public does not make Tact VPN open source. All rights are reserved
 except where explicitly stated for third-party components. See [LICENSE](LICENSE),
 [Third-Party Notices](THIRD_PARTY_NOTICES.md) and the [license audit](docs/legal/DEPENDENCY_LICENSE_AUDIT.md).
 Public visibility grants no general reuse, derivative distribution, resale,
