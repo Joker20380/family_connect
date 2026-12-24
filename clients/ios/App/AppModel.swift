@@ -35,8 +35,9 @@ final class DefaultsSettings: SettingsStore {
     }
 }
 
-/// Resumes a continuation once, whichever of its callers comes first.
-final class Once<Value> {
+/// Resumes a continuation once, whichever of its callers comes first. Callers come
+/// from different queues; the lock is what makes that safe.
+final class Once<Value>: @unchecked Sendable {
     private let lock = NSLock()
     private var body: ((Value) -> Void)?
     init(_ body: @escaping (Value) -> Void) { self.body = body }
@@ -407,8 +408,9 @@ final class Once<Value> {
     /// The system normally reports "connecting" at once. If it reports nothing, the
     /// button must not stay on "cancel" for ever.
     private func watchStart(_ found: VPNEntry, token: Int) {
+        let patience = startPatience
         Task { @MainActor [weak self, weak found] in
-            try? await Task.sleep(nanoseconds: startPatience)
+            try? await Task.sleep(nanoseconds: patience)
             guard let self = self, let found = found, self.generation == token, self.starting, self.resting else { return }
             self.starting = false
             self.explain(found, fallback: Texts.startRefused)

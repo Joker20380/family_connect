@@ -56,7 +56,7 @@ def prepare(workspace, go):
         '-replace=github.com/xtls/xray-core='+str(xray),
         '-replace=github.com/Joker20380/family_connect/carrier='+str(ROOT / 'carrier'),
         '-replace=github.com/Joker20380/family_connect/restrictedandroid='+str(ROOT / 'pilot/android-restricted'))
-    return module
+    return module, upstream
 
 
 def linked(go, module, environment):
@@ -125,13 +125,19 @@ def build(args):
                     system=platform.platform(), python=platform.python_version(), image=os.environ.get('ImageVersion'), real_vpn='NOT_RUN', telemost='NOT_RUN')
     with tempfile.TemporaryDirectory(prefix='fc-ios-') as directory:
         workspace = Path(directory)
-        module = prepare(workspace, go)
+        module, upstream = prepare(workspace, go)
         flags = ['-tags=fc_packet_endpoint', '-mod=readonly', '-modfile='+str(module)]
         linked(go, module, environment)
         run(go, 'test', *flags, '-v', '-race', '-count=3', '-timeout=90s', '-skip=^TestHTTP', '-ldflags=-checklinkname=0', './bridge', env=environment)
-        # The tests of the HTTP modes run a gateway of the pinned Xray inside the test
-        # and measure what real connections hold; they take longer and run once.
-        run(go, 'test', *flags, '-v', '-race', '-count=1', '-timeout=600s', '-run=^TestHTTP', '-ldflags=-checklinkname=0', './bridge', env=environment)
+        # The tests of the HTTP modes run a gateway beside the test and measure what real
+        # connections hold; they take longer and run once. One of them needs Xray itself
+        # as the gateway: the server is built here from the untouched pinned sources, with
+        # the module list of Xray. It is a tool of that test and stays in the workspace;
+        # nothing of it is linked into the library or copied to the output.
+        server = workspace / 'xray-server'
+        run(go, 'build', '-mod=readonly', '-trimpath', '-o', server, './main', cwd=upstream, env=environment | dict(CGO_ENABLED='0'))
+        run(go, 'test', *flags, '-v', '-race', '-count=1', '-timeout=600s', '-run=^TestHTTP', '-ldflags=-checklinkname=0', './bridge',
+            env=environment | dict(FC_XRAY=str(server)))
         run(go, 'test', *flags, '-v', '-race', '-count=1', '-timeout=90s', '-ldflags=-checklinkname=0',
             'github.com/Joker20380/family_connect/restrictedandroid/packet', env=environment)
         run(go, 'test', '-mod=readonly', '-modfile='+str(module), '-v', '-race', '-count=1', '-timeout=90s',
