@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESSENGER-CORE2-20261224 — employee-requested; second messenger core with small messages, files and Meshtastic; SOURCE only.**
+Dependencies: none; the first core and its pinned hashes are untouched. Gate of this step: `python -m pytest -q messenger/tests
+tests/test_messenger_reference.py` (353) and `Messenger prototype` in CI: MET on `65c8be1`. Remaining, each a step of its own,
+none started: the Android and Linux applications on the new core; Codec2 700C and 1200 in the applications; the owner's
+decisions on the compact form, on a node with the second request format and on its limits for files; a pair of phones; a
+pair of Meshtastic devices. Rollback is one revert; nothing is installed.
+[Report](releases/2026-12-24-messenger-core2.ru.md).
+
 **RENAME-TACT-VPN-20261224 — employee-requested; the product is called Tact VPN and has a new mark; SOURCE only.**
 Panel: installed. Remaining: invitation page and bot put in place, new builds of the applications; LICENSE and guides.
 Rollback is one revert. [Record](releases/2026-12-24-rename-tact-vpn.md).
