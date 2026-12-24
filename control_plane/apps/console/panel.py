@@ -221,7 +221,7 @@ def device_view(row, now, seen, newest):
     failed_at = technical['error_time']
     broken = (error in FAILURES and failed_at is not None and transport is None and failed_at > now - timedelta(days=3)
               and (not handshake or failed_at.timestamp() > handshake))
-    waiting = [binding['server'] for binding in row['nodes'] if binding['server']['transport_fresh'] and not binding['fresh']]
+    waiting = [binding['server'] for binding in row['nodes'] if binding['server']['transport_fresh'] and not binding['server']['resting'] and not binding['fresh']]
     hint = advise(state, rest, soon, broken, error, old, version, latest, session.get('preference'), waiting)
 
     place = city((technical['geoip'] or {}).get('city'))
@@ -314,7 +314,8 @@ def server_view(row, node, probe, now):
     meters = [dict(name=item['name'], value=item['value'], text='нет данных' if item['value'] is None else f'{item["value"]:.0f}%',
         css='warn' if item['value'] is not None and item['value'] >= 90 else 'ok',
         **ticks(None if item['value'] is None else item['value'] / 100)) for item in (load['meters'] if load else [])]
-    down = [service['name'].split(' · ')[0] for service in row['services'] if service['state'] in ('failed', 'inactive', 'deactivating')]
+    down = [service['name'].split(' · ')[0] for service in row['services']
+            if service['state'] in ('failed', 'inactive', 'deactivating') and not service['resting']]
     hot = next((item for item in meters if item['css'] == 'warn'), None)
     silent = bool(probe) and all(outcome != 'reachable' for outcome in probe)
     note = ''
@@ -351,9 +352,11 @@ def server_view(row, node, probe, now):
     words = {'active': ('работает', 'ok'), 'activating': ('запускается', 'warn'), 'deactivating': ('останавливается', 'warn'),
              'inactive': ('остановлен', 'bad'), 'failed': ('ошибка службы', 'bad'), 'not_found': ('не установлен', 'off')}
     services = [dict(name=service['name'].split(' · ')[0], text=text, css=mark) for service in row['services']
-                for text, mark in [words.get(service['state'], ('нет данных', 'off'))]]
+                for text, mark in [('не используется', 'off') if service['resting'] else words.get(service['state'], ('нет данных', 'off'))]]
     transport = row['transport']
-    if row['transport_fresh'] and not row['pending_count']:
+    if row['resting']:
+        rules = 'не используются', 'off'
+    elif row['transport_fresh'] and not row['pending_count']:
         rules = 'применены в ' + clock(transport.observed_at), 'ok'
     elif row['transport_fresh']:
         rules = 'ждут сверки: ' + str(row['pending_count']), 'warn'
