@@ -81,6 +81,7 @@ internal static class TransportChoice
             "DEADLINE" or "NETWORK_TIMEOUT" or "CHALLENGE_TIMEOUT" => russian ? "шлюз не ответил вовремя" : "the gateway did not answer in time",
             "NETWORK_ERROR" or "FETCH_NETWORK_FAILURE" or "EOF" or "IO_CLOSED" or "REMOTE_RESET" or "RELIABLE_CLOSED" or "RELIABLE_EXHAUSTED"
                 => russian ? "связь со шлюзом прервалась" : "the connection to the gateway was lost",
+            "ROUTING_INTERRUPTED" => russian ? "подключение прервалось во время настройки маршрутов" : "the connection ended while routes were being set",
             "HEALTH_UNAVAILABLE" => russian ? "туннель не прошёл проверку связи" : "the tunnel failed its connectivity check",
             "CHALLENGE_TEMPORARY_SERVER_FAILURE" or "FETCH_TEMPORARY_SERVER_FAILURE"
                 => russian ? "сервер доступа временно недоступен" : "the access server is temporarily unavailable",

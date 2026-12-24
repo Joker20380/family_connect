@@ -6,5 +6,6 @@
 <ItemGroup><None Include="../../../tests/fixtures/windows-http2-v3.json" Link="fixtures/windows-http2-v3.json" CopyToOutputDirectory="PreserveNewest"/><None Include="../../../tests/fixtures/windows-http3-v3.json" Link="fixtures/windows-http3-v3.json" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
 <ItemGroup><None Include="../../../tests/vectors/friends-multinode-v2.json" Link="fixtures/friends-multinode-v2.json" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
 <ItemGroup><None Include="../../../tests/vectors/friends-selection-v3.json" Link="fixtures/friends-selection-v3.json" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
+<ItemGroup><None Include="../MeshNetwork.ps1" Link="MeshNetwork.ps1" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
 <ItemGroup><Compile Include="../Core/MeshWire.cs" Link="MeshWire.cs"/><Compile Include="../Core/MeshMaterials.cs" Link="MeshMaterials.cs"/><Compile Include="../Core/MeshSupervisor.cs" Link="MeshSupervisor.cs"/><Compile Include="../Core/MeshProcess.cs" Link="MeshProcess.cs"/><Compile Include="../Core/TransportChoice.cs" Link="TransportChoice.cs"/></ItemGroup>
 </Project>

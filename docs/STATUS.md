@@ -24,6 +24,14 @@ Owner accepted PR 56 (head `18f25d28`) and approved publication to all Windows u
 eight reliability faults in the new modes: six fixed in source, two kept open on purpose (replacing an unreadable
 HTTP profile or MESH access cache would drop rollback protection); none is a security fault or changes AWG, TCP or Auto. Before
 publication: Client builds on the merge commit, the downloaded installer checked, release `windows-v0.2.17`, catalog 13.
+Publication is ON HOLD: on 23 December 23:55 UTC the employee's thread was told not to publish 0.2.17. The reason and the
+end of the hold are the owner's to record here; nothing is published until then.
+Follow-up 24 December, source `85227118`: the fix of finding 1 did not retry with the accepted worker, which answers
+`UNKNOWN` when a session ends while its routes are being set; that window now retries as `ROUTING_INTERRUPTED`. Fixes 4, 5
+and 8 got the tests they lacked: two HTTP/3 steps in the session pilot (return to HTTP/3 after one attempt without
+traffic, HTTP/2 after two, country after the fallback) and the MESH cleanup script with replaced cmdlets. Windows CI
+PASS: MESH pilot 12/12 (51471970580), TCP pilot with six HTTP steps (51471970375), Client builds (51471970274). Not run
+for it: a real gateway, the real worker's own session, a real computer.
 Employee request: rework the Windows client, HTTP protocols and MESH first. Exact source `ffd5cb06`, branch
 `claude/project-thread-03k9f6`, PR 56. Signed activation version 3 with one protected slot
 per user for HTTP/2 and one for HTTP/3, and a fallback from HTTP/3 to HTTP/2. The LocalSystem service runs the
