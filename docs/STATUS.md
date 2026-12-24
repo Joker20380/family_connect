@@ -1,5 +1,22 @@
 # Текущее состояние / Current state
 
+**24 December 04:45 UTC — IOS-APP-20261224, second step: iPhone application 0.2.0 (4) adds HTTP/2 and HTTP/3, SOURCE_CHECKPOINT; Linux checks including the real pinned Xray server PASS, macOS build of this change not yet run, device NOT_RUN.**
+The two HTTP modes of the Windows client are now in the iPhone application beside MESH: VLESS over XHTTP on TLS and
+on QUIC, delivered by the same signed per-device activation file, with the mode picker, the device code and the file
+import on the main screen. Xray's XHTTP client is linked as a library; the proxy layer above it is new code in
+`clients/ios/bridge`. A start is ready only after a DNS answer through the tunnel; HTTP/3 goes on over HTTP/2 when
+that file is loaded too. Five transport settings differ from the other clients on purpose, for the 50 MiB of a packet
+tunnel, and a guard ends connections that hold data when the heap stays high; its thresholds are estimates. Xray is
+changed by patch files only; the build refuses sing, REALITY and juju/ratelimit in the iPhone library, whose module
+list grows from 31 to 41. Source `aca0c8c5`, branch `claude/project-thread-pmlp0y`. Linux, race detector,
+`-mod=readonly`: 37 bridge tests three times and 21 HTTP tests PASS; one of them, `TestHTTPThroughTheRealXray`, runs
+the client against the unmodified Xray 26.3.27 server built from the pinned sources with the inbound of
+`scripts/xhttp_gateway_config.py`, both transports and both modes. Swift type-checks without warnings against
+stand-in Apple modules and the twelve self-test groups PASS against the real Go library. NOT run anywhere: a gateway
+of the family, a signed build, an iPhone, the system VPN, an operator-issued activation file, memory of the extension.
+MESH, gateways, the Friends service, other clients, signing and published versions are unchanged.
+[Report](releases/2026-12-24-ios-http.ru.md) · [Guide](../clients/ios/README.md#http2-and-http3) · [Licenses](legal/DEPENDENCY_LICENSE_AUDIT.md).
+
 **24 December 04:00UTC — MESH-SECOND-SERVER-20261224: a phone goes on to the second Dutch MESH server by itself, ANDROID SOURCE only.**
 MESH knew only the chosen server: a silent one was asked three times and then again after five minutes, a full one
 (32 phones including the connected ones) refused, and the other server was never tried. Now a server that says nothing

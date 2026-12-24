@@ -161,7 +161,7 @@ on. The thresholds are estimates: the extension's memory has not been measured o
 | Patch | What it does |
 | --- | --- |
 | `xray-transport-without-sing.patch` | The system dialer and listener took one function type from sing; they declare it themselves. No behaviour changes. |
-| `xray-xhttp-client.patch` | HTTP/2 obeys the receive windows of the stream settings; a single-use HTTP/2 connection has no idle timer that would keep it in memory after it closed; the packet-up client stops sending while `scMaxBufferedPosts` requests are unanswered (stock Xray sends on without limit when the target is slower than the sender, in the memory of both sides); two data races in the client are closed. |
+| `xray-xhttp-client.patch` | HTTP/2 obeys the receive windows of the stream settings; a single-use HTTP/2 connection has no idle timer that would keep it in memory after it closed; the packet-up client stops sending while `scMaxBufferedPosts` requests are unanswered (stock Xray sends on without limit when the target is slower than the sender); two data races in the client are closed. |
 | `xray-xhttp-without-reality.patch` | Under the build tag of this client XHTTP links no REALITY: no mode here uses it, and its server library brings a module under LGPL-3.0. Settings that ask for it fail instead of going on without TLS. Without the tag nothing changes. |
 
 Not part of this client: the AWG and TCP (REALITY) modes, a gateway reached by name instead of
