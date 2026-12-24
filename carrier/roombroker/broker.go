@@ -41,6 +41,8 @@ type Descriptor struct {
 	ExpiresAt time.Time `json:"expires_at"`
 	// Packets is only for a device that has said that it can follow it.
 	Packets *PacketPlan `json:"packets,omitempty"`
+	// Meetings is only for a device that has said that it keeps them.
+	Meetings *Meetings `json:"meetings,omitempty"`
 	// Veiled is set by a device that got the descriptor under the veil, so
 	// that both ends know what the other can do in the dedicated room.
 	Veiled bool `json:"-"`
@@ -140,6 +142,7 @@ type Broker struct {
 	event     func(State, Code)
 	pending   []func()
 	newLease  func(time.Duration) *leaseLifetime
+	meetings  func(Identity) *Meetings
 }
 
 func New(provider RoomProvider, gateway GatewayStarter, limits Limits, event func(State, Code), traces ...func(sessiontrace.Event) bool) (*Broker, error) {
@@ -158,6 +161,10 @@ func New(provider RoomProvider, gateway GatewayStarter, limits Limits, event fun
 	}
 	return broker, nil
 }
+
+// TellMeetings makes the broker tell every device that wants to know where the
+// gateway waits for it all the time. It has to be called before the first one.
+func (broker *Broker) TellMeetings(meetings func(Identity) *Meetings) { broker.meetings = meetings }
 
 func authorized(ctx context.Context, authorize Authorize) (Identity, error) {
 	if authorize == nil {
@@ -403,8 +410,14 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 			broker.finish(current)
 		}
 	}()
+	place, starter := PlaceOf(ctx), broker.gateway
 	creation, cancel := context.WithTimeout(current.ctx, broker.limits.Create)
-	room, err := broker.provider.CreateRoom(creation)
+	var room Room
+	if place == nil {
+		room, err = broker.provider.CreateRoom(creation)
+	} else {
+		room, starter = Room{JoinURL: place.Link}, place.Gateway
+	}
 	creationErr := creation.Err()
 	cancel()
 	if err != nil || creationErr != nil {
@@ -422,18 +435,25 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 		broker.terminate(current, Failed, code)
 		return Descriptor{}, code
 	}
-	if room.ID == "" || !ValidJoinURL(room.JoinURL) {
+	if place == nil && (room.ID == "" || !ValidJoinURL(room.JoinURL)) {
 		broker.terminate(current, Failed, "provider_response")
 		return Descriptor{}, Code("provider_response")
 	}
 	broker.transition(current, Created)
 	broker.transition(current, GatewayJoining)
+	transport := "telemost-webrtc"
 	var packets *PacketPlan
-	if planner, ok := broker.gateway.(PacketPlanner); ok && TakesPackets(ctx) {
+	if place != nil {
+		transport, packets = place.Transport, &place.Packets
+	} else if planner, ok := broker.gateway.(PacketPlanner); ok && TakesPackets(ctx) {
 		packets = planner.PacketPlan(current.identity)
 	}
+	var meetings *Meetings
+	if broker.meetings != nil && TakesMeetings(ctx) {
+		meetings = broker.meetings(current.identity)
+	}
 	ready, cancel := context.WithTimeout(current.ctx, broker.limits.Ready)
-	gateway, err := broker.gateway.Start(current.ctx, ready, dedicatedRoom(room, id, veiled(ctx), packets), id, current.identity)
+	gateway, err := starter.Start(current.ctx, ready, dedicatedRoom(room, id, veiled(ctx), packets), id, current.identity)
 	readyErr := ready.Err()
 	cancel()
 	if err != nil || readyErr != nil || gateway == nil {
@@ -462,7 +482,7 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 	current.state, current.gateway = Ready, gateway
 	broker.emit(current, Ready, "")
 	current.deadline = time.Now().Add(broker.limits.Unused)
-	descriptor := Descriptor{Transport: "telemost-webrtc", SetupID: id, JoinURL: room.JoinURL, ExpiresAt: current.deadline, Packets: packets}
+	descriptor := Descriptor{Transport: transport, SetupID: id, JoinURL: room.JoinURL, ExpiresAt: current.deadline, Packets: packets, Meetings: meetings}
 	current.state = ClientIssued
 	broker.emit(current, ClientIssued, "")
 	broker.unlock()

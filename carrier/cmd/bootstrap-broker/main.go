@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"net"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/Joker20380/family_connect/carrier/bootstrap"
 	"github.com/Joker20380/family_connect/carrier/gatewayruntime"
+	"github.com/Joker20380/family_connect/carrier/mtslink"
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 	"github.com/Joker20380/family_connect/carrier/sessiondiag"
 	"github.com/Joker20380/family_connect/carrier/sessiontrace"
@@ -83,9 +85,18 @@ func run() error {
 		defer output.Unlock()
 		_ = json.NewEncoder(os.Stdout).Encode(map[string]any{"event": "bootstrap_seed_unavailable", "utc": time.Now().UTC(), "reason": brokerReason(code)})
 	}
+	meetingFailure := func(err error) {
+		values := map[string]any{"event": "meeting_unavailable", "utc": time.Now().UTC(), "stage": "UNKNOWN"}
+		if failure := new(mtslink.Failure); errors.As(err, &failure) {
+			values["stage"], values["status"] = failure.Step, failure.Status
+		}
+		output.Lock()
+		defer output.Unlock()
+		_ = json.NewEncoder(os.Stdout).Encode(values)
+	}
 	return gatewayruntime.Run(ctx, gatewayruntime.Config{Profile: *path, Listen: *address, Duration: *duration, Devices: *devices,
 		Directory: *export, Observer: *publication, Event: emit, State: state, Trace: traceSink, SeedFailure: seedFailure,
-		AdmissionFailure: admissionFailure, ExchangeFailure: exchangeFailure}, provider, bootstrap.TelemostSeed,
+		AdmissionFailure: admissionFailure, ExchangeFailure: exchangeFailure, MeetingFailure: meetingFailure}, provider, bootstrap.TelemostSeed,
 		roombroker.TelemostGateway{CredentialsPath: *path, Event: emit, Diagnostic: diagnostic})
 }
 

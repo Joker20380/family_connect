@@ -13,6 +13,8 @@ import (
 
 	"github.com/Joker20380/family_connect/carrier/bootstrap"
 	"github.com/Joker20380/family_connect/carrier/familysession"
+	"github.com/Joker20380/family_connect/carrier/meeting"
+	"github.com/Joker20380/family_connect/carrier/mtslink"
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 	"github.com/Joker20380/family_connect/carrier/sessiontrace"
 	"golang.org/x/net/netutil"
@@ -29,6 +31,11 @@ type Config struct {
 	AdmissionFailure, ExchangeFailure    func(bootstrap.ExchangeFailure)
 	SeedFailure                          func(roombroker.Code)
 	Devices                              int // that may have a session at once, zero for the default
+	// Meetings is what the operator wants of the standing meetings, if not what
+	// their file says, and Meeting how the gateway enters one, if not at МТС Линк.
+	Meetings       func() (*roombroker.MeetingOrder, error)
+	Meeting        meeting.Join
+	MeetingFailure func(error)
 }
 
 func Run(parent context.Context, options Config, provider roombroker.RoomProvider, connect bootstrap.SeedConnector, starter roombroker.GatewayStarter) error {
@@ -68,6 +75,7 @@ func Run(parent context.Context, options Config, provider roombroker.RoomProvide
 		return err
 	}
 	defer broker.Close()
+	meetings := standing(options, credentials, broker, starter)
 	listener, err := net.Listen("tcp", options.Listen)
 	if err != nil {
 		return roombroker.Code("listen_failed")
@@ -101,6 +109,20 @@ func Run(parent context.Context, options Config, provider roombroker.RoomProvide
 			_ = manager.Rooms.Add(last, time.Now())
 		}
 	}
+	if meetings != nil {
+		// The devices there hear from the broker that the gateway stops.
+		attending, leave := context.WithCancel(context.WithoutCancel(ctx))
+		left := make(chan struct{})
+		go func() {
+			defer close(left)
+			meetings.Run(attending)
+		}()
+		defer func() {
+			broker.Close()
+			leave()
+			<-left
+		}()
+	}
 	server := &http.Server{Handler: manager.Handler(options.Profile), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Second,
 		WriteTimeout: 5 * time.Second, IdleTimeout: time.Second, MaxHeaderBytes: 4096, ErrorLog: log.New(io.Discard, "", 0)}
 	defer server.Close()
@@ -128,4 +150,34 @@ func Run(parent context.Context, options Config, provider roombroker.RoomProvide
 		<-seedDone
 		return err
 	}
+}
+
+// standing is the gateway in the meetings of the operator, if it can serve
+// sessions there.
+func standing(options Config, credentials familysession.Credentials, broker *roombroker.Broker, starter roombroker.GatewayStarter) *meeting.Host {
+	var sessions roombroker.PacketGateway
+	switch starter := starter.(type) {
+	case roombroker.TelemostGateway:
+		sessions.TelemostGateway = starter
+	case roombroker.PacketGateway:
+		sessions = starter
+	default:
+		return nil
+	}
+	config := meeting.HostConfig{Order: options.Meetings, Join: options.Meeting, Gateway: sessions, Event: options.Event, Trouble: options.MeetingFailure,
+		Introduce: func(ctx context.Context, endpoint familysession.PacketEndpoint) {
+			bootstrap.OpenServerObserved(ctx, endpoint, options.Profile, broker, options.Event, options.AdmissionFailure, options.ExchangeFailure)
+		}}
+	if config.Order == nil {
+		config.Order = roombroker.OrderedMeetings
+	}
+	if config.Join == nil {
+		config.Join = meeting.Door(mtslink.Config{}, credentials.Family, credentials.Gateway, true)
+	}
+	if config.Trouble == nil {
+		config.Trouble = func(error) { options.Event("meeting_unavailable") }
+	}
+	host := meeting.NewHost(config)
+	broker.TellMeetings(host.Meetings)
+	return host
 }

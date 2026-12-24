@@ -14,6 +14,8 @@ import (
 
 	"github.com/Joker20380/family_connect/carrier/bootstrap"
 	"github.com/Joker20380/family_connect/carrier/familysession"
+	"github.com/Joker20380/family_connect/carrier/meeting"
+	"github.com/Joker20380/family_connect/carrier/mtslink"
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 	"github.com/Joker20380/family_connect/carrier/sessiondiag"
 	"github.com/Joker20380/family_connect/carrier/sessionprofile"
@@ -74,6 +76,7 @@ type Session struct {
 	diagnostic   func() sessiondiag.Report
 	terminal     string
 	credentials  *roombroker.SessionMaintenance
+	meetings     *roombroker.Meetings
 	Counters     Counters
 }
 
@@ -92,6 +95,10 @@ func Attach(parent context.Context, plane DataPlane, closeCarrier func()) *Sessi
 }
 
 func (session *Session) Failed() bool { return session.ctx.Err() != nil }
+
+// Meetings is where the gateway waits for this device from now on, or nothing.
+// It takes the place of what the device knew before.
+func (session *Session) Meetings() *roombroker.Meetings { return session.meetings }
 
 func (session *Session) Close() {
 	session.stop()
@@ -338,17 +345,27 @@ func OpenCached(ctx context.Context, path, cachePath string, network *underlay.N
 }
 
 func OpenProvisioned(ctx context.Context, raw, directoryRaw []byte, network *underlay.Network, event func(string)) (*Session, error) {
-	return openProvisioned(ctx, raw, directoryRaw, network, event, nil)
+	return openProvisioned(ctx, raw, directoryRaw, nil, network, event, nil)
+}
+
+// OpenProvisionedThrough is for a device that keeps what Meetings of a session
+// returns, for its next session with the same gateway. It goes there if Telemost
+// does not lead to the gateway. In the beginning there are no meetings.
+func OpenProvisionedThrough(ctx context.Context, raw, directoryRaw []byte, meetings *roombroker.Meetings, network *underlay.Network, event func(string)) (*Session, error) {
+	return openProvisioned(roombroker.WithMeetings(ctx), raw, directoryRaw, meetings, network, event, nil)
 }
 
 func OpenProvisionedWithTransport(ctx context.Context, raw, directoryRaw []byte, network *underlay.Network, event func(string), transport PacketTransport) (*Session, error) {
 	if transport.Seed == nil || transport.Dedicated == nil {
 		return nil, ErrClosed
 	}
-	return openProvisioned(ctx, raw, directoryRaw, network, event, &transport)
+	if transport.Meeting != nil {
+		ctx = roombroker.WithMeetings(ctx)
+	}
+	return openProvisioned(ctx, raw, directoryRaw, transport.Meetings, network, event, &transport)
 }
 
-func openProvisioned(ctx context.Context, raw, directoryRaw []byte, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {
+func openProvisioned(ctx context.Context, raw, directoryRaw []byte, meetings *roombroker.Meetings, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {
 	if network == nil || event == nil {
 		return nil, ErrClosed
 	}
@@ -362,31 +379,23 @@ func openProvisioned(ctx context.Context, raw, directoryRaw []byte, network *und
 		startupdiag.Failure(ctx, "DIRECTORY", err)
 		return nil, err
 	}
-	return openDirectoryWithTransport(ctx, raw, directory, network, event, transport)
+	event("bootstrap_cache_loaded")
+	usual := &rooms{raw: raw, directory: directory, network: network, transport: transport}
+	if meetings == nil {
+		return alone(ctx, usual, event)
+	}
+	var join meeting.Join
+	if transport != nil {
+		join = transport.Meeting
+	} else {
+		join = meeting.Door(mtslink.Config{Media: mtslink.Media{Stream: !meetings.UDP}, Underlay: network}, credentials.Family, credentials.Gateway, false)
+	}
+	return race(ctx, usual, &visits{raw: raw, search: meeting.NewSearch(*meetings, join), network: network}, meetings.First, event)
 }
 
 func openDirectory(ctx context.Context, raw []byte, directory bootstrap.Directory, network *underlay.Network, event func(string)) (*Session, error) {
-	return openDirectoryWithTransport(ctx, raw, directory, network, event, nil)
-}
-
-func openDirectoryWithTransport(ctx context.Context, raw []byte, directory bootstrap.Directory, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {
 	event("bootstrap_cache_loaded")
-	var descriptor roombroker.Descriptor
-	var err error
-	if transport == nil {
-		descriptor, err = bootstrap.Recover(offerPackets(ctx), directory, raw, event, network)
-	} else {
-		descriptor, err = bootstrap.RecoverWithConnector(ctx, directory, raw, event, transport.Seed)
-	}
-	if err != nil {
-		return nil, err
-	}
-	event("bootstrap_closed_before_dedicated")
-	session, err := openDedicated(ctx, raw, descriptor, network, event, transport)
-	if descriptor.Packets != nil {
-		judgePackets(ctx, session, err)
-	}
-	return session, err
+	return alone(ctx, &rooms{raw: raw, directory: directory, network: network}, event)
 }
 
 func openDedicated(ctx context.Context, raw []byte, descriptor roombroker.Descriptor, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {
@@ -467,6 +476,7 @@ func openDedicated(ctx context.Context, raw []byte, descriptor roombroker.Descri
 		carrier.Close()
 		trace.Add("CLEANUP", "COMPLETED", "NONE")
 	})
+	session.meetings = descriptor.Meetings
 	session.startMaintenance(secured, mux, descriptor.SetupID)
 	session.diagnostic = func() sessiondiag.Report {
 		failure, failedAt := mux.Terminal()

@@ -4,10 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
-	"io"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/familysession"
@@ -46,6 +43,11 @@ func (plan PacketPlan) Valid() bool {
 		(plan.Estimate == 0 || plan.Estimate >= 100) && plan.Estimate <= 100_000 && plan.Refresh >= 0 && plan.Refresh <= 600
 }
 
+// Stream is how an end carries bytes as the plan says, in packets of the size.
+func (plan PacketPlan) Stream(size int) packetstream.Config {
+	return packetstream.Config{Packet: size, Window: plan.Window << 10, Start: plan.Start * 1000 / 8, Ceiling: plan.Ceiling * 1000 / 8, MaxAge: packetSilence}
+}
+
 // Telemost is how an end joins the room.
 func (room Room) Telemost() telemost.Config {
 	config := telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Mode: telemost.ModeVP8}
@@ -56,9 +58,21 @@ func (room Room) Telemost() telemost.Config {
 	return config
 }
 
+// PacketLine is a carrier that knows nothing but single packets.
+type PacketLine interface {
+	GatewayCarrier
+	packetstream.Link
+	MaxPacket() int
+}
+
 // OpenPackets carries bytes in single packets, as the plan says, over one
 // session or over several in rooms of their own.
 func OpenPackets(ctx context.Context, plan PacketPlan, carriers ...GatewayCarrier) (*packetstream.Stream, error) {
+	if len(carriers) == 1 {
+		if line, ok := carriers[0].(PacketLine); ok {
+			return packetstream.New(ctx, line, plan.Stream(line.MaxPacket()))
+		}
+	}
 	var lanes []*telemost.Packets
 	for _, carrier := range carriers {
 		point, ok := carrier.(interface{ Packets() *telemost.Packets })
@@ -76,8 +90,7 @@ func OpenPackets(ctx context.Context, plan PacketPlan, carriers ...GatewayCarrie
 	default:
 		link = telemost.JoinLanes(lanes...)
 	}
-	return packetstream.New(ctx, link, packetstream.Config{Packet: telemost.MaxPacket, Window: plan.Window << 10,
-		Start: plan.Start * 1000 / 8, Ceiling: plan.Ceiling * 1000 / 8, MaxAge: packetSilence})
+	return packetstream.New(ctx, link, plan.Stream(telemost.MaxPacket))
 }
 
 // OpenSession protects the session in a dedicated room. The arguments after
@@ -144,15 +157,18 @@ func orderedPackets(value string, identity Identity) (*PacketPlan, error) {
 		return nil, nil
 	case "ON":
 	default:
-		decoder := json.NewDecoder(strings.NewReader(value))
-		decoder.DisallowUnknownFields()
-		if decoder.Decode(&order) != nil || decoder.Decode(new(any)) != io.EOF || !order.Valid() {
+		if strictly(value, &order) != nil || !order.Valid() {
 			return nil, Code("packet_plan_configuration")
 		}
 	}
-	key := sha256.Sum256(identity.PublicKey[:])
-	if order.Only != nil && !slices.Contains(order.Only, hex.EncodeToString(key[:16])) {
+	if order.Only != nil && !slices.Contains(order.Only, deviceTag(identity)) {
 		return nil, nil
 	}
 	return &order.PacketPlan, nil
+}
+
+// deviceTag is how an operator names a device without telling its key.
+func deviceTag(identity Identity) string {
+	key := sha256.Sum256(identity.PublicKey[:])
+	return hex.EncodeToString(key[:16])
 }

@@ -26,37 +26,37 @@ type bootstrapReference struct {
 }
 
 func Bootstrap(ctx context.Context, nonce string) context.Context {
-	record := get(ctx)
 	tag, status := sessiontrace.Tag(nonce)
-	if record == nil || status != "VALID" {
+	if status != "VALID" {
 		return ctx
 	}
-	record.mu.Lock()
-	defer record.mu.Unlock()
-	if record.result.Complete || record.result.Status != "RUNNING" {
-		return ctx
-	}
-	reference := bootstrapReference{tag: tag, index: -1, owner: record}
-	if len(record.result.BootstrapExchanges) < BootstrapExchangeLimit {
-		reference.index = len(record.result.BootstrapExchanges)
-		record.result.BootstrapExchanges = append(record.result.BootstrapExchanges, BootstrapExchange{Tag: tag})
-	} else {
-		record.result.BootstrapExchangesDropped++
-	}
-	return context.WithValue(ctx, bootstrapKey{}, reference)
+	watched := ctx
+	with(ctx, func(record *recorder) {
+		if record.result.Complete || record.result.Status != "RUNNING" {
+			return
+		}
+		reference := bootstrapReference{tag: tag, index: -1, owner: record}
+		if len(record.result.BootstrapExchanges) < BootstrapExchangeLimit {
+			reference.index = len(record.result.BootstrapExchanges)
+			record.result.BootstrapExchanges = append(record.result.BootstrapExchanges, BootstrapExchange{Tag: tag})
+		} else {
+			record.result.BootstrapExchangesDropped++
+		}
+		watched = context.WithValue(ctx, bootstrapKey{}, reference)
+	})
+	return watched
 }
 
 func BootstrapAuthenticated(ctx context.Context) {
 	reference, ok := ctx.Value(bootstrapKey{}).(bootstrapReference)
-	record := get(ctx)
-	if !ok || record == nil || reference.owner != record || reference.index < 0 {
+	if !ok || reference.index < 0 {
 		return
 	}
-	record.mu.Lock()
-	defer record.mu.Unlock()
-	if !record.result.Complete && record.result.Status == "RUNNING" {
-		record.result.BootstrapExchanges[reference.index].FamilyAuthenticated = true
-	}
+	with(ctx, func(record *recorder) {
+		if reference.owner == record && !record.result.Complete && record.result.Status == "RUNNING" {
+			record.result.BootstrapExchanges[reference.index].FamilyAuthenticated = true
+		}
+	})
 }
 
 type recorder struct {
@@ -73,20 +73,59 @@ func Start(ctx context.Context, attempt int64) context.Context {
 		Schema: 1, Attempt: attempt, StartedUnixMS: started.UnixMilli(), CompletedMS: -1,
 		ObservedMS: -1, Status: "RUNNING", Stage: "STARTUP", Cause: "NONE",
 	}}
-	ctx = context.WithValue(ctx, key{}, record)
+	ctx = context.WithValue(ctx, key{}, &part{record: record})
 	return familysession.WatchReceive(ctx, func(observed context.Context, err error) {
-		record.mu.Lock()
-		defer record.mu.Unlock()
-		if record.observation == nil && !record.result.Complete && record.result.Status == "RUNNING" {
-			record.observedError = err
-			record.observation = record.facts(observed, err, "FAMILY_RECEIVE")
+		with(observed, func(record *recorder) {
+			if record.observation == nil && !record.result.Complete && record.result.Status == "RUNNING" {
+				record.observedError = err
+				record.observation = record.facts(observed, err, "FAMILY_RECEIVE")
+			}
+		})
+	})
+}
+
+// part is what a context has to do with the record of its attempt.
+type part struct {
+	record *recorder
+	left   bool // guarded by the record
+}
+
+// Apart returns a context for one of several ways that an attempt tries. What
+// happens on it is recorded until leave is called, and nothing after that.
+func Apart(ctx context.Context) (way context.Context, leave func()) {
+	whole, _ := ctx.Value(key{}).(*part)
+	if whole == nil {
+		return ctx, func() {}
+	}
+	one := &part{record: whole.record}
+	return context.WithValue(ctx, key{}, one), func() {
+		one.record.mu.Lock()
+		defer one.record.mu.Unlock()
+		one.left = true
+	}
+}
+
+// Recovered says that the attempt goes on after a failure of one of its ways.
+// Where and why that way has failed stays in the record until something else
+// fails.
+func Recovered(ctx context.Context) {
+	with(ctx, func(record *recorder) {
+		if !record.result.Complete {
+			record.result.Status = "RUNNING"
 		}
 	})
 }
 
-func get(ctx context.Context) *recorder {
-	record, _ := ctx.Value(key{}).(*recorder)
-	return record
+// with changes the record of the attempt that the context belongs to, if that
+// still counts.
+func with(ctx context.Context, change func(*recorder)) {
+	if part, _ := ctx.Value(key{}).(*part); part != nil {
+		part.record.mu.Lock()
+		defer part.record.mu.Unlock()
+		if !part.left {
+			change(part.record)
+		}
+	}
 }
 
 func stageCode(stage string) string {
@@ -194,19 +233,13 @@ func (record *recorder) failure(ctx context.Context, stage string, err error) {
 }
 
 func Failure(ctx context.Context, stage string, err error) {
-	if record := get(ctx); record != nil {
-		record.mu.Lock()
-		defer record.mu.Unlock()
-		record.failure(ctx, stage, err)
-	}
+	with(ctx, func(record *recorder) { record.failure(ctx, stage, err) })
 }
 
 func Cancel(ctx context.Context) { Failure(ctx, "STARTUP", context.Canceled) }
 
 func Complete(ctx context.Context, err error) {
-	if record := get(ctx); record != nil {
-		record.mu.Lock()
-		defer record.mu.Unlock()
+	with(ctx, func(record *recorder) {
 		if record.result.Complete {
 			return
 		}
@@ -216,13 +249,11 @@ func Complete(ctx context.Context, err error) {
 		}
 		record.result.Complete = true
 		record.result.CompletedMS = time.Since(record.started).Milliseconds()
-	}
+	})
 }
 
-func Snapshot(ctx context.Context) *Result {
-	if record := get(ctx); record != nil {
-		record.mu.Lock()
-		defer record.mu.Unlock()
+func Snapshot(ctx context.Context) (snapshot *Result) {
+	with(ctx, func(record *recorder) {
 		result := record.result
 		result.BootstrapExchanges = append([]BootstrapExchange(nil), result.BootstrapExchanges...)
 		if result.Observation != nil {
@@ -237,29 +268,25 @@ func Snapshot(ctx context.Context) *Result {
 			copy := *result.SeedRoom
 			result.SeedRoom = &copy
 		}
-		return &result
-	}
-	return nil
+		snapshot = &result
+	})
+	return snapshot
 }
 
 // Seed keeps the last observation of the bootstrap room, also after its failure.
 func Seed(ctx context.Context, room SeedRoom) {
-	if record := get(ctx); record != nil {
-		record.mu.Lock()
-		defer record.mu.Unlock()
+	with(ctx, func(record *recorder) {
 		if !record.result.Complete {
 			record.result.SeedRoom = &room
 		}
-	}
+	})
 }
 
 func Directory(ctx context.Context, encoded []byte) {
-	if record := get(ctx); record != nil {
-		digest := sha256.Sum256(encoded)
-		record.mu.Lock()
-		defer record.mu.Unlock()
+	digest := sha256.Sum256(encoded)
+	with(ctx, func(record *recorder) {
 		if !record.result.Complete && record.result.DirectoryFingerprint == "" {
 			record.result.DirectoryFingerprint = hex.EncodeToString(digest[:])
 		}
-	}
+	})
 }

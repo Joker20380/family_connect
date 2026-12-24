@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Joker20380/family_connect/carrier/bootstrap"
 	"github.com/Joker20380/family_connect/carrier/familysession"
 	"github.com/Joker20380/family_connect/carrier/gatewayruntime"
 	"github.com/Joker20380/family_connect/carrier/internal/disposable"
@@ -25,10 +26,45 @@ type host struct {
 	profile, directory string
 	origin             netip.AddrPort
 	events             chan string
+	veiled             bool // in the shared room
+	extend             func(*gatewayruntime.Config)
 	stop               func() error
 
 	mu     sync.Mutex
 	shared familysession.PacketEndpoint
+}
+
+// veiled is a shared room where both ends know the veil. The relay looks at
+// nothing, so one byte tells the formats apart.
+type veiled struct{ familysession.PacketEndpoint }
+
+func (veiled) Bilingual() bool { return true }
+
+func (room veiled) SendAs(ctx context.Context, raw []byte, open bool) error {
+	format := byte('s')
+	if open {
+		format = 'o'
+	}
+	return room.SendContext(ctx, append([]byte{format}, raw...))
+}
+
+func (room veiled) RecvAs(ctx context.Context) ([]byte, bool, error) {
+	raw, err := room.Recv(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	return raw[1:], raw[0] == 'o', nil
+}
+
+// seed is how an end enters the shared room.
+func (gateway *host) seed(provider Provider) bootstrap.SeedConnector {
+	return func(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
+		shared, err := provider.Seed(lifetime, ready, room)
+		if err != nil || !gateway.veiled {
+			return shared, err
+		}
+		return veiled{shared}, nil
+	}
 }
 
 func (gateway *host) lose() {
@@ -52,6 +88,14 @@ func (gateway *host) expect(test *testing.T, name string) {
 }
 
 func hosted(test *testing.T, profile []byte) *host {
+	test.Helper()
+	gateway := prepared(test, profile)
+	gateway.run(test)
+	return gateway
+}
+
+// prepared is a gateway that does not run yet.
+func prepared(test *testing.T, profile []byte) *host {
 	test.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
 	var workers sync.WaitGroup
@@ -82,10 +126,8 @@ func hosted(test *testing.T, profile []byte) *host {
 	if err := os.WriteFile(path, profile, 0600); err != nil {
 		test.Fatal(err)
 	}
-	gateway := &host{provider: Provider{Address: relay.Addr().String()}, profile: path, directory: filepath.Join(filepath.Dir(path), "directory.json"),
-		origin: origin.Addr().(*net.TCPAddr).AddrPort(), events: make(chan string, 256)}
-	gateway.run(test)
-	return gateway
+	return &host{provider: Provider{Address: relay.Addr().String()}, profile: path, directory: filepath.Join(filepath.Dir(path), "directory.json"),
+		origin: origin.Addr().(*net.TCPAddr).AddrPort(), events: make(chan string, 256), extend: func(*gatewayruntime.Config) {}}
 }
 
 // run starts the gateway, for the first time or again.
@@ -95,11 +137,13 @@ func (gateway *host) run(test *testing.T) {
 	done := make(chan error, 1)
 	stop := func() error { cancel(); err := <-done; done <- err; return err }
 	gateway.stop = stop
+	config := gatewayruntime.Config{Profile: gateway.profile, Listen: "127.0.0.1:0", Directory: gateway.directory, Duration: time.Minute,
+		Event: func(event string) { gateway.events <- event }}
+	gateway.extend(&config)
 	go func() {
-		done <- gatewayruntime.Run(ctx, gatewayruntime.Config{Profile: gateway.profile, Listen: "127.0.0.1:0", Directory: gateway.directory, Duration: time.Minute,
-			Event: func(event string) { gateway.events <- event }}, gateway.provider,
+		done <- gatewayruntime.Run(ctx, config, gateway.provider,
 			func(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
-				shared, err := gateway.provider.Seed(lifetime, ready, room)
+				shared, err := gateway.seed(gateway.provider)(lifetime, ready, room)
 				gateway.mu.Lock()
 				defer gateway.mu.Unlock()
 				gateway.shared = shared
@@ -135,7 +179,7 @@ func (gateway *host) connect(test *testing.T, profile, directory []byte) *wholed
 	}
 	test.Cleanup(func() { network.Close() })
 	device := Provider{Address: gateway.provider.Address, DialContext: network.DialContext}
-	session, err := wholedevice.OpenProvisionedWithTransport(ctx, profile, directory, network, func(string) {}, wholedevice.PacketTransport{Seed: device.Seed, Dedicated: device.Gateway})
+	session, err := wholedevice.OpenProvisionedWithTransport(ctx, profile, directory, network, func(string) {}, wholedevice.PacketTransport{Seed: gateway.seed(device), Dedicated: device.Gateway})
 	if err != nil {
 		test.Fatal(err)
 	}

@@ -23,6 +23,13 @@ import (
 // for an hour and nobody else ever trusts them.
 func Profiles(test testing.TB) (device, gateway []byte) {
 	test.Helper()
+	devices, gateway := Family(test, 1)
+	return devices[0], gateway
+}
+
+// Family issues several devices of one gateway.
+func Family(test testing.TB, count int) (devices [][]byte, gateway []byte) {
+	test.Helper()
 	now := time.Now()
 	check := func(err error) {
 		if err != nil {
@@ -57,11 +64,16 @@ func Profiles(test testing.TB) (device, gateway []byte) {
 		check(err)
 		return familysession.Credentials{Certificate: encode("CERTIFICATE", der), PrivateKey: encode("PRIVATE KEY", key), Authority: encode("CERTIFICATE", rootDER), Revocations: encode("X509 CRL", crl), Family: strings.Repeat("a", 32), Gateway: hex.EncodeToString(reference[:16]), MinimumRevision: 1, MinimumCRL: 1}
 	}
-	client, server := create("device", 2, x509.ExtKeyUsageClientAuth), create("gateway", 3, x509.ExtKeyUsageServerAuth)
-	client.Gateway = server.Gateway
-	clientJSON, err := json.Marshal(client)
-	check(err)
-	serverJSON, err := json.Marshal(server)
-	check(err)
-	return clientJSON, serverJSON
+	encoded := func(profile familysession.Credentials) []byte {
+		raw, err := json.Marshal(profile)
+		check(err)
+		return raw
+	}
+	server := create("gateway", 2, x509.ExtKeyUsageServerAuth)
+	for index := range count {
+		client := create("device", int64(3+index), x509.ExtKeyUsageClientAuth)
+		client.Gateway = server.Gateway
+		devices = append(devices, encoded(client))
+	}
+	return devices, encoded(server)
 }
