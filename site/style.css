@@ -163,7 +163,6 @@ a.button:hover { border-color: var(--amber-light); background: var(--amber-light
 /* ---------- three steps ---------- */
 
 .start { --metal: #0e4f46; background: #0d4a42; }
-.start .sheet { opacity: .6; }
 .start .wrap { padding-block: clamp(54px, 6.5vw, 96px); }
 .start h2 { margin-bottom: clamp(32px, 3.5vw, 48px); color: var(--amber); }
 .start ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 56px 0; }
@@ -274,7 +273,6 @@ a.button:hover { border-color: var(--amber-light); background: var(--amber-light
 /* ---------- questions ---------- */
 
 .faq { background: #0a3832; }
-.faq .sheet { opacity: .4; }
 .faq .wrap { display: flex; flex-wrap: wrap; gap: 32px 72px; padding-block: clamp(54px, 6.5vw, 92px); }
 .faq-head { position: relative; flex: 1 1 280px; }
 .faq-head svg { display: block; width: 100%; max-width: 350px; margin-top: 44px; overflow: visible; }
@@ -308,7 +306,8 @@ footer a { padding: 10px 0; }
 @media (max-width: 900px) {
   .bar nav, .wide { display: none; }
   .faq-head svg { display: none; }
-  .sheet, .start .sheet, .faq .sheet { opacity: .4; }
+  .sheet { opacity: .7; }
+  .privacy .sheet { opacity: .4; }
   h1 { font-size: 80px; }
   h2 { font-family: var(--dots); font-size: 40px; }
   h3 { font-size: 30px; }

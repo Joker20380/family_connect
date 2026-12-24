@@ -43,33 +43,36 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 /* ---------- countries and the globe ---------- */
 
 {
-  // The countries are invented. isle: longitude, latitude, size, raggedness of the shore.
+  // The countries are invented. area: longitude, latitude, size, raggedness of the border.
+  // A country lies on a continent and takes its dots from the land, or is an isle and rises from the sea.
   // view: the longitude and tilt the globe stops at. left: the name plate is on the left of the pin.
   const places = {
-    veloria: { isle: [-35, 40, 8.4, 0.6], view: [-13, 28] },
-    caldora: { isle: [88, -10, 8, 2.1], view: [72, 8], left: true },
-    tessaria: { isle: [-150, 8, 7.6, 4], view: [-137, 20] },
+    easterland: { area: [5, 46, 11, 0], view: [25, 30] },
+    calvadorra: { area: [-58, -12, 12, 2.1], view: [-76, 2], left: true },
+    lumoria: { area: [167, 8, 9.5, 4], isle: true, view: [-179, 16] },
   };
   const RAD = Math.PI / 180;
   const RADIUS = 265;
   const globe = $('.globe');
-  const [grid, land, isles, sight, ring, pin] = ['grid', 'land', 'isles', 'sight', 'ring', 'pin'].map((name) => $('.globe-' + name, globe));
+  const [grid, land, countries, sight, ring, pin] = ['grid', 'land', 'countries', 'sight', 'ring', 'pin'].map((name) => $('.globe-' + name, globe));
 
   const onSphere = (lon, lat) => [Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD)];
-  const onIsle = (lon, lat) => Object.values(places).some(({ isle: [atLon, atLat, size, ragged] }) => {
+  const inCountry = (lon, lat, atSea) => Object.values(places).some(({ area: [atLon, atLat, size, ragged], isle = false }) => {
+    if (isle !== atSea) return false;
     const x = (lon - atLon) * Math.cos(atLat * RAD), y = lat - atLat, angle = Math.atan2(y, x);
     return Math.hypot(x, y) < size * (0.74 + 0.2 * Math.sin(2 * angle + ragged) + 0.13 * Math.sin(5 * angle + ragged * 2));
   });
 
-  // Dots of the land and of the isles: rows 1.35 degrees apart. landMap() keeps one bit for each dot.
-  const landDots = [], isleDots = [], gridLines = [];
+  // Dots of the land and of the countries: rows 1.35 degrees apart. landMap() keeps one bit for each dot.
+  const landDots = [], countryDots = [], gridLines = [];
   const bits = atob(landMap());
   for (let row = -66, i = 0; row <= 66; row++) {
     const lat = row * 1.35, count = Math.max(1, Math.round(360 * Math.cos(lat * RAD) / 1.35));
     for (let k = 0; k < count; k++, i++) {
       const lon = -180 + (k + Math.abs(row % 2) / 2) * 360 / count;
-      if (bits.charCodeAt(i >> 3) >> (i & 7) & 1) landDots.push(onSphere(lon, lat));
-      else if (onIsle(lon, lat)) isleDots.push(onSphere(lon, lat));
+      const atSea = !(bits.charCodeAt(i >> 3) >> (i & 7) & 1);
+      if (inCountry(lon, lat, atSea)) countryDots.push(onSphere(lon, lat));
+      else if (!atSea) landDots.push(onSphere(lon, lat));
     }
   }
   for (let lon = -180; lon < 180; lon += 20) gridLines.push(Array.from({ length: 21 }, (_, k) => onSphere(lon, k * 8 - 80)));
@@ -85,8 +88,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
     };
   };
 
-  let id = 'veloria', view = places[id].view, aim, frame;
-  const spot = (place, from = place.view) => projection(from)(onSphere(place.isle[0], place.isle[1]));
+  let id = 'easterland', view = places[id].view, aim, frame;
+  const spot = (place, from = place.view) => projection(from)(onSphere(place.area[0], place.area[1]));
 
   const draw = () => {
     const project = projection(view);
@@ -110,7 +113,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
     const [x, y, depth] = spot(places[id], view), [aimX, aimY] = aim ?? [x, y];
     grid.setAttribute('d', lines);
     land.setAttribute('d', dots(landDots));
-    isles.setAttribute('d', dots(isleDots));
+    countries.setAttribute('d', dots(countryDots));
     ring.setAttribute('transform', `rotate(${-view[0]})`);
     sight.setAttribute('transform', `translate(${aimX} ${aimY})`);
     pin.setAttribute('transform', `translate(${x} ${y})`);
@@ -139,13 +142,14 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
     frame = requestAnimationFrame(step);
 
     const left = Boolean(places[id].left), side = left ? -1 : 1;
-    const button = $(`[data-place=${id}]`);
+    const button = $(`[data-place=${id}]`), name = $('.pin-name', pin);
     for (const other of $$('[data-place]')) other.setAttribute('aria-pressed', other === button);
+    name.textContent = $('b', button).textContent;
+    const width = Math.round(name.getComputedTextLength()) + 44;
+    name.setAttribute('x', width / 2 * side);
     $('.pin-lead', pin).setAttribute('d', `M${20 * side}-22 ${50 * side}-54H${70 * side}`);
     $('.pin-tag', pin).setAttribute('transform', `translate(${70 * side} -54)`);
-    $('.pin-plate', pin).setAttribute('d', `M0-22H${184 * side}V22H0Z`);
-    $('.pin-name', pin).setAttribute('x', 92 * side);
-    $('.pin-name', pin).textContent = $('b', button).textContent;
+    $('.pin-plate', pin).setAttribute('d', `M0-22H${width * side}V22H0Z`);
   };
 
   for (const button of $$('[data-place]')) button.addEventListener('click', () => turnTo(button.dataset.place));
