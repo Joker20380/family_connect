@@ -62,6 +62,11 @@ and [olcrtc WTFPL v2](carrier/licenses/olcrtc.txt), rather than assert independe
 authorship. No full reference project, headless fork, KCP, LiveKit, TUN or proxy is
 imported. The [audit](docs/legal/DEPENDENCY_LICENSE_AUDIT.md) maps source/destination.
 
+**2026-12-24 delta:** `carrier/mtslink` follows the measurements of МТС Линк by
+[ghostlane-project/olcrtc](https://github.com/ghostlane-project/olcrtc/tree/af62c02284588d5ab54bde6dd1eda9f4de66322a),
+Apache-2.0, `Copyright 2026 olcRTC contributors`. No file is copied; conservatively retain its
+[notice and license](carrier/licenses/olcrtc-ghostlane.txt).
+
 No WebRTC source or dependency is included in this preparation-only checkpoint.
 
 | Reference | License / revision | Integration / portions used |
