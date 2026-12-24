@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**24 December 01:50UTC — CI-SHORT-NAMES-20261224: the failover check no longer needs half an hour to print one line, CI only.**
+One test was named after its data, a million letters. `docker build` printed that line for up to thirty minutes, while
+the tests themselves need twelve, and hid everything after it. The data of a test is now named by size and digest when
+it is longer than 200 characters. The same tests run. Application, servers, versions and signing are unchanged.
+[Record](releases/2026-12-23-parallel-android-check.ru.md).
+
 **23 December 23:50UTC — MESH-PRIVACY-20261223: the conference service can no longer read whose call it is, SOURCE + LOCAL STAND only.**
 The content of MESH was always inside TLS, but participants were called "Family …", tracks began with
 `fc-` and every packet opened with `FCB1` or `FRS1`. Now each participant is «Гость», the names of tracks

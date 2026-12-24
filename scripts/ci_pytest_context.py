@@ -1,4 +1,5 @@
 """Partition the full collected suite by its explicit UID/interpreter contract."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ ROOT_FILES = frozenset(('tests/test_profile_store.py', 'tests/test_profile_snaps
 ROOT_CLASS = 'tests/test_gateway_credential_publication.py::IsolatedRootTests::'
 SNAPSHOT_FILE = 'tests/test_profile_snapshot_launcher.py'
 CONTEXTS = ('standard', 'root', 'snapshot314')
+LONGEST_NAME = 200
 
 
 def context(nodeid):
@@ -18,6 +20,13 @@ def context(nodeid):
     if path in ROOT_FILES or nodeid.startswith(ROOT_CLASS):
         return 'root'
     return 'snapshot314' if path == SNAPSHOT_FILE else 'standard'
+
+
+def pytest_make_parametrize_id(val, argname):
+    """Name a long value by its size and digest: docker build needs half an hour to print a megabyte in one line."""
+    if isinstance(val, (str, bytes)) and len(val) > LONGEST_NAME:
+        raw = val if isinstance(val, bytes) else val.encode(errors='surrogatepass')
+        return f'{argname}-{len(val)}-{hashlib.sha256(raw).hexdigest()[:12]}'
 
 
 def pytest_addoption(parser):
