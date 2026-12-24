@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**24 December — OWNER DECISIONS for the RU server.**
+The stopped RU services stay stopped (`family-connect-friends-awg`, `family-connect-friends-tcp`): these modes are blocked
+in Russia. Their failed state is expected, not an incident to repair, and paid reconciliation keeps reporting
+`gateway-ru` as unavailable. The sites on that server (`/opt/apps/zololenta`, `/opt/apps/family_connect-site` and their
+stopped containers, image and database volume) are needed: never remove them in a cleanup.
+
 **24 December — RU-CLEANUP-20261224: old downloads, build leftovers and MicroTrader removed from the RU server.**
 Disk 84% to 59%. Public links of Android before126 and Windows before0.2.14 and 0.2.15 now answer 404; a checked copy is
 on the owner laptop. Running services, databases, keys and recovery records untouched. Keep the APK of every version in

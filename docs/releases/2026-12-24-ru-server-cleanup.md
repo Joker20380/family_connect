@@ -19,6 +19,8 @@ disk use 84% to 59%, free space 4.6GB to 12GB.
 - **Never remove the APK of a version that is in use from beta132 on:** the application checks its connection with
   its own APK (`DataHealth.java`).
 - Databases, keys, profiles, recovery and rollback records, running services, the `certbot` image and `zololenta`.
+- By owner decision the sites stay for good: `zololenta` and `family_connect-site`. The stopped RU AWG and TCP services
+  are not started either: these modes are blocked in Russia.
 
 ## Copy and restore
 
