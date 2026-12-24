@@ -300,4 +300,4 @@ func percentile(values []time.Duration, share float64) time.Duration {
 	return sorted[int(share*float64(len(sorted)-1))]
 }
 
-var usual = Config{Packet: 1139, Window: 4 << 20, Start: 1_500_000 / 8, Ceiling: 20_000_000 / 8, MaxAge: 20 * time.Second}
+var usual = Config{Packet: 1136, Window: 4 << 20, Start: 1_500_000 / 8, Ceiling: 20_000_000 / 8, MaxAge: 20 * time.Second}

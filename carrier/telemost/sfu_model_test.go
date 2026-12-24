@@ -282,7 +282,7 @@ func mediaPairOf(test testing.TB, ctx context.Context, path mediaPath, phase tim
 			test.Fatal(err)
 		}
 		test.Cleanup(func() { session.Close() })
-		track, err := newVP8Track()
+		track, err := session.newTrack()
 		if err != nil {
 			test.Fatal(err)
 		}
@@ -295,7 +295,6 @@ func mediaPairOf(test testing.TB, ctx context.Context, path mediaPath, phase tim
 		if _, err := track.Bind(lossTrackContext{writer: lossTrackWriter{writer}}); err != nil {
 			test.Fatal(err)
 		}
-		session.track = track
 		sessions[index], servers[index] = session, server
 	}
 	for index, session := range sessions {
@@ -303,7 +302,11 @@ func mediaPairOf(test testing.TB, ctx context.Context, path mediaPath, phase tim
 			time.Sleep(phase)
 		}
 		incoming := servers[1-index]
-		session.startWorker(func() { session.readVP8Track(incoming) })
+		read := session.readVP8Track
+		if session.mode == ModePackets {
+			read = session.readPackets
+		}
+		session.startWorker(func() { read(incoming) })
 		session.startWorker(session.writerLoop)
 		session.pubReady.Store(true)
 		session.subReady.Store(true)

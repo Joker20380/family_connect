@@ -149,6 +149,35 @@ func TestStreamCarriesBothWays(test *testing.T) {
 	})
 }
 
+// TestSpeedGrowsWithAnOrdinaryWriter: a writer that wakes up after every packet
+// never lets much wait, and the lane still has to look for a higher speed.
+func TestSpeedGrowsWithAnOrdinaryWriter(test *testing.T) {
+	synctest.Test(test, func(test *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		client, server, _ := pair(test, ctx, 1, 40*time.Millisecond, 0)
+		go func() {
+			for client.SendContext(ctx, make([]byte, 16<<10)) == nil {
+			}
+		}()
+		go func() {
+			for {
+				if _, err := server.Recv(ctx); err != nil {
+					return
+				}
+			}
+		}()
+		time.Sleep(5 * time.Second)
+		before := server.Stats().DeliveredBytes
+		time.Sleep(5 * time.Second)
+		if speed := float64(server.Stats().DeliveredBytes-before) / 5; speed < 0.9*float64(usual.Ceiling) {
+			test.Errorf("%.1f Mbit/s of %.1f, lane at %.1f", speed*8/1e6, float64(usual.Ceiling)*8/1e6, float64(client.Lanes()[0].Speed)*8/1e6)
+		}
+		cancel()
+		client.Close()
+		server.Close()
+	})
+}
+
 func TestCloseEndsThePeerAtOnce(test *testing.T) {
 	synctest.Test(test, func(test *testing.T) {
 		ctx := context.Background()

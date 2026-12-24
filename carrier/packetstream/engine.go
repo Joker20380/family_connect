@@ -637,7 +637,7 @@ func (engine *engine) send(index int, segment *segment, now time.Time) []byte {
 		raw = appendData(raw, segment.offset, segment.data)
 		segment.copies++
 	}
-	interval := lane.control.next(now, len(engine.unsent)+len(engine.repeats)*engine.segmentSize() >= leastQueue)
+	interval := lane.control.next(now, engine.pending())
 	interval.sent(len(raw), now)
 	lane.sent = append(lane.sent, sentPacket{at: now, size: len(raw), segment: segment, interval: interval})
 	lane.inflight += len(raw)
