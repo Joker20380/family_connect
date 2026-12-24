@@ -11,6 +11,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_safe
 
 from .models import AuditRecord, InventoryDevice, SubscriptionSnapshot, SubscriptionEventObservation
+from .telegram import overview as telegram_overview
 from .views import staff
 
 
@@ -154,7 +155,7 @@ def send(request, pseudonym):
 @staff('view_support_messages')
 @require_safe
 def inbox(request):
-    data = dict(production_page=True, section='messages')
+    data = dict(production_page=True, section='messages', telegram=telegram_overview())
     try:
         data['threads'] = invoke('inbox')
     except SupportUnavailable as failure:

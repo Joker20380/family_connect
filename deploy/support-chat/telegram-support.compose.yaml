@@ -1,0 +1,43 @@
+# The support bot of Telegram beside the local panel. It opens no port: it asks Telegram for messages itself.
+# FC_TELEGRAM_IMAGE is the image of the running console, FC_TELEGRAM_TOKEN_FILE an owner-only file (mode 0600, uid 1000).
+name: fc-telegram-support
+services:
+  bot:
+    image: ${FC_TELEGRAM_IMAGE:?Set the image of the running console}
+    restart: unless-stopped
+    user: "1000:1000"
+    init: true
+    command: [python, manage.py, telegram_support, --token-file, /run/secrets/telegram.token]
+    environment:
+      CONTROL_PLANE_MODE: synthetic
+      POSTGRES_HOST: postgres
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set a private random secret}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the password of the panel database}
+    volumes:
+      - type: bind
+        source: ${FC_TELEGRAM_TOKEN_FILE:?Set the private token file}
+        target: /run/secrets/telegram.token
+        read_only: true
+        bind: {create_host_path: false}
+      # The gate that the publisher of the same user already takes part in.
+      - type: bind
+        source: ${FC_TELEGRAM_CAPTURE_GATE:?Set the existing capture gate of uid 1000}
+        target: /run/family-connect-capture
+        bind: {create_host_path: false}
+    networks: [database, outside]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    stop_grace_period: 40s
+    logging: {driver: json-file, options: {max-size: 1m, max-file: "2"}}
+    healthcheck:
+      test: [CMD, python, -c, "import os,sys,time; sys.exit(time.time()-os.stat('/tmp/telegram-cycle').st_mtime > 90)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+networks:
+  database: {name: fc-control-plane-0_local_only, external: true}
+  outside: {name: fc-control-plane-0_loopback_ui, external: true}
