@@ -1,15 +1,17 @@
 """Read-only object views over independently timestamped production observations."""
+from collections import Counter
 from datetime import datetime, timedelta, timezone as utc
 import re
 
-from django.core.paginator import Paginator
-from django.http import Http404
-from django.shortcuts import render
+from django.http import Http404, HttpResponseBadRequest
+from django.shortcuts import redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_safe
+from django.views.decorators.http import require_POST, require_safe
 
+from . import analytics, panel, threads
 from .collector import ACTIVE_SOURCES, SOURCES
 from .measurements import counter_rates
+from .names import city
 from .models import (AuditRecord, DeviceLabel, InventoryDevice, InventorySnapshot,
     MeasurementSnapshot, SubscriptionEventObservation, SubscriptionSnapshot, TransportSnapshot)
 from .server_inventory import observation_state, STATE_LABELS
@@ -244,10 +246,18 @@ def timeline(pseudonym=None, source=None):
     return sorted(result, key=lambda row: row['at'], reverse=True)
 
 
+def words(row):
+    """What people also search by: Support ID, version, and the names the screen shows in Russian."""
+    metadata = row['metadata']
+    values = [metadata.get('support_id'), metadata.get('app_version'), metadata.get('platform'), row.get('model'), row.get('net'), row.get('server')]
+    return ' '.join(str(value) for value in values if value).casefold()
+
+
 def filtered(rows, request):
     query = request.GET.get('q', request.GET.get('query', '')).strip()[:128].casefold()
     state = request.GET.get('state', '')
-    return [row for row in rows if (not query or query in row['label'].casefold() or query in row['pseudonym'] or query in row.get('technical', {}).get('search', ''))
+    return [row for row in rows if (not query or query in row['label'].casefold() or query in row['pseudonym'] or query in row.get('technical', {}).get('search', '')
+                 or query in words(row))
             and (not row.get('technical') or technical_metadata.matches(row['technical'], request.GET))
             and (not request.GET.get('source') or request.GET['source'] == 'gateway-ru'
                  or any(binding['server']['source'] == request.GET['source'] for binding in row['nodes']))
@@ -265,33 +275,65 @@ def page_context(request, data, section):
 @require_safe
 def overview(request):
     now = timezone.now()
-    data = production(now)
-    data.update(device_count=data['registry'].devices.count() if data['registry'] else None,
-        cohort_count=sum(row['cohort'] is True for row in data['devices']) if data['canonical'] else None,
-        problem_count=sum(row['problem'] for row in data['devices']) if data['registry'] or data['canonical'] else None,
-        graphs=[graph_data(source, now, selected_period(request))[0] for source in ACTIVE_SOURCES], events=timeline()[:8])
-    return render(request, 'console/production_overview.html', page_context(request, data, 'overview'))
+    data, live = production(now), analytics.presence(now)
+    rows, servers = panel.people(data, now), panel.servers_now(data, live, now)
+    places = analytics.places(now)
+    cities = Counter()
+    for place in places:
+        cities[city(place['city'])] += place['clients']
+    waiting = [thread for thread in threads.threads(request.user)['rows'] if thread['waiting'] and thread['at']]
+    tasks = panel.todo(rows, servers, waiting, data, now)
+    title, answer = panel.headline(servers, live)
+    chart = panel.day_chart(analytics.cached('day', 60, lambda: analytics.connection_history(now, '24h')), now, live)
+    data.update(device_count=data['registry'].devices.count() if data['registry'] else None, live=live, places=places,
+        cities=analytics.bars(cities.items(), 6), views=servers, title=title, answer=answer, tasks=tasks, deeds=panel.deeds(len(tasks)),
+        ring=panel.ring(live['totals']), chart=chart)
+    return render(request, 'console/overview.html', page_context(request, data, 'overview'))
+
+
+def device_list(request, data, now):
+    """The list with its counters; every filter address that worked before keeps working."""
+    views = panel.people(data, now)
+    rows = filtered(views, request)
+    show = request.GET.get('show') if request.GET.get('show') in panel.CHIPS else 'all'
+    link = request.GET.copy()
+    for name in ('show', 'all', 'period', 'kind', 'card'):
+        link.pop(name, None)
+    chips = []
+    for name, label in panel.CHIPS.items():
+        link['show'] = name
+        chips.append(dict(label=label, count=sum(panel.CHECKS[name](row) for row in rows), current=show == name, query=link.urlencode()))
+    found = [row for row in rows if panel.CHECKS[show](row)]
+    narrowed = show != 'all' or len(rows) != len(views)
+    limit = len(found) if narrowed or request.GET.get('all') == '1' or len(found) <= 15 else 12
+    keep = request.GET.copy()
+    for name in ('period', 'kind', 'card'):
+        keep.pop(name, None)
+    data.update(page=found[:limit], total=len(found), hidden=len(found) - limit, chips=chips, narrowed=narrowed, keep=keep.urlencode())
+    return views, found
 
 
 @staff('view_inventorysnapshot')
 @require_safe
 def devices(request):
-    data = production(timezone.now())
-    rows = filtered(data['devices'], request)
-    data.update(page=Paginator(rows, 25).get_page(request.GET.get('page')), total=len(rows))
-    query = request.GET.copy(); query.pop('page', None)
-    data['querystring'] = query.urlencode()
+    now = timezone.now()
+    data = production(now)
+    _, found = device_list(request, data, now)
+    card = found[0] if found and request.GET.get('card') != '0' else None
+    data.update(card=card, week=card and panel.week_traffic(card['pseudonym'], now), chosen=False)
     return render(request, 'console/object_devices.html', page_context(request, data, 'devices'))
 
 
 @staff('view_inventorysnapshot')
 @require_safe
 def device(request, pseudonym):
+    from .support import notification_status
     if not re.fullmatch('[0-9a-f]{64}', pseudonym):
         raise Http404
     now = timezone.now()
     data = production(now)
-    row = next((entry for entry in data['devices'] if entry['pseudonym'] == pseudonym), None)
+    views, _ = device_list(request, data, now)
+    row = next((entry for entry in views if entry['pseudonym'] == pseudonym), None)
     if row is None:
         history = InventoryDevice.objects.filter(pseudonym=pseudonym, snapshot__scope='production',
             snapshot__source='gateway-ru').select_related('snapshot').order_by('-snapshot__imported_at').first()
@@ -307,23 +349,46 @@ def device(request, pseudonym):
             row['state_key'] = entry['subscription']['effective_state'] if entry['cohort'] else 'noncohort'
             row['state_label'] = STATES[row['state_key']]
         row['issues'] = ['Устройство отсутствует в текущих снимках. Показаны исторические данные.']
-        data.update(canonical=canonical, registry=history.snapshot if history else None,
-            canonical_age='Историческое наблюдение', registry_age='Историческое наблюдение')
-    from .support import notification_status
-    if 'technical' not in row:
         row['technical'] = technical_metadata.presentation(TechnicalMetadata.objects.filter(pseudonym=pseudonym).first(),
             now, TechnicalMetadataSource.objects.filter(source='gateway-ru').first())
-    data.update(device=row, notifications=notification_status(request, pseudonym), events=timeline(pseudonym=pseudonym),
+        data.update(canonical=canonical, registry=history.snapshot if history else None, historical=True,
+            canonical_age='Историческое наблюдение', registry_age='Историческое наблюдение')
+        row = panel.device_view(row, now, panel.contacts(), {})
+    data.update(device=row, card=row, chosen=True, week=panel.week_traffic(pseudonym, now),
+        notifications=notification_status(request, pseudonym), events=timeline(pseudonym=pseudonym),
         graphs=[graph_data(binding['server']['source'], now, selected_period(request), pseudonym)[0] for binding in row['nodes']])
     if request.GET.get('kind') in ('event', 'observation'):
         data['events'] = [entry for entry in data['events'] if entry['kind'] == request.GET['kind']]
-    return render(request, 'console/object_device.html', page_context(request, data, 'devices'))
+    return render(request, 'console/object_devices.html', page_context(request, data, 'devices'))
+
+
+@staff('change_devicelabel')
+@staff('view_inventorysnapshot')
+@require_POST
+def rename(request, pseudonym):
+    """A local name for the panel only: no application or server ever receives it."""
+    from .support import known_device
+    known_device(pseudonym)
+    label = ' '.join(request.POST.get('label', '').split())
+    if len(label) > 120 or any(ord(char) < 32 for char in label):
+        return HttpResponseBadRequest('Имя должно быть не длиннее 120 знаков.')
+    if label:
+        DeviceLabel.objects.update_or_create(pseudonym=pseudonym, defaults=dict(label=label))
+    else:
+        DeviceLabel.objects.filter(pseudonym=pseudonym).delete()
+    AuditRecord.objects.create(actor=request.user, action='devicelabel.update' if label else 'devicelabel.clear', target=pseudonym)
+    return redirect('console:inventory_device', pseudonym=pseudonym)
 
 
 @staff('view_inventorysnapshot')
 @require_safe
 def servers(request):
-    data = production(timezone.now())
+    now = timezone.now()
+    data, live = production(now), analytics.presence(now)
+    metric = request.GET.get('metric') if request.GET.get('metric') in panel.METRICS else 'cpu'
+    views = panel.servers_now(data, live, now)
+    history, graphs = analytics.cached('servers', 60, lambda: (panel.server_history(now), analytics.node_history(now, '24h')[:2]))
+    data.update(views=views, scale=panel.server_charts(views, history, graphs, metric, now), metric=metric, metrics=panel.METRICS, live=live)
     return render(request, 'console/object_servers.html', page_context(request, data, 'servers'))
 
 
@@ -339,21 +404,6 @@ def server(request, source):
     from .observability import filters, network_assessment
     form = filters(request)
     data['network'] = network_assessment(form, source, row['state'], now) if form.is_valid() else None
-    data.update(server=row, graphs=graph_data(source, now, selected_period(request)), events=timeline(source=source))
+    live = analytics.presence(now)
+    data.update(server=row, view=next(view for view in panel.servers_now(data, live, now) if view['source'] == source), graphs=graph_data(source, now, selected_period(request)), events=timeline(source=source))
     return render(request, 'console/object_server.html', page_context(request, data, 'servers'))
-
-
-@staff('view_inventorysnapshot')
-@require_safe
-def events(request):
-    data = production(timezone.now())
-    labels = {row['pseudonym']: row['label'] for row in data['devices']}
-    rows = timeline()
-    query = request.GET.get('q', '').casefold()[:128]
-    for row in rows:
-        row['label_device'] = labels.get(row['pseudonym'], (row['pseudonym'] or '')[:12])
-    rows = [row for row in rows if (not query or query in row['label_device'].casefold() or query in (row['pseudonym'] or ''))
-            and (not request.GET.get('kind') or row['kind'] == request.GET['kind'])]
-    querystring = request.GET.copy(); querystring.pop('page', None)
-    data.update(events=Paginator(rows, 40).get_page(request.GET.get('page')), querystring=querystring.urlencode())
-    return render(request, 'console/object_events.html', page_context(request, data, 'events'))

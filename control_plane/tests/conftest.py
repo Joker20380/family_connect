@@ -3,12 +3,18 @@ import shutil
 import uuid
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.management import call_command
 from django.utils import timezone
 import pytest
 
 from apps.console import backend, workflow
 from apps.console.models import CohortMetadata, DeviceProjection
+
+
+@pytest.fixture(autouse=True)
+def fresh_cache():
+    cache.clear()
 
 
 @pytest.fixture(scope='session')

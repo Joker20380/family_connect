@@ -128,7 +128,7 @@ def test_observability_authentication_and_russian(console, client, path):
     assert result.status_code == 200 and result['Cache-Control'] == 'no-store'
     if path != '/telemetry.json':
         text = result.content.decode()
-        assert 'lang="ru"' in text and 'Источники и архив' in text
+        assert 'lang="ru"' in text and 'Источники данных' in text
 
 
 def test_missing_telemetry_is_null_not_zero_and_demo_is_separate(console, client):
@@ -158,10 +158,10 @@ def test_filters_latest_snapshot_staleness_and_pagination(console, client):
     inventory.ingest(data)
     client.force_login(console)
     page = client.get('/inventory/')
-    assert len(page.context['page']) == 25 and page.context['page'].paginator.count == 30
-    assert len(client.get('/inventory/?page=2').context['page']) == 5
-    assert client.get('/inventory/?query=' + data['devices'][0]['pseudonym']).context['page'].paginator.count == 1
-    assert client.get('/inventory/?source=gateway-nl').context['page'].paginator.count == 0
+    assert len(page.context['page']) == 12 and page.context['total'] == 30 and 'Показать ещё 18' in page.content.decode()
+    assert len(client.get('/inventory/?all=1').context['page']) == 30
+    assert client.get('/inventory/?query=' + data['devices'][0]['pseudonym']).context['total'] == 1
+    assert client.get('/inventory/?source=gateway-nl').context['total'] == 0
     assert client.get('/telemetry.json?start=2025-01-01&end=2024-01-01').status_code == 400
     assert client.get('/telemetry.json?query=private-selector').status_code == 400
     assert client.get('/servers/unknown/').status_code == 404

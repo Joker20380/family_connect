@@ -7,11 +7,12 @@ from django.conf import settings
 from django.core import signing
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils.timezone import now as current
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_safe
 
-from .models import AuditRecord, InventoryDevice, SubscriptionSnapshot, SubscriptionEventObservation
-from .telegram import overview as telegram_overview
+from . import telegram, threads
+from .models import AuditRecord, InventoryDevice, SubscriptionSnapshot, SubscriptionEventObservation, TelegramChat
 from .views import staff
 
 
@@ -98,13 +99,15 @@ def notification_status(request, pseudonym):
         return dict(error='support_unavailable', jobs=[])
 
 
-def conversation(request, pseudonym, *, error=None, token=None, text=''):
+def conversation(request, pseudonym, *, error=None, token=None, text='', auto=False):
     known_device(pseudonym)
-    data = dict(production_page=True, section='messages', pseudonym=pseudonym, error=ERRORS.get(error), text=text)
+    data = dict(threads.frame(request, current(), key=pseudonym, pseudonym=pseudonym), production_page=True, section='messages',
+                talk='app', auto=auto, pseudonym=pseudonym, error=ERRORS.get(error), text=text)
     try:
         history = invoke('history', pseudonym=pseudonym)
         for message in history['messages']:
             message['status_label'] = STATUSES.get(message['status'], 'Неизвестный статус')
+            message['at'] = datetime.fromtimestamp(message['timestamp'], timezone.utc)
         notification_labels(history.get('notifications', {}))
         binding = history['binding']
         data.update(history=history, blocked=ERRORS.get(binding['state']), ready=binding['state'] == 'verified')
@@ -114,7 +117,7 @@ def conversation(request, pseudonym, *, error=None, token=None, text=''):
     except SupportUnavailable as failure:
         data['error'] = ERRORS[str(failure)]
     data['token'] = token
-    return render(request, 'console/support_conversation.html', data, status=400 if error else 200)
+    return render(request, 'console/messages.html', data, status=400 if error else 200)
 
 
 @staff('view_support_messages')
@@ -155,9 +158,11 @@ def send(request, pseudonym):
 @staff('view_support_messages')
 @require_safe
 def inbox(request):
-    data = dict(production_page=True, section='messages', telegram=telegram_overview())
-    try:
-        data['threads'] = invoke('inbox')
-    except SupportUnavailable as failure:
-        data['error'] = ERRORS[str(failure)]
-    return render(request, 'console/support_inbox.html', data)
+    """The list. On a wide screen the first conversation that waits for an answer is open beside it."""
+    data = threads.frame(request, current())
+    first = next((row for row in data['threads'] if row['waiting']), next(iter(data['threads']), None))
+    if first and first['origin'] == 'telegram':
+        return telegram.conversation(request, TelegramChat.objects.get(pk=first['key']), auto=True)
+    if first:
+        return conversation(request, first['key'], auto=True)
+    return render(request, 'console/messages.html', dict(data, production_page=True, section='messages'))

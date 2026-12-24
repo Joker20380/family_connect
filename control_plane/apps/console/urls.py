@@ -4,6 +4,7 @@ from . import observability
 from . import objects
 from . import support
 from . import analytics
+from . import journal
 from . import system_messages
 from . import telegram
 
@@ -24,11 +25,12 @@ urlpatterns = [
     path('observability/', observability.overview, name='observability'),
     path('inventory/', objects.devices, name='inventory'),
     path('inventory/<str:pseudonym>/', objects.device, name='inventory_device'),
+    path('inventory/<str:pseudonym>/name/', objects.rename, name='device_rename'),
     path('live/', analytics.live, name='live'),
     path('analytics/', analytics.analysis, name='analysis'),
     path('servers/', objects.servers, name='servers'),
     path('servers/<str:source>/', objects.server, name='server'),
-    path('events/', objects.events, name='events'),
+    path('events/', journal.index, name='events'),
     path('telemetry.json', observability.telemetry_json, name='telemetry'),
     path('devices/<str:device>/telemetry/', observability.device_telemetry, name='device_telemetry'),
     path('stop/', observability.stop_screen, name='stop'),
