@@ -5,14 +5,16 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public final class NormalReadinessTest {
-    static final class Probe implements NormalReadiness.Probe {
+    static class Probe implements NormalReadiness.Probe {
         long time;
         boolean reply,accepted,cancelled,needsDns;
         long acceptedAt=-1,dnsDuration=-1;int dnsStarts,dnsResults;
         int checks;
+        long patience=Long.MAX_VALUE,replyAt=Long.MAX_VALUE;
         public long now(){return time;}
         public boolean cancelled(){return cancelled;}
-        public boolean dns(long deadline){checks++;time=Math.min(deadline,time+2500);return reply;}
+        public boolean dns(long deadline){checks++;time=Math.min(deadline,time+2500);return reply||time>=replyAt;}
+        public long patience(){return patience;}
         public boolean handshake(){return accepted;}
         public boolean handshakeNeedsDns(){return needsDns;}
         public void dnsStarted(){dnsStarts++;}
@@ -37,6 +39,29 @@ public final class NormalReadinessTest {
         assertThrows(java.io.InterruptedIOException.class,()->NormalReadiness.await(cancelled,15000));assertEquals(0,cancelled.checks);
         Probe late=new Probe();late.reply=late.accepted=true;
         assertThrows(SocketTimeoutException.class,()->NormalReadiness.await(late,2000));
+    }
+    @Test public void silentModeGivesWayBeforeItsDeadline(){
+        Probe awg=new Probe();awg.patience=7000;
+        assertThrows(SocketTimeoutException.class,()->NormalReadiness.await(awg,12000));assertEquals(7000,awg.time);
+        assertEquals(7000,awg.dnsDuration);assertEquals(1,awg.dnsResults);
+        Probe tcp=new Probe();tcp.accepted=tcp.needsDns=true;tcp.patience=1000; // Its engine alone says nothing.
+        assertThrows(SocketTimeoutException.class,()->NormalReadiness.await(tcp,12000));assertEquals(1000,tcp.time);
+        Probe late=new Probe();late.patience=20000;
+        assertThrows(SocketTimeoutException.class,()->NormalReadiness.await(late,12000));assertEquals(12000,late.time);
+    }
+    @Test public void anySignOfLifeKeepsTheWholeTime()throws Exception{
+        Probe handshake=new Probe();handshake.patience=7000;handshake.accepted=true;handshake.replyAt=10000;
+        NormalReadiness.await(handshake,12000);assertTrue(handshake.time>=10000&&handshake.time<12000);
+        Probe answer=new Probe();answer.patience=2000;answer.reply=true;
+        assertThrows(SocketTimeoutException.class,()->NormalReadiness.await(answer,12000));assertEquals(12000,answer.time);
+    }
+    @Test public void patienceMayChangeDuringTheAttempt(){
+        // The server took the empty connection late: the network is slow and the mode keeps all its time.
+        Probe slow=new Probe(){@Override public long patience(){return time<6000?7000:Long.MAX_VALUE;}};
+        assertThrows(SocketTimeoutException.class,()->NormalReadiness.await(slow,12000));assertEquals(12000,slow.time);
+        // It stayed silent for seven seconds: TCP has already had more than its last look.
+        Probe closed=new Probe(){@Override public long patience(){return time<7000?7000:2500;}};
+        assertThrows(SocketTimeoutException.class,()->NormalReadiness.await(closed,12000));assertEquals(7000,closed.time);
     }
     @Test public void nativeHandshakeMustBeUniqueValidAndFromThisStart(){
         assertTrue(NormalReadiness.freshHandshake("last_handshake_time_sec=100\n",100));

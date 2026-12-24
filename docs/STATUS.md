@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**24 December 09:20UTC — AUTO-CLOSED-NETWORKS-20261224: Auto on Android finds the working mode sooner and leaves MESH by itself, ANDROID SOURCE only.**
+Where only MESH gets through, Auto gave AWG and TCP twelve seconds each at every start and after every loss, and one
+short disturbance left a phone in MESH, the slowest mode, until the session ended. Now an empty connection to the address
+of TCP tells within seconds whether a silent mode is worth waiting for: AWG has seven seconds without a sign of life, TCP
+after a silent knock two and a half, and slow networks keep the full twelve. The phone remembers for twelve hours the
+networks where only MESH got through, as hashes made with a number of its own, and begins with MESH there. While MESH
+starts there and while any MESH session of Auto works, the real TCP engine asks one DNS question through the server beside
+it, at 20 seconds, then after 2, 5 and every 10 minutes; when it is answered, the connection goes back to TCP in a quiet
+moment, and a return in vain waits half an hour and longer. Real connection code on a computer with an imitated network:
+such a network 37 to 20 seconds the first time and 36 to 6 afterwards, a loss there 39 to 9, only UDP blocked 15 to 9, an
+open network as before, and back on TCP 3 to 17 seconds after the network opens instead of not at all. Modes chosen by
+hand, screens, reports, servers and versions are unchanged. This makes one exception from the rule of 30 September that a
+healthy path is not probed and does not migrate. Not checked on a phone.
+[Causes, figures and the changed rule](releases/2026-12-24-auto-closed-networks.ru.md).
+
 **24 December 07:55UTC — MESH-SAME-ROOM-20261224: a restarted MESH gateway goes back to its earlier shared rooms, GATEWAY SOURCE + LOCAL STAND only.**
 A phone in a network that lets only allowed sites through cannot ask the settings server where the gateway is and goes
 to the shared room it remembers. After every restart, at least one in four hours, nobody was there; the end of kept

@@ -4,6 +4,8 @@ import com.google.gson.*;
 
 final class RestrictedHealthPolicy {
     static final long MAX_SAMPLE_GAP_MS=45000;
+    /** Messengers in the background stay below it, a call or a page that is being loaded does not. */
+    static final long QUIET_BYTES_PER_SECOND=4096;
     static final class Sample {
         final String session;
         final long received,sent,at;
@@ -24,6 +26,11 @@ final class RestrictedHealthPolicy {
         previous=current;
         failures=probe||progress?0:Math.min(3,failures+1);
         return new Decision(progress,failures>=3,failures);
+    }
+    /** Whether an interruption between these two moments would have disturbed nobody. */
+    static boolean quiet(Sample before,Sample now){
+        if(before==null||now==null||!before.session.equals(now.session)||now.at<=before.at)return false;
+        return (now.received-before.received+now.sent-before.sent)*1000/(now.at-before.at)<QUIET_BYTES_PER_SECOND;
     }
     static Sample sample(String raw,long now,boolean denied){
         if(denied||raw==null||raw.length()>524288)return null;

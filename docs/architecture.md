@@ -354,10 +354,17 @@ selection remains available. Manual normal AWG/TCP factories remain unchanged.
 
 `ConnectivityOrchestrator` now implements a bounded deterministic policy: configured
 normal last-known-good/preferred → other configured normal → BOOT-1 cached recovery.
-CONNECT/RESTORING have300s deadlines, normal20s and restricted200s candidate budgets,
+CONNECT/RESTORING have300s deadlines, normal12s and restricted200s candidate budgets,
 no per-candidate retry, one automatic restoration pass per user CONNECT. Explicit
-auth/config/internal failures terminate. A healthy selected path is sticky; no faster
-path probes or seamless flow migration. Preferences contain normal transport IDs only.
+auth/config/internal failures terminate. A healthy AWG or TCP path is sticky; no faster
+path probes or seamless flow migration. MESH in Auto is the exception: where AWG and TCP
+were silent and MESH got through, it leads for the next 12 hours, and beside a MESH
+session of Auto `TcpBeside` asks one DNS question through the real TCP engine, whose
+interface leads nowhere; an answer brings the connection back to TCP in a quiet moment.
+A normal mode without a sign of life ends after 7s, TCP after an unanswered empty
+connection (`Knock`) after 2.5s. Preferences contain the last normal transport and hashes
+of the networks where only MESH worked, made with a random number of the phone.
+[Reason and measurements](releases/2026-12-24-auto-closed-networks.ru.md).
 
 `AutomaticConnection` runs under the existing ConnectionService operation owner and
 worker. `AutomaticVpnOwner` holds full IPv4/IPv6 routes in the existing TcpVpnService

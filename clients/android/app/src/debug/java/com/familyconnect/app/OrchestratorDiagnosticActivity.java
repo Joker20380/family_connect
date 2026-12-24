@@ -34,7 +34,7 @@ public final class OrchestratorDiagnosticActivity extends Activity {
                 if(getSharedPreferences("orchestrator-diagnostic",MODE_PRIVATE).getBoolean("deny_awg",false)!=(getIntent().getBooleanExtra("deny_normal",false)||getIntent().getBooleanExtra("deny_primary",false))
                     ||getSharedPreferences("orchestrator-diagnostic",MODE_PRIVATE).getBoolean("deny_wg",false)!=getIntent().getBooleanExtra("deny_normal",false)
                     ||getSharedPreferences("orchestrator-diagnostic",MODE_PRIVATE).getBoolean("deny_tcp",false)!=getIntent().getBooleanExtra("deny_normal",false))throw new IllegalStateException();
-                if(getIntent().getBooleanExtra("reset_hint",false))getSharedPreferences("connectivity",MODE_PRIVATE).edit().remove("normal_hint").apply();
+                if(getIntent().getBooleanExtra("reset_hint",false))getSharedPreferences("connectivity",MODE_PRIVATE).edit().remove("normal_hint").remove("mesh_networks").apply();
                 getSharedPreferences("connectivity",MODE_PRIVATE).edit().putString("preferred","awg").apply();
                 runOnUiThread(()->{
                     boolean opened=DiagnosticLauncher.open(new DiagnosticLauncher.Host<Intent>() {

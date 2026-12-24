@@ -12,6 +12,8 @@ final class NormalReadiness {
         boolean dns(long deadline);
         boolean handshake();
         default boolean handshakeNeedsDns(){return false;}
+        /** So long without any sign of life is enough, although the deadline is later. */
+        default long patience(){return Long.MAX_VALUE;}
         default void dnsStarted(){}
         default void dnsResult(boolean good,long duration){}
         default void accepted(long duration){}
@@ -22,7 +24,7 @@ final class NormalReadiness {
         while(probe.now()<deadline){
             if(probe.cancelled())throw new InterruptedIOException("Connection cancelled");
             if(!dnsStarted){probe.dnsStarted();dnsStarted=true;}
-            boolean dns=probe.dns(deadline);
+            boolean dns=probe.dns(Math.max(probe.now()+1,until(started,probe.patience(),deadline)));
             if(probe.cancelled())throw new InterruptedIOException("Connection cancelled");
             long observed=probe.now();if(dns&&observed<deadline&&!dnsReported){probe.dnsResult(true,observed-started);dnsReported=true;}
             if(observed>=deadline)break;
@@ -33,11 +35,13 @@ final class NormalReadiness {
             long remaining=deadline-probe.now();if(remaining<=0)break;
             if(accepted&&!reported){probe.accepted(probe.now()-started);reported=true;}
             if(dns&&accepted){if(probe.cancelled())throw new InterruptedIOException("Connection cancelled");if(probe.now()>=deadline)break;return;}
+            if(!dns&&!accepted&&probe.now()>=until(started,probe.patience(),deadline))break;
             probe.pause(Math.min(100,remaining));
         }
         if(!dnsReported)probe.dnsResult(false,probe.now()-started);
         throw new java.net.SocketTimeoutException("VPN response unavailable");
     }
+    private static long until(long started,long patience,long deadline){return patience<deadline-started?started+patience:deadline;}
     static boolean freshHandshake(String nativeConfig,long startedSeconds){
         if(nativeConfig==null||nativeConfig.length()>32768||startedSeconds<=0)return false;
         long handshake=0;int count=0;
