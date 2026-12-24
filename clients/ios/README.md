@@ -1,45 +1,102 @@
-# iOS MESH development candidate
+# Family Connect for iPhone
 
-Selected **IOS-DEVELOPMENT-HANDOFF-1**,17 November2026,0.0.1/build2 (not a public
-release). [New-stage receipt](../../docs/releases/2026-11-17-ios-development-handoff.md).
-Base [PR41 final d02fce99 acceptance](https://github.com/Joker20380/family_connect/pull/41#issuecomment-6935466490),
-merge `bda954fb27ad7115b8c373929cf3e80e84992175`; the earlier receipts below remain evidence.
+Version **0.1.0 (build 3)**, task IOS-APP-20261224: the application an owner can use, with
+activation by invitation and the MESH mode. It is a **source candidate**: built unsigned by CI,
+never installed on an iPhone, never run through a system VPN or Telemost.
+[Report in Russian: what was done, what was checked, what an installation needs](../../docs/releases/2026-12-24-ios-app.ru.md).
 
-Latest verified unsigned source `47e894163d3c6cfcb3036b74813d466d13c31313`:
-[macOS44038770792 artifact14309286227](https://github.com/Joker20380/family_connect/actions/runs/44038770792/artifacts/14309286227),
-device/simulator and nine isolated groups PASS, handles0, all208 file hashes matched.
-ZIP SHA256 `97bd109492a734f8d716bd0f0244feae855fb180990dfaad6c59d40501cc1232`.
-Source integration is still blocked by a separate mandatory Linux desktop teardown
-failure; no signed installation or device traffic is inferred. The final receipt
-below tracks the documentation checkpoint's own gates and integration decision.
+HTTP/2 and HTTP/3 are prepared in the storage and in the start request but their transport is
+not in this build; the application does not offer them (`TunnelPlan.offered`).
 
-Earlier development source `fb13d23b138ca16ce969ad24d1f3d093ba641f0a`: macOS44032183193
-and44032176415 PASS device/simulator, nine isolated groups and zero handles;
-[verified unsigned artifact](https://github.com/Joker20380/family_connect/actions/runs/44032183193/artifacts/14305768210),
-all208 file hashes matched. ZIP SHA256
-`5363ef4dd9511615bfcf4c192289cd6b9f956f97fbc0504a524bb67028feee89`.
-[Final exact-head CI and integration receipt](https://github.com/Joker20380/family_connect/pull/42#issuecomment-6940824604)
-tracks later documentation heads and ordinary merge; pending is not PASS.
-No signed installation, system VPN or provisioned Keychain sharing is claimed.
+The laboratory candidate 0.0.1 (build 2) that imported hand-made test material is replaced.
+Its receipts stay as history: [bridge](../../docs/releases/2026-11-17-ios-mesh-bridge.md),
+[development handoff](../../docs/releases/2026-11-17-ios-development-handoff.md).
 
-Selected task **IOS-MESH-BRIDGE-1**,17 November2026. This is an unsigned technical
-prototype, not a distributed VPN. [Current results](../../docs/releases/2026-11-17-ios-mesh-bridge.md).
-Qualified source `fc08a50ecec45ea94e9ab27b1a9cfe28d507dc5d`: macOS CI43991766964
-builds both targets and runs the simulator boundary suite. The receipt includes
-verified artifact hashes; it is not an installed-device or Telemost result.
+## What the owner sees
 
-## Reproduce from Linux through macOS CI
+| Screen | Content |
+| --- | --- |
+| Invitation | A field for the code `FC-XXXX-…` or the link from the invitation page, paste and «Активировать». A refusal is explained in words (wrong or used code, no connection, device clock). |
+| Main | State («Отключено», «Подключаемся…», «Подключено»), the current stage («Получаем доступ к MESH…», «Соединяемся со шлюзом MESH…», «Работаем через MESH.»), one button, the reason of the last failure, the device number, the version and «Проверить доступ устройства». |
 
-Push the branch/open its PR: `iOS MESH unsigned boundary` runs for applicable paths.
-After the workflow is on main, use `gh workflow run ios-mesh.yml --ref <branch>`
-for an explicit run. PR CI checks out the exact head, not a synthetic merge commit.
-No Apple account, device, certificate, signing key or profile is consumed.
+All wording is Russian and lives in `App/Texts.swift`. Codes come from the shared Go code and
+from the system; no sentence carries an address, a key or a system dump.
 
-Pins: macos-15 **arm64** runner, Xcode **16.4/16F6**, both iOS SDKs **18.5**,
-minimum iOS16.0, Go **1.26.1** (existing Android CI pin). The hosted image is rolling;
-actual OS/image versions are recorded, not claimed immutable. Both native targets
-are **GOOS=ios/GOARCH=arm64** with distinct clang triples `arm64-apple-ios16.0` and
-`arm64-apple-ios16.0-simulator`. Simulator: iPhone16/iOS18.5/arm64.
+What the build does **not** do: reconnect by itself, connect on demand, block traffic while
+it is off (`includeAllNetworks` and `enforceRoutes` are refused), carry UDP other than DNS,
+or carry IPv6 (IPv6 is routed into the tunnel and dropped there, so it does not go around it).
+A change of network, for example from Wi-Fi to mobile data, ends the session.
+
+## How a session is made
+
+1. **Device key.** On the first activation the application asks the Go code for a new key
+   (X25519, Ed25519 seed and WireGuard key, 96 bytes) and stores it in the Keychain group
+   shared with the packet tunnel. It is created once and never replaced (`SecureStore.create`).
+2. **Activation.** The Go code talks to the Friends service the same way the other clients do:
+   challenge, Ed25519 proof bound to the device keys, `activate`. An invitation link is
+   exchanged for its code first. The application keeps a note that this device is activated;
+   after a reinstall the Keychain still holds the key and the note is restored by a status
+   request.
+3. **Saved VPN configuration.** It holds `{version: 2, mode}` and nothing else. Keys, access
+   data and profiles stay in the Keychain. One configuration is reused; the one the laboratory
+   build left is taken over.
+4. **Start.** The packet tunnel reads the mode, builds the start request from the Keychain
+   and starts a product session (mode 3 of `fc_ios_start`). It needs nothing from the
+   application, so a start from the system settings works too.
+5. **MESH access data.** The session asks the Friends service for them through the bound
+   physical interface, checks them against the Family trust anchor (`bridge/update.pub`, a
+   copy of `clients/desktop/update.pub`; a test compares the files) and hands the new state
+   back; the tunnel stores it in the Keychain within a second. While saved data still work, a
+   new request is made at most once in five minutes; with nothing usable saved it is made at
+   once, because the owner asked to connect now.
+6. **Gateway.** `desktopmesh.Dial` and `Connection.Activate`: the code path of the Linux and
+   Windows MESH worker. Speed profile P0.
+7. **Packets.** As before: `NEPacketTunnelFlow` → gVisor channel endpoint → the patched Xray
+   packet engine → `wholedevice.Session` (IPv4 TCP and DNS).
+
+### The one-minute rule
+
+iOS ends a tunnel whose `startTunnel` has not completed after 60 seconds (iOS 16.5 and later,
+[Apple DTS](https://developer.apple.com/forums/thread/731820)); a MESH start is allowed 150.
+`PacketBridge` therefore gives the session 20 seconds (`grace`). If it came up, the tunnel is
+configured and admitted as before. If it failed, the start fails with its reason and the
+tunnel never exists. If it is still starting, the tunnel is configured and reported started
+with nothing passing: packets read before admission are dropped, not held. When the session
+is ready it is admitted (`fc_ios_commit_start`) and packets pass; if it fails, the tunnel is
+cancelled with the reason. During that time the system shows the VPN as connected; the
+application reads the stage from the tunnel once a second and says «Подключаемся…» until
+the stage is `on`.
+
+### Reasons
+
+Stages of the status record (`fc_ios_info`, read through `handleAppMessage`): `access`,
+`gateway`, `routes`, `on`, then `failed` or `stopped`. A failure keeps the first reason and a
+technical detail such as `STARTUP/STARTUP_BUDGET` without addresses or names.
+
+| Code | Meaning |
+| --- | --- |
+| -1 … -9 | The existing ABI: invalid, closed, queue full, unsupported, wait timeout, startup, transport, underlay, material. |
+| -10 | The gateway or the family refused this device. |
+| -11 | Access data could not be obtained and nothing usable is saved. |
+| -12 | Device key or profile missing, damaged or made for another device. |
+| -13 | The gateway did not answer in time. |
+| -14 | The network failed while connecting. |
+| -15 | Connected, but the check through the tunnel got no answer (reserved for HTTP modes). |
+| -16 | Access data or certificates outside their validity: the device clock. |
+| -17 | TLS trust was refused. |
+
+After the tunnel has ended the system keeps only the error; its code is one of these
+(`fetchLastDisconnectError`), and the application turns it into a sentence.
+
+## Build and checks
+
+`iOS MESH unsigned boundary` (`.github/workflows/ios-mesh.yml`) runs for changes under
+`clients/ios`, `carrier` and the packet engine. No Apple account, device, certificate,
+signing key or profile is used.
+
+Pins: macos-15 arm64 runner, Xcode **16.4 (16F6)**, both iOS SDKs **18.5**, minimum iOS 16.0,
+Go **1.26.1**. Both native targets are GOOS=ios/GOARCH=arm64 with the clang triples
+`arm64-apple-ios16.0` and `arm64-apple-ios16.0-simulator`. Simulator: iPhone 16, iOS 18.5.
 
 On the matching Mac, from a clean committed checkout:
 
@@ -49,180 +106,117 @@ python3 clients/ios/build.py --out /tmp/fc-ios-result
 python3 clients/ios/simulator.py --out /tmp/fc-ios-result
 ```
 
-Linux host-only checks: `python3 clients/ios/build.py --go /path/to/go1.26.1/bin/go --out /tmp/fc-ios-host --host-only`.
-Use fresh output directories. `project.py` generates an ordinary Xcode app/extension
-project and plists/entitlement declarations. Declarations are **not entitlement
-grants**; `CODE_SIGNING_ALLOWED=NO`. Development0.0.1/build2 is not a product version
-or catalog change. No installer is published.
+Linux, Go tests only: `python3 clients/ios/build.py --go /path/to/go1.26.1/bin/go --out /tmp/fc-ios-host --host-only`.
+Use a fresh output directory each time. `project.py` generates the Xcode project, the plists
+and the entitlement declarations; the version is `VERSION`/`BUILD` there. Declarations are
+not entitlement grants; `CODE_SIGNING_ALLOWED=NO`.
 
-Artifacts: unsigned app/embedded extension, native archives/headers, link maps,
-Mach-O platform/symbol inventories, exact package/module closure, source archives,
-original notices, toolchain/SHA manifest, logs and simulator receipt/screenshot.
-Hashes identify artifacts; procedural reproducibility is not bitwise determinism.
-Swift/C/Go tests execute in the iOS simulator app, not a macOS binary substitute.
-For runtime only, a temporary simulator copy is ad-hoc signed locally (no account
-or certificate); the device and retained simulator artifacts remain unsigned.
+What the workflow checks:
+
+- Go tests of `bridge` with the race detector, three runs, and the shared packet engine.
+- Both targets build; the linked binaries contain the session, MESH and control symbols; the
+  Mach-O platform is right; the module closure has no `sagernet/sing`.
+- The application runs in the simulator with `--self-test`: twelve groups of isolated checks
+  that cross Swift, C and Go for real (packet copy and queue, cancellation, the slow start
+  behind a configured tunnel, provider lifecycle, Keychain store with a fixture driver, the
+  start request, the control call, the application model with fixture VPN preferences).
+  They touch no VPN configuration, no Keychain and no network; zero native handles must remain.
+
+`tests/test_ios_project.py` (Linux): the project lists every Swift source once, the header
+matches the Go exports and what Swift calls, the trust anchor equals the Family one.
+
+Artifacts: unsigned application with the embedded extension, native archives, link maps,
+symbol and platform inventories, package and module closure, source archives, notices,
+toolchain and SHA manifest, logs, simulator receipt and screenshot.
 
 ## Reuse and dependency closure
 
-The existing `restrictedandroid/packet` package has no JNI dependency. Its adapter
-still calls `wholedevice.Session` via Xray `NewEndpointStack(stack.LinkEndpoint)`.
-A bounded gVisor channel endpoint replaces the OS fd. No JNI wrapper or packet
-engine is copied. Live mode calls `wholedevice.OpenProvisioned`: signed bootstrap,
-Room Broker admission, dedicated Family TLS, ReliableStream, mux/DNS and Telemost
-VP8/RTP remain unchanged. No DataChannel or HTTP-proxy fallback is introduced.
+Nothing of the transport is new. The `restrictedandroid/packet` engine has no JNI
+dependency; a bounded gVisor channel endpoint replaces the OS descriptor. The product session
+is `carrier/desktopmesh` (readiness cache, receipt, dial), the same package the desktop worker
+uses: signed bootstrap, Room Broker admission, Family TLS, ReliableStream, mux, DNS and
+Telemost VP8/RTP are unchanged. The Friends client in `bridge/friends.go` follows the wire
+format of `control/friends/access.py`; its proof is byte-equal to the carrier client's (test).
 
 Xray pin `d2758a023cd7f4174a5a5fa4ff66e487d4342ba0`; gVisor pin
-`v0.0.0-20260122175437-89a5d21be8f0`. Existing Android packet patch unchanged;
-`xray-endpoint-only.patch` adds `fc_packet_endpoint` to exclude unused dispatcher
-and platform TUN constructors, supplying the identical handler interface. Without
-this isolation the full dispatcher imports **GPL-3.0-or-later sing**. iOS's closure
-check rejects it. Android/desktop never select this tag; CI tests both tagged and
-original untagged packet engine. The selected closure retains Xray MPL-2.0, gVisor
-Apache-2.0, permissive transitives and Go runtime notices. CI supplies complete
-included dependency sources (modified Xray included), both patches and repository
-sources at the exact SHA. MPL modifications are not relicensed as proprietary.
-Pion datachannel is a WebRTC transitive, not the selected carrier mode. This is
-not re-approval of historical product distributions or provider API permission.
+`v0.0.0-20260122175437-89a5d21be8f0`. The Android packet patch is unchanged;
+`xray-endpoint-only.patch` adds the build tag `fc_packet_endpoint`, which leaves out the
+dispatcher and the platform TUN constructors. Without it the dispatcher imports
+**GPL-3.0-or-later sing**; the closure check rejects that. The closure keeps Xray MPL-2.0,
+gVisor Apache-2.0, permissive transitives and the Go runtime notices. CI archives the
+dependency sources (modified Xray included), both patches and the repository sources at the
+exact commit. MPL modifications are not relicensed.
 
-## ABI and lifecycle
+## ABI
 
-`Shared/Bridge.h`: fixed-width integers, monotonic handles, copy-in/copy-out, no
-retained Go/Swift pointer. Write copies before return; read copies into caller-owned
-1280-byte storage. Swift translates Darwin `AF_INET`/`AF_INET6` to ABI **4/6**;
-Linux AF numbers are never assumed. Existing IPv4 TCP/Family DNS policy remains;
-IPv6 explicitly rejects, unsupported UDP has no direct fallback.
+`Shared/Bridge.h`: fixed-width integers, monotonic handles, copy in and copy out, no retained
+Go or Swift pointer.
 
-Limits: MTU1280,64 input packets,64 output packets,4 handles. Input-full returns-3;
-gVisor output-full reports a short count with nil error and releases the unadmitted
-reference. This is bounded loss, not lossless backpressure. Swift arms one read at
-a time and synchronously drains each output callback, avoiding dispatch backlog.
-States1/2/3/4: starting/packet-engine-ready/failed/stopped, **not** generic CONNECTED.
-Errors: invalid-1, closed-2, full-3, unsupported-4, wait-timeout-5, startup-6,
-transport-7, underlay-8, material-validation-9. First failure survives stop; stop drains resources/removes
-handles. Cancellation unblocks startup/read. Late callbacks cannot restart a pump.
-The iOS-only stack wrapper also joins gVisor workers after close; pending Swift
-flow callbacks hold the pump weakly and path-monitor handlers are released on stop.
+| Call | Use |
+| --- | --- |
+| `fc_ios_start(config, size, mode)` | Mode 3: a product session from JSON (`transport`, `interface`, `identity`, `version`, `build`, `attempt`, optional `cached`). Unknown fields, unknown transports and mode 0 are refused. Modes 1, 2, 4 and 5 are fixtures of the isolated checks: synthetic DNS, a start that never ends, a start that takes a second, a refusal after a second. |
+| `fc_ios_state`, `_write`, `_read`, `_cancel`, `_stop`, `_commit_start`, `_handles` | As before. States 1/2/3/4: starting, packet engine ready, failed, stopped. |
+| `fc_ios_info(handle, out, capacity)` | The status record as JSON. |
+| `fc_ios_take_cache(handle, out, capacity)` | Once, the access state to store. Zero: nothing; more than the capacity: the size needed, still pending. |
+| `fc_ios_control(request, size, out, capacity)` | One question of the application, JSON in and out: `identity`, `describe` (offline), `activate`, `status`. Blocks while it talks to the Friends service; never called on the main thread. |
+| `fc_ios_control_cancel()` | Ends the control requests running now. |
 
-App-only diagnostic modes1/2 use synthetic DNS/cancelled startup. Real gVisor and
-wholedevice execute, but no Family authentication/ReliableStream/Telemost exchange
-is claimed for that fixture. Extension always selects mode0 and requires material.
-Its only packet API is public `NEPacketTunnelFlow.readPackets/writePackets`.
+Limits: MTU 1280, 64 input packets, 64 output packets, 4 handles. A full input queue returns
+-3; this is bounded loss, not backpressure. Swift arms one read at a time. The first failure
+survives stop; stop releases everything and removes the handle. Cancellation unblocks startup
+and read. Late callbacks cannot restart a pump. The first product session sets a soft Go
+memory limit of 36 MiB: the system ends a packet tunnel above about 50 MiB (iOS 15 and later,
+[Apple DTS](https://developer.apple.com/forums/thread/73148); not measured on a device).
 
 ## Underlay boundary
 
-Public `NWPathMonitor` selects Wi-Fi/cellular. Existing Go/Pion socket factories
-still pass through `underlay.New` before bind/connect. The iOS-specific hook requires
-an up non-loopback en*/pdp_ip* interface with IPv4, applies public SDK `IP_BOUND_IF`
-with setsockopt, and checks getsockopt's returned index. Invalid fd/interface,
-missing IPv4, changed index or syscall failure denies access. No unconditional
-successful protect, KVC, hidden TUN fd or private utun constructor is used.
+`NWPathMonitor` selects Wi-Fi or cellular. Every socket of the Go code still passes
+`underlay.New` before bind or connect. The iOS hook requires an up, non-loopback `en*` or
+`pdp_ip*` interface with IPv4, applies `IP_BOUND_IF` and reads the index back; anything else
+denies the socket. The resolver is the first usable IPv4 one of the physical network, read
+with `res_ninit` before the tunnel's own DNS exists (`1.1.1.1` otherwise). No private API, no
+hidden TUN descriptor.
 
-This physical-interface scoping is the concrete anti-recursion path, **not** proof
-of installed-provider routing. macOS checks real unconnected socket bind/readback;
-device routing still requires an iPhone. Path change/loss cancels, not silently
-migrates. Context cancellation and session cleanup close mux/TLS/carrier, engine
-and packet buffers; `underlay.Close` alone only forbids new sockets.
-The prototype rejects `includeAllNetworks`/`enforceRoutes`: Apple documents that
-enforced routing can supersede interface scoping. Default routes alone also do not
-override more specific/local routes or other apps' interface scoping. This is not
-a leak-proof system policy. The signed-device gate must qualify those distinctions.
+This scoping is the anti-recursion path, **not** proof of routing on an installed provider.
+With a slow start the tunnel's routes exist while the session is still connecting; its own
+sockets stay on the physical interface by the same scoping. Path change or loss cancels.
+`includeAllNetworks` and `enforceRoutes` are refused: enforced routing can supersede interface
+scoping. Default routes do not override more specific or local routes. This is not a
+leak-proof system policy.
 
-Numeric IPv4 DNS, tcp4/udp4, ip4 resolution/route discovery remain. IPv6-only,
-DNS64/NAT64 and general IPv6 Internet are unsupported, not automatically repaired
-by the bridge. No fixed NAT64 prefix synthesis. If BSD interface scoping proves
-inadequate, the public alternative is a deliberate Network.framework/NWConnection
-factory adapter plus system DNS/dual-stack, including replacement of concrete
-UDPConn assertions; never return fake protect success.
+Numeric IPv4 DNS, tcp4 and udp4 only. IPv6-only networks, DNS64 and NAT64 are unsupported.
 
-Official references: [NEPacketTunnelProvider](https://developer.apple.com/documentation/networkextension/nepackettunnelprovider),
+References: [NEPacketTunnelProvider](https://developer.apple.com/documentation/networkextension/nepackettunnelprovider),
 [routing](https://developer.apple.com/documentation/networkextension/routing-your-vpn-network-traffic),
-[NEProvider](https://developer.apple.com/documentation/networkextension/neprovider),
-[IPv6/DNS64/NAT64](https://developer.apple.com/library/archive/documentation/NetworkingInternetWeb/Conceptual/NetworkingOverview/UnderstandingandPreparingfortheIPv6Transition/UnderstandingandPreparingfortheIPv6Transition.html).
-Apple's NEProvider connection APIs recommend Network.framework; IP_BOUND_IF is
-public in SDK netinet/in.h. A successful bind is weaker than routing acceptance.
+[IPv6, DNS64 and NAT64](https://developer.apple.com/library/archive/documentation/NetworkingInternetWeb/Conceptual/NetworkingOverview/UnderstandingandPreparingfortheIPv6Transition/UnderstandingandPreparingfortheIPv6Transition.html).
 
-## Development configuration and secret handoff
+## What is stored
 
-The app now uses public NETunnelProviderManager/NETunnelProviderProtocol and
-NETunnelProviderSession. Load all **own provider** configurations, select a stable
-configuration UUID, create only when absent, save, reload, verify opaque handoff,
-then request start. Duplicate IDs fail for manual inspection, never bulk deletion.
-Repeated Connect is guarded; Disconnect invalidates an in-flight save/reload/start
-operation. NEVPNStatus notifications are the only connection-status source; a
-successful start call is not Connected. Disconnection errors use public
-fetchLastDisconnectError, preserving native NSError codes without raw material.
-External Settings can race app operations:
-this is not a system-wide transaction or instant revocation mechanism.
+| Where | What |
+| --- | --- |
+| Keychain group `$(AppIdentifierPrefix)<bundle>.materials`, shared by the application and the packet tunnel | `device-identity` (96 bytes, created once), `mesh-access` (the signed access state, written by the tunnel), `http2-profile` and `http3-profile` (unused in this build). |
+| Saved VPN configuration | `version` and `mode`. |
+| Application defaults | The chosen mode and the number of the activated device. |
 
-Import one UTF-8 JSON object (maximum96KiB), version1, with `profile` and `directory`
-as base64 of the existing JSON formats and a numeric IPv4 `resolver` ending `:53`.
-No sample real profile is shipped. Existing Family TLS certificate/key/CA/CRL
-signature, validity, identity/family/role/revision checks are reused offline and on
-live startup; bootstrap directory family/gateway/expiry/parser checks also apply.
-The directory is a seed locator, not an independently signed object. The importer
-does not establish that a supplied self-signed CA belongs to the owner: authenticate
-the agreed test material out of band. Live admission and peer authentication remain
-mandatory; local validation does not establish fresh server revocation state.
+Keychain items are `AfterFirstUnlockThisDeviceOnly` and not synchronized: the tunnel can start
+in the background after the first unlock, and nothing moves to another device through a
+backup. Before the first unlock after a reboot the start fails with a sentence saying so. An
+unsigned build has no Keychain group and says so on the invitation screen. Swift, JSON and Go
+can leave copies in memory; erasure of every copy is not claimed.
 
-The linked bundle is a single immutable Keychain generic-password item. App and
-extension use `$(AppIdentifierPrefix)<app-bundle-id>.materials`; never the special
-`com.apple.managed.vpn.shared`. Provider preferences contain **only** version,
-configurationID and materialReference UUID. No UserDefaults/preferences/profile
-fallback. On each launch the extension reads and validates the item, then gives a
-copied in-memory snapshot to Go. Missing/revoked/corrupt/inaccessible items fail
-closed without their contents in errors. Material is never a launch option.
+## Development signing and installation — owner's Mac only
 
-Accessibility is **AfterFirstUnlockThisDeviceOnly**, nonsynchronizable: background
-use after first unlock is possible; before first unlock after reboot it fails
-explicitly. This trades unlocked-only confidentiality for background extension
-availability; not a promise that a provisioned extension can access the item.
-No migration to another device through backups. Swift/Data/JSON/Go APIs can leave
-copies in memory; guaranteed erasure of all copies is **not claimed**. The source
-file selected by the owner also remains theirs to manage outside the repository.
+CI stays without an account and without secrets. What an installation needs:
 
-Replacement imports a new reference; it never edits a live session's snapshot.
-Disconnect all own sessions and wait for system inactive status before selecting
-replacement/save or revoking/deleting old references. A referenced tombstone or
-missing item makes future starts fail. Existing VPN configurations are not deleted.
-Settings/another process may race this local guard; stop and verify the physical
-session before destructive material operations. Retained memory is not remotely
-revoked by deleting an item.
+- A **paid Apple Developer Program team**: the Network Extension entitlement is not part of
+  free provisioning on iOS ([Apple DTS](https://developer.apple.com/forums/thread/825136)).
+- A Mac with an Xcode that supports the phone's iOS. Xcode 16.4 with SDK 18.5 is what CI
+  qualifies; a newer pairing needs its own build and launch check.
+- App ID `<bundle>` and `<bundle>.tunnel`, both with Network Extension (packet tunnel) and
+  Keychain sharing, two development profiles for the same team and the registered device.
 
-Startup admission linearizes at native `CommitStart`, **after** network settings
-completion, serialized with native Cancel/first-error. Worker snapshots cannot
-authorize startup. Errors after admission are runtime failures, not a retroactive
-startup result. Provider generation ownership joins the worker and clears bridge,
-monitor, interface and callbacks before reporting cleanup. Late old callbacks are
-ignored. An outstanding setTunnelNetworkSettings operation prevents another run
-on that owner until its callback arrives; public API has no cancellation handle.
-Stop still frees native handles without waiting forever on that callback. A fresh
-path has a new10s eligibility deadline (separate from unchanged180s native startup
-budget). The shared paired-DNS positive fixture now has a declared3s rather than
-1s completion budget with exact payload/count assertions and timing diagnostics.
-The local-write fixture isolates its peer's idle timer at1s; sender150ms deadline,
-500ms assertion and cancellation budgets are unchanged. See retained failures and
-reasoning in the new-stage receipt. No transport runtime changed. Reuse on one provider object is
-isolated robustness coverage, **not** a claim about Apple's instance reuse policy.
-
-Official references: [manager](https://developer.apple.com/documentation/networkextension/netunnelprovidermanager),
-[Keychain sharing](https://developer.apple.com/documentation/security/sharing-access-to-keychain-items-among-a-collection-of-apps),
-[AfterFirstUnlockThisDeviceOnly](https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly).
-
-## Development signing and installation — owner Mac only
-
-Unsigned CI remains account/secret-free. First verify the **actual phone model and
-iOS build** are supported by the chosen Xcode/device support. Xcode16.4/SDK18.5 CI
-does not prove debugging support for every newer iPhone/iOS. A newer Xcode pairing
-needs its own build/launch acceptance; do not disable version checks in unsigned CI.
-
-On an authorized Mac, use a clean exact-source checkout and matching verified
-unsigned output. Register app ID `<bundle>` and extension ID `<bundle>.tunnel`,
-enable Network Extension packet-tunnel and Keychain sharing for both, obtain two
-**development** profiles for the same App ID prefix/Team and registered device.
-Install those profiles and the Apple Development identity in the local Xcode/login
-Keychain using Apple's UI. Keep certificates/keys/profiles outside Git and CI; no
-passwords or private material in chat. Entitlement declarations do not grant access.
+Keep certificates, keys and profiles outside Git and CI; no passwords or private material in
+chat. From a clean checkout of the exact commit and its verified unsigned output:
 
 ```sh
 export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
@@ -234,43 +228,31 @@ xcrun devicectl device install app --device "$TEST_DEVICE_ID" \
   /private/tmp/fc-ios-development/products/FamilyConnect.app
 ```
 
-The helper verifies source/hash provenance, Team, app IDs, actual App ID prefixes,
-development/device/expiry/NE/Keychain grants; it generates manual signing settings,
-builds app+extension, verifies codesign and the shared signed group. It reads local
-profiles without printing their contents; Xcode logs must remain local and be
-reviewed before sharing. Development Mode/device trust and a supported host/phone
-pair are required. Installation command is explicit, not performed by the helper.
+The helper checks source and hash provenance, team, App IDs and prefixes, the development,
+device, expiry, Network Extension and Keychain grants, builds and verifies the signature and
+the shared group. The installation command is explicit, not run by the helper.
+
+Distribution beyond registered devices is a separate decision and is not prepared here:
+uploads to App Store Connect must be built with Xcode 26 and the iOS 26 SDK or later
+([Apple, 28 April 2026](https://developer.apple.com/news/upcoming-requirements/?id=04282026a)),
+VPN applications may be offered only by developers enrolled as an organization and must show
+what data they collect before use (App Review Guideline 5.4), and the application has no icon.
 
 ## First signed-iPhone acceptance (NOT_RUN)
 
-Developer Program Network Extension capability for both app IDs, development
-signing/provisioning, registered iPhone and operator consent; disposable agreed
-test Family identity/admission/directory material, not production identity. First
-test denied permission/save/reload and repeated app open/Connect/Disconnect; verify
-only one own system configuration. Separately prove extension launch and shared
-Keychain access, first-unlock behavior, missing/revoked/corrupt item rejection.
+1. Record the phone model and iOS build, the Xcode, the team and the profiles. Install. Deny
+   and then allow the VPN configuration prompt; reopen the application; check that there is
+   one own configuration; press «Отменить подключение» during a start.
+2. Activation with a real invitation on the phone; relaunch; reboot and start before the first
+   unlock (expected refusal) and after it; reinstall and see the activation restored.
+3. On controlled IPv4 Wi-Fi, one bounded real MESH start for a device the gateway admits.
+   Note how long it takes and whether it crossed the one-minute rule; compare the system
+   state, the stages in the application and the gateway's own observation. Then a device
+   without MESH access: the refusal sentence.
+4. Captured traffic: no signalling, DNS, ICE, STUN, TURN or media of the session inside the
+   tunnel; TCP and DNS pass; other UDP and IPv6 do not leave around the tunnel. Stop frees
+   resources and restores ordinary routing. Memory of the extension during a session.
+5. Bounded restart, background, sleep and Wi-Fi to cellular change (expected: the session
+   ends with the network sentence).
 
-Verify real extension launch/memory budget, packet families, IPv4/IPv6/default/DNS
-routes, absence of signaling/DNS/ICE/STUN/TURN/media from captured tunnel traffic,
-trust/CRL/expiry rejection, TCP/DNS and UDP/IPv6 containment, cancel/stop/restart,
-process death, sleep and Wi-Fi/cellular changes. `cancelTunnelWithError` can restore
-ordinary OS routing; no always-on/kill-switch claim. Simulator is not physical VPN proof.
-
-Bounded first trial, separately authorized by the owner:
-1. Record phone model/iOS build, compatible Xcode, Team/capability grants and local
-   development provisioning. Install; deny/allow VPN consent, reopen app, check
-   unique own configuration and Disconnect during startup.
-2. Confirm extension launch and shared Keychain with missing/revoked/expired
-   **synthetic** items (expected failures), reboot-before-unlock denial and
-   after-unlock accessibility. Do not inject a fixture as a successful VPN.
-3. On controlled IPv4 Wi-Fi with disposable authorized test identity/directory,
-   allow one bounded **real MESH/Telemost** startup. Live MESH admission precedes
-   network settings, so successful system startup and route checks cannot be
-   performed as if this were a transport-free phase. Correlate system status,
-   extension lifecycle and gateway-side test observations; never log identities.
-4. Separately measure captured packets, external underlay sockets, DNS/ICE/STUN/
-   TURN/media recursion, TCP/DNS success and disallowed UDP/IPv6 containment; stop
-   immediately on loop/leak/error. Check Stop frees resources and ordinary OS
-   routing restoration. Then bounded restart/background/path-change/memory tests.
-5. Only after these gates select a whitelist-network trial. IPv6-only/NAT64 and
-   enforced routes remain unsupported; no includeAllNetworks/enforceRoutes policy.
+No always-on or kill-switch claim follows from any of this. The simulator is not a VPN proof.

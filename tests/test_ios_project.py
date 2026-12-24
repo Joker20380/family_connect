@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 import plistlib
 import pytest
+import re
 import sys
 import datetime
 import copy
@@ -32,6 +33,39 @@ def test_ios_project_has_real_native_extension_and_unsigned_targets(tmp_path):
         info = plistlib.loads((tmp_path / (name+'.plist')).read_bytes())
         assert info['FCKeychainGroup'] == entitlement['keychain-access-groups'][0]
         assert info['FCTunnelBundleID'] == 'org.familyconnect.mesh.lab.tunnel'
+        assert (info['CFBundleShortVersionString'], info['CFBundleVersion']) == (PROJECT.VERSION, PROJECT.BUILD)
+        assert re.fullmatch(r'[0-9]{1,4}(\.[0-9]{1,4}){1,3}', PROJECT.VERSION) and int(PROJECT.BUILD) > 0
+    assert plistlib.loads((tmp_path / 'FamilyConnect.plist').read_bytes())['CFBundleDisplayName'] == 'Family Connect'
+
+
+def test_ios_project_compiles_every_swift_source_once(tmp_path):
+    source = ROOT / 'clients/ios'
+    project = PROJECT.generate(source, tmp_path, tmp_path / 'native', tmp_path / 'notices')
+    text = (project / 'project.pbxproj').read_text()
+    listed = set(re.findall(r'"path" = "(' + re.escape(str(source)) + r'/[^"]+\.swift)"', text))
+    present = {str(path) for folder in ('App', 'Shared', 'Extension') for path in (source / folder).glob('*.swift')}
+    assert listed == present
+    # Shared sources are compiled into both targets, the others into one.
+    for path in present:
+        expected = 2 if '/Shared/' in path else 1
+        reference = re.search(r'"([0-9A-F]{24})" = \{\n"isa" = "PBXFileReference";\n"path" = "' + re.escape(path) + '"', text).group(1)
+        assert text.count('"fileRef" = "' + reference + '"') == expected
+
+
+def test_swift_header_matches_the_go_exports():
+    exported = set(re.findall(r'^//export (fc_ios_\w+)$', (ROOT / 'clients/ios/native/main.go').read_text(), re.M))
+    declared = set(re.findall(r'\b(fc_ios_\w+)\(', (ROOT / 'clients/ios/Shared/Bridge.h').read_text()))
+    assert exported == declared and 'fc_ios_control' in exported
+    called = set()
+    for folder in ('App', 'Shared', 'Extension'):
+        for path in (ROOT / 'clients/ios' / folder).glob('*.swift'):
+            called |= set(re.findall(r'\b(fc_ios_\w+)\(', path.read_text()))
+    assert called == exported
+
+
+def test_ios_trust_anchor_is_the_family_one():
+    anchor = (ROOT / 'clients/ios/bridge/update.pub').read_bytes()
+    assert anchor == (ROOT / 'clients/desktop/update.pub').read_bytes() == (ROOT / 'clients/windows/update.pub').read_bytes()
 
 
 def test_ios_project_generation_is_stable(tmp_path):

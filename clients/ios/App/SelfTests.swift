@@ -27,8 +27,8 @@ final class FixtureFlow: PacketFlow {
 }
 
 enum SelfTests {
-    static func require(_ condition: @autoclosure () -> Bool, _ name: String) throws {
-        if !condition() { throw NSError(domain: "isolated.\(name)", code: 1) }
+    static func require(_ condition: @autoclosure () throws -> Bool, _ name: String) throws {
+        if !(try condition()) { throw NSError(domain: "isolated.\(name)", code: 1) }
     }
     static func wait(_ semaphore: DispatchSemaphore) throws {
         try require(semaphore.wait(timeout: .now() + 4) == .success, "bounded-wait")
@@ -59,13 +59,8 @@ enum SelfTests {
         pending.cancel()
         pending.stop()
         try require(pending.state == -2, "removed-handle")
-        let denied = try NativeSession(config: Data("{}".utf8))
-        defer { denied.stop() }
-        let deadline = Date().addingTimeInterval(3)
-        while denied.state == 1 && Date() < deadline { Thread.sleep(forTimeInterval: 0.005) }
-        try require(denied.state == -8, "no-fake-underlay-ready")
-        denied.stop()
-        try require(denied.state == -8, "terminal-error-after-release")
+        do { _ = try NativeSession(mode: 0); throw NSError(domain: "isolated.unknown-mode", code: 1) }
+        catch let error as BridgeFailure { try require(error.code == -1, "unknown-mode-rejected") }
         for _ in 0..<8 {
             let native = try NativeSession(mode: 1)
             defer { native.stop() }
@@ -165,6 +160,51 @@ enum SelfTests {
         try require(fc_ios_handles() == 0, "native-end-cleanup")
     }
 
+    /// The system allows a start one minute. A slower session continues behind a tunnel
+    /// that is already configured and carries nothing until the session is ready.
+    static func slowStart() throws {
+        let flow = FixtureFlow()
+        let native = try NativeSession(mode: 4)
+        let bridge = PacketBridge(native: native, grace: 0.05)
+        let started = DispatchSemaphore(value: 0), stopped = DispatchSemaphore(value: 0), failed = DispatchSemaphore(value: 0)
+        var startupError: Error?
+        var stateAtStart: Int32 = 0
+        bridge.start(flow: flow, configure: { $0(nil) }, completion: { startupError = $0; stateAtStart = native.state; started.signal() },
+                     failed: { _ in failed.signal() })
+        try wait(started)
+        try require(startupError == nil && stateAtStart == 1, "tunnel-configured-before-slow-session")
+        var deadline = Date().addingTimeInterval(0.5)
+        while !flow.deliver(packet()) && Date() < deadline { Thread.sleep(forTimeInterval: 0.005) }
+        try require(native.state == 1 && flow.written.wait(timeout: .now() + 0.1) == .timedOut, "early-packet-gets-no-answer")
+        try ready(native)
+        deadline = Date().addingTimeInterval(3)
+        var answered = false
+        while !answered && Date() < deadline {
+            if flow.deliver(packet()) { answered = flow.written.wait(timeout: .now() + 1) == .success }
+            else { Thread.sleep(forTimeInterval: 0.005) }
+        }
+        try require(answered, "packets-pass-after-admission")
+        Thread.sleep(forTimeInterval: 0.1)
+        try require(flow.received.count == 1, "early-packet-was-not-held")
+        guard let record = native.info().flatMap({ String(data: $0, encoding: .utf8) }) else { throw NSError(domain: "isolated.slow-info", code: 1) }
+        try require(record.contains(#""stage":"on""#), "slow-session-reports-on")
+        bridge.stop { stopped.signal() }; try wait(stopped)
+        try require(failed.wait(timeout: .now() + 0.05) == .timedOut, "slow-start-is-not-a-failure")
+
+        // A slow start that ends in a refusal, and one that never ends.
+        for (mode, limit, code) in [(Int32(5), 180.0, Int32(-13)), (Int32(2), 0.3, Int32(-5))] {
+            let refused = try NativeSession(mode: mode)
+            let late = PacketBridge(native: refused, grace: 0.05, limit: limit)
+            var startup: Error?, reason: Error?
+            late.start(flow: FixtureFlow(), configure: { $0(nil) }, completion: { startup = $0; started.signal() }, failed: { reason = $0; failed.signal() })
+            try wait(started); try wait(failed)
+            try require(startup == nil && (reason as? BridgeFailure)?.code == code, "late-failure-keeps-its-reason")
+            late.stop { stopped.signal() }; try wait(stopped)
+            try require(started.wait(timeout: .now() + 0.05) == .timedOut && failed.wait(timeout: .now() + 0.05) == .timedOut, "late-failure-reported-once")
+        }
+        try require(fc_ios_handles() == 0, "slow-start-cleanup")
+    }
+
     static func run() -> [String: Any] {
         var completed: [String] = []
         do {
@@ -173,10 +213,13 @@ enum SelfTests {
             try cancelConfiguration(); completed.append("cancel-config-late-completion")
             try writeFailure(); completed.append("write-error-propagation")
             try nativeEndsDuringConfiguration(); completed.append("native-end-during-configure")
+            try slowStart(); completed.append("slow-start-behind-configured-tunnel")
             try DevelopmentTests.startup(); completed.append("stale-worker-control-config-error")
             try DevelopmentTests.provider(); completed.append("provider-generation-cleanup-settings-lease")
-            try DevelopmentTests.material(); completed.append("keychain-wrapper-handoff-model")
-            try DevelopmentTests.manager(); completed.append("VPN-preferences-session-model")
+            try ProductTests.store(); completed.append("keychain-store-device-key-never-replaced")
+            try ProductTests.request(); completed.append("mode-only-preferences-session-request")
+            try ProductTests.native(); completed.append("control-and-product-start-Swift-C-Go-offline")
+            try ProductTests.model(); completed.append("activation-VPN-preferences-status-model")
             try require(fc_ios_handles() == 0, "handle-release")
             return ["passed": true, "checks": completed, "handles": fc_ios_handles(), "scope": "isolated-not-system-TUN-or-Telemost"]
         } catch {
