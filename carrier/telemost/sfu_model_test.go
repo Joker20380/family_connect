@@ -64,6 +64,7 @@ type mediaServer struct {
 	packets  chan []byte
 	done     <-chan struct{}
 	deadline time.Time
+	seen     func(*rtp.Packet) // what the service itself can read
 }
 
 type mediaArrival struct {
@@ -228,6 +229,9 @@ func (server *mediaServer) depart() {
 
 func (server *mediaServer) WriteRTP(header *rtp.Header, payload []byte) (int, error) {
 	packet := (&rtp.Packet{Header: *header, Payload: payload}).Clone()
+	if server.seen != nil {
+		server.seen(packet)
+	}
 	select {
 	case server.ingress <- mediaArrival{time.Now().Add(server.uplink), packet}:
 		return header.MarshalSize() + len(payload), nil
@@ -263,9 +267,17 @@ func (server *mediaServer) Read(buffer []byte) (int, interceptor.Attributes, err
 // second side joins later, so that the two keepalive timers are not in phase.
 func mediaPair(test testing.TB, ctx context.Context, path mediaPath, phase time.Duration) (*Session, *Session, *mediaServer, *mediaServer) {
 	test.Helper()
+	return mediaPairOf(test, ctx, path, phase, [2]Config{}, [2]func(*rtp.Packet){})
+}
+
+// mediaPairOf connects two sessions that may differ. The service reads every
+// packet of a session with the function of the same index.
+func mediaPairOf(test testing.TB, ctx context.Context, path mediaPath, phase time.Duration, configs [2]Config, seen [2]func(*rtp.Packet)) (*Session, *Session, *mediaServer, *mediaServer) {
+	test.Helper()
 	sessions, servers := make([]*Session, 2), make([]*mediaServer, 2)
-	for index := range sessions {
-		session, err := New(ctx, Config{RoomURL: "local-test"})
+	for index, config := range configs {
+		config.RoomURL = "local-test"
+		session, err := New(ctx, config)
 		if err != nil {
 			test.Fatal(err)
 		}
@@ -275,6 +287,7 @@ func mediaPair(test testing.TB, ctx context.Context, path mediaPath, phase time.
 			test.Fatal(err)
 		}
 		server := newMediaServer(ctx, path)
+		server.seen = seen[index]
 		boundary, _ := (&boundaryFactory{trace: sessiontrace.New("", nil), writes: &session.rtpWrites}).NewInterceptor("")
 		writer := boundary.BindLocalStream(&interceptor.StreamInfo{MimeType: webrtc.MimeTypeVP8}, interceptor.RTPWriterFunc(func(header *rtp.Header, payload []byte, _ interceptor.Attributes) (int, error) {
 			return server.WriteRTP(header, payload)

@@ -3,6 +3,8 @@ package telemost
 import (
 	"bytes"
 	"encoding/binary"
+
+	"github.com/Joker20380/family_connect/carrier/veil"
 	"github.com/pion/webrtc/v4"
 )
 
@@ -29,15 +31,15 @@ func encodeVP8DataFrame(fragment []byte) []byte {
 	return out
 }
 
-// decodeVP8Frame returns the carried fragment for a data frame, or (nil, false)
-// for keepalive frames and unrecognised payloads.
+// decodeVP8Frame returns the carried fragment for a data frame, sealed or not,
+// or (nil, false) for keepalive frames and unrecognised payloads.
 func decodeVP8Frame(frame []byte) ([]byte, bool) {
 	if len(frame) < 1 {
 		return nil, false
 	}
 	switch frame[0] {
 	case vp8Interframe[0]:
-		if len(frame) < len(vp8Interframe)+fragmentHeaderLen || len(frame) > len(vp8Interframe)+fragmentHeaderLen+maxFragmentPayload || !bytes.HasPrefix(frame, vp8Interframe) {
+		if len(frame) < len(vp8Interframe)+fragmentHeaderLen || len(frame) > len(vp8Interframe)+fragmentHeaderLen+maxFragmentPayload+veil.Overhead || !bytes.HasPrefix(frame, vp8Interframe) {
 			return nil, false
 		}
 		return frame[len(vp8Interframe):], true
@@ -65,11 +67,12 @@ func requestsKeyframe(compound []byte) bool {
 	return false
 }
 
-// newVP8Track creates the local VP8 track published by the carrier.
+// newVP8Track creates the local VP8 track published by the carrier. The service
+// reads its names, so they are as random as those of any other camera.
 func newVP8Track() (*webrtc.TrackLocalStaticSample, error) {
 	return webrtc.NewTrackLocalStaticSample(
 		webrtc.RTPCodecCapability{MimeType: webrtc.MimeTypeVP8, ClockRate: 90000},
-		"fc-vp8-"+newUUID(),
-		"fc-"+newUUID(),
+		newUUID(),
+		newUUID(),
 	)
 }

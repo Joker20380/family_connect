@@ -97,6 +97,11 @@ func Open(parent context.Context, locator, anchor []byte, gateway string, connec
 		diagnostic.Failure(ErrRejected)
 		return nil, ErrRejected
 	}
+	server, err := certificate(address.ServerCertificate)
+	if err != nil {
+		diagnostic.Failure(ErrRejected)
+		return nil, ErrRejected
+	}
 	diagnostic.Stage("LOCATOR", true)
 	deadline := time.Now().Add(Timeout)
 	if expires := time.Unix(address.ExpiresAt, 0); expires.Before(deadline) {
@@ -104,7 +109,7 @@ func Open(parent context.Context, locator, anchor []byte, gateway string, connec
 	}
 	ctx, cancel := context.WithDeadline(parent, deadline)
 	diagnostic.Stage("CARRIER_OPEN", false)
-	carrier, err := connect(ctx, ctx, roombroker.Room{JoinURL: address.Room})
+	carrier, err := connect(ctx, ctx, roombroker.Room{JoinURL: address.Room, Secret: roomSecret(server.Raw)})
 	if err != nil || carrier == nil {
 		if err == nil {
 			err = ErrUnavailable

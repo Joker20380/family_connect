@@ -267,7 +267,7 @@ def test_automatic_cached_path_has_no_fake_control_failure_request():
     cached = (ROOT / 'carrier/wholedevice/session.go').read_text().split('func OpenCached(', 1)[1]
     assert 'BootstrapDirectory(' not in cached
     assert cached.index('cache.Load(time.Now())') < cached.index('bootstrap.Recover(')
-    assert 'descriptor.JoinURL' in cached and 'roombroker.BindClient' in cached
+    assert 'descriptor.Room()' in cached and 'roombroker.BindClient' in cached
 
 
 def test_debug_fault_controls_are_not_release_entry_points():

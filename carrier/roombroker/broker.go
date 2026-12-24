@@ -5,9 +5,11 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
-	"github.com/Joker20380/family_connect/carrier/sessiontrace"
 	"sync"
 	"time"
+
+	"github.com/Joker20380/family_connect/carrier/sessiontrace"
+	"github.com/Joker20380/family_connect/carrier/veil"
 )
 
 type State string
@@ -37,6 +39,33 @@ type Descriptor struct {
 	SetupID   string    `json:"setup_id"`
 	JoinURL   string    `json:"join_url"`
 	ExpiresAt time.Time `json:"expires_at"`
+	// Veiled is set by a device that got the descriptor under the veil, so
+	// that both ends know what the other can do in the dedicated room.
+	Veiled bool `json:"-"`
+}
+
+// Room is the dedicated room as the device joins it.
+func (descriptor Descriptor) Room() Room {
+	return dedicatedRoom(Room{JoinURL: descriptor.JoinURL}, descriptor.SetupID, descriptor.Veiled)
+}
+
+// dedicatedRoom adds the secret that the setup id is: only the two ends of the
+// protected exchange have ever seen it.
+func dedicatedRoom(room Room, setupID string, veiled bool) Room {
+	if veiled {
+		room.Secret = veil.Secret("dedicated", setupID)
+	}
+	return room
+}
+
+type veiledKey struct{}
+
+// WithVeil marks a setup whose device understands the veil.
+func WithVeil(ctx context.Context) context.Context { return context.WithValue(ctx, veiledKey{}, true) }
+
+func veiled(ctx context.Context) bool {
+	marked, _ := ctx.Value(veiledKey{}).(bool)
+	return marked
 }
 
 func (Descriptor) String() string   { return "[ephemeral descriptor redacted]" }
@@ -358,7 +387,7 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 	broker.transition(current, Created)
 	broker.transition(current, GatewayJoining)
 	ready, cancel := context.WithTimeout(current.ctx, broker.limits.Ready)
-	gateway, err := broker.gateway.Start(current.ctx, ready, room, id, current.identity)
+	gateway, err := broker.gateway.Start(current.ctx, ready, dedicatedRoom(room, id, veiled(ctx)), id, current.identity)
 	readyErr := ready.Err()
 	cancel()
 	if err != nil || readyErr != nil || gateway == nil {
@@ -387,7 +416,7 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 	current.state = Ready
 	broker.emit(current, Ready, "")
 	current.deadline = time.Now().Add(broker.limits.Unused)
-	descriptor := Descriptor{"telemost-webrtc", id, room.JoinURL, current.deadline}
+	descriptor := Descriptor{Transport: "telemost-webrtc", SetupID: id, JoinURL: room.JoinURL, ExpiresAt: current.deadline}
 	current.state = ClientIssued
 	broker.emit(current, ClientIssued, "")
 	broker.unlock()

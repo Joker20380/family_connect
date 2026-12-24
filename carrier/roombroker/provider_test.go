@@ -109,7 +109,7 @@ func TestJoinURLAndRedaction(t *testing.T) {
 			t.Fatal("bad URL accepted")
 		}
 	}
-	room := Room{"private-id", "https://telemost.yandex.ru/j/secret"}
+	room := Room{ID: "private-id", JoinURL: "https://telemost.yandex.ru/j/secret", Secret: "private-secret"}
 	descriptor := Descriptor{JoinURL: room.JoinURL}
 	if strings.Contains(fmt.Sprintf("%v %+v %#v %v %#v", room, room, room, descriptor, descriptor), "secret") {
 		t.Fatal("format leaked room")

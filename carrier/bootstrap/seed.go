@@ -10,9 +10,13 @@ import (
 	"github.com/Joker20380/family_connect/carrier/familysession"
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 	"github.com/Joker20380/family_connect/carrier/telemost"
+	"github.com/Joker20380/family_connect/carrier/veil"
 )
 
 type SeedConnector func(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error)
+
+// seedSecret is known to the gateway and to every device it has admitted.
+func seedSecret(family, gateway string) string { return veil.Secret("seed", family, gateway) }
 
 type SeedManager struct {
 	mu               sync.Mutex
@@ -28,7 +32,7 @@ type SeedManager struct {
 }
 
 func TelemostSeed(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
-	carrier, err := telemost.New(lifetime, telemost.Config{RoomURL: room.JoinURL, DisplayName: "Family bootstrap gateway", Mode: telemost.ModeVP8, MaxVideoTracks: 4})
+	carrier, err := telemost.New(lifetime, telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Bilingual: true, Mode: telemost.ModeVP8, MaxVideoTracks: 4})
 	if err != nil {
 		return nil, roombroker.Code("seed_configuration")
 	}
@@ -67,6 +71,7 @@ func (manager *SeedManager) Run(ctx context.Context, provider roombroker.RoomPro
 	lifetime, stop := manager.withLifetime(ctx, ttl)
 	defer stop()
 	ready, cancel := context.WithTimeout(lifetime, ConnectTimeout)
+	room.Secret = seedSecret(family, gateway)
 	carrier, err := connect(lifetime, ready, room)
 	readyErr := ready.Err()
 	cancel()

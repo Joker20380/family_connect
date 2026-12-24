@@ -19,6 +19,18 @@ never started: GitHub had no macOS runner. NOT run anywhere: a signed build, an 
 Friends service, a gateway, Telemost, extension memory. No server, catalog, public file or other client changed.
 [Report, checks, limits and what an installation needs](releases/2026-12-24-ios-app.ru.md) · [Build, signing and acceptance](../clients/ios/README.md).
 
+**23 December 23:50UTC — MESH-PRIVACY-20261223: the conference service can no longer read whose call it is, SOURCE + LOCAL STAND only.**
+The content of MESH was always inside TLS, but participants were called "Family …", tracks began with
+`fc-` and every packet opened with `FCB1` or `FRS1`. Now each participant is «Гость», the names of tracks
+are random and everything we send is sealed once more with a key of the room (AES-128-GCM, secrets that
+only the two ends know). Shared rooms take both formats, so old and new versions still meet: all four pairs
+and three phones at once connect on a local copy of Telemost, and between new versions the copy read nothing
+about Family Connect. A new application with an old gateway needs about three seconds more. Still visible:
+addresses, time, number of participants, volume and that the video is no picture. Access checks, TLS,
+certificates, deadlines, speed and versions are unchanged. Servers first, then the application. Not checked
+with the real Telemost or a phone.
+[What is visible, compatibility and rollout](releases/2026-12-23-mesh-privacy.ru.md).
+
 **23 December 23:05 UTC — WIN-HTTP-MESH-20261223: Windows 0.2.17 with HTTP/2, HTTP/3 and MESH is MERGED to main; not built from main, signed or released.**
 Owner accepted PR 56 (head `18f25d28`) and approved publication to all Windows users on 24 December. Code review found
 eight reliability faults in the new modes: six fixed in source, two kept open on purpose (replacing an unreadable

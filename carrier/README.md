@@ -23,6 +23,11 @@ renaming it or its event IDs is not necessary for this product change.
   are untrusted; room secrecy is not authorization. Provider credentials remain
   server-side. Destination HTTPS still validates independently. Renaming neither
   grants access nor changes certificate validity or entitlement.
+- **What the provider sees:** addresses, time, participants, volume and that the
+  video is no picture. Names are neutral and everything we send is sealed once more
+  with a key of the room ([`veil`](veil/veil.go)), so our headers and the opening
+  of the TLS session are not readable. Rooms shared with older versions still
+  accept their open format. [Details](../docs/releases/2026-12-23-mesh-privacy.ru.md).
 - **Lifecycle:** ordinary activation retains Device Identity; existing readiness
   fetch/cache validates material; bootstrap obtains the dedicated descriptor;
   the existing Android connection service owns VPN/session setup and cleanup.

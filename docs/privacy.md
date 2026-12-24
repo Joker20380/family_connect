@@ -70,6 +70,13 @@ A VPN gateway terminates the tunnel. It can observe destination metadata, timing
 traffic volumes; end-to-end application encryption such as HTTPS remains important.
 The project makes no anonymity, traffic-correlation resistance or zero-logging promise.
 
+MESH travels through a conference service (currently Yandex Telemost). The service sees the
+addresses of the phone and the gateway, the time, the number of participants and the volume, and
+can notice that the video is no picture. It cannot read what is sent. Versions with the
+[23 December change](releases/2026-12-23-mesh-privacy.ru.md) on both ends also hide that the call
+belongs to Family Connect: names are neutral and our service data is encrypted too. Older versions
+show participant names with "Family" and recognizable packet marks.
+
 The owner's local panel also keeps anonymous connection totals: city, network provider,
 connection type, server and number of connections. The city is approximate and comes from the
 address of an AWG or TCP connection through the local DB-IP Lite database. This does not depend on

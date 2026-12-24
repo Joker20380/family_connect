@@ -397,7 +397,7 @@ func openDirectoryWithTransport(ctx context.Context, raw []byte, directory boots
 	if transport == nil {
 		carrier, err = connectTelemost(ctx, connect, descriptor, network)
 	} else {
-		carrier, err = transport.Dedicated(ctx, connect, roombroker.Room{JoinURL: descriptor.JoinURL})
+		carrier, err = transport.Dedicated(ctx, connect, descriptor.Room())
 	}
 	if err != nil || carrier == nil {
 		if carrier != nil {
@@ -477,7 +477,8 @@ func openDirectoryWithTransport(ctx context.Context, raw []byte, directory boots
 }
 
 func connectTelemost(ctx, ready context.Context, descriptor roombroker.Descriptor, network *underlay.Network) (roombroker.GatewayCarrier, error) {
-	carrier, err := telemost.NewOwned(ctx, telemost.Config{RoomURL: descriptor.JoinURL, DisplayName: "Family restricted device", Mode: telemost.ModeVP8, Underlay: network})
+	room := descriptor.Room()
+	carrier, err := telemost.NewOwned(ctx, telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Mode: telemost.ModeVP8, Underlay: network})
 	if err != nil {
 		startupdiag.Failure(ctx, "DEDICATED_CREATE", err)
 		return nil, err
