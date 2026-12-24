@@ -237,6 +237,45 @@ def test_mac_build_refuses_the_modules_the_iphone_refuses(monkeypatch):
         assert re.search(r'^func ' + name + r'\(', ''.join(path.read_text() for path in (IOS / 'bridge').glob('*_test.go')), re.M), name
 
 
+def test_source_archive_names_the_sources_of_each_system(monkeypatch, tmp_path):
+    """The archive of our own sources is asked from Git by path, for the iPhone and for the Mac."""
+    build = load_build(monkeypatch)
+    dependency = tmp_path / 'dependency'
+    (dependency / 'inner').mkdir(parents=True)
+    (dependency / 'LICENSE').write_text('licence of the dependency\n')
+    (dependency / 'inner/code.go').write_text('package inner\n')
+    goroot = tmp_path / 'goroot'
+    goroot.mkdir()
+    (goroot / 'LICENSE').write_text('licence of Go\n')
+    commands = []
+
+    def capture(*args, **kwargs):
+        if args[1:] == ('env', 'GOROOT'):
+            return str(goroot)
+        assert args[1] == 'list' and '-m' in args and args[-1] == 'example.org/dependency'
+        return '{"Path": "example.org/dependency", "Version": "v1.2.3", "Sum": "h1:sum", "Dir": "%s"}' % dependency
+    monkeypatch.setattr(build.ios, 'linked', lambda *args: (['example.org/dependency/inner'], ['example.org/dependency', '']))
+    monkeypatch.setattr(build.ios, 'capture', capture)
+    monkeypatch.setattr(build.ios, 'run', lambda *args, **kwargs: commands.append((tuple(map(str, args)), kwargs)))
+    own = ('carrier', 'pilot/android-restricted', 'LICENSE')
+    for name, extra, family in (('phone', {}, ('clients/ios',)),
+                                ('mac', dict(family=('clients/ios', 'clients/macos', 'clients/assets/macos-door.png')),
+                                 ('clients/ios', 'clients/macos', 'clients/assets/macos-door.png'))):
+        output = tmp_path / name
+        output.mkdir()
+        commands.clear()
+        notices = build.ios.closure('go', Path('ios.mod'), {}, output, **extra)
+        (arguments, options), = commands
+        assert arguments == ('git', 'archive', '--format=tar.gz', '-o', str(output / 'family-sources.tar.gz'), 'HEAD') + family + own
+        assert options == dict(cwd=ROOT) and all((ROOT / path).exists() for path in family + own)
+        assert (notices / 'example.org_dependency/LICENSE').read_text() == 'licence of the dependency\n'
+        assert (notices / 'Go-LICENSE').exists() and (notices / 'Xray-modifications.patch').exists()
+        with build.ios.tarfile.open(output / 'dependency-sources.tar.gz') as bundle:
+            assert 'example.org/dependency/inner/code.go' in bundle.getnames()
+    # What the Mac build asks for is what this test asked for.
+    assert "family=('clients/ios', 'clients/macos', 'clients/assets/macos-door.png'))" in (MAC / 'build.py').read_text()
+
+
 def test_mac_icon_is_a_picture_of_the_door_mark_for_the_build():
     picture = (ROOT / 'clients/assets/macos-door.png').read_bytes()
     # A PNG of 1024 by 1024 points with transparency, which the tools of macOS reduce.

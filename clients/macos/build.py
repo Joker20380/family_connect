@@ -156,7 +156,7 @@ def build(args):
             libraries.append(library)
             manifest['targets'].append(dict(sdk='macosx', sdk_version=SDK, target=triple, goos='darwin', goarch=goarch, signing='unsigned'))
         run('xcrun', 'lipo', '-create', *libraries, '-output', destination / 'libFamilyMesh.a')
-        notices = ios.closure(go, module, environment, output, 'darwin', 'arm64', sources=('clients/ios', 'clients/macos', 'clients/assets/macos-door.png'))
+        notices = ios.closure(go, module, environment, output, 'darwin', 'arm64', family=('clients/ios', 'clients/macos', 'clients/assets/macos-door.png'))
         project_dir = workspace / 'project'
         project_dir.mkdir()
         generated = project.generate(IOS, project_dir, destination, notices, platform='macos', icon=icon(workspace))

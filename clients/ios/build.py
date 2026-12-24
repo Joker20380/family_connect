@@ -73,7 +73,7 @@ def linked(go, module, environment, goos='ios', goarch='arm64'):
     return packages, modules
 
 
-def closure(go, module, environment, output, goos='ios', goarch='arm64', sources=('clients/ios',)):
+def closure(go, module, environment, output, goos='ios', goarch='arm64', family=('clients/ios',)):
     packages, modules = linked(go, module, environment, goos, goarch)
     records = []
     notices = output / 'notices'
@@ -106,7 +106,7 @@ def closure(go, module, environment, output, goos='ios', goarch='arm64', sources
     shutil.copytree(ROOT / 'carrier/licenses', notices / 'carrier', dirs_exist_ok=True)
     (output / 'closure.json').write_text(json.dumps(dict(packages=packages, modules=records), indent=2)+'\n')
     run('git', 'archive', '--format=tar.gz', '-o', output / 'family-sources.tar.gz', 'HEAD',
-        *sources, 'carrier', 'pilot/android-restricted', 'LICENSE', cwd=ROOT)
+        *family, 'carrier', 'pilot/android-restricted', 'LICENSE', cwd=ROOT)
     return notices
 
 
