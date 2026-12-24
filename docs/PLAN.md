@@ -119,6 +119,10 @@ Gate: forward resume accepted, notifications complete: PASS. Each laptop reboot 
 `ha02-forward-20261224-boot02`. Open, not selected: stopped capture with empty markers, marker growth, mailbox TasksMax.
 [Record](releases/2026-12-23-owner-support-boot-resume.md).
 
+**TRANSPORT-SELF-RECOVERY-20261224 — SOURCE_READY, NOT INSTALLED.** Next, with the owner's approval: `--check` on NL1 and NL2,
+install the timer there (never on RU), observe one healthy hour. Alerts to a phone are a separate optional step.
+[Guide](operators/vpn-recovery-and-monitoring.ru.md).
+
 **OWNER-SUCCESSOR-20261224 — INSTALLED, deadline 25 December 14:29:59UTC.** Gate PASS on both NLs. Remaining: observe a
 scheduled renewal; another finite successor before the deadline or the owner's permanent custody decision; AWG/TCP
 returning by themselves after a paid-watch stall, and its cause with the hosting provider. [Record](releases/2026-12-24-owner-successor-3.md).
