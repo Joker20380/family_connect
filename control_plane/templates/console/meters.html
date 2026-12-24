@@ -1,0 +1,1 @@
+<dl class="meters">{% for meter in meters %}<div><dt>{{ meter.name }}</dt><dd>{% include 'console/scale.html' with scale=meter css=meter.css only %}<span class="n">{{ meter.text }}</span></dd></div>{% empty %}<div><dt>Нагрузка</dt><dd><span class="n">нет данных</span></dd></div>{% endfor %}</dl>

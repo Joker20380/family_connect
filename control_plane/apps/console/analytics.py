@@ -5,13 +5,14 @@ from datetime import timedelta
 from django.core.cache import cache
 from django.db import connection
 from django.db.models import Count, Max, Sum
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_safe
 
 from .collector import ACTIVE_SOURCES, SOURCES
 from .models import (ActivitySnapshot, DeviceLabel, InventorySnapshot, MeasurementSnapshot, RegionSample,
     TechnicalMetadata)
+from .names import PLATFORMS, SERVERS, city, country
 from .views import staff
 
 TRANSPORTS = ('AWG', 'TCP', 'MESH')
@@ -24,6 +25,7 @@ RADIO_LABELS = {'LTE_4G': '4G / LTE', 'UNKNOWN': 'Не определено'}
 ERROR_LABELS = {'NONE': 'Без ошибок', 'CANCELLED': 'Отменено пользователем', 'AUTH': 'Авторизация', 'READINESS': 'Не готов к передаче',
     'NETWORK': 'Сеть', 'TIMEOUT': 'Время ожидания', 'TRANSPORT': 'Транспорт', 'PERMISSION': 'Нет разрешения', 'UNKNOWN': 'Неизвестно'}
 WEEKDAYS = ('Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс')
+BUSIEST = ('в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу', 'в субботу', 'в воскресенье')
 BLANK = 'Не определено'
 
 
@@ -60,10 +62,10 @@ def presence(now):
             active = [entry for entry in measured.devices if (entry['last_handshake'] or 0) >= edge]
             counts['AWG'] = len(active)
             people += [dict(pseudonym=entry['pseudonym'], label=labels.get(entry['pseudonym'], 'Устройство ' + entry['pseudonym'][:10]),
-                server=SOURCES[source]['label'], transport='AWG', age=int(now.timestamp() - entry['last_handshake'])) for entry in active]
+                server=SERVERS[source], transport='AWG', age=int(now.timestamp() - entry['last_handshake'])) for entry in active]
         if fresh(activity):
             counts['TCP'], counts['MESH'] = activity.tcp_clients, activity.mesh_active
-        rows.append(dict(source=source, label=SOURCES[source]['label'], address=SOURCES[source]['host'],
+        rows.append(dict(source=source, label=SERVERS[source], address=SOURCES[source]['host'],
             counts=[dict(name=name, value=counts[name], key=name.lower()) for name in TRANSPORTS],
             total=sum(value for value in counts.values() if value is not None) if any(value is not None for value in counts.values()) else None,
             fresh=fresh(server), observed=server.observed_at if server else None, activity=activity,
@@ -72,14 +74,6 @@ def presence(now):
     totals = [dict(name=name, key=name.lower(), value=sum(count['value'] for count in known if count['name'] == name)
         if any(count['name'] == name for count in known) else None) for name in TRANSPORTS]
     return dict(nodes=rows, people=people, totals=totals, partial=any(row['value'] is None for row in totals), total=sum(count['value'] for count in known) if known else None)
-
-
-def meter(name, value, detail='', warn=75, bad=90):
-    return dict(name=name, value=value, detail=detail,
-        # Ten blocks, a started one is lit: the same scale as the server list of the application.
-        blocks=[dict(x=index * 20, on=value is not None and value > index * 10) for index in range(10)],
-        state='unknown' if value is None else 'bad' if value >= bad else 'warn' if value >= warn else 'good',
-        word='нет данных' if value is None else 'критично' if value >= bad else 'высоко' if value >= warn else 'норма')
 
 
 def server_load(snapshot, measured):
@@ -94,11 +88,8 @@ def server_load(snapshot, measured):
             if 0 < seconds <= FRESH and total > 0:
                 cpu = max(0, min(100, 100 * (1 - (measured.node['cpu_idle'] - previous.node['cpu_idle']) / total)))
                 rx, tx = (max(0, measured.node[name] - previous.node[name]) / seconds for name in ('rx', 'tx'))
-    cores = measured.node['cpu_count'] if measured and measured.node else None
-    return dict(meters=[meter('Процессор', cpu, f'{cores} ядра' if cores else ''),
-        meter('Память', server.memory_used_percent), meter('Диск', server.disk_used_percent, warn=80)],
-        rx=rx, tx=tx, load=server.load_1m, uptime=None if server.uptime_seconds is None else f'{server.uptime_seconds // 86400} дн.' if server.uptime_seconds >= 86400
-        else f'{server.uptime_seconds // 3600} ч')
+    return dict(meters=[dict(name=name, value=value) for name, value in (
+        ('Процессор', cpu), ('Память', server.memory_used_percent), ('Диск', server.disk_used_percent))], rx=rx, tx=tx)
 
 
 def connection_history(now, period):
@@ -151,10 +142,10 @@ def node_history(now, period):
     for row in rows:
         points[row['bucket']]['cpu:' + row['source']] = float(row['cpu'])
         points[row['bucket']]['speed:' + row['source']] = float(row['speed'])
-        volume[SOURCES.get(row['source'], {'label': row['source']})['label']] += int(row['rx'] + row['tx'])
+        volume[SERVERS.get(row['source'], row['source'])] += int(row['rx'] + row['tx'])
     ordered = [dict(points[key], at=key) for key in sorted(points)]
     graph = lambda title, unit, prefix: dict(title=title, unit=unit, gap=bucket * 2, points=ordered,
-        series=[dict(key=prefix + source, label=SOURCES[source]['label']) for source in ACTIVE_SOURCES])
+        series=[dict(key=prefix + source, label=SERVERS[source]) for source in ACTIVE_SOURCES])
     return graph('Процессор серверов', '%', 'cpu:'), graph('Скорость на сетевом интерфейсе', 'Б/с', 'speed:'), volume
 
 
@@ -169,10 +160,10 @@ def regions(now, period):
                 .values('source', 'transport', 'country', 'region', 'city', 'organization')
                 .annotate(total=Sum('clients'), peak=Max('clients'), last=Max('observed_at'))):
         average = row['total'] / max(1, passes.get(row['source'], 1))
-        place = ', '.join(part for part in (row['city'], row['country']) if part)
+        place = ', '.join(part for part in (city(row['city']), None if row['city'] and row['country'] == 'RU' else country(row['country'])) if part)
         cities[place] += average
         providers[row['organization']] += average
-        countries[row['country']] += average
+        countries[country(row['country'])] += average
         entry = table[place or BLANK, row['region'], row['organization'] or BLANK]
         entry[row['transport']] += average
         entry['peak'] = max(entry['peak'], row['peak'])
@@ -208,7 +199,8 @@ def reported(now):
         pairs[operator, kind, session.get('preference') or BLANK][error] += 1
     rows = [dict(operator=key[0], network=key[1], mode=key[2], devices=sum(errors.values()),
                  errors=', '.join(f'{name}: {value}' for name, value in errors.most_common())) for key, errors in pairs.items()]
-    return dict({name: bars(counter.items(), 8, devices) for name, counter in groups.items()},
+    failures = [(name, value) for name, value in groups['error'].items() if name != ERROR_LABELS['NONE']]
+    return dict({name: bars(counter.items(), 8, devices) for name, counter in groups.items()}, failures=bars(failures, 6, devices),
         devices=devices, rows=sorted(rows, key=lambda row: (-row['devices'], row['operator'])))
 
 
@@ -225,10 +217,17 @@ def heatmap(now):
         GROUP BY 1, 2''', handshake=HANDSHAKE, since=now - timedelta(days=28))
     values = {(row['day'], row['hour']): float(row['active']) for row in rows}
     top = max(values.values(), default=0)
-    return dict(top=top, hours=[dict(value=hour, x=34 + hour * 25) for hour in range(0, 24, 3)], days=[dict(name=name, y=20 + index * 25, cells=[
-        dict(x=34 + hour * 25, hour=hour, value=values.get((index + 1, hour)),
+    peak = max(values, key=values.get, default=None)
+    return dict(top=top, peak=peak and f'{BUSIEST[peak[0] - 1]} около {peak[1]:02}:00', days=[dict(name=name, cells=[
+        dict(x=hour * 40, hour=hour, value=values.get((index + 1, hour)),
              level='none' if (index + 1, hour) not in values else min(5, int(6 * values[index + 1, hour] / top)) if top else 0)
         for hour in range(24)]) for index, name in enumerate(WEEKDAYS)])
+
+
+def shares(history):
+    """How the average number of simultaneous connections divides between the transports."""
+    values = {name: [point[name.lower()] for point in history['points'] if point.get(name.lower()) is not None] for name in TRANSPORTS}
+    return bars([(name, sum(rows) / len(rows)) for name, rows in values.items() if rows])
 
 
 def device_traffic(now, period):
@@ -262,7 +261,8 @@ def versions(now):
         recent['Ни разу' if age is None else 'За сутки' if age <= 86400 else 'За неделю' if age <= 604800
                else 'За месяц' if age <= 2592000 else 'Раньше'] += 1
         if age is not None and age <= 2592000:
-            known[str(entry.version_code or BLANK)] += 1
+            name, platform = entry.metadata.get('app_version'), PLATFORMS.get((entry.metadata.get('platform') or '').casefold())
+            known[', '.join(filter(None, (name, platform))) if name else f'Сборка {entry.version_code}' if entry.version_code else BLANK] += 1
     order = ('За сутки', 'За неделю', 'За месяц', 'Раньше', 'Ни разу')
     top = max(recent.values(), default=1)
     return dict(versions=bars(known.items()), total=sum(recent.values()), recent=[dict(label=name, value=recent[name],
@@ -276,7 +276,7 @@ def availability(now, period):
           percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_ms) FILTER (WHERE outcome = 'reachable') AS delay
         FROM console_networkprobe WHERE observed_at BETWEEN %(since)s AND %(now)s GROUP BY source''',
         since=now - timedelta(seconds=PERIODS[period][1]), now=now)}
-    return [dict(rows[source], label=SOURCES[source]['label'], percent=100 * rows[source]['good'] / rows[source]['total'])
+    return [dict(rows[source], label=SERVERS[source], percent=100 * rows[source]['good'] / rows[source]['total'])
             for source in ACTIVE_SOURCES if source in rows]
 
 
@@ -288,25 +288,24 @@ def cached(name, seconds, build):
     return value
 
 
-@staff('view_inventorysnapshot')
-@require_safe
-def live(request):
-    now = timezone.now()
-    current = presence(now)
-    recent = [row for row in RegionSample.objects.filter(observed_at__gte=now - timedelta(seconds=FRESH)).order_by('-observed_at')]
+def places(now):
+    """Where the current connections come from. The same city on two servers is one row."""
+    recent = list(RegionSample.objects.filter(observed_at__gte=now - timedelta(seconds=FRESH)).order_by('-observed_at'))
     newest = {}
     for row in recent:
         newest.setdefault(row.source, row.observed_at)
-    # The same city on two servers is one row.
     merged = Counter()
     for row in recent:
         if row.observed_at == newest[row.source]:
             merged[row.city, row.country, row.region, row.organization, row.transport] += row.clients
-    places = [dict(zip(('city', 'country', 'region', 'organization', 'transport'), key), clients=value)
-              for key, value in merged.most_common()]
-    graphs = cached('live', 60, lambda: [connection_history(now, '24h'), *node_history(now, '24h')[:2]])
-    return render(request, 'console/live.html', dict(section='live', production_page=True, observed_now=now, live=current,
-        places=places, graphs=graphs, sources=SOURCES))
+    return [dict(zip(('city', 'country', 'region', 'organization', 'transport'), key), clients=value) for key, value in merged.most_common()]
+
+
+@staff('view_inventorysnapshot')
+@require_safe
+def live(request):
+    """The former page of its own is a part of the overview now."""
+    return redirect('console:dashboard')
 
 
 @staff('view_inventorysnapshot')
@@ -318,7 +317,8 @@ def analysis(request):
     def build():
         cpu, speed, volume = node_history(now, period)
         traffic, active = device_traffic(now, period)
-        return dict(graphs=[connection_history(now, period), cpu, speed], volume=bars(volume.items()), traffic=traffic,
+        connections = connection_history(now, period)
+        return dict(graphs=[connections, cpu, speed], shares=shares(connections), volume=bars(volume.items()), traffic=traffic,
             active=active, availability=availability(now, period), regions=regions(now, period), built=now)
     data = cached(period, 300, build)
     return render(request, 'console/analytics.html', dict(data, section='analytics', production_page=True, observed_now=now,

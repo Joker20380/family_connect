@@ -1,5 +1,12 @@
 # Текущее состояние / Current state
 
+**24 December 21:05 UTC — PANEL-REDESIGN-20261224: the operator panel is rebuilt after the approved mock-up, SOURCE only, NOT installed.**
+Six sections instead of nine: overview with a list of things to do, devices with a card beside the list, servers, one inbox for
+the application and Telegram, analytics, one log. Every earlier address and every technical detail is kept; no migration, no new
+collector, no change of access. Fixed on the way: an announcement with line breaks was refused by the form. Checked on
+PostgreSQL and in Chromium from 320 to 1440 px with made-up data; not on the working database, Safari or a real phone.
+The laptop still runs the panel of TELEGRAM-SUPPORT-20261224. [Record, installation, rollback](releases/2026-12-24-panel-redesign.md).
+
 **24 December 20:12 UTC — TELEGRAM-SUPPORT-20261224: support bot @connectfamily_bot INSTALLED on the owner laptop.**
 People write to the bot, the owner answers in the panel under `/messages/`; checked both ways on the real Telegram. The panel
 was replaced for it, 5 seconds away; the previous container is kept stopped. The laptop must be on: Telegram keeps new
@@ -11,8 +18,9 @@ panel image and the bot. [Record and rollback](releases/2026-12-24-telegram-supp
 An employee of the project approved the mock-up and asked for the page itself. Plain files without a build, libraries or
 requests to other hosts; it offers the same four files as the invitation page, and `tests/test_site.py` holds the two
 together. Chromium at 1440, 1100, 760, 390 and 360 px matches the mock-up; every control pressed. Not checked: Safari,
-Firefox, a real phone, the download addresses themselves (closed from the development network). It lives on GitHub Pages,
-which is on since 24 December; each change goes out only by hand with `Publish website`. Support: `@connectfamily_bot`.
+Firefox, a real phone, the download addresses themselves (closed from the development network). **Published 20:30 UTC** at
+https://joker20380.github.io/family_connect/ (GitHub Pages, run 51661881820); the published copy has not been compared with
+`site/` yet. Each change goes out only by hand with `Publish website`. Support: `@connectfamily_bot`.
 [Page and guide](../site/README.md).
 
 **24 December 17:28UTC — MESH-GATEWAY-MAIN-20261224: NL2 runs the MESH gateway built from `main`; NL1 not yet.**

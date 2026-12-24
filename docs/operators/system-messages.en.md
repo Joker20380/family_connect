@@ -6,7 +6,8 @@ Enabled on the working panel11 November2026. Open
 reading and publication; existing superusers have both. No ordinary account gains
 permissions automatically and no phone identity is copied.
 
-Open `/system-messages/`, compose a title/body, choose platforms/type/lifetime, then
+Open `/system-messages/` (in the panel with six sections: «Сообщения» → «Объявления», the form is already open; «Проверить и
+отправить» only previews, «Да, отправить» publishes), compose a title/body, choose platforms/type/lifetime, then
 preview. Preview saves an immutable request but does not send it. Explicitly confirm
 the **public audience** before queueing. This is a public feed, not an owner-only
 test message or a private support conversation. Never include personal data/secrets.

@@ -4,8 +4,10 @@ from . import observability
 from . import objects
 from . import support
 from . import analytics
+from . import journal
 from . import system_messages
 from . import telegram
+from . import threads
 
 app_name = 'console'
 urlpatterns = [
@@ -15,6 +17,7 @@ urlpatterns = [
     path('system-messages/<uuid:ident>/', system_messages.detail, name='system_message'),
     path('system-messages/<uuid:ident>/send/', system_messages.send, name='system_message_send'),
     path('messages/', support.inbox, name='support_inbox'),
+    path('messages/settle/', threads.settle, name='support_settle'),
     path('messages/telegram/<int:pk>/', telegram.history, name='telegram_history'),
     path('messages/telegram/<int:pk>/alerts/', telegram.alerts, name='telegram_alerts'),
     path('messages/telegram/<int:pk>/send/', telegram.send, name='telegram_send'),
@@ -25,11 +28,12 @@ urlpatterns = [
     path('observability/', observability.overview, name='observability'),
     path('inventory/', objects.devices, name='inventory'),
     path('inventory/<str:pseudonym>/', objects.device, name='inventory_device'),
+    path('inventory/<str:pseudonym>/name/', objects.rename, name='device_rename'),
     path('live/', analytics.live, name='live'),
     path('analytics/', analytics.analysis, name='analysis'),
     path('servers/', objects.servers, name='servers'),
     path('servers/<str:source>/', objects.server, name='server'),
-    path('events/', objects.events, name='events'),
+    path('events/', journal.index, name='events'),
     path('telemetry.json', observability.telemetry_json, name='telemetry'),
     path('devices/<str:device>/telemetry/', observability.device_telemetry, name='device_telemetry'),
     path('stop/', observability.stop_screen, name='stop'),

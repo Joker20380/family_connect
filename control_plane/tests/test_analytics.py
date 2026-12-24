@@ -6,16 +6,11 @@ from django.db import DatabaseError, transaction
 from django.utils import timezone
 import pytest
 
-from apps.console import activity, activity_collector, analytics, inventory, measurements
+from apps.console import activity, activity_collector, analytics, inventory, measurements, panel
 from apps.console.inventory import SnapshotError
 from apps.console.models import ActivitySnapshot, RegionSample
 from tests.test_objects import metrics
 from tests.test_observability import snapshot
-
-
-@pytest.fixture(autouse=True)
-def fresh_cache():
-    cache.clear()
 
 
 def sample(source='nl-amsterdam-1', at=None, **changes):
@@ -71,9 +66,15 @@ def test_old_city_totals_expire(db):
     assert RegionSample.objects.count() == 1 and ActivitySnapshot.objects.count() == 2
 
 
-def test_live_page_counts_and_unknown_is_not_zero(console, client):
+def test_old_live_address_leads_to_the_overview(console, client):
     client.force_login(console)
-    page = client.get('/live/')
+    answer = client.get('/live/')
+    assert answer.status_code == 302 and answer['Location'] == '/'
+
+
+def test_overview_counts_and_unknown_is_not_zero(console, client):
+    client.force_login(console)
+    page = client.get('/')
     assert page.status_code == 200 and page.context['live']['total'] is None
     cache.clear()
     data = snapshot(); data['source'] = 'nl-amsterdam-1'; data['registry_status'] = 'not_collected'; data['devices'] = []
@@ -83,16 +84,16 @@ def test_live_page_counts_and_unknown_is_not_zero(console, client):
     value['devices'].append(dict(value['devices'][0], pseudonym='c' * 64, last_handshake=value['observed_at'] - 600))
     measurements.ingest(value, value['source'])
     activity.ingest(sample())
-    page = client.get('/live/')
+    page = client.get('/')
     assert {row['name']: row['value'] for row in page.context['live']['totals']} == dict(AWG=1, TCP=2, MESH=3)
     assert page.context['live']['total'] == 6 and len(page.context['live']['people']) == 1
-    assert 'Vladikavkaz' in page.content.decode()
+    assert 'Владикавказ' in page.content.decode()
 
 
 def test_stale_counts_are_not_shown_as_online(console, client):
     activity.ingest(sample(at=timezone.now() - timedelta(minutes=10)))
     client.force_login(console)
-    page = client.get('/live/')
+    page = client.get('/')
     assert page.context['live']['total'] is None and not page.context['places']
 
 
@@ -130,7 +131,7 @@ def test_bars_fold_the_tail():
 def test_missing_transport_marks_the_total_as_partial(console, client):
     activity.ingest(sample())
     client.force_login(console)
-    page = client.get('/live/')
+    page = client.get('/')
     assert page.context['live']['total'] == 5 and page.context['live']['partial'] is True
     assert 'Неполно' in page.content.decode()
 
@@ -139,10 +140,11 @@ def test_one_city_on_two_servers_is_one_row(console, client):
     for source in ('nl-amsterdam-1', 'nl-amsterdam-2'):
         activity.ingest(sample(source))
     client.force_login(console)
-    places = client.get('/live/').context['places']
+    places = client.get('/').context['places']
     assert len(places) == 1 and places[0]['clients'] == 4
 
 
-def test_load_scale_lights_started_blocks():
-    lit = lambda value: sum(block['on'] for block in analytics.meter('Диск', value)['blocks'])
-    assert [lit(value) for value in (None, 0, 24, 58, 100)] == [0, 0, 3, 6, 10]
+def test_load_scale_lights_its_share_of_marks():
+    lit = lambda share: panel.ticks(share)['on'].count('M')
+    assert [lit(share) for share in (None, 0, .01, .24, .5, 1)] == [0, 0, 1, 5, 10, 20]
+    assert all(panel.ticks(share)['on'].count('M') + panel.ticks(share)['rest'].count('M') == 20 for share in (None, .3, 1))

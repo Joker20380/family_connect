@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST, require_safe
 
+from . import threads
 from .models import AuditRecord, TelegramBot, TelegramChat, TelegramMessage
 from .views import staff
 
@@ -33,11 +34,11 @@ def overview():
                 alive=bool(bot and bot.seen_at and timezone.now() - bot.seen_at < timedelta(minutes=2)))
 
 
-def conversation(request, chat, *, error=None, token=None, text=''):
+def conversation(request, chat, *, error=None, token=None, text='', auto=False):
     if token is None:
         token = signing.dumps(dict(chat=chat.pk, actor=request.user.pk, id=uuid.uuid4().hex), salt='telegram-send')
-    return render(request, 'console/telegram_conversation.html', dict(
-        production_page=True, section='messages', chat=chat, error=error, token=token, text=text,
+    return render(request, 'console/messages.html', dict(threads.frame(request, timezone.now(), key=str(chat.pk)),
+        production_page=True, section='messages', talk='telegram', auto=auto, chat=chat, error=error, token=token, text=text,
         records=reversed(chat.messages.select_related('created_by').order_by('-created_at')[:500])),
         status=400 if error else 200)
 

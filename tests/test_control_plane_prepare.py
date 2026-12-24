@@ -29,7 +29,8 @@ def test_context_contains_fleet_runtime_without_private_state_or_binaries():
         'fleet/inventory/deployable-gateway-v2.json', 'fleet/templates/firewall.nft.in',
         'fleet/templates/forwarding.conf', 'fleet/templates/configuration.schema.json',
         'fleet/requirements.lock', 'fleet/operator_probe.patch',
-        'control_plane/apps/console/server_inventory.py'} <= names
+        'control_plane/apps/console/server_inventory.py', 'control_plane/static/console/fonts/roboto-latin-400.woff2',
+        'control_plane/static/console/fonts/roboto-LICENSE.txt'} <= names
     assert all('.local' not in name.split('/') and 'state-client-build' not in name.split('/')
         and '.env' not in name.split('/') and not name.endswith(('.key', '.db', '.sqlite3', '.deb')) for name in names)
     assert all(path.is_file() for path in prepare_local.source_paths())
