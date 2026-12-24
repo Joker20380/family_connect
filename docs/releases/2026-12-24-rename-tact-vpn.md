@@ -17,7 +17,8 @@ word of the employee; the rest is SOURCE only: nothing is built or installed.
 
 - The mark: the door of EXIT gives way to a hexagon of six beats, one of them amber, with the letter T, chosen by the
   employee. The source is `res/drawable/ic_brand.xml`; `scripts/generate_*_icon.py` draw the pictures from its copy
-  `clients/assets/linux-door.xml`. Names of the picture files are kept. The iPhone application has no icon yet.
+  `clients/assets/linux-door.xml`. Names of the picture files are kept. The iPhone
+  application has no icon yet. The large mark beside the questions on the website was missed in #88 and replaced later.
 
 ## Kept on purpose
 
