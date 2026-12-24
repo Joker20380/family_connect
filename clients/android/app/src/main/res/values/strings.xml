@@ -55,7 +55,7 @@
     <string name="subscription_event_grace">Grace period confirmed by the service. Renewal is required.</string>
     <string name="subscription_event_expire">The service confirmed that access has ended. Renewal is required.</string>
     <string name="subscription_event_revoke">The service confirmed that access has been revoked.</string>
-    <string name="tagline">Connectivity for your family</string>
+    <string name="tagline">High-speed connection</string>
     <string name="off">VPN is off</string><string name="on">Tunnel is on</string>
     <string name="connecting">Connecting…</string><string name="connect">Connect</string><string name="disconnect">Disconnect</string>
     <string name="import_profile">Add device profile</string><string name="profile_ready">Device profile saved</string>
