@@ -16,7 +16,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             lifecycle.start(flow: packetFlow, watcher: SystemPathWatcher(), makeNative: { interface in
                 let request = try SessionRequest.make(plan: plan, interface: interface, store: store, version: version, build: build,
                                                       attempt: max(1, Int64(Date().timeIntervalSince1970)))
-                let native = try NativeSession(config: request, mode: 3)
+                let native = try NativeSession(config: request, mode: SessionRequest.productMode)
                 native.cacheSink = { state in try? store.write(.meshAccess, state) }
                 return native
             }, configure: { [weak self] done in

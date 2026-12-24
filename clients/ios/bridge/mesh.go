@@ -46,10 +46,13 @@ var startVersion = regexp.MustCompile(`^[0-9]{1,4}(?:\.[0-9]{1,4}){1,3}$`)
 // 96-byte device key from the Keychain; Cached is the readiness state saved by an
 // earlier session, if any. Profile and Spare belong to the HTTP transports. The
 // resolver is never taken from the request: the native layer reads it from the system.
+// Desktop is not taken from it either: the native layer sets it for a session on a
+// computer, which the packet tunnel asks for with its own start mode.
 type Start struct {
 	Transport string `json:"transport"`
 	Interface string `json:"interface"`
 	Resolver  string `json:"-"`
+	Desktop   bool   `json:"-"`
 	Identity  []byte `json:"identity"`
 	Cached    []byte `json:"cached"`
 	Profile   []byte `json:"profile"`
@@ -57,6 +60,15 @@ type Start struct {
 	Version   string `json:"version"`
 	Build     int64  `json:"build"`
 	Attempt   int64  `json:"attempt"`
+}
+
+// appVersion is the version the MESH access service is told, with the system the
+// application runs on.
+func (start *Start) appVersion() string {
+	if start.Desktop {
+		return start.Version + "-macos"
+	}
+	return start.Version + "-ios"
 }
 
 func (start *Start) Erase() {
@@ -299,7 +311,7 @@ func meshOpener(start Start, report *Report, environment meshEnvironment) Opener
 		report.source(string(source))
 		var receipt *desktopmesh.ReadinessReceipt
 		if source == desktopmesh.ReadinessFresh && result == desktopmesh.ReadinessReady {
-			if value, err := cache.Receipt(attempt, environment.now(), "import", start.Version+"-ios", start.Build); err == nil {
+			if value, err := cache.Receipt(attempt, environment.now(), "import", start.appVersion(), start.Build); err == nil {
 				receipt = &value
 			}
 		}

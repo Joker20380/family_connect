@@ -498,6 +498,7 @@ type lab struct {
 	trust    []byte
 	timing   httpTiming
 	memory   httpMemory
+	streams  int
 	event    func(string)
 	protects atomic.Int32
 	deny     atomic.Bool
@@ -533,8 +534,9 @@ func trusting(authority []byte) func(*HTTPProfile) *internet.MemoryStreamConfig 
 }
 
 func (lab *lab) environment() httpEnvironment {
-	return httpEnvironment{settings: trusting(lab.trust), now: time.Now, timing: lab.timing, memory: lab.memory, resolvers: [2]string{"1.1.1.1", "9.9.9.9"},
-		endpoint: profileEndpoint, bind: func(string) (func(int) bool, error) { return lab.protect, nil }}
+	return httpEnvironment{settings: trusting(lab.trust), now: time.Now, timing: lab.timing, memory: lab.memory, streams: lab.streams,
+		resolvers: [2]string{"1.1.1.1", "9.9.9.9"}, endpoint: profileEndpoint,
+		bind: func(string) (func(int) bool, error) { return lab.protect, nil }}
 }
 
 func (lab *lab) protect(int) bool {

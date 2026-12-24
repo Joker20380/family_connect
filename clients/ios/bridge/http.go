@@ -63,6 +63,13 @@ var liveHTTPTiming = httpTiming{connect: 10 * time.Second, open: 12 * time.Secon
 // connection, and the packet tunnel has about 50 MiB for everything.
 const httpStreams = 64
 
+// httpDesktopStreams is the bound on a computer. macOS gives a packet tunnel no
+// memory limit, and a computer keeps more connections open than a phone: a browser
+// alone may hold more than 64, and the 65th would wait ten seconds and fail. What a
+// stream holds stays bounded as on the phone (see httpSettings), so all of them
+// stalled at once hold about 180 MiB at most.
+const httpDesktopStreams = 256
+
 const (
 	vlessTCP = 1
 	vlessUDP = 2
@@ -208,6 +215,7 @@ type httpEnvironment struct {
 	now       func() time.Time
 	timing    httpTiming
 	memory    httpMemory
+	streams   int // how many streams a session may have; httpStreams when zero
 	resolvers [2]string
 }
 
@@ -217,7 +225,18 @@ func profileEndpoint(profile *HTTPProfile) (net.IP, int) {
 
 func liveHTTP() httpEnvironment {
 	return httpEnvironment{bind: boundInterface, settings: httpSettings, now: time.Now, timing: liveHTTPTiming,
-		memory: liveHTTPMemory, anchor: activationAnchor, endpoint: profileEndpoint, resolvers: [2]string{"1.1.1.1", "9.9.9.9"}}
+		memory: liveHTTPMemory, streams: httpStreams, anchor: activationAnchor, endpoint: profileEndpoint,
+		resolvers: [2]string{"1.1.1.1", "9.9.9.9"}}
+}
+
+// desktopHTTP is liveHTTP for a computer: more streams, and no guard of the memory,
+// because nothing ends a packet tunnel there for the memory it uses. Everything else,
+// the bounds of a single stream included, is what the phone has.
+func desktopHTTP() httpEnvironment {
+	environment := liveHTTP()
+	environment.streams = httpDesktopStreams
+	environment.memory = httpMemory{}
+	return environment
 }
 
 func newHTTPPlane(parent context.Context, profile *HTTPProfile, protect func(int) bool, environment httpEnvironment, event func(string)) (*httpPlane, error) {
@@ -226,13 +245,17 @@ func newHTTPPlane(parent context.Context, profile *HTTPProfile, protect func(int
 	if err != nil || len(user) != 16 || address == nil || port < 1 || port > 65535 || protect == nil {
 		return nil, errHTTPTarget
 	}
+	streams := environment.streams
+	if streams <= 0 {
+		streams = httpStreams
+	}
 	installHTTPGate()
 	ctx, cancel := context.WithCancelCause(parent)
 	plane := &httpPlane{ctx: ctx, cancel: cancel, kind: profile.Kind(), settings: environment.settings(profile),
 		target:  xnet.TCPDestination(xnet.IPAddress(address), xnet.Port(port)),
 		network: xnet.Network_TCP, address: net.JoinHostPort(address.String(), strconv.Itoa(port)),
 		remote: &net.UDPAddr{IP: address, Port: port}, protect: protect, timing: environment.timing, now: environment.now,
-		event: event, slots: make(chan struct{}, httpStreams), done: make(chan struct{}), flows: make(map[*httpFlow]struct{})}
+		event: event, slots: make(chan struct{}, streams), done: make(chan struct{}), flows: make(map[*httpFlow]struct{})}
 	copy(plane.user[:], user)
 	clear(user)
 	if plane.kind == "http3" {

@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import NetworkExtension
 import Security
 
@@ -127,6 +128,9 @@ enum ProductTests {
         try SelfTests.require(driver.added[kSecAttrAccessible as String] as? String == kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly as String, "keychain-after-first-unlock-device-only")
         try SelfTests.require(driver.added[kSecAttrAccessGroup as String] as? String == group, "keychain-specific-group")
         try SelfTests.require(driver.added[kSecAttrSynchronizable as String] as? Bool == false, "keychain-not-synchronized")
+        #if os(macOS)
+        try SelfTests.require(driver.added[kSecUseDataProtectionKeychain as String] as? Bool == true && driver.last[kSecUseDataProtectionKeychain as String] as? Bool == true, "mac-data-protection-keychain")
+        #endif
         try rejects({ try store.create(.identity, Data(repeating: 9, count: 96)) }, "identity-never-replaced")
         try SelfTests.require(try store.read(.identity) == key, "identity-kept")
         try store.write(.meshAccess, Data("first".utf8)); try store.write(.meshAccess, Data("second".utf8))
@@ -214,6 +218,18 @@ enum ProductTests {
         try SelfTests.require(first.transport == "mesh" && first.stage == "failed" && first.reason == -12 && first.detail == "IDENTITY", "failure-record-names-the-reason")
         damaged.stop()
         try SelfTests.require(damaged.info().flatMap({ SessionInfo($0) }) == first, "last-record-survives-release")
+        // The session of a computer (mode 6) reads the same request and refuses the same way.
+        try rejects({ _ = try NativeSession(config: Data("{}".utf8), mode: 6) }, "desktop-empty-start-rejected")
+        try rejects({ _ = try NativeSession(config: Data(#"{"transport":"http2","extra":1}"#.utf8), mode: 6) }, "desktop-unknown-start-field-rejected")
+        let desktop = try NativeSession(config: Data(#"{"transport":"http2","interface":"synthetic0","identity":"AAAA","version":"0.1.0","build":1,"attempt":1}"#.utf8), mode: 6)
+        try SelfTests.require(terminal(desktop) == -12, "desktop-session-reads-the-same-request")
+        desktop.stop()
+        #if os(macOS)
+        try SelfTests.require(SessionRequest.productMode == 6 && SystemPathWatcher.physical(.wiredEthernet) && !SystemPathWatcher.physical(.cellular), "mac-session-and-networks")
+        #else
+        try SelfTests.require(SessionRequest.productMode == 3 && SystemPathWatcher.physical(.cellular) && !SystemPathWatcher.physical(.wiredEthernet), "phone-session-and-networks")
+        #endif
+        try SelfTests.require(SystemPathWatcher.physical(.wifi) && !SystemPathWatcher.physical(.other) && !SystemPathWatcher.physical(.loopback), "session-networks")
 
         let driver = FixtureKeychain(), store = try vault(driver)
         try store.create(.identity, key)

@@ -61,6 +61,11 @@ final class Once<Value>: @unchecked Sendable {
         settings.providerConfiguration = plan.configuration
         settings.serverAddress = "Family Connect"
         settings.includeAllNetworks = false; settings.enforceRoutes = false
+        #if os(macOS)
+        // A session does not outlive the sleep of the computer: its connections are gone
+        // when it wakes. The system ends the VPN instead of leaving a tunnel that carries nothing.
+        settings.disconnectOnSleep = true
+        #endif
         manager.protocolConfiguration = settings
         manager.localizedDescription = "Family Connect"
         manager.isEnabled = true; manager.isOnDemandEnabled = false; manager.onDemandRules = []

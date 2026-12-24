@@ -167,39 +167,58 @@ func TestHTTPStreamFollowsTheTimersOfAnXrayClient(t *testing.T) {
 	}
 }
 
+// A session has as many streams as its environment allows, the phone 64 and a
+// computer 256, and one more waits for a free one.
 func TestHTTPStreamsAreBounded(t *testing.T) {
-	lab := newLab(t, "h2", "stream-one", labOptions{})
-	lab.gateway.target("198.51.100.9:443", "silent", 0)
-	plane := started(t, lab)
-	// The DNS channels of the start check hold streams too; end them first.
-	for _, channel := range plane.names {
-		channel.mu.Lock()
-		stream := channel.stream
-		channel.mu.Unlock()
-		if stream != nil {
-			channel.drop(stream, false)
-		}
+	phone, desktop := liveHTTP(), desktopHTTP()
+	if phone.streams != httpStreams || desktop.streams != httpDesktopStreams || httpDesktopStreams <= httpStreams {
+		t.Fatalf("streams of the phone %d and of a computer %d", phone.streams, desktop.streams)
 	}
-	var streams []wholedevice.Stream
-	for index := 0; index < httpStreams; index++ {
-		stream, err := plane.Open(context.Background(), "198.51.100.9", 443)
-		if err != nil {
-			t.Fatalf("stream %d: %v", index, err)
-		}
-		streams = append(streams, stream)
+	// A computer has no guard of the memory; everything else is what the phone has.
+	if phone.memory.heap == nil || desktop.memory.heap != nil || desktop.timing != phone.timing || desktop.resolvers != phone.resolvers {
+		t.Fatal("a computer must differ from the phone in streams and guard only")
 	}
-	begun := time.Now()
-	if _, err := plane.Open(context.Background(), "198.51.100.9", 443); !errors.Is(err, errHTTPBusy) || time.Since(begun) < lab.timing.slot {
-		t.Fatalf("one stream too many: %v after %s", err, time.Since(begun))
-	}
-	streams[0].Close()
-	extra, err := plane.Open(context.Background(), "198.51.100.9", 443)
-	if err != nil {
-		t.Fatalf("a freed stream was not given out: %v", err)
-	}
-	extra.Close()
-	for _, stream := range streams {
-		stream.Reset()
+	for name, allowed := range map[string]int{"phone": 0, "desktop": desktop.streams} {
+		t.Run(name, func(t *testing.T) {
+			lab := newLab(t, "h2", "stream-one", labOptions{})
+			lab.streams = allowed
+			if allowed == 0 {
+				// An environment that names no bound has the one of the phone.
+				allowed = httpStreams
+			}
+			lab.gateway.target("198.51.100.9:443", "silent", 0)
+			plane := started(t, lab)
+			// The DNS channels of the start check hold streams too; end them first.
+			for _, channel := range plane.names {
+				channel.mu.Lock()
+				stream := channel.stream
+				channel.mu.Unlock()
+				if stream != nil {
+					channel.drop(stream, false)
+				}
+			}
+			var streams []wholedevice.Stream
+			for index := 0; index < allowed; index++ {
+				stream, err := plane.Open(context.Background(), "198.51.100.9", 443)
+				if err != nil {
+					t.Fatalf("stream %d: %v", index, err)
+				}
+				streams = append(streams, stream)
+			}
+			begun := time.Now()
+			if _, err := plane.Open(context.Background(), "198.51.100.9", 443); !errors.Is(err, errHTTPBusy) || time.Since(begun) < lab.timing.slot {
+				t.Fatalf("one stream too many: %v after %s", err, time.Since(begun))
+			}
+			streams[0].Close()
+			extra, err := plane.Open(context.Background(), "198.51.100.9", 443)
+			if err != nil {
+				t.Fatalf("a freed stream was not given out: %v", err)
+			}
+			extra.Close()
+			for _, stream := range streams {
+				stream.Reset()
+			}
+		})
 	}
 }
 

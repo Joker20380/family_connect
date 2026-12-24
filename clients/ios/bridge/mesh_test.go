@@ -302,3 +302,21 @@ func TestFriendsAnchorIsTheShippedKey(test *testing.T) {
 		test.Fatal("Friends anchor is not a 32-byte key")
 	}
 }
+
+// The request never says where the application runs; the native layer does.
+func TestStartNamesItsSystemOnlyThroughTheNativeLayer(test *testing.T) {
+	var start Start
+	raw := []byte(`{"transport":"mesh","version":"0.1.0","build":1,"attempt":1}`)
+	if err := json.Unmarshal(raw, &start); err != nil || start.Desktop || start.appVersion() != "0.1.0-ios" {
+		test.Fatalf("a request of the phone: %v %q", err, start.appVersion())
+	}
+	decoder := json.NewDecoder(strings.NewReader(`{"transport":"mesh","Desktop":true}`))
+	decoder.DisallowUnknownFields()
+	if decoder.Decode(new(Start)) == nil {
+		test.Fatal("a request must not be able to name a computer")
+	}
+	start.Desktop = true
+	if start.appVersion() != "0.1.0-macos" {
+		test.Fatalf("a computer is told as %q", start.appVersion())
+	}
+}

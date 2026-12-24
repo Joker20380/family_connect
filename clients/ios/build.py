@@ -59,11 +59,12 @@ def prepare(workspace, go):
     return module, upstream
 
 
-def linked(go, module, environment):
+def linked(go, module, environment, goos='ios', goarch='arm64'):
     # What the library for the iPhone is made of. Listing it needs no Apple tools,
-    # so an excluded module is refused on any host, before anything is built.
+    # so an excluded module is refused on any host, before anything is built. The
+    # build for Mac (clients/macos/build.py) asks the same for its own targets.
     flags = ['-tags=fc_packet_endpoint', '-mod=readonly', '-modfile='+str(module)]
-    native = environment | dict(GOOS='ios', GOARCH='arm64', CGO_ENABLED='1')
+    native = environment | dict(GOOS=goos, GOARCH=goarch, CGO_ENABLED='1')
     packages = capture(go, 'list', *flags, '-deps', '-f', '{{.ImportPath}}', './native', env=native).splitlines()
     modules = capture(go, 'list', *flags, '-deps', '-f', '{{if .Module}}{{.Module.Path}}{{end}}', './native', env=native).splitlines()
     for excluded in EXCLUDED:
@@ -72,8 +73,8 @@ def linked(go, module, environment):
     return packages, modules
 
 
-def closure(go, module, environment, output):
-    packages, modules = linked(go, module, environment)
+def closure(go, module, environment, output, goos='ios', goarch='arm64', sources=('clients/ios',)):
+    packages, modules = linked(go, module, environment, goos, goarch)
     records = []
     notices = output / 'notices'
     notices.mkdir(exist_ok=True)
@@ -105,7 +106,7 @@ def closure(go, module, environment, output):
     shutil.copytree(ROOT / 'carrier/licenses', notices / 'carrier', dirs_exist_ok=True)
     (output / 'closure.json').write_text(json.dumps(dict(packages=packages, modules=records), indent=2)+'\n')
     run('git', 'archive', '--format=tar.gz', '-o', output / 'family-sources.tar.gz', 'HEAD',
-        'clients/ios', 'carrier', 'pilot/android-restricted', 'LICENSE', cwd=ROOT)
+        *sources, 'carrier', 'pilot/android-restricted', 'LICENSE', cwd=ROOT)
     return notices
 
 
