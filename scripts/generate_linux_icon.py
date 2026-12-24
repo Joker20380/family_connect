@@ -1,4 +1,4 @@
-"""Render the Android door mark for Linux without changing the six-file archive."""
+"""Render the Android mark for Linux without changing the six-file archive."""
 import base64
 from pathlib import Path
 import re

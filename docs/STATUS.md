@@ -2,7 +2,7 @@
 
 **24 December — RENAME-TACT-VPN-20261224: the product is called Tact VPN instead of Family Connect and EXIT; SOURCE only.**
 Names that people see are changed on the website, in the panel and in every client. Identifiers, addresses, storage and
-names of published files are kept, because installed versions check them. Tests were not run to the end by request of the employee.
+names of published files are kept, because installed versions check them. The mark is new too.
 Nothing is published yet. [Record](releases/2026-12-24-rename-tact-vpn.md).
 
 **24 December 21:25 UTC — PANEL-REDESIGN-20261224: the operator panel is rebuilt after the approved mock-up, INSTALLED on the owner laptop.**

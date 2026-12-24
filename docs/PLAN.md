@@ -2,7 +2,7 @@
 
 ## Current engineering priority / Текущий critical path
 
-**RENAME-TACT-VPN-20261224 — employee-requested; the product is called Tact VPN; SOURCE only.**
+**RENAME-TACT-VPN-20261224 — employee-requested; the product is called Tact VPN and has a new mark; SOURCE only.**
 Remaining: website, invitation page, panel and bot put in place, new builds of the applications; LICENSE and guides.
 Rollback is one revert. [Record](releases/2026-12-24-rename-tact-vpn.md).
 

@@ -1,4 +1,4 @@
-"""Render the Android door mark as the picture the icon of the application for Mac is made of.
+"""Render the Android mark as the picture the icon of the application for Mac is made of.
 
 The build (clients/macos/build.py) turns clients/assets/macos-door.png into the icon file
 with the tools of macOS. A Mac icon is a rounded square that leaves a margin on its canvas:

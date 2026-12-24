@@ -14,6 +14,10 @@ not possible. The second name, EXIT, is removed as well. SOURCE only: nothing is
 - Saved files: `TactVPN-diagnostics*.json`, `TactVPN-update.apk`.
 - Size of the header text on Android and Linux is 26 instead of 32, so that the longer name fits.
 
+- The mark: the door of EXIT gives way to a hexagon of six beats, one of them amber, with the letter T, chosen by the
+  employee. The source is `res/drawable/ic_brand.xml`; `scripts/generate_*_icon.py` draw the pictures from its copy
+  `clients/assets/linux-door.xml`. Names of the picture files are kept. The iPhone application has no icon yet.
+
 ## Kept on purpose
 
 - `com.familyconnect.*`, `familyconnect:` links, `FamilyConnect.exe`, `FamilyConnectBroker`, storage folders and
@@ -25,9 +29,12 @@ not possible. The second name, EXIT, is removed as well. SOURCE only: nothing is
 
 ## Checks
 
-The website and the invitation page were looked at in Chromium. By request of the employee the tests were
-not run to the end; no application was built or started. The Windows installer, the header on a phone and the Linux
-window have not been seen. The comparison of Linux chat texts with the accepted Android 106 texts now allows the name to differ.
+The website, the invitation page, the headers as drawings and the icons were looked at in Chromium. Not all Python tests
+pass on the development machine. The failures of six files were compared with `main` and occur there too; those of
+`test_android_tcp_fixture.py` and `test_http_candidate_preflight.py` were not compared. CI decides. Pinned sums were renewed for the changed
+Android sources, the Linux backend and the subscription view; the comparison of Linux chat texts with the accepted
+Android 106 texts allows the name to differ. No application was started by hand: builds and screens of the
+applications are left to CI of the pull request.
 
 ## Remaining
 
