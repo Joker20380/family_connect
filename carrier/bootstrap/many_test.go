@@ -69,6 +69,9 @@ func TestVanishedDevicesDoNotHoldUpTheOthers(test *testing.T) {
 			if result := room.deviceIn(ctx, true); result.err != nil || result.took >= time.Second {
 				test.Fatalf("beside the vanished devices: %+v", result)
 			}
+			// The device hears its answer a moment before the gateway has the
+			// place back, and the next one would ask again only after a second.
+			synctest.Wait()
 		}
 		vanish()
 		result := room.deviceIn(ctx, true)
