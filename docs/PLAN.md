@@ -119,13 +119,13 @@ Gate: forward resume accepted, notifications complete: PASS. Each laptop reboot 
 `ha02-forward-20261224-boot02`. Open, not selected: stopped capture with empty markers, marker growth, mailbox TasksMax.
 [Record](releases/2026-12-23-owner-support-boot-resume.md).
 
-**TRANSPORT-SELF-RECOVERY-20261224 — SOURCE_READY, NOT INSTALLED.** Next, with the owner's approval: `--check` on NL1 and NL2,
-install the timer there (never on RU), observe one healthy hour. Alerts to a phone are a separate optional step.
+**TRANSPORT-SELF-RECOVERY-20261224 — INSTALLED on NL1 and NL2 (never on RU) 24 December 15:10UTC.** Remaining: a healthy day
+of observation and the first real failure. Alerts to a phone are a separate optional step.
 [Guide](operators/vpn-recovery-and-monitoring.ru.md).
 
-**OWNER-SUCCESSOR-20261224 — INSTALLED, deadline 25 December 14:29:59UTC.** Gate PASS on both NLs. Remaining: observe a
-scheduled renewal; another finite successor before the deadline or the owner's permanent custody decision; AWG/TCP
-returning by themselves after a paid-watch stall, and its cause with the hosting provider. [Record](releases/2026-12-24-owner-successor-3.md).
+**OWNER-SUCCESSOR-20261224 — INSTALLED, deadline 25 December 14:29:59UTC.** Gate PASS on both NLs. Scheduled renewal PASS
+15:09UTC. Remaining: another finite successor before the deadline or the owner's permanent custody decision; the
+cause of the paid-watch stall with the hosting provider. [Record](releases/2026-12-24-owner-successor-3.md).
 
 **OWNER-SUCCESSOR-20261223-2 — owner-selected continuity; INSTALLED, deadline24December20:09:59UTC.**
 Gate: configuration, AWG and TCP on both NLs and MESH NL1 PASS; MESH NL2 first check FAILED and is

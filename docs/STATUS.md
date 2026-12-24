@@ -1,20 +1,23 @@
 # Текущее состояние / Current state
 
-**24 December — TRANSPORT-SELF-RECOVERY-20261224: AWG/TCP return by themselves after a paid-watch stall, SOURCE + REAL SYSTEMD CHECK only, NOT INSTALLED.**
-The recovery written on 23 December (`deploy/friends/recovery`) was never installed; today it would have ended the outage
+**24 December — TRANSPORT-SELF-RECOVERY-20261224: AWG/TCP return by themselves after a paid-watch stall, INSTALLED on NL1 and NL2 15:10UTC.**
+Source `207ffa4b`, checked `healthy` first, runs every ten seconds without a restart so far; AWG, TCP and paid-watch kept
+their processes; configuration, AWG and TCP pass on both NLs afterwards. **It has not met a real failure yet** and was not
+provoked on the servers. Alerts to a phone are not configured. Never install it on RU.
+The recovery written on 23 December (`deploy/friends/recovery`) was not installed until now; today it would have ended the outage
 in well under a minute. Added: it refuses to run on the Russian node (owner decision), its stop limit is 30s instead of 20s
 because a stalled unit took 21s today, and a replay of the outage. 32 unit tests pass.
 `python -m scripts.check_transport_recovery_systemd` passes on systemd 255 (as NL2) and 259 (as NL1) with stand-in
 programs: AWG and TCP come back 7 to 14s after the cause is gone and only after the access watcher is ready. A process
 surviving SIGKILL is covered by the unit tests only. A stall longer than about two minutes can use up the three attempts;
-the next one follows within ten minutes. Installation on NL1 and NL2 needs the owner's approval; from then on every
+the next one follows within ten minutes. Every
 planned stop of AWG/TCP needs the hold file. [Guide](operators/vpn-recovery-and-monitoring.ru.md).
 
 **24 December 14:39UTC — OWNER-SUCCESSOR-20261224: INSTALLED; new deadline 25 December 14:29:59UTC.**
 Configuration, AWG, TCP and MESH pass on both NLs. **AWG and TCP were down on both NLs 14:32:33–14:36:31UTC:** both
 paid-watch processes stalled in the same second, as on 22 December, and AWG/TCP do not return by themselves. Restarted
-with the owner's approval; cause not proven, a repeat is possible. First scheduled renewal through the new route is not
-observed yet. [Timeline, checks, open work](releases/2026-12-24-owner-successor-3.md).
+with the owner's approval; cause not proven, a repeat is possible. First scheduled renewal through the new route
+PASS 15:09UTC. [Timeline, checks, open work](releases/2026-12-24-owner-successor-3.md).
 
 **24 December — OWNER DECISIONS for the RU server.**
 The stopped RU services stay stopped (`family-connect-friends-awg`, `family-connect-friends-tcp`): these modes are blocked
