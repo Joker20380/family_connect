@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/familysession"
-	"github.com/Joker20380/family_connect/carrier/reliablestream"
 	"github.com/Joker20380/family_connect/carrier/sessiondiag"
+	"github.com/Joker20380/family_connect/carrier/sessionprofile"
 	"github.com/Joker20380/family_connect/carrier/sessiontrace"
 	"github.com/Joker20380/family_connect/carrier/tcpforward"
 	"github.com/Joker20380/family_connect/carrier/telemost"
@@ -39,6 +39,7 @@ type PacketGateway struct {
 }
 
 type telemostGateway struct {
+	profile         sessionprofile.Profile
 	credit128       bool
 	room            Room
 	session         GatewayCarrier
@@ -75,6 +76,11 @@ func (starter PacketGateway) Start(lifetime, ready context.Context, room Room, i
 	if err != nil {
 		return nil, err
 	}
+	profile, err := speedPolicy(identity)
+	if err != nil {
+		return nil, err
+	}
+	credit128 = credit128 || profile != sessionprofile.P0
 	raw, err := LoadCredentials(starter.CredentialsPath)
 	if err != nil {
 		return nil, err
@@ -100,7 +106,7 @@ func (starter PacketGateway) Start(lifetime, ready context.Context, room Room, i
 	for name, destination := range starter.Services {
 		services[name] = destination
 	}
-	return &telemostGateway{credit128, room, session, raw, id, identity, event, starter.Diagnostic, services, starter.AllowInternet, starter.CredentialsPath, starter.DNSUpstream}, nil
+	return &telemostGateway{profile, credit128, room, session, raw, id, identity, event, starter.Diagnostic, services, starter.AllowInternet, starter.CredentialsPath, starter.DNSUpstream}, nil
 }
 
 func bindingMessage(id string, nonce []byte) []byte {
@@ -144,9 +150,10 @@ func BindClient(ctx context.Context, session *familysession.Session, descriptor 
 }
 
 func (gateway *telemostGateway) Run(ctx context.Context, active func() error) error {
+	ctx = gateway.profile.LocalWrite(ctx)
 	trace := sessiontrace.From(ctx)
 	trace.Add("FAMILY_TLS", "STARTED", "NONE")
-	secured, err := OpenSession(ctx, gateway.session, gateway.room, gateway.credentials, true, gateway.credit128, reliablestream.DefaultConfig())
+	secured, err := OpenSession(ctx, gateway.session, gateway.room, gateway.credentials, true, gateway.credit128, gateway.profile.Reliable())
 	clear(gateway.credentials)
 	if err != nil {
 		trace.Add("FAMILY_TLS", "FAILED", "FAMILY_TLS_ERROR")
@@ -159,7 +166,7 @@ func (gateway *telemostGateway) Run(ctx context.Context, active func() error) er
 		trace.Add("GATEWAY_SESSION", "FAILED", "GATEWAY_CLOSE")
 		return err
 	}
-	config := tcpforward.MuxConfig{MaxStreams: DedicatedMaxStreams, DNSUpstream: gateway.dnsUpstream, Policy: tcpforward.Policy{Services: gateway.services, ServicesOnly: len(gateway.services) > 0 && !gateway.allowInternet}}
+	config := tcpforward.MuxConfig{Lifecycle: lifecyclePolicy(gateway.identity), MaxStreams: DedicatedMaxStreams, DNSUpstream: gateway.dnsUpstream, Policy: tcpforward.Policy{Services: gateway.services, ServicesOnly: len(gateway.services) > 0 && !gateway.allowInternet}}
 	if binding, ok := ctx.Value(leaseKey{}).(*leaseBinding); ok {
 		if err := binding.configure(ctx, gateway.credentialsPath, secured, &config); err != nil {
 			return err
@@ -188,6 +195,7 @@ func (gateway *telemostGateway) Run(ctx context.Context, active func() error) er
 		report := sessiondiag.Capture(gateway.setupID, failure, failedAt, secured.ReliabilityStats(), gateway.session.Stats(), mux.Stats())
 		snapshot := trace.Snapshot()
 		report.Trace = &snapshot
+		report.SpeedProfile = gateway.profile.Name()
 		gateway.diagnostic(report)
 	}
 	return err

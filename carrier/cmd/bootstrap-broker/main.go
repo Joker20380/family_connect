@@ -35,10 +35,18 @@ func run() error {
 	duration := flag.Duration("duration", 10*time.Minute, "isolated process/seed lifetime, at most four hours; long windows require compatible clients")
 	export := flag.String("directory-export", "", "optional protected READY seed snapshot for Friends control")
 	publication := flag.String("publication-observer", "", "optional root-private online qualification socket")
+	rotateAfter := flag.Duration("seed-rotate-after", 0, "optional single replacement of the shared room, the earlier one stays until its time is over")
+	chatServices := flag.Bool("chat-services", false, "pinned Friends API and mailbox beside the public destinations")
+	chatAPITarget := flag.String("chat-api-target", "", "fixed Friends API endpoint, required with chat-services")
 	devices := flag.Int("devices", roombroker.DefaultLimits().Outstanding, "devices that may have a session at once")
 	flag.Parse()
+	services, err := pinnedChatServices(*chatServices, *chatAPITarget)
+	if err != nil {
+		return err
+	}
 	host, _, err := net.SplitHostPort(*address)
 	if err != nil || net.ParseIP(host) == nil || *duration <= 0 || *duration > bootstrap.MaxAge || *devices < 1 || *devices > roombroker.MaxOutstanding ||
+		*rotateAfter < 0 || *rotateAfter > 0 && *duration-*rotateAfter <= roombroker.CreationTimeout+bootstrap.ConnectTimeout ||
 		*export != "" && !filepath.IsAbs(*export) {
 		return roombroker.Code("invalid_options")
 	}
@@ -94,10 +102,10 @@ func run() error {
 		defer output.Unlock()
 		_ = json.NewEncoder(os.Stdout).Encode(values)
 	}
-	return gatewayruntime.Run(ctx, gatewayruntime.Config{Profile: *path, Listen: *address, Duration: *duration, Devices: *devices,
+	return gatewayruntime.Run(ctx, gatewayruntime.Config{Profile: *path, Listen: *address, Duration: *duration, RotateAfter: *rotateAfter, Devices: *devices,
 		Directory: *export, Observer: *publication, Event: emit, State: state, Trace: traceSink, SeedFailure: seedFailure,
 		AdmissionFailure: admissionFailure, ExchangeFailure: exchangeFailure, MeetingFailure: meetingFailure}, provider, bootstrap.TelemostSeed,
-		roombroker.TelemostGateway{CredentialsPath: *path, Event: emit, Diagnostic: diagnostic})
+		roombroker.TelemostGateway{CredentialsPath: *path, Event: emit, Diagnostic: diagnostic, Services: services, AllowInternet: true})
 }
 
 func brokerReason(code roombroker.Code) string {
