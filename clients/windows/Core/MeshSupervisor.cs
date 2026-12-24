@@ -28,7 +28,8 @@ internal interface IMeshPlatform
 
 // One user Connect of MESH: prepares access material, runs the worker, configures the
 // tunnel after the worker's packet path is ready and reconnects after transient failures.
-// Stages and failure codes follow the Linux service (clients/linux/mesh_service.py).
+// Stages and failure codes follow the Linux service (clients/linux/mesh_service.py), except
+// ROUTING_INTERRUPTED: setting routes takes seconds on Windows, long enough to lose a session in.
 internal sealed class MeshSupervisor
 {
     internal const int Attempts = 5;
@@ -41,7 +42,9 @@ internal sealed class MeshSupervisor
     {
         "DEADLINE", "NETWORK_TIMEOUT", "NETWORK_ERROR", "EOF", "IO_CLOSED", "RELIABLE_CLOSED", "REMOTE_RESET",
         "RELIABLE_EXHAUSTED", "WORKER_EXITED", "UNDERLAY_UNAVAILABLE", "UNDERLAY_CHANGED", "HEALTH_UNAVAILABLE",
-        "CHALLENGE_TIMEOUT", "CHALLENGE_TEMPORARY_SERVER_FAILURE", "FETCH_TEMPORARY_SERVER_FAILURE", "FETCH_NETWORK_FAILURE"
+        "CHALLENGE_TIMEOUT", "CHALLENGE_TEMPORARY_SERVER_FAILURE", "FETCH_TEMPORARY_SERVER_FAILURE", "FETCH_NETWORK_FAILURE",
+        // Named here, not by the worker: a session that ended while its routes were being set.
+        "ROUTING_INTERRUPTED"
     };
 
     readonly IMeshPlatform platform;
@@ -204,8 +207,8 @@ internal sealed class MeshSupervisor
                 {
                     // The uplink went away between Prepare and start.
                     if (reply.Error == "UNDERLAY_UNAVAILABLE") throw new MeshFailure("UNDERLAY_UNAVAILABLE");
-                    // The transport ended while the routes were being set. The refusal hides the
-                    // reason, so the next status reports it.
+                    // The worker has already ended the session, in practice because its 30 seconds for
+                    // the routes ran out. The refusal carries no reason, so the next status is read for it.
                     if (reply.Error == "ROUTE_ACK_REJECTED" && attached && reply.State is ("FAILED" or "DISCONNECTED")) continue;
                     throw new MeshFailure("WORKER_PROTOCOL_REJECTED");
                 }
@@ -236,8 +239,14 @@ internal sealed class MeshSupervisor
                     case "FAILED":
                     case "DISCONNECTED":
                         string reason = reply.Error ?? "UNKNOWN";
-                        throw new MeshFailure(Transient.Contains(reason) || reason is "FAMILY_REJECTED" or "RELIABLE_PROTOCOL" or "MUX_PROTOCOL" or "CANCELLED"
-                            ? reason : "AUTH_OR_STARTUP_FAILED");
+                        if (Transient.Contains(reason) || reason is "FAMILY_REJECTED" or "RELIABLE_PROTOCOL" or "MUX_PROTOCOL" or "CANCELLED")
+                            throw new MeshFailure(reason);
+                        // Between its packet path and CONNECTED the worker has no name for what ended
+                        // the session: it says UNKNOWN both when the transport closed and when its wait
+                        // for the routes ran out. The gateway had accepted this device by then, so this
+                        // is not a refusal. Another attempt opens the session again, and a device that
+                        // has lost its access is refused there.
+                        throw new MeshFailure(reason == "UNKNOWN" && attached && !reached ? "ROUTING_INTERRUPTED" : "AUTH_OR_STARTUP_FAILED");
                     case "CONNECTING":
                     case "TRANSPORT_READY":
                     case "ROUTE_CONFIRMING":

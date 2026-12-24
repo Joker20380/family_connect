@@ -81,7 +81,7 @@ def traffic(row):
    try:c.request('GET','/');r=c.getresponse();assert r.status==200 and r.read()==token;row[counter]+=1
    finally:c.close()
 
-server=None;fixture=None;udp=None;installed=False;dns_stop=threading.Event();account=None;other_token=None
+server=None;fixture=None;udp=None;relay=None;installed=False;dns_stop=threading.Event();account=None;other_token=None
 try:
  assert not ps('Get-Service FamilyConnectBroker -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name'),'Refuse existing service'
  assert not root.exists(),'Refuse existing store'
@@ -216,8 +216,12 @@ try:
  # HTTP/2 and HTTP/3 profiles (signed activation version 3). The synthetic engine config is the
  # same plain VLESS as above, so this checks what the service does with such profiles: their own
  # slots and transport names, and the HTTP/3 to HTTP/2 fallback. It is not an XHTTP/QUIC data test.
+ # The two server addresses are only keys of the client's country table ("ru" and "nl"), for the
+ # country a session reports. Nothing here connects to them: this build of the service sends its
+ # engine to 127.0.0.1 whatever the profile says (TCP_SESSION_TEST in TcpSession.cs), which the
+ # rounds above have shown by passing traffic through the local server.
  def http_profile(kind,target,sequence):
-  body=dict(version=3,devicePublicKey=device,sequence=sequence,expiresAt=int(time.time())+3600,server='192.0.2.10',port=target,id=ident,publicKey='',serverName='example.com',shortId='',xhttpPath='/fc_ci_only_path_0001/',xhttpMode='stream-one',http=kind)
+  body=dict(version=3,devicePublicKey=device,sequence=sequence,expiresAt=int(time.time())+3600,server={'h3':'185.251.89.19','h2':'186.246.45.246'}[kind],port=target,id=ident,publicKey='',serverName='example.com',shortId='',xhttpPath='/fc_ci_only_path_0001/',xhttpMode='stream-one',http=kind)
   raw=json.dumps(body,separators=(',',':')).encode()
   return json.dumps(dict(payload=base64.b64encode(raw).decode(),signature=base64.b64encode(key.sign(b'family-connect/windows-tcp-activation/v1\0'+raw)).decode()))
  def wait_idle(timeout=150):
@@ -227,8 +231,65 @@ try:
    if reply['state'] not in ('pending','on'):return reply
    time.sleep(.25)
   raise RuntimeError('Session did not end: '+str(reply))
+ def country(mode):return call('load-country',mode).get('code')
  # Nothing listens here: an engine sent to this port carries no traffic.
  with socket.socket() as s:s.bind(('127.0.0.1',0));dead=s.getsockname()[1]
+ # A relay in front of the local server that this check can shut and open again. It takes the
+ # path of one profile away while its engine keeps running, as a network that has gone does.
+ relay=socket.socket();relay.bind(('127.0.0.1',0));relay.listen(64);relay_port=relay.getsockname()[1]
+ relay_open=threading.Event();relay_open.set();relay_lock=threading.Lock();relayed=set()
+ def relay_pipe(source,target,pair):
+  try:
+   while True:
+    data=source.recv(65536)
+    if not data:break
+    target.sendall(data)
+   target.shutdown(socket.SHUT_WR)
+  except OSError:pair['broken']=True
+  finally:
+   with relay_lock:
+    pair['ended']+=1
+    if pair['ended']==2 or pair.get('broken'):
+     for item in pair['sockets']:
+      relayed.discard(item)
+      try:item.close()
+      except OSError:pass
+ def relay_loop():
+  while True:
+   try:client,_=relay.accept()
+   except OSError:return
+   try:
+    if not relay_open.is_set():raise OSError('shut')
+    upstream=socket.create_connection(('127.0.0.1',port),timeout=5);upstream.settimeout(None)
+   except OSError:client.close();continue
+   pair={'ended':0,'sockets':(client,upstream)}
+   with relay_lock:relayed.update(pair['sockets'])
+   for source,target in ((client,upstream),(upstream,client)):threading.Thread(target=relay_pipe,args=(source,target,pair),daemon=True).start()
+ threading.Thread(target=relay_loop,daemon=True).start()
+ def lose_path():
+  # The session's path goes away and its engine ends. Returns the adapter of the attempt that worked.
+  worked=json.loads((root/'tcp-session.json').read_text())['adapter'];relay_open.clear()
+  with relay_lock:open_now=list(relayed)
+  for item in open_now:
+   try:item.close()
+   except OSError:pass
+  kill_engine();until=time.monotonic()+30
+  while call('status')['state']=='on':
+   assert time.monotonic()<until,'The session did not notice that its engine ended';time.sleep(.1)
+  return worked
+ def recovery(worked,done,timeout=220):
+  # Follows a recovery through the status and the session journal. Returns the last status and the
+  # adapters of the attempts made while the session was on HTTP/3, the one that worked first.
+  adapters=[worked];until=time.monotonic()+timeout;reply={}
+  while time.monotonic()<until:
+   reply=call('status')
+   try:current=json.loads((root/'tcp-session.json').read_text())['adapter']
+   except (OSError,ValueError,KeyError):current=None
+   if reply['state'] not in ('pending','on') or reply.get('error') not in (None,'tcp-reconnecting'):raise RuntimeError('Recovery failed: '+str(reply))
+   if current and current not in adapters and reply.get('transport')=='http3':adapters.append(current)
+   if done(reply,adapters,current):return reply,adapters
+   time.sleep(.1)
+  raise TimeoutError('Recovery did not get there: '+str(reply)+' '+str(adapters))
  web=result['http']={'steps':[],'http4':0,'http6':0,'dns':False}
  reply=call('status');assert not reply.get('http2Ready') and not reply.get('http3Ready') and reply.get('notice') is None
  assert call('connect-http2')['error']=='http-profile-required' and call('connect-http3')['error']=='http-profile-required'
@@ -247,23 +308,58 @@ try:
  reply=wait_state('on');assert reply['transport']=='http2' and reply.get('notice') is None and reply.get('error') is None
  assert not call('activate-http',http_profile('h2',port,2))['ok'],'Active HTTP profile replaced'
  assert call('connect-tcp')['error']=='busy' and call('connect-http3')['error']=='busy'
+ assert country('http2')=='nl','Country of an HTTP/2 session'
  traffic(web);assert call('disconnect')['ok'];wait_state('inactive');clean();web['steps'].append('http2-connects')
  # HTTP/3 unreachable with HTTP/2 stored: one Connect ends on HTTP/2 and says so.
  reply=call('connect-http3');assert reply['ok'] and reply['state']=='pending' and reply['transport']=='http3' and reply['http2Ready'] and reply['http3Ready']
  reply=wait_state('on',timeout=200);assert reply['transport']=='http2' and reply.get('notice')=='http3-fallback' and reply.get('error') is None,str(reply)
+ assert country('http3')=='nl','After the fallback the country still names the HTTP/3 server'
  traffic(web)
  assert api.ImpersonateLoggedOnUser(other_token)
  try:reply=call('status');assert reply['state']=='other-user' and reply.get('notice') is None,'Fallback notice shown to another account'
  finally:api.RevertToSelf()
  assert call('disconnect')['ok'];reply=wait_state('inactive');assert reply.get('notice') is None;clean();web['steps'].append('http3-falls-back-to-http2')
  # A newer HTTP/3 profile that works is used as HTTP/3, with nothing to report.
- assert not call('activate-http',http_profile('h3',port,1))['ok'],'Changed profile accepted under a used sequence'
- reply=call('activate-http',http_profile('h3',port,2));assert reply['ok'] and reply['transport']=='http3'
+ assert not call('activate-http',http_profile('h3',relay_port,1))['ok'],'Changed profile accepted under a used sequence'
+ reply=call('activate-http',http_profile('h3',relay_port,2));assert reply['ok'] and reply['transport']=='http3'
+ assert country('http3')=='ru' and country('http2')=='nl','Country of a stored profile'
  reply=call('connect-http3');assert reply['ok'] and reply['transport']=='http3'
  reply=wait_state('on');assert reply['transport']=='http3' and reply.get('notice') is None
+ assert country('http3')=='ru','Country of an HTTP/3 session'
  traffic(web);assert call('disconnect')['ok'];wait_state('inactive');clean();web['steps'].append('http3-connects')
+ # A session that has worked over HTTP/3 loses its path for a while. One attempt whose engine ran
+ # and carried nothing is no reason to leave HTTP/3: the session comes back to it.
+ reply=call('connect-http3');assert reply['ok'] and reply['transport']=='http3'
+ reply=wait_state('on');assert reply['transport']=='http3' and reply.get('notice') is None
+ started=time.monotonic();worked=lose_path()
+ absent=[0]
+ def second_ended(r,seen,current):
+  # The second attempt has been seen in the journal and the journal has been gone for a second.
+  absent[0]=absent[0]+1 if len(seen)==2 and current is None else 0
+  return absent[0]>=10 or len(seen)>2 or r.get('transport')!='http3' or r['state']=='on'
+ reply,adapters=recovery(worked,second_ended)
+ # That attempt carried nothing, has ended and is cleaned up. A service that leaves HTTP/3 does so at once.
+ time.sleep(2);reply=call('status')
+ assert reply['state']=='pending' and reply['transport']=='http3' and reply.get('error')=='tcp-reconnecting' and reply.get('notice') is None and len(adapters)==2,'One attempt without traffic left HTTP/3: '+str(reply)+' '+str(adapters)
+ relay_open.set()
+ reply=wait_state('on',timeout=150);assert reply['transport']=='http3' and reply.get('notice') is None and reply.get('error') is None,str(reply)
+ # The session is on a third adapter: the second attempt did not become the session.
+ assert json.loads((root/'tcp-session.json').read_text())['adapter'] not in adapters and country('http3')=='ru'
+ traffic(web);web['return_seconds']=round(time.monotonic()-started,1)
+ assert call('disconnect')['ok'];wait_state('inactive');clean();web['steps'].append('http3-returns-after-one-silent-attempt')
+ # Two such attempts in a row are a reason: the session goes on over HTTP/2, says so, and reports
+ # the country of the HTTP/2 server.
+ reply=call('connect-http3');assert reply['ok'] and reply['transport']=='http3'
+ reply=wait_state('on');assert reply['transport']=='http3' and reply.get('notice') is None
+ started=time.monotonic();worked=lose_path()
+ reply,adapters=recovery(worked,lambda r,seen,current:r.get('transport')!='http3' or r['state']=='on')
+ assert reply['state']=='pending' and reply['transport']=='http2' and reply.get('notice')=='http3-fallback' and len(adapters)==3,'HTTP/3 was not left after exactly two attempts without traffic: '+str(reply)+' '+str(adapters)
+ reply=wait_state('on',timeout=150);assert reply['transport']=='http2' and reply.get('notice')=='http3-fallback' and reply.get('error') is None,str(reply)
+ assert country('http3')=='nl','After the fallback the country still names the HTTP/3 server'
+ traffic(web);web['leave_seconds']=round(time.monotonic()-started,1);relay_open.set()
+ assert call('disconnect')['ok'];reply=wait_state('inactive');assert reply.get('notice') is None;clean();web['steps'].append('http3-leaves-after-two-silent-attempts')
  reply=call('status');assert reply['tcpReady'] and reply['http2Ready'] and reply['http3Ready'] and reply['state']=='inactive' and reply.get('error') is None
- result['passed']=all(x['clean'] and (x['mode']=='cancel-start' or x['http4']>=3 and x['http6']>=3 and x['dns'] and x['other_user_denied']) for x in result['rounds']) and len(web['steps'])==4 and web['http4']>=9 and web['http6']>=9
+ result['passed']=all(x['clean'] and (x['mode']=='cancel-start' or x['http4']>=3 and x['http6']>=3 and x['dns'] and x['other_user_denied']) for x in result['rounds']) and len(web['steps'])==6 and web['http4']>=15 and web['http6']>=15
 except Exception as error:
  import traceback
  result.update(error_type=type(error).__name__,error=str(error),traceback=traceback.format_exc());raise
@@ -279,5 +375,6 @@ finally:
   if server and server.poll() is None:server.kill();server.wait(timeout=10)
   dns_stop.set()
   if udp:udp.close()
+  if relay:relay.close()
   if fixture:fixture.shutdown();fixture.server_close()
   out.write_text(json.dumps(result,indent=2));print(json.dumps(result),flush=True)

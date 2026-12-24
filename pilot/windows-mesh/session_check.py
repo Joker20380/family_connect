@@ -12,8 +12,8 @@ assert sys.platform=='win32' and os.environ.get('GITHUB_ACTIONS')=='true'
 host=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve()
 exe=host/'FamilyConnect.exe';mesh=host/'mesh';root=Path(os.environ['ProgramData'])/'FamilyConnect'
 plan_path=mesh/'stand-in-plan.json';log_path=mesh/'stand-in-log.jsonl';journal=root/'mesh-session.json'
-STEPS=('connect-disconnect','worker-killed','session-dropped','retries-before-first-connection','access-refused','family-refused',
- 'unknown-failure','cancel-connecting','cancel-access','service-killed','service-stopped')
+STEPS=('connect-disconnect','worker-killed','session-dropped','retries-before-first-connection','lost-during-routes','access-refused',
+ 'family-refused','unknown-failure','cancel-connecting','cancel-access','service-killed','service-stopped')
 result={'steps':[],'passed':False};zero=time.monotonic()
 def ps(code):
  p=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',"$ErrorActionPreference='Stop'; "+code+'; exit 0'],capture_output=True,text=True,timeout=100)
@@ -258,7 +258,16 @@ try:
  established(row);assert [e['attempt'] for e in events('start')]==[1,2,3]
  disconnect(row,'retries-before-first-connection')
 
- # 5-7. Refusals end the session at once, keep their reason for the owner only and leave nothing behind.
+ # 5. The session ends after the service has set its routes and said so, before the worker is connected.
+ #    The accepted worker reports that as UNKNOWN. It is not a refusal: the routes of the lost attempt are
+ #    removed and the next attempt connects.
+ row=step('lost-during-routes');plan(('lose:UNKNOWN','ok'));trail=connect(row);follow(on,200,trail)
+ assert reasons(trail)==[['mesh-retrying','ROUTING_INTERRUPTED']],'Reasons: '+json.dumps(trail)
+ established(row)
+ assert [e['attempt'] for e in events('start')]==[1,2] and len(events('routed'))==2 and len(events('stop'))==1,'Attempts: '+json.dumps(log()[-20:])
+ disconnect(row,'lost-during-routes')
+
+ # 6-8. Refusals end the session at once, keep their reason for the owner only and leave nothing behind.
  for name,arguments,error,detail,starts in (
   ('access-refused',dict(materials='AUTHORIZATION_REJECTED'),'mesh-access-denied','AUTHORIZATION_REJECTED',0),
   ('family-refused',dict(attempts=('fail:FAMILY_REJECTED',)),'mesh-access-denied','FAMILY_REJECTED',1),
@@ -270,27 +279,27 @@ try:
   reply=call('status');assert reply.get('error')==error and reply.get('detail')==detail,'The result of a refused connection was not kept: '+str(reply)
   row['clean']=True
 
- # 8. Disconnect while the transport is still connecting.
+ # 9. Disconnect while the transport is still connecting.
  row=step('cancel-connecting');plan(('hold',));trail=connect(row)
  follow(lambda reply:reply.get('notice')=='mesh-transport',120,trail);time.sleep(1.5)
  started=time.monotonic();disconnect(row,'cancel-connecting');row['seconds']=round(time.monotonic()-started,1)
  assert len(events('start'))==1 and len(events('stop'))==1,'The connecting worker was not stopped'
 
- # 9. Disconnect while access material is being fetched: the fetch is ended, not waited for.
+ # 10. Disconnect while access material is being fetched: the fetch is ended, not waited for.
  row=step('cancel-access');plan(delay=40000);trail=connect(row);until=time.monotonic()+90
  while not events('delaying'):
   assert time.monotonic()<until,'The fetch did not start';time.sleep(.2)
  started=time.monotonic();disconnect(row,'cancel-access');row['seconds']=round(time.monotonic()-started,1)
  assert row['seconds']<25 and not events('start'),'Disconnect waited for the fetch: '+str(row['seconds'])
 
- # 10. The service process is killed while connected: its job ends the worker, the restarted
+ # 11. The service process is killed while connected: its job ends the worker, the restarted
  #     service finds the journal and removes what was left.
  row=step('service-killed');plan();trail=connect(row);follow(on,150,trail);established(row)
  ps("$s=Get-CimInstance Win32_Service -Filter \"Name='FamilyConnectBroker'\"; Stop-Process -Id $s.ProcessId -Force")
  time.sleep(2);reply=follow(lambda reply:reply.get('state')=='inactive',150,trail);assert reply.get('error') is None,str(reply)
  clean('service-killed');row['clean']=True
 
- # 11. A new service process reconciles once, reuses the stored material, and a service stop ends the session cleanly.
+ # 12. A new service process reconciles once, reuses the stored material, and a service stop ends the session cleanly.
  row=step('service-stopped');plan();trail=connect(row);follow(on,150,trail);established(row)
  assert asked()=='receipt:restart refresh inspect','After a restart: '+asked()
  begun,=events('start');assert begun['nonce']==nonce,'Stored access material did not survive the restart'
@@ -300,7 +309,7 @@ try:
 
  reply=call('status');assert reply['state']=='inactive' and reply.get('error') is None and reply.get('meshAvailable') is True,str(reply)
  result['passed']=tuple(row['step'] for row in result['steps'])==STEPS and all(row['clean'] for row in result['steps']) and \
-  all(row.get('http4',0)>=3 and row.get('http6',0)>=3 and row.get('dns',0)>=1 for row in result['steps'] if row['step'] not in STEPS[4:9])
+  all(row.get('http4',0)>=3 and row.get('http6',0)>=3 and row.get('dns',0)>=1 for row in result['steps'] if row['step'] not in STEPS[5:10])
 except Exception as error:
  import traceback
  result.update(error_type=type(error).__name__,error=str(error),traceback=traceback.format_exc())
