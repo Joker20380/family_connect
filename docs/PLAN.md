@@ -16,7 +16,7 @@ links to it. Remaining: owner decision on pictures, HA-02 rebinding.
 **PUBLIC-SITE-20261224 — employee-requested; one-page public website on GitHub Pages.**
 Dependency met: the approved mock-up. Gate: `tests/test_site.py`, comparison with the mock-up in Chromium, every control
 pressed. Published 24 December 20:30 UTC at https://joker20380.github.io/family_connect/, support is `@connectfamily_bot` in
-Telegram. Remaining: the published address compared with `site/`, the download links opened once from an ordinary network.
+Telegram; the published files equal `site/`. Remaining: the download links opened once from an ordinary network.
 The page touches no gateway, service or client; rollback is taking it off the host.
 [Guide](../site/README.md).
 
