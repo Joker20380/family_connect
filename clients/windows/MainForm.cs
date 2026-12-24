@@ -99,7 +99,7 @@ internal sealed class MainForm:Form
         detail.ForeColor=Color.FromArgb(255,173,70);notice.ForeColor=Color.FromArgb(153,196,181);
         header.Dock=DockStyle.Fill;header.Margin=new Padding(0,0,0,8);
         shell.Controls.Add(header,0,0);
-        var tagline=new Label{Text=T("Связь для вашей семьи","Connection for your family"),Name="tagline",AutoSize=true,Dock=DockStyle.Fill,ForeColor=Color.FromArgb(153,196,181),Margin=new Padding(0,0,0,16)};
+        var tagline=new Label{Text=T("Связь на высоких скоростях","High-speed connection"),Name="tagline",AutoSize=true,Dock=DockStyle.Fill,ForeColor=Color.FromArgb(153,196,181),Margin=new Padding(0,0,0,16)};
         card.AutoSize=true;card.Dock=DockStyle.Fill;card.ColumnCount=1;card.RowCount=5;
         card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         for(int i=0;i<5;i++)card.RowStyles.Add(new RowStyle(SizeType.AutoSize));

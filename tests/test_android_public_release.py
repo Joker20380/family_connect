@@ -485,7 +485,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/values-ru/strings.xml': 'f2bf27a77d371564d150806ac476d86dc0b560a91ef2126ad30f31213183cb81',
         'clients/android/app/src/main/res/values/strings.xml': 'abd80041a84b47408083cf2dda542dcea96f2c3955ed8e49ac981c88219242af',
     }
-    # The names and the new mark.
+    # The names, the new mark and the line under the name.
     reviewed_rename_resources_20261224 = {
         'clients/android/app/src/main/res/drawable/ic_brand.xml': 'a95e6daf6303a30c6abf5b1bfc7fcff88c413e75c6035aa2a4dea640ff4f3c1e',
         'clients/android/app/src/main/res/drawable/ic_launcher_foreground.xml': '56942aba7ecce400735b761bcd690bee20b9c2e6fe069ac322a6403228493381',
@@ -494,11 +494,11 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/values-ru/connection_terminal.xml': 'd96e3e97637d2be460433e22e973c37c3b6effb4c14ab96a46e92d72c22c8b61',
         'clients/android/app/src/main/res/values-ru/exit_radio.xml': 'aedc6d482909c9cfc22ff817d51dfc8025795fafffac8a8296dae8ef8cb67f09',
         'clients/android/app/src/main/res/values-ru/readiness.xml': '597d7fc004d17c6ce3892b2042596d579fcb4168d29b91fa5c8fef52722ea85e',
-        'clients/android/app/src/main/res/values-ru/strings.xml': '05eddf2b2370fe65c36c0caa6374037749cb44d28b53284ab5282f29c4ff2569',
+        'clients/android/app/src/main/res/values-ru/strings.xml': '3759fcf5bc1c7d700d4ada26b2885cef15c5cdc074890c9c531b3f279c05f589',
         'clients/android/app/src/main/res/values/connection_terminal.xml': '829111cba260b09a67288f97d5c2cba6dde08e93825a828983d3f6dd07c18374',
         'clients/android/app/src/main/res/values/exit_radio.xml': '171b71f001fea2cedec5fb34f3c563aeefababaf04216573aea0eca34d7d6027',
         'clients/android/app/src/main/res/values/readiness.xml': 'd98ca00249b65b048fa4236ed37d02fb3e54d4572071a8c0b3a875b0ab7de9a8',
-        'clients/android/app/src/main/res/values/strings.xml': 'ddf966c462a79fe1dcaf49b410e6db17d38680dc4546a8a40885fcfe318d3ea6',
+        'clients/android/app/src/main/res/values/strings.xml': '78c69a0a3538b0bacf20178093652f09370ba628fa6ed85db90700d820f23b48',
     }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,

@@ -13,6 +13,8 @@ word of the employee; the rest is SOURCE only: nothing is built or installed.
   removed by the installer. A new installation goes to `Program Files\Tact VPN`; an update stays in its folder.
 - iPhone and Mac: name of the application, screens, name of the VPN in the system.
 - Saved files: `TactVPN-diagnostics*.json`, `TactVPN-update.apk`.
+- The line under the name: «Связь на высоких скоростях», "High-speed connection", instead of «Связь для вашей семьи». It is
+  on the screen on Windows and Linux; on Android the text is kept in the resources, no screen shows it.
 - Size of the header text on Android and Linux is 26 instead of 32, so that the longer name fits.
 
 - The mark: the door of EXIT gives way to a hexagon of six beats, one of them amber, with the letter T, chosen by the

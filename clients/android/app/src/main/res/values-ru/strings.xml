@@ -55,7 +55,7 @@
     <string name="subscription_event_grace">Сервис подтвердил льготный период. Требуется продление.</string>
     <string name="subscription_event_expire">Сервис подтвердил окончание доступа. Требуется продление.</string>
     <string name="subscription_event_revoke">Сервис подтвердил отзыв доступа.</string>
-    <string name="tagline">Связь для вашей семьи</string>
+    <string name="tagline">Связь на высоких скоростях</string>
     <string name="off">VPN выключен</string><string name="on">Туннель включён</string>
     <string name="connecting">Подключение…</string><string name="connect">Подключить</string><string name="disconnect">Отключить</string>
     <string name="import_profile">Добавить профиль устройства</string><string name="profile_ready">Профиль устройства сохранён</string>
