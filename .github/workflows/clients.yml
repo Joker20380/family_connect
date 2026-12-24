@@ -363,7 +363,9 @@ jobs:
           git fetch --no-tags --depth=1 origin "$commit"
           git -c core.autocrlf=false worktree add --detach "$RUNNER_TEMP/mesh-engine" "$commit"
           cd "$RUNNER_TEMP/mesh-engine/carrier"
-          go test -count=1 -timeout=20m ./reliablestream ./tcpforward ./telemost ./familysession ./desktopmesh ./wholedevice
+          # Not run here: the first checks the error code of the dial that the Linux gateway makes; the second needs
+          # the plaintext file cache, which Windows refuses on purpose (the service keeps this data in DPAPI).
+          go test -count=1 -timeout=20m -skip '^(TestActualRefusedAndPrematureClose|TestReadinessDirectoryMetadata)$' ./reliablestream ./tcpforward ./telemost ./familysession ./desktopmesh ./wholedevice
   windows:
     needs: [scope, windows-mesh-worker, windows-mesh-engine]
     if: needs.scope.outputs.windows == 'true'
