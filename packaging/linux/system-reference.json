@@ -1,9 +1,9 @@
 {
   "native_source_digest": "f0e48d7cd3bd68a02759a5ff29967492ab170e171942d502864f0e03a07c23fe",
   "rns_source_digest": "66128235484f01b82bfd2e4ad604a486428706fc48020abbf84211554edef26e",
-  "source_checkpoint": "HTTP2-HTTP3-20261223 desktop profile parser accepts the vless-xhttp-h2-v1 and vless-xhttp-h3-v1 tunnel profiles; node picker unchanged since FLEET-BOOTSTRAP-2; RENAME-TACT-VPN-20261224 changes one name shown by the backend; native adaptations unchanged and pinned in android106-reference.json",
+  "source_checkpoint": "HTTP2-HTTP3-20261223 desktop profile parser accepts the vless-xhttp-h2-v1 and vless-xhttp-h3-v1 tunnel profiles; node picker unchanged since FLEET-BOOTSTRAP-2; RENAME-TACT-VPN-20261224 changes the name shown by the backend and in README.txt; native adaptations unchanged and pinned in android106-reference.json",
   "source_files": {
-    "README.txt": "81006876b899607be39dea31e3e00d0be88bea7b431e59fc7f1f278b050f6881",
+    "README.txt": "1279d2cfd13ec83234228e4506ec83f5e5b61567af4b9aa40d61b0bcab0f4480",
     "compat/awg-helper.py": "e60a4fbd0b601cab890736ca4f317f66675b371ce7b8b14336f27b32b6a5d618",
     "compat/tcp-helper.py": "6b2a1a7262c28d1050f1e15f748639a27f8c4c2d13bc7d8111696d5d1e999367",
     "install.py": "ce9acb1f363b0fafffb11c44097901a7871c28fbf0e6b9c2c5c3eaba9ef7bfb5",
