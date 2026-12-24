@@ -17,7 +17,9 @@ if($SignedRelease -and $SigningThumbprint -notmatch '^[0-9a-fA-F]{40}$') { throw
 New-Item -ItemType Directory -Force build,dist | Out-Null
 $vendor=Join-Path $PSScriptRoot 'build/wireguard-windows'
 if(-not(Test-Path $vendor)) {
-    git clone https://git.zx2c4.com/wireguard-windows $vendor
+    # Both copies are official. The exact commit below makes it all the same which of them answers.
+    git clone https://github.com/WireGuard/wireguard-windows $vendor
+    if($LASTEXITCODE -ne 0){ git clone https://git.zx2c4.com/wireguard-windows $vendor }
     Check-Exit
 }
 git -C $vendor checkout --force --detach a4b7f47672b393698127ca14a58f5953bc8b5217
