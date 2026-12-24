@@ -19,6 +19,7 @@ type Report struct {
 	ProtocolErrorReasons tcpforward.ProtocolErrorCounts `json:"protocol_error_reasons"`
 	SpeedProfile         string                         `json:"speed_profile,omitempty"`
 	ReliableLimits       reliablestream.Limits          `json:"reliable_limits"`
+	Paths                []reliablestream.Path          `json:"paths,omitempty"`
 	RetryBytes           uint64                         `json:"retry_bytes"`
 	MuxProfile           string                         `json:"mux_profile,omitempty"`
 	MuxWindow            int                            `json:"mux_window,omitempty"`
@@ -108,7 +109,7 @@ func choice(value string, allowed ...string) string {
 }
 
 func Capture(setupID string, err error, terminalAt time.Time, reliable reliablestream.Stats, media telemost.Stats, mux tcpforward.MuxStats) Report {
-	report := Report{MuxLifecycle: mux.Lifecycle, ReliableLimits: reliable.Limits, RetryBytes: reliable.RetransmittedBytes, MuxProfile: mux.Profile, MuxWindow: mux.Window, TerminalReason: Reason(err), ObservedAtMS: time.Now().UnixMilli(),
+	report := Report{MuxLifecycle: mux.Lifecycle, ReliableLimits: reliable.Limits, Paths: reliable.Paths, RetryBytes: reliable.RetransmittedBytes, MuxProfile: mux.Profile, MuxWindow: mux.Window, TerminalReason: Reason(err), ObservedAtMS: time.Now().UnixMilli(),
 		ReliableTerminal: choice(reliable.Terminal, "", "closed", "recovery_exhausted", "protocol_violation", "remote_reset", "cancelled", "carrier_closed"),
 		SignalingFailure: "NONE", ICEFailure: "NONE", EvidenceDropped: media.EvidenceDropped,
 		SubscriberState: choice(media.SubscriberState, "new", "connecting", "connected", "disconnected", "failed", "closed"),

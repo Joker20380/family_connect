@@ -374,7 +374,7 @@ func openDirectoryWithTransport(ctx context.Context, raw []byte, directory boots
 	var descriptor roombroker.Descriptor
 	var err error
 	if transport == nil {
-		descriptor, err = bootstrap.Recover(ctx, directory, raw, event, network)
+		descriptor, err = bootstrap.Recover(offerPackets(ctx), directory, raw, event, network)
 	} else {
 		descriptor, err = bootstrap.RecoverWithConnector(ctx, directory, raw, event, transport.Seed)
 	}
@@ -382,6 +382,14 @@ func openDirectoryWithTransport(ctx context.Context, raw []byte, directory boots
 		return nil, err
 	}
 	event("bootstrap_closed_before_dedicated")
+	session, err := openDedicated(ctx, raw, descriptor, network, event, transport)
+	if descriptor.Packets != nil {
+		judgePackets(ctx, session, err)
+	}
+	return session, err
+}
+
+func openDedicated(ctx context.Context, raw []byte, descriptor roombroker.Descriptor, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {
 	trace := sessiontrace.From(ctx)
 	if trace == nil {
 		trace = sessiontrace.New(descriptor.SetupID, nil)
@@ -394,6 +402,7 @@ func openDirectoryWithTransport(ctx context.Context, raw []byte, directory boots
 	connect, finish := context.WithTimeout(ctx, 45*time.Second)
 	defer finish()
 	var carrier roombroker.GatewayCarrier
+	var err error
 	if transport == nil {
 		carrier, err = connectTelemost(ctx, connect, descriptor, network)
 	} else {
@@ -421,7 +430,7 @@ func openDirectoryWithTransport(ctx context.Context, raw []byte, directory boots
 	defer stopHandshake()
 	trace.Add("FAMILY_TLS", "STARTED", "NONE")
 	profile := sessionprofile.From(ctx)
-	secured, err := familysession.OpenMuxReliable(profile.LocalWrite(ctx), carrier, raw, false, true, profile.Reliable())
+	secured, err := roombroker.OpenSession(profile.LocalWrite(ctx), carrier, descriptor.Room(), raw, false, true, profile.Reliable())
 	if err != nil {
 		startupdiag.Failure(ctx, "DEDICATED_AUTH", err)
 		trace.Add("FAMILY_TLS", "FAILED", "FAMILY_TLS_ERROR")
@@ -477,8 +486,9 @@ func openDirectoryWithTransport(ctx context.Context, raw []byte, directory boots
 }
 
 func connectTelemost(ctx, ready context.Context, descriptor roombroker.Descriptor, network *underlay.Network) (roombroker.GatewayCarrier, error) {
-	room := descriptor.Room()
-	carrier, err := telemost.NewOwned(ctx, telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Mode: telemost.ModeVP8, Underlay: network})
+	config := descriptor.Room().Telemost()
+	config.Underlay = network
+	carrier, err := telemost.NewOwned(ctx, config)
 	if err != nil {
 		startupdiag.Failure(ctx, "DEDICATED_CREATE", err)
 		return nil, err

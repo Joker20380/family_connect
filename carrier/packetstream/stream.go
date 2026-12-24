@@ -304,6 +304,8 @@ func (stream *Stream) Stats() reliablestream.Stats {
 	stats.Limits.EffectiveSend = min(engine.config.Window, stats.Limits.PeerReceive)
 	for _, lane := range engine.lanes {
 		stats.FlightLimit += lane.control.room()
+		stats.Paths = append(stats.Paths, reliablestream.Path{Speed: int(lane.control.rate) * 8 / 1000, Trip: int(lane.control.trip() / time.Millisecond),
+			Lost: int(lane.losses * 1000 / max(1, lane.packets))})
 	}
 	stats.SendDepth, stats.ReorderDepth = len(engine.segments), len(engine.waiting)
 	stats.Flow = sessiontrace.Flow{SendBase: engine.base, SendNext: engine.next, ReceiveNext: engine.received,

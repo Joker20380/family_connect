@@ -24,7 +24,15 @@ type Limits struct {
 	LocalWriteCompletion bool `json:"local_write_completion"`
 }
 
+// Path is what a stream has found out about one of the ways to its peer.
+type Path struct {
+	Speed int `json:"kbit"` // a second that it is known to carry
+	Trip  int `json:"trip_ms"`
+	Lost  int `json:"lost_permille"`
+}
+
 type Stats struct {
+	Paths              []Path // of a stream that looks for its speed
 	Limits             Limits
 	Flow               sessiontrace.Flow
 	DataSent           uint64

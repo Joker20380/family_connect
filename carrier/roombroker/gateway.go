@@ -9,6 +9,7 @@ import (
 	"net/netip"
 
 	"github.com/Joker20380/family_connect/carrier/familysession"
+	"github.com/Joker20380/family_connect/carrier/reliablestream"
 	"github.com/Joker20380/family_connect/carrier/sessiondiag"
 	"github.com/Joker20380/family_connect/carrier/sessiontrace"
 	"github.com/Joker20380/family_connect/carrier/tcpforward"
@@ -38,6 +39,7 @@ type PacketGateway struct {
 
 type telemostGateway struct {
 	credit128       bool
+	room            Room
 	session         GatewayCarrier
 	credentials     []byte
 	setupID         string
@@ -52,7 +54,7 @@ type telemostGateway struct {
 
 func (starter TelemostGateway) Start(lifetime, ready context.Context, room Room, id string, identity Identity) (Gateway, error) {
 	return (PacketGateway{TelemostGateway: starter, Connect: func(lifetime, ready context.Context, room Room) (GatewayCarrier, error) {
-		session, err := telemost.New(lifetime, telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Mode: telemost.ModeVP8})
+		session, err := telemost.New(lifetime, room.Telemost())
 		if err != nil {
 			return nil, Code("gateway_configuration")
 		}
@@ -95,7 +97,7 @@ func (starter PacketGateway) Start(lifetime, ready context.Context, room Room, i
 	for name, destination := range starter.Services {
 		services[name] = destination
 	}
-	return &telemostGateway{credit128, session, raw, id, identity, event, starter.Diagnostic, services, starter.AllowInternet, starter.CredentialsPath, starter.DNSUpstream}, nil
+	return &telemostGateway{credit128, room, session, raw, id, identity, event, starter.Diagnostic, services, starter.AllowInternet, starter.CredentialsPath, starter.DNSUpstream}, nil
 }
 
 func bindingMessage(id string, nonce []byte) []byte {
@@ -133,7 +135,7 @@ func BindClient(ctx context.Context, session *familysession.Session, descriptor 
 func (gateway *telemostGateway) Run(ctx context.Context, active func() error) error {
 	trace := sessiontrace.From(ctx)
 	trace.Add("FAMILY_TLS", "STARTED", "NONE")
-	secured, err := familysession.OpenMux(ctx, gateway.session, gateway.credentials, true, gateway.credit128)
+	secured, err := OpenSession(ctx, gateway.session, gateway.room, gateway.credentials, true, gateway.credit128, reliablestream.DefaultConfig())
 	clear(gateway.credentials)
 	if err != nil {
 		trace.Add("FAMILY_TLS", "FAILED", "FAMILY_TLS_ERROR")
