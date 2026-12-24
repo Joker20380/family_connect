@@ -37,7 +37,8 @@ def test_downloads_are_the_versions_of_the_invitation_page():
 
 def test_page_loads_nothing_from_other_hosts():
     outside = [value for value in values('href') + values('src') if '//' in value]
-    assert all(value.startswith(('https://185.251.89.19:8443/downloads/', 'https://github.com/Joker20380/family_connect')) for value in outside)
+    allowed = ('https://185.251.89.19:8443/downloads/', 'https://github.com/Joker20380/family_connect', 'https://t.me/connectfamily_bot')
+    assert all(value.startswith(allowed) for value in outside)
     assert not [attrs for tag, attrs in ELEMENTS if tag != 'a' and '//' in attrs.get('href', attrs.get('src', ''))]
     assert '//' not in ''.join(re.findall(r'url\(([^)]*)\)', STYLE))
     assert not re.search(r'https?:|fetch\(|XMLHttpRequest|localStorage|cookie', SCRIPT)
