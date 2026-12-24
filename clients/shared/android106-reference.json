@@ -889,19 +889,289 @@
       "reason": "Reviewed expired-predecessor recovery lock split, on top of the retained Unix/Windows lock separation; no directory trust relaxation or Windows plaintext fallback."
     },
     "carrier/roombroker/control.go": {
-      "sha256": "0c2c4b7dd38699180ff88ee330586f27ab37452b09b0e9e22f8800778cd62c22",
-      "source_commit": "c309bff9f267bf5250495a3c1ca8e777af52cec8",
-      "reason": "Reviewed canonical profile reader with exact 0640 ownership/path checks; legacy 0600 unchanged."
+      "sha256": "70f09ebb52e31344c7efd8a7d5c2e349ce0bcf3491fb75b7f774cb8975c0efa8",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
     },
     "carrier/tcpforward/admission.go": {
-      "sha256": "4fd75e573c36d616a529c85ec63e7a53c2383c5daff937613f82e1f816d9875e",
-      "source_commit": "4a7bf20b648e335fbdd9a8099916080f71741552",
-      "reason": "Accepted beta109 completed-stream slot retirement fix; preserve cancellation and admission limits."
+      "sha256": "e7e56635d10e648c83c45ac8bc6bc84d0034f81b3305f5c81edd1310b14b83bc",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
     },
     "carrier/tcpforward/mux.go": {
-      "sha256": "3afd44bdaf673928c5ea6a34d787ffa0668530c71fae1362ae3020d53df13345",
-      "source_commit": "4a7bf20b648e335fbdd9a8099916080f71741552",
-      "reason": "Accepted beta109 completed-stream slot retirement fix; preserve cancellation and admission limits."
+      "sha256": "1742508a26a953c83539e255085b98f4d0dc6b8d899f4a23dfca5b3d1fa6142d",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/bootstrap/auth_test.go": {
+      "sha256": "8350318f513f5dc8857414f7dab79064b998eb45482560d8f489546c5f2b890a",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/bootstrap/carrier.go": {
+      "sha256": "0f08ee0efa6ce28dab6c12c989b6aabad43f645617eea5412595e8165e2187c3",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/bootstrap/carrier_test.go": {
+      "sha256": "3be3b4215c8584eb917afc3623bf2d765c9383d608d87782e36127c1c92abbe8",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/bootstrap/diagnostic_test.go": {
+      "sha256": "d3bbba2d527c29a965a34ee47e9b326dd68d55637d7441200069d7541da6dc7f",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/bootstrap/negative_boundary_test.go": {
+      "sha256": "90f4810f3b780cd02e98dbf2aa622afda80e2e5864890d8637e83d6ae9ae8542",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/bootstrap/protocol.go": {
+      "sha256": "5586c10824f65332b78a8487d053951a0339e7ccc1c0518279688c9a7a1ed9e1",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/bootstrap/seed.go": {
+      "sha256": "4c39edfc72999701d9440ff60902799e2c637efe0f99eae1dfb512658136ee1a",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/bootstrap/seed_overlap.go": {
+      "sha256": "bfa965395cdd8ae48ab341d345546ec609ec5683e3d1367ccb95ef999e0e4b00",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/familysession/batch.go": {
+      "sha256": "69ef88d196bc63abcc3dfc58abb64cb21d5ba8d9a87cd3a0d7434fd30f85f1d7",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/familysession/batch_test.go": {
+      "sha256": "86136c8d73e806e61aa768a65f512889258b0d73ffcf1b1441568b9048b0a03c",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/familysession/session.go": {
+      "sha256": "1b7d678244f555eb7f232c5b58f9759e4b38d6cade0078dc021d6fa34ec36d08",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/reliablestream/engine.go": {
+      "sha256": "0a5a80954c300d9c64afc2b9409f66901130e7ede22059fac22afbc5f0defd0a",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/reliablestream/engine_test.go": {
+      "sha256": "9ae5c74c1d44c330dac969d38d71c5411102d517a2487afcb3c07c146386521f",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/reliablestream/forensics_bytes_test.go": {
+      "sha256": "b446072fac771781175f50ab0b20deaccda290c908f02756203cd84b2e026323",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/reliablestream/head_loss_test.go": {
+      "sha256": "81e7894b5064e38dd119202aea38761ed7266748005a17f6045816aa6719f4de",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/reliablestream/local_deadline_test.go": {
+      "sha256": "be94565f881c9b6c224ca1460e870919623405c5e6809dd460972faf95e13f91",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/reliablestream/protocol.go": {
+      "sha256": "3bcfc599cc6c63edb0933a88687949dd5c880caf19f74c502e7e3051f70d3c1b",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/reliablestream/stream.go": {
+      "sha256": "7690915bba54662788b4892d5eaa1e06218f5146a8251907085f74a57d7213bb",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/reliablestream/stream_test.go": {
+      "sha256": "c9b6ba8d32b18fe690b124e9910422d037435f720d09c408016a6f2014d6bda5",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/reliablestream/throughput_comparison_test.go": {
+      "sha256": "f0a9aebb9d8fbbde0f41adeb364e58f58a003fe71b42ef14a67278927c538490",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/reliablestream/trace_test.go": {
+      "sha256": "e136b1783b3e55a133e6ae570b3b2d69f832db01840549c3298719d5a64e6aba",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/roombroker/broker.go": {
+      "sha256": "92b95a40208cca9af176ab1d7060fddbfbbd05411be513beb6a3af06bf04d841",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/roombroker/gateway.go": {
+      "sha256": "95d8110b6990e9d1ff80036eb3da1e5928aecfb3f23b394a2cb6c7c2f28e8aed",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/roombroker/lease_control.go": {
+      "sha256": "87c53c3f7187f0f0dbdc235fc09cf0d9b23fdb0b9b53ef18faa9e6497b3ce6dd",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/roombroker/lease_mux_test.go": {
+      "sha256": "0e23adeb666425a2baab87ad2dbd4d87456545b2675831287411b64a1ad13460",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/sessiondiag/report.go": {
+      "sha256": "3c0127f87bbea4e9051728d2263c34fb5adf5b80ae08a0f1de9652f0d56f3df2",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/sessiondiag/report_test.go": {
+      "sha256": "6c2dc9fe51f78c04767dafecaf60fb68bfa58f25bd8a93e5998b11429ec40c7b",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/sessiontrace/schema_default_test.go": {
+      "sha256": "3a4a9ddfa12e2049a292bcf21b79cd1fd47da36577211f04b0bb266fefc1a7de",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/sessiontrace/trace.go": {
+      "sha256": "9909acb333e0d79e4d1607ac953aa05eff77cc0bedc989820cfbb21fef9a9e6b",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/sessiontrace/trace_test.go": {
+      "sha256": "f7e3fad57260c529513e9bf6e76218db150004c5959069744d30c92831f32c4f",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/startupdiag/enabled.go": {
+      "sha256": "a24af0c0d16dba1cf68cc18d8c53922300692b1b987427f00e8f8a7062b432cf",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/startupdiag/public_result_test.go": {
+      "sha256": "67b1f17c8dbc2a55d165d8ebe6ade47529e164da6a04265d8475145c96381e98",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/startupdiag/result.go": {
+      "sha256": "f1d134d7989ce02d2c3c79bc3323eb8c4942295b74732ade91f3641823ab5ddc",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/tcpforward/admission_test.go": {
+      "sha256": "3e0b8c37af26bbf749c4470fedf3a952011a6ad2c781bfbcddddba5286e272ac",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/tcpforward/mux_integration_test.go": {
+      "sha256": "47f39232573d366c51ae7f7bc12ab27d9d250fce35aab2cc87cc5e7bfcf4dd53",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/tcpforward/mux_stream.go": {
+      "sha256": "6ab1faff2bf36b000cc7ca96a64d0ff9f83a6d421ba921ec09cf1534f88c040c",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/auth.go": {
+      "sha256": "1381630832575c80df537ab41af17c9c6b77b6c8438f2ea7879214971f28f8e0",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/evidence.go": {
+      "sha256": "2c902a8b6aacccac0277ccf705839e51d52ff314cd943aa1f8171c75fdaa4d0b",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/head_loss_test.go": {
+      "sha256": "553a96e87025ebc6a5155c3f1417041dda233984cac1fe9c7f17e2cbeb8396b7",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/local_process_test.go": {
+      "sha256": "9ca968b87a2f337f49b6ae932d87f6376b48e70e2f5383c8943446f297ea7be0",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/msg.go": {
+      "sha256": "357e3973901ee20fa28ddd526ec3db5e427ad4ecc721a5bae0a6fe7eb7c03dc6",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/receive_stall_test.go": {
+      "sha256": "082387c449e3e33608562bc5057e0bbc782abbd0963f466a3eb47c98577ddede",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/reliable_framing_test.go": {
+      "sha256": "4ea2b93e21aa6a5812a69df8e6ee15081ea19cdae7acc9c720934017fff58f74",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/rtp.go": {
+      "sha256": "9ad669a39fce16aab933b24bb2f6aa667a3b80c4659d432d6b378d71b00d257f",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/session.go": {
+      "sha256": "a79792f5bddc804978aa0508d724709c1aeb1fe67f01510b79e6d7ef726a968b",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/signaling.go": {
+      "sha256": "38bc5ce9ead0dceae2260bc411166b5fe1167da56d7cd61d6822596db9665cd6",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/trace.go": {
+      "sha256": "cc1aa8152a0f97a34becb46e97961b8ee11e06ea4e76b73ebc01f462331865e1",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/trace_test.go": {
+      "sha256": "46e4cdabbf481f62f0585d5c5f63ae794b9cd7ab816b01cc3bdaa4f85fff77b4",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/underlay_test.go": {
+      "sha256": "7e47d70077c3ade68cd541e033c0a95b9da69659ed1215e1f09d8f2c4e88eb45",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/telemost/vp8.go": {
+      "sha256": "2807bab33d0c3f17355607cac97adfd95c05230e0791c4e3ad2522a9871356c6",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/underlay/network.go": {
+      "sha256": "68c8e7ab32c011fcde09825f361563d347556ff1e31f51135878cc45b92edd54",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/underlay/network_test.go": {
+      "sha256": "4cdc5723d654084d5b8072f66b891c86c7ae6dc641a4c2706f1ca6fc30d88c6d",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/wholedevice/session.go": {
+      "sha256": "f7c200ba0e514bb863db10b0232bd1bad35b6038a7bbe4d86c3cbd4686cbb2e8",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
+    },
+    "carrier/wholedevice/session_test.go": {
+      "sha256": "b95e617fea7de46ae758d87abeb334cd93f5d18f255a78b74085fe07b0dc273b",
+      "source_commit": "35a77230e6277305d5f27f35fff2a09244b47c74",
+      "reason": "Windows 0.2.18 worker: the MESH carrier released in Android 0.1.18-beta132."
     }
   },
   "desktop_test_changes": {
