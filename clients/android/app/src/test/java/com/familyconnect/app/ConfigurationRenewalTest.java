@@ -20,8 +20,9 @@ public final class ConfigurationRenewalTest {
         assertFalse(renewal.due());assertEquals(ConfigurationRenewal.CHECK_MS,pause());
     }
     @Test public void aRenewalOfItsOwnRhythmRepeatsFailuresTheSameWay(){
-        ConfigurationRenewal often=new ConfigurationRenewal(()->now,MeshSettings.KEEP_MS,maximum->0,Runnable::run);
-        often.start(()->null);now+=MeshSettings.KEEP_MS-1;assertFalse(often.due());now++;assertTrue(often.due());
+        long period=TimeUnit.MINUTES.toMillis(20);
+        ConfigurationRenewal often=new ConfigurationRenewal(()->now,period,maximum->0,Runnable::run);
+        often.start(()->null);now+=period-1;assertFalse(often.due());now++;assertTrue(often.due());
         often.start(()->{throw new IOException();});now+=ConfigurationRenewal.RETRY_MS-1;assertFalse(often.due());now++;assertTrue(often.due());
     }
     @Test public void failuresWaitLongerUpToAnHourAndASuccessForgetsThem(){
