@@ -81,15 +81,16 @@ final class SecureStore {
         return try SecureStore(group: group, service: service)
     }
     private func query(_ item: StoredItem) -> [String: Any] {
-        var selection: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
+        let selection: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
                                         kSecAttrAccessGroup as String: group, kSecAttrSynchronizable as String: false,
                                         kSecAttrAccount as String: item.rawValue]
         #if os(macOS)
         // A Mac has two keychains. Only this one knows access groups, which is how the
         // application and its packet tunnel share an item, and never asks the owner.
-        selection[kSecUseDataProtectionKeychain as String] = true
-        #endif
+        return selection.merging([kSecUseDataProtectionKeychain as String: true]) { _, added in added }
+        #else
         return selection
+        #endif
     }
     private func check(_ status: OSStatus) throws {
         if status == errSecSuccess { return }

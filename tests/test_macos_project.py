@@ -1,3 +1,5 @@
+import copy
+import datetime
 import importlib.util
 from pathlib import Path
 import plistlib
@@ -104,7 +106,8 @@ def test_mac_screens_call_nothing_of_the_iphone_and_only_the_shared_library():
 def test_mac_session_differs_from_the_phone_where_the_sources_say():
     store = (IOS / 'Shared/SecureStore.swift').read_text()
     assert re.search(r'#if os\(macOS\)\n\s+static let productMode: Int32 = 6\n\s+#else\n\s+static let productMode: Int32 = 3\n\s+#endif', store)
-    assert re.search(r'#if os\(macOS\)\n(?:\s+//[^\n]*\n)*\s+selection\[kSecUseDataProtectionKeychain as String\] = true\n\s+#endif', store)
+    assert re.search(r'#if os\(macOS\)\n(?:\s+//[^\n]*\n)*\s+return selection\.merging\(\[kSecUseDataProtectionKeychain as String: true\]\)[^\n]*\n'
+                     r'\s+#else\n\s+return selection\n\s+#endif', store)
     provider = (IOS / 'Extension/PacketTunnelProvider.swift').read_text()
     assert 'mode: SessionRequest.productMode' in provider and not re.search(r'mode: \d', provider)
     native = (IOS / 'native/main.go').read_text()
@@ -149,6 +152,48 @@ def test_mac_development_parameters(tmp_path):
         assert info['FCKeychainGroup'] == '$(AppIdentifierPrefix)org.example.mesh.materials'
         assert info['FCTunnelBundleID'] == 'org.example.mesh.tunnel'
     assert 'CodeSignOnCopy' in text
+
+
+def test_mac_provisioning_grants_model(monkeypatch, tmp_path):
+    monkeypatch.setitem(sys.modules, 'project', PROJECT)
+    spec = importlib.util.spec_from_file_location('macos_development', MAC / 'development.py')
+    development = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(development)
+    profile = {'TeamIdentifier': ['TESTTEAM01'], 'ApplicationIdentifierPrefix': ['OTHERPRE01'],
+               'ExpirationDate': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1),
+               'ProvisionedDevices': ['synthetic-mac-only'],
+               'Entitlements': {'com.apple.application-identifier': 'OTHERPRE01.org.example.mesh',
+                                'com.apple.developer.team-identifier': 'TESTTEAM01',
+                                'com.apple.developer.networking.networkextension': ['packet-tunnel-provider'],
+                                'keychain-access-groups': ['OTHERPRE01.*']}}
+
+    def check(value):
+        return development.validate_profile(value, team='TESTTEAM01', bundle='org.example.mesh', service='org.example.mesh.materials')
+    assert check(profile) == 'OTHERPRE01'
+    # A profile of the iPhone names its App ID under another key; a system extension has another capability.
+    phone = copy.deepcopy(profile)
+    phone['Entitlements']['application-identifier'] = phone['Entitlements'].pop('com.apple.application-identifier')
+    with pytest.raises(ValueError):
+        check(phone)
+    for field, value in [('com.apple.application-identifier', 'OTHERPRE01.wrong.bundle'),
+                         ('com.apple.developer.team-identifier', 'WRONGTEAM1'),
+                         ('com.apple.developer.networking.networkextension', ['packet-tunnel-provider-systemextension']),
+                         ('keychain-access-groups', ['com.apple.managed.vpn.shared'])]:
+        invalid = copy.deepcopy(profile)
+        invalid['Entitlements'][field] = value
+        with pytest.raises(ValueError):
+            check(invalid)
+    for field, value in [('TeamIdentifier', ['WRONGTEAM1']), ('ProvisionedDevices', []), ('ProvisionsAllDevices', True),
+                         ('ExpirationDate', datetime.datetime(2000, 1, 1)), ('ApplicationIdentifierPrefix', [])]:
+        invalid = copy.deepcopy(profile)
+        invalid[field] = value
+        with pytest.raises(ValueError):
+            check(invalid)
+    # The signed bundles must claim exactly the sandbox the project declares for them.
+    generate(tmp_path)
+    for name, claimed in development.SANDBOX.items():
+        declared = plistlib.loads((tmp_path / (name + '.entitlements')).read_bytes())
+        assert set(claimed) == {key for key in declared if key.startswith('com.apple.security.')}
 
 
 def load_build(monkeypatch):
