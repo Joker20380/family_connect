@@ -703,9 +703,9 @@ func (s *Session) setupPeerConnections(config webrtc.Configuration) error {
 
 func (s *Session) webRTCAPI() (*webrtc.API, error) {
 	if s.mode == ModePackets {
-		return registeredWebRTCAPI(s.cfg.Underlay, s.cfg.Packets.register)
+		return registeredWebRTCAPI(s.ctx, s.cfg.Underlay, s.cfg.Packets.register)
 	}
-	return diagnosticWebRTCAPI(s.cfg.Underlay, &boundaryFactory{trace: s.cfg.Trace, writes: &s.rtpWrites})
+	return diagnosticWebRTCAPI(s.ctx, s.cfg.Underlay, &boundaryFactory{trace: s.cfg.Trace, writes: &s.rtpWrites})
 }
 
 func newWebRTCAPI(networks ...*underlay.Network) (*webrtc.API, error) {
@@ -713,11 +713,11 @@ func newWebRTCAPI(networks ...*underlay.Network) (*webrtc.API, error) {
 	if len(networks) > 0 {
 		network = networks[0]
 	}
-	return diagnosticWebRTCAPI(network, nil)
+	return diagnosticWebRTCAPI(context.Background(), network, nil)
 }
 
-func diagnosticWebRTCAPI(network *underlay.Network, diagnostic interceptor.Factory) (*webrtc.API, error) {
-	return registeredWebRTCAPI(network, func(engine *webrtc.MediaEngine, registry *interceptor.Registry) error {
+func diagnosticWebRTCAPI(ctx context.Context, network *underlay.Network, diagnostic interceptor.Factory) (*webrtc.API, error) {
+	return registeredWebRTCAPI(ctx, network, func(engine *webrtc.MediaEngine, registry *interceptor.Registry) error {
 		if diagnostic != nil {
 			registry.Add(diagnostic)
 		}
@@ -725,8 +725,8 @@ func diagnosticWebRTCAPI(network *underlay.Network, diagnostic interceptor.Facto
 	})
 }
 
-func registeredWebRTCAPI(network *underlay.Network, register func(*webrtc.MediaEngine, *interceptor.Registry) error) (*webrtc.API, error) {
-	settings, err := webRTCSettings(network)
+func registeredWebRTCAPI(ctx context.Context, network *underlay.Network, register func(*webrtc.MediaEngine, *interceptor.Registry) error) (*webrtc.API, error) {
+	settings, err := webRTCSettings(ctx, network)
 	if err != nil {
 		return nil, err
 	}
@@ -745,11 +745,11 @@ func registeredWebRTCAPI(network *underlay.Network, register func(*webrtc.MediaE
 	), nil
 }
 
-func webRTCSettings(network *underlay.Network) (webrtc.SettingEngine, error) {
+func webRTCSettings(ctx context.Context, network *underlay.Network) (webrtc.SettingEngine, error) {
 	settings := webrtc.SettingEngine{}
 	settings.SetICETimeouts(iceDisconnectedTimeout, iceFailedTimeout, iceKeepaliveInterval)
 	if network != nil {
-		settings.SetNet(network)
+		settings.SetNet(network.During(ctx))
 	}
 	logger := logging.NewDefaultLoggerFactory()
 	logger.Writer = io.Discard
