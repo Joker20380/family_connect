@@ -3,7 +3,7 @@
 ## Current engineering priority / Текущий critical path
 
 **MESH-ROLLOUT-20261224 — employee-requested; one order for everything of 23 and 24 December that waits for the release owner.**
-Both MESH gateways run the frame fix of 23 December only. Order: gateway on one node, then on the other; a build after 132;
+Step 1 is done on NL2 on 24 December 17:28UTC ([record](releases/2026-12-24-mesh-gateway-from-main.md)); NL1 follows after a day and still runs the frame fix of 23 December. Order: gateway on one node, then on the other; a build after 132;
 ten minutes of `mesh-speed`; then, by its result, `mesh-packets` and `mesh-meetings`. Every step works with the versions
 in use and has its own check and way back. [Page](operators/mesh-rollout.ru.md).
 

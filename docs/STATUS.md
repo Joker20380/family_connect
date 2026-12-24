@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+**24 December 17:28UTC — MESH-GATEWAY-MAIN-20261224: NL2 runs the MESH gateway built from `main`; NL1 not yet.**
+Program `ecd2654e`, source `ac7eab6d`. Earlier client through it: HTTPS, DNS, exit and 18 of 18 requests in one session pass;
+AWG, TCP and paid-watch untouched. NL1 follows after a day. **The next route successor needs new pins for NL2.** Not
+checked: a phone, chat inside the tunnel. [Record, rollback, pins](releases/2026-12-24-mesh-gateway-from-main.md).
+
 **24 December 16:25 UTC — MACOS-APP-20261224: application for Mac 0.1.0 (1) with invitation activation, MESH, HTTP/2 and HTTP/3, SOURCE_CHECKPOINT; unsigned build for both kinds of Mac and isolated checks in the built binary PASS on macOS, Mac NOT_RUN.**
 An employee of the project asked for the version for macOS, which did not exist. It is the iPhone application on a
 Mac: the same packet tunnel, Go library, activation, storage and reasons of a failure from `clients/ios`, a window
