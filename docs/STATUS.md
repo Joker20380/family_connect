@@ -4,8 +4,9 @@
 An employee of the project approved the mock-up and asked for the page itself. Plain files without a build, libraries or
 requests to other hosts; it offers the same four files as the invitation page, and `tests/test_site.py` holds the two
 together. Chromium at 1440, 1100, 760, 390 and 360 px matches the mock-up; every control pressed. Not checked: Safari,
-Firefox, a real phone, the download addresses themselves (closed from the development network). Before publication: an
-address and a contact for support. [Page and guide](../site/README.md).
+Firefox, a real phone, the download addresses themselves (closed from the development network). It is to live on
+GitHub Pages: the owner turns Pages on, then `Publish website` is run by hand. Before that: a contact for support.
+[Page and guide](../site/README.md).
 
 **24 December 17:28UTC — MESH-GATEWAY-MAIN-20261224: NL2 runs the MESH gateway built from `main`; NL1 not yet.**
 Program `ecd2654e`, source `ac7eab6d`. Earlier client through it: HTTPS, DNS, exit and 18 of 18 requests in one session pass;

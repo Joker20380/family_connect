@@ -4,8 +4,8 @@
 
 **PUBLIC-SITE-20261224 — employee-requested; one-page public website, SOURCE only, not hosted.**
 Dependency met: the approved mock-up. Gate: `tests/test_site.py`, comparison with the mock-up in Chromium, every control
-pressed. Remaining with the owner: where the page lives and a contact for support in its footer; then the download links
-are opened once from an ordinary network. The page touches no gateway, service or client; rollback is taking it off the host.
+pressed. Remaining with the owner: Pages turned on in the repository settings and a contact for support in the footer; then
+`Publish website` is run by hand and the download links are opened once from an ordinary network. The page touches no gateway, service or client; rollback is taking it off the host.
 [Guide](../site/README.md).
 
 **MESH-ROLLOUT-20261224 — employee-requested; one order for everything of 23 and 24 December that waits for the release owner.**
