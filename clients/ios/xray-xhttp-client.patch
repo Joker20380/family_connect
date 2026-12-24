@@ -1,5 +1,5 @@
 diff --git a/transport/internet/splithttp/client.go b/transport/internet/splithttp/client.go
-index c156509..5675557 100644
+index c156509..e2fca05 100644
 --- a/transport/internet/splithttp/client.go
 +++ b/transport/internet/splithttp/client.go
 @@ -8,6 +8,7 @@ import (
@@ -19,16 +19,27 @@ index c156509..5675557 100644
  	httpVersion     string
  	// pool of net.Conn, created using dialUploadConn
  	uploadRawPool  *sync.Pool
-@@ -39,7 +40,7 @@ type DefaultDialerClient struct {
+@@ -39,7 +40,18 @@ type DefaultDialerClient struct {
  }
  
  func (c *DefaultDialerClient) IsClosed() bool {
 -	return c.closed
 +	return c.closed.Load()
++}
++
++// end closes the connections of a client whose single connection is over. Over HTTP/3
++// that is what tells the server: QUIC learns that the other side is gone from a packet
++// that says so, and otherwise waits for its idle timeout, 30 seconds by default, with
++// the stream, its target and all it has buffered still open.
++func (c *DefaultDialerClient) end() {
++	c.closed.Store(true)
++	if transport, ok := c.client.Transport.(io.Closer); ok {
++		transport.Close()
++	}
  }
  
  func (c *DefaultDialerClient) OpenStream(ctx context.Context, url string, sessionId string, body io.Reader, uploadOnly bool) (wrc io.ReadCloser, remoteAddr, localAddr net.Addr, err error) {
-@@ -67,7 +68,7 @@ func (c *DefaultDialerClient) OpenStream(ctx context.Context, url string, sessio
+@@ -67,7 +79,7 @@ func (c *DefaultDialerClient) OpenStream(ctx context.Context, url string, sessio
  		resp, err := c.client.Do(req)
  		if err != nil {
  			if !uploadOnly { // stream-down is enough
@@ -37,7 +48,7 @@ index c156509..5675557 100644
  				errors.LogInfoInner(ctx, err, "failed to "+method+" "+url)
  			}
  			gotConn.Close()
-@@ -101,7 +102,7 @@ func (c *DefaultDialerClient) PostPacket(ctx context.Context, url string, sessio
+@@ -101,7 +113,7 @@ func (c *DefaultDialerClient) PostPacket(ctx context.Context, url string, sessio
  	if c.httpVersion != "1.1" {
  		resp, err := c.client.Do(req)
  		if err != nil {
@@ -46,7 +57,7 @@ index c156509..5675557 100644
  			return err
  		}
  
-@@ -141,7 +142,7 @@ func (c *DefaultDialerClient) PostPacket(ctx context.Context, url string, sessio
+@@ -141,7 +153,7 @@ func (c *DefaultDialerClient) PostPacket(ctx context.Context, url string, sessio
  				if h1UploadConn.UnreadedResponsesCount > 0 {
  					resp, err := http.ReadResponse(h1UploadConn.RespBufReader, req)
  					if err != nil {
@@ -55,7 +66,7 @@ index c156509..5675557 100644
  						return fmt.Errorf("error while reading response: %s", err.Error())
  					}
  					io.Copy(io.Discard, resp.Body)
-@@ -170,39 +171,48 @@ func (c *DefaultDialerClient) PostPacket(ctx context.Context, url string, sessio
+@@ -170,39 +182,48 @@ func (c *DefaultDialerClient) PostPacket(ctx context.Context, url string, sessio
  	return nil
  }
  
@@ -124,7 +135,7 @@ index c156509..5675557 100644
  	return nil
  }
 diff --git a/transport/internet/splithttp/dialer.go b/transport/internet/splithttp/dialer.go
-index 0c351a5..a614dbe 100644
+index 0c351a5..25e5b5c 100644
 --- a/transport/internet/splithttp/dialer.go
 +++ b/transport/internet/splithttp/dialer.go
 @@ -306,13 +306,39 @@ func createHTTPClient(dest net.Destination, streamSettings *internet.MemoryStrea
@@ -173,7 +184,49 @@ index 0c351a5..a614dbe 100644
  	} else {
  		httpDialContext := func(ctxInner context.Context, network string, addr string) (net.Conn, error) {
  			return dialContext(ctxInner)
-@@ -513,6 +539,13 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+@@ -378,6 +404,19 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+ 
+ 	httpClient, xmuxClient := getHTTPClient(ctx, dest, streamSettings)
+ 
++	// A client that carries one connection and is never used again ends with it.
++	single := func(config *Config) bool {
++		if config.Xmux == nil {
++			return false
++		}
++		reuse := config.Xmux.GetNormalizedCMaxReuseTimes()
++		return reuse.From == 1 && reuse.To == 1
++	}
++	var ending []DialerClient
++	if single(transportConfiguration) {
++		ending = append(ending, httpClient)
++	}
++
+ 	mode := transportConfiguration.Mode
+ 	if mode == "" || mode == "auto" {
+ 		mode = "packet-up"
+@@ -436,6 +475,9 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+ 		requestURL2.Path = config2.GetNormalizedPath()
+ 		requestURL2.RawQuery = config2.GetNormalizedQuery()
+ 		httpClient2, xmuxClient2 = getHTTPClient(ctx, dest2, memory2)
++		if single(config2) {
++			ending = append(ending, httpClient2)
++		}
+ 		errors.LogInfo(ctx, fmt.Sprintf("XHTTP is downloading from %s, mode %s, HTTP version %s, host %s", dest2, "stream-down", httpVersion2, requestURL2.Host))
+ 	}
+ 
+@@ -460,6 +502,11 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+ 			if xmuxClient2 != nil && xmuxClient2 != xmuxClient {
+ 				xmuxClient2.OpenUsage.Add(-1)
+ 			}
++			for _, client := range ending {
++				if client, ok := client.(interface{ end() }); ok {
++					client.end()
++				}
++			}
+ 		},
+ 	}
+ 
+@@ -513,6 +560,13 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
  		maxUploadSize,
  	}
  
@@ -187,7 +240,7 @@ index 0c351a5..a614dbe 100644
  	go func() {
  		var seq int64
  		var lastWrite time.Time
-@@ -549,6 +582,8 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+@@ -549,6 +603,8 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
  					time.Sleep(time.Duration(scMinPostsIntervalMs.rand())*time.Millisecond - time.Since(lastWrite))
  				}
  
@@ -196,7 +249,7 @@ index 0c351a5..a614dbe 100644
  				lastWrite = time.Now()
  
  				if xmuxClient != nil && (xmuxClient.LeftRequests.Add(-1) <= 0 ||
-@@ -564,6 +599,7 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+@@ -564,6 +620,7 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
  						seqStr,
  						chunk,
  					)
@@ -204,7 +257,7 @@ index 0c351a5..a614dbe 100644
  					wroteRequest.Close()
  					if err != nil {
  						errors.LogInfoInner(ctx, err, "failed to send upload")
-@@ -607,11 +643,13 @@ func (w uploadWriter) Write(b []byte) (int, error) {
+@@ -607,11 +664,13 @@ func (w uploadWriter) Write(b []byte) (int, error) {
  
  	var writed int
  	for _, buff := range buffer.MultiBuffer {

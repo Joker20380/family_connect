@@ -1,5 +1,5 @@
 diff --git a/transport/internet/splithttp/dialer.go b/transport/internet/splithttp/dialer.go
-index a614dbe..48ddfd7 100644
+index 25e5b5c..2cd2307 100644
 --- a/transport/internet/splithttp/dialer.go
 +++ b/transport/internet/splithttp/dialer.go
 @@ -27,7 +27,6 @@ import (
@@ -55,7 +55,7 @@ index a614dbe..48ddfd7 100644
  
  	httpVersion := decideHTTPVersion(tlsConfig, realityConfig)
  	if httpVersion == "3" {
-@@ -438,7 +437,7 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+@@ -451,7 +450,7 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
  		memory2 := streamSettings.DownloadSettings
  		dest2 := *memory2.Destination // just panic
  		tlsConfig2 := tls.ConfigFromStreamSettings(memory2)

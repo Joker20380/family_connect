@@ -31,7 +31,10 @@ const (
 //     (cMaxReuseTimes 1, where the reader leaves reuse unlimited). The other clients
 //     already open a connection per stream whenever none is idle; reuse would keep idle
 //     TLS connections, and would let a stream be handed a connection that died while
-//     the device slept.
+//     the device slept. Such a connection ends with its stream, and the gateway has
+//     to learn of it: over TCP from the socket, over QUIC from the transport, which
+//     closes the connection it will not use again (xray-xhttp-client.patch) before
+//     the socket goes. See httpStream.shut.
 //   - The receive window of a stream is httpWindow and does not grow. Left alone,
 //     HTTP/2 keeps up to 4 MiB of every stream nobody reads, and the QUIC of the pinned
 //     Xray starts at 2 MiB and grows to 6 MiB. The QUIC values are the defaults of

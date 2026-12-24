@@ -36,7 +36,9 @@ import (
 const xrayRelease = "Xray 26.3.27 "
 
 type xrayTargets struct {
-	echo, greeting, source, sink, refused, resolver int
+	echo, greeting, source, sink, witness, refused, resolver int
+	// ended gets the name a connection to the witness gave, when that connection ends.
+	ended chan string
 }
 
 const xraySourceSize = 6 << 20
@@ -97,6 +99,17 @@ func startXrayTargets(t *testing.T) xrayTargets {
 		}
 		connection.Write(digest.Sum(nil))
 		io.Copy(io.Discard, connection)
+	})
+	// Answers the name it is given, and tells when its connection has ended.
+	targets.ended = make(chan string, 16)
+	targets.witness = serveTCP(t, func(connection net.Conn) {
+		name, err := bufio.NewReader(connection).ReadString('\n')
+		if err != nil {
+			return
+		}
+		connection.Write([]byte("ok\n"))
+		io.Copy(io.Discard, connection)
+		targets.ended <- strings.TrimSpace(name)
 	})
 	closed, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
@@ -391,6 +404,41 @@ func TestHTTPThroughTheRealXray(t *testing.T) {
 			}
 			if failed := xrayFailures(plane); failed != 0 || plane.ctx.Err() != nil {
 				t.Fatalf("targets that cannot be reached counted against the gateway: %d, %v", failed, context.Cause(plane.ctx))
+			}
+
+			// The end of a connection reaches its target at once, whichever way the
+			// device ended it. A gateway that is not told keeps the connection to the
+			// target, and all it reads from it, until 30 seconds have passed in silence.
+			for _, how := range []string{"closed", "reset"} {
+				name := kind.http + "/" + kind.mode + "/" + how
+				stream, err := plane.Open(within(10*time.Second), "127.0.0.1", uint16(targets.witness))
+				if err != nil {
+					t.Fatalf("%s: open: %v", name, err)
+				}
+				guard = bounded(stream, 10*time.Second)
+				var answer [3]byte
+				if _, err := stream.Write([]byte(name + "\n")); err != nil {
+					t.Fatalf("%s: %v", name, err)
+				}
+				if _, err := io.ReadFull(stream, answer[:]); err != nil || !guard.Stop() {
+					t.Fatalf("%s: no answer of the target: %v", name, err)
+				}
+				began := time.Now()
+				if how == "reset" {
+					stream.Reset()
+				} else {
+					stream.Close()
+				}
+				// The end of an earlier connection may arrive late; it is not this one's.
+				for limit, seen := time.After(5*time.Second), false; !seen; {
+					select {
+					case ended := <-targets.ended:
+						seen = ended == name
+					case <-limit:
+						t.Fatalf("%s: the target still has the connection 5 seconds after its end", name)
+					}
+				}
+				t.Logf("%s: the target saw the end after %s", how, time.Since(began).Round(time.Millisecond))
 			}
 
 			// A device the gateway does not know is refused at the start check.

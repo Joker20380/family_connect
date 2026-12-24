@@ -125,7 +125,10 @@ proxy layer above it, which the other clients run as a whole Xray process, is th
 payload joins it, and the timeouts of Xray's default policy (300 seconds idle, one second
 after one direction ended). Every TCP connection of the device is one stream with its own TLS
 or QUIC connection; at most 64 exist at a time, and a 65th waits up to ten seconds for a free
-one. DNS questions of the whole device share one VLESS UDP stream per resolver (`1.1.1.1`,
+one. When the device ends a connection, however it does it, the gateway is told at once and
+lets go of the target: over HTTP/2 the socket closes, over HTTP/3 the QUIC connection is closed
+first, because a gateway hears nothing from a UDP socket that is gone and would keep the
+connection to the target for its idle timeout of 30 seconds. DNS questions of the whole device share one VLESS UDP stream per resolver (`1.1.1.1`,
 then `9.9.9.9` after 1.5 seconds without an answer). Sockets are made only for a stream of
 the running session, only to the gateway of its record, and only bound to the physical
 interface; Xray's own dialer and logger are replaced process-wide for that.
@@ -161,7 +164,7 @@ on. The thresholds are estimates: the extension's memory has not been measured o
 | Patch | What it does |
 | --- | --- |
 | `xray-transport-without-sing.patch` | The system dialer and listener took one function type from sing; they declare it themselves. No behaviour changes. |
-| `xray-xhttp-client.patch` | HTTP/2 obeys the receive windows of the stream settings; a single-use HTTP/2 connection has no idle timer that would keep it in memory after it closed; the packet-up client stops sending while `scMaxBufferedPosts` requests are unanswered (stock Xray sends on without limit when the target is slower than the sender); two data races in the client are closed. |
+| `xray-xhttp-client.patch` | HTTP/2 obeys the receive windows of the stream settings; a single-use HTTP/2 connection has no idle timer that would keep it in memory after it closed; a client that carries one connection closes its transport with it, which over HTTP/3 is the QUIC packet that tells the server; the packet-up client stops sending while `scMaxBufferedPosts` requests are unanswered (stock Xray sends on without limit when the target is slower than the sender); two data races in the client are closed. |
 | `xray-xhttp-without-reality.patch` | Under the build tag of this client XHTTP links no REALITY: no mode here uses it, and its server library brings a module under LGPL-3.0. Settings that ask for it fail instead of going on without TLS. Without the tag nothing changes. |
 
 Not part of this client: the AWG and TCP (REALITY) modes, a gateway reached by name instead of
@@ -209,8 +212,10 @@ What the workflow checks:
   outbound. Both transports and both modes: start check, DNS, 3 MiB echoed in pieces of every
   size, a target that speaks first, 6 MiB down with a pause and 6 MiB up to a slow target with
   a digest, 24 connections at once, a target the gateway is told to refuse and one that
-  refuses, a device the gateway does not know. The server is a tool of this test; it is
-  neither linked nor part of the output. To run it elsewhere: `FC_XRAY=/path/to/xray`.
+  refuses, a connection the device closed and one it reset (the target must see each end
+  within five seconds), a device the gateway does not know. The server is a tool of this
+  test; it is neither linked nor part of the output. To run it elsewhere:
+  `FC_XRAY=/path/to/xray`.
 - Both targets build; the linked binaries contain the session, MESH and control symbols; the
   Mach-O platform is right.
 - The application runs in the simulator with `--self-test`: twelve groups of isolated checks

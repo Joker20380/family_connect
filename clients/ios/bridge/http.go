@@ -959,10 +959,20 @@ func (stream *httpStream) fail(err error) {
 }
 
 func (stream *httpStream) shut(linger time.Duration) {
+	// Over TCP the gateway learns of the end from the socket. The transport may be
+	// waiting on a connection that no longer moves; with the sockets gone it cannot,
+	// so an aborted stream loses them first.
+	//
+	// Over QUIC a closed socket tells the gateway nothing: it keeps the stream, the
+	// connection to the target and what it has buffered until 30 seconds have passed
+	// in silence. So there the transport ends the connection, which sends the packet
+	// that says so (see xray-xhttp-client.patch), and the socket goes right after it,
+	// or after `linger` when the transport does not get that far.
+	farewell := stream.plane.network == xnet.Network_UDP
 	stream.state.Lock()
 	if stream.closed {
 		stream.state.Unlock()
-		if linger <= 0 {
+		if linger <= 0 && !farewell {
 			stream.flow.end()
 		}
 		return
@@ -972,11 +982,17 @@ func (stream *httpStream) shut(linger time.Duration) {
 	stream.watchdog.Stop()
 	failure := stream.failure
 	stream.state.Unlock()
-	// The transport may be waiting on a connection that no longer moves; with the
-	// sockets gone it cannot, so an aborted stream loses them first. Closing the
-	// transport's side never holds the caller.
+	if farewell && linger <= 0 {
+		linger = stream.plane.timing.linger
+	}
 	stream.flow.finish(failure, linger)
-	go stream.connection.Close()
+	// Closing the transport's side never holds the caller.
+	go func() {
+		stream.connection.Close()
+		if farewell {
+			stream.flow.end()
+		}
+	}()
 }
 
 // over: this side has ended the stream.
