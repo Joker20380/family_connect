@@ -10,13 +10,27 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[3]
 
 
+def with_imports(text, *packages):
+    """Import what an addition needs. The source may import some of it itself."""
+    before, opening, after = text.partition('import (')
+    if not opening:
+        raise ValueError('Expected an import block')
+    present = after.partition(')')[0]
+    missing = ''.join(f'\n "{package}"' for package in packages if f'"{package}"' not in present)
+    return before + opening + missing + after
+
+
 def session_overlay(text):
     signature = 'func openDirectoryWithTransport(ctx context.Context, raw []byte, directory bootstrap.Directory, network *underlay.Network, event func(string), transport *PacketTransport) (*Session, error) {'
     if text.count(signature) != 1:
         raise ValueError('Expected the single common directory/transport boundary')
-    text = text.replace('import (', 'import (\n "os"\n "net/netip"', 1)
+    text = with_imports(text, 'os', 'net/netip')
     return text.replace(signature, signature + '\n return l021Open(ctx, raw)\n}\n\n' +
                         signature.replace('openDirectoryWithTransport(', 'unusedProductionDirectoryWithTransport('))
+
+
+def gateway_overlay(text):
+    return with_imports(text, 'time') + '\n' + (ROOT / 'tests/fixtures/mesh_combined/broker.go.txt').read_text()
 
 
 def build(go, output, xray_source):
@@ -46,7 +60,7 @@ def build(go, output, xray_source):
     owner_replacement = output / 'owner.go'
     owner_replacement.write_text(owner_text)
     coordinator = ROOT / 'carrier/restrictedowner/owner.go'
-    coordinator_text = coordinator.read_text().replace('import (', 'import (\n "net"\n "os"\n "encoding/json"\n "io"', 1)
+    coordinator_text = with_imports(coordinator.read_text(), 'net', 'os', 'encoding/json', 'io')
     coordinator_text = coordinator_text.replace('close(owned.done)\n\tmanager.mu.Unlock()',
         'close(owned.done)\n\tmanager.mu.Unlock()\n l021Drained()')
     coordinator_text += '''
@@ -63,9 +77,8 @@ func l021Drained() {
     coordinator_replacement = output / 'coordinator.go'
     coordinator_replacement.write_text(coordinator_text)
     gateway = ROOT / 'carrier/roombroker/gateway.go'
-    gateway_text = gateway.read_text().replace('import (', 'import (\n "time"', 1)
     gateway_replacement = output / 'gateway.go'
-    gateway_replacement.write_text(gateway_text + '\n' + (ROOT / 'tests/fixtures/mesh_combined/broker.go.txt').read_text())
+    gateway_replacement.write_text(gateway_overlay(gateway.read_text()))
     overlay.write_text(json.dumps({'Replace': {str(source): str(replacement), str(owner): str(owner_replacement),
                                                str(coordinator): str(coordinator_replacement), str(gateway): str(gateway_replacement)}}))
     module = output / 'fixture.mod'
