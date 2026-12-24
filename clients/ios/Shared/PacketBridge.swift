@@ -67,7 +67,7 @@ final class NativeSession {
         guard needed > 1 && needed <= 72 * 1024 else { return }
         var bytes = [UInt8](repeating: 0, count: Int(needed))
         if fc_ios_take_cache(handle, &bytes, needed) == needed { cacheSink?(Data(bytes)) }
-        bytes.withUnsafeMutableBytes { $0.initializeMemory(as: UInt8.self, repeating: 0) }
+        bytes.withUnsafeMutableBytes { buffer in _ = buffer.initializeMemory(as: UInt8.self, repeating: 0) }
     }
     /// The status record: stage, reason and counters, as JSON. After the session was
     /// released this is its last record.

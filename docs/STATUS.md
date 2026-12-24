@@ -1,5 +1,30 @@
 # Текущее состояние / Current state
 
+**24 December 05:36 UTC — IOS-APP-20261224, second step: iPhone application 0.2.0 (4) adds HTTP/2 and HTTP/3, SOURCE_CHECKPOINT; Linux checks including the real pinned Xray server PASS, macOS build and simulator PASS, device NOT_RUN.**
+The two HTTP modes of the Windows client are now in the iPhone application beside MESH: VLESS over XHTTP on TLS and
+on QUIC, delivered by the same signed per-device activation file, with the mode picker, the device code and the file
+import on the main screen. Xray's XHTTP client is linked as a library; the proxy layer above it is new code in
+`clients/ios/bridge`. A start is ready only after a DNS answer through the tunnel; HTTP/3 goes on over HTTP/2 when
+that file is loaded too. Five transport settings differ from the other clients on purpose, for the 50 MiB of a packet
+tunnel, and a guard ends connections that hold data when the heap stays high; its thresholds are estimates. Every
+connection of the device has a TLS or QUIC connection of its own, and its end reaches the gateway at once in both
+transports: over HTTP/3 the QUIC connection is closed before its socket, because the unmodified server otherwise kept
+the connection to the target for 30 seconds (measured). Xray is changed by patch files only; the build refuses sing,
+REALITY and juju/ratelimit in the iPhone library, whose module list grows from 31 to 41. Branch
+`claude/project-thread-pmlp0y`, pull request 64, with `main` `9e5b0056` merged in: a MESH start that was cut off is
+named as a loss of the network on the iPhone too, and a refusal stays a refusal. Linux on `c63ddd8d`, race detector,
+`-mod=readonly`: 37 bridge tests three times and 21 HTTP tests PASS; one of them, `TestHTTPThroughTheRealXray`, runs
+the client against the unmodified Xray 26.3.27 server built from the pinned sources with the inbound of
+`scripts/xhttp_gateway_config.py`, both transports and both modes, and by hand the same scenario passes against Xray
+26.6.27 and 26.12.22 servers. macOS, `iOS MESH unsigned boundary`, Xcode 16.4, PASS on `7b900d01` (run 51516499488):
+the same Go tests, both unsigned builds without a Swift warning and the twelve self-test groups in the iPhone 16
+simulator; the check is repeated on every head of the pull request and the merge waits for it. NOT run anywhere: a
+gateway of the family, a signed build, an iPhone, the system VPN, an operator-issued activation file, memory of the
+extension. Gateways, the Friends service, other clients, signing and published versions are unchanged. After the
+merge of the first step the same check passed on `main` `cb38a84e` (run 51504031235, second attempt; GitHub had no
+macOS machine for the first).
+[Report](releases/2026-12-24-ios-http.ru.md) · [Guide](../clients/ios/README.md#http2-and-http3) · [Licenses](legal/DEPENDENCY_LICENSE_AUDIT.md).
+
 **24 December 05:00UTC — MESH-INTERRUPTIONS-20261224: a cut connection is no longer told as a refused access, and MESH connects again by itself, ANDROID + CARRIER SOURCE only.**
 A start that lost its connection while the two ends proved who they are ended as "access denied", without the second
 server and without another try; at most other steps it was final as well. A working session stayed down when the service

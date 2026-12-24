@@ -28,8 +28,9 @@ struct ControlAnswer: Decodable {
     static func refused(_ code: String) -> ControlAnswer { ControlAnswer(ok: false, error: code) }
 }
 
-/// Blocking; the application calls it off the main thread.
-protocol ControlChannel {
+/// Blocking; the application calls it off the main thread, so a channel must be safe
+/// to hand to another queue.
+protocol ControlChannel: Sendable {
     func call(_ question: ControlQuestion) -> ControlAnswer
 }
 

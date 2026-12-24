@@ -116,6 +116,8 @@ func productStart(raw []byte) (bridge.Opener, *bridge.Report) {
 	switch start.Transport {
 	case "mesh":
 		return bridge.Mesh(start, report), report
+	case "http2", "http3":
+		return bridge.HTTP(start, report), report
 	}
 	start.Erase()
 	return nil, nil

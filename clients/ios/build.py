@@ -15,6 +15,16 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'clients/ios'
 XRAY = 'd2758a023cd7f4174a5a5fa4ff66e487d4342ba0'
 PATCH = ROOT / 'pilot/android-restricted/xray-packet-boundary.patch'
+# The modifications of Xray that only this client has, in the order they are applied
+# after PATCH: the name in the manifest, the file, and its name among the notices.
+PATCHES = [('endpoint_patch_sha256', SOURCE / 'xray-endpoint-only.patch', 'Xray-endpoint-only.patch'),
+           ('transport_patch_sha256', SOURCE / 'xray-transport-without-sing.patch', 'Xray-transport-without-sing.patch'),
+           ('xhttp_patch_sha256', SOURCE / 'xray-xhttp-client.patch', 'Xray-xhttp-client.patch'),
+           ('reality_patch_sha256', SOURCE / 'xray-xhttp-without-reality.patch', 'Xray-xhttp-without-reality.patch')]
+# Modules that must stay out of what is linked for the iPhone: sing is
+# GPL-3.0-or-later; REALITY is not used by any mode of this client, and its server
+# library brings juju/ratelimit, which is LGPL-3.0 with a linking exception.
+EXCLUDED = ('sagernet/sing', 'xtls/reality', 'juju/ratelimit')
 
 
 def run(*args, cwd=SOURCE, env=None):
@@ -37,8 +47,8 @@ def prepare(workspace, go):
     xray.mkdir()
     with tarfile.open(archive) as bundle:
         bundle.extractall(xray, filter='data')
-    run('git', 'apply', PATCH, cwd=xray, env=os.environ | {'GIT_CEILING_DIRECTORIES': str(workspace)})
-    run('git', 'apply', SOURCE / 'xray-endpoint-only.patch', cwd=xray, env=os.environ | {'GIT_CEILING_DIRECTORIES': str(workspace)})
+    for patch in [PATCH] + [item[1] for item in PATCHES]:
+        run('git', 'apply', patch, cwd=xray, env=os.environ | {'GIT_CEILING_DIRECTORIES': str(workspace)})
     module = workspace / 'ios.mod'
     shutil.copy2(SOURCE / 'go.mod', module)
     shutil.copy2(SOURCE / 'go.sum', module.with_suffix('.sum'))
@@ -46,15 +56,24 @@ def prepare(workspace, go):
         '-replace=github.com/xtls/xray-core='+str(xray),
         '-replace=github.com/Joker20380/family_connect/carrier='+str(ROOT / 'carrier'),
         '-replace=github.com/Joker20380/family_connect/restrictedandroid='+str(ROOT / 'pilot/android-restricted'))
-    return module
+    return module, upstream
+
+
+def linked(go, module, environment):
+    # What the library for the iPhone is made of. Listing it needs no Apple tools,
+    # so an excluded module is refused on any host, before anything is built.
+    flags = ['-tags=fc_packet_endpoint', '-mod=readonly', '-modfile='+str(module)]
+    native = environment | dict(GOOS='ios', GOARCH='arm64', CGO_ENABLED='1')
+    packages = capture(go, 'list', *flags, '-deps', '-f', '{{.ImportPath}}', './native', env=native).splitlines()
+    modules = capture(go, 'list', *flags, '-deps', '-f', '{{if .Module}}{{.Module.Path}}{{end}}', './native', env=native).splitlines()
+    for excluded in EXCLUDED:
+        if any(excluded in name for name in modules):
+            raise RuntimeError('Endpoint-only closure unexpectedly includes '+excluded)
+    return packages, modules
 
 
 def closure(go, module, environment, output):
-    flags = ['-tags=fc_packet_endpoint', '-mod=readonly', '-modfile='+str(module)]
-    packages = capture(go, 'list', *flags, '-deps', '-f', '{{.ImportPath}}', './native', env=environment).splitlines()
-    modules = capture(go, 'list', *flags, '-deps', '-f', '{{if .Module}}{{.Module.Path}}{{end}}', './native', env=environment).splitlines()
-    if any('sagernet/sing' in name for name in modules):
-        raise RuntimeError('Endpoint-only closure unexpectedly includes sing')
+    packages, modules = linked(go, module, environment)
     records = []
     notices = output / 'notices'
     notices.mkdir(exist_ok=True)
@@ -80,7 +99,8 @@ def closure(go, module, environment, output):
                     shutil.copy2(path, destination)
             sources.add(directory, arcname=name, filter=lambda item: None if '/.git/' in item.name or item.name.endswith('/.git') else item)
     shutil.copy2(PATCH, notices / 'Xray-modifications.patch')
-    shutil.copy2(SOURCE / 'xray-endpoint-only.patch', notices / 'Xray-endpoint-only.patch')
+    for _, patch, notice in PATCHES:
+        shutil.copy2(patch, notices / notice)
     shutil.copy2(Path(capture(go, 'env', 'GOROOT')) / 'LICENSE', notices / 'Go-LICENSE')
     shutil.copytree(ROOT / 'carrier/licenses', notices / 'carrier', dirs_exist_ok=True)
     (output / 'closure.json').write_text(json.dumps(dict(packages=packages, modules=records), indent=2)+'\n')
@@ -101,13 +121,23 @@ def build(args):
     environment.update(GOTOOLCHAIN='local', GOWORK='off')
     manifest = dict(source_sha=capture('git', 'rev-parse', 'HEAD', cwd=ROOT), go=version, xray=XRAY,
                     patch_sha256=hashlib.sha256(PATCH.read_bytes()).hexdigest(), targets=[],
-                    endpoint_patch_sha256=hashlib.sha256((SOURCE / 'xray-endpoint-only.patch').read_bytes()).hexdigest(),
+                    **{name: hashlib.sha256(patch.read_bytes()).hexdigest() for name, patch, _ in PATCHES},
                     system=platform.platform(), python=platform.python_version(), image=os.environ.get('ImageVersion'), real_vpn='NOT_RUN', telemost='NOT_RUN')
     with tempfile.TemporaryDirectory(prefix='fc-ios-') as directory:
         workspace = Path(directory)
-        module = prepare(workspace, go)
+        module, upstream = prepare(workspace, go)
         flags = ['-tags=fc_packet_endpoint', '-mod=readonly', '-modfile='+str(module)]
-        run(go, 'test', *flags, '-v', '-race', '-count=3', '-timeout=90s', '-ldflags=-checklinkname=0', './bridge', env=environment)
+        linked(go, module, environment)
+        run(go, 'test', *flags, '-v', '-race', '-count=3', '-timeout=90s', '-skip=^TestHTTP', '-ldflags=-checklinkname=0', './bridge', env=environment)
+        # The tests of the HTTP modes run a gateway beside the test and measure what real
+        # connections hold; they take longer and run once. One of them needs Xray itself
+        # as the gateway: the server is built here from the untouched pinned sources, with
+        # the module list of Xray. It is a tool of that test and stays in the workspace;
+        # nothing of it is linked into the library or copied to the output.
+        server = workspace / 'xray-server'
+        run(go, 'build', '-mod=readonly', '-trimpath', '-o', server, './main', cwd=upstream, env=environment | dict(CGO_ENABLED='0'))
+        run(go, 'test', *flags, '-v', '-race', '-count=1', '-timeout=600s', '-run=^TestHTTP', '-ldflags=-checklinkname=0', './bridge',
+            env=environment | dict(FC_XRAY=str(server)))
         run(go, 'test', *flags, '-v', '-race', '-count=1', '-timeout=90s', '-ldflags=-checklinkname=0',
             'github.com/Joker20380/family_connect/restrictedandroid/packet', env=environment)
         run(go, 'test', '-mod=readonly', '-modfile='+str(module), '-v', '-race', '-count=1', '-timeout=90s',

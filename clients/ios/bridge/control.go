@@ -3,6 +3,7 @@ package bridge
 import (
 	"bytes"
 	"context"
+	"crypto/ed25519"
 	"encoding/json"
 	"errors"
 	"io"
@@ -45,12 +46,13 @@ type ControlReply struct {
 type controlEnvironment struct {
 	friends *Friends
 	now     func() time.Time
+	anchor  func() ed25519.PublicKey
 }
 
 // Control runs one request to its end. Network actions take up to about a minute and
 // stop early when the context ends.
 func Control(ctx context.Context, raw []byte) []byte {
-	return control(ctx, raw, controlEnvironment{friends: NewFriends(), now: time.Now})
+	return control(ctx, raw, controlEnvironment{friends: NewFriends(), now: time.Now, anchor: activationAnchor})
 }
 
 func control(ctx context.Context, raw []byte, environment controlEnvironment) []byte {
@@ -131,8 +133,15 @@ func dispatch(ctx context.Context, request *ControlRequest, environment controlE
 		described.Registered, described.Revoked, described.Active = status.Registered, status.Revoked, status.Active
 		return described
 	case "http-import":
-		// HTTP/2 and HTTP/3 are not part of this build yet: no file can be accepted.
-		return ControlReply{Error: "activation_unsupported"}
+		// Offline: is this file signed for this device, and may it replace what is kept?
+		previous := map[string][]byte{"http2": request.HTTP2, "http3": request.HTTP3}
+		kind, record, err := importActivation([]byte(request.Activation), environment.anchor(), device.wireguardText(), previous, environment.now())
+		if err != nil {
+			// One of the four activation codes.
+			return ControlReply{Error: err.Error()}
+		}
+		described.Kind, described.Record = kind, record
+		return described
 	}
 	return ControlReply{Error: "invalid_request"}
 }

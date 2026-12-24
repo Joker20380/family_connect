@@ -129,3 +129,71 @@ def test_provisioning_grants_model(monkeypatch):
         invalid[field] = value
         with pytest.raises(ValueError):
             check(invalid)
+
+
+def load_build(monkeypatch):
+    monkeypatch.setitem(sys.modules, 'project', PROJECT)
+    spec = importlib.util.spec_from_file_location('ios_build', ROOT / 'clients/ios/build.py')
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    return build
+
+
+def test_ios_activation_anchor_is_the_one_the_operator_signs_for():
+    anchor = (ROOT / 'clients/ios/bridge/activation.pub').read_bytes()
+    assert anchor == (ROOT / 'clients/windows/activation.pub').read_bytes()
+    assert re.fullmatch(rb'[A-Za-z0-9+/]{43}=\n?', anchor)
+
+
+def test_ios_build_applies_every_xray_patch_in_order(monkeypatch):
+    build = load_build(monkeypatch)
+    listed = [path for _, path, _ in build.PATCHES]
+    assert [path.name for path in listed] == ['xray-endpoint-only.patch', 'xray-transport-without-sing.patch',
+                                              'xray-xhttp-client.patch', 'xray-xhttp-without-reality.patch']
+    # No patch lies beside the build without being applied, shipped and recorded.
+    assert set(listed) == set((ROOT / 'clients/ios').glob('*.patch'))
+    assert len({name for name, _, _ in build.PATCHES}) == len({notice for _, _, notice in build.PATCHES}) == len(listed)
+    assert all(name.endswith('_sha256') and notice.startswith('Xray-') for name, _, notice in build.PATCHES)
+    # Each patch touches Xray only, and the later one of the two for XHTTP starts from the earlier.
+    for path in listed:
+        files = re.findall(r'^diff --git a/(\S+) b/(\S+)$', path.read_text(), re.M)
+        assert files and all(old == new and not old.startswith(('.', '/')) and '..' not in old for old, new in files)
+    client = (ROOT / 'clients/ios/xray-xhttp-client.patch').read_text()
+    without = (ROOT / 'clients/ios/xray-xhttp-without-reality.patch').read_text()
+    changed = re.search(r'^index [0-9a-f]+\.\.([0-9a-f]+) 100644\n--- a/transport/internet/splithttp/dialer\.go$', client, re.M).group(1)
+    assert re.search(r'^index ' + changed + r'\.\.[0-9a-f]+ 100644\n--- a/transport/internet/splithttp/dialer\.go$', without, re.M)
+
+
+def test_ios_build_refuses_copyleft_and_unused_reality(monkeypatch):
+    build = load_build(monkeypatch)
+    assert set(build.EXCLUDED) == {'sagernet/sing', 'xtls/reality', 'juju/ratelimit'}
+
+    def answers(modules):
+        def capture(*args, **kwargs):
+            assert kwargs['env']['GOOS'] == 'ios' and kwargs['env']['GOARCH'] == 'arm64' and './native' in args
+            assert '-tags=fc_packet_endpoint' in args and '-mod=readonly' in args
+            return '\n'.join(modules)
+        return capture
+    clean = ['github.com/xtls/xray-core', 'golang.org/x/net', '', 'github.com/apernet/quic-go']
+    monkeypatch.setattr(build, 'capture', answers(clean))
+    assert build.linked('go', Path('ios.mod'), {})[1] == clean
+    for module in ('github.com/sagernet/sing', 'github.com/xtls/reality', 'github.com/juju/ratelimit'):
+        monkeypatch.setattr(build, 'capture', answers(clean + [module]))
+        with pytest.raises(RuntimeError):
+            build.linked('go', Path('ios.mod'), {})
+    # The check comes before any test or build, on every host.
+    source = (ROOT / 'clients/ios/build.py').read_text()
+    assert source.index("linked(go, module, environment)\n        run(go, 'test'") < source.index('if args.host_only:')
+
+
+def test_ios_offers_the_modes_the_library_starts():
+    store = (ROOT / 'clients/ios/Shared/SecureStore.swift').read_text()
+    modes = re.search(r'static let modes = \[([^\]]+)\]', store).group(1)
+    offered = re.search(r'static let offered = \[([^\]]+)\]', store).group(1)
+    assert modes == offered == '"mesh", "http2", "http3"'
+    native = (ROOT / 'clients/ios/native/main.go').read_text()
+    started = set(re.findall(r'"(\w+)"', ' '.join(re.findall(r'^\tcase ("[a-z0-9]+"(?:, "[a-z0-9]+")*):$', native, re.M))))
+    assert started == {'mesh', 'http2', 'http3'}
+    # The limit of a stored activation record is the one the library enforces.
+    assert 'const MaxActivation = 8192' in (ROOT / 'clients/ios/bridge/activation.go').read_text()
+    assert 'case .http2, .http3: return 8192' in store
