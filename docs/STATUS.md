@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+**24 December — RU-CLEANUP-20261224: old downloads, build leftovers and MicroTrader removed from the RU server.**
+Disk 84% to 59%. Public links of Android before126 and Windows before0.2.14 and 0.2.15 now answer 404; a checked copy is
+on the owner laptop. Running services, databases, keys and recovery records untouched. Keep the APK of every version in
+use from beta132 on: the application checks its connection with it. [Record](releases/2026-12-24-ru-server-cleanup.md).
+
 **24 December 10:25UTC — REL-WINDOWS0217-20261224: Windows 0.2.17 PUBLIC, signed catalog 13.**
 Release `windows-v0.2.17`, source `49452178`, public bytes equal CI bytes. Installed clients 0.2.13+ are offered it by
 Check for updates. Not checked: a production gateway from Windows, a real computer, the update from an installed 0.2.16.
