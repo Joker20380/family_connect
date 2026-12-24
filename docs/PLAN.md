@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-LIMITED-NETWORKS-20261224 — employee-requested; MESH on Android begins and returns without the settings server; SOURCE only.**
+Dependencies met: the second server and the repeated starts (MESH-SECOND-SERVER-20261224, MESH-INTERRUPTIONS-20261224).
+Gate: JVM tests, the main screen on the emulators, complete `Client builds` PASS. Remaining: a build after 132 by the
+release owner; one check on a phone with the settings server closed on the home router and Wi-Fi switched off for a few
+seconds; then a gateway that returns to its last shared room after a restart, because a phone in such a network cannot
+learn about a new one. Rollback is one revert, the servers are not involved.
+[Record](releases/2026-12-24-mesh-limited-networks.ru.md).
+
 **MESH-MANY-PHONES-20261224 — employee-requested; a MESH gateway for many phones that outlives its shared room; SOURCE only.**
 Dependencies met: clients that repeat a cut start and know the second server. Gate: Go and contract tests, complete
 `Client builds` PASS. Remaining, all with the release owner: carry the packages and six lines of the program over to

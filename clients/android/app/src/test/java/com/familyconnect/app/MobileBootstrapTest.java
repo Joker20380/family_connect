@@ -27,7 +27,7 @@ public class MobileBootstrapTest {
         assertNull(exchange(new RuntimeException("synthetic Python socket refusal")).response);
         RestrictedBootstrap.Selection fixed=exchange(new FriendsReadinessProtocol.Unavailable());
         assertEquals("CACHED_VALID_REFRESH_UNAVAILABLE",fixed.status);
-        assertArrayEquals(response,RestrictedBootstrap.select(fixed.response,fixed.availabilityFailure,false));
+        assertArrayEquals(response,RestrictedBootstrap.select(fixed.response,fixed.availabilityFailure));
         assertArrayEquals(response,cache.usable(clock.get()));
     }
     @Test public void typedAvailabilityNeverRevivesMissingExpiredOrDenied()throws Exception{

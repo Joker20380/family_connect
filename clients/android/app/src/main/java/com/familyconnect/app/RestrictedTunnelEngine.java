@@ -28,7 +28,6 @@ final class RestrictedTunnelEngine implements TunnelEngine {
     private volatile boolean revoked;
     private final AutomaticVpnOwner automaticOwner;
     private final long connectDeadline;
-    private final boolean restoring;
     private final String gateway;
     private boolean temporaryBootstrap;
     private CredentialRefresh credentials;
@@ -39,6 +38,7 @@ final class RestrictedTunnelEngine implements TunnelEngine {
     private long diagnosticStarted;
     private MeshServers.Silence silence=new MeshServers.Silence(0);
     private long nextStep;
+    private MeshSettings settings;
     RestrictedTunnelEngine observed(String attempt){diagnosticAttempt=attempt;return this;}
     /** Another server is left: this one is given up once it has been silent in the shared room for so long. */
     RestrictedTunnelEngine answeredWithin(long patience){silence=new MeshServers.Silence(patience);return this;}
@@ -53,15 +53,12 @@ final class RestrictedTunnelEngine implements TunnelEngine {
     }
 
     RestrictedTunnelEngine(Context context, BooleanSupplier cancelled, Consumer<Boolean> state,AutomaticVpnOwner owner,long deadline) {
-        this(context,cancelled,state,owner,deadline,false);
+        this(context,cancelled,state,owner,deadline,null);
     }
-    RestrictedTunnelEngine(Context context, BooleanSupplier cancelled, Consumer<Boolean> state,AutomaticVpnOwner owner,long deadline,boolean restoring) {
-        this(context,cancelled,state,owner,deadline,restoring,null);
-    }
-    RestrictedTunnelEngine(Context context, BooleanSupplier cancelled, Consumer<Boolean> state,AutomaticVpnOwner owner,long deadline,boolean restoring,String gateway) {
+    RestrictedTunnelEngine(Context context, BooleanSupplier cancelled, Consumer<Boolean> state,AutomaticVpnOwner owner,long deadline,String gateway) {
         this.context=context; this.cancelled=cancelled; this.state=state;
         applications=new AppVpnAndroid(context,AppVpnPolicy.all());
-        automaticOwner=owner;connectDeadline=deadline;this.restoring=restoring;
+        automaticOwner=owner;connectDeadline=deadline;
         this.gateway=RestrictedGateway.target(gateway);
     }
 
@@ -71,7 +68,8 @@ final class RestrictedTunnelEngine implements TunnelEngine {
 
     public void up(String control) throws Exception {
         diagnosticStarted=SystemClock.elapsedRealtime();
-        try{start(control);}catch(Exception|LinkageError failure){
+        try{start(control);}catch(MeshServers.Outdated newer){note(ConnectionAttempts.Result.SKIPPED,ConnectionAttempts.Code.CONFIG_CACHED);throw newer;}
+        catch(Exception|LinkageError failure){
             ConnectivityOrchestrator.Failure reason=ConnectivityOrchestrator.classify(failure);
             ConnectionAttempts.Code code=reason==ConnectivityOrchestrator.Failure.AUTH?ConnectionAttempts.Code.ACCESS_DENIED:reason==ConnectivityOrchestrator.Failure.CANCELLED?ConnectionAttempts.Code.CANCELLED:reason==ConnectivityOrchestrator.Failure.CONFIGURATION?ConnectionAttempts.Code.CONFIG_INVALID:reason==ConnectivityOrchestrator.Failure.INTERNAL?ConnectionAttempts.Code.INTERNAL:ConnectionAttempts.Code.SERVER_NO_REPLY;
             note(code==ConnectionAttempts.Code.CANCELLED?ConnectionAttempts.Result.CANCELLED:ConnectionAttempts.Result.FAILED,code);throw failure;
@@ -104,13 +102,13 @@ final class RestrictedTunnelEngine implements TunnelEngine {
         long deadline=Math.min(connectDeadline,SystemClock.elapsedRealtime()+200000);
         if(context.getPackageName().equals("com.familyconnect.app.friends")) {
             try(ControlIdentity identity=new FriendsIdentityVault(context).load()) {
-                byte[] response;
                 startupStage="READINESS_WAIT";
                 stage(ConnectionAttempts.Stage.CONFIG_FETCH);
-                response=FriendsRestricted.ready(context,identity,connectDeadline,cancelled,restoring,gateway,diagnosticAttempt);
+                settings=FriendsRestricted.ready(context,identity,connectDeadline,cancelled,gateway,diagnosticAttempt);
                 startupStage="READINESS_RETURNED";
-                Diagnostics.readiness(context,response!=null);
-                if(response==null)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE);
+                Diagnostics.readiness(context,settings!=null);
+                if(settings==null)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE);
+                byte[] response=settings.response;
                 byte[] full=identity.material(),material=java.util.Arrays.copyOf(full,64);java.util.Arrays.fill(full,(byte)0);
                 try{checkAccess();stage(ConnectionAttempts.Stage.ENGINE);startupStage="NATIVE_BEGIN_READY";handle=NativeRestricted.beginReady(response,material,ControlTrust.anchor(context),resolver,deadline-SystemClock.elapsedRealtime(),underlay,SpeedProfile.read(context));}
                 finally{java.util.Arrays.fill(material,(byte)0);java.util.Arrays.fill(response,(byte)0);}
@@ -126,7 +124,7 @@ final class RestrictedTunnelEngine implements TunnelEngine {
         startupStage="NATIVE_HANDLE";
         StartupDiagnostics.begin(context,handle);
         int phase;
-        while ((phase=NativeRestricted.state(handle))==0 && SystemClock.elapsedRealtime()<deadline && !cancelled.getAsBoolean() && !authorizationDenied() && !silent()) Thread.sleep(100);
+        while ((phase=NativeRestricted.state(handle))==0 && SystemClock.elapsedRealtime()<deadline && !cancelled.getAsBoolean() && !authorizationDenied() && !silent() && !moved()) Thread.sleep(100);
         evidence();
         credentials=new CredentialRefresh(handle);
         checkAccess();
@@ -134,7 +132,11 @@ final class RestrictedTunnelEngine implements TunnelEngine {
         if (phase!=1) {
             ConnectivityOrchestrator.Rejected original=StartupDiagnostics.rejected(handle,phase==5?ConnectivityOrchestrator.Failure.AUTH:ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE);
             // A start that is still under way here ran out of time, or its server stays silent.
-            ConnectivityOrchestrator.Rejected failure=new ConnectivityOrchestrator.Rejected(original.category,temporaryBootstrap||phase==0);
+            Exception failure=new ConnectivityOrchestrator.Rejected(original.category,temporaryBootstrap||phase==0);
+            if(settings!=null) {
+                if(!temporaryBootstrap&&phase!=0)awaitSettings(deadline); // Perhaps only the kept settings were refused.
+                failure=settings.failed((ConnectivityOrchestrator.Rejected)failure);
+            }
             if(original.getCause()!=null)failure.initCause(original.getCause());
             throw failure;
         }
@@ -157,9 +159,15 @@ final class RestrictedTunnelEngine implements TunnelEngine {
         startupStage="READY";
     }
 
+    private void awaitSettings(long deadline) throws Exception {
+        long until=Math.min(deadline,SystemClock.elapsedRealtime()+MeshServers.ANSWER_MS);
+        while(settings.open()&&SystemClock.elapsedRealtime()<until&&!cancelled.getAsBoolean()&&!authorizationDenied())Thread.sleep(100);
+        checkAccess();
+    }
+
     private boolean silent() throws Exception {
         long now=SystemClock.elapsedRealtime();
-        if(!silence.watches()||now<nextStep)return false;
+        if(silence.answered()||now<nextStep)return false;
         nextStep=now+500;
         JSONObject snapshot=new JSONObject(NativeRestricted.stats(handle));
         org.json.JSONArray steps=snapshot.optJSONArray("events");
@@ -169,6 +177,9 @@ final class RestrictedTunnelEngine implements TunnelEngine {
         }
         return silence.over(now);
     }
+
+    /** The server has named another shared room and nobody has answered in this one yet. */
+    private boolean moved() { return settings!=null&&!silence.answered()&&settings.moved(); }
 
     private RestrictedHealthPolicy.Sample healthSample;
     public String probeDns(String query,int budgetMillis){return healthy()?NativeRestricted.dns(handle,query,budgetMillis):null;}
@@ -189,7 +200,7 @@ final class RestrictedTunnelEngine implements TunnelEngine {
         CredentialRefresh refresh=credentials;
         long owner=handle;
         if(refresh!=null&&!cancelled.getAsBoolean()&&!authorizationDenied()&&context.getPackageName().equals("com.familyconnect.app.friends")){
-            refresh.poll(owner,SystemClock.elapsedRealtime(),()->FriendsRestricted.renewal(context,gateway),response->{
+            refresh.poll(owner,SystemClock.elapsedRealtime(),this::renewal,response->{
                 try(ControlIdentity identity=new FriendsIdentityVault(context).load()){
                     if(cancelled.getAsBoolean()||authorizationDenied())return;
                     byte[] full=identity.material(),material=java.util.Arrays.copyOf(full,64);java.util.Arrays.fill(full,(byte)0);
@@ -205,6 +216,12 @@ final class RestrictedTunnelEngine implements TunnelEngine {
             }
         } catch(Exception | LinkageError unavailable) {}
         return RestrictedRecovery.failure(phase,cancelled.getAsBoolean(),authorizationDenied());
+    }
+
+    /** The answer to the request of the start belongs to the session as well, when the start did not wait for it. */
+    private java.util.concurrent.CompletableFuture<byte[]> renewal() {
+        java.util.concurrent.CompletableFuture<byte[]> answer=settings==null?null:settings.takeAnswer();
+        return answer!=null?answer:FriendsRestricted.renewal(context,gateway);
     }
 
     static void failure(Context context,Throwable failure) {

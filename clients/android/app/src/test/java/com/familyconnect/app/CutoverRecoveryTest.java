@@ -32,7 +32,7 @@ public class CutoverRecoveryTest {
         return ReadinessProductTest.response(issued,10000);
     }
     private static final class Fixture implements Host {
-        long time,issued=1000;
+        long time,issued=1000,expires=10000,unix=1500;
         int active,opens,nativeStarts,releases;
         boolean unavailable,seedDeadline,cleanupFailure;
         Exception fetchFailure;
@@ -40,8 +40,12 @@ public class CutoverRecoveryTest {
         final List<Long> selected=new ArrayList<>();
         final ReadinessProductTest.Memory storage=new ReadinessProductTest.Memory();
         final RestrictedCache cache=ReadinessProductTest.cache(storage);
-        final ReadinessProduct product=new ReadinessProduct(cache,new ReadinessProductTest.Memory(),"fixture",84,()->1500);
+        final ReadinessProduct product=new ReadinessProduct(cache,new ReadinessProductTest.Memory(),"fixture",84,()->unix);
         final ConnectivityOrchestrator core=new ConnectivityOrchestrator(this);
+        /** The settings server is gone, and what the phone has kept is not valid any longer. */
+        Fixture forgotten(){unavailable=true;unix=expires;return this;}
+        /** The settings server is back and sends new settings. */
+        void answers(){unavailable=false;issued=unix;expires=unix+8500;}
         public long now(){return time;}
         public void pause(long millis){time+=millis;}
         public void open(String candidate,long deadline)throws Exception {
@@ -53,10 +57,10 @@ public class CutoverRecoveryTest {
                 if(fetchFailure!=null)throw fetchFailure;
                 if(unavailable)throw new SocketTimeoutException();
                 receipt.challengeIssued();receipt.fetchAuthorized();
-                return response(issued);
-            },this,()->1500);
+                return ReadinessProductTest.response(issued,expires);
+            },this,()->unix);
             if(selection.authorizationRejected)throw new Rejected(Failure.AUTH);
-            byte[] raw=RestrictedBootstrap.select(selection.response,selection.availabilityFailure,core.state()==State.RESTORING);
+            byte[] raw=RestrictedBootstrap.select(selection.response,selection.availabilityFailure);
             if(raw==null)throw new Rejected(Failure.BOOTSTRAP_UNAVAILABLE);
             selected.add(ControlJson.parse(raw).getAsJsonObject().get("issued_at").getAsLong());
             Arrays.fill(raw,(byte)0);active++;nativeStarts++;
@@ -70,14 +74,24 @@ public class CutoverRecoveryTest {
         void advance(long delay){time+=delay;core.retryIfDue();}
         long count(String event){return core.events().stream().filter(value->event.equals(value.name)).count();}
     }
-    @Test public void refreshOutageDoesNotRestartOldRuntimeAndNextRefreshRecovers() {
+    @Test public void refreshOutageReturnsWithTheKeptSettingsAndTheNextStartTakesNewerOnes() {
         Fixture fixture=new Fixture();fixture.connect();fixture.unavailable=true;
+        fixture.core.lost(Failure.NETWORK);
+        // A network that lets only allowed sites through has no settings server for hours, while MESH works there.
+        assertEquals(State.CONNECTED,fixture.core.state());assertEquals(List.of(1000L,1000L),fixture.selected);
+        assertEquals(1,fixture.active);assertEquals(0,fixture.releases);
+        fixture.unavailable=false;fixture.issued=1200;fixture.core.lost(Failure.NETWORK);
+        fixture.advance(RECOVERY_BACKOFF_MS);
+        assertEquals(State.CONNECTED,fixture.core.state());assertEquals(List.of(1000L,1000L,1200L),fixture.selected);
+    }
+    @Test public void refreshOutageWithoutValidSettingsStartsNothingAndNextRefreshRecovers() {
+        Fixture fixture=new Fixture();fixture.connect();fixture.forgotten();
         fixture.core.lost(Failure.NETWORK);
         assertEquals(State.RESTORING,fixture.core.state());assertEquals(1,fixture.nativeStarts);
         assertEquals(0,fixture.active);assertEquals(0,fixture.releases);
         fixture.advance(RECOVERY_BACKOFF_MS-1);assertEquals(2,fixture.opens);
-        fixture.unavailable=false;fixture.issued=1200;fixture.advance(1);
-        assertEquals(State.CONNECTED,fixture.core.state());assertEquals(List.of(1000L,1200L),fixture.selected);
+        fixture.answers();fixture.advance(1);
+        assertEquals(State.CONNECTED,fixture.core.state());assertEquals(List.of(1000L,10000L),fixture.selected);
         assertEquals(1,fixture.count("restoration_succeeded"));assertEquals(1,fixture.active);
         fixture.advance(MAX_RECOVERY_BACKOFF_MS);assertEquals(3,fixture.opens);
         assertEquals(Failure.NETWORK,fixture.core.events().stream().filter(event->event.name.equals("transport_lost")).findFirst().get().failure);
@@ -91,19 +105,19 @@ public class CutoverRecoveryTest {
         assertTrue(fixture.core.events().stream().anyMatch(event->event.name.equals("candidate_failed")&&event.failure==Failure.BOOTSTRAP_UNAVAILABLE));
     }
     @Test public void bootstrapRecoveryCoolsDownAfterTwoDelayedSeries() {
-        Fixture fixture=new Fixture();fixture.connect();fixture.unavailable=true;fixture.core.lost(Failure.NETWORK);
+        Fixture fixture=new Fixture();fixture.connect();fixture.forgotten().core.lost(Failure.NETWORK);
         fixture.advance(30000);assertEquals(State.RESTORING,fixture.core.state());
         fixture.advance(59999);assertEquals(3,fixture.opens);
         fixture.advance(1);assertEquals(State.RESTORING,fixture.core.state());assertEquals(4,fixture.opens);
         fixture.advance(RECOVERY_COOLDOWN_MS-1);assertEquals(4,fixture.opens);
-        fixture.unavailable=false;fixture.advance(1);assertEquals(State.CONNECTED,fixture.core.state());
+        fixture.answers();fixture.advance(1);assertEquals(State.CONNECTED,fixture.core.state());
         assertEquals(5,fixture.opens);assertEquals(3,fixture.count("recovery_wait"));
         assertEquals(1,fixture.active);assertEquals(0,fixture.releases);
     }
     @Test public void briefRecoveryDoesNotResetItsBootstrapBudget() {
-        Fixture fixture=new Fixture();fixture.connect();fixture.unavailable=true;fixture.core.lost(Failure.NETWORK);
-        fixture.unavailable=false;fixture.advance(30000);assertEquals(State.CONNECTED,fixture.core.state());
-        fixture.unavailable=true;fixture.core.lost(Failure.NETWORK);fixture.advance(30000);
+        Fixture fixture=new Fixture();fixture.connect();fixture.forgotten().core.lost(Failure.NETWORK);
+        fixture.answers();fixture.advance(30000);assertEquals(State.CONNECTED,fixture.core.state());
+        fixture.forgotten().core.lost(Failure.NETWORK);fixture.advance(30000);
         assertEquals(State.RESTORING,fixture.core.state());fixture.advance(60000);
         assertEquals(State.RESTORING,fixture.core.state());fixture.advance(120000);
         assertEquals(State.RESTORING,fixture.core.state());
@@ -125,7 +139,7 @@ public class CutoverRecoveryTest {
     }
     @Test public void authAndCancelDuringWaitPreventAnyNewOpen() {
         for(Failure reason:List.of(Failure.AUTH,Failure.CANCELLED)){
-            Fixture fixture=new Fixture();fixture.connect();fixture.unavailable=true;fixture.core.lost(Failure.NETWORK);
+            Fixture fixture=new Fixture();fixture.connect();fixture.forgotten().core.lost(Failure.NETWORK);
             fixture.core.interrupt(reason);fixture.advance(30000);
             assertEquals(reason==Failure.AUTH?State.FAILED:State.DISCONNECTED,fixture.core.state());
             assertEquals(2,fixture.opens);assertEquals(reason==Failure.AUTH?0:1,fixture.releases);
@@ -133,7 +147,7 @@ public class CutoverRecoveryTest {
         }
     }
     @Test public void disconnectAndCleanupFailureNeverStartAnotherCandidate() {
-        Fixture fixture=new Fixture();fixture.connect();fixture.unavailable=true;fixture.core.lost(Failure.NETWORK);
+        Fixture fixture=new Fixture();fixture.connect();fixture.forgotten().core.lost(Failure.NETWORK);
         fixture.core.disconnect();fixture.advance(30000);assertEquals(2,fixture.opens);assertEquals(1,fixture.releases);
         fixture=new Fixture();fixture.connect();fixture.cleanupFailure=true;fixture.core.lost(Failure.NETWORK);
         fixture.advance(120000);assertEquals(State.FAILED,fixture.core.state());assertEquals(1,fixture.opens);
@@ -147,12 +161,14 @@ public class CutoverRecoveryTest {
         Fixture stale=new Fixture();stale.connect();stale.issued=999;stale.core.lost(Failure.NETWORK);
         assertEquals(State.FAILED,stale.core.state());assertEquals(1,stale.nativeStarts);
     }
-    @Test public void normalWarmStartCacheAndOtherConsumerRemainUnmodified()throws Exception {
+    @Test public void everyStartTakesACopyAndOnlyAnOutageWithoutOneIsTemporary()throws Exception {
         byte[] cached=response(1000),before=cached.clone();
-        assertArrayEquals(cached,RestrictedBootstrap.select(cached,true,false));
-        try{RestrictedBootstrap.select(cached,true,true);fail();}catch(Rejected failure){assertTrue(failure.temporaryBootstrap);}
-        assertArrayEquals(before,cached);assertArrayEquals(before,RestrictedBootstrap.select(cached,true,false));
-        assertArrayEquals(before,RestrictedBootstrap.select(cached,false,true));
+        for(boolean outage:new boolean[]{true,false}){
+            byte[] selected=RestrictedBootstrap.select(cached,outage);
+            assertArrayEquals(before,selected);Arrays.fill(selected,(byte)0);assertArrayEquals(before,cached);
+        }
+        try{RestrictedBootstrap.select(null,true);fail();}catch(Rejected failure){assertTrue(failure.temporaryBootstrap);}
+        assertNull(RestrictedBootstrap.select(null,false));
     }
     @Test public void unavailableRefreshOnlyExpiredCacheRemainsRefreshable()throws Exception {
         Fixture revoked=new Fixture();revoked.connect();revoked.cache.denied();revoked.unavailable=true;

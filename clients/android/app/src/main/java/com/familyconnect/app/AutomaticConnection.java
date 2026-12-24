@@ -148,13 +148,13 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             public void check(long deadline)throws Exception{orchestrator.check(deadline);}
             public void open(String server,long deadline,long patience)throws Exception{
                 owner.refreshUnderlay();
-                RestrictedTunnelEngine restricted=new RestrictedTunnelEngine(context,()->interrupted!=null,up->{},owner,deadline,orchestrator.state()==ConnectivityOrchestrator.State.RESTORING,server);
+                RestrictedTunnelEngine restricted=new RestrictedTunnelEngine(context,()->interrupted!=null,up->{},owner,deadline,server);
                 candidate=restricted;
                 try{restricted.observed(diagnosticAttempt).answeredWithin(patience).up("");}
                 catch(Exception|LinkageError failure){candidateFailureRecorded=true;throw failure;}
             }
-            public void close()throws Exception{
-                changed.accept(step("candidate_failed",ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE));
+            public void close(boolean fault)throws Exception{
+                if(fault)changed.accept(step("candidate_failed",ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE));
                 closeCandidate();
                 changed.accept(step("candidate_attempted",null));
             }
@@ -169,11 +169,16 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             public void avoid(String server){
                 context.getSharedPreferences("connectivity",Context.MODE_PRIVATE).edit().putString("mesh_silent",server).putLong("mesh_silent_at",System.currentTimeMillis()).apply();
             }
+            public boolean prepared(String server){return FriendsRestricted.prepared(context,server);}
+            public boolean busier(String server,String other){
+                if(!RestrictedGateway.PRIMARY.equals(server)||context.getSharedPreferences("connectivity",Context.MODE_PRIVATE).getBoolean("server_by_hand",false))return false;
+                return ServerLoad.busier(server,other,System.currentTimeMillis()/1000.0);
+            }
         },both?MeshServers.of(chosen):List.of(chosen));
     }
-    /** Another server was chosen by hand, so it is asked first whatever happened before. */
+    /** A server was chosen by hand, so it is asked first whatever happened before and however busy it is. */
     static void serverChosen(Context context) {
-        context.getSharedPreferences("connectivity",Context.MODE_PRIVATE).edit().remove("mesh_silent").remove("mesh_silent_at").apply();
+        context.getSharedPreferences("connectivity",Context.MODE_PRIVATE).edit().remove("mesh_silent").remove("mesh_silent_at").putBoolean("server_by_hand",true).apply();
     }
     /** Reports and the screen name the server that is really used. */
     private void uses(String server) {
@@ -229,7 +234,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
                 RestrictedHealthPolicy.Decision decision=restrictedHealth.observe(good,restricted.healthSample());
                 if(!good&&decision.progress)Diagnostics.dnsProgress(context);
                 orchestrator.trafficHealthy(good||decision.progress);
-                if(decision.recover)orchestrator.lost(ConnectivityOrchestrator.Failure.NETWORK);
+                if(decision.recover){if(mesh!=null)mesh.carriesNothing();orchestrator.lost(ConnectivityOrchestrator.Failure.NETWORK);}
             }
         } else if(active instanceof AutomaticNormalEngine) {
             boolean good=health.check(((AutomaticNormalEngine)active).source);

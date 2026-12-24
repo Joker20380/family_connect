@@ -19,6 +19,11 @@ public final class ConfigurationRenewalTest {
         assertTrue(renewal.due());renewal.start(()->null);
         assertFalse(renewal.due());assertEquals(ConfigurationRenewal.CHECK_MS,pause());
     }
+    @Test public void aRenewalOfItsOwnRhythmRepeatsFailuresTheSameWay(){
+        ConfigurationRenewal often=new ConfigurationRenewal(()->now,MeshSettings.KEEP_MS,maximum->0,Runnable::run);
+        often.start(()->null);now+=MeshSettings.KEEP_MS-1;assertFalse(often.due());now++;assertTrue(often.due());
+        often.start(()->{throw new IOException();});now+=ConfigurationRenewal.RETRY_MS-1;assertFalse(often.due());now++;assertTrue(often.due());
+    }
     @Test public void failuresWaitLongerUpToAnHourAndASuccessForgetsThem(){
         long[] minutes={1,2,4,8,16,32,60,60,60};
         for(long expected:minutes){

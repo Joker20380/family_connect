@@ -55,13 +55,40 @@ def test_settings_are_renewed_only_inside_a_working_vpn_and_not_after_it():
     assert renewal.index('renewal.start(') < renewal.index('!applications.routesOwnUid()') < renewal.index('request.renewConfiguration(country)')
     assert service.count('renewConfiguration();') == 2
     automatic = service.split('private void automaticHealth(', 1)[1].split('\n    }\n', 1)[0]
-    assert 'if(connection.answering()){measureData();renewConfiguration();}' in automatic
+    assert 'if(connection.answering()){measureData();renewConfiguration();renewMeshSettings();}' in automatic
     manual = service.split('private void probe(', 1)[1].split('\n    }\n', 1)[0]
-    assert 'if(good){measureData();renewConfiguration();}' in manual
+    assert 'if(good){measureData();renewConfiguration();renewMeshSettings();}' in manual
     assert 'if(event.state!=ConnectivityOrchestrator.State.CONNECTED){cancelDataProbe();cancelRenewal();}' in service
     tunnel = source('FriendsAccessAndroid').split('private HttpsURLConnection tunnelHttps(', 1)[1].split('\n    }\n', 1)[0]
     assert 'new VpnHealth(context).find(tunnelSource)' in tunnel
     assert 'ChatNetworkAndroid' not in tunnel and '.openConnection()' not in tunnel
+
+
+def test_a_working_vpn_keeps_the_mesh_settings_of_both_servers_for_a_closed_network():
+    service = source('ConnectionService')
+    assert 'new ConfigurationRenewal(SystemClock::elapsedRealtime,MeshSettings.KEEP_MS)' in service
+    kept = service.split('private void renewMeshSettings(){', 1)[1].split('\n    }\n', 1)[0]
+    assert kept.index('!meshRenewal.due()||stopping||closing') < kept.index('GatewayPicker.meshSupported(') < kept.index('meshRenewal.start(')
+    assert 'FriendsRestricted.keep(this)' in kept
+    assert service.count('renewMeshSettings();') == 2
+    keep = source('FriendsRestricted').split('static void keep(', 1)[1].split('\n    }\n', 1)[0]
+    # Not more often than the screen asks for them, and an attempt that brought nothing is repeated later.
+    assert 'for(String gateway:MeshServers.of(null))' in keep and 'start(source,false,gateway)' in keep
+    assert 'if(missing)throw' in keep
+
+
+def test_a_mesh_start_with_kept_settings_still_asks_and_obeys_the_settings_server():
+    settings = source('FriendsRestricted').split('static MeshSettings ready(', 1)[1].split('private static void cached(', 1)[0]
+    # Access refused earlier ends the start before anything else, and nothing but fresh settings goes without a request.
+    assert settings.index('check(deadline,cancelled,current);') < settings.index('MeshSettings.arrived(') < settings.index('start(context,true,gateway)')
+    assert settings.index('start(context,true,gateway)') < settings.index('MeshSettings.kept(')
+    kept = source('FriendsRestricted').split('private static byte[] kept(', 1)[1].split('\n    }\n', 1)[0]
+    assert '.usable(System.currentTimeMillis()/1000)' in kept
+    engine = source('RestrictedTunnelEngine')
+    assert '&& !authorizationDenied() && !silent() && !moved()' in engine
+    assert engine.index('awaitSettings(deadline);') < engine.index('settings.failed(')
+    # The running session gets the late answer, so that a refusal or a renewal reaches it as well.
+    assert 'refresh.poll(owner,SystemClock.elapsedRealtime(),this::renewal,' in engine
 
 
 def test_only_existing_service_owns_automatic_tuns():
@@ -142,8 +169,8 @@ def test_mesh_goes_on_through_the_other_server_and_says_so():
     assert 'boolean both=context.getPackageName().equals("com.familyconnect.app.friends");' in servers
     assert 'both?MeshServers.of(chosen):List.of(chosen)' in servers
     # The first session is closed with the interface held, and the second one reads the phone's network anew.
-    assert 'closeCandidate();' in servers.split('public void close()', 1)[1].split('public void uses(', 1)[0]
-    second = servers.split('public void open(String server', 1)[1].split('public void close()', 1)[0]
+    assert 'closeCandidate();' in servers.split('public void close(boolean fault)', 1)[1].split('public void uses(', 1)[0]
+    second = servers.split('public void open(String server', 1)[1].split('public void close(boolean fault)', 1)[0]
     assert second.index('owner.refreshUnderlay()') < second.index('new RestrictedTunnelEngine(') < second.index('.answeredWithin(patience)')
     # The server in use is never changed silently: screen, journal and reports name it.
     uses = host.split('private void uses(String server)', 1)[1].split('/** Connection worker', 1)[0]
@@ -154,8 +181,13 @@ def test_mesh_goes_on_through_the_other_server_and_says_so():
     screen = source('FriendsActivity')
     assert 'getString(R.string.gateway_mesh_substitute,targetLabel(activeCountry),targetLabel(substitute))' in screen
     assert 'AutomaticConnection.serverChosen(FriendsActivity.this)' in screen
-    # The load figures inform people, they do not choose a server.
-    assert 'ServerLoad' not in host and 'ServerLoad' not in source('MeshServers')
+    # The load figures place only a new connection, and never one whose server was chosen by hand. The other modes ignore them.
+    busier = servers.split('public boolean busier(', 1)[1].split('\n            }\n', 1)[0]
+    assert busier.index('getBoolean("server_by_hand",false))return false;') < busier.index('ServerLoad.busier(')
+    assert 'putBoolean("server_by_hand",true)' in host.split('static void serverChosen(', 1)[1].split('\n    }\n', 1)[0]
+    assert host.count('ServerLoad') == 1 and 'ServerLoad' not in source('AutomaticNormalEngine')
+    order = source('MeshServers').split('void open(long deadline)', 1)[1].split('String second=', 1)[0]
+    assert order.index('if(working!=null)') < order.index('else if(host.busier(chosen,other(chosen)))') < order.index('host.avoided()')
 
 
 def test_mesh_uses_one_pre_tun_underlay_for_dns_and_all_native_sockets():

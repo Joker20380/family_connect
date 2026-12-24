@@ -25,6 +25,7 @@ public final class ConnectionService extends Service {
     private volatile AutomaticConnection automaticConnection;
     private volatile FriendsAccessAndroid configurationAccess;
     private final ConfigurationRenewal renewal=new ConfigurationRenewal(SystemClock::elapsedRealtime);
+    private final ConfigurationRenewal meshRenewal=new ConfigurationRenewal(SystemClock::elapsedRealtime,MeshSettings.KEEP_MS);
     private boolean renewalNoted;
     private final ScheduledExecutorService rnsWorker=Executors.newSingleThreadScheduledExecutor();
     private volatile ControlRnsAndroid rnsCarrier;
@@ -286,7 +287,7 @@ public final class ConnectionService extends Service {
     private void automaticHealth(long token,AutomaticConnection connection){
         if(token!=generation||stopping||closing||engine!=connection)return;
         connection.poll();
-        if(connection.connected()){if(connection.answering()){measureData();renewConfiguration();}else transfers.suspect();}
+        if(connection.connected()){if(connection.answering()){measureData();renewConfiguration();renewMeshSettings();}else transfers.suspect();}
         if(connection.needsPolling())schedule(()->automaticHealth(token,connection),5);
     }
     private void start(Transport type)throws Exception{
@@ -403,6 +404,11 @@ public final class ConnectionService extends Service {
             return null;
         });
     }
+    /** The next network may let only allowed sites through. MESH works there, but only with settings that the phone has kept. */
+    private void renewMeshSettings(){
+        if(!meshRenewal.due()||stopping||closing||connectionGateway==null||!GatewayPicker.meshSupported(connectionGateway))return;
+        meshRenewal.start(()->{FriendsRestricted.keep(this);return null;});
+    }
     private void renewalNote(String attempt,ConnectionAttempts.Stage stage,ConnectionAttempts.Result result,FriendsAccessAndroid request,long begun){
         Diagnostics.attempt(this,attempt,stage,"awg",result,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.SERVER,request.configurationStatus(),SystemClock.elapsedRealtime()-begun);
     }
@@ -443,7 +449,7 @@ public final class ConnectionService extends Service {
         if(managedExpiry>0&&System.currentTimeMillis()/1000>=managedExpiry){cancel();stopConnection();return;}
         boolean good=health.check(source);
         if(token!=generation||stopping||closing)return;
-        if(good){measureData();renewConfiguration();}else transfers.suspect();
+        if(good){measureData();renewConfiguration();renewMeshSettings();}else transfers.suspect();
         healthStatus=good&&!transferStalled?"ok":"unavailable";
         status="on";
         main.post(this::notifyState);

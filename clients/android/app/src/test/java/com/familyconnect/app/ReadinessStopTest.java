@@ -16,14 +16,12 @@ public class ReadinessStopTest {
         try{ReadinessStop.check(true,101,100);fail();}
         catch(java.io.InterruptedIOException expected){assertFalse(FriendsReadinessProtocol.unavailable(expected));}
     }
-    @Test public void validWarmCacheAndExistingGenerationRecoveryGuardStayIntact()throws Exception{
+    @Test public void validKeptSettingsAreCopiedAndTheirAbsenceIsTemporaryOnlyDuringAnOutage()throws Exception{
         byte[] cached=new byte[]{1,2,3};
-        byte[] selected=RestrictedBootstrap.select(cached,true,false);
+        byte[] selected=RestrictedBootstrap.select(cached,true);
         assertArrayEquals(cached,selected);assertNotSame(cached,selected);
-        try{RestrictedBootstrap.select(cached,true,true);fail();}
+        try{RestrictedBootstrap.select(null,true);fail();}
         catch(ConnectivityOrchestrator.Rejected expected){assertTrue(expected.temporaryBootstrap);}
-        try{RestrictedBootstrap.select(null,true,true);fail();}
-        catch(ConnectivityOrchestrator.Rejected expected){assertTrue(expected.temporaryBootstrap);}
-        assertNull(RestrictedBootstrap.select(null,false,true));
+        assertNull(RestrictedBootstrap.select(null,false));
     }
 }

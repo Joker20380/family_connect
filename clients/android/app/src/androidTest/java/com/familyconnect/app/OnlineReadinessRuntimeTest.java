@@ -84,8 +84,8 @@ public class OnlineReadinessRuntimeTest {
         }
         status("PARTIAL_PUBLICATION",gateway,null);
         for(int attempt=0;attempt<2;attempt++){
-            byte[] duplicate=FriendsRestricted.ready(context,identity,SystemClock.elapsedRealtime()+60000,()->false,false,gateway);
-            if(duplicate!=null)Arrays.fill(duplicate,(byte)0);
+            MeshSettings duplicate=FriendsRestricted.ready(context,identity,SystemClock.elapsedRealtime()+60000,()->false,gateway,"");
+            if(duplicate!=null)Arrays.fill(duplicate.response,(byte)0);
         }
         long cooldown=SystemClock.elapsedRealtime()+310000;
         while(SystemClock.elapsedRealtime()<cooldown){
@@ -395,8 +395,8 @@ public class OnlineReadinessRuntimeTest {
         try{
             new FriendsAccessAndroid(context,true).activate(selected.get("invitation").getAsString());
             try(ControlIdentity identity=new FriendsIdentityVault(context).load()){
-                byte[] fetched=FriendsRestricted.ready(context,identity,SystemClock.elapsedRealtime()+60000,()->false,false,gateway);
-                assertNotNull(fetched);Arrays.fill(fetched,(byte)0);
+                MeshSettings fetched=FriendsRestricted.ready(context,identity,SystemClock.elapsedRealtime()+60000,()->false,gateway,"");
+                assertNotNull(fetched);Arrays.fill(fetched.response,(byte)0);
                 predecessor=cached(identity,gateway);assertNotNull("HTTP predecessor cached",predecessor);
                 assertTrue(NativeRestricted.validateDelivery(predecessor,identity.publicIdentity(),ControlTrust.anchor(context)));
                 byte[] encrypted=Files.readAllBytes(new java.io.File(context.getNoBackupFilesDir(),"restricted-readiness"+RestrictedGateway.namespace(gateway)+".enc").toPath());
@@ -409,7 +409,7 @@ public class OnlineReadinessRuntimeTest {
                     servicePath(identity,gateway,predecessor,settings);return;
                 }
                 owner.open(()->cancelled.set(true));
-                engine=new RestrictedTunnelEngine(context,cancelled::get,connected::set,owner,SystemClock.elapsedRealtime()+200000,false,gateway);
+                engine=new RestrictedTunnelEngine(context,cancelled::get,connected::set,owner,SystemClock.elapsedRealtime()+200000,gateway);
                 engine.up("auto");assertTrue(connected.get());assertTrue(engine.healthy());
                 lease=borrow(predecessor,identity,owner);assertTrue(lease>0);assertEquals("Borrow existing VPN session",2,NativeRestricted.chatState(lease));
                 echo(lease);engine.connectionFailure();RestrictedHealthPolicy.Sample first=engine.healthSample();assertNotNull(first);

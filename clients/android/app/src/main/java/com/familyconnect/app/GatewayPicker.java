@@ -11,8 +11,9 @@ final class GatewayPicker {
         return targets.toArray(new String[0]);
     }
 
+    /** MESH goes on through the other server when the chosen one does not answer, so the phone needs the settings of both. */
     static String[] readinessTargets(String target,String transport){
-        return ("telemost".equals(transport)||"auto".equals(transport))&&RestrictedGateway.SECONDARY.equals(target)
+        return ("telemost".equals(transport)||"auto".equals(transport))&&meshSupported(target)
             ?new String[]{RestrictedGateway.PRIMARY,RestrictedGateway.SECONDARY}:new String[]{RestrictedGateway.PRIMARY};
     }
 

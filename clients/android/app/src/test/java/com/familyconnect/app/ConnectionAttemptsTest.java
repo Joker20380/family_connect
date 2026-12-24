@@ -59,6 +59,27 @@ public final class ConnectionAttemptsTest {
         trace.addProperty("refresh_result","PERSISTENCE_FAILED");trace.addProperty("selected_source","NONE");trace.addProperty("http_status",200);
         history.readiness(newer,trace,"CELLULAR",1500,100);assertEquals("STORAGE_FAILED",history.latest(1500).get("first_error").getAsString());
     }
+    @Test public void aLateOutageOfTheSettingsServerIsNotTheReasonOfALaterFailure(){
+        ConnectionAttempts history=new ConnectionAttempts();String id=history.begin("telemost","nl-amsterdam-1","CELLULAR",1000);
+        JsonObject trace=JsonParser.parseString("{\"refresh_result\":\"FETCH_FAILED\",\"selected_source\":\"CACHE\",\"http_status\":0}").getAsJsonObject();
+        history.readiness(id,trace,"CELLULAR",31000,30000,true);
+        JsonArray events=history.latest(31000).getAsJsonArray("events");assertEquals("the kept settings were named before",2,events.size());
+        JsonObject late=events.get(1).getAsJsonObject();
+        assertEquals("SKIPPED",late.get("result").getAsString());assertEquals("CONFIG_NETWORK",late.get("code").getAsString());
+        assertEquals("NONE",history.latest(31000).get("first_error").getAsString());
+        history.event(id,Stage.HANDSHAKE,"restricted","CELLULAR",Result.FAILED,Code.SERVER_NO_REPLY,Source.NONE,0,40000,9000,null);
+        assertEquals("SERVER_NO_REPLY",history.latest(40000).get("first_error").getAsString());
+        // The settings server speaks about the access of this phone, also when it answers late.
+        String refused=history.begin("telemost","nl-amsterdam-1","CELLULAR",50000);
+        trace.addProperty("refresh_result","AUTHORIZATION_REJECTED");trace.addProperty("http_status",403);trace.addProperty("selected_source","NONE");
+        history.readiness(refused,trace,"CELLULAR",56000,6000,true);
+        assertEquals("ACCESS_DENIED",history.latest(56000).get("first_error").getAsString());
+        String renewed=history.begin("telemost","nl-amsterdam-1","CELLULAR",60000);
+        trace.addProperty("refresh_result","READY");trace.addProperty("http_status",200);trace.addProperty("selected_source","REFRESH");
+        history.readiness(renewed,trace,"CELLULAR",66000,6000,true);
+        late=history.latest(66000).getAsJsonArray("events").get(1).getAsJsonObject();
+        assertEquals("OK",late.get("result").getAsString());assertEquals("SERVER",late.get("source").getAsString());
+    }
     @Test public void beginPrecedesConfigurationAndNewModeDoesNotInheritMesh(){
         ConnectionAttempts history=new ConnectionAttempts();String old=history.begin("telemost","nl-amsterdam-1","WIFI",1000);
         history.event(old,Stage.ENGINE,"restricted","WIFI",Result.FAILED,Code.SERVER_NO_REPLY,Source.NONE,0,1100,100,null);
