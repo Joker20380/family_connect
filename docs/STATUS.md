@@ -40,7 +40,9 @@ Firefox, a real phone, the download addresses themselves (closed from the develo
 https://joker20380.github.io/family_connect/ (GitHub Pages, run 51661881820). At 21:28 UTC all twelve published files were
 byte for byte those of `site/`; Chromium opened the address at 1440 and 390 px without an error, the sound plays. Later that
 day, at the request of the employee and without tests: «скоростной VPN» instead of «семейный VPN», and the movement of the
-dial stops after three swings instead of running all the time. Each change goes out only by hand with `Publish website`; its
+dial stops after three swings instead of running all the time. On 25 December, by the word of the employee: the invented
+countries of the globe are Истерленд in Europe, Кальвадорра in South America and the isle Люмория in the Pacific, and the
+squares behind the page became a mesh of regular hexagons. Each change goes out only by hand with `Publish website`; its
 last run shows what visitors see. Support: `@connectfamily_bot`.
 [Page and guide](../site/README.md).
 
