@@ -10,11 +10,15 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                   !tunnelProtocol.includeAllNetworks, !tunnelProtocol.enforceRoutes else {
                 throw BridgeFailure(code: -8)
             }
-            let handoff = try Handoff(configuration: tunnelProtocol.providerConfiguration)
-            let store = try MaterialStore.configured()
+            let plan = try TunnelPlan(configuration: tunnelProtocol.providerConfiguration)
+            let store = try SecureStore.configured()
+            let (version, build) = SessionRequest.bundleVersion()
             lifecycle.start(flow: packetFlow, watcher: SystemPathWatcher(), makeNative: { interface in
-                let material = try store.load(handoff.reference)
-                return try NativeSession(config: material.nativeData(interface: interface))
+                let request = try SessionRequest.make(plan: plan, interface: interface, store: store, version: version, build: build,
+                                                      attempt: max(1, Int64(Date().timeIntervalSince1970)))
+                let native = try NativeSession(config: request, mode: 3)
+                native.cacheSink = { state in try? store.write(.meshAccess, state) }
+                return native
             }, configure: { [weak self] done in
                 guard let self = self else { done(BridgeFailure(code: -2)); return }
                 let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "198.18.0.1")
@@ -33,5 +37,10 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
 
     override func stopTunnel(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
         lifecycle.stop(completion: completionHandler)
+    }
+
+    /// Any message from the application is a request for the status record.
+    override func handleAppMessage(_ messageData: Data, completionHandler: ((Data?) -> Void)?) {
+        lifecycle.info { completionHandler?($0) }
     }
 }

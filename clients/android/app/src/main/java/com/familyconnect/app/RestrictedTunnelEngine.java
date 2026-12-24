@@ -37,7 +37,11 @@ final class RestrictedTunnelEngine implements TunnelEngine {
     private String diagnosticAttempt="";
     private ConnectionAttempts.Stage diagnosticStage=ConnectionAttempts.Stage.ENGINE;
     private long diagnosticStarted;
+    private MeshServers.Silence silence=new MeshServers.Silence(0);
+    private long nextStep;
     RestrictedTunnelEngine observed(String attempt){diagnosticAttempt=attempt;return this;}
+    /** Another server is left: this one is given up once it has been silent in the shared room for so long. */
+    RestrictedTunnelEngine answeredWithin(long patience){silence=new MeshServers.Silence(patience);return this;}
     private void stage(ConnectionAttempts.Stage next){diagnosticStage=next;diagnosticStarted=SystemClock.elapsedRealtime();note(ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NONE);}
     private void note(ConnectionAttempts.Result result,ConnectionAttempts.Code code){Diagnostics.attempt(context,diagnosticAttempt,diagnosticStage,"restricted",result,code,ConnectionAttempts.Source.NONE,0,SystemClock.elapsedRealtime()-diagnosticStarted);}
 
@@ -122,14 +126,14 @@ final class RestrictedTunnelEngine implements TunnelEngine {
         startupStage="NATIVE_HANDLE";
         StartupDiagnostics.begin(context,handle);
         int phase;
-        while ((phase=NativeRestricted.state(handle))==0 && SystemClock.elapsedRealtime()<deadline && !cancelled.getAsBoolean() && !authorizationDenied()) Thread.sleep(100);
+        while ((phase=NativeRestricted.state(handle))==0 && SystemClock.elapsedRealtime()<deadline && !cancelled.getAsBoolean() && !authorizationDenied() && !silent()) Thread.sleep(100);
         evidence();
         credentials=new CredentialRefresh(handle);
         checkAccess();
         if (!control.isEmpty() && phase==4) return;
         if (phase!=1) {
             ConnectivityOrchestrator.Rejected original=StartupDiagnostics.rejected(handle,phase==5?ConnectivityOrchestrator.Failure.AUTH:ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE);
-            ConnectivityOrchestrator.Rejected failure=new ConnectivityOrchestrator.Rejected(original.category,temporaryBootstrap);
+            ConnectivityOrchestrator.Rejected failure=new ConnectivityOrchestrator.Rejected(original.category,temporaryBootstrap||phase==0&&silence.over(SystemClock.elapsedRealtime()));
             if(original.getCause()!=null)failure.initCause(original.getCause());
             throw failure;
         }
@@ -146,6 +150,19 @@ final class RestrictedTunnelEngine implements TunnelEngine {
         note(ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE);
         state.accept(true);
         startupStage="READY";
+    }
+
+    private boolean silent() throws Exception {
+        long now=SystemClock.elapsedRealtime();
+        if(!silence.watches()||now<nextStep)return false;
+        nextStep=now+500;
+        JSONObject snapshot=new JSONObject(NativeRestricted.stats(handle));
+        org.json.JSONArray steps=snapshot.optJSONArray("events");
+        if(steps!=null&&steps.length()>0) {
+            for(int index=0;index<steps.length();index++)silence.step(steps.optString(index),now);
+            evidence(snapshot); // The native part tells every step only once.
+        }
+        return silence.over(now);
     }
 
     private RestrictedHealthPolicy.Sample healthSample;

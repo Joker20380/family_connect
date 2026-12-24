@@ -48,8 +48,10 @@ final class AttemptView {
         else if(code!=ConnectionAttempts.Code.NONE)text.append(activity.getString(message(code))).append("\n").append(code.name()).append("\n\n");
         String[] stages=activity.getResources().getStringArray(R.array.attempt_stages),results=activity.getResources().getStringArray(R.array.attempt_results);
         java.text.DateFormat clock=android.text.format.DateFormat.getTimeFormat(activity);
+        String server=attempt.get("gateway").getAsString();
         for(JsonElement raw:attempt.getAsJsonArray("events")){
             JsonObject event=raw.getAsJsonObject();ConnectionAttempts.Code eventCode=ConnectionAttempts.Code.valueOf(event.get("code").getAsString());
+            if(!server.equals(event.get("gateway").getAsString())){server=event.get("gateway").getAsString();text.append(server).append('\n');}
             text.append(clock.format(new java.util.Date(event.get("at_ms").getAsLong()))).append(" · ").append(stages[ConnectionAttempts.Stage.valueOf(event.get("stage").getAsString()).ordinal()]);
             text.append(" · ").append(event.get("transport").getAsString().toUpperCase(java.util.Locale.ROOT)).append(" · ").append(results[ConnectionAttempts.Result.valueOf(event.get("result").getAsString()).ordinal()]);
             text.append(" · ").append(event.get("duration_ms").getAsLong()).append(" ms");

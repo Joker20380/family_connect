@@ -99,6 +99,7 @@
     <string name="gateway_amsterdam_2">Netherlands 2</string>
     <string name="gateway_mesh_unavailable">MESH is not yet available on Russia. Choose AWG, TCP or Auto to keep this server.</string>
     <string name="gateway_mesh_unavailable_short">MESH not yet available</string>
+    <string name="gateway_mesh_substitute">%1$s: no answer in MESH. Using %2$s.</string>
     <string name="gateway_default">Default</string>
     <string name="gateway_unavailable">Receive a valid signed configuration through Reticulum first.</string>
     <string name="friends_access">Test by invitation · no expiry</string>
