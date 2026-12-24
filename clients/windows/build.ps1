@@ -37,7 +37,7 @@ if($MeshWorker){
     $MeshWorker=(Resolve-Path $MeshWorker).Path
     $meshBinary=Join-Path $MeshWorker 'fc-mesh.exe'
     $meshManifest=Get-Content (Join-Path $MeshWorker 'build.json') -Raw | ConvertFrom-Json -AsHashtable
-    $meshReference=Get-Content ../../packaging/linux/native-reference.json -Raw | ConvertFrom-Json
+    $meshReference=Get-Content ../../packaging/windows/native-reference.json -Raw | ConvertFrom-Json
     $meshHash=(Get-FileHash $meshBinary -Algorithm SHA256).Hash.ToLower()
     if($meshManifest.os -ne 'windows' -or $meshManifest.arch -ne 'amd64' -or $meshManifest.source_digest -ne $meshReference.native_source_digest -or $meshManifest.files['fc-mesh.exe'].sha256 -ne $meshHash){throw 'Unaccepted MESH worker'}
     $meshVersion=& $meshBinary --version | ConvertFrom-Json
