@@ -29,7 +29,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.android == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -90,7 +90,7 @@ jobs:
           git -C "$RUNNER_TEMP/restricted-xray" checkout --detach d2758a023cd7f4174a5a5fa4ff66e487d4342ba0
           python3 pilot/android-restricted/build.py --abi x86_64 --xray "$RUNNER_TEMP/restricted-xray" --go "$(command -v go)" --ndk "$ANDROID_HOME/ndk/28.2.13676358" --out "$GITHUB_WORKSPACE/clients/android/restricted-generated"
           cp clients/android/restricted-generated/assets/restricted-build.json restricted-emulator-build.json
-      - run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleFriends :app:testFriendsUnitTest :app:lintFriends
+      - run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug :app:assembleFriends :app:testFriendsUnitTest :app:lintFriends
         working-directory: clients/android
       - run: python3 pilot/android-awg/verify-apk.py
       - run: python3 -m pip install cryptography==46.0.7
@@ -98,6 +98,124 @@ jobs:
         env:
           FC_APP_VPN_XRAY: ${{ github.workspace }}/clients/android/awg-generated/xray-peer
         run: python3 -m pytest -q tests/test_android_tcp_fixture.py tests/test_app_vpn_fixture.py tests/test_app_vpn_dns.py
+      - name: Hand the native libraries and test applications to the phones
+        run: |
+          tar -cf "$RUNNER_TEMP/android-phones.tar" clients/android/awg-generated clients/android/audio-generated clients/android/restricted-generated clients/android/app/build/outputs/apk/debug clients/android/app/build/outputs/apk/androidTest/debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-build-for-phones
+          path: ${{ runner.temp }}/android-phones.tar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+      - name: Build pinned restricted Android native
+        shell: bash
+        run: |
+          mv clients/android/restricted-generated "$RUNNER_TEMP/restricted-emulator-native"
+          python3 pilot/android-restricted/build.py --xray "$RUNNER_TEMP/restricted-xray" --go "$(command -v go)" --ndk "$ANDROID_HOME/ndk/28.2.13676358" --out "$GITHUB_WORKSPACE/clients/android/restricted-generated"
+          mkdir -p restricted-release
+      - name: Build unsigned ARM64 Friends for offline signing
+        run: gradle --no-daemon -PfcTargetAbi=arm64-v8a -PfcFriendsCi=false :app:assembleFriends :app:testFriendsUnitTest :app:lintFriends
+        working-directory: clients/android
+      - name: Verify exact restricted release payload
+        run: python3 pilot/android-restricted/package_ci.py --source-commit "$GITHUB_SHA" --out restricted-release --apksigner "$ANDROID_HOME/build-tools/35.0.0/apksigner" --android-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-arm64-before-phones
+          path: |
+            restricted-release/
+            clients/android/audio-generated/corresponding-source/
+            clients/android/audio-generated/audio-build.json
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FamilyConnect-Android-debug
+          path: |
+            clients/android/app/build/outputs/apk/debug/*.apk
+            clients/android/app/build/outputs/apk/friends/*.apk
+            clients/android/awg-generated/assets/awg-build.json
+            clients/android/app/build/test-results/testDebugUnitTest/*.xml
+            clients/android/app/build/test-results/testFriendsUnitTest/*.xml
+            clients/android/app/build/reports/lint-results-debug.txt
+            restricted-emulator-build.json
+            android-awg-build.log
+            android-awg-apk.json
+            restricted-carrier-race.log
+            restricted-contracts.log
+            ${{ runner.temp }}/friends-config-regressions/*.log
+            ${{ runner.temp }}/friends-config-regressions/receipt.json
+  android-phones:
+    name: ${{ matrix.phone }}
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false # Every phone reports its own result.
+      matrix:
+        include:
+          - phone: Android 15 transports and Friends
+            key: api35-transports
+            api-level: 35
+            target: google_apis
+            transports: true
+            script: |
+              bash -o pipefail -c 'python3 -u pilot/android-awg/run.py 2>&1 | tee android-emulator-runner.log'
+              bash -o pipefail -c 'python3 -u pilot/android-awg/friends_ci.py 2>&1 | tee android-friends-runtime.log'
+          - phone: Android 15 upgrades and per-app routing
+            key: api35-routing
+            api-level: 35
+            target: google_apis
+            script: |
+              bash -o pipefail -c 'python3 -u pilot/android-awg/consolidated_ci.py 2>&1 | tee android-consolidated-runtime.log'
+              bash -o pipefail -c 'python3 -u pilot/android-app-vpn/run.py --serial emulator-5554 --out "$RUNNER_TEMP/app-vpn-api35" 2>&1 | tee "$RUNNER_TEMP/app-vpn-api35-harness.log"'
+          - phone: Android 8.1 transports and Friends
+            key: api27-transports
+            api-level: 27
+            target: default
+            transports: true
+            script: |
+              bash -o pipefail -c 'python3 -u pilot/android-awg/run.py 2>&1 | tee android-legacy-emulator-runner.log'
+              bash -o pipefail -c 'python3 -u pilot/android-awg/friends_ci.py --legacy 2>&1 | tee android-legacy-friends-runtime.log'
+          - phone: Android 8.1 per-app routing
+            key: api27-routing
+            api-level: 27
+            target: default
+            script: bash -o pipefail -c 'python3 -u pilot/android-app-vpn/run.py --serial emulator-5554 --out "$RUNNER_TEMP/app-vpn-api27" 2>&1 | tee "$RUNNER_TEMP/app-vpn-api27-harness.log"'
+          - phone: Android 9 per-app routing
+            key: api28-routing
+            api-level: 28
+            target: default
+            script: bash -o pipefail -c 'python3 -u pilot/android-app-vpn/run.py --serial emulator-5554 --out "$RUNNER_TEMP/app-vpn-api28" 2>&1 | tee "$RUNNER_TEMP/app-vpn-api28-harness.log"'
+          - phone: Android 12 per-app routing
+            key: api31-routing
+            api-level: 31
+            target: google_apis
+            script: bash -o pipefail -c 'python3 -u pilot/android-app-vpn/run.py --serial emulator-5554 --out "$RUNNER_TEMP/app-vpn-api31" 2>&1 | tee "$RUNNER_TEMP/app-vpn-api31-harness.log"'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: android-actions/setup-android@v3
+        with:
+          # The retired 'tools' package is no longer served by Google.
+          packages: 'platform-tools'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: python3 -m pip install cryptography==46.0.7
+      - uses: actions/download-artifact@v4
+        with:
+          name: Android-build-for-phones
+          path: ${{ runner.temp }}
+      - run: tar -xf "$RUNNER_TEMP/android-phones.tar"
       - name: Enable emulator KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -106,66 +224,23 @@ jobs:
       - name: Real WG AWG TCP and Auto lifecycle on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api-level }}
           arch: x86_64
-          target: google_apis
+          target: ${{ matrix.target }}
           disable-animations: true
           emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -dns-server 1.1.1.1
-          script: |
-            bash -o pipefail -c 'python3 -u pilot/android-awg/run.py 2>&1 | tee android-emulator-runner.log'
-            bash -o pipefail -c 'python3 -u pilot/android-awg/friends_ci.py 2>&1 | tee android-friends-runtime.log'
-            bash -o pipefail -c 'python3 -u pilot/android-awg/consolidated_ci.py 2>&1 | tee android-consolidated-runtime.log'
-            bash -o pipefail -c 'python3 -u pilot/android-app-vpn/run.py --serial emulator-5554 --out "$RUNNER_TEMP/app-vpn-api35" 2>&1 | tee "$RUNNER_TEMP/app-vpn-api35-harness.log"'
+          script: ${{ matrix.script }}
       - name: Publish bounded Android runtime summary
         if: always()
         run: python3 pilot/android-awg/report_ci.py
       - name: Confirm control conformance on Android runtime
+        if: matrix.transports
         run: python3 pilot/android-awg/report_control_ci.py
-      - name: Preserve Android 15 runtime evidence before legacy acceptance
-        run: |
-          mkdir -p android-runtime-matrix/api35
-          cp android-*.log android-ci-summary.json android-control-storage-result.json android-runtime-matrix/api35/
-          cp -R clients/android/app/build/outputs/androidTest-results/connected android-runtime-matrix/api35/
-      - name: Android 8.1 transport lifecycle and Friends compatibility
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 27
-          arch: x86_64
-          target: default
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -dns-server 1.1.1.1
-          script: |
-            bash -o pipefail -c 'python3 -u pilot/android-awg/run.py 2>&1 | tee android-legacy-emulator-runner.log'
-            bash -o pipefail -c 'python3 -u pilot/android-awg/friends_ci.py --legacy 2>&1 | tee android-legacy-friends-runtime.log'
-            bash -o pipefail -c 'python3 -u pilot/android-app-vpn/run.py --serial emulator-5554 --out "$RUNNER_TEMP/app-vpn-api27" 2>&1 | tee "$RUNNER_TEMP/app-vpn-api27-harness.log"'
-      - name: Publish bounded Android 8.1 runtime summary
-        if: always()
-        run: python3 pilot/android-awg/report_ci.py
-      - name: Confirm control conformance on Android 8.1 runtime
-        run: python3 pilot/android-awg/report_control_ci.py
-      - name: Android 9 per-app routing compatibility
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 28
-          arch: x86_64
-          target: default
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -dns-server 1.1.1.1
-          script: bash -o pipefail -c 'python3 -u pilot/android-app-vpn/run.py --serial emulator-5554 --out "$RUNNER_TEMP/app-vpn-api28" 2>&1 | tee "$RUNNER_TEMP/app-vpn-api28-harness.log"'
-      - name: Android 12 catalog and rejected-policy recovery
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 31
-          arch: x86_64
-          target: google_apis
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -dns-server 1.1.1.1
-          script: bash -o pipefail -c 'python3 -u pilot/android-app-vpn/run.py --serial emulator-5554 --out "$RUNNER_TEMP/app-vpn-api31" 2>&1 | tee "$RUNNER_TEMP/app-vpn-api31-harness.log"'
       - name: Save per-app routing receipts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Android-app-vpn-routing
+          name: Android-app-vpn-routing-${{ matrix.key }}
           path: |
             ${{ runner.temp }}/app-vpn-api*-harness.log
             ${{ runner.temp }}/app-vpn-api*/fixture.log
@@ -187,39 +262,22 @@ jobs:
             ${{ runner.temp }}/app-vpn-api*/awg-refusal.json
             ${{ runner.temp }}/app-vpn-api*/waiting-dns.json
             ${{ runner.temp }}/app-vpn-api*/replacements.json
-      - name: Build pinned restricted Android native
-        shell: bash
-        run: |
-          mv clients/android/restricted-generated "$RUNNER_TEMP/restricted-emulator-native"
-          python3 pilot/android-restricted/build.py --xray "$RUNNER_TEMP/restricted-xray" --go "$(command -v go)" --ndk "$ANDROID_HOME/ndk/28.2.13676358" --out "$GITHUB_WORKSPACE/clients/android/restricted-generated"
-          mkdir -p restricted-release
-      - name: Build unsigned ARM64 Friends for offline signing
-        run: gradle --no-daemon -PfcTargetAbi=arm64-v8a -PfcFriendsCi=false :app:assembleFriends :app:testFriendsUnitTest :app:lintFriends
-        working-directory: clients/android
-      - name: Verify exact restricted release payload
-        run: python3 pilot/android-restricted/package_ci.py --source-commit "$GITHUB_SHA" --out restricted-release --apksigner "$ANDROID_HOME/build-tools/35.0.0/apksigner" --android-only
-      - uses: actions/upload-artifact@v4
-        with:
-          name: FamilyConnect-Android-restricted-arm64
-          path: |
-            restricted-release/
-            clients/android/audio-generated/corresponding-source/
-            clients/android/audio-generated/audio-build.json
-          if-no-files-found: error
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: FamilyConnect-Android-ui
+          name: FamilyConnect-Android-ui-${{ matrix.key }}
           path: android-ci-ui/**/*.png
-          if-no-files-found: warn
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: FamilyConnect-Android-runtime-diagnostics
+          name: FamilyConnect-Android-runtime-diagnostics-${{ matrix.key }}
           path: |
             android-ci-summary.json
-            restricted-emulator-build.json
-            android-awg-runtime.log
+            android-awg-*.log
+            android-control-storage-*.log
+            android-control-storage-result.json
             android-tcp-lifecycle.json
             android-tcp-peer.log
             android-tcp-peer-result.json
@@ -230,32 +288,23 @@ jobs:
             android-consolidated-runtime.log
             android-ci-ui/consolidated-storage.json
             android-legacy-*.log
-            android-runtime-matrix/
             clients/android/app/build/outputs/androidTest-results/connected/**/*.xml
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
-        if: always()
+  android-release:
+    # Offline signing takes its application from here, so it appears only when every phone has passed.
+    needs: android-phones
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          name: FamilyConnect-Android-debug
-          path: |
-            clients/android/app/build/outputs/apk/debug/*.apk
-            clients/android/app/build/outputs/apk/friends/*.apk
-            clients/android/awg-generated/assets/awg-build.json
-            clients/android/app/build/test-results/testDebugUnitTest/*.xml
-            clients/android/app/build/test-results/testFriendsUnitTest/*.xml
-            clients/android/app/build/outputs/androidTest-results/connected/**/*.xml
-            clients/android/app/build/reports/lint-results-debug.txt
-            android-awg-*.log
-            android-awg-apk.json
-            android-ci-summary.json
-            android-control-storage-*.log
-            android-control-storage-result.json
-            android-tcp-*.log
-            android-tcp-peer-result.json
-            restricted-carrier-race.log
-            restricted-contracts.log
-            ${{ runner.temp }}/friends-config-regressions/*.log
-            ${{ runner.temp }}/friends-config-regressions/receipt.json
+          name: Android-arm64-before-phones
+          path: android-release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FamilyConnect-Android-restricted-arm64
+          path: android-release/
+          if-no-files-found: error
   windows-mesh-worker:
     # fc-mesh.exe is cross-built on Linux. The accepted native sources are verified by hashes
     # over file bytes and POSIX paths, which a Windows checkout does not reproduce.
@@ -500,7 +549,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release '))
-    needs: [windows, linux, android]
+    needs: [windows, linux, android-release]
     runs-on: ubuntu-latest
     permissions:
       contents: write

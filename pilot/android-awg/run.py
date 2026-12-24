@@ -2,7 +2,7 @@
 import json,os,subprocess,threading,queue,sys,traceback
 from pathlib import Path
 assert os.environ.get('GITHUB_ACTIONS')=='true'
-r=Path(__file__).resolve().parents[2];processes=[]
+r=Path(__file__).resolve().parents[2];processes=[];passed=False
 sys.path.insert(0,str(r/'pilot/android-tcp'))
 from fixture import peers
 try:
@@ -20,6 +20,7 @@ try:
  from storage_restart import check as storage_restart
  storage_restart(r)
  assert counts["http"]>=24 and counts["dns"]>=4
+ passed=True
 except BaseException:
  with (r/"android-tcp-runner.log").open("w") as log:traceback.print_exc(file=log)
  raise
@@ -37,5 +38,7 @@ finally:
   except (OSError,subprocess.TimeoutExpired) as failure:log.write(json.dumps({'capture_error':type(failure).__name__}).encode())
  with (r/'android-awg-crash.log').open('w') as log:
   subprocess.run(['adb','logcat','-d','-b','crash'],stdout=log,stderr=subprocess.STDOUT,timeout=20)
+ # A process that ends in the middle leaves its reason only here.
+ if not passed:print('Processes that ended:',*(line[:300] for line in (r/'android-awg-crash.log').read_text(errors='replace').splitlines()[-80:]),sep='\n',flush=True)
  with (r/'android-awg-app.log').open('w') as log:
   subprocess.run(['adb','logcat','-d','-b','main','-b','system','-b','crash','-t','2000'],stdout=log,stderr=subprocess.STDOUT,timeout=20)
