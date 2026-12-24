@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**24 December — OWNER DECISIONS for the RU server.**
+The stopped RU services stay stopped (`family-connect-friends-awg`, `family-connect-friends-tcp`): these modes are blocked
+in Russia. Their failed state is expected, not an incident to repair, and paid reconciliation keeps reporting
+`gateway-ru` as unavailable. The sites on that server (`/opt/apps/zololenta`, `/opt/apps/family_connect-site` and their
+stopped containers, image and database volume) are needed: never remove them in a cleanup.
+
+**24 December — RU-CLEANUP-20261224: old downloads, build leftovers and MicroTrader removed from the RU server.**
+Disk 84% to 59%. Public links of Android before126 and Windows before0.2.14 and 0.2.15 now answer 404; a checked copy is
+on the owner laptop. Running services, databases, keys and recovery records untouched. Keep the APK of every version in
+use from beta132 on: the application checks its connection with it. [Record](releases/2026-12-24-ru-server-cleanup.md).
+
 **24 December 10:50UTC — MESH-STANDING-MEETING-20261224: a MESH gateway also waits for its devices in a meeting of МТС Линк, GATEWAY AND DEVICE CORE SOURCE only, switched off.**
 The gateway sits as a guest in up to four permanent meetings that its operator names in the file `mesh-meetings`, and tells
 the links, inside the protected exchange, to devices that keep them. Such a device begins with Telemost and looks for the
@@ -15,7 +26,7 @@ the links yet, Android is next. The real service is neither touched nor measured
 **24 December 10:25UTC — REL-WINDOWS0217-20261224: Windows 0.2.17 PUBLIC, signed catalog 13.**
 Release `windows-v0.2.17`, source `49452178`, public bytes equal CI bytes. Installed clients 0.2.13+ are offered it by
 Check for updates. Not checked: a production gateway from Windows, a real computer, the update from an installed 0.2.16.
-The invitation page still offers 0.2.16; servers unchanged.
+The invitation page on the RU server offers 0.2.17 since 10:50UTC; public page, CSP and installer verified, 0.2.16 kept.
 [Record and rollback](releases/2026-12-23-windows-http-mesh.ru.md#публикация-24-декабря).
 
 **24 December 09:45UTC — MESH-MTS-LINK-20261224: a second conference service for MESH, МТС Линк, LIBRARY + MEASURING PROGRAM only.**
@@ -187,7 +198,7 @@ eight reliability faults in the new modes: six fixed in source, two kept open on
 HTTP profile or MESH access cache would drop rollback protection); none is a security fault or changes AWG, TCP or Auto. The
 owner paused publication while the employee worked and lifted the pause on 24 December. Release `windows-v0.2.17`: source
 `49452178`, Client builds 51529226786, installer SHA256 `c8739751384ab7dc6725be188e760cab5e8fc5155548bd0f6e6e05391e847756`,
-public bytes equal CI bytes. The invitation page on the RU server still offers 0.2.16.
+public bytes equal CI bytes. The invitation page offers 0.2.17 too.
 Follow-up 24 December, source `85227118`: the fix of finding 1 did not retry with the accepted worker, which answers
 `UNKNOWN` when a session ends while its routes are being set; that window now retries as `ROUTING_INTERRUPTED`. Fixes 4, 5
 and 8 got the tests they lacked: two HTTP/3 steps in the session pilot (return to HTTP/3 after one attempt without

@@ -4,7 +4,7 @@
 [Installer](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.17/FamilyConnect-Setup-0.2.17-pilot-unsigned.exe),
 62333822 bytes, SHA256 `c8739751384ab7dc6725be188e760cab5e8fc5155548bd0f6e6e05391e847756`; source `49452178`, Client builds
 51529226786. Public bytes match CI. Adds MESH, and HTTP/2 and HTTP/3 for devices with a profile. No production gateway or
-real computer check yet; no publisher signature. The invitation page still offers 0.2.16. The 0.2.16 release is retained.
+real computer check yet; no publisher signature. The invitation page offers it too. The 0.2.16 release and its mirror are retained.
 [Record and rollback](releases/2026-12-23-windows-http-mesh.ru.md#публикация-24-декабря).
 
 **23 December — Android0.1.18-beta129/code129 PUBLIC, optional catalog10.**
