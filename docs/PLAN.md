@@ -2,6 +2,11 @@
 
 ## Current engineering priority / Текущий critical path
 
+**PARALLEL-ANDROID-CHECK-20261223 — employee-requested; the Android check on six emulators at the same time; CI only.**
+Gate: one complete `Client builds` with all six emulators and `android-release` PASS. Remaining after the
+merge: nothing for users. Rollback is one revert.
+[Record](releases/2026-12-23-parallel-android-check.ru.md).
+
 **WIN-HTTP-MESH-20261223 — employee-selected Windows HTTP/2, HTTP/3 and MESH; MERGED, RELEASE APPROVED, NOT PUBLISHED.**
 Dependencies met: accepted native sources and their Windows worker build, pinned Xray and Wintun, the existing
 broker and DPAPI boundary. Gate reached: Windows CI on exact source `ffd5cb06` as listed in the record; no
