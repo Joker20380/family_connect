@@ -1,9 +1,11 @@
 # Client installation
 
-**23 December — Windows 0.2.17 is a source candidate, not released.** The client gains HTTP/2, HTTP/3 and
-MESH modes. They pass Windows CI but have not run against a production gateway or on a real computer.
-There is no 0.2.17 installer or checksum; keep using 0.2.16.
-[Candidate and limits](releases/2026-12-23-windows-http-mesh.ru.md).
+**24 December — Windows 0.2.17 is released.** [Download the installer](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.17/FamilyConnect-Setup-0.2.17-pilot-unsigned.exe).
+0.2.13 and later find it through Check for updates (signed catalog 13); install it once by hand over 0.2.12 or earlier,
+without deleting data. It adds a MESH mode, and HTTP/2 and HTTP/3 for devices that have been given a profile. The new
+modes pass Windows CI but have not run against a production gateway or on a real computer: if one does not connect,
+choose AWG or TCP. The installer has no publisher signature. SHA256 `c8739751384ab7dc6725be188e760cab5e8fc5155548bd0f6e6e05391e847756`.
+[Checks and limits](releases/2026-12-23-windows-http-mesh.ru.md).
 
 **23 December — beta132 is available to testers by direct link; it replaces131.** AWG connects with its
 first handshake, DNS works right after the start, and AWG/TCP recover at once after the phone sleeps.
@@ -73,7 +75,7 @@ Huawei remain unconfirmed. Update in place; do not uninstall or clear data.
 Android8.1–9 uses Codec2 with confirmed peer support; Opus recording requires Android10+.
 [Acceptance, delivery and remaining checks](releases/2026-11-03-android-update-incident.md#beta111-publication-and-readback).
 
-**Current public releases — 13 November 2026.** Windows0.2.16 is published:
+**Public releases as of 13 November 2026; the current Windows 0.2.17 is at the top.** Windows0.2.16 was published:
 [download installer](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.16/FamilyConnect-Setup-0.2.16-pilot-unsigned.exe).
 Windows0.2.13+ discovers it through Check for updates (signed catalog12);0.2.12
 and earlier need one manual in-place installation without deleting data. Explicit
