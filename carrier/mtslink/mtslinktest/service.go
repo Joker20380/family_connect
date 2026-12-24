@@ -177,7 +177,8 @@ func (service *Service) Conferences() int {
 	return count
 }
 
-// Drop ends the connections of all guests, as a restart of the server does.
+// Drop ends the connections of all guests, as a restart of the server does. Over
+// UDP they hear nothing of it.
 func (service *Service) Drop() {
 	service.mu.Lock()
 	defer service.mu.Unlock()

@@ -55,9 +55,10 @@ gateway in a meeting as well after five seconds, or at once if Telemost refuses;
 gets the session, the other one remains for a failure, and both start together for an hour after a meeting has helped. The
 session stays in the meeting and outlives its end: both sides come back by themselves. Several devices share a meeting, so
 every session is sealed with a key of its own. On local copies: Telemost closed 5 to 7 seconds the first time and 1 to 2
-afterwards instead of no connection, back 0.4 to 1.5 seconds after everybody was thrown out, 11 to 12 Mbit/s both ways at
-once on a line of 16. Without the file nothing changes, and old and new versions work in every pair. No application keeps
-the links yet, Android is next. The real service is neither touched nor measured.
+afterwards instead of no connection, back 0.4 to 1.5 seconds after everybody was thrown out and 9 to 11 after the server of
+the meeting was gone without a word, 11 to 12 Mbit/s both ways at once on a line of 16. Without the file nothing changes,
+and old and new versions work in every pair. No application keeps the links yet, Android is next. The real service is
+neither touched nor measured.
 [How it works, the operator's file, limits](releases/2026-12-24-mesh-standing-meeting.ru.md).
 
 **24 December 10:25UTC — REL-WINDOWS0217-20261224: Windows 0.2.17 PUBLIC, signed catalog 13.**

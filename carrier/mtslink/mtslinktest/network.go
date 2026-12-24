@@ -106,7 +106,10 @@ func newDatagrams(socket net.PacketConn, network Network) *datagrams {
 
 func (socket *datagrams) pass(direction int, data []byte, guest net.Addr) {
 	media := data[0]&0xc0 == 0x80
-	if socket.network.Dark || media && rand.Float64() < socket.network.Loss {
+	// A server that ends a connection says so in one datagram, an alert of DTLS.
+	// It may be lost, and one that has crashed says nothing. So none arrives.
+	farewell := direction == 1 && data[0] == 21
+	if socket.network.Dark || farewell || media && rand.Float64() < socket.network.Loss {
 		return
 	}
 	key := guest.(*net.UDPAddr).AddrPort()

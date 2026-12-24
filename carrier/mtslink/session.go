@@ -27,6 +27,11 @@ import (
 const (
 	joinTime = 45 * time.Second
 	callTime = 15 * time.Second // of one step
+	// silence is how long nothing at all may come from the media server, which
+	// answers the session every second. Over UDP nothing else tells that it is
+	// gone. The streams above wait for twenty seconds, so there is time left to
+	// come back.
+	silence = 8 * time.Second
 	// slots is how many videos of others the server shows a guest at most.
 	slots = 9
 	// packetQueue is how many packets wait for the reader. A reader that is
@@ -220,7 +225,7 @@ func (media Media) register(engine *webrtc.MediaEngine, registry *interceptor.Re
 
 func (session *Session) settings(network *underlay.Network) (webrtc.SettingEngine, error) {
 	settings := webrtc.SettingEngine{}
-	settings.SetICETimeouts(5*time.Second, 25*time.Second, 2*time.Second)
+	settings.SetICETimeouts(silence/2, silence/2, time.Second) // The first two add up.
 	settings.SetICEMulticastDNSMode(ice.MulticastDNSModeDisabled)
 	settings.SetNetworkTypes([]webrtc.NetworkType{webrtc.NetworkTypeUDP4})
 	logger := logging.NewDefaultLoggerFactory()

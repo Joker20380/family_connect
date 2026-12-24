@@ -45,13 +45,11 @@ func TestMeetingOfMTSLink(test *testing.T) {
 			if _, err := one.visit(ctx, search); err == nil {
 				test.Fatal("the gateway talks to strangers")
 			}
-			if media.Stream {
-				// The end of a connection over UDP may stay unnoticed for longer
-				// than a session waits, unless its last datagram arrives.
-				service.Drop()
-				one.check(ctx, 15*time.Second, first, second)
-				other.check(ctx, 15*time.Second, third)
-			}
+			// The gateways are there over UDP, and only the silence tells them
+			// that the server is gone.
+			service.Drop()
+			one.check(ctx, 15*time.Second, first, second)
+			other.check(ctx, 15*time.Second, third)
 		})
 	}
 }
