@@ -5,6 +5,10 @@ import re
 import uuid
 from pathlib import Path
 
+# The version the owner sees and the build number the MESH access service is told.
+VERSION = '0.0.1'
+BUILD = '2'
+
 
 def generate(root: Path, output: Path, native: Path, notices: Path, *,
              bundle='org.familyconnect.mesh.lab', team=None, app_profile=None, tunnel_profile=None):
@@ -37,8 +41,9 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
     def buildfile(name, reference_id, **fields):
         return add(name, 'PBXBuildFile', fileRef=reference_id, **fields)
 
-    shared = [reference(root / 'Shared' / name) for name in ('PacketBridge.swift', 'MaterialStore.swift', 'ProviderLifecycle.swift')]
-    app_files = [reference(root / 'App' / name) for name in ('FamilyConnectApp.swift', 'SelfTests.swift', 'VPNController.swift', 'DevelopmentTests.swift')]
+    shared = [reference(root / 'Shared' / name) for name in ('PacketBridge.swift', 'SecureStore.swift', 'ProviderLifecycle.swift')]
+    app_files = [reference(root / 'App' / name) for name in ('FamilyConnectApp.swift', 'AppModel.swift', 'Control.swift', 'Texts.swift',
+                                                           'SelfTests.swift', 'DevelopmentTests.swift', 'ProductTests.swift')]
     extension_files = [reference(root / 'Extension/PacketTunnelProvider.swift')]
     resource = reference(notices, 'folder')
     products = [reference('FamilyConnect.app', 'wrapper.application', 'BUILT_PRODUCTS_DIR'),
@@ -55,13 +60,13 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
                         files=[buildfile(name+'notices', resource)], runOnlyForDeploymentPostprocessing=0)
         info = dict(CFBundleIdentifier='$(PRODUCT_BUNDLE_IDENTIFIER)', CFBundleName=name,
                     CFBundleExecutable='$(EXECUTABLE_NAME)', CFBundlePackageType='XPC!' if is_extension else 'APPL',
-                    CFBundleShortVersionString='0.0.1', CFBundleVersion='2',
+                    CFBundleShortVersionString=VERSION, CFBundleVersion=BUILD, CFBundleDevelopmentRegion='ru',
                     FCKeychainGroup=group_name, FCMaterialService=service, FCTunnelBundleID=bundle+'.tunnel')
         if is_extension:
             info['NSExtension'] = dict(NSExtensionPointIdentifier='com.apple.networkextension.packet-tunnel',
                                       NSExtensionPrincipalClass='$(PRODUCT_MODULE_NAME).PacketTunnelProvider')
         else:
-            info.update(UILaunchScreen={}, LSRequiresIPhoneOS=True)
+            info.update(UILaunchScreen={}, LSRequiresIPhoneOS=True, CFBundleDisplayName='Family Connect')
         plist = output / (name+'.plist')
         plist.write_bytes(plistlib.dumps(info))
         entitlements = output / (name+'.entitlements')

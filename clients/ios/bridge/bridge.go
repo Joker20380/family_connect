@@ -52,21 +52,46 @@ type Bridge struct {
 	endpoint  *channel.Endpoint
 	session   *wholedevice.Session
 	committed bool
+	report    *Report
+	cleanup   []func()
 }
 
-func New(open Opener) *Bridge {
+type cleanupKey struct{}
+
+func New(open Opener) *Bridge { return NewReported(open, NewReport("")) }
+
+// NewReported starts a session whose opener publishes stages, reasons and the state
+// the application has to store in the given report.
+func NewReported(open Opener, report *Report) *Bridge {
 	ctx, cancel := context.WithCancel(context.Background())
-	bridge := &Bridge{ctx: ctx, cancel: cancel, done: make(chan struct{}), state: Starting,
+	bridge := &Bridge{ctx: ctx, cancel: cancel, done: make(chan struct{}), state: Starting, report: report,
 		incoming: make(chan []byte, QueueSize), endpoint: channel.New(QueueSize, MTU, "")}
+	bridge.ctx = context.WithValue(ctx, cleanupKey{}, bridge)
 	go bridge.run(open)
 	return bridge
 }
 
-func (bridge *Bridge) fail(code int) {
+// Cleanup registers work an opener leaves behind, such as its underlay network. The
+// bridge runs it after the packet engine and the session are closed and before Stop
+// returns. Outside a bridge it runs when the context ends.
+func Cleanup(ctx context.Context, release func()) {
+	if bridge, ok := ctx.Value(cleanupKey{}).(*Bridge); ok {
+		bridge.mu.Lock()
+		bridge.cleanup = append(bridge.cleanup, release)
+		bridge.mu.Unlock()
+		return
+	}
+	context.AfterFunc(ctx, release)
+}
+
+func (bridge *Bridge) Report() *Report { return bridge.report }
+
+func (bridge *Bridge) fail(code int, detail string) {
 	bridge.mu.Lock()
 	defer bridge.mu.Unlock()
 	if bridge.failure == 0 && bridge.ctx.Err() == nil {
 		bridge.failure, bridge.state = code, Failed
+		bridge.report.fail(code, detail)
 	}
 }
 
@@ -76,12 +101,20 @@ func (bridge *Bridge) run(open Opener) {
 		bridge.cancel()
 		bridge.endpoint.Close()
 		bridge.mu.Lock()
+		cleanup := bridge.cleanup
+		bridge.cleanup = nil
+		bridge.mu.Unlock()
+		for index := len(cleanup) - 1; index >= 0; index-- {
+			cleanup[index]()
+		}
+		bridge.mu.Lock()
 		defer bridge.mu.Unlock()
 		for len(bridge.incoming) > 0 {
 			clear(<-bridge.incoming)
 		}
 		if bridge.failure == 0 {
 			bridge.state = Stopped
+			bridge.report.stopped()
 		}
 	}()
 	session, err := open(bridge.ctx)
@@ -89,11 +122,13 @@ func (bridge *Bridge) run(open Opener) {
 		if session != nil {
 			session.Close()
 		}
-		code := StartupFailed
+		code, detail := StartupFailed, ""
 		if errors.Is(err, ErrUnderlay) {
 			code = UnderlayDenied
+		} else if reason, text, ok := reasonOf(err); ok {
+			code, detail = reason, text
 		}
-		bridge.fail(code)
+		bridge.fail(code, detail)
 		return
 	}
 	defer session.Close()
@@ -102,13 +137,13 @@ func (bridge *Bridge) run(open Opener) {
 	}
 	engine, err := packet.Start(bridge.ctx, bridge.endpoint, session)
 	if err != nil {
-		bridge.fail(StartupFailed)
+		bridge.fail(StartupFailed, "PACKET_ENGINE")
 		return
 	}
 	joined, ok := engine.(interface{ Wait() })
 	if !ok {
 		engine.Close()
-		bridge.fail(StartupFailed)
+		bridge.fail(StartupFailed, "PACKET_ENGINE")
 		return
 	}
 	defer func() {
@@ -119,13 +154,14 @@ func (bridge *Bridge) run(open Opener) {
 	bridge.session = session
 	if bridge.ctx.Err() == nil && !session.Failed() {
 		bridge.state = Ready
+		bridge.report.stage("routes")
 	}
 	bridge.mu.Unlock()
 	ticker := time.NewTicker(10 * time.Millisecond)
 	defer ticker.Stop()
 	for {
 		if session.Failed() {
-			bridge.fail(TransportFailed)
+			bridge.fail(TransportFailed, terminal(session))
 			return
 		}
 		select {
@@ -216,13 +252,21 @@ func (bridge *Bridge) CommitStart() int {
 	}
 	if bridge.session != nil && bridge.session.Failed() {
 		bridge.failure, bridge.state = TransportFailed, Failed
+		bridge.report.fail(TransportFailed, terminal(bridge.session))
 		return TransportFailed
 	}
 	if bridge.state != Ready || bridge.committed {
 		return Invalid
 	}
 	bridge.committed = true
+	bridge.report.stage("on")
 	return OK
+}
+
+// terminal names why a session ended, in the words of the session diagnostics.
+func terminal(session *wholedevice.Session) string {
+	reason, _ := session.Snapshot()["terminal_reason"].(string)
+	return reason
 }
 
 func (bridge *Bridge) Cancel() {
@@ -230,6 +274,7 @@ func (bridge *Bridge) Cancel() {
 	defer bridge.mu.Unlock()
 	if bridge.failure == 0 && bridge.ctx.Err() == nil && bridge.session != nil && bridge.session.Failed() {
 		bridge.failure, bridge.state = TransportFailed, Failed
+		bridge.report.fail(TransportFailed, terminal(bridge.session))
 	}
 	bridge.cancel()
 }
