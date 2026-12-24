@@ -94,7 +94,7 @@ lifecycle. Automatic orchestration across normal and restricted transports is
 | Android8.1+ / ARM64 | **0.1.18-beta129 / code129**; optional catalog10; verified saved AWG/TCP configuration and attempt journal. Same signer/public bytes verified. Physical/field/performance tests deferred by owner; installed owner phone remains126. RU degradation/NL2 MESH intermittency open. |
 | Linux | **0.2.11**, GTK 4/libadwaita; AppImage and DEB, legacy archive retained for advanced/manual use and updater compatibility. System dependencies and VPN helpers still require setup. |
 | Windows 10 1809+ / 11 x64 | **0.2.18**; MESH mode, explicit Amsterdam1/2 for AWG/TCP, invitation activation, independent signed update catalog14; installer has no trusted publisher signature. Prior installers remain immutable; affected Windows 10 device acceptance is pending. |
-| macOS / iOS | No client release. iOS: source candidate **0.2.0** with invitation activation, MESH, HTTP/2 and HTTP/3, unsigned and never installed on an iPhone ([record](docs/releases/2026-12-24-ios-http.ru.md)). macOS: none. |
+| macOS / iOS | No client release. iOS: source candidate **0.2.0** with invitation activation, MESH, HTTP/2 and HTTP/3, unsigned and never installed on an iPhone ([record](docs/releases/2026-12-24-ios-http.ru.md)). macOS: source candidate **0.1.0**, the iPhone application as a system VPN for Mac with the same three modes, unsigned and never installed on a Mac; an installation needs a paid Apple Developer account ([record](docs/releases/2026-12-24-macos-app.ru.md)). |
 
 These are the last documented public/invitation versions, not a new artifact or
 installed-device audit. See [versions and checksums](docs/releases.md),

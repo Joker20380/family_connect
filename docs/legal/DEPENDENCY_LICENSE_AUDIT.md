@@ -14,6 +14,18 @@ signature. Only required country/region/city/ASN/organization values are retaine
 no location coordinates or invented accuracy/confidence. Source preparation only,
 not a completed production deployment or blanket license audit of older releases.
 
+## macOS closure — 2026-12-24
+
+The library of the application for Mac is the package of the iPhone one, `clients/ios/native`
+with the tag `fc_packet_endpoint`, built for `GOOS=darwin` with `GOARCH=arm64` and `amd64`.
+Its module list is the list of the iPhone library, the same 41 modules at the same versions
+for both architectures (`go list -deps`, compared on Linux and again by every build); no
+module and no licence is new. `clients/macos/build.py` refuses the same modules as the iPhone
+build, requires both architectures to link the same list, copies the same notices into the
+application and archives the same dependency sources; `tests/test_macos_project.py` tests
+the refusal. No approval of a release or of distribution through Apple is claimed.
+[Scope and reproduction](../../clients/macos/README.md).
+
 ## iOS HTTP/2 and HTTP/3 closure — 2026-12-24
 
 The HTTP modes of `clients/ios` link the XHTTP client of the pinned Xray. The module list of

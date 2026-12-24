@@ -7,6 +7,10 @@ gateway or Telemost.
 Reports in Russian: [0.2.0, HTTP/2 and HTTP/3](../../docs/releases/2026-12-24-ios-http.ru.md) ·
 [0.1.0, the application and MESH; what an installation needs](../../docs/releases/2026-12-24-ios-app.ru.md).
 
+The same sources, with screens of their own, are the application for Mac:
+[`clients/macos`](../macos/README.md). What differs there is behind `#if os(macOS)` in the
+Swift sources and behind start mode 6 in the library, and nothing of it changes the iPhone.
+
 The laboratory candidate 0.0.1 (build 2) that imported hand-made test material is replaced.
 Its receipts stay as history: [bridge](../../docs/releases/2026-11-17-ios-mesh-bridge.md),
 [development handoff](../../docs/releases/2026-11-17-ios-development-handoff.md).
@@ -124,8 +128,8 @@ proxy layer above it, which the other clients run as a whole Xray process, is th
 `bridge/http.go`: a VLESS request in front of each stream, the half-second in which the first
 payload joins it, and the timeouts of Xray's default policy (300 seconds idle, one second
 after one direction ended). Every TCP connection of the device is one stream with its own TLS
-or QUIC connection; at most 64 exist at a time, and a 65th waits up to ten seconds for a free
-one. When the device ends a connection, however it does it, the gateway is told at once and
+or QUIC connection; at most 64 exist at a time (256 in the session of a computer), and a 65th
+waits up to ten seconds for a free one. When the device ends a connection, however it does it, the gateway is told at once and
 lets go of the target: over HTTP/2 the socket closes, over HTTP/3 the QUIC connection is closed
 first, because a gateway hears nothing from a UDP socket that is gone and would keep the
 connection to the target for its idle timeout of 30 seconds. The end of the whole session is
@@ -265,7 +269,7 @@ Go or Swift pointer.
 
 | Call | Use |
 | --- | --- |
-| `fc_ios_start(config, size, mode)` | Mode 3: a product session from JSON (`transport` `mesh`, `http2` or `http3`, `interface`, `identity`, `version`, `build`, `attempt`; `cached` for MESH; `profile` and, for HTTP/3, `spare` for the HTTP modes). Unknown fields, unknown transports and mode 0 are refused. Modes 1, 2, 4 and 5 are fixtures of the isolated checks: synthetic DNS, a start that never ends, a start that takes a second, a refusal after a second. |
+| `fc_ios_start(config, size, mode)` | Mode 3: a product session from JSON (`transport` `mesh`, `http2` or `http3`, `interface`, `identity`, `version`, `build`, `attempt`; `cached` for MESH; `profile` and, for HTTP/3, `spare` for the HTTP modes). Unknown fields, unknown transports and mode 0 are refused. Mode 6: the same session on a computer, asked for by the application for Mac: 256 HTTP streams instead of 64, no guard of the memory, no soft memory limit, and `-macos` instead of `-ios` in the version told to the MESH access service. Modes 1, 2, 4 and 5 are fixtures of the isolated checks: synthetic DNS, a start that never ends, a start that takes a second, a refusal after a second. |
 | `fc_ios_state`, `_write`, `_read`, `_cancel`, `_stop`, `_commit_start`, `_handles` | As before. States 1/2/3/4: starting, packet engine ready, failed, stopped. |
 | `fc_ios_info(handle, out, capacity)` | The status record as JSON. |
 | `fc_ios_take_cache(handle, out, capacity)` | Once, the access state to store. Zero: nothing; more than the capacity: the size needed, still pending. |
@@ -275,8 +279,8 @@ Go or Swift pointer.
 Limits: MTU 1280, 64 input packets, 64 output packets, 4 handles. A full input queue returns
 -3; this is bounded loss, not backpressure. Swift arms one read at a time. The first failure
 survives stop; stop releases everything and removes the handle. Cancellation unblocks startup
-and read. Late callbacks cannot restart a pump. The first product session sets a soft Go
-memory limit of 36 MiB: the system ends a packet tunnel above about 50 MiB (iOS 15 and later,
+and read. Late callbacks cannot restart a pump. The first product session of the phone (mode
+3, not mode 6) sets a soft Go memory limit of 36 MiB: the system ends a packet tunnel above about 50 MiB (iOS 15 and later,
 [Apple DTS](https://developer.apple.com/forums/thread/73148); not measured on a device). The
 HTTP modes add bounds per stream and a guard of the heap, see [above](#http2-and-http3).
 

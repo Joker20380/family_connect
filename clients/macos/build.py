@@ -46,6 +46,7 @@ TARGETS = (('arm64', 'arm64', 'arm64-apple-macos'+project.MAC_MINIMUM), ('amd64'
 TESTS = '^(TestHTTPStreamsAreBounded|TestStartNamesItsSystemOnlyThroughTheNativeLayer|TestDarwinSocketBindingReadback)$'
 SYMBOLS = ['_fc_ios_start', '_fc_ios_write', '_fc_ios_read', '_fc_ios_commit_start', '_fc_ios_info', '_fc_ios_take_cache',
            'wholedevice', 'tcpforward', 'familysession', 'bootstrap', 'telemost', 'desktopmesh', 'xray-core/proxy/tun']
+EMPTY_PICTURE = 8192
 BINARIES = (('FamilyConnect', 'Contents/MacOS/FamilyConnect'),
             ('MeshPacketTunnel', 'Contents/PlugIns/MeshPacketTunnel.appex/Contents/MacOS/MeshPacketTunnel'))
 
@@ -98,6 +99,12 @@ def preview(binary, output):
     pictures = sorted(path.name for path in folder.glob('*.png')) if folder.is_dir() else []
     if done.returncode != 0 or pictures != ['1-invitation.png', '2-disconnected.png', '3-connected.png']:
         raise RuntimeError('The screens were not drawn: '+done.stdout[-400:])
+    # A picture of an empty window of this size is about 3 KiB; the smallest real one,
+    # the invitation, is 27 KiB.
+    sizes = {name: (folder / name).stat().st_size for name in pictures}
+    print('screens', json.dumps(sizes), flush=True)
+    if min(sizes.values()) < EMPTY_PICTURE:
+        raise RuntimeError('A screen was drawn empty: '+json.dumps(sizes))
     return pictures
 
 
