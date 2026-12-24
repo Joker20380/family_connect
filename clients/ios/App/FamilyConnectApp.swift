@@ -88,11 +88,13 @@ struct MainView: View {
                             Text(model.stageLine).font(.subheadline).foregroundColor(.secondary)
                         }
                     }
-                    Picker("Режим", selection: $model.mode) {
-                        ForEach(TunnelPlan.modes, id: \.self) { Text(Texts.modeName($0)).tag($0) }
+                    if model.offered.count > 1 {
+                        Picker("Режим", selection: $model.mode) {
+                            ForEach(model.offered, id: \.self) { Text(Texts.modeName($0)).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .disabled(!model.idle)
                     }
-                    .pickerStyle(.segmented)
-                    .disabled(!model.idle)
                     if !model.ready.contains(model.mode) {
                         Text(Texts.modeNotReady(model.mode)).font(.footnote).foregroundColor(.secondary)
                     }
@@ -106,17 +108,19 @@ struct MainView: View {
                         Text(model.message).foregroundColor(.red).accessibilityIdentifier("vpn-message")
                     }
                 }
-                Section("HTTP/2 и HTTP/3") {
-                    Text(Texts.httpState(model.ready)).font(.footnote)
-                    Text("Код устройства для файла активации:").font(.footnote).foregroundColor(.secondary)
-                    Text(model.deviceCode).font(.system(.footnote, design: .monospaced)).textSelection(.enabled)
-                    Button("Скопировать код устройства") { UIPasteboard.general.string = model.deviceCode }
-                    Button("Загрузить файл активации…") { importing = true }.disabled(model.busy)
-                    Button("Вставить активацию из буфера обмена") {
-                        let text = UIPasteboard.general.string ?? ""
-                        Task { await model.importActivation(text) }
+                if model.offersHTTP {
+                    Section("HTTP/2 и HTTP/3") {
+                        Text(Texts.httpState(model.ready)).font(.footnote)
+                        Text("Код устройства для файла активации:").font(.footnote).foregroundColor(.secondary)
+                        Text(model.deviceCode).font(.system(.footnote, design: .monospaced)).textSelection(.enabled)
+                        Button("Скопировать код устройства") { UIPasteboard.general.string = model.deviceCode }
+                        Button("Загрузить файл активации…") { importing = true }.disabled(model.busy)
+                        Button("Вставить активацию из буфера обмена") {
+                            let text = UIPasteboard.general.string ?? ""
+                            Task { await model.importActivation(text) }
+                        }
+                        .disabled(model.busy)
                     }
-                    .disabled(model.busy)
                 }
                 Section("Устройство") {
                     Text("Номер устройства: \(model.device)").font(.footnote).textSelection(.enabled)

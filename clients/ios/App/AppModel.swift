@@ -129,6 +129,8 @@ final class Once<Value> {
     @Published private(set) var session = SessionInfo.none
     @Published private(set) var ready: Set<String> = ["mesh"]
     @Published var mode: String { didSet { if mode != oldValue { settings.set(mode, for: "mode") } } }
+    /// The modes the owner can choose from, in the order they are shown.
+    let offered: [String]
 
     private let control: ControlChannel
     private let preferences: VPNPreferences
@@ -143,13 +145,16 @@ final class Once<Value> {
     var startPatience: UInt64 = 8_000_000_000
 
     init(control: ControlChannel = NativeControl(), preferences: VPNPreferences? = nil, provider: String? = nil,
-         settings: SettingsStore = DefaultsSettings(), store: @escaping () throws -> SecureStore = SecureStore.configured) {
+         settings: SettingsStore = DefaultsSettings(), store: @escaping () throws -> SecureStore = SecureStore.configured,
+         offered: [String] = TunnelPlan.offered) {
         self.control = control; self.settings = settings; self.store = store
         self.preferences = preferences ?? SystemVPNPreferences()
         self.provider = provider ?? (Bundle.main.object(forInfoDictionaryKey: "FCTunnelBundleID") as? String ?? "")
+        self.offered = offered.filter { TunnelPlan.modes.contains($0) }
         let saved = settings.string("mode") ?? "mesh"
-        mode = TunnelPlan.modes.contains(saved) ? saved : "mesh"
+        mode = self.offered.contains(saved) ? saved : "mesh"
     }
+    var offersHTTP: Bool { offered.contains("http2") || offered.contains("http3") }
 
     private var resting: Bool { status == .disconnected || status == .invalid }
     var idle: Bool { resting && !starting }
@@ -192,8 +197,8 @@ final class Once<Value> {
 
     private func refreshModes(_ vault: SecureStore) {
         var available: Set<String> = ["mesh"]
-        if (try? vault.read(.http2)) != nil { available.insert("http2") }
-        if (try? vault.read(.http3)) != nil { available.insert("http3") }
+        if offered.contains("http2"), (try? vault.read(.http2)) != nil { available.insert("http2") }
+        if offered.contains("http3"), (try? vault.read(.http3)) != nil { available.insert("http3") }
         ready = available
     }
 
@@ -279,7 +284,7 @@ final class Once<Value> {
 
     /// Checks an activation file for HTTP/2 or HTTP/3 and stores what it grants.
     func importActivation(_ text: String) async {
-        guard !busy else { return }
+        guard !busy, offersHTTP else { return }
         busy = true; defer { busy = false }
         message = ""
         do {
@@ -289,7 +294,7 @@ final class Once<Value> {
             question.http2 = try vault.read(.http2)
             question.http3 = try vault.read(.http3)
             let answer = await ask(question)
-            guard answer.ok, let kind = answer.kind, let record = answer.record, kind == "http2" || kind == "http3" else {
+            guard answer.ok, let kind = answer.kind, let record = answer.record, kind == "http2" || kind == "http3", offered.contains(kind) else {
                 message = Texts.friends(answer.error ?? "activation_rejected")
                 return
             }

@@ -144,6 +144,9 @@ final class SecureStore {
 /// else. Keys and profiles stay in the Keychain.
 struct TunnelPlan: Equatable {
     static let modes = ["mesh", "http2", "http3"]
+    /// The modes this build can run and therefore offers. HTTP/2 and HTTP/3 are stored
+    /// and requested the same way, but their transport is not part of the build yet.
+    static let offered = ["mesh"]
     let mode: String
     var configuration: [String: Any] { ["version": 2, "mode": mode] }
     init(mode: String) throws {

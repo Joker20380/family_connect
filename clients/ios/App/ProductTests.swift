@@ -297,11 +297,12 @@ enum ProductTests {
         try SelfTests.require(damaged.screen == .activation && !damaged.message.isEmpty, "damaged-key-is-reported")
     }
 
-    @MainActor private static func active(_ driver: FixtureKeychain, _ settings: FixtureSettings, _ control: FixtureControl, _ preferences: FixturePreferences) async throws -> AppModel {
+    @MainActor private static func active(_ driver: FixtureKeychain, _ settings: FixtureSettings, _ control: FixtureControl, _ preferences: FixturePreferences,
+                                          offered: [String] = TunnelPlan.modes) async throws -> AppModel {
         if driver.entries[StoredItem.identity.rawValue] == nil { try vault(driver).create(.identity, try identity()) }
         let described = control.call(ControlQuestion(action: "describe", identity: driver.entries[StoredItem.identity.rawValue]))
         settings.values["activated"] = described.device
-        let model = AppModel(control: control, preferences: preferences, provider: tunnel, settings: settings, store: { try vault(driver) })
+        let model = AppModel(control: control, preferences: preferences, provider: tunnel, settings: settings, store: { try vault(driver) }, offered: offered)
         await model.launch()
         try SelfTests.require(model.screen == .main, "activated-model")
         return model
@@ -434,5 +435,12 @@ enum ProductTests {
 
         let again = try await active(driver, settings, control, preferences)
         try SelfTests.require(again.mode == "http3" && again.ready == ["mesh", "http2", "http3"], "mode-and-profiles-survive-relaunch")
+
+        // A build that offers MESH only ignores what another build stored and chose.
+        let narrow = try await active(driver, settings, control, preferences, offered: ["mesh"])
+        try SelfTests.require(narrow.mode == "mesh" && narrow.ready == ["mesh"] && !narrow.offersHTTP, "unoffered-modes-are-not-selectable")
+        let before = control.count("http-import")
+        await narrow.importActivation("signed-file")
+        try SelfTests.require(control.count("http-import") == before, "unoffered-import-is-not-attempted")
     }
 }
