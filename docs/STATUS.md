@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**24 December 23:30 UTC — MESSENGER-CORE2-20261224: a second messenger core beside the first one; SOURCE only, no application uses it.**
+An employee of the project asked to rewrite the messenger: lighter, smaller messages, the radio sound of voice kept, faster,
+steadier, small files, Meshtastic in the core. `messenger/v2` does it beside the first core, whose pinned files are untouched.
+On one account of 1000 records the list of chats takes 0.03 ms instead of about 11, and a short text is 53 bytes on the node
+instead of 208. An account of the first core moves over once with history, contacts and queue; the old file is only read.
+Files up to 120 000 bytes, Codec2 700C and 1200 for contacts whose application plays them, Meshtastic as a second carrier.
+`messenger/relay.py` answers a second request format and keeps the first. 353 messenger tests pass; `Messenger prototype`
+PASS on `65c8be1`. **Not run: a phone, an application, a mobile network, a real Meshtastic device, a deployed node.** Three
+decisions wait for the owner: the unsigned compact form between two new applications, the node, its limits for files.
+[Report](releases/2026-12-24-messenger-core2.ru.md) · [Core](../messenger/v2/README.ru.md).
+
 **24 December — RENAME-TACT-VPN-20261224: the product is called Tact VPN instead of Family Connect and EXIT; SOURCE only.**
 Names that people see are changed on the website, in the panel and in every client. Identifiers, addresses, storage and
 names of published files are kept, because installed versions check them. The mark is new too. The website has the new

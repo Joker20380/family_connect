@@ -64,7 +64,12 @@ def contact_card(public):
 
 class LocalChat:
     def __init__(self, directory, key=None, *, create, cipher=None, platform='android', version=0,
-                 audio_modes=LEGACY_MODES, durable=True):
+                 audio_modes=LEGACY_MODES, durable=True, compact_mailbox=True):
+        """``audio_modes`` are the voice modes that this application plays (see ``queue_radio``).
+
+        ``compact_mailbox=False`` keeps every message on the server in the signed
+        form of the first core, at four times the size of a short text.
+        """
         if type(create) is not bool:
             raise LocalError('invalid_input')
         self._lock = threading.RLock()
@@ -87,7 +92,7 @@ class LocalChat:
                 if self._store.get('identity') is None:
                     self.migrated = migrate.run(self._store, root)
             self._core = Core(self._store, create_identity=create, durable=durable, platform=platform,
-                              version=version, audio_modes=audio_modes)
+                              version=version, audio_modes=audio_modes, compact_mailbox=compact_mailbox)
         except Exception:
             self.close()
             if made:
@@ -142,6 +147,17 @@ class LocalChat:
             except Exception:
                 raise LocalError('contact_not_saved') from None
             return card
+
+    def pin_service_publisher(self, public):
+        """Trusted platform code pins a key that signs service notices. Not a caller-controlled operation."""
+        raw = _hex(public, 64)
+        with self._lock:
+            self._require_open()
+            try:
+                self._core.pin_service_publisher(raw)
+            except CoreError as error:
+                raise LocalError(str(error)) from None
+            return True
 
     def accept_support_role(self, value, device):
         """Authenticated enrollment's support binding; see ``messenger.support``."""
@@ -263,7 +279,9 @@ class LocalChat:
         """Codec2 frames, base64: the voice that sounds like a radio set and weighs next to nothing.
 
         Modes 7, 8 and 9 play in every released application; 3 and 4 (700C and
-        1200) wait until the contact's application said that it plays them.
+        1200) wait until the contact's application said that it plays them. The
+        name is the first core's and means the sound; ``radio=True``, here as in
+        ``queue``, asks to send it over a connected Meshtastic device as well.
         """
         if confirmed is not True:
             raise LocalError('invalid_input')

@@ -1775,7 +1775,8 @@ installed/deployed versions; dated reports preserve what was checked at that tim
 - Device identity: [English ADR](adr/001-identity-provisioning.en.md) / [Русский ADR](adr/001-identity-provisioning.ru.md).
 - Provisioning: [English](provisioning-provider.en.md) / [Русский](provisioning-provider.ru.md).
 - [Stage 5 control protocol](stage5-architecture.ru.md), [native binding](stage5-native-binding.ru.md).
-- [Messenger design](reticulum-messenger.ru.md) and [core](../messenger/README.ru.md).
+- [Messenger design](reticulum-messenger.ru.md) and [core](../messenger/README.ru.md);
+  [second core, source only](../messenger/v2/README.ru.md).
 - [Android runtime acceptance](testing/android-stage5-live.ru.md).
 - Lab testing: [English](testing.en.md) / [Русский](testing.ru.md).
 

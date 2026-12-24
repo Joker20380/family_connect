@@ -7,6 +7,7 @@ import threading
 import time
 
 import pytest
+import RNS
 
 from messenger.v2 import lform, migrate
 from messenger.v2.local import LocalChat, LocalError, contact_card
@@ -220,6 +221,100 @@ def test_radio_and_carrier_are_attached_through_the_door(pair):
         with pytest.raises(LocalError, match='closed'):
             call()
     alice.close()
+
+
+def test_signed_notices_of_a_pinned_publisher_and_the_support_sender(tmp_path):
+    from messenger.chat import Chat
+    from messenger.store import Store as FirstStore
+    alice = LocalChat(tmp_path / 'alice', os.urandom(32), create=True, platform='android', version=71)
+    core = alice._core
+    me = alice.profile()
+    stores = [FirstStore(tmp_path / name, os.urandom(32)) for name in ('publisher', 'friend')]
+    publisher, friend = [Chat(store, durable_delivery=True, version=71) for store in stores]
+    try:
+        for chat in (publisher, friend):
+            chat.trust_contact(bytes.fromhex(me['public']))
+        card = contact_card(friend.public.hex())
+        alice.trust_contact(card['public'], card['fingerprint'])
+        now = int(time.time())
+
+        def notice(sender=publisher, **changes):
+            event = dict(dict(event_id='ab' * 16, revision=2, kind='update', title='Обновление', body='Вышла новая версия',
+                              created=now, expires=now + 3600, platforms=['android'], min_version=1, max_version=99), **changes)
+            ident = sender.queue_service(core.address, event)
+            raw = bytes.fromhex(next(m['packed'] for m in sender.store.messages() if m['id'] == ident))
+            return ident, core.address + lform.identity(core.public).encrypt(raw[16:])
+        ident, blob = notice()
+        with pytest.raises(ValueError):
+            core.receive(blob)                                  # It stays on the node until the key is pinned.
+        with pytest.raises(ValueError, match='not pinned'):
+            core.receive(notice(friend)[1])                     # A contact is not a publisher.
+        with pytest.raises(LocalError, match='invalid_input'):
+            alice.pin_service_publisher('zz')
+        assert alice.pin_service_publisher(publisher.public.hex()) is True
+        assert core.receive(blob) is True and core.receive(blob) is False
+        assert alice.inbox() == [] and alice.contacts() == [card]     # A publisher is not a contact.
+        saved, = alice.service_events()
+        address = publisher.address.hex()
+        assert (saved['id'], saved['event_id'], saved['lxmf_id'], saved['publisher'], saved['title']) == (
+            'lxmf:' + address + ':' + 'ab' * 16, 'ab' * 16, ident, address, 'Обновление')
+        assert not saved['read'] and not saved['notified'] and not saved['notification_suppressed']
+        # The publisher's first core gets its receipt in the form that it reads.
+        receipt, = core.server_pending()
+        token = core.begin_attempt(receipt)
+        raw = core.blob(receipt, token)
+        core.finish_attempt(receipt, token, relayed=True)
+        publisher.receive(raw[:16] + publisher.identity.decrypt(raw[16:]))
+        assert next(m for m in publisher.store.messages() if m['id'] == ident)['status'] == 'recipient_stored'
+        assert core.server_pending() == []
+        # An older or a changed copy, and one for another platform or version.
+        for changes in (dict(revision=1), dict(body='Другой текст'), dict(platforms=['linux']),
+                        dict(min_version=100, max_version=101)):
+            with pytest.raises(ValueError):
+                core.receive(notice(**changes)[1])
+        assert alice.mark_events([saved['id']], 'read') and alice.service_events()[0]['read'] is True
+        assert core.receive(notice(revision=3, body='Вышла версия новее')[1]) is True
+        saved, = alice.service_events()
+        assert (saved['revision'], saved['body'], saved['read']) == (3, 'Вышла версия новее', False)
+
+        # The support sender: a contact by its signed binding only, and only while the binding lives.
+        device = 'cd' * 16
+        support = RNS.Identity()
+        binding = dict(schema=1, device=device, chat_public=me['public'], sender_public=support.get_public_key().hex(),
+                       revision=1, expires_at=now + 100, enabled=True)
+        with pytest.raises(LocalError, match='invalid_input'):
+            alice.accept_support_role(dict(binding, expires_at=now + 1000), device)
+        assert alice.accept_support_role(binding, device) is True
+        first, second = alice.contacts()
+        helper = first['address']
+        assert first['official_support'] is True and first['support_unavailable'] is False and second == card
+        assert helper == lform.address(support.get_public_key()).hex()
+        from messenger import codec
+        greeting = codec.pack(support, core.public, 'Здравствуйте, это поддержка')
+        assert core.receive(core.address + lform.identity(core.public).encrypt(greeting[16:])) is True
+        listing = alice.conversations()
+        assert listing[0]['address'] == helper and listing[0]['unread'] == 1 and listing[0]['official_support'] is True
+        answer = alice.queue(helper, 'Спасибо')
+        waiting = {core.store.outbox_entry(item)['peer'] for item in core.server_pending()}
+        assert answer in core.server_pending() and waiting == {helper, address}     # And a receipt for the publisher.
+        assert alice.capabilities(helper)['files'] is False
+        # Revoked: the conversation stays readable, nothing more is sent to or taken from that sender.
+        assert alice.accept_support_role(dict(binding, revision=2, enabled=False), device) is True
+        first = alice.contacts()[0]
+        assert first['official_support'] is False and first['support_unavailable'] is True
+        assert {core.store.outbox_entry(item)['peer'] for item in core.server_pending()} == {address}
+        assert alice.history(helper)['total'] == 2
+        with pytest.raises(LocalError, match='unverified_contact'):
+            alice.queue(helper, 'ещё вопрос')
+        again = codec.pack(support, core.public, 'после отзыва')
+        with pytest.raises(ValueError):
+            core.receive(core.address + lform.identity(core.public).encrypt(again[16:]))
+        with pytest.raises(LocalError, match='invalid_input'):
+            alice.accept_support_role(dict(binding, revision=3, enabled=True), device)      # A revoked role does not return.
+    finally:
+        alice.close()
+        for store in stores:
+            store.close()
 
 
 def first_account(root, key, *, durable=True):
