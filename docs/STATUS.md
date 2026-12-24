@@ -10,19 +10,22 @@ tunnel, and a guard ends connections that hold data when the heap stays high; it
 connection of the device has a TLS or QUIC connection of its own, and its end reaches the gateway at once in both
 transports: over HTTP/3 the QUIC connection is closed before its socket, because the unmodified server otherwise kept
 the connection to the target for 30 seconds (measured). Xray is changed by patch files only; the build refuses sing,
-REALITY and juju/ratelimit in the iPhone library, whose module list grows from 31 to 41. Branch
-`claude/project-thread-pmlp0y`, pull request 64, with `main` `9e5b0056` merged in: a MESH start that was cut off is
-named as a loss of the network on the iPhone too, and a refusal stays a refusal. Linux on `c63ddd8d`, race detector,
-`-mod=readonly`: 37 bridge tests three times and 21 HTTP tests PASS; one of them, `TestHTTPThroughTheRealXray`, runs
-the client against the unmodified Xray 26.3.27 server built from the pinned sources with the inbound of
+REALITY and juju/ratelimit in the iPhone library, whose module list grows from 31 to 41. Merged into `main` at 05:56
+UTC as `13729038` (pull request 64), on top of `9e5b0056`: a MESH start that was cut off is named as a loss of the
+network on the iPhone too, and a refusal stays a refusal. Linux on `c63ddd8d`, race detector, `-mod=readonly`: 37
+bridge tests three times and 21 HTTP tests PASS; one of them, `TestHTTPThroughTheRealXray`, runs the client against
+the unmodified Xray 26.3.27 server built from the pinned sources with the inbound of
 `scripts/xhttp_gateway_config.py`, both transports and both modes, and by hand the same scenario passes against Xray
-26.6.27 and 26.12.22 servers. macOS, `iOS MESH unsigned boundary`, Xcode 16.4, PASS on `7b900d01` (run 51516499488):
-the same Go tests, both unsigned builds without a Swift warning and the twelve self-test groups in the iPhone 16
-simulator; the check is repeated on every head of the pull request and the merge waits for it. NOT run anywhere: a
-gateway of the family, a signed build, an iPhone, the system VPN, an operator-issued activation file, memory of the
-extension. Gateways, the Friends service, other clients, signing and published versions are unchanged. After the
-merge of the first step the same check passed on `main` `cb38a84e` (run 51504031235, second attempt; GitHub had no
-macOS machine for the first).
+26.6.27 and 26.12.22 servers. macOS, `iOS MESH unsigned boundary`, Xcode 16.4, PASS on the last head of the pull
+request, `3ab83359` (run 51519124916): the same Go tests, both unsigned builds without a Swift warning and the twelve
+self-test groups in the iPhone 16 simulator; every other check of that head passed too, and the tree of `13729038` is
+the tree of that head. On `main` the same check passed on `13729038` (run 51522071254), with the other checks of that
+commit. NOT run anywhere: a gateway of the family, a signed build, an iPhone, the system VPN, an operator-issued
+activation file, memory of the extension. Gateways, the Friends service, other clients, signing and published
+versions are unchanged. One check was red on the head before, `c63ddd8d`: `android`, on a test of
+`carrier/familysession` from pull request 65 that fails at random (6 of 900 runs on the code of `main`) and that this
+change does not touch; the cause is described in a comment in pull request 64, and the fix is a commit of pull
+request 66.
 [Report](releases/2026-12-24-ios-http.ru.md) · [Guide](../clients/ios/README.md#http2-and-http3) · [Licenses](legal/DEPENDENCY_LICENSE_AUDIT.md).
 
 **24 December 05:00UTC — MESH-INTERRUPTIONS-20261224: a cut connection is no longer told as a refused access, and MESH connects again by itself, ANDROID + CARRIER SOURCE only.**
