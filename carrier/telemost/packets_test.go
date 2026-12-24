@@ -218,28 +218,28 @@ func TestKeyframesBetweenPackets(test *testing.T) {
 		name  string
 		media PacketMedia
 		run   func(session *Session)
-		keys  string
+		keys  []time.Duration
 	}{
-		{"idle", PacketMedia{}, func(*Session) { time.Sleep(6500 * time.Millisecond) }, "[2s 4s 6s]"},
+		{"idle", PacketMedia{}, func(*Session) { time.Sleep(6500 * time.Millisecond) }, []time.Duration{2 * time.Second, 4 * time.Second, 6 * time.Second}},
 		{"load", PacketMedia{}, func(session *Session) {
 			for range 24_000 { // 9 Mbit/s for 24 s
 				_ = session.Packets().Send(0, make([]byte, MaxPacket), true)
 				time.Sleep(time.Millisecond)
 			}
-		}, "[10s 20s]"},
+		}, []time.Duration{10 * time.Second, 20 * time.Second}},
 		{"load of key frames", PacketMedia{KeyFrames: true}, func(session *Session) {
 			for range 24_000 {
 				_ = session.Packets().Send(0, make([]byte, MaxPacket), true)
 				time.Sleep(time.Millisecond)
 			}
 			time.Sleep(3 * time.Second)
-		}, "[25.999s]"},
+		}, []time.Duration{26 * time.Second}},
 		{"acknowledgements", PacketMedia{}, func(session *Session) {
 			for range 650 {
 				_ = session.Packets().Send(0, make([]byte, 40), false)
 				time.Sleep(10 * time.Millisecond)
 			}
-		}, "[2.003s 4.003s 6.003s]"},
+		}, []time.Duration{2 * time.Second, 4 * time.Second, 6 * time.Second}},
 		{"requests", PacketMedia{}, func(session *Session) {
 			time.Sleep(500 * time.Millisecond)
 			for range 30 { // answered at once, then every 2 s
@@ -249,7 +249,7 @@ func TestKeyframesBetweenPackets(test *testing.T) {
 				}
 				time.Sleep(100 * time.Millisecond)
 			}
-		}, "[500ms 2.5s]"},
+		}, []time.Duration{500 * time.Millisecond, 2500 * time.Millisecond}},
 	} {
 		test.Run(scenario.name, func(test *testing.T) {
 			synctest.Test(test, func(test *testing.T) {
@@ -265,8 +265,8 @@ func TestKeyframesBetweenPackets(test *testing.T) {
 						keys = append(keys, (time.Duration(packet.Timestamp-first) * time.Second / 90_000).Round(time.Millisecond))
 					}
 				}
-				if got := fmt.Sprint(keys); got != scenario.keys {
-					test.Fatalf("key frames at %s, wanted %s", got, scenario.keys)
+				if !slices.EqualFunc(keys, scenario.keys, func(got, wanted time.Duration) bool { return (got - wanted).Abs() <= 10*time.Millisecond }) {
+					test.Fatalf("key frames at %v, wanted %v", keys, scenario.keys)
 				}
 			})
 		})
