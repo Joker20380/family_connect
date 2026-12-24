@@ -120,7 +120,8 @@ python scripts/correlate_restricted.py --client owner-export.json --server gatew
 | REMOTE_RESET / remote_reset | Искать первичную причину у противоположного endpoint |
 | IO_CLOSED / EOF | Верхний слой увидел закрытие; сопоставить reliable/ICE/signaling |
 | MUX_PROTOCOL / RELIABLE_PROTOCOL | Отказ проверки протокола; нужен regression test |
-| FAMILY_REJECTED | Отказ Family-layer проверки; не обязательно отозванный допуск |
+| FAMILY_REJECTED | Отказ Family-layer проверки; не обязательно отозванный допуск. С 24 декабря 2026 обрыв связи во время проверки сюда не входит и хранит свою причину |
+| EXCHANGE_CLOSED | Сервер ответил в общей комнате «сейчас не могу»: полон или ещё не закончил прошлое соединение этого телефона |
 | DEADLINE / NETWORK_TIMEOUT | Тип ошибки, не доказательство блокировки оператором |
 | authorization_denied=true | Отдельный клиентский отказ provisioning, не обычная сеть |
 | UNKNOWN / отсутствующие поля | Недостаточно данных, не подменять сетевой гипотезой |
@@ -128,6 +129,9 @@ python scripts/correlate_restricted.py --client owner-export.json --server gatew
 NONE при `evidence_dropped>0` не доказывает отсутствие прежних событий.
 Правила auth/CRL/admission, таймауты, fail-closed capture и terminal INTERNAL policy
 не меняются. Автоматический повтор вместо терминального отказа не добавляется.
+С 24 декабря 2026 приложение для Android само повторяет подключение, которое прервала связь, и восстанавливает
+соединение, которое уже работало; отказ остаётся окончательным
+([запись](../releases/2026-12-24-mesh-interruptions.ru.md)).
 
 ## Следующая проверка
 

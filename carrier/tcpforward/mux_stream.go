@@ -26,12 +26,15 @@ type MuxStream struct {
 	closeRequested   bool
 	closing          bool
 	terminal         error
-	receive          []byte
+	receive          []byte // a ring that grows with what waits in it
 	head             int
 	used             int
+	window           int // what may be on its way and in the ring together
 	receiveCredit    int
 	sendCredit       int
 	creditPending    int
+	blocked          bool      // the peer knows that we wait for credit
+	wanted           time.Time // when the peer has said so
 	send             []muxFrame
 	queuedAt         time.Time
 	sent             uint64
@@ -57,16 +60,61 @@ type MuxStreamStats struct {
 
 func (mux *Mux) makeStreamLocked(id uint32) *MuxStream {
 	ctx, cancel := context.WithCancel(mux.ctx)
-	window := mux.window
-	if window == 0 {
-		window = MuxWindow
-	}
-	stream := &MuxStream{mux: mux, id: id, ctx: ctx, cancel: cancel, receive: make([]byte, window), receiveCredit: window, sendCredit: window, queuedAt: time.Now()}
+	window := max(mux.window, MuxWindow)
+	stream := &MuxStream{mux: mux, id: id, ctx: ctx, cancel: cancel, window: window, receiveCredit: window, sendCredit: window, queuedAt: time.Now()}
 	mux.streams[id] = stream
+	if mux.wide {
+		mux.widenLocked(stream, wideStart, wideSpare)
+	}
 	mux.lifeLocked("create", id, 0, "new")
 	mux.order = append(mux.order, id)
 	mux.stats.Opened++
 	return stream
+}
+
+const (
+	wideStart  = 256 << 10 // what a stream begins with while there is plenty of memory
+	wideMemory = 8 << 20   // for what waits in all streams together
+	wideSpare  = 2 << 20   // of it for streams that turn out to need more
+
+	// promptReader is how soon a reader has to make room for its window to
+	// grow. It is less than a round trip through a room.
+	promptReader = 100 * time.Millisecond
+)
+
+// widest is the largest window that a stream can get.
+func (mux *Mux) widest() int {
+	if mux.wide {
+		return familysession.MuxWideWindow
+	}
+	return max(mux.window, MuxWindow)
+}
+
+// widenLocked raises the window of a stream as far as the memory allows. Every
+// stream that may still be opened keeps its share.
+func (mux *Mux) widenLocked(stream *MuxStream, window, spare int) {
+	free := wideMemory - spare - max(0, MuxMaxStreams-len(mux.streams))*MuxWindow
+	for _, other := range mux.streams {
+		free -= other.window
+	}
+	if more := min(min(window, familysession.MuxWideWindow)-stream.window, free); more > 0 {
+		stream.window += more
+		stream.receiveCredit += more
+		stream.creditPending += more
+		mux.stats.Window = max(mux.stats.Window, stream.window)
+	}
+}
+
+// growLocked widens the window when the peer waits for credit although the
+// reader keeps up. A slow reader would only leave more in it.
+func (stream *MuxStream) growLocked() {
+	if stream.wanted.IsZero() || stream.used > stream.window/2 {
+		return
+	}
+	if time.Since(stream.wanted) <= promptReader {
+		stream.mux.widenLocked(stream, 4*stream.window, 0)
+	}
+	stream.wanted = time.Time{}
 }
 
 func (mux *Mux) OpenTCP(ctx context.Context, request OpenRequest) (*MuxStream, error) {
@@ -155,7 +203,28 @@ func (stream *MuxStream) finishLocked(err error) {
 		stream.stop()
 	}
 	stream.receive, stream.send = nil, nil
-	stream.used, stream.creditPending = 0, 0
+	stream.used, stream.window, stream.creditPending = 0, 0, 0
+}
+
+// storeLocked keeps what has arrived until it is read. The credit has made
+// sure that it fits into the window.
+func (stream *MuxStream) storeLocked(data []byte) {
+	if need := stream.used + len(data); need > len(stream.receive) {
+		size := max(len(stream.receive), 4<<10)
+		for size < need {
+			size *= 2
+		}
+		ring := make([]byte, min(size, stream.window))
+		if stream.used > 0 {
+			count := copy(ring[:stream.used], stream.receive[stream.head:])
+			copy(ring[count:stream.used], stream.receive)
+		}
+		stream.receive, stream.head = ring, 0
+	}
+	tail := (stream.head + stream.used) % len(stream.receive)
+	count := copy(stream.receive[tail:], data)
+	copy(stream.receive, data[count:])
+	stream.used += len(data)
 }
 
 func (stream *MuxStream) resetLocked(err error) {
@@ -191,8 +260,12 @@ func (stream *MuxStream) Read(buffer []byte) (int, error) {
 			copy(buffer[first:count], stream.receive[:count-first])
 			stream.head = (stream.head + count) % len(stream.receive)
 			stream.used -= count
+			if stream.used == 0 && len(stream.receive) > MuxWindow {
+				stream.receive, stream.head = nil, 0
+			}
 			stream.receiveCredit += count
 			stream.creditPending += count
+			stream.growLocked()
 			mux.signalLocked()
 			return count, nil
 		}
@@ -277,6 +350,12 @@ func (stream *MuxStream) Write(payload []byte) (int, error) {
 			mux.measureLocked()
 			mux.signalLocked()
 			continue
+		}
+		if mux.wide && stream.opened && len(stream.send) == 0 && !stream.blocked {
+			stream.blocked = true
+			stream.send = append(stream.send, muxFrame{muxBlocked, stream.id, nil})
+			mux.lifeLocked("enqueue", stream.id, muxBlocked, "control")
+			mux.signalLocked()
 		}
 		mux.stats.FlowStalls++
 		changed := mux.changed

@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"slices"
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/familysession"
@@ -18,10 +20,17 @@ type message struct {
 	Type       string                 `json:"type"`
 	SetupID    string                 `json:"setup_id,omitempty"`
 	Descriptor *roombroker.Descriptor `json:"descriptor,omitempty"`
-	// Features is where a later version tells an end with the veil what else
-	// it can do. This version knows none and must not refuse to talk for it.
+	// Features is where a device tells an end with the veil what else it can
+	// do. An end must not refuse to talk for one that it does not know.
 	Features []string `json:"features,omitempty"`
 }
+
+// gaveUp is the last word of a gateway that ends an exchange: it is full, still
+// busy with the previous session of this device, or gets no room.
+const gaveUp = "ERROR"
+
+// featurePackets is a device that can follow a roombroker.PacketPlan.
+const featurePackets = "packets1"
 
 func receive(ctx context.Context, endpoint familysession.PacketEndpoint, kind, id string) (message, error) {
 	raw, err := endpoint.Recv(ctx)
@@ -29,6 +38,10 @@ func receive(ctx context.Context, endpoint familysession.PacketEndpoint, kind, i
 	limit := 256
 	if kind == "TRANSPORT_READY" {
 		limit = 4096
+	}
+	valid := err == nil && strictJSON(raw, &input, limit) == nil && input.Type == kind && input.SetupID == id && (kind == "TRANSPORT_READY" || input.Descriptor == nil)
+	if input.Type == gaveUp {
+		err = roombroker.Code("exchange_closed")
 	}
 	if err != nil {
 		stage := "UNKNOWN"
@@ -40,7 +53,7 @@ func receive(ctx context.Context, endpoint familysession.PacketEndpoint, kind, i
 		}
 		startupdiag.Failure(ctx, stage, err)
 	}
-	if err != nil || strictJSON(raw, &input, limit) != nil || input.Type != kind || input.SetupID != id || (kind != "TRANSPORT_READY" && input.Descriptor != nil) {
+	if !valid {
 		return message{}, roombroker.Code("bootstrap_protocol_rejected")
 	}
 	return input, nil
@@ -72,7 +85,7 @@ func exchange(ctx context.Context, endpoint familysession.PacketEndpoint, broker
 		if resultErr != nil {
 			bounded, cancel := context.WithTimeout(ctx, 200*time.Millisecond)
 			defer cancel()
-			_ = send(bounded, endpoint, message{Type: "ERROR"})
+			_ = send(bounded, endpoint, message{Type: gaveUp})
 		}
 	}()
 	id, err := broker.ChallengeAfterCleanup(ctx, authorize)
@@ -93,11 +106,16 @@ func exchange(ctx context.Context, endpoint familysession.PacketEndpoint, broker
 	}
 	stage = "request_receive"
 	broker.ExchangeEvent(ctx, "hello_sent", "ok")
-	if _, err := receive(ctx, endpoint, "REQUEST_TRANSPORT", id); err != nil {
+	request, err := receive(ctx, endpoint, "REQUEST_TRANSPORT", id)
+	if err != nil {
 		return err
 	}
 	stage = "create"
-	descriptor, err := broker.Create(ctx, id, authorize)
+	creating := ctx
+	if slices.Contains(request.Features, featurePackets) {
+		creating = roombroker.WithPackets(ctx)
+	}
+	descriptor, err := broker.Create(creating, id, authorize)
 	if err != nil {
 		return err
 	}
@@ -137,7 +155,7 @@ func exchange(ctx context.Context, endpoint familysession.PacketEndpoint, broker
 	return nil
 }
 
-func requestTransport(ctx context.Context, endpoint familysession.PacketEndpoint) (result roombroker.Descriptor, failure error) {
+func requestTransport(ctx context.Context, endpoint familysession.PacketEndpoint, features ...string) (result roombroker.Descriptor, failure error) {
 	raw, err := endpoint.Recv(ctx)
 	var hello message
 	if err != nil {
@@ -145,7 +163,11 @@ func requestTransport(ctx context.Context, endpoint familysession.PacketEndpoint
 		return roombroker.Descriptor{}, startupdiag.Preserve(roombroker.Code("bootstrap_protocol_rejected"), err)
 	}
 	if strictJSON(raw, &hello, 256) != nil || hello.Type != "HELLO" || !hexID(hello.SetupID, 32) || hello.Descriptor != nil {
-		startupdiag.Failure(ctx, "HELLO_RECEIVE", roombroker.Code("bootstrap_protocol_rejected"))
+		cause := roombroker.Code("bootstrap_protocol_rejected")
+		if hello.Type == gaveUp {
+			cause = "exchange_closed"
+		}
+		startupdiag.Failure(ctx, "HELLO_RECEIVE", cause)
 		return roombroker.Descriptor{}, roombroker.Code("bootstrap_protocol_rejected")
 	}
 	trace := sessiontrace.New(hello.SetupID, nil)
@@ -158,7 +180,7 @@ func requestTransport(ctx context.Context, endpoint familysession.PacketEndpoint
 			trace.Add("DESCRIPTOR", "ISSUED", "NONE")
 		}
 	}()
-	if err := send(ctx, endpoint, message{Type: "REQUEST_TRANSPORT", SetupID: hello.SetupID}); err != nil {
+	if err := send(ctx, endpoint, message{Type: "REQUEST_TRANSPORT", SetupID: hello.SetupID, Features: features}); err != nil {
 		startupdiag.Failure(ctx, "REQUEST_SEND", err)
 		return roombroker.Descriptor{}, err
 	}
@@ -168,7 +190,8 @@ func requestTransport(ctx context.Context, endpoint familysession.PacketEndpoint
 		return roombroker.Descriptor{}, err
 	}
 	descriptor := ready.Descriptor
-	if descriptor == nil || descriptor.SetupID != hello.SetupID || descriptor.Transport != "telemost-webrtc" || !roombroker.ValidJoinURL(descriptor.JoinURL) || !time.Now().Before(descriptor.ExpiresAt) || time.Until(descriptor.ExpiresAt) > 2*time.Minute {
+	if descriptor == nil || descriptor.SetupID != hello.SetupID || descriptor.Transport != "telemost-webrtc" || !roombroker.ValidJoinURL(descriptor.JoinURL) || !time.Now().Before(descriptor.ExpiresAt) || time.Until(descriptor.ExpiresAt) > 2*time.Minute ||
+		descriptor.Packets != nil && !(slices.Contains(features, featurePackets) && descriptor.Packets.Valid()) {
 		startupdiag.Failure(ctx, "DESCRIPTOR_VALIDATE", roombroker.Code("descriptor_rejected"))
 		return roombroker.Descriptor{}, roombroker.Code("descriptor_rejected")
 	}
@@ -340,12 +363,20 @@ func recoverCarrier(ctx context.Context, carrier familysession.PacketEndpoint, r
 	stop()
 	if err != nil {
 		startupdiag.Failure(ctx, "FAMILY_AUTH", err)
+		if errors.Is(err, familysession.ErrInterrupted) {
+			return roombroker.Descriptor{}, startupdiag.Preserve(roombroker.Code("bootstrap_interrupted"), err)
+		}
 		return roombroker.Descriptor{}, roombroker.Code("bootstrap_auth_failed")
 	}
 	defer secured.Close()
 	event("bootstrap_family_auth")
 	startupdiag.BootstrapAuthenticated(ctx)
-	descriptor, err := requestTransport(ctx, secured)
+	// An end without the veil is of a version that takes no features.
+	var features []string
+	if session.sealed && roombroker.TakesPackets(ctx) {
+		features = []string{featurePackets}
+	}
+	descriptor, err := requestTransport(ctx, secured, features...)
 	descriptor.Veiled = session.sealed
 	if err == nil {
 		event("bootstrap_descriptor_received")

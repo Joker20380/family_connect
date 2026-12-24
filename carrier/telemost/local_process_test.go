@@ -107,7 +107,7 @@ func localEndpoint(role string) error {
 		return err
 	}
 	defer session.Close()
-	api, err := diagnosticWebRTCAPI(nil, &boundaryFactory{trace: diagnostics, writes: &session.rtpWrites})
+	api, err := diagnosticWebRTCAPI(context.Background(), nil, &boundaryFactory{trace: diagnostics, writes: &session.rtpWrites})
 	if err != nil {
 		return err
 	}

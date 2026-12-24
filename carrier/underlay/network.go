@@ -169,6 +169,10 @@ func (network *Network) ListenTCP(string, *net.TCPAddr) (transport.TCPListener, 
 }
 
 func (network *Network) ResolveIPAddr(protocol, address string) (*net.IPAddr, error) {
+	return network.resolveIP(network.ctx, protocol, address)
+}
+
+func (network *Network) resolveIP(parent context.Context, protocol, address string) (*net.IPAddr, error) {
 	if protocol != "ip" && protocol != "ip4" {
 		return nil, ErrDenied
 	}
@@ -178,8 +182,10 @@ func (network *Network) ResolveIPAddr(protocol, address string) (*net.IPAddr, er
 		}
 		return &net.IPAddr{IP: ip.To4()}, nil
 	}
-	ctx, cancel := context.WithTimeout(network.ctx, 10*time.Second)
+	ctx, cancel := context.WithTimeout(parent, 10*time.Second)
 	defer cancel()
+	stop := context.AfterFunc(network.ctx, cancel)
+	defer stop()
 	addresses, err := network.resolver.LookupIP(ctx, "ip4", address)
 	if err != nil || len(addresses) == 0 {
 		return nil, preserveDenied(err)
@@ -188,6 +194,10 @@ func (network *Network) ResolveIPAddr(protocol, address string) (*net.IPAddr, er
 }
 
 func (network *Network) ResolveUDPAddr(protocol, address string) (*net.UDPAddr, error) {
+	return network.resolveUDP(network.ctx, protocol, address)
+}
+
+func (network *Network) resolveUDP(ctx context.Context, protocol, address string) (*net.UDPAddr, error) {
 	if protocol != "udp" && protocol != "udp4" {
 		return nil, ErrDenied
 	}
@@ -199,7 +209,7 @@ func (network *Network) ResolveUDPAddr(protocol, address string) (*net.UDPAddr, 
 	if err != nil || number < 0 || number > 65535 {
 		return nil, ErrDenied
 	}
-	ip, err := network.ResolveIPAddr("ip4", host)
+	ip, err := network.resolveIP(ctx, "ip4", host)
 	if err != nil {
 		return nil, err
 	}
@@ -215,6 +225,24 @@ func (network *Network) ResolveTCPAddr(protocol, address string) (*net.TCPAddr, 
 		return nil, err
 	}
 	return &net.TCPAddr{IP: resolved.IP, Port: resolved.Port}, nil
+}
+
+// During is the network for something that ends with ctx. Pion waits for a name
+// that it has asked for even when it closes, and a name server that does not
+// answer would hold the end up for ten seconds.
+func (network *Network) During(ctx context.Context) transport.Net { return during{network, ctx} }
+
+type during struct {
+	*Network
+	ctx context.Context
+}
+
+func (network during) ResolveIPAddr(protocol, address string) (*net.IPAddr, error) {
+	return network.resolveIP(network.ctx, protocol, address)
+}
+
+func (network during) ResolveUDPAddr(protocol, address string) (*net.UDPAddr, error) {
+	return network.resolveUDP(network.ctx, protocol, address)
 }
 
 func (network *Network) CreateDialer(*net.Dialer) transport.Dialer { return network }

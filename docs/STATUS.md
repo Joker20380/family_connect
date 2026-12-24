@@ -1,5 +1,17 @@
 # Текущее состояние / Current state
 
+**24 December 05:00UTC — MESH-INTERRUPTIONS-20261224: a cut connection is no longer told as a refused access, and MESH connects again by itself, ANDROID + CARRIER SOURCE only.**
+A start that lost its connection while the two ends proved who they are ended as "access denied", without the second
+server and without another try; at most other steps it was final as well. A working session stayed down when the service
+ended the call or when its certificates ran out while the settings server was away. The carrier now tells a cut from a
+refusal and keeps its cause; the application repeats a cut start at once through the other server, then after 30 and 60
+seconds and five minutes, and restores a session that carried traffic whatever ended it. On a local copy of Telemost 39
+starts were cut at 13 moments in three ways: 39 instead of 8 are repeated and none instead of 14 is told as refused. A
+refusal stays final: a foreign, revoked or expired certificate, another server, a protocol fault. Every attempt still
+asks the settings server for access first, and nothing passes beside the VPN while it waits. The iPhone application
+gets the same causes; Windows, Linux, servers, limits and versions are unchanged. Not checked on a phone.
+[Record](releases/2026-12-24-mesh-interruptions.ru.md).
+
 **24 December 04:45 UTC — IOS-APP-20261224, second step: iPhone application 0.2.0 (4) adds HTTP/2 and HTTP/3, SOURCE_CHECKPOINT; Linux checks including the real pinned Xray server PASS, macOS build of this change not yet run, device NOT_RUN.**
 The two HTTP modes of the Windows client are now in the iPhone application beside MESH: VLESS over XHTTP on TLS and
 on QUIC, delivered by the same signed per-device activation file, with the mode picker, the device code and the file
@@ -26,6 +38,18 @@ the phone still end the attempt. The change of the server is shown on the screen
 which replaces the rule of 2 November that Auto and MESH refuse an explicit server. AWG and TCP keep the chosen
 server; Windows, Linux, iPhone, gateways, access checks, deadlines and versions are unchanged. Not checked on a phone.
 [Record](releases/2026-12-24-mesh-second-server.ru.md).
+
+**24 December 02:30UTC — MESH-PACKETS-20261224: MESH repeats only the lost packet and finds the speed of the network, SOURCE + LOCAL STAND only, OFF.**
+Until now one lost packet repeated a block of fifteen, blocks left in bursts that the service drops, the amount on its
+way was fixed, and one download waited for credit every 64 or 128KB. Now each packet is a frame of its own, leaves
+evenly paced and is repeated alone, and windows grow up to 1MB within 8MB for the whole phone. On a local copy of
+Telemost that lets through 16Mbit/s with a round trip of 150ms, one download makes 6.4 instead of 1.1Mbit/s at 1% loss
+and 5.5 at 10%, where the old way breaks off; an outage of eight seconds is survived. The gateway decides: without the
+file `mesh-packets` nothing changes, old and new versions work in every pair, and a phone whose first minute fails
+returns to the old way for ten minutes. A phone no longer waits up to ten seconds for a silent name server between the
+two rooms. The real service is not measured; `mesh-speed` compares six variants in six minutes on a gateway host, one of
+them with three rooms at once, which make 30–36 instead of 14Mbit/s on the copy. No version, server or build changed.
+[Causes, figures, switch and rollback](releases/2026-12-24-mesh-packets.ru.md).
 
 **24 December 01:50UTC — CI-SHORT-NAMES-20261224: the failover check no longer needs half an hour to print one line, CI only.**
 One test was named after its data, a million letters. `docker build` printed that line for up to thirty minutes, while

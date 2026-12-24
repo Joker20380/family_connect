@@ -167,9 +167,9 @@ public class CutoverRecoveryTest {
             assertEquals(expired,selected.availabilityFailure);assertNull(selected.response);
         }
     }
-    @Test public void onlyMatchingCompletedPreLeaseDeadlineIsEligible() {
+    @Test public void onlyTheCompleteReportOfThisStartIsEligible() {
         assertTrue(retryable(startup(2)));assertFalse(retryable(startup(1)));
-        for(String stage:List.of("HELLO_RECEIVE","FAMILY_AUTH","DIRECTORY","DEDICATED_AUTH","UNKNOWN")){
+        for(String stage:List.of("DIRECTORY","PROFILE","UNKNOWN")){
             JsonObject result=startup(2);result.addProperty("stage",stage);assertFalse(stage,retryable(result));
         }
         for(String cause:List.of("UNKNOWN","CANCELLED","CERTIFICATE_TIME_INVALID","CREDENTIALS_REJECTED","PROTOCOL_REJECTED")){

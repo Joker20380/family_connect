@@ -133,7 +133,8 @@ final class RestrictedTunnelEngine implements TunnelEngine {
         if (!control.isEmpty() && phase==4) return;
         if (phase!=1) {
             ConnectivityOrchestrator.Rejected original=StartupDiagnostics.rejected(handle,phase==5?ConnectivityOrchestrator.Failure.AUTH:ConnectivityOrchestrator.Failure.BOOTSTRAP_UNAVAILABLE);
-            ConnectivityOrchestrator.Rejected failure=new ConnectivityOrchestrator.Rejected(original.category,temporaryBootstrap||phase==0&&silence.over(SystemClock.elapsedRealtime()));
+            // A start that is still under way here ran out of time, or its server stays silent.
+            ConnectivityOrchestrator.Rejected failure=new ConnectivityOrchestrator.Rejected(original.category,temporaryBootstrap||phase==0);
             if(original.getCause()!=null)failure.initCause(original.getCause());
             throw failure;
         }
@@ -145,7 +146,11 @@ final class RestrictedTunnelEngine implements TunnelEngine {
             .addAddress("10.79.0.2",32).addAddress("fd79:fc::2",128)
             .addRoute("0.0.0.0",0).addRoute("::",0).addDnsServer("10.79.0.1")
             .setBlocking(false));
-        if (tun==null || revoked || !NativeRestricted.attach(handle,tun.getFd())) throw new IllegalStateException("Packet attachment failed");
+        if (tun==null || revoked || !NativeRestricted.attach(handle,tun.getFd())) {
+            checkAccess();
+            if(NativeRestricted.state(handle)==3)throw new ConnectivityOrchestrator.Rejected(ConnectivityOrchestrator.Failure.NETWORK); // It was cut off right here.
+            throw new IllegalStateException("Packet attachment failed");
+        }
         evidence();
         note(ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE);
         state.accept(true);
@@ -193,15 +198,13 @@ final class RestrictedTunnelEngine implements TunnelEngine {
             });
         }
         int phase=-1;
-        String snapshot=null;
         try {
             if(handle>0) {
                 phase=NativeRestricted.state(handle);
-                snapshot=NativeRestricted.stats(handle);
-                evidence(new JSONObject(snapshot));
+                evidence();
             }
         } catch(Exception | LinkageError unavailable) {}
-        return RestrictedRecovery.failure(phase,cancelled.getAsBoolean(),authorizationDenied(),snapshot);
+        return RestrictedRecovery.failure(phase,cancelled.getAsBoolean(),authorizationDenied());
     }
 
     static void failure(Context context,Throwable failure) {

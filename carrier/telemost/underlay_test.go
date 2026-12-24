@@ -52,7 +52,7 @@ func TestICECandidatesUseOnlyProtectedRoute(test *testing.T) {
 		test.Fatal("missing test interface", err)
 	}
 	interfaces[0].AddAddress(&net.IPNet{IP: net.IPv4(127, 0, 0, 2), Mask: net.CIDRMask(8, 32)})
-	settings, err := webRTCSettings(network)
+	settings, err := webRTCSettings(test.Context(), network)
 	if err != nil {
 		test.Fatal(err)
 	}
@@ -118,7 +118,7 @@ func TestICERouteCannotBypassDeniedOrClosedProtection(test *testing.T) {
 			if scenario == "cancelled" {
 				cancel()
 			}
-			if _, err := diagnosticWebRTCAPI(network, nil); err == nil {
+			if _, err := diagnosticWebRTCAPI(test.Context(), network, nil); err == nil {
 				test.Fatal("ICE initialized without a protected route")
 			}
 		})
@@ -137,7 +137,7 @@ func TestProtectedRouteCarriesBidirectionalVP8(test *testing.T) {
 			test.Fatal(err)
 		}
 		test.Cleanup(network.Close)
-		settings, err := webRTCSettings(network)
+		settings, err := webRTCSettings(test.Context(), network)
 		if err != nil {
 			test.Fatal(err)
 		}

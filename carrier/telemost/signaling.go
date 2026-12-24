@@ -69,7 +69,7 @@ func (s *Session) writeJSON(v any) error {
 func errorsTelemost(msg string) error { return fmt.Errorf("telemost: %s", msg) }
 
 func (s *Session) sendHello() error {
-	sendVideo := s.mode == ModeVP8
+	sendVideo := s.video()
 	hello := map[string]any{
 		"uid": newUUID(),
 		"hello": map[string]any{
@@ -288,7 +288,7 @@ func (s *Session) handleSubscriberOffer(offer map[string]any, uid string, sendPu
 	}
 	s.sendAck(uid)
 
-	if s.mode == ModeVP8 {
+	if s.video() {
 		s.sendSetSlots()
 	}
 
@@ -376,6 +376,11 @@ func (s *Session) publisherTrackDescriptions() []map[string]any {
 }
 
 func (s *Session) sendSetSlots() {
+	// The number of the request grows where it is repeated on purpose.
+	key := uint32(1)
+	if s.mode == ModePackets {
+		key = s.slotsKey.Add(1)
+	}
 	slots := make([]map[string]int, 0, 8)
 	for range 8 {
 		slots = append(slots, map[string]int{"width": 1280, "height": 720})
@@ -385,7 +390,7 @@ func (s *Session) sendSetSlots() {
 		"setSlots": map[string]any{
 			"slots":              slots,
 			"audioSlotsCount":    0,
-			"key":                1,
+			"key":                key,
 			"shutdownAllVideo":   nil,
 			"withSelfView":       false,
 			"selfViewVisibility": "ON_LOADING_THEN_SHOW",
@@ -589,8 +594,12 @@ func isEndedState(st string) bool {
 
 // writerLoop drains the send queue into the active transport.
 func (s *Session) writerLoop() {
-	if s.mode == ModeVP8 {
+	switch s.mode {
+	case ModeVP8:
 		s.writeVP8Frames()
+		return
+	case ModePackets:
+		s.keepPackets()
 		return
 	}
 
