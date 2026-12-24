@@ -39,7 +39,7 @@ func TestLiveReliableGap(test *testing.T) {
 		test.Fatal("profile unavailable")
 	}
 	defer clear(raw)
-	carrier, err := New(ctx, Config{RoomURL: os.Getenv("FC_TELEMOST_ROOM"), DisplayName: "FC synthetic reliability", Mode: ModeVP8})
+	carrier, err := New(ctx, Config{RoomURL: os.Getenv("FC_TELEMOST_ROOM"), Mode: ModeVP8})
 	if err != nil {
 		test.Fatal("carrier unavailable")
 	}

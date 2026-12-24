@@ -52,7 +52,7 @@ type telemostGateway struct {
 
 func (starter TelemostGateway) Start(lifetime, ready context.Context, room Room, id string, identity Identity) (Gateway, error) {
 	return (PacketGateway{TelemostGateway: starter, Connect: func(lifetime, ready context.Context, room Room) (GatewayCarrier, error) {
-		session, err := telemost.New(lifetime, telemost.Config{RoomURL: room.JoinURL, DisplayName: "Family gateway", Mode: telemost.ModeVP8})
+		session, err := telemost.New(lifetime, telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Mode: telemost.ModeVP8})
 		if err != nil {
 			return nil, Code("gateway_configuration")
 		}

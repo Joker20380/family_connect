@@ -2,6 +2,7 @@ package roombroker
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strings"
 	"sync"
@@ -35,7 +36,7 @@ var testIdentity = Identity{Family: strings.Repeat("a", 32), Device: strings.Rep
 func allow(context.Context) (Identity, error) { return testIdentity, nil }
 func deny(context.Context) (Identity, error)  { return Identity{}, errors.New("fake-secret") }
 func fresh(context.Context) (Room, error) {
-	return Room{"new", "https://telemost.yandex.ru/j/new"}, nil
+	return Room{ID: "new", JoinURL: "https://telemost.yandex.ru/j/new"}, nil
 }
 func waiting(ctx context.Context, _ func() error) error { <-ctx.Done(); return ctx.Err() }
 
@@ -150,6 +151,44 @@ func TestGatewayFirstBoundAndReplay(t *testing.T) {
 	}
 	if _, err := broker.Create(context.Background(), id, allow); err == nil {
 		t.Fatal("stale setup")
+	}
+}
+
+func TestRoomIsSealedOnlyForADeviceWithTheVeil(t *testing.T) {
+	joined := make(chan Room, 1)
+	broker := makeBroker(t, providerFunc(fresh), gatewayFunc(func(_, _ context.Context, room Room, _ string, _ Identity) (Gateway, error) {
+		joined <- room
+		return &fakeGateway{run: waiting}, nil
+	}), shortLimits())
+	seen := map[string]bool{}
+	for _, sealed := range []bool{true, false, true} {
+		ctx := context.Background()
+		if sealed {
+			ctx = WithVeil(ctx)
+		}
+		id, err := broker.Challenge(ctx, allow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		descriptor, err := broker.Create(ctx, id, allow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		descriptor.Veiled = sealed // The device knows it from its own lease.
+		gateway, device := <-joined, descriptor.Room()
+		if gateway.Secret != device.Secret || gateway.JoinURL != device.JoinURL || (gateway.Secret != "") != sealed || seen[gateway.Secret] {
+			t.Fatal("both ends must join the same room in the same way")
+		}
+		seen[gateway.Secret] = sealed
+		for _, value := range []any{gateway, descriptor} {
+			if raw, err := json.Marshal(value); err != nil || sealed && strings.Contains(string(raw), gateway.Secret) || strings.Contains(string(raw), "eiled") {
+				t.Fatal("the secret of the room left the process", err)
+			}
+		}
+		if err := broker.Cancel(ctx, id, allow); err != nil {
+			t.Fatal(err)
+		}
+		waitEmpty(t, broker)
 	}
 }
 

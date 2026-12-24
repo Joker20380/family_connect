@@ -19,7 +19,7 @@ func TestLiveSignalingClosure(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 80*time.Second)
 	defer cancel()
-	session, err := New(ctx, Config{RoomURL: os.Getenv("FC_TELEMOST_ROOM"), DisplayName: "FC synthetic WS closure", Mode: ModeVP8})
+	session, err := New(ctx, Config{RoomURL: os.Getenv("FC_TELEMOST_ROOM"), Mode: ModeVP8})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -158,6 +158,16 @@ catalog change. Rollback is the previous application build. Open after this task
 blocked, Auto begins MESH only after about 30 seconds, because each of them is tried for twelve.
 [Causes, figures and phone check](releases/2026-12-23-auto-waiting-dns.ru.md).
 
+**MESH-PRIVACY-20261223 — employee-requested; names and service data of MESH hidden from the conference service; SOURCE_CHECKPOINT, rollout NOT_STARTED.**
+Next, each with its own gate and owner decision: review; the gateway and `cold-provision-entry` with
+re-pinned sources on one node; one MESH start with a public version, which keeps the open format, and one
+with a test build of this source; the second node; the application build. The reverse order also works and
+costs about three seconds per start. Rollback is the previous build of either side, the other end returns to
+the open format by itself. When both gateways have the change and no return is planned, remove the open
+request of the device. The same local stand serves the next MESH tasks: repeating single lost packets,
+several videos per session, other conference services.
+[What is visible, compatibility and rollout](releases/2026-12-23-mesh-privacy.ru.md).
+
 **MESH-SEED-DIAGNOSTICS-20261223 — reason of an unanswered MESH start in the phone export; SOURCE_CHECKPOINT, application build NOT_STARTED.**
 Follows the failed phone check of130 on23 December. Next, each with its own gate: review; the
 application build after131; one MESH start on a phone with `seed_room.state` ANSWERED in its

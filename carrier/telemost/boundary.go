@@ -14,9 +14,10 @@ import (
 )
 
 type outboundFrame struct {
-	data  []byte
+	data  []byte // before sealing
 	point sessiontrace.Boundary
 	local *localwrite.Write
+	open  bool // for an end without the veil
 }
 
 func fragmentBoundary(data []byte) sessiontrace.Boundary {

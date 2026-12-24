@@ -85,6 +85,28 @@ client/server DATA directions and both identifiers must match. This is routing,
 not authentication or cryptography. Family TLS provides the security boundary.
 No competing exchange is queued or started. Others boundedly observe
 `seed_busy_or_unavailable` at admission timeout and may explicitly retry later.
+
+Since 23 December 2026 the envelope travels under the [veil](../veil/veil.go): the
+conference service sees random bytes instead of `FCB1`, the lease identifiers and
+the opening TLS messages, and every participant is called «Гость». The key comes
+from the room URL and a secret both ends know: the Family and gateway identifiers
+in a seed room, the certificate from the signed locator in a provisioning room, the
+setup ID in the dedicated room. The veil hides whose traffic this is. It admits
+nobody and replaces no check; everyone with access to a seed knows its secret.
+
+Seed and provisioning rooms are shared with versions that know the open envelope
+only, so new ends speak both there. A gateway tells the room once per second, under
+the veil, that it is present (kind `G`: gateway identifier, no client, no payload).
+A device sends OPEN under the veil from the start. It repeats OPEN in the open format
+only if it has seen video of others for four seconds, or has waited eight seconds
+without any, and heard no gateway under the veil. A gateway answers in the format of
+the OPEN it accepts; the whole lease keeps that format, and packets in the other one
+are ignored. A lease under the veil proves that both ends are new, so the dedicated
+room then takes sealed messages only; after an open lease it stays open.
+`features` in the exchange JSON is reserved for what later versions can do. This
+version sends none and ignores what it receives.
+[Reasons, compatibility and rollout](../../docs/releases/2026-12-23-mesh-privacy.ru.md).
+
 An authenticated exchange waiting for an earlier active setup also ends when its
 Family stream closes; it must not retain the seed slot until the120-second deadline
 after its caller has gone away. This cancellation does not preempt that active setup.

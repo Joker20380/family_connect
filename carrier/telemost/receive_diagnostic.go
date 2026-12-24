@@ -9,11 +9,12 @@ import (
 
 type receiveMessage struct {
 	payload  []byte
+	open     bool
 	identity sessiontrace.ReceiveIdentity
 }
 
-func packReceive(payload []byte, point sessiontrace.Boundary) receiveMessage {
-	return receiveMessage{payload: payload, identity: sessiontrace.NewReceiveIdentity(point)}
+func packReceive(payload []byte, point sessiontrace.Boundary, open bool) receiveMessage {
+	return receiveMessage{payload: payload, open: open, identity: sessiontrace.NewReceiveIdentity(point)}
 }
 func unpackReceive(ctx context.Context, message receiveMessage) []byte {
 	sessiontrace.ObserveReceived(ctx, message.identity)
