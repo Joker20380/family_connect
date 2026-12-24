@@ -16,6 +16,25 @@ the tests themselves need twelve, and hid everything after it. The data of a tes
 it is longer than 200 characters. The same tests run. Application, servers, versions and signing are unchanged.
 [Record](releases/2026-12-23-parallel-android-check.ru.md).
 
+**24 December 01:45 UTC — IOS-APP-20261224: iPhone application 0.1.0 (3) with invitation activation and MESH, SOURCE_CHECKPOINT; unsigned Xcode build and simulator checks PASS, device NOT_RUN.**
+Employee request: a version of the application for iOS; continue the existing code or rewrite it. Decision: continue.
+The tunnel core of the laboratory candidate 0.0.1 (2) is kept (packet bridge, packet tunnel provider, interface
+scoping, unsigned CI); its shell is replaced by an application an owner can use: activation by invitation code or
+link through the Friends service, a device key created once in the Keychain, a MESH session that fetches and
+stores its own access data and dials with `carrier/desktopmesh` (the path of the Linux and Windows worker), stages
+and refusal reasons in Russian. iOS ends a tunnel whose start takes over 60 seconds while a MESH start may take 150,
+so after 20 seconds the tunnel is configured and reported started with nothing passing until the session is ready.
+The laboratory start from hand-made material is removed. HTTP/2 and HTTP/3 are not in this build and are not
+offered. Source `7e6217c0`, branch `claude/project-thread-pmlp0y`. Linux: 29 bridge tests three times with the race
+detector, the iOS module closure without sing, both Swift targets type-checked against stand-in Apple modules and
+the twelve isolated self-test groups against the real Go library PASS. macOS CI PASS on `aed5e93f` (run
+51480487512, image macos-15-arm64 20261215.0602.1, Xcode 16.4): 96 Go tests with the race detector including the
+Darwin-only socket binding test, unsigned iPhone and simulator builds, linked closure without sing, and all
+twelve self-test groups in the iOS 18.5 simulator with no session left open. The first attempt (run 51476743005)
+never started: GitHub had no macOS runner. NOT run anywhere: a signed build, an iPhone, the system VPN, the
+Friends service, a gateway, Telemost, extension memory. No server, catalog, public file or other client changed.
+[Report, checks, limits and what an installation needs](releases/2026-12-24-ios-app.ru.md) · [Build, signing and acceptance](../clients/ios/README.md).
+
 **23 December 23:50UTC — MESH-PRIVACY-20261223: the conference service can no longer read whose call it is, SOURCE + LOCAL STAND only.**
 The content of MESH was always inside TLS, but participants were called "Family …", tracks began with
 `fc-` and every packet opened with `FCB1` or `FRS1`. Now each participant is «Гость», the names of tracks

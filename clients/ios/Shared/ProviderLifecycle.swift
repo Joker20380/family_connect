@@ -35,8 +35,12 @@ final class ProviderLifecycle {
         }
     }
     private let queue = DispatchQueue(label: "family.mesh.provider")
+    private let grace: TimeInterval
     private var current: Run?
     private var settingsPending = false
+
+    /// `grace`: see `PacketBridge`.
+    init(grace: TimeInterval = 20) { self.grace = grace }
 
     func start(flow: PacketFlow, watcher: PathWatcher,
                makeNative: @escaping (String) throws -> NativeSession,
@@ -44,7 +48,7 @@ final class ProviderLifecycle {
                completion: @escaping (Error?) -> Void, failed: @escaping (Error) -> Void) {
         queue.async {
             guard self.current == nil && !self.settingsPending else {
-                watcher.stop(); completion(SafeFailure(message: "Previous provider/settings operation has not finished")); return
+                watcher.stop(); completion(SafeFailure(message: "Предыдущее подключение ещё завершается. Повторите через несколько секунд.")); return
             }
             let run = Run(watcher: watcher, completion: completion, failed: failed)
             self.current = run
@@ -60,7 +64,7 @@ final class ProviderLifecycle {
                     run.interface = interface
                     do {
                         let native = try makeNative(interface)
-                        let bridge = PacketBridge(native: native)
+                        let bridge = PacketBridge(native: native, grace: self.grace)
                         run.native = native; run.bridge = bridge
                         bridge.start(flow: flow, configure: { [weak self, weak run] reply in
                             guard let self = self, let run = run else { reply(BridgeFailure(code: -2)); return }
@@ -81,8 +85,9 @@ final class ProviderLifecycle {
                             self.queue.async {
                                 guard self.current === run && !run.closing else { return }
                                 if let error = error { self.close(run, error: error); return }
+                                // A session that is still starting continues behind the configured tunnel.
                                 let state = native.state
-                                guard state == 2 else { self.close(run, error: BridgeFailure(code: state < 0 ? state : -2)); return }
+                                guard state == 1 || state == 2 else { self.close(run, error: BridgeFailure(code: state < 0 ? state : -2)); return }
                                 let reply = run.startup; run.startup = nil; reply?(nil)
                             }
                         }, failed: { [weak self, weak run] error in
@@ -94,7 +99,7 @@ final class ProviderLifecycle {
             }
             self.queue.asyncAfter(deadline: .now() + 10) { [weak run] in
                 if let run = run, self.current === run && run.interface == nil {
-                    self.close(run, error: SafeFailure(message: "No eligible underlay path within 10 seconds"))
+                    self.close(run, error: BridgeFailure(code: -8))
                 }
             }
         }
@@ -122,5 +127,9 @@ final class ProviderLifecycle {
             run.stops.append(completion)
             self.close(run, error: nil)
         }
+    }
+    /// The status record of the running session, for the application.
+    func info(completion: @escaping (Data?) -> Void) {
+        queue.async { completion(self.current?.native?.info()) }
     }
 }

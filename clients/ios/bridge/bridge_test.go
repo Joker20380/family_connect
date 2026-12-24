@@ -250,3 +250,38 @@ func TestUnderlayRejectsNonPhysicalInterface(test *testing.T) {
 		}
 	}
 }
+
+func TestSlowStartIsAdmittedOnlyWhenReady(test *testing.T) {
+	bridge := New(Delayed(60*time.Millisecond, NewFixture().Attach))
+	defer bridge.Stop()
+	if state, failure := bridge.Status(); state != Starting || failure != 0 || bridge.CommitStart() != Invalid {
+		test.Fatal("a session that is still starting must not be admitted")
+	}
+	waitState(test, bridge, Ready)
+	if bridge.CommitStart() != OK || bridge.Report().Snapshot().Stage != "on" {
+		test.Fatal("ready session was not admitted")
+	}
+	if bridge.Write(dnsPacket(), 4) != OK {
+		test.Fatal("admitted session refused a packet")
+	}
+	if data, _, code := bridge.Read(time.Second); code != OK || len(data) != 40 || data[30]&0x80 == 0 {
+		test.Fatalf("no answer after a slow start: %d", code)
+	}
+}
+
+func TestSlowRefusalKeepsItsReason(test *testing.T) {
+	bridge := New(Delayed(30*time.Millisecond, Refusal))
+	defer bridge.Stop()
+	waitState(test, bridge, Failed)
+	if _, failure := bridge.Status(); failure != ReasonGatewayTimeout {
+		test.Fatalf("failure %d", failure)
+	}
+	if info := bridge.Report().Snapshot(); info.Reason != ReasonGatewayTimeout || info.Detail != "FIXTURE" || info.Stage != "failed" {
+		test.Fatalf("record %+v", info)
+	}
+	cancelled := New(Delayed(time.Minute, Refusal))
+	cancelled.Stop()
+	if state, failure := cancelled.Status(); state != Stopped || failure != 0 {
+		test.Fatalf("a cancelled slow start must end cleanly: %d %d", state, failure)
+	}
+}

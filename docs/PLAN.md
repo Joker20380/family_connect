@@ -9,6 +9,15 @@ on a phone with MESH stopped on one server; then a gateway that takes more than 
 in the shared room. Rollback is one revert, the servers are not involved.
 [Record](releases/2026-12-24-mesh-second-server.ru.md).
 
+**IOS-APP-20261224 — employee-requested iPhone application; SOURCE_CHECKPOINT, unsigned build and simulator PASS, device NOT_RUN.**
+Dependencies met: the accepted iOS packet bridge (PR 41), `carrier/desktopmesh`, the Friends wire format. Gate for
+the merge reached: `iOS MESH unsigned boundary` PASS on `aed5e93f`, run 51480487512 (both targets built, closure
+without sing, twelve self-test groups in the simulator). Remaining after the merge: the HTTP/2 and HTTP/3
+transport for iOS (next step of this task). Owner side: a paid Apple Developer team, development signing on the owner's Mac, the first
+signed-iPhone acceptance and a memory measurement of the extension; distribution beyond registered devices is a
+separate decision. Rollback is one revert; only `clients/ios`, its test and documentation change.
+[Record](releases/2026-12-24-ios-app.ru.md).
+
 **PARALLEL-ANDROID-CHECK-20261223 — employee-requested; the Android check on six emulators at the same time; CI only.**
 Gate: one complete `Client builds` with all six emulators and `android-release` PASS. Remaining after the
 merge: nothing for users. Rollback is one revert. Since 24 December the failover check also prints short names of
