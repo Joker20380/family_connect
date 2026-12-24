@@ -81,9 +81,16 @@ final class SecureStore {
         return try SecureStore(group: group, service: service)
     }
     private func query(_ item: StoredItem) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
-         kSecAttrAccessGroup as String: group, kSecAttrSynchronizable as String: false,
-         kSecAttrAccount as String: item.rawValue]
+        let selection: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
+                                        kSecAttrAccessGroup as String: group, kSecAttrSynchronizable as String: false,
+                                        kSecAttrAccount as String: item.rawValue]
+        #if os(macOS)
+        // A Mac has two keychains. Only this one knows access groups, which is how the
+        // application and its packet tunnel share an item, and never asks the owner.
+        return selection.merging([kSecUseDataProtectionKeychain as String: true]) { _, added in added }
+        #else
+        return selection
+        #endif
     }
     private func check(_ status: OSStatus) throws {
         if status == errSecSuccess { return }
@@ -163,6 +170,14 @@ struct TunnelPlan: Equatable {
 
 /// Builds the start request of a product session from what is stored.
 enum SessionRequest {
+    /// The start mode of a product session: 3 on the iPhone, 6 on a Mac, where the
+    /// library allows more connections at a time and sets no memory limit.
+    #if os(macOS)
+    static let productMode: Int32 = 6
+    #else
+    static let productMode: Int32 = 3
+    #endif
+
     static func make(plan: TunnelPlan, interface: String, store: SecureStore, version: String, build: Int64, attempt: Int64) throws -> Data {
         guard let identity = try store.read(.identity) else { throw BridgeFailure(code: -12) }
         var request: [String: Any] = ["transport": plan.mode, "interface": interface, "identity": identity.base64EncodedString(),

@@ -13,7 +13,14 @@ import (
 // again here, in the process that uses it. A start over HTTP/3 that gets nothing
 // through goes on over HTTP/2 when the application also passed that record, as the
 // other clients do. It never retries; the application decides what happens next.
-func HTTP(start Start, report *Report) Opener { return httpOpener(start, report, liveHTTP()) }
+//
+// A session on a computer has more streams and no guard of the memory: see desktopHTTP.
+func HTTP(start Start, report *Report) Opener {
+	if start.Desktop {
+		return httpOpener(start, report, desktopHTTP())
+	}
+	return httpOpener(start, report, liveHTTP())
+}
 
 func httpOpener(start Start, report *Report, environment httpEnvironment) Opener {
 	return func(ctx context.Context) (*wholedevice.Session, error) {

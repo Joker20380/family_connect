@@ -1,0 +1,40 @@
+name: macOS app unsigned boundary
+on:
+  push:
+    branches: [main]
+    paths: ['clients/macos/**', 'clients/ios/**', 'clients/assets/macos-door.png', 'tests/test_macos_project.py', 'carrier/**', 'pilot/android-restricted/packet/**', 'pilot/android-restricted/go.*', 'pilot/android-restricted/xray-packet-boundary.patch', '.github/workflows/macos-app.yml']
+  pull_request:
+    paths: ['clients/macos/**', 'clients/ios/**', 'clients/assets/macos-door.png', 'tests/test_macos_project.py', 'carrier/**', 'pilot/android-restricted/packet/**', 'pilot/android-restricted/go.*', 'pilot/android-restricted/xray-packet-boundary.patch', '.github/workflows/macos-app.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unsigned:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.26.1'
+          cache-dependency-path: clients/ios/go.sum
+      - name: Public-source safety gate
+        run: python3 scripts/check_public_sources.py
+      - name: Unsigned application for both kinds of Mac, linked closure, isolated checks in the built binary, screens (not a VPN)
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u clients/macos/build.py --out "$RUNNER_TEMP/macos-app" 2>&1 | tee "$RUNNER_TEMP/macos-build.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: macos-app-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/macos-app
+            ${{ runner.temp }}/macos-build.log
+          if-no-files-found: error
+          retention-days: 30

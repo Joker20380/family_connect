@@ -72,7 +72,8 @@ import (
 
 // A packet tunnel extension is ended by the system when it uses too much memory. The
 // soft limit makes the collector work harder before that happens; it is set by the
-// first product session, so the application process keeps the default.
+// first product session, so the application process keeps the default. A session on
+// a computer (mode 6) sets none: macOS has no such limit.
 const sessionMemoryLimit = 36 << 20
 
 var tune sync.Once
@@ -103,7 +104,10 @@ func systemResolvers() string {
 	return C.GoString(&text[0])
 }
 
-func productStart(raw []byte) (bridge.Opener, *bridge.Report) {
+// productStart reads the start request of a product session. On a computer the HTTP
+// modes get more streams and no guard of the memory, and the MESH access service is
+// told that the application runs on macOS.
+func productStart(raw []byte, desktop bool) (bridge.Opener, *bridge.Report) {
 	var start bridge.Start
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
@@ -112,6 +116,7 @@ func productStart(raw []byte) (bridge.Opener, *bridge.Report) {
 		return nil, nil
 	}
 	start.Resolver = bridge.Resolver(systemResolvers())
+	start.Desktop = desktop
 	report := bridge.NewReport(start.Transport)
 	switch start.Transport {
 	case "mesh":
@@ -156,14 +161,16 @@ func fc_ios_start(config unsafe.Pointer, size C.int32_t, mode C.int32_t) C.uint6
 		open = bridge.Delayed(fixtureDelay, bridge.NewFixture().Attach)
 	case 5:
 		open = bridge.Delayed(fixtureDelay, bridge.Refusal)
-	case 3:
+	case 3, 6:
 		raw := C.GoBytes(config, C.int(size))
-		open, report = productStart(raw)
+		open, report = productStart(raw, mode == 6)
 		clear(raw)
 		if open == nil {
 			return 0
 		}
-		tune.Do(func() { debug.SetMemoryLimit(sessionMemoryLimit) })
+		if mode == 3 {
+			tune.Do(func() { debug.SetMemoryLimit(sessionMemoryLimit) })
+		}
 	default:
 		return 0
 	}

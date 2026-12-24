@@ -8,10 +8,34 @@ from pathlib import Path
 # The version the owner sees and the build number the MESH access service is told.
 VERSION = '0.2.0'
 BUILD = '4'
+# The same for the application for Mac, which is built from the same sources.
+MAC_VERSION = '0.1.0'
+MAC_BUILD = '1'
+MAC_MINIMUM = '13.0'
+MAC_ARCHITECTURES = ('arm64', 'x86_64')
+
+SHARED = ('PacketBridge.swift', 'SecureStore.swift', 'ProviderLifecycle.swift')
+APPLICATION = ('AppModel.swift', 'Control.swift', 'Texts.swift', 'SelfTests.swift', 'DevelopmentTests.swift', 'ProductTests.swift')
+
+
+def swift_sources(root: Path, platform='ios'):
+    """The Swift sources of both targets: shared, application only, packet tunnel only.
+
+    `root` is clients/ios. A Mac has its own entry point and screens, in clients/macos,
+    and everything else in common with the iPhone."""
+    if platform not in ('ios', 'macos'):
+        raise ValueError('Unknown platform')
+    screens = root.parent / 'macos/App/FamilyConnectMac.swift' if platform == 'macos' else root / 'App/FamilyConnectApp.swift'
+    return ([root / 'Shared' / name for name in SHARED], [screens] + [root / 'App' / name for name in APPLICATION],
+            [root / 'Extension/PacketTunnelProvider.swift'])
 
 
 def generate(root: Path, output: Path, native: Path, notices: Path, *,
-             bundle='org.familyconnect.mesh.lab', team=None, app_profile=None, tunnel_profile=None):
+             bundle='org.familyconnect.mesh.lab', team=None, app_profile=None, tunnel_profile=None, platform='ios', icon=None):
+    mac = platform == 'macos'
+    shared_paths, app_paths, extension_paths = swift_sources(root, platform)
+    if icon is not None and not mac:
+        raise ValueError('Only the application for Mac takes an icon file')
     if not re.fullmatch(r'[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+){2,}', bundle) or bundle.startswith('com.apple.'):
         raise ValueError('Invalid app-specific bundle identifier')
     if team is not None and not re.fullmatch(r'[A-Z0-9]{10}', team):
@@ -41,37 +65,57 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
     def buildfile(name, reference_id, **fields):
         return add(name, 'PBXBuildFile', fileRef=reference_id, **fields)
 
-    shared = [reference(root / 'Shared' / name) for name in ('PacketBridge.swift', 'SecureStore.swift', 'ProviderLifecycle.swift')]
-    app_files = [reference(root / 'App' / name) for name in ('FamilyConnectApp.swift', 'AppModel.swift', 'Control.swift', 'Texts.swift',
-                                                           'SelfTests.swift', 'DevelopmentTests.swift', 'ProductTests.swift')]
-    extension_files = [reference(root / 'Extension/PacketTunnelProvider.swift')]
+    shared = [reference(path) for path in shared_paths]
+    app_files = [reference(path) for path in app_paths]
+    extension_files = [reference(path) for path in extension_paths]
     resource = reference(notices, 'folder')
+    picture = reference(icon, 'image.icns') if icon is not None else None
     products = [reference('FamilyConnect.app', 'wrapper.application', 'BUILT_PRODUCTS_DIR'),
                 reference('MeshPacketTunnel.appex', 'wrapper.app-extension', 'BUILT_PRODUCTS_DIR')]
     product_group = add('products', 'PBXGroup', children=products, sourceTree='<group>', name='Products')
-    group = add('root', 'PBXGroup', children=shared+app_files+extension_files+[resource, product_group], sourceTree='<group>')
+    group = add('root', 'PBXGroup', children=shared+app_files+extension_files+[resource]+([picture] if picture else [])+[product_group],
+                sourceTree='<group>')
     targets = []
     for index, name in enumerate(('MeshPacketTunnel', 'FamilyConnect')):
         is_extension = index == 0
         files = extension_files if is_extension else app_files
         sources = add(name+'sources', 'PBXSourcesBuildPhase', buildActionMask=2147483647,
                       files=[buildfile(name+item, item) for item in shared+files], runOnlyForDeploymentPostprocessing=0)
+        pictures = [buildfile(name+'icon', picture)] if picture and not is_extension else []
         resources = add(name+'resources', 'PBXResourcesBuildPhase', buildActionMask=2147483647,
-                        files=[buildfile(name+'notices', resource)], runOnlyForDeploymentPostprocessing=0)
+                        files=[buildfile(name+'notices', resource)]+pictures, runOnlyForDeploymentPostprocessing=0)
         info = dict(CFBundleIdentifier='$(PRODUCT_BUNDLE_IDENTIFIER)', CFBundleName=name,
                     CFBundleExecutable='$(EXECUTABLE_NAME)', CFBundlePackageType='XPC!' if is_extension else 'APPL',
-                    CFBundleShortVersionString=VERSION, CFBundleVersion=BUILD, CFBundleDevelopmentRegion='ru',
+                    CFBundleShortVersionString=MAC_VERSION if mac else VERSION, CFBundleVersion=MAC_BUILD if mac else BUILD,
+                    CFBundleDevelopmentRegion='ru',
                     FCKeychainGroup=group_name, FCMaterialService=service, FCTunnelBundleID=bundle+'.tunnel')
+        if mac:
+            info.update(CFBundleInfoDictionaryVersion='6.0', LSMinimumSystemVersion=MAC_MINIMUM)
         if is_extension:
             info['NSExtension'] = dict(NSExtensionPointIdentifier='com.apple.networkextension.packet-tunnel',
                                       NSExtensionPrincipalClass='$(PRODUCT_MODULE_NAME).PacketTunnelProvider')
+        elif mac:
+            info.update(CFBundleDisplayName='Family Connect', NSPrincipalClass='NSApplication', NSHighResolutionCapable=True,
+                        LSApplicationCategoryType='public.app-category.utilities')
+            if pictures:
+                info['CFBundleIconFile'] = Path(icon).stem
         else:
             info.update(UILaunchScreen={}, LSRequiresIPhoneOS=True, CFBundleDisplayName='Family Connect')
         plist = output / (name+'.plist')
         plist.write_bytes(plistlib.dumps(info))
         entitlements = output / (name+'.entitlements')
-        entitlements.write_bytes(plistlib.dumps({'com.apple.developer.networking.networkextension': ['packet-tunnel-provider'],
-                                               'keychain-access-groups': [group_name]}))
+        granted = {'com.apple.developer.networking.networkextension': ['packet-tunnel-provider'],
+                   'keychain-access-groups': [group_name]}
+        if mac:
+            # On a Mac an application extension is loaded only when it is sandboxed, and the
+            # application shares the Keychain group with it from a sandbox of its own. Both
+            # connect out; the application also reads the activation file the owner picks.
+            granted.update({'com.apple.security.app-sandbox': True, 'com.apple.security.network.client': True})
+            if is_extension:
+                granted['com.apple.security.network.server'] = True
+            else:
+                granted['com.apple.security.files.user-selected.read-only'] = True
+        entitlements.write_bytes(plistlib.dumps(granted))
         settings = dict(PRODUCT_NAME=name, PRODUCT_BUNDLE_IDENTIFIER=bundle+('.tunnel' if is_extension else ''),
                         INFOPLIST_FILE=str(plist), CODE_SIGN_ENTITLEMENTS=str(entitlements), SWIFT_VERSION='5.0',
                         IPHONEOS_DEPLOYMENT_TARGET='16.0', TARGETED_DEVICE_FAMILY='1,2',
@@ -82,10 +126,17 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
                         CODE_SIGNING_ALLOWED='NO', ENABLE_BITCODE='NO',
                         APPLICATION_EXTENSION_API_ONLY='YES' if is_extension else 'NO',
                         SKIP_INSTALL='YES' if is_extension else 'NO')
+        if mac:
+            # One binary for both kinds of Mac, and one link map for each architecture.
+            del settings['IPHONEOS_DEPLOYMENT_TARGET'], settings['TARGETED_DEVICE_FAMILY'], settings['ENABLE_BITCODE']
+            settings.update(SDKROOT='macosx', MACOSX_DEPLOYMENT_TARGET=MAC_MINIMUM, ARCHS=' '.join(MAC_ARCHITECTURES),
+                            ONLY_ACTIVE_ARCH='NO', LD_MAP_FILE_PATH=str(output / (name+'-$(CURRENT_ARCH).map')))
         if team:
             settings.update(DEVELOPMENT_TEAM=team, CODE_SIGNING_ALLOWED='YES', CODE_SIGN_STYLE='Manual',
                             CODE_SIGN_IDENTITY='Apple Development',
                             PROVISIONING_PROFILE_SPECIFIER=tunnel_profile if is_extension else app_profile)
+            if mac:
+                settings['ENABLE_HARDENED_RUNTIME'] = 'YES'
         config = add(name+'release', 'XCBuildConfiguration', name='Release', buildSettings=settings)
         configs = add(name+'configs', 'XCConfigurationList', buildConfigurations=[config], defaultConfigurationName='Release', defaultConfigurationIsVisible=0)
         phases = [sources, resources]

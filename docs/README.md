@@ -2,6 +2,8 @@
 
 [MESH и «Авто» · что установить на шлюзы и в приложение, в каком порядке, как проверить и как вернуть; всё это ждёт в `main`](operators/mesh-rollout.ru.md).
 
+[Mac 0.1.0 · кандидат в исходниках, не выпущен: приложение iPhone как системный VPN для Mac, с MESH, HTTP/2 и HTTP/3; собрано и проверено на macOS в CI, на Mac не ставилось, для установки нужна платная учётная запись Apple Developer](releases/2026-12-24-macos-app.ru.md) · [сборка, подпись и отличия от iPhone](../clients/macos/README.md).
+
 [iPhone 0.2.0 · кандидат в исходниках, не выпущен: к MESH добавлены HTTP/2 и HTTP/3; проверено на Linux и macOS (симулятор), в том числе против настоящего сервера Xray, на iPhone и через шлюз семьи не запускалось](releases/2026-12-24-ios-http.ru.md) · [0.1.0: приложение с активацией по приглашению и MESH](releases/2026-12-24-ios-app.ru.md) · [сборка, подпись и приёмка](../clients/ios/README.md).
 
 [Windows 0.2.17 · кандидат в исходниках, не выпущен: HTTP/2, HTTP/3 и MESH в клиенте; проверено в Windows CI, настоящий шлюз и настоящий компьютер ещё впереди](releases/2026-12-23-windows-http-mesh.ru.md) · [MESH в Windows](windows-mesh.ru.md).

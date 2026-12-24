@@ -76,6 +76,20 @@ on a phone with MESH stopped on one server; then a gateway that takes more than 
 in the shared room. Rollback is one revert, the servers are not involved.
 [Record](releases/2026-12-24-mesh-second-server.ru.md).
 
+**MACOS-APP-20261224 — employee-requested application for Mac; SOURCE_CHECKPOINT, Mac NOT_RUN.**
+Dependencies met: the iPhone application 0.2.0 (IOS-APP-20261224), whose sources it shares. 0.1.0 (1) with
+invitation activation, MESH, HTTP/2 and HTTP/3 as the system's VPN; gate reached:
+`macOS app unsigned boundary` PASS on `ab1abb6f`, run 51613646755 (both targets through the Swift compiler, Go tests
+on macOS, unsigned build for Apple silicon and Intel, self-tests inside the built application in both halves, screens
+drawn) and `iOS MESH unsigned boundary` PASS on the same commit, run 51613646409.
+Remaining, owner side: a paid Apple Developer team (the one the iPhone needs), development signing on a registered
+Mac with `clients/macos/development.py`, which has never been run, and the first acceptance on a Mac: the permission
+prompt, each mode against a gateway of the family, sleep and wake, Wi-Fi to cable, the sandbox of both bundles.
+Open decision: how it reaches other Macs. The Mac App Store and TestFlight take this packaging; a download from a
+page needs the tunnel as a system extension and a new place for the device key. Not planned here: AWG and TCP, a menu
+bar icon, updates. Rollback is one revert; `clients/macos`, its workflow, test and documentation are new, and the
+shared sources change nothing for the iPhone. [Record](releases/2026-12-24-macos-app.ru.md).
+
 **IOS-APP-20261224 — employee-requested iPhone application; SOURCE_CHECKPOINT, device NOT_RUN.**
 Step 1, merged (PR 60): 0.1.0 (3) with invitation activation and MESH; `iOS MESH unsigned boundary` PASS on
 `aed5e93f`, run 51480487512. [Record](releases/2026-12-24-ios-app.ru.md).

@@ -8,10 +8,19 @@ protocol PathWatcher: AnyObject {
 
 final class SystemPathWatcher: PathWatcher {
     private let monitor = NWPathMonitor()
+    /// The networks a session may run on: Wi-Fi and mobile data on the iPhone, Wi-Fi
+    /// and the cable on a Mac.
+    static func physical(_ type: NWInterface.InterfaceType) -> Bool {
+        #if os(macOS)
+        return type == .wifi || type == .wiredEthernet
+        #else
+        return type == .wifi || type == .cellular
+        #endif
+    }
     func start(_ update: @escaping (String?) -> Void) {
         monitor.pathUpdateHandler = { path in
             let interface = path.availableInterfaces.first {
-                ($0.type == .wifi || $0.type == .cellular) && path.usesInterfaceType($0.type)
+                SystemPathWatcher.physical($0.type) && path.usesInterfaceType($0.type)
             }
             update(path.status == .satisfied ? interface?.name : nil)
         }
