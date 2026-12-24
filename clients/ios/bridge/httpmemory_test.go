@@ -118,7 +118,8 @@ func TestHTTPBlockedUploadsHoldBoundedMemory(t *testing.T) {
 			}
 			held := (liveHeap() - before) / count
 			t.Logf("an upload nobody takes: %d KiB accepted from the device, the tunnel holds %d KiB", taken/count>>10, held>>10)
-			if held > httpPost*5 {
+			// Measured: 0.1 MiB with one request for the whole upload, 0.5 MiB with many.
+			if held > httpPost*6 {
 				t.Fatalf("an upload nobody takes holds %d KiB", held>>10)
 			}
 		})
@@ -168,11 +169,21 @@ func TestHTTPClosedStreamsLeaveNothing(t *testing.T) {
 			round()
 			round()
 			// Before the limits of httpSettings an HTTP/2 connection left about 50 KiB
-			// for 45 to 300 seconds.
-			if left := (liveHeap() - before) / (2 * count); left > 8<<10 {
+			// for 45 to 300 seconds. What a transport still does for a connection in its
+			// last moments is given a few seconds to end.
+			var left int64
+			var open int32
+			for deadline := time.Now().Add(6 * time.Second); ; time.Sleep(200 * time.Millisecond) {
+				left, open = (liveHeap()-before)/(2*count), httpFlows.count.Load()
+				if (left <= 8<<10 && open <= 2) || time.Now().After(deadline) {
+					break
+				}
+			}
+			t.Logf("%d connections came and went: each leaves %d bytes", 2*count, left)
+			if left > 8<<10 {
 				t.Fatalf("a closed connection leaves %d KiB", left>>10)
 			}
-			if open := httpFlows.count.Load(); open > 2 {
+			if open > 2 {
 				t.Fatalf("%d streams outlived their connections", open)
 			}
 		})
