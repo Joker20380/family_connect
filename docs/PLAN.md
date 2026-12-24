@@ -96,6 +96,10 @@ merge: nothing for users. Rollback is one revert. Since 24 December the failover
 tests, which takes about twenty minutes less (CI-SHORT-NAMES-20261224).
 [Record](releases/2026-12-23-parallel-android-check.ru.md).
 
+**REL-WINDOWS0218-20261224 — owner-selected; PUBLIC, catalog 14.** New MESH engine for Windows.
+Remaining: the tester's speed on 0.2.18 against AWG or TCP; the gateway update, then P0 against P1; the same engine for Linux.
+[Record](releases/2026-12-24-windows0218-mesh-engine.ru.md).
+
 **WIN-HTTP-MESH-20261223 — employee-selected Windows HTTP/2, HTTP/3 and MESH; PUBLIC 24 December, catalog 13.**
 Dependencies met: accepted native sources and their Windows worker build, pinned Xray and Wintun, the existing
 broker and DPAPI boundary. Gate reached: Windows CI on exact source `ffd5cb06` as listed in the record; no
@@ -119,9 +123,13 @@ Gate: forward resume accepted, notifications complete: PASS. Each laptop reboot 
 `ha02-forward-20261224-boot02`. Open, not selected: stopped capture with empty markers, marker growth, mailbox TasksMax.
 [Record](releases/2026-12-23-owner-support-boot-resume.md).
 
-**OWNER-SUCCESSOR-20261224 — INSTALLED, deadline 25 December 14:29:59UTC.** Gate PASS on both NLs. Remaining: observe a
-scheduled renewal; another finite successor before the deadline or the owner's permanent custody decision; AWG/TCP
-returning by themselves after a paid-watch stall, and its cause with the hosting provider. [Record](releases/2026-12-24-owner-successor-3.md).
+**TRANSPORT-SELF-RECOVERY-20261224 — INSTALLED on NL1 and NL2 (never on RU) 24 December 15:10UTC.** Remaining: a healthy day
+of observation and the first real failure. Alerts to a phone are a separate optional step.
+[Guide](operators/vpn-recovery-and-monitoring.ru.md).
+
+**OWNER-SUCCESSOR-20261224 — INSTALLED, deadline 25 December 14:29:59UTC.** Gate PASS on both NLs. Scheduled renewal PASS
+15:09UTC. Remaining: another finite successor before the deadline or the owner's permanent custody decision; the
+cause of the paid-watch stall with the hosting provider. [Record](releases/2026-12-24-owner-successor-3.md).
 
 **OWNER-SUCCESSOR-20261223-2 — owner-selected continuity; INSTALLED, deadline24December20:09:59UTC.**
 Gate: configuration, AWG and TCP on both NLs and MESH NL1 PASS; MESH NL2 first check FAILED and is

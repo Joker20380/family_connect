@@ -40,8 +40,10 @@ not start a unit that was stopped by its dependency. While they were down the se
 MESH bootstrap kept running. The recovery was the existing script of 22 December: files and units equal to the
 accepted ones, 12s watchdog, paid dependency and denial checks unchanged.
 
-**Open:** AWG and TCP should return by themselves after such a stall without weakening the paid check, and the cause
-has to be raised with the hosting provider.
+**Follow-up, 15:10 UTC:** `deploy/friends/recovery` from source `207ffa4b` is installed on NL1 and NL2 with the owner's
+approval. It starts the three units in the same order after such a stall; the paid check is not weakened. Rollback:
+`systemctl disable --now family-connect-transport-recovery.timer`. Evidence:
+`/mnt/data/family-connect-work/transport-self-recovery-20261224/`. **Open:** the cause, with the hosting provider.
 
 ## Checks after the recovery
 
@@ -53,7 +55,8 @@ has to be raised with the hosting provider.
 | MESH: auth, HTTPS, DNS, expected egress | 4/4, 3/3, PASS | 4/4, 3/3, PASS |
 
 Peers 70/17 unchanged. OWNER PID 1379623, zero restarts. These are test-client checks from the laptop, not a phone
-or Russian-network result. The first scheduled renewal through the new route is not observed yet.
+or Russian-network result. The first scheduled renewal through the new route,
+`scheduled-1798124877-b53c642389e335a8`, passed at 15:09 UTC: strict current proof, CRL 27667, certificate until 19:08:37 UTC.
 
 ## Recovery
 

@@ -1,4 +1,4 @@
-"""Stage and verify the complete accepted native closure, not the current frontend."""
+"""Stage and verify the complete accepted native closure of one platform, not the current frontend."""
 import argparse
 import hashlib
 import io
@@ -13,6 +13,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def inventory_digest(inventory):
     return hashlib.sha256(json.dumps(inventory, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def windows_reference():
+    policy = json.loads((ROOT / 'packaging/windows/native-reference.json').read_text())
+    if policy['schema'] != 1:
+        raise ValueError('Unsupported Windows native reference')
+    return policy
 
 
 def reference():
@@ -31,9 +38,9 @@ def load_helper(root, name):
     return module
 
 
-def verify(root):
+def verify(root, policy=None):
     root = root.resolve()
-    policy = reference()
+    policy = policy or reference()
     closure = {}
     for path in sorted(root.rglob('*')):
         if path.is_symlink() or not (path.is_file() or path.is_dir()):
@@ -51,8 +58,8 @@ def verify(root):
     return inventory
 
 
-def stage(destination, repository=ROOT):
-    policy = reference()
+def stage(destination, repository=ROOT, policy=None):
+    policy = policy or reference()
     if destination.exists():
         raise ValueError('Use a fresh native source directory')
     archive = subprocess.run(['git', '-C', str(repository), 'archive', policy['commit'], '--', *policy['paths']],
@@ -65,7 +72,7 @@ def stage(destination, repository=ROOT):
                     not (member.isfile() or member.isdir())):
                 raise ValueError('Unsafe native source archive')
         source.extractall(destination, filter='data')
-    verify(destination)
+    verify(destination, policy)
     return dict(native_source_commit=policy['commit'], closure_sha256=policy['closure_sha256'],
                 native_source_digest=policy['native_source_digest'])
 
@@ -73,8 +80,10 @@ def stage(destination, repository=ROOT):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--platform', choices=('linux', 'windows'), default='linux')
     args = parser.parse_args()
-    print(json.dumps(stage(args.out.resolve()), indent=2))
+    policy = windows_reference() if args.platform == 'windows' else reference()
+    print(json.dumps(stage(args.out.resolve(), policy=policy), indent=2))
 
 
 if __name__ == '__main__':

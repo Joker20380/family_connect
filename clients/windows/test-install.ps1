@@ -81,7 +81,7 @@ try {
             $mesh="$env:ProgramFiles/Family Connect/mesh"
             if(Test-Path $mesh){
                 $meshManifest=Get-Content "$mesh/build.json" -Raw | ConvertFrom-Json -AsHashtable
-                $meshReference=Get-Content "$PSScriptRoot/../../packaging/linux/native-reference.json" -Raw | ConvertFrom-Json
+                $meshReference=Get-Content "$PSScriptRoot/../../packaging/windows/native-reference.json" -Raw | ConvertFrom-Json
                 if($meshManifest.os -ne 'windows' -or $meshManifest.source_digest -ne $meshReference.native_source_digest){throw 'Installed MESH worker is not built from the accepted sources'}
                 if((Get-FileHash "$mesh/fc-mesh.exe" -Algorithm SHA256).Hash.ToLower() -ne $meshManifest.files['fc-mesh.exe'].sha256){throw 'Installed MESH worker mismatch'}
                 if((Get-FileHash "$mesh/wintun.dll" -Algorithm SHA256).Hash.ToLower() -ne 'e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce'){throw 'Installed MESH driver mismatch'}

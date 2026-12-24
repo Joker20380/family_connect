@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "commit": "530ee0e585e7bbbb2eb27e7cad3941f5b7718062",
+  "paths": [
+    "carrier",
+    "clients/mesh",
+    "scripts/build_desktop_mesh.py",
+    "scripts/verify_desktop_reference.py",
+    "clients/shared/android106-reference.json",
+    "clients/shared/android106-chat.json",
+    "clients/shared/desktop-readiness106.json",
+    "clients/android/app/src/main/assets/rns-relay.json",
+    "clients/rns/fc_rns_transport.py"
+  ],
+  "closure_sha256": "c79d8a6380e06f33b8f6a634a4833c0bc66ec7e755e17ce1cb2c373c0957b31d",
+  "native_source_digest": "dd5b332860f1b3a224c0364a295445bdd31b12912752ce05e915b39f3c1ccb09"
+}
