@@ -381,8 +381,8 @@ func (s *Session) sendSetSlots() {
 	if s.mode == ModePackets {
 		key = s.slotsKey.Add(1)
 	}
-	slots := make([]map[string]int, 0, 8)
-	for range 8 {
+	slots := make([]map[string]int, 0, VideoSlots)
+	for range VideoSlots {
 		slots = append(slots, map[string]int{"width": 1280, "height": 720})
 	}
 	_ = s.writeJSON(map[string]any{

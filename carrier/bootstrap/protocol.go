@@ -278,7 +278,7 @@ func OpenServerObserved(ctx context.Context, endpoint familysession.PacketEndpoi
 
 func Recover(ctx context.Context, directory Directory, raw []byte, event func(string), networks ...*underlay.Network) (roombroker.Descriptor, error) {
 	connect := func(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
-		config := telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Bilingual: true, Mode: telemost.ModeVP8, MaxVideoTracks: 4}
+		config := telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Bilingual: true, Mode: telemost.ModeVP8, MaxVideoTracks: telemost.VideoSlots}
 		if len(networks) > 0 {
 			config.Underlay = networks[0]
 		}

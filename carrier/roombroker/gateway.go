@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"net/netip"
+	"time"
 
 	"github.com/Joker20380/family_connect/carrier/familysession"
 	"github.com/Joker20380/family_connect/carrier/reliablestream"
@@ -78,7 +79,9 @@ func (starter PacketGateway) Start(lifetime, ready context.Context, room Room, i
 	if err != nil {
 		return nil, err
 	}
-	session, err := starter.Connect(lifetime, ready, room)
+	// The carrier outlives the order to end by the moment that it takes to tell
+	// the device. Close ends it.
+	session, err := starter.Connect(context.WithoutCancel(lifetime), ready, room)
 	if err != nil || session == nil {
 		clear(raw)
 		if session != nil {
@@ -210,6 +213,9 @@ func bindGateway(ctx context.Context, secured *familysession.Session, id string,
 	}
 	return nil
 }
+
+// HeardAt is when the last message of the device arrived.
+func (gateway *telemostGateway) HeardAt() time.Time { return gateway.session.Stats().HeardAt }
 
 func (gateway *telemostGateway) Close() error {
 	clear(gateway.credentials)

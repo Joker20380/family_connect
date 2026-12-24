@@ -148,23 +148,27 @@ func TestOwnershipPendingSetupAndPreAcquisitionFailure(test *testing.T) {
 	if err != nil {
 		test.Fatal(err)
 	}
-	if _, err := broker.ChallengeAfterCleanup(ctx, allow); err != Code("device_busy") {
-		test.Fatal("pending setup should not wait", err)
-	}
 	if _, err := broker.ChallengeAfterCleanup(ctx, deny); err != Code("unauthorized") {
 		test.Fatal(err)
 	}
 	if _, err := broker.Challenge(ctx, allow); err != Code("device_busy") {
 		test.Fatal("unacquired error released owner")
 	}
-	if err := broker.Cancel(ctx, identifier, allow); err != nil {
+	fresh, err := broker.ChallengeAfterCleanup(ctx, allow)
+	if err != nil || fresh == identifier {
+		test.Fatal("unfinished setup should not be waited for", err)
+	}
+	event := observedEvent(test, broker, "release", "")
+	if tag, _ := sessiontrace.Tag(identifier); event.Generation != tag || event.Reason != "monitor_unstarted" || event.Present || event.Started {
+		test.Fatal(event)
+	}
+	if err := broker.Cancel(ctx, identifier, allow); err != Code("stale_or_unbound_setup") {
+		test.Fatal("superseded setup is still there", err)
+	}
+	if err := broker.Cancel(ctx, fresh, allow); err != nil {
 		test.Fatal(err)
 	}
 	waitEmpty(test, broker)
-	event := observedEvent(test, broker, "release", "")
-	if event.Reason != "monitor_unstarted" || event.Present || event.Started {
-		test.Fatal(event)
-	}
 }
 
 func TestOwnershipCaptureBoundAndSnapshotIsolation(test *testing.T) {

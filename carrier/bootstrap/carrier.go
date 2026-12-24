@@ -5,12 +5,14 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"maps"
 	"sync"
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/familysession"
 	"github.com/Joker20380/family_connect/carrier/roombroker"
 	"github.com/Joker20380/family_connect/carrier/startupdiag"
+	"github.com/Joker20380/family_connect/carrier/telemost"
 )
 
 const envelopeSize = 69
@@ -18,6 +20,11 @@ const packetLimit = 33000
 const ExchangeTimeout = 120 * time.Second
 const ConnectTimeout = 45 * time.Second
 const AdmissionTimeout = 30 * time.Second
+
+// MaxExchanges is how many devices a gateway introduces to their rooms at once,
+// as many as it can hear in the shared one. The others keep asking and take the
+// next free place.
+const MaxExchanges = telemost.VideoSlots
 
 // A gateway tells the shared room every gatewayPresence that it understands
 // sealed messages. A device that sees video of others but hears no such word
@@ -125,6 +132,24 @@ type lease struct {
 }
 
 func (session *lease) Close() error { session.once.Do(func() { close(session.done) }); return nil }
+
+func (session *lease) over() bool {
+	select {
+	case <-session.finished:
+		return true
+	default:
+		return false
+	}
+}
+
+// accept tells a device that its lease is there, again if it did not hear it.
+func (session *lease) accept(ctx context.Context) error {
+	session.lastAccept = time.Now()
+	session.sendMu.Lock()
+	defer session.sendMu.Unlock()
+	return sendPacket(ctx, session.carrier, packet{kind: 'A', client: session.client, server: session.server}, session.sealed)
+}
+
 func (session *lease) SendContext(ctx context.Context, data []byte) error {
 	if len(data) == 0 || len(data) > packetLimit {
 		return roombroker.Code("packet_rejected")
@@ -300,11 +325,13 @@ func OpenPacketExchange(ctx context.Context, carrier familysession.PacketEndpoin
 	return connection, nil
 }
 
+// ServeCarrier runs an exchange for every device that asks in the shared room,
+// at most MaxExchanges at a time. A device that vanishes holds its own place only.
 func ServeCarrier(ctx context.Context, carrier familysession.PacketEndpoint, exchange func(context.Context, familysession.PacketEndpoint)) error {
 	ctx, cancel := context.WithCancel(ctx)
 	var workers sync.WaitGroup
 	var sendMu sync.Mutex
-	var current *lease
+	leases := map[[32]byte]*lease{}
 	defer func() { cancel(); carrier.Close(); workers.Wait() }()
 	stop := context.AfterFunc(ctx, func() { carrier.Close() })
 	defer stop()
@@ -320,47 +347,36 @@ func ServeCarrier(ctx context.Context, carrier familysession.PacketEndpoint, exc
 		if !ok {
 			continue
 		}
-		if current != nil {
-			select {
-			case <-current.finished:
-				current = nil
-			default:
-			}
-		}
-		if message.kind == 'O' && current == nil {
-			current = &lease{carrier: carrier, client: message.client, incoming: make(chan []byte, 16), done: make(chan struct{}), finished: make(chan struct{}), sendMu: &sendMu, serverSide: true, sealed: sealed}
-			if _, err := rand.Read(current.server[:]); err != nil {
+		maps.DeleteFunc(leases, func(_ [32]byte, session *lease) bool { return session.over() })
+		session := leases[message.client]
+		switch {
+		case message.kind == 'O' && session == nil && len(leases) < MaxExchanges:
+			session = &lease{carrier: carrier, client: message.client, incoming: make(chan []byte, 16), done: make(chan struct{}), finished: make(chan struct{}), sendMu: &sendMu, serverSide: true, sealed: sealed}
+			if _, err := rand.Read(session.server[:]); err != nil {
 				return roombroker.Code("entropy_unavailable")
 			}
-			sendMu.Lock()
-			err := sendPacket(ctx, carrier, packet{kind: 'A', client: current.client, server: current.server}, current.sealed)
-			sendMu.Unlock()
-			if err != nil {
+			if session.accept(ctx) != nil {
 				return roombroker.Code("seed_closed")
 			}
-			current.lastAccept = time.Now()
+			leases[session.client] = session
 			workers.Add(1)
-			go func(session *lease) {
+			go func() {
 				defer workers.Done()
 				defer close(session.finished)
 				defer session.Close()
 				bounded, stop := context.WithTimeout(ctx, ExchangeTimeout)
 				defer stop()
 				exchange(bounded, session)
-			}(current)
-		} else if current != nil && message.kind == 'O' && message.client == current.client && time.Since(current.lastAccept) >= 500*time.Millisecond {
-			sendMu.Lock()
-			err := sendPacket(ctx, carrier, packet{kind: 'A', client: current.client, server: current.server}, current.sealed)
-			sendMu.Unlock()
-			if err != nil {
+			}()
+		case message.kind == 'O' && session != nil && time.Since(session.lastAccept) >= 500*time.Millisecond:
+			if session.accept(ctx) != nil {
 				return roombroker.Code("seed_closed")
 			}
-			current.lastAccept = time.Now()
-		} else if current != nil && message.kind == 'C' && sealed == current.sealed && message.client == current.client && message.server == current.server {
+		case message.kind == 'C' && session != nil && sealed == session.sealed && message.server == session.server:
 			select {
-			case current.incoming <- message.data:
+			case session.incoming <- message.data:
 			default:
-				current.Close()
+				session.Close()
 			}
 		}
 	}

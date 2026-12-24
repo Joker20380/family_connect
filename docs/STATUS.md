@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**24 December 06:00UTC — MESH-MANY-PHONES-20261224: the MESH gateway takes many phones at once and no longer loses them with the shared room, GATEWAY SOURCE + LOCAL STAND only.**
+The gateway introduced one phone at a time and heard four in the shared room: of twelve that came together four gave
+up. A lost connection of that room ended the process with every working session, as on NL1 on 27 November, and after
+five failed starts systemd stopped trying. Now eight are introduced at once and the others take the next free place;
+the gateway goes back to the lost room or publishes a new one while the phones work on; a phone that changed its network
+takes the place of its old session at once instead of waiting for it; and a gateway that stops says so, which a phone
+hears in half a second instead of twenty. `-devices` allows more than 32 phones: 64 quiet ones take 251MB. Rooms are
+asked for two at a time and again when Yandex is too busy. On a local copy of Telemost twelve phones connect in nine
+seconds, and none of the working ones is lost with the shared room. Phones of earlier versions gain as well. Access
+checks, lifetimes, clients, versions and units are unchanged. The real service and the servers are not touched; both
+gateways still stop together for a scheduled renewal unless its online form is switched on.
+[Causes, figures, server steps and rollback](releases/2026-12-24-mesh-many-phones.ru.md).
+
 **24 December 05:36 UTC — IOS-APP-20261224, second step: iPhone application 0.2.0 (4) adds HTTP/2 and HTTP/3, SOURCE_CHECKPOINT; Linux checks including the real pinned Xray server PASS, macOS build and simulator PASS, device NOT_RUN.**
 The two HTTP modes of the Windows client are now in the iPhone application beside MESH: VLESS over XHTTP on TLS and
 on QUIC, delivered by the same signed per-device activation file, with the mode picker, the device code and the file

@@ -2,6 +2,13 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-MANY-PHONES-20261224 — employee-requested; a MESH gateway for many phones that outlives its shared room; SOURCE only.**
+Dependencies met: clients that repeat a cut start and know the second server. Gate: Go and contract tests, complete
+`Client builds` PASS. Remaining, all with the release owner: carry the packages and six lines of the program over to
+the production gateway, install one server and a day later the other, then raise `-devices` in steps; decide about
+`StartLimitBurst` and about the online renewal, without which both gateways stop together for 40–70 seconds. Rollback
+is the previous binary. [Record](releases/2026-12-24-mesh-many-phones.ru.md).
+
 **MESH-INTERRUPTIONS-20261224 — employee-requested; a cut MESH connection is repeated instead of being told as a refusal; SOURCE only.**
 Dependencies met: the second server (MESH-SECOND-SERVER-20261224), which takes over a cut start at once. Gate: Go and
 JVM tests, complete `Client builds` PASS. Remaining: a build after 132 by the release owner and one check on a phone

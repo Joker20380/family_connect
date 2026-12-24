@@ -21,7 +21,7 @@ func Telemost(network *underlay.Network) bootstrap.SeedConnector {
 			diagnostic.Failure(ErrRejected)
 			return nil, ErrRejected
 		}
-		carrier, err := telemost.NewOwned(lifetime, telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Bilingual: true, Mode: telemost.ModeVP8, MaxVideoTracks: 4, Underlay: network})
+		carrier, err := telemost.NewOwned(lifetime, telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Bilingual: true, Mode: telemost.ModeVP8, MaxVideoTracks: telemost.VideoSlots, Underlay: network})
 		if err != nil {
 			diagnostic.Failure(err)
 			return nil, err

@@ -49,15 +49,20 @@ func TestCarrierExclusiveLeaseIsolationAndShutdown(test *testing.T) {
 	if err := lease.SendContext(ctx, []byte("only owner")); err != nil {
 		test.Fatal(err)
 	}
-	raw, err := client.Recv(ctx)
-	message, ok := decodePacket(raw)
-	if err != nil || !ok || message.kind != 'S' || !bytes.Equal(message.data, []byte("only owner")) {
-		test.Fatal("mixed clients", err)
+	for answered := false; !answered; {
+		raw, err := client.Recv(ctx)
+		message, ok := decodePacket(raw)
+		if err != nil || !ok || message.kind != 'A' && message.kind != 'S' {
+			test.Fatal("no answer", err)
+		}
+		if answered = message.kind == 'S'; answered && (message.client != lease.client || message.server != lease.server || string(message.data) != "only owner") {
+			test.Fatal("mixed clients")
+		}
 	}
 	cancel()
 	<-finished
-	if active.Load() != 0 || peak.Load() != 1 {
-		test.Fatal("unbounded exchange")
+	if active.Load() != 0 || peak.Load() > 2 {
+		test.Fatal("one client has got more than one exchange")
 	}
 }
 

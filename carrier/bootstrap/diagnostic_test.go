@@ -67,7 +67,7 @@ func TestExchangeReasonDoesNotExposeRawErrors(test *testing.T) {
 }
 
 func TestObservedChallengeRejectionsKeepWireAndAdmissionClosed(test *testing.T) {
-	for _, reason := range []string{"device_busy", "outstanding_limit", "unauthorized", "closed"} {
+	for _, reason := range []string{"outstanding_limit", "unauthorized", "closed"} {
 		test.Run(reason, func(test *testing.T) {
 			ctx := bounded(test)
 			var calls atomic.Int32
@@ -77,12 +77,10 @@ func TestObservedChallengeRejectionsKeepWireAndAdmissionClosed(test *testing.T) 
 			}
 			broker, _ := testBroker(test, &calls, nil, "", limits)
 			authorize := roombroker.Authorize(allow)
-			if reason == "device_busy" || reason == "outstanding_limit" {
+			if reason == "outstanding_limit" {
 				if _, err := broker.Challenge(ctx, allow); err != nil {
 					test.Fatal(err)
 				}
-			}
-			if reason == "outstanding_limit" {
 				authorize = func(ctx context.Context) (roombroker.Identity, error) {
 					identity, err := allow(ctx)
 					identity.Device = strings.Repeat("a", 32)
@@ -114,8 +112,8 @@ func TestObservedChallengeRejectionsKeepWireAndAdmissionClosed(test *testing.T) 
 			if _, err := client.Recv(ctx); err == nil {
 				test.Fatal("rejected exchange left open")
 			}
-			if reason == "device_busy" {
-				if _, err := broker.Challenge(ctx, allow); err != roombroker.Code("device_busy") {
+			if reason == "outstanding_limit" {
+				if _, err := broker.Challenge(ctx, allow); err != roombroker.Code("outstanding_limit") {
 					test.Fatal("diagnosis cancelled the original setup", err)
 				}
 			}

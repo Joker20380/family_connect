@@ -18,6 +18,7 @@ type SeedConnector func(lifetime, ready context.Context, room roombroker.Room) (
 // seedSecret is known to the gateway and to every device it has admitted.
 func seedSecret(family, gateway string) string { return veil.Secret("seed", family, gateway) }
 
+// SeedManager keeps the shared room in which devices meet the gateway.
 type SeedManager struct {
 	mu               sync.Mutex
 	directory        *Directory
@@ -26,13 +27,24 @@ type SeedManager struct {
 	Publish          func(Directory) error
 	RotateAfter      time.Duration
 	ContinueRotation bool
-	now              func() time.Time
-	lifetime         func(context.Context, time.Duration) (context.Context, context.CancelFunc)
-	after            func(time.Duration, func()) seedTimer
+	// Reopen goes back to the shared room after its connection was lost, or
+	// opens a new one, for as long as the seed lives. The devices in rooms of
+	// their own do not need the shared one and notice nothing.
+	Reopen bool
+	// Check is asked whether a gateway may still open a room.
+	Check func() error
+	// Trouble hears why the shared room is away.
+	Trouble func(roombroker.Code)
+
+	superseded func() bool // by a room that was published later
+	now        func() time.Time
+	lifetime   func(context.Context, time.Duration) (context.Context, context.CancelFunc)
+	after      func(time.Duration, func()) seedTimer
+	sleep      func(context.Context, time.Duration)
 }
 
 func TelemostSeed(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
-	carrier, err := telemost.New(lifetime, telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Bilingual: true, Mode: telemost.ModeVP8, MaxVideoTracks: 4})
+	carrier, err := telemost.New(lifetime, telemost.Config{RoomURL: room.JoinURL, Secret: room.Secret, Bilingual: true, Mode: telemost.ModeVP8, MaxVideoTracks: telemost.VideoSlots})
 	if err != nil {
 		return nil, roombroker.Code("seed_configuration")
 	}
@@ -61,42 +73,32 @@ func (manager *SeedManager) Run(ctx context.Context, provider roombroker.RoomPro
 	manager.running = true
 	manager.mu.Unlock()
 	defer func() { manager.mu.Lock(); manager.directory = nil; manager.running = false; manager.mu.Unlock() }()
-	creation, cancel := context.WithTimeout(ctx, roombroker.CreationTimeout)
-	room, err := provider.CreateRoom(creation)
-	creationErr := creation.Err()
-	cancel()
-	if err != nil || creationErr != nil || !roombroker.ValidJoinURL(room.JoinURL) || room.ID == "" {
+	seed := &sharedRoom{manager: manager, provider: provider, connect: connect, family: family, gateway: gateway}
+	room, err := seed.create(ctx)
+	if err != nil {
 		return roombroker.Code("seed_creation_failed")
 	}
 	lifetime, stop := manager.withLifetime(ctx, ttl)
 	defer stop()
-	ready, cancel := context.WithTimeout(lifetime, ConnectTimeout)
-	room.Secret = seedSecret(family, gateway)
-	carrier, err := connect(lifetime, ready, room)
-	readyErr := ready.Err()
-	cancel()
-	if err != nil || readyErr != nil || carrier == nil {
-		if carrier != nil {
-			carrier.Close()
-		}
+	carrier, err := seed.join(lifetime, room, ConnectTimeout)
+	if err != nil {
 		return roombroker.Code("seed_not_ready")
 	}
-	defer carrier.Close()
-	now := manager.timeNow().UTC()
-	expires, _ := lifetime.Deadline()
-	manager.mu.Lock()
-	manager.directory = &Directory{1, family, now, expires.UTC(), []Seed{{"telemost-webrtc", room.JoinURL, gateway}}}
-	directory := *manager.directory
-	manager.mu.Unlock()
-	if manager.Publish != nil {
-		if err := manager.Publish(directory); err != nil {
-			return roombroker.Code("seed_publication_failed")
+	if err := seed.publish(lifetime, room); err != nil {
+		carrier.Close()
+		return err
+	}
+	for {
+		opened := time.Now()
+		err := ServeCarrier(lifetime, carrier, exchange)
+		if !manager.Reopen || lifetime.Err() != nil {
+			return err
+		}
+		manager.event("bootstrap_seed_lost")
+		if carrier, err = seed.reopen(lifetime, &room, time.Since(opened)); err != nil {
+			return err
 		}
 	}
-	if manager.Event != nil {
-		manager.Event("bootstrap_seed_ready")
-	}
-	return ServeCarrier(lifetime, carrier, exchange)
 }
 
 func (manager *SeedManager) Handler(path string) http.Handler {

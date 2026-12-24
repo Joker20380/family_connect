@@ -349,7 +349,7 @@ func secure(ctx context.Context, reliable ReliableEndpoint, raw []byte, server b
 	cancel()
 	if err != nil {
 		transport.Close()
-		return nil, openingFailure(err)
+		return nil, openingFailure(ctx, err)
 	}
 	expiry = minTime(expiry, connection.ConnectionState().PeerCertificates[0].NotAfter)
 	state, err := initialRenewalState(raw, connection.ConnectionState())
@@ -361,10 +361,15 @@ func secure(ctx context.Context, reliable ReliableEndpoint, raw []byte, server b
 }
 
 // openingFailure tells a connection that was cut off from a peer that was
-// refused, which every other error of the handshake is.
-func openingFailure(err error) error {
+// refused, which every other error of the handshake is. The end of the context
+// closes the transport as well, and the handshake may meet the closed transport
+// before it learns of the context: the context is named as the cause then.
+func openingFailure(ctx context.Context, err error) error {
 	for _, cut := range []error{context.Canceled, context.DeadlineExceeded, os.ErrDeadlineExceeded, io.EOF, io.ErrUnexpectedEOF, io.ErrClosedPipe} {
 		if errors.Is(err, cut) {
+			if ended := ctx.Err(); ended != nil && !errors.Is(err, ended) {
+				err = fmt.Errorf("%w: %w", ended, err)
+			}
 			return fmt.Errorf("%w: %w", ErrInterrupted, err)
 		}
 	}

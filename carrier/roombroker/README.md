@@ -85,25 +85,28 @@ Creation: **15s**, gateway READY: **45s**, unused authorization/descriptor: **60
 maximum setup/session lifetime: **10min**. A descriptor claim does not extend the
 unused timeout; only successful bound Family admission activates it. Maximum
 **one outstanding per Family/device, 32 globally**, including reservations and
-active sessions. Provider responses are bounded to16KiB, control bodies256B,
+active sessions; `bootstrap-broker -devices` sets the second number, up to 256. Provider responses are bounded to16KiB, control bodies256B,
 descriptor responses4KiB. The standalone process also has a hard lifetime.
 
 Terminal events/reasons are emitted, then retained state is removed after gateway
 cleanup. No permanent tombstones are necessary: an unknown old random ID cannot
 start a new setup. Cancellation propagates to HTTP creation, signaling and the
-carrier. Broker shutdown waits for owned work. No Telemost delete API is invented:
+carrier; the carrier lives half a second longer, so that the device hears the end of
+its session instead of twenty seconds of silence. Broker shutdown waits for owned work. No Telemost delete API is invented:
 expiry means Family Connect stops using/accepting the descriptor, not that the
 provider removes its conference object. Rapid sequential authorized setups are
 not governed by a long-term quota in this MVP.
 
-BOOT-1 uses `ChallengeAfterCleanup` for an already authenticated exchange: an active
-or started terminal setup for the same Family/device/key is allowed to finish its
-normal cleanup before another challenge is requested. The wait ends only after
-gateway close and slot removal, and never evicts the old session. It is bounded by
-the caller's context (BOOT-1 retains its120s total budget), with authorization and
-identity rechecks at the existing interval. Pending non-active setup duplicates
-still fail immediately. HTTP `Challenge` remains immediate, and single-device,
-global outstanding, replay and authorization guards remain unchanged.
+BOOT-1 uses `ChallengeAfterCleanup` for an already authenticated exchange. An earlier
+setup of the same Family/device/key that never became active ends at once, reason
+`superseded`. So does an active one whose gateway has heard nothing from the device for
+three seconds: a device that is there speaks every one or two seconds. While the device
+still speaks in the old session, or the carrier cannot tell, the new exchange waits.
+Another challenge is requested only after gateway close and slot removal. The wait is
+bounded by the caller's context (BOOT-1 retains its120s total budget), with
+authorization and identity rechecks at the existing interval. HTTP `Challenge` remains
+immediate, and single-device, global outstanding, replay and authorization guards
+remain unchanged.
 
 ## Isolated use
 

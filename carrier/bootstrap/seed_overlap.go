@@ -64,11 +64,19 @@ func (manager *SeedManager) runOverlap(ctx context.Context, provider roombroker.
 	}
 	done, published := make(chan completion, 2), make(chan publication, 2)
 	var current atomic.Int32
+	var publishing sync.Mutex
 	start := func(generation int) {
-		child := &SeedManager{Event: manager.Event, now: manager.now, lifetime: manager.lifetime, after: manager.after}
+		child := &SeedManager{Event: manager.Event, Reopen: manager.Reopen, Check: manager.Check, Trouble: manager.Trouble,
+			now: manager.now, lifetime: manager.lifetime, after: manager.after, sleep: manager.sleep}
+		child.superseded = func() bool { return int(current.Load()) > generation }
 		child.Publish = func(directory Directory) error {
+			publishing.Lock()
+			defer publishing.Unlock()
 			if ctx.Err() != nil {
 				return ctx.Err()
+			}
+			if child.superseded() {
+				return errSuperseded
 			}
 			manager.mu.Lock()
 			previous := manager.directory
@@ -109,22 +117,27 @@ func (manager *SeedManager) runOverlap(ctx context.Context, provider roombroker.
 			timer.Stop()
 		}
 	}()
+	rotateIn := func(delay time.Duration) {
+		timer = manager.schedule(max(0, delay), func() {
+			select {
+			case rotate <- struct{}{}:
+			case <-ctx.Done():
+			}
+		})
+	}
 	start(1)
-	nextGeneration := 2
+	nextGeneration, scheduled := 2, 0
 	for {
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
 		case publication := <-published:
-			if publication.generation == 1 || manager.ContinueRotation {
+			// A generation that opens a new room in between rotates when it was to.
+			if publication.generation > scheduled && (publication.generation == 1 || manager.ContinueRotation) {
+				scheduled = publication.generation
 				when := publication.directory.IssuedAt.Add(manager.RotateAfter)
 				if when.Before(publication.directory.ExpiresAt) {
-					timer = manager.schedule(max(0, when.Sub(manager.timeNow())), func() {
-						select {
-						case rotate <- struct{}{}:
-						case <-ctx.Done():
-						}
-					})
+					rotateIn(when.Sub(manager.timeNow()))
 				}
 			}
 		case <-rotate:
@@ -138,12 +151,13 @@ func (manager *SeedManager) runOverlap(ctx context.Context, provider roombroker.
 			if result.generation == active || active == 0 || result.err == roombroker.Code("seed_publication_failed") {
 				return result.err
 			}
-			if manager.Event != nil {
-				if result.generation < active {
-					manager.Event("bootstrap_previous_seed_retired")
-				} else {
-					manager.Event("bootstrap_seed_rotation_failed")
-				}
+			if result.generation < active {
+				manager.event("bootstrap_previous_seed_retired")
+				continue
+			}
+			manager.event("bootstrap_seed_rotation_failed")
+			if manager.Reopen {
+				rotateIn(reopenLatest)
 			}
 		}
 	}
