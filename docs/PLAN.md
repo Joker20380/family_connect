@@ -119,6 +119,10 @@ Gate: forward resume accepted, notifications complete: PASS. Each laptop reboot 
 `ha02-forward-20261224-boot02`. Open, not selected: stopped capture with empty markers, marker growth, mailbox TasksMax.
 [Record](releases/2026-12-23-owner-support-boot-resume.md).
 
+**OWNER-SUCCESSOR-20261224 — INSTALLED, deadline 25 December 14:29:59UTC.** Gate PASS on both NLs. Remaining: observe a
+scheduled renewal; another finite successor before the deadline or the owner's permanent custody decision; AWG/TCP
+returning by themselves after a paid-watch stall, and its cause with the hosting provider. [Record](releases/2026-12-24-owner-successor-3.md).
+
 **OWNER-SUCCESSOR-20261223-2 — owner-selected continuity; INSTALLED, deadline24December20:09:59UTC.**
 Gate: configuration, AWG and TCP on both NLs and MESH NL1 PASS; MESH NL2 first check FAILED and is
 retained, one declared window passed. Scheduled renewal through the new route PASS22:38UTC. Remaining: another finite successor before the deadline or the owner's permanent custody decision; NL2 MESH

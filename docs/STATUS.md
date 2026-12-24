@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**24 December 14:39UTC — OWNER-SUCCESSOR-20261224: INSTALLED; new deadline 25 December 14:29:59UTC.**
+Configuration, AWG, TCP and MESH pass on both NLs. **AWG and TCP were down on both NLs 14:32:33–14:36:31UTC:** both
+paid-watch processes stalled in the same second, as on 22 December, and AWG/TCP do not return by themselves. Restarted
+with the owner's approval; cause not proven, a repeat is possible. First scheduled renewal through the new route is not
+observed yet. [Timeline, checks, open work](releases/2026-12-24-owner-successor-3.md).
+
 **24 December — OWNER DECISIONS for the RU server.**
 The stopped RU services stay stopped (`family-connect-friends-awg`, `family-connect-friends-tcp`): these modes are blocked
 in Russia. Their failed state is expected, not an incident to repair, and paid reconciliation keeps reporting
