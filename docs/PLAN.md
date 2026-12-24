@@ -2,12 +2,17 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-ROLLOUT-20261224 — employee-requested; one order for everything of 23 and 24 December that waits for the release owner.**
+Both MESH gateways run the frame fix of 23 December only. Order: gateway on one node, then on the other; a build after 132;
+ten minutes of `mesh-speed`; then, by its result, `mesh-packets` and `mesh-meetings`. Every step works with the versions
+in use and has its own check and way back. [Page](operators/mesh-rollout.ru.md).
+
 **ANDROID-STANDING-MEETING-20261224 — employee-requested; Android goes to МТС Линк when Telemost is closed; SOURCE only.**
 Dependencies met: a gateway that waits in a meeting (MESH-STANDING-MEETING-20261224) and a phone that begins with kept
 settings (MESH-LIMITED-NETWORKS-20261224). Gate: JVM tests, the key store on the emulators, Go and contract tests, complete
 `Client builds` PASS. Remaining with the release owner, in this order: the measurement of MESH-MTS-LINK-20261224, the meeting
 on one gateway for one device, a build after 132 with library and application from the same commit, one check on a phone
-with `telemost.yandex.ru` closed on the home router. Next step in source: the links on iPhone, Windows and Linux. Rollback
+with `cloud-api.yandex.ru` closed on the home router. Next step in source: the links on iPhone, Windows and Linux. Rollback
 is one revert.
 [Record](releases/2026-12-24-android-standing-meeting.ru.md).
 
