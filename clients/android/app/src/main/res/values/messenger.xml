@@ -23,4 +23,7 @@
     <string name="chat_clear_conversation_confirm">Every message of this conversation will be deleted on this device only. The contact stays.</string>
     <string name="chat_size_bytes">%1$d B</string>
     <string name="chat_size_kilobytes">%1$s KB</string>
+    <!-- The two lightest voice modes: what the conversation says when another is recorded, and the note of the settings. -->
+    <string name="voice_light_replaced">Recording at 1600 bit/s: the other person’s app does not play the chosen mode.</string>
+    <string name="voice_light_note">Not every version of the app plays the 1200 and 700 bit/s modes. If the other person’s app does not, the recording for them is made at 1600 bit/s.</string>
 </resources>

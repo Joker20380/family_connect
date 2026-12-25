@@ -38,8 +38,14 @@ final class ChatLocalAndroid implements AutoCloseable {
         }
     }
 
-    static ChatLocalAndroid open(Context context, boolean create) throws ChatException {
+    static ChatLocalAndroid open(Context context, boolean create) throws ChatException { return open(context, create, null); }
+
+    /** ``voice`` names the voice modes that this application plays, for the applications of the contacts to
+     * know. Without it the account names those that every application plays. */
+    static ChatLocalAndroid open(Context context, boolean create, int[] voice) throws ChatException {
         requireWorker();
+        // Before anything is made: a key that is left without a store would close the account for good.
+        if (voice != null && !voiceModes(voice)) throw new ChatException("runtime_context_unavailable");
         synchronized (LOCK) {
             if (active != null) throw new ChatException("busy");
             ChatLocalAndroid owner = new ChatLocalAndroid();
@@ -60,9 +66,10 @@ final class ChatLocalAndroid implements AutoCloseable {
                 key = create ? vault.create() : vault.load();
                 owner.cipher = new ChatStoreCipher(key);
                 Arrays.fill(key, (byte) 0);
-                owner.session = module.callAttr("Session", directory.getAbsolutePath(),
-                    new File(app.getNoBackupFilesDir(), "rns-control").getAbsolutePath(), owner.cipher, create,
-                    "android", (int) version);
+                String runtime = new File(app.getNoBackupFilesDir(), "rns-control").getAbsolutePath();
+                owner.session = voice == null
+                    ? module.callAttr("Session", directory.getAbsolutePath(), runtime, owner.cipher, create, "android", (int) version)
+                    : module.callAttr("Session", directory.getAbsolutePath(), runtime, owner.cipher, create, "android", (int) version, voice.clone());
                 active = owner;
                 return owner;
             } catch (Exception failure) {
@@ -73,6 +80,18 @@ final class ChatLocalAndroid implements AutoCloseable {
                 if (key != null) Arrays.fill(key, (byte) 0);
             }
         }
+    }
+
+    /** Opus (16) and Codec2 at 1600, 2400 and 3200 bit/s (7, 8, 9) are played by every application and are
+     * always named; 700C and 1200 bit/s (3, 4) may be added. Nothing else is a voice mode, and none is named twice. */
+    private static boolean voiceModes(int[] voice) {
+        final int everywhere = 1 << 16 | 1 << 7 | 1 << 8 | 1 << 9, light = 1 << 3 | 1 << 4;
+        int named = 0;
+        for (int mode : voice) {
+            if (mode < 0 || mode > 16 || ((everywhere | light) & 1 << mode) == 0 || (named & 1 << mode) != 0) return false;
+            named |= 1 << mode;
+        }
+        return (named & everywhere) == everywhere;
     }
 
     JsonElement call(String operation, JsonObject arguments) throws ChatException {

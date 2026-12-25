@@ -14,7 +14,7 @@
     <string name="set_apps">Through VPN: %1$s</string>
     <string-array name="set_apps_modes"><item>all apps</item><item>only selected</item><item>all except selected</item></string-array>
     <string name="set_voice">Voice: %1$s</string>
-    <string-array name="set_voice_modes"><item>normal quality</item><item>3200 bit/s</item><item>2400 bit/s</item><item>1600 bit/s</item></string-array>
+    <string-array name="set_voice_modes"><item>normal quality</item><item>3200 bit/s</item><item>2400 bit/s</item><item>1600 bit/s</item><item>1200 bit/s</item><item>700 bit/s</item></string-array>
     <string name="set_look_value">%1$s, %2$s, %3$s</string>
     <string name="set_look_language">English</string>
     <string name="set_look_moves">animation on</string>
@@ -77,8 +77,8 @@
     <string name="apps_save">Save</string>
     <!-- Messages and voice. -->
     <string name="voice_title">Voice message quality</string>
-    <string-array name="voice_modes"><item>Normal</item><item>Economy, 3200 bit/s</item><item>Economy, 2400 bit/s</item><item>Economy, 1600 bit/s</item></string-array>
-    <string-array name="voice_modes_notes"><item>Clear sound, Opus format</item><item>For a weak network, Codec2 format</item><item>Less data, Codec2 format</item><item>Least data, Codec2 format</item></string-array>
+    <string-array name="voice_modes"><item>Normal</item><item>Economy, 3200 bit/s</item><item>Economy, 2400 bit/s</item><item>Economy, 1600 bit/s</item><item>Economy, 1200 bit/s</item><item>Economy, 700 bit/s</item></string-array>
+    <string-array name="voice_modes_notes"><item>Clear sound, Opus format</item><item>For a weak network, Codec2 format</item><item>Less data, Codec2 format</item><item>Even less data, Codec2 format</item><item>For a very weak network. Not every app version plays it</item><item>Least data. Not every app version plays it</item></string-array>
     <string name="voice_note">Economy modes are experimental. Use them only if the other person’s app understands Codec2.</string>
     <string name="delivery_title">Delivery</string>
     <string name="delivery_path">Message path</string>

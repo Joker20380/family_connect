@@ -35,6 +35,24 @@ revert; saved settings are not changed. [Report](releases/2026-12-25-android-glo
 **UPDATE-CATALOG-RENEWAL-20261225 — owner-approved; DONE.** Next renewal of `updates/pilot.json` before 25 March 2027 with
 sequence 11 or higher. [Record](releases/2026-12-25-linux-update-catalog.ru.md).
 
+**ANDROID-MESSENGER-VOICE-20261225 — employee-requested; Codec2 700C and 1200 in the Android application; SOURCE only, step 3 of 3.**
+Dependency met: ANDROID-MESSENGER-SCREEN-20261225 in `main`. Gate of this step: the real codec code of the application
+built for the development machine with `libcodec2` 1.2 (frames of both modes made and read back), the messenger suite
+(437), the tests of what the application packages on Python 3.10 (142), the Android contracts with the subscription
+tests and the messenger references (125), a Gradle build of the main code, the unit tests and the device tests with lint
+(no error, no new warning; 716 of 717 unit tests, the remaining one needs the real VPN library): MET in the development
+environment; the APK build with the Android build of the Codec2 library, lint and the runtime tests on emulators, among
+them every radio mode through the native library and the settings with six modes: CI of the pull request; the acceptance
+app on an emulator (`messenger.yml`, by hand) with its seventh test of the list of modes through the real bridge. Not
+covered by any check yet: a real microphone and speaker, how intelligible the two modes are, an exchange of light
+recordings between installed Android and Linux applications, a phone; a person goes through the voice on a test build
+before a release. Candidate steps found here, to be decided: the core tells the contacts again when the list of modes of
+an application changes (needed before a later version adds a mode, and for a rollback of this step once it is
+released); the registration for delivery off the worker of the messenger. A Meshtastic radio on Android needs a decision
+of its own (USB or Bluetooth) and is not planned as a step yet. Rollback is one revert; the store, the keys and the
+conversations are not changed by this step, and a chosen light mode falls back to the default by itself.
+[Report](releases/2026-12-25-android-messenger-voice.ru.md).
+
 **ANDROID-MESSENGER-SCREEN-20261225 — employee-requested; the messenger screen of the Android application without polling, with small files and deleting; SOURCE only, step 2 of 3.**
 Dependency met: ANDROID-MESSENGER-CORE2-20261225 and ANDROID-SETTINGS-20261225 in `main`. Gate of this step: the
 messenger suite with the support tests (425), the tests of what the application packages on Python 3.10 (115), the
@@ -44,7 +62,8 @@ development environment; the APK build, lint and the runtime tests on emulators,
 conversation view: CI of the pull request; the acceptance app on an emulator (`messenger.yml`, by hand) with its sixth
 test of the new requests. Not covered by any check yet: **the screen as a whole with a real store**, a phone, the system
 choosers of documents on different Android versions, TalkBack, an update over an installed build; a person goes through
-the screen on a test build before a release. Next, not started: step 3, voice modes 700C and 1200. A candidate step
+the screen on a test build before a release. Next: step 3, voice modes 700C and 1200
+(ANDROID-MESSENGER-VOICE-20261225). A candidate step
 found here, to be decided: the registration for delivery off the worker of the messenger, so that a slow network does
 not hold the screen (now up to a minute); it needs a check on a device against a real server. A Meshtastic radio on
 Android needs a decision of its own (USB or Bluetooth) and is not planned as a step yet. Limits kept: a new message in
@@ -62,7 +81,8 @@ leave clients without an answer for 45 seconds after a start, or after a client 
 its request) is in the source; deploying it is the owner's step. Two repairs of the mailbox and of delivery in the core,
 found by the same search, are in this change for both applications. No
 Java and no resource of the application is touched, so the work on the new design goes on in parallel. Next: step 2, the messenger screen without polling, files and
-deleting (ANDROID-MESSENGER-SCREEN-20261225); step 3, voice modes 700C and 1200. A Meshtastic radio on
+deleting (ANDROID-MESSENGER-SCREEN-20261225); step 3, voice modes 700C and 1200
+(ANDROID-MESSENGER-VOICE-20261225). A Meshtastic radio on
 Android needs a decision of its own (USB or Bluetooth) and is not planned as a step yet. Not covered by any check yet:
 an installed build updated over an earlier one, a phone, a mobile network, battery use. Limits kept in this step: the
 screens poll as before; a file from a contact is shown by its name and cannot be opened (both end with step 2); the

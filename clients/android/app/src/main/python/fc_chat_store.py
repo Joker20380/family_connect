@@ -4,10 +4,12 @@ An account that the first core created is moved to the store of the second one
 when it is opened here for the first time; the old file stays as it was.
 """
 import json
+import operator
 
+from messenger.v2.core import LEGACY_MODES
 from messenger.v2.errors import LocalError
 from messenger.v2.local import LocalChat, contact_card
-from messenger.v2.model import safe_name
+from messenger.v2.model import OPUS, RADIO_FRAMES, safe_name
 from fc_rns_transport import initialize
 
 # What the application may ask for by name, and the fields of each request.
@@ -55,16 +57,37 @@ def _object(pairs):
     return result
 
 
+def voice_modes(modes):
+    """The voice modes that the application says it plays, as the core takes them.
+
+    The application names them as an array of Java numbers. Every application plays Opus and Codec2 at
+    1600, 2400 and 3200 bit/s, so a list without one of them is a mistake of the caller and not a fact
+    about the device; so is a number that is no voice mode, and a number named twice.
+    """
+    if modes is None:
+        return tuple(sorted(LEGACY_MODES))
+    try:
+        named = [operator.index(mode) for mode in modes]
+    except Exception:
+        raise LocalError('runtime_context_unavailable') from None
+    if (any(mode != OPUS and mode not in RADIO_FRAMES for mode in named) or len(set(named)) != len(named)
+            or not set(LEGACY_MODES) <= set(named)):
+        raise LocalError('runtime_context_unavailable')
+    return tuple(sorted(named))
+
+
 class Session:
-    def __init__(self, directory, runtime_directory, cipher, create, platform, version):
+    def __init__(self, directory, runtime_directory, cipher, create, platform, version, audio_modes=None):
+        """``audio_modes`` are the voice modes that the application plays; without them, those of every application."""
         self.local = None
         self.carrier = None
         if platform != 'android' or type(version) is not int or not 0 <= version <= 2147483647:
             raise LocalError('runtime_context_unavailable')
+        voice = voice_modes(audio_modes)
         try:
             initialize(str(runtime_directory))
             self.local = LocalChat(str(directory), create=create, cipher=_JavaCipher(cipher),
-                                   platform=platform, version=version)
+                                   platform=platform, version=version, audio_modes=voice)
         except Exception:
             raise LocalError('store_unavailable') from None
 

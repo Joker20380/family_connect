@@ -34,8 +34,16 @@ Bridge-файлы: `fc_chat_store.py`, `fc_chat_transport.py`, `fc_rns_transport
 С ANDROID-MESSENGER-CORE2-20261225 первые два работают на втором ядре `messenger/v2`: учётная запись первого ядра
 переносится при первом открытии, почтовое соединение остаётся между обменами и уступает сеанс управляющему каналу.
 Состав Python в приложении задаёт `clients/android/chat-python.gradle`; LXMF и первое ядро несёт только приёмочное
-приложение `clients/android/chat-runtime`. Экраны Java пока спрашивают по-прежнему.
+приложение `clients/android/chat-runtime`.
 [Отчёт](../releases/2026-12-25-android-messenger-core.ru.md).
+С ANDROID-MESSENGER-SCREEN-20261225 экран не опрашивает хранилище: ядро вызывает `ChatStoreListener`, а
+`ChatRuntime.storeChanged` обновляет экран; всё, что экран показывает, приходит одним запросом `view`. Окно
+длинной переписки ведёт `ChatWindow`, файлы читает и подписывает `ChatFiles`.
+[Отчёт](../releases/2026-12-25-android-messenger-screen.ru.md).
+С ANDROID-MESSENGER-VOICE-20261225 приложение записывает и воспроизводит Codec2 700C и 1200. Какие режимы
+приложение называет собеседникам и в каком режиме записывать для данного собеседника, решает `VoiceCompatibility`;
+номера режимов для библиотеки переводит `clients/android/audio/native/radio.c`; список выбора в настройках рисует
+`RadioSettings`. [Отчёт](../releases/2026-12-25-android-messenger-voice.ru.md).
 
 Тесты: `messenger/tests`, Android `Chat*Test`, instrumented UI/voice/notification tests.
 Пилот подтверждал текст/правки/голос и уведомления с выключенным экраном. Долгий Doze,

@@ -223,6 +223,53 @@ public class ChatLocalRuntimeTest {
         reset();
     }
 
+    @Test public void theVoiceModesThatTheApplicationNamesReachTheStoreAsTheSameNumbers() throws Exception {
+        reset();
+        com.chaquo.python.PyObject bridge = PythonRuntimeAndroid.get(context()).getModule("fc_chat_store");
+        // An array of Java numbers is read by the store as the same numbers.
+        assertEquals("(3, 4, 7, 8, 9, 16)", bridge.callAttr("voice_modes", new int[]{16, 7, 8, 9, 3, 4}).toString());
+        assertEquals("(7, 8, 9, 16)", bridge.callAttr("voice_modes", new int[]{9, 8, 7, 16}).toString());
+        for (int[] wrong : new int[][]{{}, {16, 7, 8}, {3, 4, 7, 8, 9}, {16, 7, 8, 9, 5}, {16, 7, 8, 9, 9}, {16, 7, 8, 9, -1}, {16, 7, 8, 9, 48}}) {
+            // The store refuses a list that an application could not have meant...
+            try { bridge.callAttr("voice_modes", wrong); fail("The store took " + Arrays.toString(wrong)); }
+            catch (com.chaquo.python.PyException expected) { assertTrue(expected.getMessage(), expected.getMessage().contains("runtime_context_unavailable")); }
+            // ...and its owner does not begin with one: no key is made that would be left without a store.
+            try (ChatLocalAndroid unexpected = ChatLocalAndroid.open(context(), true, wrong)) { fail("An account was made with " + Arrays.toString(wrong)); }
+            catch (ChatLocalAndroid.ChatException expected) { assertEquals("runtime_context_unavailable", expected.code); }
+            assertFalse(ChatLocalAndroid.hasState(context()));
+        }
+        com.google.gson.JsonElement profile; String waiting;
+        try (ChatLocalAndroid chat = ChatLocalAndroid.open(context(), true, new int[]{16, 7, 8, 9, 3, 4})) {
+            profile = chat.call("profile", args());
+            JsonObject peer = peer(chat); trust(chat, peer);
+            // A second at 700 bit/s is 25 frames of four bytes. This contact has not said that its application plays
+            // the mode, so the store keeps the recording and waits; the application records at 1600 bit/s for such a one.
+            byte[] frames = new byte[100]; new java.security.SecureRandom().nextBytes(frames);
+            JsonObject light = args("address", peer.get("address").getAsString(), "audio", java.util.Base64.getEncoder().encodeToString(frames));
+            light.addProperty("mode", 3); light.addProperty("confirmed", true);
+            waiting = chat.call("queue_radio", light).getAsString();
+            JsonObject voice = chat.call("audio", args("message_id", waiting)).getAsJsonObject();
+            assertEquals(3, voice.get("mode").getAsInt()); assertEquals(1000, voice.get("duration_ms").getAsInt());
+            assertArrayEquals(frames, java.util.Base64.getDecoder().decode(voice.get("audio").getAsString()));
+            JsonObject kept = history(chat, peer).getAsJsonArray("messages").get(0).getAsJsonObject();
+            assertEquals(waiting, kept.get("id").getAsString()); assertEquals("contact_update", kept.get("hold").getAsString());
+            // Frames of another size are not this mode, and a number that is no mode is not recorded under.
+            light.addProperty("audio", java.util.Base64.getEncoder().encodeToString(new byte[101]));
+            try { chat.call("queue_radio", light); fail("Torn frames were taken"); }
+            catch (ChatLocalAndroid.ChatException expected) { assertEquals("invalid_input", expected.code); }
+            light.addProperty("audio", java.util.Base64.getEncoder().encodeToString(frames)); light.addProperty("mode", 5);
+            try { chat.call("queue_radio", light); fail("An unknown mode was taken"); }
+            catch (ChatLocalAndroid.ChatException expected) { assertEquals("invalid_input", expected.code); }
+        }
+        // The account is the same whatever the application names at a later opening, also when it names nothing.
+        for (int[] named : new int[][]{{16, 7, 8, 9}, null, {16, 3, 4, 7, 8, 9}})
+            try (ChatLocalAndroid chat = ChatLocalAndroid.open(context(), false, named)) {
+                assertEquals(profile, chat.call("profile", args()));
+                assertEquals(3, chat.call("audio", args("message_id", waiting)).getAsJsonObject().get("mode").getAsInt());
+            }
+        reset();
+    }
+
     @Test public void orphanAndMissingDatabaseNeverRegenerate() throws Exception {
         reset();
         assertFalse(ChatLocalAndroid.hasState(context()));

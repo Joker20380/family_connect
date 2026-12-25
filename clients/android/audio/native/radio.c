@@ -3,8 +3,11 @@
 #include <string.h>
 #include "codec2.h"
 
+/* The numbers are the audio modes of a message: 7, 8 and 9 play in every released application,
+ * 3 and 4 (700C and 1200 bit/s) only in an application that said so. */
 static struct CODEC2 *create(JNIEnv *env, jint mode) {
-    int selected = mode == 7 ? CODEC2_MODE_1600 : mode == 8 ? CODEC2_MODE_2400 : mode == 9 ? CODEC2_MODE_3200 : -1;
+    int selected = mode == 3 ? CODEC2_MODE_700C : mode == 4 ? CODEC2_MODE_1200
+        : mode == 7 ? CODEC2_MODE_1600 : mode == 8 ? CODEC2_MODE_2400 : mode == 9 ? CODEC2_MODE_3200 : -1;
     struct CODEC2 *codec = selected < 0 ? NULL : codec2_create(selected);
     if (!codec) (*env)->ThrowNew(env, (*env)->FindClass(env, "java/lang/IllegalArgumentException"), "unsupported_codec");
     return codec;

@@ -1,4 +1,5 @@
 """Python side of the real Android source on the second core; device/JNI acceptance is separate."""
+import array
 import ast
 import base64
 import hashlib
@@ -515,5 +516,112 @@ def test_a_long_conversation_comes_to_the_screen_as_a_window_of_pages(tmp_path, 
         ids, page = window(None, 1)
         assert ids == sent[69:100] + sent[101:] and len(ids) == 50
         assert invoke(session, 'view', address=peer['address'], end=0, pages=1) == {'ok': False, 'error': 'invalid_input'}
+    finally:
+        session.close()
+
+
+def carry(source, target):
+    """What a mailbox does, without a network: everything that one account has for the other reaches it once."""
+    core = source._core
+    for ident in core.server_pending():
+        entry = core.store.outbox_entry(ident)
+        if entry is None or entry['peer'] != target._core.address.hex():
+            continue
+        token = core.begin_attempt(ident)
+        blob = core.blob(ident, token)
+        core.finish_attempt(ident, token, relayed=True)
+        target._core.receive(blob)
+
+
+def test_the_application_tells_its_contacts_which_voice_modes_it_plays(tmp_path, bridge):
+    """The application names the voice modes that its codec really makes, the light ones among them. The
+    application of a contact learns them in the first exchange, and the screen reads from the card of the
+    conversation which mode it may record for this contact."""
+    played = array.array('i', [16, 7, 8, 9, 3, 4])      # As the application names them: an array of Java, not a list.
+    session = bridge.Session(str(tmp_path/'chat'), 'unused', AESGCM(b'x'*32), True, 'android', 131, played)
+    plain = bridge.Session(str(tmp_path/'plain'), 'unused', AESGCM(b'y'*32), True, platform='android', version=131)
+    contact = LocalChat(tmp_path/'contact', os.urandom(32), create=True, audio_modes=(16, 3, 4, 7, 8, 9))
+    light = base64.b64encode(os.urandom(4 * 25)).decode()       # A second at 700 bit/s: 25 frames, a hundred bytes.
+    try:
+        assert session.local._core.audio_modes == [3, 4, 7, 8, 9, 16]
+        assert plain.local._core.audio_modes == [7, 8, 9, 16]
+        card = contact.profile()
+        accounts = [(account, value(account, 'profile')) for account in (session, plain)]
+        for account, own in accounts:
+            value(account, 'trust_contact', public=card['public'], fingerprint=card['fingerprint'])
+            contact.trust_contact(own['public'], own['fingerprint'])
+            # Nothing is known about an application that has not written yet: only what every application plays.
+            before = value(account, 'view', address=card['address'], end=None, pages=1)['conversations'][0]
+            assert before['files'] is False and before['audio_modes'] == [7, 8, 9, 16]
+            contact.queue(own['address'], 'Привет')
+        for account, own in accounts:
+            carry(contact, account.local)       # The first message says that the contact has the new messenger...
+            carry(account.local, contact)       # ...so this application asks and says what it plays itself...
+            carry(contact, account.local)       # ...and the contact answers.
+            after = value(account, 'view', address=card['address'], end=None, pages=1)['conversations'][0]
+            assert after['files'] is True and after['audio_modes'] == [3, 4, 7, 8, 9, 16]
+        # The contact was told exactly what each application named.
+        assert contact.capabilities(accounts[0][1]['address'])['audio_modes'] == [3, 4, 7, 8, 9, 16]
+        assert contact.capabilities(accounts[1][1]['address'])['audio_modes'] == [7, 8, 9, 16]
+
+        # A light recording for a contact that plays it leaves at once and is played back from the store as it is.
+        ident = value(session, 'queue_radio', address=card['address'], audio=light, mode=3, confirmed=True)
+        sent = value(session, 'view', address=card['address'], end=None, pages=1)['page']['messages'][-1]
+        assert sent['id'] == ident and sent['kind'] == 'audio' and 'hold' not in sent
+        assert value(session, 'audio', message_id=ident) == dict(audio=light, mode=3, duration_ms=1000)
+        carry(session.local, contact)
+        heard = contact.page(accounts[0][1]['address'])['messages'][-1]
+        assert heard['kind'] == 'audio' and contact.audio(heard['id']) == dict(audio=light, mode=3, duration_ms=1000)
+        # The other way: this application plays what it named.
+        back = contact.queue_radio(accounts[0][1]['address'], light, 3, True)
+        assert 'hold' not in contact.page(accounts[0][1]['address'])['messages'][-1]
+        carry(contact, session.local)
+        assert value(session, 'audio', message_id=back) == dict(audio=light, mode=3, duration_ms=1000)
+        # An application that named no light mode is not sent one: the recording waits for its update.
+        contact.queue_radio(accounts[1][1]['address'], light, 3, True)
+        assert contact.page(accounts[1][1]['address'])['messages'][-1]['hold'] == 'contact_update'
+    finally:
+        session.close()
+        plain.close()
+        contact.close()
+
+
+@pytest.mark.parametrize('named', [
+    [], [16, 3, 4], [16, 7, 8], [3, 4, 7, 8, 9], [16, 7, 8, 9, 5], [16, 7, 8, 9, 0], [16, 7, 8, 9, 9], [16, 7, 8, 9, '3'],
+    [16, 7, 8, 9, 3.0], [16, 7, 8, 9, True], [16, 7, 8, 9, None], [16, 7, 8, 9, -1], [16, 7, 8, 9, 48], [16, 7, 8, 9] + [3] * 13,
+    16, 'x', '16,7,8,9', b'\x10\x07\x08', object(),
+])
+def test_a_wrong_list_of_voice_modes_does_not_open_the_account(tmp_path, bridge, named):
+    """Every application plays Opus and Codec2 at 1600, 2400 and 3200 bit/s. A list without one of them, with a
+    number that is no voice mode, or one that is not a list of numbers is a mistake in the application: the
+    account is not opened with it and nothing is written."""
+    with pytest.raises(LocalError, match='runtime_context_unavailable'):
+        bridge.voice_modes(named)
+    with pytest.raises(LocalError, match='runtime_context_unavailable'):
+        bridge.Session(str(tmp_path/'chat'), 'unused', AESGCM(b'x'*32), True, 'android', 131, named)
+    assert not (tmp_path/'chat').exists()
+
+
+class JavaNumber:
+    """A whole number that is not Python's own, as one that comes from another runtime may be."""
+
+    def __init__(self, number):
+        self.number = number
+
+    def __index__(self):
+        return self.number
+
+
+@pytest.mark.parametrize('named,taken', [
+    (None, [7, 8, 9, 16]), ((16, 7, 8, 9), [7, 8, 9, 16]), ([9, 8, 7, 16], [7, 8, 9, 16]), ([16, 7, 8, 9, 4], [4, 7, 8, 9, 16]),
+    (array.array('i', [16, 7, 8, 9, 3]), [3, 7, 8, 9, 16]), (b'\x10\x07\x08\x09\x03\x04', [3, 4, 7, 8, 9, 16]),
+    ([JavaNumber(mode) for mode in (16, 7, 8, 9, 3, 4)], [3, 4, 7, 8, 9, 16]),
+])
+def test_a_list_of_voice_modes_is_taken_in_any_order_and_from_any_sequence_of_whole_numbers(tmp_path, bridge, named, taken):
+    assert bridge.voice_modes(named) == tuple(taken)
+    session = bridge.Session(str(tmp_path/'chat'), 'unused', AESGCM(b'x'*32), True, 'android', 131, named)
+    try:
+        assert session.local._core.audio_modes == taken
+        assert value(session, 'profile')['address']
     finally:
         session.close()

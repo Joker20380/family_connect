@@ -65,7 +65,7 @@ if __name__ == '__main__':
     SERIAL = devices[0]
     adb('install', '-r', str(ROOT/'app/build/outputs/apk/debug/app-debug.apk'))
     adb('install', '-r', str(ROOT/'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'))
-    instrument('com.familyconnect.app.ChatLocalRuntimeTest', 6)
+    instrument('com.familyconnect.app.ChatLocalRuntimeTest', 7)
     instrument('com.familyconnect.app.ChatProcessRuntimeTest#prepare', 1)
     adb('shell', 'am', 'force-stop', PACKAGE)
     instrument('com.familyconnect.app.ChatProcessRuntimeTest#resume', 1)
