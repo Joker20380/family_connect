@@ -19,6 +19,8 @@ final class Ui60Presentation {
         return R.string.connecting;
     }
     static int mapHeight(int width,int inset,float aspect){return (int)Math.ceil(Math.max(0,width-2*inset)*aspect)+2*inset;}
+    /** Height of the whole globe on the Route screen, in dp: on a low or a turned screen there is still a place to scroll beside it. */
+    static int globeHeight(int width,int height){return width>height?Math.max(180,Math.min(250,height-160)):height<716?250:Math.round(width*.965f)+(height>850?20:0);}
     static int compactDialHeight(int preferred,int minimum,int deficit){return Math.max(minimum,preferred-Math.max(0,deficit));}
     static float batteryFraction(String value){
         if(value==null||!value.endsWith("%"))return -1;

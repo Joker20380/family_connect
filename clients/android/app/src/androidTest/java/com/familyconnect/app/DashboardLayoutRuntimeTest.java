@@ -439,6 +439,7 @@ public class DashboardLayoutRuntimeTest {
                 FriendsActivity activity=found.get();View root=activity.findViewById(android.R.id.content);
                 Button route=findButton(root,activity.getString(R.string.dashboard_route_short));assertNotNull(route);route.performClick();
             });
+            AtomicReference<Bitmap> globe=new AtomicReference<>();
             SystemClock.sleep(400);
             instrument.runOnMainSync(()->{
                 FriendsActivity activity=found.get();boolean captured=false;
@@ -449,9 +450,13 @@ public class DashboardLayoutRuntimeTest {
                         save(activity,window,window.getWidth(),window.getHeight(),"route-native.png");captured=true;
                         RouteMapView map=findMap(window);assertNotNull(map);
                         assertNull("Navigation replaces back button",findButton(window,activity.getString(R.string.route_back)));
-                        long time=SystemClock.uptimeMillis();float x=map.getWidth()*185/360f,y=map.getHeight()*.78f*33/145f;
-                        android.view.MotionEvent down=android.view.MotionEvent.obtain(time,time,0,x,y,0),up=android.view.MotionEvent.obtain(time,time+30,1,x,y,0);
-                        map.dispatchTouchEvent(down);map.dispatchTouchEvent(up);down.recycle();up.recycle();
+                        String server=activity.getString(R.string.gateway_amsterdam_2);map.update("nl-amsterdam-2",server,RouteSign.OFF,false);
+                        assertTrue("The globe must name the chosen server",map.getContentDescription().toString().contains(server));globe.set(smallPicture(map));
+                        float x=map.getWidth()/2f,y=map.getHeight()/2f;long time=SystemClock.uptimeMillis();
+                        for(int step=0;step<=8;step++)touch(map,time,time+step*16,step==0?0:step==8?1:2,x-step*map.getWidth()/24f,y);
+                        assertFalse("A finger must turn the globe",globe.get().sameAs(smallPicture(map)));time+=1000;
+                        touch(map,time,time,0,x,y);touch(map,time,time+30,1,x,y);touch(map,time+130,time+130,0,x,y);touch(map,time+130,time+160,1,x,y);
+                        assertTrue("A double tap must return the globe to the server",globe.get().sameAs(smallPicture(map)));
                     }
                 }
                 assertTrue("Route rendering missing",captured);
@@ -462,7 +467,8 @@ public class DashboardLayoutRuntimeTest {
                 for(View window:activityWindows()){
                     RouteMapView visibleMap=findMap(window);
                     if(window==found.get().getWindow().getDecorView()&&window.isShown()&&visibleMap!=null){
-                        assertTrue("Tapping NL must display region information",containsText(window,activity.getString(R.string.route_preview,activity.getString(R.string.gateway_netherlands))));
+                        assertTrue("The line must not pass for the real way of the traffic",containsText(window,activity.getString(R.string.route_note)));
+                        assertTrue("The globe must describe itself",visibleMap.getContentDescription().toString().startsWith(activity.getString(R.string.globe_title)));
                         findButton(window,activity.getString(R.string.dashboard_status)).performClick();
                     }
                 }
@@ -539,6 +545,8 @@ public class DashboardLayoutRuntimeTest {
         int[] ids={R.string.dashboard_status,R.string.dashboard_chats,R.string.dashboard_route_short,R.string.dashboard_settings_short};
         for(int i=0;i<ids.length;i++){Button button=findButton(root,activity.getString(ids[i]));assertNotNull("Missing persistent tab",button);assertTrue(button.isShown());assertEquals(i==selected,button.isSelected());}
     }
+    private void touch(View view,long down,long time,int action,float x,float y){android.view.MotionEvent event=android.view.MotionEvent.obtain(down,time,action,x,y,0);view.dispatchTouchEvent(event);event.recycle();}
+    private Bitmap smallPicture(View view){Bitmap image=Bitmap.createBitmap(view.getWidth()/2,view.getHeight()/2,Bitmap.Config.ARGB_8888);Canvas canvas=new Canvas(image);canvas.scale(.5f,.5f);view.draw(canvas);return image;}
     private RouteMapView findMap(View view){
         if(view instanceof RouteMapView)return (RouteMapView)view;
         if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++){RouteMapView found=findMap(((ViewGroup)view).getChildAt(i));if(found!=null)return found;}

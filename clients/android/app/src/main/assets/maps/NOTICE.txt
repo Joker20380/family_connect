@@ -1,4 +1,20 @@
-Natural Earth 1:110m land, public domain.
+Natural Earth 1:50m land, public domain.
 https://www.naturalearthdata.com/about/terms-of-use/
-Source: https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson
-Derived: exterior polygon rings, rounded to 0.001 degree; rendered offline.
+Taken as land-50m.json of world-atlas 2.0.2 (https://github.com/topojson/world-atlas),
+sha256 619477ff690c086885e45cb91707d783805561bd75ae8e437b7d4694b0204e0f.
+Derived by clients/android/maps/build.py: coast.bin holds the simplified coasts,
+land-dots.bin says which points of an even net on the ball stand on land. Both are drawn offline.
+
+world-atlas: Copyright 2013-2019 Michael Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.

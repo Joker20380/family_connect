@@ -138,7 +138,7 @@ public final class FriendsActivity extends LocalizedActivity {
         });
         check=new Button(this);check.setText(R.string.check_ip);TerminalUi.actionStyle(check);check.setOnClickListener(v->checkIp());
         TerminalUi.tabs(root,this,0);
-        dashboardMap=new RouteMapView(this,code->{});dashboardMap.compactPreview();
+        dashboardMap=new RouteMapView(this);dashboardMap.compactPreview();
         dashboardMap.setOnClickListener(v->navigate(2));
         dashboardLocation=new RouteLocation(this,location->{mapOrigin=location;dashboardMap.locate(location);if(routeMap!=null)routeMap.locate(location);},resource->{});
         TerminalUi.compactDashboardDial(root,panel,dial,connectionWorkspace,dashboardMap);
@@ -176,10 +176,8 @@ public final class FriendsActivity extends LocalizedActivity {
         LinearLayout heading=new LinearLayout(this);heading.setGravity(Gravity.CENTER_VERTICAL);
         TextView title=new TextView(this);TerminalUi.textStyle(title,20,TerminalUi.AMBER);title.setText(R.string.dashboard_route);heading.addView(title);page.addView(heading);
         ScrollView scroll=new ScrollView(this);LinearLayout panel=dialogContent();panel.setPadding(0,0,0,0);scroll.addView(panel);page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        TextView regionInfo=new TextView(this);TerminalUi.textStyle(regionInfo,12,TerminalUi.MUTED);regionInfo.setText(R.string.route_gestures);
-        routeMap=new RouteMapView(this,code->regionInfo.setText(getString(R.string.route_preview,getString(code.equals("nl")?R.string.gateway_netherlands:R.string.gateway_russia))));
-        if(mapOrigin!=null)routeMap.locate(mapOrigin);
-        panel.addView(routeMap,new LinearLayout.LayoutParams(-1,TerminalUi.dp(this,250)));panel.addView(regionInfo);
+        routeMap=new RouteMapView(this);if(mapOrigin!=null)routeMap.locate(mapOrigin);
+        panel.addView(routeMap,new LinearLayout.LayoutParams(-1,TerminalUi.dp(this,Ui60Presentation.globeHeight(getResources().getConfiguration().screenWidthDp,getResources().getConfiguration().screenHeightDp))));
         locationStatus=TerminalUi.label(panel,getString(R.string.route_location_permission),12,TerminalUi.MUTED);
         routeLocation=new RouteLocation(this,location->{mapOrigin=location;if(dashboardMap!=null)dashboardMap.locate(location);if(routeMap!=null)routeMap.locate(location);},resource->{if(locationStatus!=null)locationStatus.setText(resource);});
         TerminalUi.button(panel,R.string.route_locate,()->{if(routeLocation.permitted())routeLocation.start();else requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION},31);});
@@ -299,11 +297,11 @@ public final class FriendsActivity extends LocalizedActivity {
         String transportLabel=shownTransport.equals("auto")?"Auto":shownTransport.equals("awg")?"AWG 3.1":shownTransport.equals("restricted")||shownTransport.equals("telemost")?TransportPresentation.MESH:"TCP REALITY";
         String summary=targetLabel(shownCountry)+"  /  "+transportLabel;
         text(routeCaption,summary);telemetry.connection(targetLabel(shownCountry),transportLabel,getString(off?R.string.off:on?(ConnectionService.healthStatus.equals("ok")?R.string.health_ok:ConnectionService.healthStatus.equals("unavailable")?R.string.health_unavailable:R.string.health_checking):R.string.connecting));if(connectionPane==0&&on)telemetry.sample();else telemetry.pause();renderLoad();
-        String shownRegion=shownCountry.equals("ru")?"ru":"nl";
+        RouteSign sign=RouteSign.of(value,ConnectionService.healthStatus,ConnectionService.failed,!off&&!value.equals("failed")||getSystemService(android.net.ConnectivityManager.class).getActiveNetwork()!=null,enabled);
         telemetry.deviceBattery(battery);
         if(routeDial!=null){routeDial.setMotion(motion);routeDial.update(value,ConnectionService.healthStatus);routeDial.setEnabled(!busy);}
-        if(dashboardMap!=null)dashboardMap.update(shownRegion,value,ConnectionService.healthStatus,false);
-        if(routeMap!=null){routeMap.update(shownRegion,value,ConnectionService.healthStatus,motion);text(routeStatus,getString(off?R.string.route_selected:R.string.route_active)+" · "+summary+"\n"+getString(R.string.route_core)+": "+getString(off?R.string.route_waiting:on?R.string.on:R.string.connecting)+"\n"+getString(R.string.route_check)+": "+getString(ConnectionService.healthStatus.equals("ok")?R.string.health_ok:ConnectionService.healthStatus.equals("unavailable")?R.string.health_unavailable:off?R.string.route_waiting:R.string.health_checking));text(routeDetail,detail.getText().toString());}
+        if(dashboardMap!=null)dashboardMap.update(shownCountry,targetLabel(shownCountry),sign,motion);
+        if(routeMap!=null){routeMap.update(shownCountry,targetLabel(shownCountry),sign,motion);text(routeStatus,getString(off?R.string.route_selected:R.string.route_active)+" · "+summary+"\n"+getString(R.string.route_core)+": "+getString(off?R.string.route_waiting:on?R.string.on:R.string.connecting)+"\n"+getString(R.string.route_check)+": "+getString(ConnectionService.healthStatus.equals("ok")?R.string.health_ok:ConnectionService.healthStatus.equals("unavailable")?R.string.health_unavailable:off?R.string.route_waiting:R.string.health_checking));text(routeDetail,detail.getText().toString());}
         countries.setEnabled(Ui60Presentation.canSelectRoute(value,busy));check.setEnabled(!busy&&on);transports.setEnabled(Ui60Presentation.canSelectRoute(value,busy));
         if(!java.util.Objects.equals(substitute,notedSubstitute)){
             notedSubstitute=substitute;detail.setText(substitute==null?"":getString(R.string.gateway_mesh_substitute,targetLabel(activeCountry),targetLabel(substitute)));

@@ -126,7 +126,7 @@ def test_load_screenshots_export_only_from_disposable_emulator():
     helper = (ROOT / 'pilot/android-awg/friends_ci.py').read_text()
     assert 'os.environ.get("GITHUB_ACTIONS") != "true"' in helper
     assert 'if not serial.startswith("emulator-"):' in helper
-    assert 'for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "dashboard-mesh-substitute.png", "dashboard-mesh-substitute-320x512.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png"):' in helper
+    assert 'for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "dashboard-mesh-substitute.png", "dashboard-mesh-substitute-320x512.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png", "route-native.png", "route-globe.png", "route-near.png"):' in helper
     assert '["adb", "-s", serial, "pull"' in helper
     assert '"-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"' in helper
     assert helper.index('"pull"') < helper.index('finally:') < helper.index('"uninstall"')
@@ -415,6 +415,11 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'TerminalUi.java': 'eb6e7a1d016d40da6ef1a62e12f1298396117db485f4373402306f2f7ad07978',
         'UpdateApkProvider.java': '37a0a8f981e2e218f87190f9cfbdf8c9a70e3e6e5794734b849b08eeda4aae0c',
     }
+    # The globe and the near map instead of the flat one; source only.
+    reviewed_globe_source_only_20261225 = {
+        'RouteMapView.java': '3a4ecce7fa88fa2379e6555218b6edc4edc9eec2ed07a30f6f27e5cdfe124d01',
+        'Ui60Presentation.java': '0e61ec29f485f68b7e8ad85bcb5340de843696ff4efd2edb581daaf7fc6a5658',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
@@ -453,7 +458,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_seed_room_source_only_20261223,
                          **reviewed_single_packets_source_only_20261224,
                          **reviewed_mesh_meetings_source_only_20261224,
-                         **reviewed_rename_source_only_20261224}
+                         **reviewed_rename_source_only_20261224,
+                         **reviewed_globe_source_only_20261225}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',
@@ -501,11 +507,17 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/values/readiness.xml': 'd98ca00249b65b048fa4236ed37d02fb3e54d4572071a8c0b3a875b0ab7de9a8',
         'clients/android/app/src/main/res/values/strings.xml': '78c69a0a3538b0bacf20178093652f09370ba628fa6ed85db90700d820f23b48',
     }
+    # Amsterdam 1 and 2 as in the operator panel, and the words of the globe.
+    reviewed_globe_resources_20261225 = {
+        'clients/android/app/src/main/res/values-ru/strings.xml': '8ec31f067257081c7ee22b513353ee7e3b5750148751b1823f4f9f5df221ac35',
+        'clients/android/app/src/main/res/values/strings.xml': '895dbd64d9f8d519616e5a67c78650ef1a999ecc342adc523dbfee48abf38927',
+    }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,
                           **reviewed_support_resources_beta124, **reviewed_mesh_second_server_resources_20261224,
                           **reviewed_mesh_limited_networks_resources_20261224,
-                          **reviewed_rename_resources_20261224}
+                          **reviewed_rename_resources_20261224,
+                          **reviewed_globe_resources_20261225}
     changes = {'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ChatAudio.java'}
@@ -513,6 +525,24 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         if name not in changes:
             reviewed = reviewed_resources.get(name, reviewed_handlers.get(Path(name).name, expected))
             assert hashlib.sha256(restored.get(name, ROOT / name).read_bytes()).hexdigest() == reviewed, name
+
+
+def test_route_globe_is_drawn_offline_and_keeps_no_place_of_the_phone():
+    code = {name: (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app' / name).read_text()
+            for name in ('Globe.java', 'RouteSign.java', 'RouteMapView.java', 'RouteLocation.java')}
+    for name, source in code.items():
+        for forbidden in ('WebView', 'java.net', 'HttpURLConnection', 'SharedPreferences', 'getPreferences', 'FileOutputStream',
+                          'openFileOutput', 'android.util.Log', 'System.out', 'Diagnostic', 'setRepeatCount', 'Choreographer'):
+            assert forbidden not in source, (name, forbidden)
+    # A server gets a mark only at a confirmed place: the city of the Russian one is not known.
+    assert '(target.equals("nl")||ControlFriendsCatalog.explicit(target))?AMSTERDAM:null' in code['Globe.java']
+    maps = ROOT / 'clients/android/app/src/main/assets/maps'
+    assert {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in maps.glob('*.bin')} == {
+        'coast.bin': '05eebd056794326d6fd83ca7cf6daad24c0a70af464a0eeda84f36e6dcc69179',
+        'land-dots.bin': 'bbe680ca83f2d09684c44988ff1e017f79aafbf90d8f9f43d9be98b15313bb0d'}
+    source = re.search(r"SOURCE\s*=\s*'([0-9a-f]{64})'", (ROOT / 'clients/android/maps/build.py').read_text()).group(1)
+    notice = (maps / 'NOTICE.txt').read_text()
+    assert source in notice and 'Copyright 2013-2019 Michael Bostock' in notice and 'public domain' in notice
 
 
 def test_accepted_jni_startup_observation_helper_is_in_public_source():

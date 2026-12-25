@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**25 December 05:40 UTC — ANDROID-GLOBE-20261225: the Android application draws a globe instead of the flat map; SOURCE only.**
+First of three steps after the [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA) that was approved on 25 December. «Маршрут»
+shows the whole globe: a finger turns it, a double tap returns to the server. The main screen shows a near part of the same
+globe with the server and the phone in one view. The chosen server is named beside the point of its city, so Amsterdam 1 and
+Amsterdam 2 differ; the list of servers uses the same names as the operator panel. A server without a confirmed city, the
+Russian one, has no mark and no line. The line appears only with a connection and every state has its own sign, not only a
+colour. The place of the phone needs the permission for the approximate location, stays in the memory of the screen and is
+never saved, sent or logged. Nothing moves by itself: a turn, a wave and the dashes follow a press and stop, and at rest
+nothing is redrawn. Drawn by Android itself, without a WebView, a library or a download; the land is Natural Earth 1:50m,
+34 KB instead of 85. Untouched: the VPN, the choice of the way to connect, keys, activation, subscriptions, updates, saved
+settings, the version (0.1.18-beta132); «Россия» stays in the list until the owner agrees. The full build and the emulators
+of Android 15 and 8.1 run in CI of the pull request. **Not run: a real phone, above all a weak one with Android 8.1, the
+battery use, TalkBack on a phone, an update over an installed version.** Next: the main screen in two views with «Маршрут»,
+then the settings. [Report](releases/2026-12-25-android-globe.ru.md).
+
 **25 December 02:40 UTC — LINUX-MESSENGER-VOICE-20261225: the Linux application records and plays Codec2 700C and 1200, and its window no longer loads the network libraries; SOURCE only.**
 Third step of putting the Linux application on `messenger/v2`. Two lighter modes of the voice that sounds like a radio set:
 a second of speech is 100 and 150 bytes, where the lightest mode before gave 200, so the twelve Meshtastic packets of the
