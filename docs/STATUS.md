@@ -1,5 +1,27 @@
 # Текущее состояние / Current state
 
+**25 December 17:30 UTC — MESH-STREAMS-20261225: independent streams in `packetstream`; DESIGN only, no code.**
+Step 3 of the owner's task on a faster MESH: a document, as the task requires; the code waits until the owner confirms
+step 1 by a measurement. Today every connection of a MESH session travels in one ordered stream of bytes (`packetstream`
+under Family TLS, the Mux of `tcpforward` inside TLS), so one lost packet delays all of them. The design keeps the order
+inside one connection only: `packetstream` gets numbered streams after the model of QUIC, the losses are still found and
+repeated by packets and each lane still finds its speed, so the throughput stays. TLS stays for the admission and gives
+the keys (`ExportKeyingMaterial`, as the renewal of the admission already does); after the handshake every packet is
+sealed with the key of the session in place of the key of the room, by the construction of `veil`, so a packet is no
+longer than now. Old applications and gateways go on as they are: the application names a feature, the gateway puts a
+field into the plan only for such an application and only where the operator allows it, and the TLS protocol name
+confirms the choice. The numbers of the owner's model were reproduced on 25 December in the simulation of the repository
+by a temporary test that is not part of the change: at 1% of loss a piece of the stream reaches its reader in 243 ms at
+the middle and 403 ms at the 95th percentile, while the piece itself arrives in 77 and 78 ms; the owner's model says 243
+and 401 against 77 and 79. Two things the table of the task does not show: a loaded stream loses about 3% of its packets
+by looking for the limit of the path, so the wait is 237 ms without any random loss; and "without waiting for others" is
+an upper bound, reached when every packet belongs to a connection of its own. With 4, 8, 16 and 64 equal connections in
+the session the middle is 210, 163, 78 and 77 ms. The document names the checks in the simulation with their conditions,
+the risks (a layer of encryption of our own needs a review by a person who works on security), an estimate of 18 to 23
+working days, and four decisions for the owner: how the Mux is tied to the streams, the seal in place of the veil or
+inside it, the limits, and the order with step 4. **Nothing is built, run on the real service or switched on.**
+[Design](design/mesh-independent-streams.ru.md).
+
 **25 December 16:10 UTC — MESH-UPLOAD-20261225: the slow way from the device with `packets`: a cause found in simulation and fixed, a measuring program that tells both directions; SOURCE only, `packets` stays switched OFF.**
 First step of the task to make MESH faster. On 25 December the owner measured on the real service 3.91 Mbit/s towards the
 device and 0.39 from it with `packets` (`messages`: 1.58 and 2.43). Found in the code of that measurement: the columns of
