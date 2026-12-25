@@ -21,7 +21,7 @@ left and an endpoint that accepted the connection and stayed silent held the exc
 in the application (Python 3.10 without `cryptography`) on the development machine: sealing a message for a contact on
 the second core takes 0.09 ms for a short text and 115 ms for the largest file, against 4.0 ms and 887 ms; an account of
 the first core near its cap (660 messages, 60 of them voice) moves in 0.11 s. The CI list that had failed (all of
-`messenger/tests` and four files of support tests) passes on Python 3.13 (411, 1 skipped), as do the 104 tests of what
+`messenger/tests` and four files of support tests) passes on Python 3.13 (418, 1 skipped), as do the 108 tests of what
 the application packages on Python 3.10 (a CI job of their own now), 72 subscription tests, the `Linux voice and
 encrypted messaging` list (185, real codec) and the tests of the Linux mailbox adapter (82). Under processor load the
 test that had failed in CI passes 32 times of 32; before the fixes 6 runs of 32 failed. **Not run in the development
