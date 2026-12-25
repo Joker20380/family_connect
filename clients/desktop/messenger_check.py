@@ -77,8 +77,6 @@ def main(destination, scale):
     shot('narrow-contacts')
     window.set_default_size(900, 680)
     fixture.cards = []
-    fixture.invoke_original = fixture.invoke
-    fixture.invoke = lambda operation, **arguments: [] if operation == 'inbox_summary' else fixture.invoke_original(operation, **arguments)
     pane.contacts()
     settle(pane)
     shot('empty')

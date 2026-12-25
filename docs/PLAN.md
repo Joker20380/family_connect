@@ -5,14 +5,35 @@
 **UPDATE-CATALOG-RENEWAL-20261225 — owner-approved; DONE.** Next renewal of `updates/pilot.json` before 25 March 2027 with
 sequence 11 or higher. [Record](releases/2026-12-25-linux-update-catalog.ru.md).
 
-**LINUX-MESSENGER-CORE2-20261225 — employee-requested; the Linux application on the second messenger core; SOURCE only, step 1 of 3.**
+**LINUX-MESSENGER-VOICE-20261225 — employee-requested; Codec2 700C and 1200 in the Linux application and a window without the network libraries; SOURCE only, step 3 of 4.**
+Dependency: LINUX-MESSENGER-SCREEN-20261225. The earlier third step is two steps now: this one and the Meshtastic device.
+Gate of this step: the messenger suite (380), the `Linux voice and encrypted messaging` list with the real codec
+(158), `clients/desktop/tests`, `test_messenger_ux.py` with a real window and the real-window checks at scales 1, 1.25, 1.5
+and 2: MET in the development environment; the tests with the native worker and the packaged candidate on Ubuntu 26.04: CI
+of the pull request. Remaining step of the Linux application, not started: a Meshtastic device in the application; then
+Android. Not covered by any check yet: a real microphone and speaker, an installed application. Owner decisions as in
+MESSENGER-CORE2-20261224, plus the 30-second channel of the Linux system component. Rollback is one revert; another voice
+mode has to be chosen first where 700C or 1200 is selected.
+[Report](releases/2026-12-25-linux-messenger-voice.ru.md).
+
+**LINUX-MESSENGER-SCREEN-20261225 — employee-requested; the messenger screen of the Linux application on the second core; SOURCE only, step 2 of 4.**
+Dependency met: LINUX-MESSENGER-CORE2-20261225 in `main`. Gate of this step: the messenger suite (369), the `Linux voice and
+encrypted messaging` list, `clients/desktop/tests`, `test_messenger_ux.py` with a real window and the real-window checks at
+scales 1, 1.25, 1.5 and 2: MET in the development environment; the tests with the native worker and the packaged candidate on
+Ubuntu 26.04: CI of the pull request. The steps after it: Codec2 700C and 1200 (LINUX-MESSENGER-VOICE-20261225); a Meshtastic
+device in the application; then Android. Not covered by any check yet: an installed application, the system file dialog, the replacement
+of an older service under a real user systemd. Owner decisions as in MESSENGER-CORE2-20261224, plus the 30-second channel of
+the Linux system component. Rollback is one revert; the store is not changed.
+[Report](releases/2026-12-25-linux-messenger-screen.ru.md).
+
+**LINUX-MESSENGER-CORE2-20261225 — employee-requested; the Linux application on the second messenger core; SOURCE only, step 1 of 4.**
 Dependency met: MESSENGER-CORE2-20261224 in `main`. Gate of this step: the messenger suite (356), the `Linux voice and
 encrypted messaging` list with its real GTK checks, `clients/desktop/tests`: MET in the development environment; the kernel
-check of the protected route, the tests with the native worker and the packaged candidate on Ubuntu 26.04: CI of the pull
-request. Remaining steps, none started: the messenger screen on `conversations`/`page` with a change signal from the service,
-files and deletion; Codec2 700C and 1200 and a Meshtastic device in the application; then Android. Owner decisions as in
-MESSENGER-CORE2-20261224, plus the 30-second channel of the Linux system component. Rollback is one revert; `history.sqlite`
-is not modified by the new service. [Report](releases/2026-12-25-linux-messenger-core2.ru.md).
+check of the protected route, the tests with the native worker and the packaged candidate on Ubuntu 26.04: MET in CI of
+PR 96, merged 25 December. The steps after it: the messenger screen (LINUX-MESSENGER-SCREEN-20261225); Codec2 700C and 1200
+(LINUX-MESSENGER-VOICE-20261225); a Meshtastic device in the application; then Android. Owner decisions as in MESSENGER-CORE2-20261224, plus the 30-second
+channel of the Linux system component. Rollback is one revert; `history.sqlite` is not modified by the new service.
+[Report](releases/2026-12-25-linux-messenger-core2.ru.md).
 
 **MESSENGER-CORE2-20261224 — employee-requested; second messenger core with small messages, files and Meshtastic; SOURCE only.**
 Dependencies: none; the first core and its pinned hashes are untouched. Gate of this step: `python -m pytest -q messenger/tests

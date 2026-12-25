@@ -155,6 +155,53 @@ def test_owner_exposes_only_validated_audio_and_requires_radio_confirmation(owne
         owner.invoke('voice_confirm', address='0' * 32)
 
 
+def test_the_light_voice_modes_are_chosen_kept_and_told_to_a_contact(owner_factory, monkeypatch):
+    import base64
+    from provisioning import chat_owner
+    # The library of this computer has every Codec2 mode; the other computer has no library at all.
+    monkeypatch.setattr(chat_owner, 'radio_modes', lambda: (3, 4, 7, 8, 9))
+    owner = owner_factory()
+    profile = owner.open(create=True)
+    monkeypatch.setattr(chat_owner, 'radio_modes', lambda: ())
+    peer = owner_factory('bob')
+    card = peer.open(create=True)
+    owner.invoke('trust_contact', public=card['public'], fingerprint=card['fingerprint'])
+    peer.invoke('trust_contact', public=profile['public'], fingerprint=profile['fingerprint'])
+    for mode in (3, 4):
+        assert owner.invoke('voice_mode', mode=mode) == {'mode': mode, 'confirmed': []}
+    for mode in (0, 1, 2, 5, 6, 10, 15, 17, 3.0, '3'):
+        with pytest.raises(LocalError, match='invalid_input'):
+            owner.invoke('voice_mode', mode=mode)
+    assert owner.invoke('voice_settings') == {'mode': 4, 'confirmed': []}
+    # Nothing is known about the other application yet: only what every released one plays.
+    assert owner.invoke('capabilities', address=card['address'])['audio_modes'] == [7, 8, 9, 16]
+    # A second of 700C is 25 frames of four bytes. It waits until the contact's application says that it plays it.
+    light = owner.invoke('queue_radio', address=card['address'], audio=base64.b64encode(bytes(100)).decode(),
+                         mode=3, confirmed=True)
+    assert owner.invoke('audio', message_id=light)['mode'] == 3
+    message = owner.invoke('page', address=card['address'], before=None, limit=5)['messages'][-1]
+    assert (message['duration_ms'], message.get('hold')) == (1000, 'contact_update')
+    # Each application tells the other one what it plays, without anybody asking the person.
+    for _ in range(3):
+        carry(owner.local, peer.local)
+        carry(peer.local, owner.local)
+    assert peer.invoke('capabilities', address=profile['address'])['audio_modes'] == [3, 4, 7, 8, 9, 16]
+    assert owner.invoke('capabilities', address=card['address'])['audio_modes'] == [7, 8, 9, 16]
+    assert owner.invoke('view', address=None)['conversations'][0]['audio_modes'] == [7, 8, 9, 16]
+    assert peer.invoke('view', address=None)['conversations'][0]['audio_modes'] == [3, 4, 7, 8, 9, 16]
+    # The other computer cannot play 700C, so the message still waits there; what it can play arrives.
+    assert peer.invoke('page', address=profile['address'], before=None, limit=5)['messages'] == []
+    usual = owner.invoke('queue_radio', address=card['address'], audio=base64.b64encode(bytes(200)).decode(),
+                         mode=7, confirmed=True)
+    carry(owner.local, peer.local)
+    assert [item['id'] for item in peer.invoke('page', address=profile['address'], before=None, limit=5)['messages']] == [usual]
+    # The choice survives a restart of the service.
+    owner.close()
+    monkeypatch.setattr(chat_owner, 'radio_modes', lambda: (3, 4, 7, 8, 9))
+    owner.open()
+    assert owner.invoke('voice_settings') == {'mode': 4, 'confirmed': []}
+
+
 def test_missing_computer_identity_does_not_touch_vault(tmp_path):
     def missing(create):
         assert create is False
@@ -349,3 +396,56 @@ def test_private_edit_notification_ack_is_revision_fenced(owner_factory):
     # A read message leaves the list of what still asks for attention.
     assert alice.invoke('inbox') == []
     assert alice.invoke('conversations')[0]['unread'] == 0
+
+
+def test_one_request_gives_the_screen_its_view_and_every_change_is_announced(owner_factory):
+    alice, bob = owner_factory(), owner_factory('bob')
+    assert alice.revision() == 0
+    profile, peer = alice.open(create=True), bob.open(create=True)
+    heard = []
+    alice.listen(heard.append)
+    empty = alice.invoke('view', address=None)
+    assert empty == dict(revision=alice.revision(), conversations=[], events=dict(total=0, unread=0), page=None)
+    alice.invoke('trust_contact', public=peer['public'], fingerprint=peer['fingerprint'])
+    bob.invoke('trust_contact', public=profile['public'], fingerprint=profile['fingerprint'])
+    assert heard and heard[-1] == alice.revision() > empty['revision']
+    sent = [bob.invoke('queue', address=profile['address'], text='Сообщение %d' % number) for number in range(3)]
+    before = alice.revision()
+    assert len(carry(bob.local, alice.local)) == 3
+    assert heard[-1] == alice.revision() > before
+    view = alice.invoke('view', address=peer['address'])
+    assert view['revision'] == alice.revision()
+    card = view['conversations'][0]
+    assert (card['address'], card['unread'], card['total'], card['last']['text']) == (peer['address'], 3, 3, 'Сообщение 2')
+    assert [message['id'] for message in view['page']['messages']] == sent == view['page']['unread']
+    assert view['page']['before'] is None
+    # What the screen showed is read; the rest stays unread and the screen can tell which.
+    alice.invoke('visible_read', peer=peer['address'], receipts=[dict(id=ident, revision=0) for ident in sent[:2]])
+    view = alice.invoke('view', address=peer['address'])
+    assert view['page']['unread'] == sent[2:] and view['conversations'][0]['unread'] == 1
+    # The delivery state tells the same number, so a screen that drew it asks for nothing.
+    assert alice.tick(online=False, visible=False)['revision'] == alice.revision() == heard[-1]
+    for invalid in (7, 'not-an-address', peer['address'].upper()):
+        with pytest.raises(LocalError, match='invalid_input'):
+            alice.invoke('view', address=invalid)
+    with pytest.raises(LocalError, match='invalid_input'):
+        alice.invoke('view')
+    alice.listen(None)
+    count = len(heard)
+    alice.invoke('rename_contact', address=peer['address'], name='Боб')
+    assert len(heard) == count
+    alice.close()
+    assert alice.revision() == 0
+
+
+def test_the_newest_page_is_bounded_and_earlier_ones_are_asked_for(owner_factory):
+    alice, bob = owner_factory(), owner_factory('bob')
+    profile, peer = alice.open(create=True), bob.open(create=True)
+    alice.invoke('trust_contact', public=peer['public'], fingerprint=peer['fingerprint'])
+    sent = [alice.invoke('queue', address=peer['address'], text=str(number)) for number in range(120)]
+    page = alice.invoke('view', address=peer['address'])['page']
+    assert [message['id'] for message in page['messages']] == sent[-50:] and page['unread'] == []
+    earlier = alice.invoke('page', address=peer['address'], before=page['before'], limit=50)
+    assert [message['id'] for message in earlier['messages']] == sent[20:70]
+    first = alice.invoke('page', address=peer['address'], before=earlier['before'], limit=50)
+    assert [message['id'] for message in first['messages']] == sent[:20] and first['before'] is None

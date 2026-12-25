@@ -111,6 +111,16 @@ public class AppVpnRuntimeTest {
         }
         assertEquals("Android did not give the application to the VPN",address,own);
     }
+    /** Android gives IPv6 to a new VPN after IPv4. Until then IPv6 leaves by the ordinary network, where nothing answers a datagram. */
+    private void capturedIpv6(String address,String destination)throws Exception{
+        java.net.InetAddress expected=java.net.InetAddress.getByName(address),own=null;long until=SystemClock.elapsedRealtime()+5000;
+        while(!expected.equals(own)&&SystemClock.elapsedRealtime()<until){
+            try(java.net.DatagramSocket socket=new java.net.DatagramSocket()){socket.connect(new java.net.InetSocketAddress(destination,53));own=socket.getLocalAddress();}
+            catch(java.net.SocketException changing){own=null;}
+            if(!expected.equals(own))SystemClock.sleep(10);
+        }
+        assertEquals("Android did not give IPv6 of the application to the VPN",expected,own);
+    }
     /** AWG repeats a lost first handshake only after five seconds, so an answer before that belongs to the first one. */
     private void firstHandshake(String start,TunnelEngine engine)throws Exception{
         long started=SystemClock.elapsedRealtime();
@@ -160,7 +170,7 @@ public class AppVpnRuntimeTest {
             AutomaticVpnOwner owner=new AutomaticVpnOwner(context,everything);
             AutomaticNormalEngine automatic=new AutomaticNormalEngine(context,owner,Transport.AWG);
             // The profile without an IPv6 address: the phone gets one in Auto, but the server knows nothing about it.
-            try{owner.open(()->{});automatic.up(ProfileValidator.validate(ipv4,Transport.AWG));captured("10.78.0.4");refused("auto",ordinary,"1.1.1.1");refused("auto",null,"2606:4700:4700::1111");}
+            try{owner.open(()->{});automatic.up(ProfileValidator.validate(ipv4,Transport.AWG));captured("10.78.0.4");refused("auto",ordinary,"1.1.1.1");capturedIpv6("fd79:fc::2","2606:4700:4700::1111");refused("auto",null,"2606:4700:4700::1111");}
             finally{automatic.down();owner.close();helper.clean();}
             TunnelEngine manual=TunnelEngine.create(context,Transport.AWG,up->{},everything);
             try{manual.up(ProfileValidator.validate(profile,Transport.AWG));captured("10.78.0.4");refused("manual",ordinary,"1.1.1.1");}finally{manual.down();helper.clean();}

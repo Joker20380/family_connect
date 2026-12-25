@@ -5,7 +5,11 @@ import time
 
 
 OPUS = 16
-RADIO = {7: (2, 320, 8), 8: (1, 160, 6), 9: (0, 160, 8)}
+# LXMF voice mode: (mode of the Codec2 library, samples in a frame, bytes in a frame).
+# 3 is Codec2 700C and 4 is Codec2 1200, the lightest: 100 and 150 bytes for a second of speech.
+RADIO = {3: (8, 320, 4), 4: (5, 320, 6), 7: (2, 320, 8), 8: (1, 160, 6), 9: (0, 160, 8)}
+# The lightest mode that every released application plays.
+COMMON = 7
 MAX_MILLIS = 60000
 MAX_BYTES = 131072
 
@@ -81,6 +85,22 @@ class RadioCodec:
             function = getattr(self.library, name)
             function.restype, function.argtypes = result, arguments
 
+    def _fits(self, handle, samples, size):
+        # A frame of 700C is 28 bits in four bytes; every other mode fills its bytes.
+        return (self.library.codec2_samples_per_frame(handle) == samples and
+                (self.library.codec2_bits_per_frame(handle) + 7) // 8 == size)
+
+    def supports(self, mode):
+        """Whether the library on this computer has this mode with the frames that travel."""
+        selected, samples, size = RADIO[mode]
+        handle = self.library.codec2_create(selected)
+        if not handle:
+            return False
+        try:
+            return self._fits(handle, samples, size)
+        finally:
+            self.library.codec2_destroy(handle)
+
     def transform(self, raw, mode, *, decode=False):
         if type(mode) is not int or mode not in RADIO:
             raise AudioError('unsupported_codec')
@@ -97,8 +117,7 @@ class RadioCodec:
         packed = (ctypes.c_ubyte * size)()
         result = bytearray()
         try:
-            if (self.library.codec2_samples_per_frame(handle) != samples or
-                    self.library.codec2_bits_per_frame(handle) != size * 8):
+            if not self._fits(handle, samples, size):
                 raise AudioError('unsupported_codec')
             if not decode:
                 peak = max(abs(int.from_bytes(source[offset:offset + 2], 'little', signed=True))
@@ -129,6 +148,16 @@ class RadioCodec:
             ctypes.memset(pcm, 0, ctypes.sizeof(pcm))
             ctypes.memset(packed, 0, ctypes.sizeof(packed))
             self.library.codec2_destroy(handle)
+
+
+def radio_modes():
+    """The Codec2 modes that this computer records and plays; none when its library is absent or not the expected one."""
+    try:
+        codec = RadioCodec()
+        return tuple(mode for mode in sorted(RADIO) if codec.supports(mode))
+    except Exception:
+        # Asked when an account is opened: whatever is wrong with the library, messaging goes on without Codec2.
+        return ()
 
 
 def _convert(raw, *, decode):
@@ -188,18 +217,18 @@ def encode(pcm, mode):
     rate = 16000 if mode == OPUS else 8000
     if not pcm or len(pcm) % 2 or len(pcm) > rate * 2 * 60:
         raise AudioError('audio_limit')
-    from messenger.codec import finalize_recorded_opus
-    return bytearray(finalize_recorded_opus(bytes(_convert(pcm, decode=False)))) if mode == OPUS else RadioCodec().transform(pcm, mode)
+    from messenger.v2 import ogg
+    return bytearray(ogg.finalize(bytes(_convert(pcm, decode=False)))) if mode == OPUS else RadioCodec().transform(pcm, mode)
 
 
 def decode(raw, mode):
-    from messenger.codec import opus_duration, radio_duration
+    from messenger.v2 import model
     if type(mode) is not int or mode not in (OPUS, *RADIO) or not raw or len(raw) > MAX_BYTES:
         raise AudioError('invalid_audio_frames')
+    # The envelope first, without the first core and its network libraries: the same checks live in the second one.
+    model.audio_duration(bytes(raw), mode)
     if mode == OPUS:
-        opus_duration(bytes(raw))
         return _convert(raw, decode=True), 16000
-    radio_duration(bytes(raw), mode)
     return RadioCodec().transform(raw, mode, decode=True), 8000
 
 

@@ -8,8 +8,8 @@ import threading
 import time
 import uuid
 
-from messenger.v2.local import LocalError
-from .chat_rpc import BUS_NAME, OBJECT_PATH, PROTOCOL, MAX_REQUEST, MAX_RESPONSE, ERRORS, object_pairs
+from messenger.v2.errors import LocalError
+from .chat_rpc import BUS_NAME, GENERATION, OBJECT_PATH, PROTOCOL, MAX_REQUEST, MAX_RESPONSE, ERRORS, object_pairs
 
 
 def entry_command():
@@ -53,15 +53,37 @@ def start_service():
         raise LocalError('service_unavailable') from None
 
 
+def stop_service():
+    """Stops the per-user service. Its unit has one name, whether the package or a window started it."""
+    try:
+        # The unit gives its service forty seconds to close the account.
+        subprocess.run(['systemctl', '--user', 'stop', 'family-connect-chat.service'], check=True,
+                       stdin=subprocess.DEVNULL, capture_output=True, timeout=50)
+    except (OSError, subprocess.SubprocessError):
+        raise LocalError('service_unavailable') from None
+
+
 class ChatClient:
     owns_notifications = True
 
-    def __init__(self, *, starter=start_service):
+    def __init__(self, *, starter=start_service, stopper=stop_service):
         self.starter = starter
+        self.stopper = stopper
         self.connection = None
         self.lock = threading.Lock()
         self.closed = False
         self.peer = None
+        self.listener = None
+
+    def listen(self, listener):
+        """``listener(revision)`` when the service says that something a window shows has changed.
+        It is called from the main loop of the application."""
+        self.listener = listener
+
+    def _signal(self, connection, sender, path, interface, name, parameters):
+        listener = self.listener
+        if listener is not None and not self.closed and parameters.get_type_string() == '(t)':
+            listener(parameters.unpack()[0])
 
     def _connect(self, start=True):
         from gi.repository import Gio, GLib
@@ -72,6 +94,10 @@ class ChatClient:
                 address = Gio.dbus_address_get_for_bus_sync(Gio.BusType.SESSION, None)
                 self.connection = Gio.DBusConnection.new_for_address_sync(address,
                     Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
+                # Only the owner of the service name is heard. The handler runs in the default main
+                # context, because the threads that connect here have none of their own.
+                self.connection.signal_subscribe(BUS_NAME, BUS_NAME, 'Changed', OBJECT_PATH, None,
+                                                 Gio.DBusSignalFlags.NONE, self._signal)
             def available():
                 return self.connection.call_sync('org.freedesktop.DBus', '/org/freedesktop/DBus',
                     'org.freedesktop.DBus', 'NameHasOwner', GLib.Variant('(s)', (BUS_NAME,)),
@@ -124,7 +150,16 @@ class ChatClient:
             raise LocalError('service_unavailable') from None
 
     def open(self, *, create=False):
-        return self.request('open', {'create': create})
+        # An update of the application does not stop the service of the build before it, which goes on with the
+        # code it loaded and does not know what this window asks for. It is stopped once, and the next request
+        # starts the service of this build. One that is still older after that is not used at all.
+        for replaced in (False, True):
+            state = self.request('heartbeat', {'visible': False, 'peer': None})
+            if type(state) is dict and type(state.get('generation')) is int and state['generation'] >= GENERATION:
+                return self.request('open', {'create': create})
+            if not replaced:
+                self.stopper()
+        raise LocalError('service_unavailable')
 
     def invoke(self, operation, **arguments):
         return self.request(operation, arguments)

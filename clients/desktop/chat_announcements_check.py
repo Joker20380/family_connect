@@ -1,8 +1,10 @@
 """Real GTK/private D-Bus/subprocess owner with synthetic proof/role API, no sockets."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import uuid
 
 from gi.repository import Gio, GLib
@@ -11,6 +13,7 @@ from chat_notifications_check import wait, key
 from chat_ui_check import settled, click
 from mesh_ui_check import capture, pump, Driver, done
 from messenger.tests.announcement_server import AnnouncementServer
+from messenger.v2.local import LocalChat
 from provisioning.chat_client import ChatClient
 from provisioning.chat_rpc import BUS_NAME
 from provisioning.friends_owner import FriendsOwner
@@ -145,6 +148,21 @@ def main(root, scale):
         assert app.page == 'status'
         assert pane.content.get_first_child() is None
         assert all((friends.path / name).read_bytes() == value for name, value in original.items())
+        # The service in the other process tells this window about a change at once, by a signal that
+        # carries only a number; the window does not wait for its next six-second round.
+        heard = []
+        def hearing(revision, original=pane.changed):
+            heard.append(revision)
+            return original(revision)
+        pane.changed = hearing
+        with tempfile.TemporaryDirectory() as scratch:
+            contact = LocalChat(Path(scratch), os.urandom(32), create=True)
+            card = contact.profile()
+            contact.close()
+        pane.owner.invoke('trust_contact', public=card['public'], fingerprint=card['fingerprint'])
+        wait(lambda: heard)
+        assert type(heard[-1]) is int and heard[-1] > 0
+        assert pane.owner.tick(online=True, visible=False)['revision'] >= heard[-1]
         assert not errors, errors
         (root / 'result.json').write_text(json.dumps(dict(result='PASS', scale=scale,
             device_scale=app.window.get_scale_factor(), font_dpi=96*(scale if scale != 2 else 1),
@@ -154,7 +172,8 @@ def main(root, scale):
             permission_denial=True, explicit_preview_no_write=True, stable_operation_id_retry=True,
             stale_revision_conflict=True, unchanged_audience_expiry=True, late_revocation_denied=True,
             unicode_limits=True, keyboard_enter_escape=True, stale_callback_fenced=True,
-            existing_identity_unchanged=True, live_publication=False, operator_grants='synthetic isolated registry only',
+            existing_identity_unchanged=True, change_signal=True, live_publication=False,
+            operator_grants='synthetic isolated registry only',
             installed=False, android_visual_comparison='NOT_RUN'), indent=2)+'\n')
     finally:
         if app is not None and not app.closed:

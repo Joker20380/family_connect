@@ -1,8 +1,38 @@
 # Текущее состояние / Current state
 
+**25 December 02:40 UTC — LINUX-MESSENGER-VOICE-20261225: the Linux application records and plays Codec2 700C and 1200, and its window no longer loads the network libraries; SOURCE only.**
+Third step of putting the Linux application on `messenger/v2`. Two lighter modes of the voice that sounds like a radio set:
+a second of speech is 100 and 150 bytes, where the lightest mode before gave 200, so the twelve Meshtastic packets of the
+radio path carry 22 seconds of speech instead of 11. The application tells its contacts only the Codec2 modes that the
+library on the computer really has. A light mode is recorded only for a contact whose application named it; otherwise the
+recording is made in Codec2 1600 and goes at once, and the screen says so before the recording. The question about a
+contact's Codec2 is no longer asked for an application of the second core. The service generation is 3. The window takes
+the error class, the text limit and the voice checks from modules without a network: loading the messenger modules in it
+takes 11 ms and 1.3 MB instead of 75 ms and 15.3 MB on the development machine. Untouched: the system component and its
+reference, the support worker, the first core, the accepted text table and voice reference, the store format, Android.
+380 messenger tests pass on Python 3.13 and 3.14, the `Linux voice and encrypted messaging` list (158, with the real
+codec), 90 tests with a real GTK window and the real-window checks at scales 1, 1.25, 1.5 and 2. **Not run: a real
+microphone or speaker, an installed application, a real account, node or network, a real Meshtastic device.**
+[Report](releases/2026-12-25-linux-messenger-voice.ru.md).
+
 **25 December 02:15 UTC — UPDATE-CATALOG-RENEWAL-20261225: the shared update catalog (Linux, Windows 0.2.12 and older) is renewed.**
 `updates/pilot.json` sequence 10, still 0.2.11 with the same files, valid until 25 March 2027 02:15:23 UTC. The earlier one
 expired on 25 December at 14:33:17 UTC. No application changed. [Record](releases/2026-12-25-linux-update-catalog.ru.md).
+
+**25 December 02:10 UTC — LINUX-MESSENGER-SCREEN-20261225: the messenger screen of the Linux application is updated by a signal of its service, sends files and deletes messages; SOURCE only.**
+Second step of putting the Linux application on `messenger/v2`. After every change the user service sends its windows a
+signal with one number; a window then asks for everything it shows in one request and redraws only the rows that differ.
+A screen that drew the current number asks for nothing. On the development machine, over the real session bus and service
+process, an account of 50 contacts with 100 messages each: one refresh is 1 request and 4 ms instead of 104 requests and
+150 ms, and a change is in the window about 0.04 s later instead of at the next six-second round. Files up to 120 000 bytes
+are sent and saved through the system file dialog and never opened or run; a message or a whole conversation is deleted on
+this device after a confirmation. Marks of reading take no place in the replay fence. A window replaces a service that an
+earlier build of the application left running. Untouched: the system component and its reference, the support worker, the
+first core, the store format, Android. 369 messenger tests pass on Python 3.13 and 3.14, the `Linux voice and
+encrypted messaging` list (127), 86 tests with a real GTK window and the real-window checks at scales 1, 1.25, 1.5 and 2.
+**Not run: an installed application, a real account, a real node or network, the system file dialog itself, the
+replacement of an older service under a real user systemd.**
+[Report](releases/2026-12-25-linux-messenger-screen.ru.md).
 
 **25 December 01:00 UTC — LINUX-MESSENGER-CORE2-20261225: the message service of the Linux application runs on the second messenger core; SOURCE only.**
 First step of putting the applications on `messenger/v2`. The user service opens the account with the second core; an account
@@ -13,7 +43,8 @@ On a local stand, in a live conversation, an incoming message reaches the servic
 deployed, and at once with the updated node, window open or closed. The system component gives a channel 30 seconds, so a
 link lives 27 and is replaced. 356 messenger tests pass on Python 3.13 and 3.14, the `Linux voice and encrypted messaging`
 list (122) and its real GTK checks at scales 1, 1.25 and 2. **Not run: an installed application, a real account, a real node
-or network; the kernel check of the protected route and the packaged candidate run only in CI.**
+or network.** In `main` since 25 December 01:38 UTC (PR 96); its CI passed, with the kernel check of the protected route
+and the packaged candidate. The screen has its own step since: LINUX-MESSENGER-SCREEN-20261225.
 [Report](releases/2026-12-25-linux-messenger-core2.ru.md).
 
 **24 December 23:30 UTC — MESSENGER-CORE2-20261224: a second messenger core beside the first one; SOURCE only, no application uses it.**

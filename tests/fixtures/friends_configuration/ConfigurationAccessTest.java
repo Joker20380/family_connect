@@ -406,7 +406,12 @@ public final class ConfigurationAccessTest {
             reset();if(copy)save(response);failure=mode;String code=mode.equals("503")?"CONFIG_SERVICE":"CONFIG_NETWORK";
             FriendsAccessAndroid access=new FriendsAccessAndroid(context,31000).observed(Diagnostics.journal.begin("awg",target,"WIFI",System.currentTimeMillis()),"awg");
             try{
-                if(copy)assertEquals(2,access.sessionProfiles(target,()->{}).size());
+                if(copy){
+                    assertEquals(2,access.sessionProfiles(target,()->{}).size());
+                    // The refresh fails behind the start, in a thread of its own. A session closed before that says nothing about it.
+                    long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+                    while(!Diagnostics.journal.latest(System.currentTimeMillis()).getAsJsonArray("events").toString().contains(code)&&System.nanoTime()<until)Thread.sleep(1);
+                }
                 else assertThrows(IOException.class,()->access.sessionProfiles(target,()->{}));
             }finally{access.cancel();}
             JsonObject attempt=Diagnostics.journal.latest(System.currentTimeMillis());

@@ -28,6 +28,10 @@ ERRORS = {
     'busy': ('Служба занята. Повторите после завершения текущей операции.', 'The service is busy. Retry after the current operation completes.'),
     'request_expired': ('Запрос устарел. Обновите экран и повторите.', 'The request expired. Refresh the view and retry.'),
     'response_too_large': ('Ответ слишком большой. Откройте отдельную страницу истории.', 'The reply is too large. Open an individual history page.'),
+    'file_too_large': ('Файл больше 120 КБ. Он не отправлен.', 'The file is over 120 KB. It was not sent.'),
+    'file_empty': ('Файл пуст. Он не отправлен.', 'The file is empty. It was not sent.'),
+    'file_unreadable': ('Файл не удалось прочитать. Он не отправлен.', 'The file could not be read. It was not sent.'),
+    'file_not_saved': ('Файл не удалось сохранить. Сообщение осталось в истории.', 'The file could not be saved. The message stays in history.'),
 }
 
 
@@ -226,9 +230,26 @@ class ChatPane(Gtk.Box):
             self.opened = True
             if getattr(self.owner, 'owns_notifications', False):
                 self.notifications.close()
+            if hasattr(self.owner, 'listen'):
+                # The owner speaks from a thread of its own or from the main loop; widgets are touched in the main loop only.
+                self.owner.listen(lambda revision: GLib.idle_add(self.changed, revision))
             self.notice.set_text(self.t('chat_local_only'))
             self.contacts()
         self.submit(work, ready)
+
+    def changed(self, revision):
+        """The owner says that something this screen shows may have changed."""
+        if not self.closing:
+            self.refresh()
+        return False
+
+    def outdated(self, state):
+        """Whether the screen has to ask for its data again after a round of the delivery state."""
+        return True
+
+    def abilities(self, address):
+        """The contact's card with what its application can do, as this screen last saw it; None while unknown."""
+        return None
 
     def resume_existing(self):
         if not self.closing and self.owner is None and (Path.home() / '.local/share/family-connect/chat/account.json').exists():
@@ -669,7 +690,8 @@ class ChatPane(Gtk.Box):
             self.last_snapshot = None
         if self.active and not self.screen.startswith('notice-'):
             self.notice.set_text(self.delivery_text())
-            self.refresh()
+            if self.outdated(state):
+                self.refresh()
         self.refresh_notifications()
         return False
 

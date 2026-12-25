@@ -6,6 +6,7 @@ import pytest
 
 from messenger.v2.local import LocalError
 from messenger.tests.test_linux_owner import owner_factory
+from messenger.tests.test_v2_local import carry
 from provisioning.chat_rpc import parse_request, encode_response, invoke, MAX_REQUEST, MAX_RESPONSE, MAX_TICKETS
 
 
@@ -85,6 +86,28 @@ def test_pending_crash_fence_never_reexecutes_and_live_tickets_are_not_evicted(o
     monkeypatch.setattr('provisioning.chat_rpc.time.time', lambda: now + 125)
     invoke(owner, request('background_delivery', enabled=False))
     assert owner.invoke('delivery_settings')['background'] is False
+
+
+def test_marking_as_read_takes_no_place_in_the_replay_fence(owner_factory):
+    alice, bob = owner_factory('fence-alice'), owner_factory('fence-bob')
+    profile, peer = alice.open(create=True), bob.open(create=True)
+    alice.invoke('trust_contact', public=peer['public'], fingerprint=peer['fingerprint'])
+    bob.invoke('trust_contact', public=profile['public'], fingerprint=profile['fingerprint'])
+    ident = bob.invoke('queue', address=profile['address'], text='Прочитай')
+    assert len(carry(bob.local, alice.local)) == 1
+    assert alice.invoke('view', address=peer['address'])['page']['unread'] == [ident]
+    # A window answers every incoming message with one of these: more of them than the fence holds, one of them repeated.
+    receipt = request('visible_read', peer=peer['address'], receipts=[dict(id=ident, revision=0)])
+    for _ in range(MAX_TICKETS + 5):
+        invoke(alice, receipt)
+        invoke(alice, request('visible_read', peer=peer['address'], receipts=[dict(id=ident, revision=0)]))
+    assert alice.invoke('view', address=peer['address'])['page']['unread'] == []
+    assert not alice.local.setting('desktop-rpc-v1')
+    # What the person sends still has every place of the fence.
+    for number in range(MAX_TICKETS):
+        invoke(alice, request('queue', address=peer['address'], text='Ответ %d' % number))
+    with pytest.raises(LocalError, match='busy'):
+        invoke(alice, request('queue', address=peer['address'], text='Ещё один'))
 
 
 def test_compact_reads_and_paged_notices_do_not_truncate_content(owner_factory):

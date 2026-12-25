@@ -14,6 +14,12 @@ class ChatFixture:
             dict(id='04' * 32, peer=self.cards[0]['address'], text='', kind='audio', duration_ms=12000, timestamp=1793095200, outgoing=False, status='received'),
             dict(id='05' * 32, peer=self.cards[0]['address'], text='До завтра! ✨', timestamp=1793095260, outgoing=True, status='queued'),
         ]
+        self.unread = {self.cards[1]['address']: 1}
+        self.unread_ids = set()     # Incoming messages of an open conversation that were not seen yet.
+        self.files = {}
+        self.voice = dict(mode=16, confirmed=[])
+        self.abilities = {}         # By address: what the contact's application said, where it differs from the usual.
+        self.revision = None        # A number makes the fixture an owner that tells its revision.
         self.calls = []
         self.open_count = self.close_count = 0
         self.fail_send = False
@@ -33,8 +39,52 @@ class ChatFixture:
     def close(self):
         self.close_count += 1
 
+    def page(self, address, before, limit):
+        """As the second core pages: the newest ``limit`` messages, or those before the message numbered ``before``."""
+        messages = [dict(message, seq=number, kind=message.get('kind', 'text')) for number, message in
+                    enumerate((message for message in self.messages if message['peer'] == address), 1)]
+        if before is not None:
+            messages = [message for message in messages if message['seq'] < before]
+        selected = deepcopy(messages[-limit:])
+        return dict(messages=selected, before=selected[0]['seq'] if len(messages) > limit else None)
+
     def invoke(self, operation, **arguments):
         self.calls.append((operation, arguments))
+        if operation == 'view':
+            conversations = []
+            for card in self.cards:
+                messages = self.page(card['address'], None, 1)['messages']
+                last = messages[-1] if messages else None
+                abilities = dict(dict(files=True, audio_modes=[7, 8, 9, 16], radio=False), **self.abilities.get(card['address'], {}))
+                conversations.append(dict(card, total=sum(message['peer'] == card['address'] for message in self.messages),
+                                          unread=self.unread.get(card['address'], 0), last=last, **abilities))
+            conversations.sort(key=lambda card: -(card['last'] or {}).get('timestamp', 0))
+            page = None
+            if arguments['address'] is not None:
+                page = self.page(arguments['address'], None, 50)
+                page['unread'] = [message['id'] for message in page['messages'] if message['id'] in self.unread_ids]
+            return dict(revision=self.revision, conversations=conversations, events=dict(total=0, unread=0), page=page)
+        if operation == 'visible_read':
+            self.unread_ids -= {receipt['id'] for receipt in arguments['receipts']}
+            return None
+        if operation == 'page':
+            return self.page(arguments['address'], arguments['before'], arguments['limit'])
+        if operation == 'queue_file':
+            ident = '%064x' % (0xf0 + len(self.files))
+            self.files[ident] = arguments['data']
+            self.messages.append(dict(id=ident, peer=arguments['address'], text=arguments['text'], kind='file',
+                                      name=arguments['name'], size=len(arguments['data']) * 3 // 4,
+                                      timestamp=1793095300, outgoing=True, status='queued'))
+            return ident
+        if operation == 'file':
+            message = next(message for message in self.messages if message['id'] == arguments['message_id'])
+            return dict(name=message['name'], size=message['size'], text=message['text'], data=self.files[message['id']])
+        if operation == 'delete_message':
+            self.messages = [message for message in self.messages if message['id'] != arguments['message_id']]
+            return True
+        if operation == 'delete_conversation':
+            self.messages = [message for message in self.messages if message['peer'] != arguments['address']]
+            return True
         if operation == 'contacts':
             return deepcopy(self.cards)
         if operation == 'history':
@@ -48,8 +98,18 @@ class ChatFixture:
             return dict(total=0, unread=0)
         if operation == 'service_events_page':
             return dict(events=[], total=0, next_offset=None)
-        if operation == 'voice_settings':
-            return dict(mode=16, confirmed=[])
+        if operation == 'voice_mode':
+            self.voice['mode'] = arguments['mode']
+        if operation == 'voice_confirm':
+            self.voice['confirmed'].append(arguments['address'])
+        if operation in ('voice_settings', 'voice_mode', 'voice_confirm'):
+            return deepcopy(self.voice)
+        if operation in ('queue_audio', 'queue_radio'):
+            ident = '%064x' % (0xa0 + len(self.messages))
+            self.messages.append(dict(id=ident, peer=arguments['address'], text='', kind='audio', duration_ms=1000,
+                                      audio_mode=arguments.get('mode', 16), timestamp=1793095300, outgoing=True,
+                                      status='queued'))
+            return ident
         if operation == 'delivery_settings':
             return dict(background=False, notifications=False)
         if operation == 'queue':

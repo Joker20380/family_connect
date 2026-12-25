@@ -84,3 +84,70 @@ def test_client_close_does_not_restart_service_and_releases_connection(monkeypat
     client.close()
     assert calls == [('detach', {}, {'start': False}), 'closed']
     assert client.closed
+
+
+def test_only_a_well_formed_signal_of_an_open_client_reaches_the_listener():
+    pytest.importorskip('gi')
+    from gi.repository import GLib
+    client = chat_client.ChatClient(starter=lambda: pytest.fail('a signal started the service'))
+    heard = []
+    client._signal(None, ':1.5', chat_client.OBJECT_PATH, chat_client.BUS_NAME, 'Changed', GLib.Variant('(t)', (7,)))
+    client.listen(heard.append)
+    client._signal(None, ':1.5', chat_client.OBJECT_PATH, chat_client.BUS_NAME, 'Changed', GLib.Variant('(t)', (8,)))
+    for malformed in (GLib.Variant('(s)', ('8',)), GLib.Variant('(tt)', (8, 9)), GLib.Variant('()', ())):
+        client._signal(None, ':1.5', chat_client.OBJECT_PATH, chat_client.BUS_NAME, 'Changed', malformed)
+    assert heard == [8]
+    client.closed = True
+    client._signal(None, ':1.5', chat_client.OBJECT_PATH, chat_client.BUS_NAME, 'Changed', GLib.Variant('(t)', (9,)))
+    assert heard == [8]
+
+
+def scripted_client(replies):
+    """A client whose service answers the heartbeat with ``replies`` in turn; returns it with what was asked and stopped."""
+    calls, stopped = [], []
+    client = chat_client.ChatClient(starter=lambda: pytest.fail('the scripted service is already there'),
+                                    stopper=lambda: stopped.append(len(calls)))
+    def request(operation, arguments, **kwargs):
+        calls.append((operation, arguments))
+        return replies.pop(0) if operation == 'heartbeat' else dict(address='aa' * 16)
+    client.request = request
+    return client, calls, stopped
+
+
+def test_a_service_left_by_an_earlier_build_is_replaced_once_before_the_account_is_opened():
+    current = dict(attached=False, revision=0, generation=chat_client.GENERATION)
+    # The service before the change signal tells no generation at all.
+    client, calls, stopped = scripted_client([dict(attached=False), current])
+    assert client.open(create=False) == dict(address='aa' * 16)
+    assert stopped == [1]
+    assert calls == [('heartbeat', dict(visible=False, peer=None))] * 2 + [('open', dict(create=False))]
+
+
+@pytest.mark.parametrize('generation', [chat_client.GENERATION, chat_client.GENERATION + 1])
+def test_a_service_of_this_build_or_a_later_one_is_left_running(generation):
+    client, calls, stopped = scripted_client([dict(attached=True, revision=5, generation=generation)])
+    assert client.open(create=True) == dict(address='aa' * 16)
+    assert not stopped and [operation for operation, _ in calls] == ['heartbeat', 'open']
+
+
+@pytest.mark.parametrize('reply', [dict(attached=False), dict(attached=False, generation=chat_client.GENERATION - 1),
+                                   dict(attached=False, generation=str(chat_client.GENERATION)), dict(generation=True), None])
+def test_a_service_that_stays_older_is_not_used(reply):
+    client, calls, stopped = scripted_client([reply, reply])
+    with pytest.raises(LocalError, match='^service_unavailable$'):
+        client.open(create=False)
+    assert stopped == [1] and [operation for operation, _ in calls] == ['heartbeat', 'heartbeat']
+
+
+def test_stop_is_the_fixed_user_unit_without_shell(monkeypatch):
+    calls = []
+    monkeypatch.setattr(subprocess, 'run', lambda command, **kwargs: calls.append((command, kwargs)))
+    chat_client.stop_service()
+    command, options = calls[0]
+    assert command == ['systemctl', '--user', 'stop', 'family-connect-chat.service']
+    assert options['check'] and options['timeout'] == 50 and not options.get('shell')
+    def unavailable(*args, **kwargs):
+        raise subprocess.CalledProcessError(1, 'systemctl')
+    monkeypatch.setattr(subprocess, 'run', unavailable)
+    with pytest.raises(LocalError, match='^service_unavailable$'):
+        chat_client.stop_service()

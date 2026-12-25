@@ -51,6 +51,12 @@ class LockedChat:
     def open(self, **kwargs):
         raise LocalError('keyring_unavailable')
 
+    def listen(self, listener):
+        pass
+
+    def revision(self):
+        return 0
+
     def close(self):
         pass
 

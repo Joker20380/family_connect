@@ -22,15 +22,12 @@ import time
 
 from . import lform, migrate, model, ogg
 from .core import Core, CoreError, LEGACY_MODES
+from .errors import LocalError
 from .store import DATABASE, Store
 
 _CONTROL = '\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069'
 # Names of the core's own records: an application's setting never takes one of them.
 _RESERVED = ('meta', 'identity', 'migrated', 'waiting-edits', 'service-', 'support-', 'subscription-', 'notice:')
-
-
-class LocalError(Exception):
-    """Stable codes only: safe for a native UI, never the text of an underlying exception."""
 
 
 def _hex(value, size):
@@ -127,6 +124,12 @@ class LocalChat:
         with self._lock:
             self._require_open()
             self._core.subscribe(lambda event: listener(event['revision']))
+
+    def revision(self):
+        """The number of the last change, as ``subscribe`` and ``changes`` give it. Never waits for the
+        lock, so the owner of a main loop may call it; 0 once the account is closed."""
+        core = self._core
+        return 0 if core is None else core.revision
 
     def exclusive(self):
         """``with chat.exclusive():`` makes several calls one step: no other caller gets in between."""

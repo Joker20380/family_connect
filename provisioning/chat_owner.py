@@ -7,6 +7,7 @@ import stat
 import time
 
 from messenger.v2.local import LocalChat, LocalError, contact_card
+from .chat_audio import OPUS, RADIO, radio_modes
 from .chat_keyring import ChatKeyring, KeyringUnavailable
 from .chat_mailbox import initialize, SystemMailbox, ExistingExitMailbox, ProtectedMailbox
 from .chat_events import fetch_events, notification_batches
@@ -16,6 +17,10 @@ from .friends import FriendsClient, FriendsError
 SETTINGS = ('desktop-delivery-v1', 'desktop-voice-v1', 'desktop-rpc-v1')
 # Seconds between mailbox checks while no window shows the messenger and the node cannot hint.
 BACKGROUND_POLL = 20
+# Messages in the newest page of a conversation, which the screen asks for after every change.
+PAGE = 50
+# The voice modes that a user chooses from: Opus and Codec2 at 700, 1200, 1600, 2400 and 3200 bits a second.
+VOICE_MODES = (OPUS, *RADIO)
 
 
 class ChatOwner:
@@ -38,6 +43,22 @@ class ChatOwner:
         self.events_error = False
         self.restricted_factory, self.restricted = restricted_factory, None
         self.direct_factory, self.direct = direct_factory, None
+        self.listener = None
+
+    def listen(self, listener):
+        """``listener(revision)`` after every change that a screen may show. It is called on the thread
+        that made the change and must return at once, leaving the work to a thread of its own."""
+        self.listener = listener
+
+    def _changed(self, revision):
+        listener = self.listener
+        if listener is not None:
+            listener(revision)
+
+    def revision(self):
+        """The number of the last change; never waits. A screen that drew this revision has nothing to ask for."""
+        local = self.local
+        return 0 if local is None else local.revision()
 
     def open(self, *, create=False):
         if self.local is not None:
@@ -84,8 +105,10 @@ class ChatOwner:
                     target.flush()
                     os.fsync(target.fileno())
             # An account of the first core moves to the store of the second one in this call, once.
+            # Contacts are told only the Codec2 modes that the library on this computer really has.
             self.local = LocalChat(self.directory / 'store', key, create=create, platform='linux', version=2011,
-                                   settings=SETTINGS)
+                                   audio_modes=(OPUS, *radio_modes()), settings=SETTINGS)
+            self.local.subscribe(self._changed)
             if self.restricted_factory is not None:
                 self.restricted = self.restricted_factory(self.device.reference)
                 if hasattr(self.restricted, 'configure') and hasattr(self.friends, 'chat_materials'):
@@ -107,6 +130,7 @@ class ChatOwner:
         signatures = {'profile': (), 'contacts': (), 'inbox': (), 'preview_contact': ('public',),
                       'inbox_summary': (), 'event_counts': (), 'service_events_page': ('offset', 'limit'),
                       'conversations': (), 'page': ('address', 'before', 'limit'), 'capabilities': ('address',),
+                      'view': ('address',),
                       'queue_file': ('address', 'name', 'data', 'text'), 'file': ('message_id',),
                       'delete_message': ('message_id',), 'delete_conversation': ('address',),
                       'announcements_list': ('offset',), 'announcements_publish': ('notice',), 'announcements_edit': ('notice',),
@@ -152,6 +176,8 @@ class ChatOwner:
             events = list(reversed(self.local.service_events()))
             return dict(events=events[offset:offset+limit], total=len(events),
                         next_offset=offset+limit if offset+limit < len(events) else None)
+        if operation == 'view':
+            return self.view(arguments['address'])
         if operation == 'delivery_settings':
             return self.delivery_settings()
         if operation in ('background_delivery', 'notification_settings'):
@@ -172,6 +198,23 @@ class ChatOwner:
                 raise LocalError('invalid_input')
             return self.voice_settings(**arguments)
         return getattr(self.local, operation)(**arguments)
+
+    def view(self, address):
+        """What the messenger screen shows, in one request: the list of conversations, the count of service
+        events and, for an open conversation, its newest messages with the ids of those not read yet."""
+        if address is not None and type(address) is not str:
+            raise LocalError('invalid_input')
+        # The revision is read before the data: a change that lands in between costs the screen one more
+        # request, and the screen never takes older data for a newer revision.
+        revision = self.local.revision()
+        events = self.local.service_events()
+        result = dict(revision=revision, conversations=self.local.conversations(),
+                      events=dict(total=len(events), unread=sum(not event['read'] for event in events)), page=None)
+        if address is not None:
+            page = self.local.page(address, before=None, limit=PAGE)
+            page['unread'] = [item['id'] for item in self.local.inbox() if item['peer'] == address and not item['read']]
+            result['page'] = page
+        return result
 
     def delivery_settings(self, setting=None, enabled=None):
         with self.local.exclusive():
@@ -204,13 +247,13 @@ class ChatOwner:
         with self.local.exclusive():
             value = self.local.setting('desktop-voice-v1') or {'mode': 16, 'confirmed': []}
             if (type(value) is not dict or set(value) != {'mode', 'confirmed'} or
-                    type(value['mode']) is not int or value['mode'] not in (16, 7, 8, 9) or
+                    type(value['mode']) is not int or value['mode'] not in VOICE_MODES or
                     type(value['confirmed']) is not list or len(value['confirmed']) > 1000 or
                     any(type(peer) is not str or len(peer) != 32 or
                         any(char not in '0123456789abcdef' for char in peer) for peer in value['confirmed'])):
                 raise LocalError('store_unavailable')
             if mode is not None:
-                if type(mode) is not int or mode not in (16, 7, 8, 9):
+                if type(mode) is not int or mode not in VOICE_MODES:
                     raise LocalError('invalid_input')
                 value['mode'] = mode
             if address is not None:
@@ -301,6 +344,7 @@ class ChatOwner:
         state['registration_error'] = self.delivery_error
         state['events_unavailable'] = self.events_error
         state['route'] = None if self.carrier is None else self.carrier.route
+        state['revision'] = self.local.revision()
         return state
 
     def close(self):

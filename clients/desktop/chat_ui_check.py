@@ -61,6 +61,8 @@ def click(pane, text):
         return
     if text == pane.t('chat_rename') and hasattr(pane, 'split'):
         pane.header_menu.emit('clicked')
+        pump(.1)
+        pane.conversation_actions['rename'].emit('clicked')
         settled(pane)
         return
     if text in (pane.t('chat_profile'), pane.t('chat_background')) and hasattr(pane, 'options'):
@@ -165,7 +167,7 @@ def main(destination, scale):
         entered, released = threading.Event(), threading.Event()
         original = pane.owner.invoke
         def delayed_history(operation, **arguments):
-            if operation == 'history':
+            if operation == 'view':
                 entered.set()
                 assert released.wait(3)
             return original(operation, **arguments)
@@ -198,7 +200,7 @@ def main(destination, scale):
         assert isinstance(menu, Gtk.MenuButton)
         menu.popup()
         pump(.1)
-        menu.get_popover().get_child().emit('clicked')
+        row.actions['edit'].emit('clicked')
         assert pane.screen == 'edit'
         pane.content.get_first_child().set_text('Edited / Изменено')
         click(pane, 'Save')
