@@ -253,7 +253,7 @@ class ChatService:
                 try:
                     state = result.result()
                     self.state = {key: state.get(key) for key in ('attached', 'running', 'pending', 'error',
-                        'registration_error', 'route', 'events_unavailable')}
+                        'registration_error', 'route', 'events_unavailable', 'radio')}
                 except Exception:
                     self.state = {'attached': False, 'registration_error': 'delivery_unavailable'}
                 return False
