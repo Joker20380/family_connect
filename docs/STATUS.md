@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**25 December 13:15 UTC — OWNER-SUCCESSOR-20261225: INSTALLED; new deadline 26 December 13:09:59 UTC.**
+Finite successor `recovery-20261225-131118-f7caa6e1`; configuration, AWG, TCP and MESH PASS on both NLs, AWG and TCP not
+interrupted. Postponed by an hour because the NL1 gateway had ended by itself at 11:02 UTC and restarted (cause open).
+Laptop-dependent: another successor or a permanent custody decision is needed before the deadline.
+[Timeline, checks, open work](releases/2026-12-25-owner-successor-4.md).
+
 **25 December 13:05 UTC — ANDROID-MESSENGER-VOICE-20261225: Codec2 700C and 1200 in the Android application; SOURCE only.**
 Third step of putting the Android application on `messenger/v2`: the two lightest modes of the walkie-talkie voice. The
 application records, previews and plays Codec2 700C and 1200 (100 and 150 bytes for a second of speech; the lightest
@@ -324,7 +330,7 @@ surviving SIGKILL is covered by the unit tests only. A stall longer than about t
 the next one follows within ten minutes. Every
 planned stop of AWG/TCP needs the hold file. [Guide](operators/vpn-recovery-and-monitoring.ru.md).
 
-**24 December 14:39UTC — OWNER-SUCCESSOR-20261224: INSTALLED; new deadline 25 December 14:29:59UTC.**
+**24 December 14:39UTC — OWNER-SUCCESSOR-20261224: SUPERSEDED on 25 December by the successor above; deadline was 25 December 14:29:59UTC.**
 Configuration, AWG, TCP and MESH pass on both NLs. **AWG and TCP were down on both NLs 14:32:33–14:36:31UTC:** both
 paid-watch processes stalled in the same second, as on 22 December, and AWG/TCP do not return by themselves. Restarted
 with the owner's approval; cause not proven, a repeat is possible. First scheduled renewal through the new route

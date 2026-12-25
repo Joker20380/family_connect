@@ -301,7 +301,9 @@ Gate: forward resume accepted, notifications complete: PASS. Each laptop reboot 
 of observation and the first real failure. Alerts to a phone are a separate optional step.
 [Guide](operators/vpn-recovery-and-monitoring.ru.md).
 
-**OWNER-SUCCESSOR-20261224 — INSTALLED, deadline 25 December 14:29:59UTC.** Gate PASS on both NLs. Scheduled renewal PASS
+**OWNER-SUCCESSOR-20261225 — INSTALLED, deadline 26 December 13:09:59 UTC** ([record](releases/2026-12-25-owner-successor-4.md)).
+
+**OWNER-SUCCESSOR-20261224 — SUPERSEDED, deadline was 25 December 14:29:59UTC.** Gate PASS on both NLs. Scheduled renewal PASS
 15:09UTC. Remaining: another finite successor before the deadline or the owner's permanent custody decision; the
 cause of the paid-watch stall with the hosting provider. [Record](releases/2026-12-24-owner-successor-3.md).
 
