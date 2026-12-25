@@ -19,7 +19,9 @@ aside. Kept as it was and written down as a step of its own: the registration fo
 and can hold the screen for up to a minute on a slow network. The look of the screens is not changed; the new words are
 in `res/values*/messenger.xml`. No file of `messenger/v2` is changed. Four accepted files of the application changed
 (`ChatActivity`, `ChatLocalAndroid`, `ChatRuntime`, `ChatThreadView`); their sums are a block of their own in
-`tests/test_android_public_release.py`. In the development environment the application was built with Gradle for the
+`tests/test_android_public_release.py`, and the sum of `ChatThreadView` is also updated in the smiley catalog of the
+Linux application, which remembers it to keep the smileys of both applications the same (the smiley code of the view
+is line for line as before). In the development environment the application was built with Gradle for the
 first time: the main code, the unit tests and the device tests compile, 712 of 713 unit tests pass (the one that fails
 needs the real VPN library, which is a stand-in here, and failed the same way before the change), lint reports no error
 and the same 97 warnings as before. The messenger suite with the support tests passes on Python 3.13 (425, 1 skipped),
@@ -27,8 +29,12 @@ the list of what the application packages on Python 3.10 (115), the Android cont
 Measured on the development machine, Python side only: the list of chats 2.4 ms before and 0.4 ms now, the check every two
 seconds 0.31 ms and 0.02 ms; one refresh of an open conversation is not cheaper (0.64 ms and 0.94 ms), it is only no
 longer made by the clock. **Not run anywhere: the screen as a whole with a real store.** The emulator jobs of CI do not
-open the chat store; a new device test of the conversation view (place of reading, kept bubbles, file, menu) runs there,
-and a sixth test of the acceptance application checks the new requests through the real bridge by hand on an emulator.
+open the chat store. In the first CI run of this change the new device test of the conversation view (place of reading,
+kept bubbles, file, menu) passed on the Android 8.1 and Android 15 emulators, and the acceptance application, started by
+hand, passed all six tests on the Android 15 emulator, the sixth of them the new requests through the real bridge. Six
+jobs of that run failed for one reason, which was in this change: they run the tests of the Linux application, and its
+smiley catalog still held the earlier sum of `ChatThreadView`; with the sum updated the smiley and package tests (50) and
+the whole Linux suite (1287, 187 skipped) pass in the development environment.
 A person has to go through the screen on a test build before a release.
 [Report](releases/2026-12-25-android-messenger-screen.ru.md).
 
