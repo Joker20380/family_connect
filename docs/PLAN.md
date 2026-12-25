@@ -42,15 +42,18 @@ built for the development machine with `libcodec2` 1.2 (frames of both modes mad
 tests and the messenger references (125), a Gradle build of the main code, the unit tests and the device tests with lint
 (no error, no new warning; 716 of 717 unit tests, the remaining one needs the real VPN library): MET in the development
 environment; the APK build with the Android build of the Codec2 library, lint and the runtime tests on emulators, among
-them every radio mode through the native library and the settings with six modes: CI of the pull request; the acceptance
-app on an emulator (`messenger.yml`, by hand) with its seventh test of the list of modes through the real bridge. Not
-covered by any check yet: a real microphone and speaker, how intelligible the two modes are, an exchange of light
-recordings between installed Android and Linux applications, a phone; a person goes through the voice on a test build
-before a release. Candidate steps found here, to be decided: the core tells the contacts again when the list of modes of
-an application changes (needed before a later version adds a mode, and for a rollback of this step once it is
-released); the registration for delivery off the worker of the messenger. A Meshtastic radio on Android needs a decision
-of its own (USB or Bluetooth) and is not planned as a step yet. Rollback is one revert; the store, the keys and the
-conversations are not changed by this step, and a chosen light mode falls back to the default by itself.
+them every radio mode through the native library and the settings with six modes: MET in the first CI run of the pull
+request (55 device tests on each of the Android 8.1 and Android 15 emulators, none failed); the acceptance app on an
+emulator (`messenger.yml`, by hand) with its seventh test of the list of modes through the real bridge: MET, all seven
+tests passed on the Android 15 emulator. Not covered by any check yet: a real microphone and speaker, how intelligible
+the two modes are, an exchange of light recordings between installed Android and Linux applications, a phone; a person
+goes through the voice on a test build before a release. Candidate steps found here, to be decided: the core tells the
+contacts again when the list of modes of an application changes (needed before a later version adds a mode, and for a
+rollback of this step once it is released); the registration for delivery off the worker of the messenger. A Meshtastic
+radio in the Android application: decided by the employee who requested the work on 25 December, it is not connected for
+now; the radio stays in the core and in the Linux application, and Android comes back to it (Bluetooth or USB) after the
+radio is checked with a real device. Rollback is one revert; the store, the keys and the conversations are not changed
+by this step, and a chosen light mode falls back to the default by itself.
 [Report](releases/2026-12-25-android-messenger-voice.ru.md).
 
 **ANDROID-MESSENGER-SCREEN-20261225 — employee-requested; the messenger screen of the Android application without polling, with small files and deleting; SOURCE only, step 2 of 3.**
