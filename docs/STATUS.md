@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-**25 December 18:25 UTC — MESH-STREAMS-20261225: independent streams in `packetstream`; DESIGN only, no code.**
+**25 December 17:30 UTC — MESH-STREAMS-20261225: independent streams in `packetstream`; DESIGN only, no code.**
 Step 3 of the owner's task on a faster MESH: a document, as the task requires; the code waits until the owner confirms
 step 1 by a measurement. Today every connection of a MESH session travels in one ordered stream of bytes (`packetstream`
 under Family TLS, the Mux of `tcpforward` inside TLS), so one lost packet delays all of them. The design keeps the order
