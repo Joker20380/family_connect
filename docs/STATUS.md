@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-**25 December 07:30 UTC — ANDROID-MESSENGER-CORE2-20261225: the chat store and the mailbox of the Android application run on the second messenger core; SOURCE only.**
+**25 December 09:30 UTC — ANDROID-MESSENGER-CORE2-20261225: the chat store and the mailbox of the Android application run on the second messenger core; SOURCE only.**
 First step of putting the Android application on `messenger/v2`: what a person does not see. `fc_chat_store.py` opens
 the account with the second core, and an account of the first core is moved at its first opening with its contacts,
 messages, voice, read marks, notices, support role, subscription view and queue; `history.sqlite` stays as it was. The
@@ -27,11 +27,27 @@ encrypted messaging` list (185, real codec) and the tests of the Linux mailbox a
 test that had failed in CI passes 32 times of 32; before the fixes 6 runs of 32 failed. **Not run in the development
 environment: any Gradle build, any emulator, a phone, a real account or node.** The build, `verify-apk.py` and the
 application tests on emulators are CI of the pull request; the acceptance test of the move with the real Android key
-store is written and runs only by hand. The acceptance application had not compiled since before this change; it is
-repaired and now builds in CI. Its second run by hand stopped at lint, which read every file of the application and not
-the seven that the acceptance application takes; these are now copied for it, and the third run is the check of that.
-**The test of the move has therefore not run on an emulator yet.** The support acceptance test reads the count of
-refused messages as the second core reports it; compiled only. [Report](releases/2026-12-25-android-messenger-core.ru.md).
+store runs only by hand. The acceptance application had not compiled since before this change; it is repaired, and its
+fourth run by hand passed as a whole in CI on an Android 15 emulator: the build with lint, five tests of the store with
+the real Android key store, among them the move of an account of the earlier version, and the test of a process that is
+stopped and started again. **That run is the first time the second core ran on a device.** A later CI run failed once
+in the test of a node that goes away and comes back; under load three causes were found. Two of them are ways into one
+fault of the mail node that is older than this change. RNS 1.5.1 notes a path request when it arrives and forgets the
+note when it answers; it never answers a request that arrives after RNS began to listen and before the node program
+registered its destination, nor one whose sender hangs up before RNS gets to it, and then drops every later request
+for that destination, from anyone, as a repeat for 45 seconds: no client reaches the node for that long. The node
+program now forgets such a note when it registers its destination and four times a second from then on
+(`messenger/relay.py`; source only, it reaches the network when the owner deploys the node), and the core no longer
+asks for the way when the time of an exchange is almost up. Two live tests, one that holds a node before the
+registration and one whose node gets to a request late, fail without the repair. The third cause is in the core, so in
+both applications: a node that is going away accepts a connection and drops it, the mailbox met a system error it did
+not expect, and after an error that nobody foresaw delivery no longer looked by itself until the application asked,
+which both do once a minute. Such a connection is now a route that failed, and after an unforeseen error delivery looks
+again by itself with its growing pauses. Under load the test of a restarted node failed 3 times of 56 before the
+repairs; with all of them the three node tests pass 50 times of 50, and the run with detailed tracing, which had shown the
+last cause within seven runs, 110 times of 110.
+The support acceptance test reads the count of refused messages as the second core reports it; compiled only.
+[Report](releases/2026-12-25-android-messenger-core.ru.md).
 
 **25 December 06:55 UTC — ANDROID-HOME-20261225: the main screen of the Android application has two views, and «Маршрут» is rebuilt; SOURCE only.**
 Second of three steps after the approved [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA). A switch at the top changes between

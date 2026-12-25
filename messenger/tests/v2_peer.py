@@ -1,9 +1,11 @@
 """Synthetic peer for the v2 core over a real local RNS link. Test keys only, never production configuration.
 
 Roles: ``node`` is the closed relay as it is now; ``node1`` answers like a node
-released before format 2; ``client`` reaches the node through an RNS interface
-of its own; ``routed`` has no interface and hands the mailbox a socket, as the
-applications do. Clients go through ``LocalChat``, the door that applications use.
+released before format 2; ``held`` is ``node`` that stops between the start of
+RNS and the registration of its mailbox until the test sends a line; ``client``
+reaches the node through an RNS interface of its own; ``routed`` has no
+interface and hands the mailbox a socket, as the applications do. Clients go
+through ``LocalChat``, the door that applications use.
 """
 import json
 import os
@@ -27,13 +29,18 @@ root = Path(directory)
 root.mkdir(mode=0o700, exist_ok=True)
 config = root / 'rns'
 config.mkdir(mode=0o700, exist_ok=True)
-interface = {'node': f'[[link]]\nenabled = Yes\ntype = TCPServerInterface\nlisten_ip = 127.0.0.1\nlisten_port = {port}\n',
-             'node1': f'[[link]]\nenabled = Yes\ntype = TCPServerInterface\nlisten_ip = 127.0.0.1\nlisten_port = {port}\n',
+listener = f'[[link]]\nenabled = Yes\ntype = TCPServerInterface\nlisten_ip = 127.0.0.1\nlisten_port = {port}\n'
+interface = {'node': listener, 'node1': listener, 'held': listener,
              'client': f'[[link]]\nenabled = Yes\ntype = TCPClientInterface\ntarget_host = 127.0.0.1\ntarget_port = {port}\n',
              'routed': ''}[role]
 (config / 'config').write_text('[reticulum]\nshare_instance = No\nenable_transport = No\n[logging]\nloglevel = 0\n'
                                '[interfaces]\n' + interface)
 runtime = RNS.Reticulum(configdir=str(config), loglevel=0)
+if role == 'held':
+    # Every start of a node passes through this state: RNS listens, and the mailbox is not registered yet.
+    print(json.dumps(dict(listening=True)), flush=True)
+    sys.stdin.readline()
+    role = 'node'
 keyfile = root / 'synthetic.key'
 if not keyfile.exists():
     keyfile.write_bytes(os.urandom(32))
@@ -97,6 +104,15 @@ for line in sys.stdin:
     try:
         if op == 'announce':
             relay.destination.announce()
+            result = True
+        elif op == 'busy':
+            # RNS receives a packet in one thread and works on it in another. On a machine that has much to do the
+            # second one comes late; here it comes late once, by what the test says.
+            def late(packet, inner=RNS.Transport._inbound, seconds=request['seconds']):
+                RNS.Transport._inbound = inner
+                time.sleep(seconds)
+                return inner(packet)
+            RNS.Transport._inbound = late
             result = True
         elif op == 'stats':
             result = dict(spool.stats(), watchers=sum(map(len, relay.watchers.values())), links=len(relay.links))

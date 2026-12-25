@@ -223,6 +223,50 @@ def test_radio_and_carrier_are_attached_through_the_door(pair):
     alice.close()
 
 
+@pytest.mark.parametrize('failure,again', [(RuntimeError('nobody foresaw this'), True), ('access_denied', False)])
+def test_after_an_error_nobody_foresaw_delivery_looks_again_by_itself(pair, failure, again):
+    from messenger.v2.mailbox import ExchangeResult, MailboxError
+    alice = pair[0]
+
+    class Carrier:
+        on_hint = on_drop = None
+        connected = watching = False
+        route = None
+
+        def __init__(self):
+            self.calls = 0
+
+        def exchange(self, **options):
+            self.calls += 1
+            if self.calls == 1:
+                raise failure if isinstance(failure, Exception) else MailboxError(failure)
+            return ExchangeResult(0, 0, 0, 0, 0, False, False, False, 'ROUTE')
+
+        def release(self, timeout=5):
+            return True
+
+        close = reset = release
+    carrier = Carrier()
+    alice.attach_carrier(lambda core: carrier, retry=.05, idle_poll=.1)
+    try:
+        assert alice.delivery_update(online=True, foreground=True) is True
+        deadline = time.monotonic() + 5
+        while alice.delivery_state()['error'] is None and time.monotonic() < deadline:
+            time.sleep(.01)
+        assert alice.delivery_state()['error'] == ('exchange_failed' if again else failure)
+        # Nobody asks from here on. What the node refused waits for the owner; the unforeseen is tried again.
+        deadline = time.monotonic() + (5 if again else .6)
+        while carrier.calls < 2 and time.monotonic() < deadline:
+            time.sleep(.01)
+        state = alice.delivery_state()
+        if again:
+            assert carrier.calls >= 2 and state['error'] is None and state['result']['route'] == 'ROUTE'
+        else:
+            assert carrier.calls == 1 and state['error'] == failure and not state['pending']
+    finally:
+        alice.detach_carrier()
+
+
 def test_signed_notices_of_a_pinned_publisher_and_the_support_sender(tmp_path):
     from messenger.chat import Chat
     from messenger.store import Store as FirstStore

@@ -194,6 +194,8 @@ def test_android_carrier_real_exchange_keeps_the_link_and_gives_way_to_the_contr
         session.delivery_update(True, True)
         wait_for(lambda: history(session, card['address']) == [('Android source test', 'recipient_stored')])
         assert bob.call('history', peer=profile['address'])[0]['id'] == ident
+        # The route is that of an exchange that has ended.
+        wait_for(lambda: value(session, 'delivery_state')['result'] is not None)
         state = value(session, 'delivery_state')
         assert state['error'] is None and state['failures'] == 0 and state['route'] == 'DIRECT'
         # One socket, bound before it connected, and the link over it stays between exchanges.
@@ -302,6 +304,7 @@ def test_closed_network_uses_the_native_carrier_and_follows_the_life_of_its_chan
         value(session, 'queue', address=card['address'], text='through the carrier')
         session.delivery_update(True, True)
         wait_for(lambda: history(session, card['address']) == [('through the carrier', 'recipient_stored')])
+        wait_for(lambda: value(session, 'delivery_state')['result'] is not None)
         state = value(session, 'delivery_state')
         assert state['route'] == 'SERVICE_ONLY' and state['error'] is None and state['failures'] == 0
         # The underlying network was tried first and refused the binding; the channel was asked for its whole life.

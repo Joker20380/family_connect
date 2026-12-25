@@ -4,6 +4,7 @@ The link is a stand-in here, so that every delay is set by the test; the live
 tests cover the same code over real RNS links.
 """
 import socket
+import struct
 import threading
 import time
 from types import SimpleNamespace
@@ -198,3 +199,75 @@ def test_an_endpoint_that_says_nothing_costs_its_share_and_the_next_route_has_it
     finally:
         for sock in (listener, *taken):
             sock.close()
+
+
+def test_the_way_is_asked_for_again_but_not_when_the_time_is_almost_up(mailbox, chat_runtime, monkeypatch):
+    listener = socket.socket()
+    listener.bind(('127.0.0.1', 0))
+    listener.listen(1)
+    taken, asked, request_path = [], [], RNS.Transport.request_path
+
+    def silent(deadline, cancel):
+        sock = socket.create_connection(listener.getsockname(), timeout=2)
+        taken.append(listener.accept()[0])
+        return sock
+
+    def recorded(*arguments, **options):
+        asked.append(time.monotonic())
+        return request_path(*arguments, **options)
+
+    monkeypatch.setattr(RNS.Transport, 'request_path', recorded)
+    carrier = Mailbox(mailbox.core, RNS.Identity().get_public_key(), runtime=chat_runtime, routes=[('SILENT', silent)])
+    try:
+        started = time.monotonic()
+        with pytest.raises(MailboxError, match='^timeout$'):
+            carrier.exchange(timeout=3.2)
+        ended = time.monotonic()
+        # At once, and a second and a half later. The next request was due two tenths of a second before the end: a
+        # node that gets to it when the client has hung up never answers it, and RNS then keeps every client waiting.
+        assert len(asked) == 2 and asked[0] - started < .5 and asked[1] - asked[0] >= Mailbox.ASK
+        assert ended - asked[1] >= Mailbox.ANSWER
+    finally:
+        for sock in (listener, *taken):
+            sock.close()
+
+
+def test_an_endpoint_that_takes_the_connection_and_drops_it_is_a_route_that_failed(mailbox, chat_runtime):
+    listener = socket.socket()
+    listener.bind(('127.0.0.1', 0))
+    listener.listen(1)
+
+    def dropped(deadline, cancel):
+        sock = socket.create_connection(listener.getsockname(), timeout=2)
+        taken = listener.accept()[0]
+        # A reset, as the system sends it for a node that went away with the connection in its hands.
+        taken.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack('ii', 1, 0))
+        taken.close()
+        end = time.monotonic() + 2
+        while time.monotonic() < end:       # The reset has arrived once the socket no longer names its peer.
+            try:
+                sock.getpeername()
+            except OSError:
+                return sock
+            time.sleep(.005)
+        raise AssertionError('The reset did not arrive')
+
+    def refuses(deadline, cancel):
+        raise OSError('refused')
+
+    baseline = list(RNS.Transport.interfaces)
+    try:
+        alone = Mailbox(mailbox.core, RNS.Identity().get_public_key(), runtime=chat_runtime, routes=[('DROPPED', dropped)])
+        with pytest.raises(MailboxError, match='^unavailable$'):
+            alone.exchange(timeout=2.4)
+        # With a second route the exchange goes on to it at once.
+        both = Mailbox(mailbox.core, RNS.Identity().get_public_key(), runtime=chat_runtime,
+                       routes=[('DROPPED', dropped), ('REFUSES', refuses)])
+        started = time.monotonic()
+        with pytest.raises(MailboxError, match='^unavailable$'):
+            both.exchange(timeout=2.4)
+        assert both.attempted == ['DROPPED', 'REFUSES'] and set(both._failed) == {'DROPPED', 'REFUSES'}
+        assert time.monotonic() - started < 1.2
+        assert RNS.Transport.interfaces == baseline
+    finally:
+        listener.close()

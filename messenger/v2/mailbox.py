@@ -116,6 +116,8 @@ class Mailbox:
     SMALL = 384         # A ciphertext up to this size travels in one packet.
     SIGN = 3.0          # Seconds in which a request of one packet shows the first sign of an answer.
     SPARE = 2.0         # A further route is started only while this much of the exchange is left.
+    ASK = 1.5           # Seconds after which the way to the node is asked for once more.
+    ANSWER = .5         # It is asked for again only while this much is left for the answer.
 
     def __init__(self, core, node_public, *, runtime=None, routes=None, session_lock=None, lifetimes=None,
                  expires=None):
@@ -238,17 +240,22 @@ class Mailbox:
                     raise MailboxError('unavailable') from None
                 self._proceed(deadline, cancel)
                 sock = session.sock
-                sock.settimeout(None)
-                if sock.family == socket.AF_UNIX:
-                    from RNS.Interfaces.LocalInterface import LocalClientInterface
-                    interface = LocalClientInterface(RNS.Transport, 'fc-chat-service', connected_socket=sock)
-                    interface.epoll_backend = False
-                    interface.pause_on_client_sleep = False
-                else:
-                    from RNS.Interfaces.TCPInterface import TCPClientInterface
-                    # A connected socket is not an initiator: RNS never reconnects it by itself.
-                    interface = TCPClientInterface(RNS.Transport, {'name': 'fc-chat-route'}, connected_socket=sock)
-                    interface.target_ip, interface.target_port = sock.getpeername()[:2]
+                try:
+                    sock.settimeout(None)
+                    if sock.family == socket.AF_UNIX:
+                        from RNS.Interfaces.LocalInterface import LocalClientInterface
+                        interface = LocalClientInterface(RNS.Transport, 'fc-chat-service', connected_socket=sock)
+                        interface.epoll_backend = False
+                        interface.pause_on_client_sleep = False
+                    else:
+                        from RNS.Interfaces.TCPInterface import TCPClientInterface
+                        # A connected socket is not an initiator: RNS never reconnects it by itself.
+                        interface = TCPClientInterface(RNS.Transport, {'name': 'fc-chat-route'}, connected_socket=sock)
+                        interface.target_ip, interface.target_port = sock.getpeername()[:2]
+                except OSError:
+                    # The endpoint took the connection and dropped it at once, as a node does that is going away:
+                    # the socket is no longer connected when it is asked about. The route failed, nothing more.
+                    raise MailboxError('unavailable') from None
                 interface.OUT = interface.online = True
                 self.runtime._add_interface(interface)
                 session.interface = interface
@@ -257,16 +264,20 @@ class Mailbox:
                 # A path learned over an earlier socket points at an interface that is gone.
                 with RNS.Transport.path_table_lock:
                     RNS.Transport.path_table.pop(destination.hash, None)
-            asked = 0
+            asked = None
             while not RNS.Transport.has_path(destination.hash):
                 if session.dead.is_set():
                     raise MailboxError('link_failed')
-                if time.monotonic() - asked >= 1.5:
-                    # Asked again now and then: the first request may leave before the interface is up.
-                    RNS.Transport.request_path(destination.hash)
-                    asked = time.monotonic()
                 # An endpoint that takes the connection and then says nothing costs this route's share, no more.
                 self._proceed(deadline, cancel)
+                now = time.monotonic()
+                if asked is None or (now - asked >= self.ASK
+                                     and (deadline is None or deadline - now >= self.ANSWER)):
+                    # Asked again now and then: the first request may leave before the interface is up. Not at the
+                    # end of the time: nobody could use the answer, and a node that gets to a request when its
+                    # sender has hung up leaves it unanswered, which RNS 1.5.1 holds against every client for 45 s.
+                    RNS.Transport.request_path(destination.hash)
+                    asked = now
                 cancel.wait(.02)
             ready = threading.Event()
             session.link = link = RNS.Link(destination, established_callback=lambda _: ready.set(),

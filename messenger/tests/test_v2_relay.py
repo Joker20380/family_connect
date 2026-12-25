@@ -224,3 +224,21 @@ def test_membership_and_node_limits_are_read_on_every_request(tmp_path, relay):
     assert request(PUT_PATH, blob(address[2]), None, 'a', alice, 0) == ['rejected']
     with pytest.raises(ValueError):
         ClosedRelay(RNS.Identity(), relay.spool, allowed_public=[alice.get_public_key()], watch_limit=-1)
+
+
+def test_a_path_request_that_rns_takes_for_unanswered_is_forgotten(monkeypatch):
+    class Destination:
+        hash = b'n' * 16
+    # What the repair reaches into is there in the RNS that the node runs with; the live tests show what it is for.
+    assert type(RNS.Transport.inflight_path_requests) is dict and RNS.Transport.inflight_path_requests_lock is not None
+    waiting = {b'n' * 16: 1.0, b'o' * 16: 2.0}
+    monkeypatch.setattr(RNS.Transport, 'inflight_path_requests', waiting)
+    assert module.forget_unanswered(Destination()) is True
+    assert waiting == {b'o' * 16: 2.0}
+    assert module.forget_unanswered(Destination()) is True
+    # A stand-in destination of a test has no address: nothing to forget, and no thread that keeps forgetting.
+    assert module.forget_unanswered(object()) is False
+    assert waiting == {b'o' * 16: 2.0}
+    # An RNS that keeps no such table has nothing to forget either.
+    monkeypatch.delattr(RNS.Transport, 'inflight_path_requests')
+    assert module.forget_unanswered(Destination()) is False

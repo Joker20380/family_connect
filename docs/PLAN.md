@@ -30,8 +30,11 @@ tests of what the application packages on Python 3.10 (104), the subscription te
 encrypted messaging` list (185): MET in the development environment, after three faults of an exchange that the first
 CI run found in the mailbox of the core were closed; the APK build with `verify-apk.py`, the application tests on emulators and
 the upgrade check: CI of the pull request; the acceptance app on an emulator (`messenger.yml`, by hand), which holds the
-test of the move with the real key store: see the report. No Java and no resource of the application is touched, so the
-work on the new design goes on in parallel. Next, not started: step 2, the messenger screen without polling, files and
+test of the move with the real key store: MET in CI on Android 15, see the report. A repair of the mail node (it could
+leave clients without an answer for 45 seconds after a start, or after a client that hung up before the node got to
+its request) is in the source; deploying it is the owner's step. Two repairs of the mailbox and of delivery in the core,
+found by the same search, are in this change for both applications. No
+Java and no resource of the application is touched, so the work on the new design goes on in parallel. Next, not started: step 2, the messenger screen without polling, files and
 deleting, from `main` after the second step of the new design; step 3, voice modes 700C and 1200. A Meshtastic radio on
 Android needs a decision of its own (USB or Bluetooth) and is not planned as a step yet. Not covered by any check yet:
 an installed build updated over an earlier one, a phone, a mobile network, battery use. Limits kept: the screens poll as
