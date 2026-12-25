@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**25 December 06:55 UTC — ANDROID-HOME-20261225: the main screen of the Android application has two views, and «Маршрут» is rebuilt; SOURCE only.**
+Second of three steps after the approved [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA). A switch at the top changes between
+the extended view (wheel, state, load of the server, network, signal, traffic, server, method, map) and the simple one: one
+round button, large words and the server at the bottom. The choice is remembered, the extended view opens first. The words
+inside the button say what a press does; there are no other large buttons. The clockwork of the wheel moves only after a
+press, three swings or at most three rounds while connecting, and then nothing is redrawn. The reason of a failure stands
+beside the state and a window tells the rest; no internet is a state of its own with a link to the network settings of the
+phone. The server and the method are chosen in windows of the application. «Маршрут» has the globe, the servers with their
+load, one button and the details of the connection. The approximate place is asked for only while a map is on the screen.
+The sections are called the same in the menu and on the screens. The dotted letters of the website stand only in the name,
+the titles, the state and the button. Untouched: the VPN, the order of the ways to connect, keys, activation, subscriptions,
+updates, saved settings (one new key, `simple_view`), the version (0.1.18-beta132); «Россия» stays in the list until the
+owner agrees; the settings keep their content until the third step. The full build and the emulators of Android 15 and 8.1
+run in CI of the pull request. **Not run: a real phone, the battery use, TalkBack on a phone, an update over an installed
+version.** Next: the settings by sections. [Report](releases/2026-12-25-android-home.ru.md).
+
 **25 December 05:15 UTC — ANDROID-GLOBE-20261225: the Android application draws a globe instead of the flat map; SOURCE only.**
 First of three steps after the [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA) that was approved on 25 December. «Маршрут»
 shows the whole globe: a finger turns it, a double tap returns to the server. The main screen shows a near part of the same

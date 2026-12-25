@@ -2,6 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID-HOME-20261225 — owner-requested, mock-up approved by an employee; the main screen in two views and «Маршрут» in the Android application; SOURCE only, step 2 of 3.**
+Dependency: ANDROID-GLOBE-20261225. Gate of this step: the Android contracts, the unit tests, every state of both views on
+seven window sizes with three font sizes in two languages on the classes of Android 15 and 8.1: MET in the development
+environment; the full build, lint and the runtime tests on emulators: CI of the pull request. The step after it: the settings
+by sections (ANDROID-SETTINGS-20261225) with a table of old and new places. Owner decisions for this step: which view opens
+first (now the extended one), whether «Россия» leaves the choice, whether the link to the network settings stays. Not covered
+by any check yet: a real phone, TalkBack on a phone, the battery use, an update over an installed version. Rollback is one
+revert; saved settings are not changed. [Report](releases/2026-12-25-android-home.ru.md).
+
 **ANDROID-GLOBE-20261225 — owner-requested, mock-up approved by an employee; a globe instead of the flat map in the Android application; SOURCE only, step 1 of 3.**
 Dependency: the approved [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA). Gate of this step: the Android contracts, unit tests and
 drawings of 24 places, eight states and five sizes: MET in the development environment; the full build, lint and the runtime

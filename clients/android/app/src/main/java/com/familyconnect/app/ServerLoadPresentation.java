@@ -25,7 +25,10 @@ final class ServerLoadPresentation {
         return new ServerLoadPresentation(percent,title,value,details);
     }
 
-    String label(){return title+" · "+(value.startsWith("CPU ")?value.substring(4):value);}
+    String label(){return title+" · "+figure();}
+    /** The number alone: the title already says what it measures. */
+    String figure(){return value.startsWith("CPU ")?value.substring(4):value;}
     boolean warning(){return percent!=null&&percent>=85;}
-    int filledSegments(){return percent==null?0:Math.max(0,Math.min(10,(int)Math.ceil(percent/10)));}
+    /** How many marks of a scale are lit. */
+    int filled(int marks){return percent==null?0:Math.max(0,Math.min(marks,(int)Math.ceil(percent*marks/100)));}
 }

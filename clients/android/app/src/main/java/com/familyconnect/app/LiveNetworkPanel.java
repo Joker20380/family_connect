@@ -1,148 +1,116 @@
 package com.familyconnect.app;
 
 import android.content.Context;
-import android.graphics.*;
-import android.net.*;
-import android.os.*;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Spinner;
 import android.widget.TextView;
-import java.util.Locale;
 
-/** Read-only Android telemetry. UID traffic includes all app traffic, not only VPN. */
+/** The readings of the main screen: the network, the signal and the traffic on the left, the server and the method on the right. Large text turns it into a list. */
 final class LiveNetworkPanel extends ViewGroup {
-    private final android.text.TextPaint paint=new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);
-    private final Path line=new Path();
-    private final float[] samples=new float[48];
-    private final TextView[] fields=new TextView[7];
-    private android.widget.Spinner countries,transports;
-    private TextView delivery,connectionHeading;
-    private int count,rowHeight,choicesTop,graphTop,selectorTop,batteryBarTop,verticalCompression;
-    private long lastTime,lastRx=-1,lastTx=-1;
-    private String country="—",protocol="—",connectionState="—";
-    private String network="—",battery="—",signal="—",rate="—";
-    LiveNetworkPanel(Context context){
-        super(context);setWillNotDraw(false);setBackground(TerminalUi.frame(context,TerminalUi.SURFACE,TerminalUi.FRAME));
-        String[] names={"network","battery","signal","country","traffic","protocol","state"};
-        for(int index=0;index<fields.length;index++){
-            TextView field=new TextView(context);TerminalUi.textStyle(field,12,TerminalUi.TEXT);field.setIncludeFontPadding(false);
-            field.setPadding(0,0,0,0);field.setMaxLines(4);field.setHorizontallyScrolling(false);field.setTag("metric_"+names[index]);
-            fields[index]=field;addView(field);
+    /** Parts of the width that the three columns take. */
+    private static final int FIRST=72,SECOND=96,THIRD=168,ALL=FIRST+SECOND+THIRD;
+    private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path wave=new Path();
+    private final Reading network,signal,traffic;
+    private final NetworkReadings readings;
+    private Spinner countries,transports;
+    private boolean list,advice;
+
+    LiveNetworkPanel(Context context,NetworkReadings readings){
+        super(context);this.readings=readings;setWillNotDraw(false);setBackground(TerminalUi.frame(context,TerminalUi.SURFACE,TerminalUi.FRAME));
+        network=new Reading(context,R.string.live_network,R.string.live_network);signal=new Reading(context,R.string.read_signal,R.string.read_signal);traffic=new Reading(context,R.string.read_traffic,R.string.live_traffic);
+        for(View child:new View[]{network,signal,traffic})addView(child);
+        show();
+    }
+    void selectors(Spinner countries,Spinner transports){
+        this.countries=countries;this.transports=transports;
+        for(View child:new View[]{countries,transports}){if(child.getParent()!=null)((ViewGroup)child.getParent()).removeView(child);addView(child);}
+    }
+    void show(){
+        Context context=getContext();network.value(readings.network(context));network.ink(readings.kind==NetworkReadings.Kind.NONE?TerminalUi.CORAL:TerminalUi.TEXT);
+        signal.value(readings.strength(context));traffic.value(readings.traffic(context));invalidate();
+    }
+    /** After a failure another method is worth trying: its frame says so. */
+    void advice(boolean value){if(advice!=value){advice=value;invalidate();}}
+    static int minimumHeight(Context context){return TerminalUi.dp(context,106);}
+
+    /** A name and a value: one above the other or, in the list and for the traffic, at the two ends of a line. */
+    private static final class Reading extends ViewGroup {
+        private final TextView name,value;private final String title;private boolean line;
+        Reading(Context context,int name,int title){
+            super(context);this.title=context.getString(title);this.name=TerminalUi.text(context,10.5f,TerminalUi.MUTED);this.name.setText(name);this.name.setSingleLine(true);
+            value=TerminalUi.text(context,14,TerminalUi.TEXT);value.setSingleLine(true);value.setFontFeatureSettings("tnum");addView(this.name);addView(value);
+            for(View text:new View[]{this.name,value})text.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
-        connectionHeading=new TextView(context);TerminalUi.textStyle(connectionHeading,10,TerminalUi.MUTED);
-        connectionHeading.setIncludeFontPadding(false);connectionHeading.setText(R.string.live_connection);
-        connectionHeading.setVisibility(GONE);addView(connectionHeading);
-        setOnClickListener(view->new android.app.AlertDialog.Builder(context).setTitle(R.string.live_traffic).setMessage(getContentDescription()).setPositiveButton(android.R.string.ok,null).show());
-        display();
+        void value(String text){if(!text.contentEquals(value.getText())){value.setText(text);setContentDescription(title+": "+text);}}
+        void ink(int colour){value.setTextColor(colour);}
+        void line(boolean line,float size){this.line=line;value.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,TerminalUi.size(getContext(),size));}
+        /** The width without a squeeze. */
+        int wanted(){
+            int any=MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED);name.measure(any,any);value.measure(any,any);
+            return getPaddingLeft()+getPaddingRight()+(line?name.getMeasuredWidth()+TerminalUi.dp(getContext(),10)+value.getMeasuredWidth():Math.max(name.getMeasuredWidth(),value.getMeasuredWidth()));
+        }
+        @Override protected void onMeasure(int width,int height){
+            int room=Math.max(0,MeasureSpec.getSize(width)-getPaddingLeft()-getPaddingRight()),any=MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED);
+            value.measure(MeasureSpec.makeMeasureSpec(room,MeasureSpec.AT_MOST),any);name.measure(MeasureSpec.makeMeasureSpec(line?Math.max(0,room-value.getMeasuredWidth()):room,MeasureSpec.AT_MOST),any);
+            int tall=line?Math.max(name.getMeasuredHeight(),value.getMeasuredHeight()):name.getMeasuredHeight()+TerminalUi.dp(getContext(),3)+value.getMeasuredHeight();
+            setMeasuredDimension(MeasureSpec.getSize(width),resolveSize(tall+getPaddingTop()+getPaddingBottom(),height));
+        }
+        @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom){
+            int x=getPaddingLeft(),y=getPaddingTop();
+            if(line){
+                int base=y+Math.max(name.getBaseline(),value.getBaseline()),end=right-left-getPaddingRight();
+                name.layout(x,base-name.getBaseline(),x+name.getMeasuredWidth(),base-name.getBaseline()+name.getMeasuredHeight());value.layout(end-value.getMeasuredWidth(),base-value.getBaseline(),end,base-value.getBaseline()+value.getMeasuredHeight());
+            }else{name.layout(x,y,x+name.getMeasuredWidth(),y+name.getMeasuredHeight());y+=name.getMeasuredHeight()+TerminalUi.dp(getContext(),3);value.layout(x,y,x+value.getMeasuredWidth(),y+value.getMeasuredHeight());}
+        }
     }
-    private static int rowHeight(Context context){
-        TextView text=new TextView(context);text.setTextSize(12);
-        return 2*(int)Math.ceil(text.getPaint().getFontMetrics().bottom-text.getPaint().getFontMetrics().top)+TerminalUi.dp(context,2);
+    private int dp(float value){return TerminalUi.dp(getContext(),value);}
+    /** Side by side only while every value fits its column in full. */
+    private boolean narrow(int width){
+        if(TerminalUi.large(getContext()))return true;
+        for(Reading cell:new Reading[]{network,signal,traffic}){cell.line(cell==traffic,cell==traffic?12:14);cell.setPadding(dp(12),dp(8),cell==traffic?dp(12):0,0);}
+        return network.wanted()>width*FIRST/ALL||signal.wanted()>width*SECOND/ALL||traffic.wanted()>width*(FIRST+SECOND)/ALL;
     }
-    static int minimumHeight(Context context){int row=rowHeight(context);return Math.max(row*7/2+2*Math.max(TerminalUi.dp(context,48),row)+TerminalUi.dp(context,16),row*5+TerminalUi.dp(context,48));}
-    void selectors(android.widget.Spinner countries,android.widget.Spinner transports,TextView delivery){
-        this.countries=countries;this.transports=transports;this.delivery=delivery;
-        for(View child:new View[]{countries,transports})addView(child);
-        fields[3].setVisibility(GONE);fields[5].setVisibility(GONE);
-        connectionHeading.setVisibility(VISIBLE);
-        display();
-    }
-    int requiredHeight(int width,int compression){verticalCompression=Math.max(0,Math.min(compression,TerminalUi.dp(getContext(),20)));forceLayout();measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED));return getMeasuredHeight();}
     @Override protected void onMeasure(int widthSpec,int heightSpec){
-        int width=MeasureSpec.getSize(widthSpec),height=MeasureSpec.getSize(heightSpec),padding=TerminalUi.dp(getContext(),12);
-        rowHeight=rowHeight(getContext());
-        if(countries!=null){
-            int column=width/2-2*padding,batteryLeft=Math.round(width*.62f);
-            for(int index=0;index<fields.length;index++){
-                int fieldWidth=index==0||index==2?batteryLeft-2*padding:index==1?width-batteryLeft-padding:column;
-                fields[index].measure(MeasureSpec.makeMeasureSpec(fieldWidth,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED));
+        int width=MeasureSpec.getSize(widthSpec),any=MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED),height;list=narrow(width);
+        if(list){
+            height=dp(2);
+            for(Reading cell:new Reading[]{network,signal,traffic}){cell.line(true,12);cell.setPadding(dp(12),dp(9),dp(12),dp(9));cell.measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),any);height+=cell.getMeasuredHeight();}
+            for(Spinner choice:new Spinner[]{countries,transports})if(choice!=null){choice.measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),any);height+=choice.getMeasuredHeight();}
+        }else{
+            int row=dp(52);
+            if(countries!=null){
+                int side=width-width*(FIRST+SECOND)/ALL;
+                for(Spinner choice:new Spinner[]{countries,transports}){choice.measure(MeasureSpec.makeMeasureSpec(side,MeasureSpec.EXACTLY),any);row=Math.max(row,choice.getMeasuredHeight());}
+                for(Spinner choice:new Spinner[]{countries,transports})TerminalUi.exact(choice,side,row);
             }
-            connectionHeading.measure(MeasureSpec.makeMeasureSpec(column,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED));
-            for(View picker:new View[]{countries,transports})picker.measure(MeasureSpec.makeMeasureSpec(column,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED));
-            batteryBarTop=padding+fields[1].getMeasuredHeight()+TerminalUi.dp(getContext(),6);
-            choicesTop=Math.max(TerminalUi.dp(getContext(),70)-verticalCompression,padding+Math.max(fields[0].getMeasuredHeight()+fields[2].getMeasuredHeight()+TerminalUi.dp(getContext(),2),fields[1].getMeasuredHeight()+TerminalUi.dp(getContext(),10))+TerminalUi.dp(getContext(),8));
-            graphTop=choicesTop+fields[4].getMeasuredHeight()+TerminalUi.dp(getContext(),8);
-            selectorTop=choicesTop+connectionHeading.getMeasuredHeight()+TerminalUi.dp(getContext(),4);
-            int required=padding+Math.max(selectorTop+countries.getMeasuredHeight()+transports.getMeasuredHeight()+fields[6].getMeasuredHeight(),graphTop+TerminalUi.dp(getContext(),40));
-            setMeasuredDimension(width,Math.max(height,required));return;
+            TerminalUi.exact(network,width*FIRST/ALL,row);TerminalUi.exact(signal,width*SECOND/ALL,row);TerminalUi.exact(traffic,width*(FIRST+SECOND)/ALL,row);
+            height=2*row+dp(2);
         }
-        for(int index=0;index<fields.length;index++)fields[index].measure(MeasureSpec.makeMeasureSpec(index==4?width-2*padding:(width-3*padding)/2,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(rowHeight+(index>=5?rowHeight/2:0),MeasureSpec.EXACTLY));
         setMeasuredDimension(width,height);
     }
     @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom){
-        int padding=TerminalUi.dp(getContext(),12),column=(right-left-3*padding)/2;
-        if(countries!=null){
-            place(fields[0],padding,padding);place(fields[1],Math.round((right-left)*.62f),padding);
-            place(fields[2],padding,padding+fields[0].getMeasuredHeight()+TerminalUi.dp(getContext(),2));place(fields[4],padding,choicesTop);
-            int start=(right-left)/2+padding;
-            place(connectionHeading,start,choicesTop);
-            place(countries,start,selectorTop);place(transports,start,selectorTop+countries.getMeasuredHeight());
-            place(fields[6],start,selectorTop+countries.getMeasuredHeight()+transports.getMeasuredHeight());return;
-        }
-        for(int index=0;index<fields.length;index++){
-            int row=index<4?index/2:index==4?2:3;
-            int start=padding+(index==1||index==3||index==6?column+padding:0);
-            fields[index].layout(start,padding+row*rowHeight,start+fields[index].getMeasuredWidth(),padding+row*rowHeight+fields[index].getMeasuredHeight());
-        }
+        int y=dp(1);
+        if(list){for(View child:new View[]{network,signal,traffic,countries,transports})if(child!=null)y=place(child,0,y);return;}
+        int row=network.getMeasuredHeight(),side=(right-left)*(FIRST+SECOND)/ALL;
+        place(network,0,y);place(signal,network.getMeasuredWidth(),y);place(traffic,0,y+row);
+        if(countries!=null){place(countries,side,y);place(transports,side,y+row);}
     }
-    private static void place(View view,int left,int top){view.layout(left,top,left+view.getMeasuredWidth(),top+view.getMeasuredHeight());}
-    void connection(String country,String protocol,String state){
-        if(this.country.equals(country)&&this.protocol.equals(protocol)&&connectionState.equals(state))return;
-        this.country=country;this.protocol=protocol;connectionState=state;display();
-    }
-    void deviceBattery(int level){String value=level>=0&&level<=100?level+"%":"—";if(!battery.equals(value)){battery=value;display();}}
-    void sample(){
-        Context context=getContext();ConnectivityManager manager=context.getSystemService(ConnectivityManager.class);
-        NetworkCapabilities capabilities=manager.getNetworkCapabilities(manager.getActiveNetwork());
-        String observedNetwork=capabilities==null?context.getString(R.string.live_offline):capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)?"Wi-Fi":capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)?context.getString(R.string.live_mobile):context.getString(R.string.live_network);
-        int strength=Build.VERSION.SDK_INT>=29&&capabilities!=null&&capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)?capabilities.getSignalStrength():Integer.MIN_VALUE;
-        int level=context.getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
-        acceptSample(observedNetwork,strength,level,SystemClock.elapsedRealtime(),TrafficStats.getUidRxBytes(android.os.Process.myUid()),TrafficStats.getUidTxBytes(android.os.Process.myUid()));
-    }
-    void acceptSample(String observedNetwork,int strength,int level,long now,long rx,long tx){
-        if(lastTime>0&&now-lastTime<900)return;
-        network=observedNetwork;signal=strength==Integer.MIN_VALUE?"—":strength+" dBm";battery=level>=0&&level<=100?level+"%":"—";
-        if(lastTime>0&&rx>=lastRx&&tx>=lastTx&&lastRx>=0&&lastTx>=0){
-            float down=(rx-lastRx)*1000f/(now-lastTime)/1024,up=(tx-lastTx)*1000f/(now-lastTime)/1024;
-            rate=String.format(Locale.getDefault(),"↓ %.1f  ↑ %.1f KiB/s",down,up);
-            if(count==samples.length){System.arraycopy(samples,1,samples,0,samples.length-1);count--;}
-            samples[count++]=down+up;
-        }else{count=0;rate="—";}
-        lastTime=now;lastRx=rx;lastTx=tx;display();
-    }
-    void pause(){lastTime=0;lastRx=lastTx=-1;count=0;rate=network=battery=signal="—";display();}
-    private void display(){
-        Context context=getContext();
-        String[] labels={context.getString(R.string.live_network),context.getString(R.string.live_battery),context.getString(R.string.live_signal,"").replace(":","").trim(),context.getString(R.string.terminal_country),context.getString(R.string.live_traffic),context.getString(R.string.terminal_transport),context.getString(R.string.live_connection)};
-        String[] values={network,battery,signal,country,rate,protocol,countries==null?connectionState:protocol+" · "+connectionState};
-        StringBuilder description=new StringBuilder();
-        for(int index=0;index<fields.length;index++){
-            String label=labels[index],value=values[index];
-            boolean signalField=index==2,stateField=countries!=null&&index==6;
-            String content=signalField?context.getString(R.string.live_signal,value):stateField?value:label+"\n"+value;
-            android.text.SpannableString text=new android.text.SpannableString(content);
-            int valueStart=signalField||stateField?0:label.length()+1;
-            text.setSpan(new android.text.style.RelativeSizeSpan(10f/12),0,text.length(),0);
-            text.setSpan(new android.text.style.ForegroundColorSpan(TerminalUi.MUTED),0,text.length(),0);
-            text.setSpan(new android.text.style.RelativeSizeSpan((index<2?16f:index==4?11f:10f)/10),valueStart,text.length(),0);
-            text.setSpan(new android.text.style.ForegroundColorSpan(index==0?TerminalUi.MINT:index==1?TerminalUi.AMBER:index==4?TerminalUi.TEXT:TerminalUi.MUTED),valueStart,text.length(),0);
-            fields[index].setText(text);description.append(labels[index]).append(": ").append(values[index]).append("; ");
-        }
-        if(delivery!=null)description.append(delivery.getText());
-        setContentDescription(description);invalidate();
-    }
+    private static int place(View view,int left,int top){view.layout(left,top,left+view.getMeasuredWidth(),top+view.getMeasuredHeight());return top+view.getMeasuredHeight();}
     @Override protected void onDraw(Canvas canvas){
-        float density=getResources().getDisplayMetrics().density,left=12*density,right=countries==null?getWidth()-12*density:getWidth()/2f-10*density,top=countries==null?12*density+4.5f*rowHeight:graphTop,bottom=getHeight()-8*density,maximum=1;
-        float batteryFraction=Ui60Presentation.batteryFraction(battery);
-        if(countries!=null&&batteryFraction>=0){
-            float batteryLeft=getWidth()*.62f,batteryRight=getWidth()-12*density;
-            paint.setStyle(Paint.Style.FILL);paint.setColor(TerminalUi.FRAME);canvas.drawRect(batteryLeft,batteryBarTop,batteryRight,batteryBarTop+4*density,paint);
-            paint.setColor(TerminalUi.AMBER);canvas.drawRect(batteryLeft,batteryBarTop,batteryLeft+(batteryRight-batteryLeft)*batteryFraction,batteryBarTop+4*density,paint);
-        }
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(TerminalUi.stroke(getContext(),TerminalUi.STROKE_FINE));paint.setColor(TerminalUi.FRAME);
-        if(countries!=null)canvas.drawLine(getWidth()/2f,choicesTop,getWidth()/2f,getHeight()-8*density,paint);
-        if(bottom>top)for(int index=0;index<4;index++){float position=top+(bottom-top)*index/3;canvas.drawLine(left,position,right,position,paint);}
-        for(int index=0;index<count;index++)maximum=Math.max(maximum,samples[index]);
-        if(count>0&&bottom>top){line.reset();for(int index=0;index<count;index++){float x=right-(count-1-index)*(right-left)/(samples.length-1),y=bottom-samples[index]/maximum*(bottom-top);if(index==0)line.moveTo(x,y);else line.lineTo(x,y);}paint.setColor(TerminalUi.MINT);paint.setStrokeWidth(TerminalUi.stroke(getContext(),TerminalUi.STROKE_DETAIL));canvas.drawPath(line,paint);}
+        float d=getResources().getDisplayMetrics().density,line=TerminalUi.stroke(getContext(),1);
+        paint.setStyle(Paint.Style.STROKE);paint.setColor(TerminalUi.LINE);paint.setStrokeWidth(line);
+        if(list){for(View child:new View[]{signal,traffic,countries,transports})if(child!=null)canvas.drawLine(line,child.getTop()+line/2,getWidth()-line,child.getTop()+line/2,paint);return;}
+        float side=traffic.getRight(),middle=traffic.getTop()+line/2;
+        canvas.drawLine(line,middle,getWidth()-line,middle,paint);canvas.drawLine(side+line/2,line,side+line/2,getHeight()-line,paint);
+        readings.wave(canvas,paint,wave,12*d,traffic.getBottom()-26*d,side-12*d,traffic.getBottom()-8*d,d);
+    }
+    @Override protected void dispatchDraw(Canvas canvas){
+        super.dispatchDraw(canvas);if(!advice||transports==null)return;
+        float line=TerminalUi.stroke(getContext(),1);paint.setStyle(Paint.Style.STROKE);paint.setColor(TerminalUi.AMBER);paint.setStrokeWidth(line);
+        canvas.drawRect(transports.getLeft()+(list?line/2:line*1.5f),transports.getTop()+line/2,getWidth()-line/2,getHeight()-line/2,paint);
     }
 }

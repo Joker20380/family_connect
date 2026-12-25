@@ -25,6 +25,8 @@ Android8.1/API27 and ARM64 are required. MESH still requires current admission.
    If Telegram's embedded browser does not open the app, use an external browser.
 4. Select a country and transport beside the battery panel, enable VPN and accept Android's
    VPN prompt. Check the external IP on the Route screen, then open a normal website.
+   In the next version these are the fields Server and Method below the round button; in the
+   simple view the server stands at the very bottom of the screen.
 
 ## Update an existing app
 

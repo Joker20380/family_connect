@@ -114,7 +114,10 @@ def test_server_load_ui_uses_one_fresh_country_bound_presentation():
     assert 'ServerLoadPresentation.from(serverLoads.get(loadTarget()),loadTarget(),' in source
     assert 'ServerLoadPresentation.from(serverLoads.get(code),code,' in source
     assert 'loadBar.setContentDescription(text)' in source
-    assert 'load.setText(presentation.percent==null?"—":presentation.value)' in source
+    # The rows of the lists get the same answer and say nothing when there is none.
+    assert 'ServerRow.show(parent,recycled,form,targetLabel(code),chosen,reachable,presentation)' in source
+    row = (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app/ServerRow.java').read_text()
+    assert 'figure.setText(load.percent==null?"—":load.value)' in row
     assert '200 Мбит/с' not in source
     model = (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app/ServerLoadPresentation.java').read_text()
     assert '!sample.country.equals(country)||!sample.fresh(now)' in model
@@ -126,7 +129,7 @@ def test_load_screenshots_export_only_from_disposable_emulator():
     helper = (ROOT / 'pilot/android-awg/friends_ci.py').read_text()
     assert 'os.environ.get("GITHUB_ACTIONS") != "true"' in helper
     assert 'if not serial.startswith("emulator-"):' in helper
-    assert 'for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "dashboard-mesh-substitute.png", "dashboard-mesh-substitute-320x512.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png", "route-native.png", "route-globe.png", "route-near.png"):' in helper
+    assert 'for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "dashboard-mesh-substitute.png", "dashboard-mesh-substitute-320x512.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png", "route-native.png", "route-globe.png", "route-near.png", "dashboard-no-access.png", "home-simple.png", "home-simple-list.png", "window-countries.png", "window-transports.png"):' in helper
     assert '["adb", "-s", serial, "pull"' in helper
     assert '"-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"' in helper
     assert helper.index('"pull"') < helper.index('finally:') < helper.index('"uninstall"')
@@ -420,6 +423,13 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'RouteMapView.java': '3a4ecce7fa88fa2379e6555218b6edc4edc9eec2ed07a30f6f27e5cdfe124d01',
         'Ui60Presentation.java': '0e61ec29f485f68b7e8ad85bcb5340de843696ff4efd2edb581daaf7fc6a5658',
     }
+    # The main screen in two views, the Route screen and the common look; the messenger gets the new title only; source only.
+    reviewed_home_source_only_20261225 = {
+        'ChatActivity.java': '8f58c19639fec08317267c918f3097f4a61728f61523b479cb8e2c8f56fc8218',
+        'LiveNetworkPanel.java': '83feb3201e8f55206ea1502085bea1b4ad3c034ad77e3ce109e157444108ef19',
+        'RouteMapView.java': '3d46690241f57caff3635589533536c3f98bc406ce0c9a28adfeaa6c45a1cc89',
+        'TerminalUi.java': '7ce8d330bbd6377aef51f45e4b60da251e8d788539785cc6b63519aca3824a04',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
@@ -459,7 +469,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_single_packets_source_only_20261224,
                          **reviewed_mesh_meetings_source_only_20261224,
                          **reviewed_rename_source_only_20261224,
-                         **reviewed_globe_source_only_20261225}
+                         **reviewed_globe_source_only_20261225,
+                         **reviewed_home_source_only_20261225}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',
@@ -512,12 +523,18 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/values-ru/strings.xml': '8ec31f067257081c7ee22b513353ee7e3b5750148751b1823f4f9f5df221ac35',
         'clients/android/app/src/main/res/values/strings.xml': '895dbd64d9f8d519616e5a67c78650ef1a999ecc342adc523dbfee48abf38927',
     }
+    # The names of the four sections are the names of their screens; words that the earlier screen alone used are gone.
+    reviewed_home_resources_20261225 = {
+        'clients/android/app/src/main/res/values-ru/strings.xml': '9c6bf44125f754561c1ccb090a2cf01d6828bd069a9b9e2fe3d764ee5a346bfc',
+        'clients/android/app/src/main/res/values/strings.xml': '4d9524e319e887a7add3bd92d178f53bc540632220c2c6cce2684dd5d5dee2c7',
+    }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,
                           **reviewed_support_resources_beta124, **reviewed_mesh_second_server_resources_20261224,
                           **reviewed_mesh_limited_networks_resources_20261224,
                           **reviewed_rename_resources_20261224,
-                          **reviewed_globe_resources_20261225}
+                          **reviewed_globe_resources_20261225,
+                          **reviewed_home_resources_20261225}
     changes = {'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ChatAudio.java'}
@@ -543,6 +560,31 @@ def test_route_globe_is_drawn_offline_and_keeps_no_place_of_the_phone():
     source = re.search(r"SOURCE\s*=\s*'([0-9a-f]{64})'", (ROOT / 'clients/android/maps/build.py').read_text()).group(1)
     notice = (maps / 'NOTICE.txt').read_text()
     assert source in notice and 'Copyright 2013-2019 Michael Bostock' in notice and 'public domain' in notice
+
+
+def test_home_screen_needs_no_new_permission_and_keeps_only_the_chosen_view():
+    app = ROOT / 'clients/android/app/src/main'
+    names = ('Wheel', 'WheelMotion', 'WheelArt', 'HomeState', 'HomeSizes', 'HomeHead', 'HomeFull', 'HomeSimple', 'StateBlock',
+             'NetworkReadings', 'LiveNetworkPanel', 'LoadTicks', 'Rows', 'Sheet', 'ServerRow', 'RoutePage')
+    for name in names:
+        source = (app / 'java/com/familyconnect/app' / (name + '.java')).read_text()
+        for forbidden in ('WebView', 'java.net', 'HttpURLConnection', 'SharedPreferences', 'getPreferences', 'FileOutputStream',
+                          'openFileOutput', 'android.util.Log', 'System.out', 'ConnectionService.', 'requestPermissions'):
+            assert forbidden not in source, (name, forbidden)
+    permissions = re.findall(r'<uses-permission android:name="android\.permission\.(\w+)"', (app / 'AndroidManifest.xml').read_text())
+    assert sorted(permissions) == ['ACCESS_COARSE_LOCATION', 'ACCESS_NETWORK_STATE', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE',
+                                   'INTERNET', 'POST_NOTIFICATIONS', 'QUERY_ALL_PACKAGES', 'READ_BASIC_PHONE_STATE',
+                                   'RECEIVE_BOOT_COMPLETED', 'RECORD_AUDIO', 'REQUEST_INSTALL_PACKAGES']
+    activity = (app / 'java/com/familyconnect/app/FriendsActivity.java').read_text()
+    assert set(re.findall(r'\.put(?:Boolean|String)\("(\w+)"', activity)) == {
+        'activated', 'device', 'country', 'gateway_id', 'transport', 'session_country', 'motion', 'simple_view'}
+    # The approximate place is asked for only while a map is on the screen.
+    assert 'private void follow(){if(loadResumed&&place.permitted()&&(route!=null||!simple&&dashboardRoot.getParent()!=null))place.start();else place.stop();}' in activity
+    # The dotted letters are the ones of the website.
+    assert "ROOT / 'site/fonts'" in (ROOT / 'clients/android/fonts/build.py').read_text()
+    assert {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in (app / 'res/font').iterdir()} == {
+        'fc_matrix.ttf': '0572f4d39f46a074a5a4be232a86d8a8c9f98fbdf9142ed914d727e4bd25a7ae',
+        'fc_matrix_solid.ttf': '606325bc702aa8feaad2d84947d922f3f531078feacd7e131f2be28f69fef3a0'}
 
 
 def test_accepted_jni_startup_observation_helper_is_in_public_source():

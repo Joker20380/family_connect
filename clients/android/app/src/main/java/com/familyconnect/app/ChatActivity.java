@@ -193,7 +193,7 @@ public final class ChatActivity extends LocalizedActivity {
         if(recordingVoice||voiceDraft!=null)clearVoice();
         ChatRuntime.visiblePeer=null;
         if(thread!=null)thread.setForeground(false);thread=null;
-        page=TerminalUi.dashboard(this);TerminalUi.dashboardHeader(page);
+        page=TerminalUi.dashboard(this);TerminalUi.titleHeader(page,R.string.dashboard_chats);
         LinearLayout toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);
         if(back!=null){Button button=ChatThreadView.small(this,"‹",getString(R.string.chat_dialogs));button.setOnClickListener(v->back.run());toolbar.addView(button,new LinearLayout.LayoutParams(TerminalUi.dp(this,48),TerminalUi.dp(this,48)));}
         TextView heading=new TextView(this);TerminalUi.textStyle(heading,20,TerminalUi.TEXT);heading.setText(title);heading.setSingleLine(true);heading.setEllipsize(android.text.TextUtils.TruncateAt.END);toolbar.addView(heading,new LinearLayout.LayoutParams(0,TerminalUi.dp(this,48),1));heading.setGravity(Gravity.CENTER_VERTICAL);

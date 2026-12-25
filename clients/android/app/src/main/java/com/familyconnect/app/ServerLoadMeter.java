@@ -5,9 +5,11 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.View;
 
+/** The load of a server in a list: a short scale of thin marks. */
 final class ServerLoadMeter extends View {
-    static final int GREEN=0xff59d69d,ORANGE=0xffffa34d;
-    private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+    static final int GREEN=TerminalUi.MINT,ORANGE=TerminalUi.AMBER;
+    private static final int MARKS=20;
+    private final Paint paint=new Paint();
     private final ServerLoadPresentation load;
 
     ServerLoadMeter(Context context){this(context,ServerLoadPresentation.from(null,"",0,false));}
@@ -17,15 +19,9 @@ final class ServerLoadMeter extends View {
     }
     static int color(ServerLoadPresentation load){return load.percent==null?TerminalUi.MUTED:load.warning()?ORANGE:GREEN;}
     @Override protected void onMeasure(int width,int height){
-        setMeasuredDimension(resolveSize(TerminalUi.dp(getContext(),78),width),resolveSize(TerminalUi.dp(getContext(),8),height));
+        setMeasuredDimension(resolveSize(TerminalUi.dp(getContext(),78),width),resolveSize(TerminalUi.dp(getContext(),7),height));
     }
     @Override protected void onDraw(Canvas canvas){
-        float gap=TerminalUi.dp(getContext(),2),side=Math.max(0,Math.min(getHeight(),(getWidth()-9*gap)/10f));
-        float top=(getHeight()-side)/2f;
-        for(int index=0;index<10;index++){
-            paint.setColor(index<load.filledSegments()?color(load):TerminalUi.FRAME);
-            float left=index*(side+gap);
-            canvas.drawRoundRect(left,top,left+side,top+side,1,1,paint);
-        }
+        TerminalUi.ticks(canvas,paint,getWidth(),getHeight(),MARKS,load.filled(MARKS),color(load));
     }
 }
