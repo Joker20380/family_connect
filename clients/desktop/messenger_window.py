@@ -100,6 +100,8 @@ class MessengerPane(ChatPane):
         self.keep_distance = None
         self.file_chooser = None
         self.cards = {}
+        self.radio_screen = None
+        self.offline = False
         super().__init__(**options)
         for child in (self.heading, self.content, self.notice):
             self.remove(child)
@@ -186,7 +188,8 @@ class MessengerPane(ChatPane):
         self.more_contacts.set_label(self.words('Ещё контакты', 'More contacts'))
         popover = Gtk.Popover()
         actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        for label, action in ((self.t('chat_profile'), self.profile), (self.t('chat_background'), self.notification_settings)):
+        for label, action in ((self.t('chat_profile'), self.profile), (self.t('chat_background'), self.notification_settings),
+                              (self.words('Рация Meshtastic', 'Meshtastic radio'), self.radio_settings)):
             button = Gtk.Button(label=label)
             button.connect('clicked', lambda *_, action=action: (popover.popdown(), action()))
             actions.append(button)
@@ -248,6 +251,8 @@ class MessengerPane(ChatPane):
             self.voice.render()
             self.sidebar_snapshot = None
             self.displayed_address = None
+            if self.screen == 'radio' and not self.busy:
+                self.radio_settings()
         if active:
             self.check_preparation()
 
@@ -369,6 +374,17 @@ class MessengerPane(ChatPane):
 
     def abilities(self, address):
         return self.cards.get(address)
+
+    def radio_settings(self):
+        """The screen of the Meshtastic radio. Its code is loaded when a person first asks for it."""
+        if self.radio_screen is None:
+            from messenger_radio import RadioScreen
+            self.radio_screen = RadioScreen(self)
+        self.radio_screen.show()
+
+    def network(self, online, visible):
+        self.offline = not online
+        super().network(online, visible)
 
     def changed(self, revision):
         if not self.closing and revision != self.revision_seen:
@@ -799,6 +815,10 @@ class MessengerPane(ChatPane):
         self.voice.play_message(message_id)
 
     def delivery_text(self):
-        if self.delivery_state.get('registration_error') or self.delivery_state.get('error'):
+        failed = self.delivery_state.get('registration_error') or self.delivery_state.get('error')
+        if self.delivery_state.get('radio') == 'ready' and (failed or self.offline):
+            return self.words('Сервер недоступен: короткие сообщения идут через рацию.',
+                              'The server is out of reach: short messages go by radio.')
+        if failed:
             return self.words('Пока не удалось доставить сообщения. История и черновики сохранены.', 'Messages cannot be delivered yet. History and drafts are safe.')
         return ''

@@ -19,6 +19,10 @@ class ChatFixture:
         self.files = {}
         self.voice = dict(mode=16, confirmed=[])
         self.abilities = {}         # By address: what the contact's application said, where it differs from the usual.
+        # What the service says of the Meshtastic radio, and of delivery with each heartbeat.
+        self.radio = dict(device=None, state='off', group=None, node=None, name=None, transmits=None, heard=None,
+                          ports=[dict(path='/dev/serial/by-id/usb-RAK_4631-if00', port='ttyACM0', name='RAK4631')])
+        self.delivery = {}
         self.revision = None        # A number makes the fixture an owner that tells its revision.
         self.calls = []
         self.open_count = self.close_count = 0
@@ -31,7 +35,7 @@ class ChatFixture:
 
     def tick(self, **kwargs):
         self.heartbeats.append(kwargs)
-        return {}
+        return dict(self.delivery)
 
     def foreground(self, peer):
         self.visible_peer = peer
@@ -112,6 +116,14 @@ class ChatFixture:
             return ident
         if operation == 'delivery_settings':
             return dict(background=False, notifications=False)
+        if operation == 'radio_device':
+            device = arguments['device']
+            if device is not None and device.get('host') == 'not-a-host-':
+                raise RuntimeError('invalid_input')
+            self.radio.update(device=device and dict(device, channel=0), state='connecting' if device else 'off',
+                              group=None, node=None, name=None, transmits=None, heard=None)
+        if operation in ('radio_settings', 'radio_device'):
+            return deepcopy(self.radio)
         if operation == 'queue':
             if self.fail_send:
                 raise RuntimeError('message_not_saved')

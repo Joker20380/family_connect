@@ -648,6 +648,153 @@ def test_keyboard_labels_and_narrow_navigation(window):
     assert pane.split.get_visible_child() == pane.detail
 
 
+def radio_texts(pane):
+    screen = pane.radio_screen
+    return screen.status.get_text(), screen.chosen.get_text() if screen.chosen.get_visible() else None
+
+
+def press(pane, label):
+    def find(widget):
+        for child in children(widget):
+            if isinstance(child, Gtk.Button) and child.get_label() == label and child.get_visible():
+                return child
+            found = find(child) if isinstance(child, Gtk.Box) else None
+            if found is not None:
+                return found
+    button = find(pane.content)
+    assert button is not None, label
+    button.emit('clicked')
+    settle(pane)
+
+
+def test_a_radio_is_chosen_from_the_ports_found_and_its_state_is_followed(window):
+    pane, fixture = window[0].pane, window[1]
+    actions = [button.get_label() for button in children(pane.options.get_popover().get_child())]
+    assert actions[-1] == 'Рация Meshtastic'
+    pane.radio_settings()
+    settle(pane)
+    assert pane.screen == 'radio' and pane.title.get_text() == 'Рация Meshtastic'
+    assert radio_texts(pane) == ('Рация не подключена.', None)
+    assert not pane.radio_screen.off.get_visible()
+    press(pane, 'Подключить по USB: RAK4631 · ttyACM0')
+    assert fixture.calls[-1] == ('radio_device', dict(device=dict(kind='serial', path='/dev/serial/by-id/usb-RAK_4631-if00')))
+    assert radio_texts(pane) == ('Подключение к рации…', 'Выбрана рация на USB: RAK4631 · ttyACM0')
+    # The chosen port is no longer offered; the way out is.
+    assert [child for child in children(pane.radio_screen.ports)] == [] and pane.radio_screen.off.get_visible()
+    # The service reaches the device: the screen follows by itself, without a press.
+    fixture.radio.update(state='ready', node=0x0b0b, name='Дача', transmits=True)
+    assert pane.radio_screen.follow() is True
+    settle(pane)
+    assert radio_texts(pane)[0] == 'Рация на связи: Дача · !00000b0b.'
+    fixture.radio.update(heard=30)
+    pane.radio_screen.follow()
+    settle(pane)
+    assert radio_texts(pane)[0] == 'Рация на связи: Дача · !00000b0b. Собеседник только что был слышен по радио.'
+    fixture.radio.update(heard=600, transmits=False)
+    pane.radio_screen.follow()
+    settle(pane)
+    assert radio_texts(pane)[0] == ('Рация на связи: Дача · !00000b0b. На ней не выбран регион или выключена передача: '
+                                    'настройте её в приложении Meshtastic.')
+    for state, group, text in (
+            ('denied', 'dialout', 'Нет доступа к порту. Добавьте себя в группу dialout командой «sudo usermod -aG dialout $USER», '
+                                  'затем выйдите из системы и войдите снова.'),
+            ('denied', None, 'Нет доступа к порту. Проверьте права на устройство.'),
+            ('busy', None, 'Порт занят другой программой. Закройте её: приложение подключится само.'),
+            ('missing', None, 'Рация не найдена. Подключите её кабелем: приложение подключится само.'),
+            ('silent', None, 'На этом порту никто не отвечает как Meshtastic. Выберите другой порт.')):
+        fixture.radio.update(state=state, group=group)
+        pane.radio_screen.follow()
+        settle(pane)
+        assert radio_texts(pane)[0] == text
+    # The cable is pulled out: the port leaves the list and the choice stays, named by its file.
+    fixture.radio.update(ports=[], state='missing')
+    pane.radio_screen.follow()
+    settle(pane)
+    assert radio_texts(pane)[1] == 'Выбрана рация на USB: usb-RAK_4631-if00'
+    assert [child.get_text() for child in children(pane.radio_screen.ports)] == [
+        'Рация на USB не найдена. Подключите её кабелем, который передаёт данные.']
+    press(pane, 'Отключить рацию')
+    assert fixture.calls[-1] == ('radio_device', dict(device=None))
+    assert radio_texts(pane) == ('Рация не подключена.', None) and not pane.radio_screen.off.get_visible()
+    # Leaving the screen ends the looking.
+    press(pane, 'Контакты')
+    assert pane.screen == 'contacts' and pane.radio_screen.follow() is False and pane.radio_screen.timer is None
+
+
+def test_a_radio_on_the_network_is_chosen_by_its_address(window):
+    from messenger_radio import address, typed
+    assert address(' 192.168.1.20 ') == dict(kind='tcp', host='192.168.1.20', port=4403)
+    assert address('meshtastic.local:14403') == dict(kind='tcp', host='meshtastic.local', port=14403)
+    assert address('fe80::1%wlan0') == dict(kind='tcp', host='fe80::1%wlan0', port=4403)
+    assert address('[fe80::1%wlan0]:14403') == dict(kind='tcp', host='fe80::1%wlan0', port=14403)
+    assert address('[::1]') == dict(kind='tcp', host='::1', port=4403)
+    for text in ('', '  ', ':4403', 'host:', 'host:0', 'host:65536', 'host:port', 'host:４４０３', '[::1', '[::1]4403', '[]:1'):
+        assert address(text) is None, text
+    for text in ('192.168.1.20', 'meshtastic.local:14403', 'fe80::1%wlan0', '[fe80::1%wlan0]:14403'):
+        assert typed(address(text)) == text
+    pane, fixture = window[0].pane, window[1]
+    pane.radio_settings()
+    settle(pane)
+    screen = pane.radio_screen
+    calls = len(fixture.calls)
+    screen.address.set_text('host:port')
+    screen.address.emit('activate')
+    settle(pane)
+    assert pane.notice.get_text() == 'Проверьте адрес рации.' and len(fixture.calls) == calls
+    screen.address.set_text('not-a-host-')          # The service has the last word on what an address is.
+    press(pane, 'Подключить по сети')
+    assert pane.notice.get_text() == 'Проверьте введённые данные.' and pane.screen == 'radio'
+    screen.address.set_text('192.168.1.20:14403')
+    press(pane, 'Подключить по сети')
+    assert fixture.calls[-1] == ('radio_device', dict(device=dict(kind='tcp', host='192.168.1.20', port=14403)))
+    assert radio_texts(pane) == ('Подключение к рации…', 'Выбрана рация в сети: 192.168.1.20:14403')
+    fixture.radio.update(state='unreachable')
+    screen.follow()
+    settle(pane)
+    assert radio_texts(pane)[0] == ('Рация не отвечает по сети. Проверьте адрес и питание: '
+                                    'приложение повторяет попытки само.')
+    # Typing is not disturbed by the screen looking again, and the screen comes back with the choice in the field.
+    screen.address.set_text('192.168.1.2')
+    screen.follow()
+    settle(pane)
+    assert screen.address.get_text() == '192.168.1.2'
+    pane.contacts()
+    settle(pane)
+    pane.radio_settings()
+    settle(pane)
+    assert pane.radio_screen.address.get_text() == '192.168.1.20:14403'
+    # In English as well.
+    pane.activate(True, False)
+    settle(pane)
+    assert pane.title.get_text() == 'Meshtastic radio'
+    assert radio_texts(pane) == ('The radio does not answer on the network. Check the address and its power: '
+                                 'the application keeps trying by itself.',
+                                 'Chosen: the radio on the network at 192.168.1.20:14403')
+
+
+def test_the_conversation_says_when_messages_go_by_radio(window):
+    pane, fixture = window[0].pane, window[1]
+    assert pane.delivery_text() == ''
+    fixture.delivery = dict(attached=True, radio='ready')
+    pane.poll()
+    settle(pane)
+    assert pane.notice.get_text() == ''                 # The server works: nothing to say.
+    fixture.delivery = dict(attached=True, radio='ready', error='delivery_unavailable')
+    pane.poll()
+    settle(pane)
+    assert pane.notice.get_text() == 'Сервер недоступен: короткие сообщения идут через рацию.'
+    fixture.delivery = dict(attached=True, radio='connecting', error='delivery_unavailable')
+    pane.poll()
+    settle(pane)
+    assert pane.notice.get_text() == 'Пока не удалось доставить сообщения. История и черновики сохранены.'
+    # A computer with no network at all has never tried the server: the radio is the only way out.
+    pane.delivery_state = dict(attached=False, radio='ready')
+    pane.offline = True
+    assert pane.delivery_text() == 'Сервер недоступен: короткие сообщения идут через рацию.'
+    pane.offline = False
+    assert pane.delivery_text() == ''
+
+
 def test_app_navigation_and_deep_link_reuse_one_window(monkeypatch):
     from app import App
     fixture = ChatFixture()

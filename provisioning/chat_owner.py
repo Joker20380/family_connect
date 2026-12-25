@@ -10,11 +10,12 @@ from messenger.v2.local import LocalChat, LocalError, contact_card
 from .chat_audio import OPUS, RADIO, radio_modes
 from .chat_keyring import ChatKeyring, KeyringUnavailable
 from .chat_mailbox import initialize, SystemMailbox, ExistingExitMailbox, ProtectedMailbox
+from .chat_radio import SETTING as RADIO_DEVICE, RadioLink, checked, ports
 from .chat_events import fetch_events, notification_batches
 from .friends import FriendsClient, FriendsError
 
 # The desktop's own records in the encrypted store: preferences and the replay fence of the session IPC.
-SETTINGS = ('desktop-delivery-v1', 'desktop-voice-v1', 'desktop-rpc-v1')
+SETTINGS = ('desktop-delivery-v1', 'desktop-voice-v1', 'desktop-rpc-v1', RADIO_DEVICE)
 # Seconds between mailbox checks while no window shows the messenger and the node cannot hint.
 BACKGROUND_POLL = 20
 # Messages in the newest page of a conversation, which the screen asks for after every change.
@@ -25,7 +26,8 @@ VOICE_MODES = (OPUS, *RADIO)
 
 class ChatOwner:
     def __init__(self, directory, friends, *, keyring=None, runtime_factory=initialize,
-                 mailbox_factory=SystemMailbox, events_fetcher=fetch_events, restricted_factory=None, direct_factory=None):
+                 mailbox_factory=SystemMailbox, events_fetcher=fetch_events, restricted_factory=None, direct_factory=None,
+                 radio_factory=RadioLink):
         if direct_factory is not None and restricted_factory is None:
             raise ValueError('Protected chat requires an explicit existing-exit boundary')
         self.directory = Path(directory)
@@ -43,6 +45,7 @@ class ChatOwner:
         self.events_error = False
         self.restricted_factory, self.restricted = restricted_factory, None
         self.direct_factory, self.direct = direct_factory, None
+        self.radio_factory, self.radio = radio_factory, None
         self.listener = None
 
     def listen(self, listener):
@@ -109,6 +112,9 @@ class ChatOwner:
             self.local = LocalChat(self.directory / 'store', key, create=create, platform='linux', version=2011,
                                    audio_modes=(OPUS, *radio_modes()), settings=SETTINGS)
             self.local.subscribe(self._changed)
+            # The Meshtastic device that the person chose earlier is connected again; without one nothing starts.
+            self.radio = self.radio_factory(self.local)
+            self.radio.configure(self._radio_device())
             if self.restricted_factory is not None:
                 self.restricted = self.restricted_factory(self.device.reference)
                 if hasattr(self.restricted, 'configure') and hasattr(self.friends, 'chat_materials'):
@@ -144,7 +150,8 @@ class ChatOwner:
                       'notification_settings': ('enabled',), 'notification_snapshot': (),
                       'notification_posted': ('peer', 'receipts'),
                       'visible_read': ('peer', 'receipts'),
-                      'voice_settings': (), 'voice_mode': ('mode',), 'voice_confirm': ('address',)}
+                      'voice_settings': (), 'voice_mode': ('mode',), 'voice_confirm': ('address',),
+                      'radio_settings': (), 'radio_device': ('device',)}
         if operation not in signatures or set(arguments) != set(signatures[operation]):
             raise LocalError('invalid_input')
         if operation.startswith('announcements_'):
@@ -193,6 +200,8 @@ class ChatOwner:
             return self.notification_posted(**arguments)
         if operation == 'visible_read':
             return self.notification_posted(**arguments, flag='read')
+        if operation.startswith('radio_'):
+            return self.radio_settings(**arguments)
         if operation.startswith('voice_'):
             if any(value is None for value in arguments.values()):
                 raise LocalError('invalid_input')
@@ -266,6 +275,23 @@ class ChatOwner:
             if mode is not None or address is not None:
                 self.local.save_setting('desktop-voice-v1', value)
             return value
+
+    def _radio_device(self):
+        value = self.local.setting(RADIO_DEVICE)
+        try:
+            return checked(value.get('device')) if type(value) is dict else None
+        except LocalError:
+            return None     # A record that this build cannot read means no device, and the person chooses again.
+
+    def radio_settings(self, **choice):
+        """The Meshtastic device of this account: what the person chose, how its connection is, what the
+        device said of itself, and the serial ports to choose from. ``device=`` replaces the choice first:
+        None for no device, a serial port or a network address (see ``chat_radio.checked``)."""
+        if choice:
+            device = checked(choice['device'])
+            self.local.save_setting(RADIO_DEVICE, dict(device=device))
+            self.radio.configure(device)
+        return dict(self.radio.status(), ports=ports())
 
     def tick(self, *, online, visible, background=False):
         if type(online) is not bool or type(visible) is not bool or type(background) is not bool:
@@ -345,9 +371,14 @@ class ChatOwner:
         state['events_unavailable'] = self.events_error
         state['route'] = None if self.carrier is None else self.carrier.route
         state['revision'] = self.local.revision()
+        radio = self.radio
+        state['radio'] = 'off' if radio is None else radio.state()
         return state
 
     def close(self):
+        if self.radio is not None:
+            self.radio.close()      # Before the account: the device is told that the application leaves.
+            self.radio = None
         if self.direct is not None:
             self.direct.close()
             self.direct = None

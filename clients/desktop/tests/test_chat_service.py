@@ -193,3 +193,33 @@ def test_the_heartbeat_tells_a_window_the_revision_to_have_drawn_and_the_generat
     reply = request(service, 'heartbeat', dict(visible=True, peer=None))
     assert reply['ok'] and reply['value'] == dict(attached=False, revision=17, generation=chat_daemon.GENERATION)
     assert service.state == {'attached': False}
+
+
+def test_the_heartbeat_tells_a_window_how_the_radio_is(monkeypatch):
+    from concurrent.futures import Future
+    service = bare_service()
+    service.network_busy = False
+    service.online = lambda: True
+    service.notify = lambda: None
+    asked = []
+
+    def tick(**arguments):
+        asked.append(arguments)
+        return dict(attached=True, running=False, pending=False, error=None, registration_error=None, route=None,
+                    events_unavailable=False, radio='ready', revision=3, result=dict(detail='not for a window'))
+
+    class AtOnce:
+        def submit(self, work, **arguments):
+            future = Future()
+            future.set_result(work(**arguments))
+            return future
+    service.owner = SimpleNamespace(local=object(), revision=lambda: 3, tick=tick)
+    service.network = AtOnce()
+    waiting = []
+    monkeypatch.setattr(chat_daemon.GLib, 'idle_add', lambda callback, *arguments: waiting.append((callback, arguments)))
+    assert service.poll() is True and asked == [dict(online=True, visible=False, background=True)]
+    for callback, arguments in waiting:
+        callback(*arguments)
+    reply = request(service, 'heartbeat', dict(visible=True, peer=None))
+    assert reply['ok'] and reply['value']['radio'] == 'ready' and reply['value']['attached'] is True
+    assert 'result' not in reply['value']

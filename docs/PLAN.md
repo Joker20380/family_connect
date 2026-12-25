@@ -15,12 +15,24 @@ revert; saved settings are not changed. [Report](releases/2026-12-25-android-glo
 **UPDATE-CATALOG-RENEWAL-20261225 — owner-approved; DONE.** Next renewal of `updates/pilot.json` before 25 March 2027 with
 sequence 11 or higher. [Record](releases/2026-12-25-linux-update-catalog.ru.md).
 
+**LINUX-MESSENGER-RADIO-20261225 — employee-requested; a Meshtastic radio by USB and network in the Linux application; SOURCE only, step 4 of 4.**
+Dependency: LINUX-MESSENGER-VOICE-20261225. Gate of this step: the messenger suite (406), the `Linux voice and encrypted
+messaging` list with the real codec (175), `clients/desktop/tests`, `test_messenger_ux.py` with a real window and the
+real-window checks at scales 1, 1.25, 1.5 and 2: MET in the development environment; the tests with the native worker and
+the packaged candidate on Ubuntu 26.04: CI of the pull request. With this step the Linux application is on the second
+core. Next, a step of its own and not started: the Android application on the second core. Not covered by any check yet:
+a real Meshtastic device and air, the rights to a port on a real system, an installed application. Limits kept: no
+Bluetooth; the first channel of the device; one device for an account; about 2.2 KB for a message by radio; no button to
+send by radio while the server works. Owner decisions as in MESSENGER-CORE2-20261224, plus the 30-second channel of the
+Linux system component. Rollback is one revert; the record `desktop-radio-v1` stays in the store unread.
+[Report](releases/2026-12-25-linux-messenger-radio.ru.md).
+
 **LINUX-MESSENGER-VOICE-20261225 — employee-requested; Codec2 700C and 1200 in the Linux application and a window without the network libraries; SOURCE only, step 3 of 4.**
 Dependency: LINUX-MESSENGER-SCREEN-20261225. The earlier third step is two steps now: this one and the Meshtastic device.
 Gate of this step: the messenger suite (380), the `Linux voice and encrypted messaging` list with the real codec
 (158), `clients/desktop/tests`, `test_messenger_ux.py` with a real window and the real-window checks at scales 1, 1.25, 1.5
 and 2: MET in the development environment; the tests with the native worker and the packaged candidate on Ubuntu 26.04: CI
-of the pull request. Remaining step of the Linux application, not started: a Meshtastic device in the application; then
+of the pull request. The step after it: a Meshtastic device in the application (LINUX-MESSENGER-RADIO-20261225); then
 Android. Not covered by any check yet: a real microphone and speaker, an installed application. Owner decisions as in
 MESSENGER-CORE2-20261224, plus the 30-second channel of the Linux system component. Rollback is one revert; another voice
 mode has to be chosen first where 700C or 1200 is selected.
