@@ -9,10 +9,11 @@ import pytest
 import RNS
 
 from device_identity.friends import load_friends_identity
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
+from messenger.tests.test_v2_local import carry
 from provisioning.chat_keyring import KeyringUnavailable
 from provisioning.chat_owner import ChatOwner
-from provisioning.chat_transport import SystemMailbox
+from provisioning.chat_mailbox import SystemMailbox
 from provisioning.friends import FriendsError
 
 
@@ -57,7 +58,7 @@ def test_explicit_creation_encrypted_queue_and_resume(owner_factory):
     alice.invoke('trust_contact', public=peer['public'], fingerprint=peer['fingerprint'])
     alice.invoke('rename_contact', address=peer['address'], name='Боб')
     message = alice.invoke('queue', address=peer['address'], text='PRIVATE-UTF8-Привет')
-    assert alice.local._chat.durable_delivery is True
+    assert alice.local._core.durable is True
     key = alice.keyring.keys[alice.device.reference]
     alice.close()
     for path in alice.directory.rglob('*'):
@@ -79,7 +80,7 @@ def test_resume_failures_never_recreate_identity(owner_factory, damage):
     if damage == 'key':
         owner.keyring.keys.clear()
     elif damage == 'database':
-        (owner.directory / 'store/history.sqlite').unlink()
+        (owner.directory / 'store/history2.sqlite').unlink()
     elif damage == 'binding':
         (owner.directory / 'account.json').write_text('{"schema":1,"schema":1}')
     elif damage == 'boolean_schema':
@@ -120,7 +121,8 @@ def test_commands_and_fingerprint_are_closed(owner_factory):
         owner.invoke('trust_contact', public=card['public'], fingerprint='00' * 32)
     with pytest.raises(LocalError, match='unverified_contact'):
         owner.invoke('queue', address=card['address'], text='not trusted')
-    for operation in ('open', '_chat', '__dict__', 'close', 'enrollment_proof'):
+    for operation in ('open', '_chat', '_core', '__dict__', 'close', 'enrollment_proof', 'exclusive', 'setting',
+                      'save_setting', 'subscribe', 'attach_carrier', 'attach_radio', 'pin_service_publisher'):
         with pytest.raises(LocalError, match='invalid_input'):
             owner.invoke(operation)
     assert owner.invoke('contacts') == []
@@ -170,7 +172,8 @@ def test_system_mailbox_expiry_and_private_route(owner_factory, chat_runtime):
     owner.open(create=True)
     node = dict(host='127.0.0.1', port=12345, public_key=RNS.Identity().get_public_key().hex(),
                 expires_at=int(time.time()) + 100)
-    carrier = SystemMailbox(owner.local._chat, node, chat_runtime)
+    registered = list(RNS.Transport.destinations)
+    carrier = SystemMailbox(owner.local._core, node, chat_runtime)
     try:
         assert carrier.routes[0][0] == 'SYSTEM'
         carrier.expires = time.time() - 1
@@ -178,7 +181,10 @@ def test_system_mailbox_expiry_and_private_route(owner_factory, chat_runtime):
             carrier.exchange()
     finally:
         carrier.close()
-    assert carrier.source not in RNS.Transport.destinations
+    # The mailbox identifies itself on its link: nothing of this account is announced or registered.
+    assert list(RNS.Transport.destinations) == registered
+    with pytest.raises(Exception, match='access_denied'):
+        carrier.exchange()
 
 
 def test_authorization_denial_stops_old_lease_but_transient_refresh_keeps_it(owner_factory, monkeypatch):
@@ -250,11 +256,19 @@ def test_background_preferences_preserve_identity_and_stop_hidden_delivery(owner
     owner.local.delivery_state = lambda: dict(attached=True, running=False, pending=False)
     owner.local.request_sync = lambda: syncs.append(True)
     owner.tick(online=True, visible=False, background=True)
-    assert flags[-1] == dict(online=False, foreground=False)
+    assert flags[-1] == dict(online=False, foreground=False, keep=True, hinted_only=True)
     assert syncs == []
     owner.invoke('background_delivery', enabled=True)
     owner.tick(online=True, visible=False, background=True)
-    assert flags[-1] == dict(online=True, foreground=True)
+    assert flags[-1] == dict(online=True, foreground=True, keep=True, hinted_only=True)
+    # The worker sends at once and checks the mailbox by itself: its owner does not drive it.
+    assert syncs == []
+    owner.tick(online=True, visible=True, background=True)
+    assert flags[-1] == dict(online=True, foreground=True, keep=True, hinted_only=False)
+    assert syncs == []
+    # After a refusal the worker waits for its owner, who starts it again, once a minute.
+    owner.local.delivery_state = lambda: dict(attached=True, running=False, pending=False, error='access_denied')
+    owner.tick(online=True, visible=False, background=True)
     assert len(syncs) == 1
     owner.tick(online=True, visible=False, background=True)
     assert len(syncs) == 1
@@ -315,13 +329,14 @@ def test_private_edit_notification_ack_is_revision_fenced(owner_factory):
     bob.invoke('trust_contact', public=first['public'], fingerprint=first['fingerprint'])
     alice.invoke('inbox')
     message = bob.invoke('queue', address=first['address'], text='PRIVATE-INITIAL')
-    alice.local._chat.receive(bob.local._store.begin_attempt(message)[1])
+    carry(bob.local, alice.local)
     original = alice.invoke('notification_snapshot')['batches'][0]
     assert 'PRIVATE' not in json.dumps(original)
     alice.invoke('notification_posted', peer='0' * 32, receipts=original['receipts'])
     assert not alice.invoke('inbox')[0]['notified']
-    edit = bob.invoke('edit_message', address=first['address'], message_id=message, text='PRIVATE-EDIT')
-    alice.local._chat.receive(bob.local._store.begin_attempt(edit)[1])
+    bob.invoke('edit_message', address=first['address'], message_id=message, text='PRIVATE-EDIT')
+    carry(bob.local, alice.local)
+    assert alice.invoke('history', address=second['address'], offset=0, limit=50)['messages'][0]['text'] == 'PRIVATE-EDIT'
     alice.invoke('notification_posted', peer=second['address'], receipts=original['receipts'])
     assert not alice.invoke('inbox')[0]['notified']
     alice.invoke('visible_read', peer=second['address'], receipts=original['receipts'])
@@ -331,4 +346,6 @@ def test_private_edit_notification_ack_is_revision_fenced(owner_factory):
     alice.invoke('notification_posted', peer=second['address'], receipts=revised['receipts'])
     assert alice.invoke('inbox')[0]['notified']
     alice.invoke('visible_read', peer=second['address'], receipts=revised['receipts'])
-    assert alice.invoke('inbox')[0]['read']
+    # A read message leaves the list of what still asks for attention.
+    assert alice.invoke('inbox') == []
+    assert alice.invoke('conversations')[0]['unread'] == 0

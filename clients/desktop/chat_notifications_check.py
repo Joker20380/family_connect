@@ -12,10 +12,10 @@ from gi.repository import Gio, GLib
 
 from app import App, Adw, Gtk, Gdk
 from chat_notifications import Notifications, NAME, PATH
-from chat_ui_check import MemoryKeyring, settled, click
+from chat_ui_check import MemoryKeyring, carry, settled, click
 from mesh_ui_check import capture, pump, Driver, done
 from device_identity.friends import load_friends_identity
-from messenger.local import LocalChat
+from messenger.v2.local import LocalChat
 from provisioning.chat_owner import ChatOwner
 
 
@@ -191,8 +191,7 @@ def main(destination, scale):
         pane.owner.invoke('inbox')
         def receive(text):
             ident = bob.queue(alice['address'], text)
-            raw = bob._store.begin_attempt(ident)[1]
-            assert pane.owner.local._chat.receive(raw)
+            assert carry(bob, pane.owner.local)
             return ident
         app.select_page('status')
         app.select_page('status')
@@ -211,7 +210,7 @@ def main(destination, scale):
         ident = pane.notifications.items[card['address']]
         daemon.action(ident)
         wait(lambda: pane.screen == 'conversation' and pane.peer['address'] == card['address'] and not pane.busy)
-        wait(lambda: pane.owner.invoke('inbox')[0]['read'])
+        wait(lambda: not pane.owner.invoke('inbox'))     # A read message leaves the inbox of the second core.
         capture(app, destination / 'notification-opened-conversation.png')
         before = len(daemon.posts)
         receive('Visible peer does not raise another popup')
@@ -221,7 +220,7 @@ def main(destination, scale):
         pane.refresh_notifications()
         wait(lambda: not pane.notices_busy)
         assert len(daemon.posts) == before
-        assert all(item['read'] for item in pane.owner.invoke('inbox'))
+        assert not pane.owner.invoke('inbox')
         pane.notification_settings()
         settled(pane)
         toggle = pane.delivery_switches['background']
@@ -262,7 +261,7 @@ def main(destination, scale):
         event = dict(id='b' * 32, kind='information', title='Плановые работы / Maintenance',
                      body='Public service notice. ' * 20, author='Operator', created=now-1, expires=now+1000,
                      platforms=['linux'], revision=1, updated=now-1, editor='Operator')
-        pane.owner.local._store.service_events([event])
+        pane.owner.local.accept_events([event])
         pane.refresh_notifications()
         wait(lambda: 'service' in pane.notifications.items)
         daemon.action(pane.notifications.items['service'])

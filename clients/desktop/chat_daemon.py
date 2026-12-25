@@ -18,7 +18,7 @@ if (ROOT / 'vendor').is_dir():
 from gi.repository import Gio, GLib
 
 from chat_notifications import Notifications
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 from provisioning.chat_owner import ChatOwner
 from provisioning.chat_rpc import BUS_NAME, OBJECT_PATH, SUPPORT, parse_request, encode_response, invoke
 from provisioning.chat_client import entry_command, session_environment

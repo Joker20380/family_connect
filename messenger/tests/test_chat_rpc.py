@@ -4,7 +4,7 @@ import uuid
 
 import pytest
 
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 from messenger.tests.test_linux_owner import owner_factory
 from provisioning.chat_rpc import parse_request, encode_response, invoke, MAX_REQUEST, MAX_RESPONSE, MAX_TICKETS
 
@@ -36,8 +36,7 @@ def test_request_freshness_and_bounded_sanitized_response():
 def test_invalid_replay_fence_is_not_treated_as_empty(owner_factory, corrupt):
     owner = owner_factory()
     owner.open(create=True)
-    with owner.local._store._db:
-        owner.local._store._put('desktop-rpc-v1', corrupt)
+    owner.local.save_setting('desktop-rpc-v1', corrupt)
     with pytest.raises(LocalError, match='store_unavailable'):
         invoke(owner, request('background_delivery', enabled=False))
     assert owner.invoke('delivery_settings')['background'] is True
@@ -94,7 +93,7 @@ def test_compact_reads_and_paged_notices_do_not_truncate_content(owner_factory):
     now = int(time.time())
     events = [dict(id=format(index, '032x'), kind='information', title='Заголовок', body='Ж' * 4000,
                    author='Operator', created=now - 1, expires=now + 100, platforms=['linux']) for index in range(55)]
-    owner.local._store.service_events(events)
+    owner.local.accept_events(events)
     first = invoke(owner, request('service_events_page', offset=0, limit=50))
     second = invoke(owner, request('service_events_page', offset=first['next_offset'], limit=50))
     assert first['total'] == 55 and len(first['events']) == 50 and len(second['events']) == 5

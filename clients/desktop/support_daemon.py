@@ -8,7 +8,7 @@ import time
 import uuid
 
 from backend import DesktopDiagnostics, backend
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 
 
 def version_info(root):

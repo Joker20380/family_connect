@@ -5,7 +5,7 @@ import uuid
 import httpx
 import pytest
 
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 from messenger.tests.announcement_server import AnnouncementServer
 from messenger.tests.test_linux_owner import MemoryKeyring
 from provisioning.chat_admin import AnnouncementClient, validate_notice

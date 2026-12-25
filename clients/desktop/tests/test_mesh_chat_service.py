@@ -16,8 +16,8 @@ from mesh_service import NativeCleanup
 from mesh_materials import MaterialsError
 from provisioning.chat_bridge import ChatBridge
 from provisioning import chat_bridge_protocol as wire
-from provisioning.chat_transport import ProtectedMailbox, _DirectDeadline
-from messenger.mailbox import MailboxError
+from provisioning.chat_mailbox import ProtectedMailbox, _DirectDeadline
+from messenger.v2.mailbox import MailboxError
 from test_mesh_chat_host import DEVICE, Lane, body
 
 

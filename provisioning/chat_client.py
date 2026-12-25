@@ -8,7 +8,7 @@ import threading
 import time
 import uuid
 
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 from .chat_rpc import BUS_NAME, OBJECT_PATH, PROTOCOL, MAX_REQUEST, MAX_RESPONSE, ERRORS, object_pairs
 
 

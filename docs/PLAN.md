@@ -2,12 +2,21 @@
 
 ## Current engineering priority / Текущий critical path
 
+**LINUX-MESSENGER-CORE2-20261225 — employee-requested; the Linux application on the second messenger core; SOURCE only, step 1 of 3.**
+Dependency met: MESSENGER-CORE2-20261224 in `main`. Gate of this step: the messenger suite (356), the `Linux voice and
+encrypted messaging` list with its real GTK checks, `clients/desktop/tests`: MET in the development environment; the kernel
+check of the protected route, the tests with the native worker and the packaged candidate on Ubuntu 26.04: CI of the pull
+request. Remaining steps, none started: the messenger screen on `conversations`/`page` with a change signal from the service,
+files and deletion; Codec2 700C and 1200 and a Meshtastic device in the application; then Android. Owner decisions as in
+MESSENGER-CORE2-20261224, plus the 30-second channel of the Linux system component. Rollback is one revert; `history.sqlite`
+is not modified by the new service. [Report](releases/2026-12-25-linux-messenger-core2.ru.md).
+
 **MESSENGER-CORE2-20261224 — employee-requested; second messenger core with small messages, files and Meshtastic; SOURCE only.**
 Dependencies: none; the first core and its pinned hashes are untouched. Gate of this step: `python -m pytest -q messenger/tests
-tests/test_messenger_reference.py` (353) and `Messenger prototype` in CI: MET on `65c8be1`. Remaining, each a step of its own,
-none started: the Android and Linux applications on the new core; Codec2 700C and 1200 in the applications; the owner's
-decisions on the compact form, on a node with the second request format and on its limits for files; a pair of phones; a
-pair of Meshtastic devices. Rollback is one revert; nothing is installed.
+tests/test_messenger_reference.py` (353) and `Messenger prototype` in CI: MET on `65c8be1`; merged 25 December. Remaining, each
+a step of its own: the Linux application (started, LINUX-MESSENGER-CORE2-20261225) and the Android application on the new core;
+Codec2 700C and 1200 in the applications; the owner's decisions on the compact form, on a node with the second request format
+and on its limits for files; a pair of phones; a pair of Meshtastic devices. Rollback is one revert; nothing is installed.
 [Report](releases/2026-12-24-messenger-core2.ru.md).
 
 **RENAME-TACT-VPN-20261224 — employee-requested; the product is called Tact VPN and has a new mark; SOURCE only.**

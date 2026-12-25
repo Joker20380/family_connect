@@ -19,6 +19,8 @@ ERRORS = {
     'fingerprint_mismatch': ('Отпечаток не совпадает.', 'The fingerprint does not match.'),
     'unverified_contact': ('Сначала проверьте контакт.', 'Verify the contact first.'),
     'message_not_saved': ('Сообщение не сохранено. Черновик оставлен.', 'Message was not saved. Your draft is retained.'),
+    'contact_not_saved': ('Контакт не сохранён: список контактов заполнен.', 'The contact was not saved: the contact list is full.'),
+    'contact_changed': ('Этот адрес уже сохранён с другим ключом. Контакт не изменён.', 'This address is already saved with another key. The contact was not changed.'),
     'close_pending': ('Завершаем доставку перед закрытием…', 'Stopping delivery before closing…'),
     'runtime_unavailable': ('Компоненты мессенджера не установлены.', 'Messaging components are not installed.'),
     'service_unavailable': ('Пользовательская служба мессенджера недоступна. История и ключи сохранены.', 'The user messaging service is unavailable. History and keys are preserved.'),

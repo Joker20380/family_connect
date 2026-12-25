@@ -2,7 +2,7 @@ import subprocess
 
 import pytest
 
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 from provisioning import chat_client
 
 

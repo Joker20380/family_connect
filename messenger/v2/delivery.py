@@ -25,19 +25,24 @@ class Delivery:
     POLL = (2, 2, 2, 2, 2, 5, 5, 5, 5, 10, 10, 15)
 
     def __init__(self, core, mailbox, *, timeout=12, retry=2, max_backoff=300, max_retries=3, keep=True,
-                 idle_poll=30, watch_poll=120):
-        for value in (timeout, retry, max_backoff, idle_poll, watch_poll):
+                 hinted_only=False, idle_poll=30, watch_poll=120, relink=1):
+        """``relink`` is the pause before a new link replaces one whose route gave it a fixed time.
+
+        ``hinted_only`` keeps the link only where the node hints over it; see ``Mailbox.exchange``.
+        """
+        for value in (timeout, retry, max_backoff, idle_poll, watch_poll, relink):
             if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
                 raise ValueError('Positive finite delivery limits required')
         if max_backoff < retry or timeout > 30 or type(max_retries) is not int or not 0 <= max_retries <= 5:
             raise ValueError('Invalid delivery limits')
         self.core, self.mailbox = core, mailbox
         self.timeout, self.retry, self.max_backoff, self.max_retries = timeout, retry, max_backoff, max_retries
-        self.idle_poll, self.watch_poll = idle_poll, watch_poll
+        self.idle_poll, self.watch_poll, self.relink = idle_poll, watch_poll, relink
+        self._watched = False       # The last exchange left a link on which the node hints.
         self._condition = threading.Condition()
         self._online = self._foreground = self._pending = self._closed = False
         self._check = True          # The pending exchange has to ask the mailbox, not only send.
-        self._keep = bool(keep)
+        self._keep, self._hinted_only = bool(keep), bool(hinted_only)
         self._generation = self._attempts = self._failures = self._quiet = self._drops = 0
         self._next = 0              # No exchange before this moment (pacing and backoff).
         self._poll_at = math.inf    # The next unprompted mailbox check.
@@ -51,15 +56,16 @@ class Delivery:
 
     # Inputs ------------------------------------------------------------------
 
-    def update(self, *, online=None, foreground=None, keep=None):
+    def update(self, *, online=None, foreground=None, keep=None, hinted_only=None):
         """Connectivity and lifecycle. A change starts an exchange at once and forgets earlier failures."""
-        if any(value is not None and type(value) is not bool for value in (online, foreground, keep)):
+        if any(value is not None and type(value) is not bool for value in (online, foreground, keep, hinted_only)):
             raise ValueError('Explicit lifecycle booleans required')
         with self._condition:
             if self._closed:
                 return False
             changed = False
-            for name, value in (('_online', online), ('_foreground', foreground), ('_keep', keep)):
+            for name, value in (('_online', online), ('_foreground', foreground), ('_keep', keep),
+                                ('_hinted_only', hinted_only)):
                 if value is not None and value != getattr(self, name):
                     setattr(self, name, value)
                     changed = True
@@ -99,11 +105,19 @@ class Delivery:
             self.mailbox.reset()
             self.request_sync()
 
-    def _dropped(self):
-        """The kept link ended by itself: look again soon, later if it keeps happening."""
+    def _dropped(self, planned=False):
+        """The kept link ended by itself: look again soon, later if it keeps happening.
+
+        A link whose time was up is no fault. Where the node hinted over it, the next link is made
+        at once, so that hints keep coming; otherwise the mailbox checks go on as scheduled.
+        """
         with self._condition:
-            self._drops = min(self._drops + 1, 6)
-            self._poll_at = min(self._poll_at, time.monotonic() + min(60, self.retry * 2 ** (self._drops - 1)))
+            if planned:
+                if self._watched and self._keep:
+                    self._poll_at = min(self._poll_at, time.monotonic() + self.relink)
+            else:
+                self._drops = min(self._drops + 1, 6)
+                self._poll_at = min(self._poll_at, time.monotonic() + min(60, self.retry * 2 ** (self._drops - 1)))
             self._condition.notify_all()
 
     # State -------------------------------------------------------------------
@@ -165,7 +179,7 @@ class Delivery:
                     self._pending = self._check = False
                     cancel = self._cancel = threading.Event()
                     generation = self._generation
-                    keep = self._keep
+                    keep, hinted_only = self._keep, self._hinted_only
                     self._attempts += 1
             if release:
                 self.mailbox.release()
@@ -181,7 +195,7 @@ class Delivery:
                     continue
                 weight = sum((self.core.store.outbox_entry(ident) or {}).get('weight', 0) for ident in waiting)
                 result = self.mailbox.exchange(timeout=min(30, self.timeout + weight / 16000), cancel=cancel, keep=keep,
-                                               receive=check)
+                                               receive=check, hinted_only=hinted_only)
                 if not isinstance(result, ExchangeResult):
                     raise ValueError('Invalid exchange result')
             except MailboxError as failure:
@@ -198,6 +212,7 @@ class Delivery:
                     self._result, self._error = result, None
                     self._failures = 0
                     self._success_at = now
+                    self._watched = result.watching
                     if result.progress:
                         self._quiet = self._drops = 0
                     else:
