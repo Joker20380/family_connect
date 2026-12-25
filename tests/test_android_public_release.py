@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -129,7 +130,8 @@ def test_load_screenshots_export_only_from_disposable_emulator():
     helper = (ROOT / 'pilot/android-awg/friends_ci.py').read_text()
     assert 'os.environ.get("GITHUB_ACTIONS") != "true"' in helper
     assert 'if not serial.startswith("emulator-"):' in helper
-    assert 'for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "dashboard-mesh-substitute.png", "dashboard-mesh-substitute-320x512.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png", "route-native.png", "route-globe.png", "route-near.png", "dashboard-no-access.png", "home-simple.png", "home-simple-list.png", "window-countries.png", "window-transports.png"):' in helper
+    assert 'for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "dashboard-mesh-substitute.png", "dashboard-mesh-substitute-320x512.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png", "route-native.png", "route-globe.png", "route-near.png", "dashboard-no-access.png", "home-simple.png", "home-simple-list.png", "window-countries.png", "window-transports.png",' in helper
+    assert '"settings-all.png", "settings-subscription.png", "settings-messages.png", "settings-look.png", "settings-help.png", "settings-about.png", "settings-expert.png", "settings-apps.png", "settings-apps-chosen.png", "settings-offer.png"):' in helper
     assert '["adb", "-s", serial, "pull"' in helper
     assert '"-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"' in helper
     assert helper.index('"pull"') < helper.index('finally:') < helper.index('"uninstall"')
@@ -430,6 +432,18 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'RouteMapView.java': '3d46690241f57caff3635589533536c3f98bc406ce0c9a28adfeaa6c45a1cc89',
         'TerminalUi.java': '7ce8d330bbd6377aef51f45e4b60da251e8d788539785cc6b63519aca3824a04',
     }
+    # The settings by sections. The consents, the export of the diagnostics and the check of an update keep their meaning; source only.
+    reviewed_settings_source_only_20261225 = {
+        'AppUpdateUi.java': '17ba820ab0363eaa53a127fb0400f52649b7187238fbc0f9e2709e6522bf2cdb',
+        'ConnectionTerminalView.java': 'ad5c491c62a822209821819c57a1330707ae64231a53de9175a9e0b27fa54fb8',
+        'DeviceSupport.java': 'abc3376f1cd810d824a6a39323916859a1797095cf6b0c596e3583e8815f970d',
+        'Diagnostics.java': '9e5cd632401293c589c0797b5299af4b92e526c4c66df31cac0f51fe88b36f78',
+        'RadioSettings.java': 'ca41dc5a3a5aa79d94225d9ff50535d63938f5b0486e86cb8c73864e35f37498',
+        'ReferralActivity.java': '95bfb6eb54e3118d9feb5a32350cd9a368190c6ef664c77e3db8e152644f06a2',
+        'SupportAccess.java': 'cd865eac58bf642b5a4d18e992fb257745b1a0ae6cb0db5ce1a179b4eb783fe7',
+        'SupportAutomation.java': '4182cb04dfe68ce9cb8eb7f8e93af4a264a9922345e2210ea1d42448b3a72ed0',
+        'TerminalUi.java': '5d3eb4c300767315e21abb2ae5f5cb86e916a067cf860f7b6cc7d9820883222e',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
@@ -470,7 +484,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_mesh_meetings_source_only_20261224,
                          **reviewed_rename_source_only_20261224,
                          **reviewed_globe_source_only_20261225,
-                         **reviewed_home_source_only_20261225}
+                         **reviewed_home_source_only_20261225,
+                         **reviewed_settings_source_only_20261225}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',
@@ -528,13 +543,25 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/values-ru/strings.xml': '9c6bf44125f754561c1ccb090a2cf01d6828bd069a9b9e2fe3d764ee5a346bfc',
         'clients/android/app/src/main/res/values/strings.xml': '4d9524e319e887a7add3bd92d178f53bc540632220c2c6cce2684dd5d5dee2c7',
     }
+    # The words of the settings are in a file of their own; words that the earlier list alone used are gone.
+    reviewed_settings_resources_20261225 = {
+        'clients/android/app/src/main/res/values-ru/exit_radio.xml': 'fd6104f6da1a2fcb08a27babab0bc1c06e5fadc5ab14019cb5facb45275f3cec',
+        'clients/android/app/src/main/res/values-ru/readiness.xml': '9db4296f07053a4fa2acb9de13e98f70384ceb78186697fe7f186ab372fb41b9',
+        'clients/android/app/src/main/res/values-ru/speed_profile.xml': 'e2efb4f059d6170c2c75a1cac7f76d35f0a284b0e254e34273826688c77d2974',
+        'clients/android/app/src/main/res/values-ru/strings.xml': 'a8257c200ff7d3b0389d4cdf44c3d72d3321ac1fd1eee9b44aaa9e15fbbab5d5',
+        'clients/android/app/src/main/res/values/exit_radio.xml': '808ca59a0b79212f2dddd4fcf3d019cb8e3159c74665293306ae53e8fbfb39e7',
+        'clients/android/app/src/main/res/values/readiness.xml': '0aa07862c526a99b1efe91399997d37a6a49e7d829946d3bf03e06eafb2e99ca',
+        'clients/android/app/src/main/res/values/speed_profile.xml': 'f9a0e52de048b49efc682da085a013837910142b93ed27acc1ceaeb8520f487b',
+        'clients/android/app/src/main/res/values/strings.xml': '394ea458a3be2ea9ebc79f3b4d4e5a03f0bf77d6f74dad0fc14ae77cb1b00e88',
+    }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,
                           **reviewed_support_resources_beta124, **reviewed_mesh_second_server_resources_20261224,
                           **reviewed_mesh_limited_networks_resources_20261224,
                           **reviewed_rename_resources_20261224,
                           **reviewed_globe_resources_20261225,
-                          **reviewed_home_resources_20261225}
+                          **reviewed_home_resources_20261225,
+                          **reviewed_settings_resources_20261225}
     changes = {'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ChatAudio.java'}
@@ -585,6 +612,42 @@ def test_home_screen_needs_no_new_permission_and_keeps_only_the_chosen_view():
     assert {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in (app / 'res/font').iterdir()} == {
         'fc_matrix.ttf': '0572f4d39f46a074a5a4be232a86d8a8c9f98fbdf9142ed914d727e4bd25a7ae',
         'fc_matrix_solid.ttf': '606325bc702aa8feaad2d84947d922f3f531078feacd7e131f2be28f69fef3a0'}
+
+
+def test_settings_give_no_consent_by_themselves_and_tell_everything_in_both_languages():
+    app = ROOT / 'clients/android/app/src/main'
+    code = {path.stem: path.read_text() for path in (app / 'java/com/familyconnect/app').glob('*.java')}
+    for name in ('SettingsUi', 'SettingsPage', 'HelpPage', 'ExpertPage', 'SubscriptionState', 'Moments', 'Knob', 'Sign'):
+        for forbidden in ('WebView', 'java.net', 'HttpURLConnection', 'SharedPreferences', 'getPreferences', 'FileOutputStream',
+                          'openFileOutput', 'android.util.Log', 'System.out', 'requestPermissions', 'setRepeatCount', 'INFINITE'):
+            assert forbidden not in code[name], (name, forbidden)
+    # Each consent has one way in: the button of a window that says what is sent. Closing the window in any other way gives none.
+    page = code['HelpPage']
+    assert 'consent(R.string.online_title,R.string.online_lead,()->SupportAutomation.allow(activity),R.string.online_text)' in page
+    assert ('consent(R.string.tech_title,R.string.tech_lead,()->TechnicalMetadataUpload.consent(activity,true),'
+            'R.string.tech_text,R.string.tech_text_more)') in page
+    assert 'sheet.button(R.string.allow,true,allow);sheet.button(R.string.not_now,false,()->{});return sheet;' in page
+    assert {name: source.count('SupportAutomation.allow(') for name, source in code.items() if 'SupportAutomation.allow(' in source} == {'HelpPage': 1}
+    assert {name: source.count('TechnicalMetadataUpload.consent(') for name, source in code.items()
+            if 'TechnicalMetadataUpload.consent(' in source} == {'HelpPage': 2}
+    assert '.putLong("until",System.currentTimeMillis()+7L*86400000)' in code['SupportAutomation']
+    texts = [{item.attrib['name']: ''.join(item.itertext()) for item in ET.parse(app / 'res' / folder / 'settings.xml').getroot()}
+             for folder in ('values', 'values-ru')]
+    assert texts[0].keys() == texts[1].keys()
+    for text in texts:
+        for words in ('IP', 'Support ID', '7'):
+            assert words in text['online_text']
+        for words in ('SIM', 'gateway', 'ASN', 'GPS', 'IMEI', 'SSID/BSSID', 'cell ID'):
+            assert words in text['tech_text']
+        assert '7' in text['tech_text_more'] and 'P0/P1/P2' in text['usb_text'] and 'root' in text['usb_text']
+    # The support names the places of its code as the app does: the new one and the one of earlier versions and of the computer.
+    section = texts[1]['set_help']
+    settings = ET.parse(app / 'res/values-ru/strings.xml').getroot().find("string[@name='dashboard_settings_short']").text
+    desktop = 'О приложении / Диагностика'
+    assert "'" + desktop + "'" in (ROOT / 'clients/desktop/app.py').read_text()
+    for path in ('telegram_worker.py', 'threads.py'):
+        source = (ROOT / 'control_plane/apps/console' / path).read_text()
+        assert 'код поддержки (Support ID)' in source and f'{settings}, раздел «{section}»' in source and f'«{desktop}»' in source
 
 
 def test_accepted_jni_startup_observation_helper_is_in_public_source():
@@ -709,5 +772,5 @@ def test_language_runtime_waits_for_recreated_activity_not_old_matching_text():
     assert 'language.equals(activity.getResources().getConfiguration().getLocales().get(0).getLanguage())' in source
     assert 'SystemClock.elapsedRealtime()+15000' in source
     assert 'Old settings callback cannot undo a newer language selection' in source
-    activity = (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java').read_text()
-    assert '!selectedLanguage.equals(AppLanguage.selected(FriendsActivity.this))' in activity
+    settings = (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app/SettingsUi.java').read_text()
+    assert '!selectedLanguage.equals(AppLanguage.selected(activity))' in settings

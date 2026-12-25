@@ -137,4 +137,20 @@ public final class ConnectionAttemptsTest {
         assertTrue(report.getAsJsonObject("attempt").getAsJsonArray("events").size()<=8);assertTrue(report.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=4096);
         String output=System.getProperty("fixture.attempt.report");if(output!=null)java.nio.file.Files.write(new java.io.File(output).toPath(),report.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
+    @Test public void theLastFailureStaysAfterTheNextConnection()throws Exception{
+        ConnectionAttempts history=new ConnectionAttempts();assertNull(history.failure(1000));
+        String closed=history.begin("auto","nl-amsterdam-1","WIFI",1000);history.terminated(closed,"auto","WIFI",Result.CANCELLED,Code.CANCELLED,Actor.USER,2000,1000);history.state(closed,"DISCONNECTED");
+        assertNull("What the person has stopped is no failure",history.failure(3000));
+        String failed=history.begin("tcp","nl-amsterdam-1","WIFI",4000);history.event(failed,Stage.HANDSHAKE,"tcp","WIFI",Result.FAILED,Code.SERVER_NO_REPLY,Source.NONE,0,5000,900,null);
+        assertNull("The attempt still goes on",history.failure(5000));
+        history.terminated(failed,"tcp","WIFI",Result.FAILED,Code.INTERNAL,Actor.SERVICE,6000,2000);history.state(failed,"FAILED");
+        assertEquals(failed,history.failure(6000).get("id").getAsString());
+        history.state(failed,"DISCONNECTED");assertEquals("It stays one after the person has closed it",failed,history.failure(6000).get("id").getAsString());
+        String good=history.begin("awg","nl-amsterdam-2","WIFI",7000);history.event(good,Stage.DATA,"awg","WIFI",Result.OK,Code.NONE,Source.NONE,0,8000,100,null);history.state(good,"CONNECTED");
+        assertEquals(failed,history.failure(9000).get("id").getAsString());assertEquals(good,history.latest(9000).get("id").getAsString());
+        // Nobody can change the history through what is shown.
+        history.failure(9000).addProperty("state","CONNECTED");assertEquals("DISCONNECTED",history.failure(9000).get("state").getAsString());
+        ConnectionAttempts restored=new ConnectionAttempts();restored.restore(history.encode(9000),9000);assertEquals(history.failure(9000),restored.failure(9000));
+        assertNull("It is forgotten with the rest",history.failure(4000+RETENTION_MS+3001));
+    }
 }

@@ -1,7 +1,6 @@
 package com.familyconnect.app;
 
 import android.content.Context;
-import android.app.AlertDialog;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.os.SystemClock;
@@ -25,15 +24,30 @@ public class ConsolidatedStorageRuntimeTest {
         return ChatRuntime.WORKER.submit(action).get(30,TimeUnit.SECONDS);
     }
     private File evidence(){return new File(context.getFilesDir(),"consolidated-storage.json");}
-    private AlertDialog subscriptionDialog(){
+    /** The page «Подписка» while the person has it before the eyes, otherwise null. */
+    private android.view.View subscriptionPage(){
         try{
-            java.lang.reflect.Field field=SubscriptionUi.class.getDeclaredField("foregroundDialog");
+            java.lang.reflect.Field field=SubscriptionUi.class.getDeclaredField("foreground");
             field.setAccessible(true);
-            return (AlertDialog)field.get(null);
+            return (android.view.View)field.get(null);
         }catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
     }
-    private void capture(AlertDialog dialog)throws Exception {
-        android.view.View view=dialog.getWindow().getDecorView();
+    /** The window that the page has opened. */
+    private android.app.Dialog window(FriendsActivity activity){
+        try{
+            java.lang.reflect.Field field=FriendsActivity.class.getDeclaredField("sheet");
+            field.setAccessible(true);
+            return (android.app.Dialog)field.get(activity);
+        }catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
+    }
+    private String words(android.view.View view){
+        if(view.getVisibility()!=android.view.View.VISIBLE)return "";
+        if(view instanceof android.widget.TextView)return ((android.widget.TextView)view).getText()+"\n";
+        StringBuilder words=new StringBuilder();
+        if(view instanceof android.view.ViewGroup)for(int index=0;index<((android.view.ViewGroup)view).getChildCount();index++)words.append(words(((android.view.ViewGroup)view).getChildAt(index)));
+        return words.toString();
+    }
+    private void capture(android.view.View view)throws Exception {
         assertTrue(view.getWidth()>0&&view.getHeight()>0);
         Bitmap screenshot=Bitmap.createBitmap(view.getWidth(),view.getHeight(),Bitmap.Config.ARGB_8888);
         try(FileOutputStream output=new FileOutputStream(new File(context.getExternalFilesDir("ui-acceptance"),"consolidated-subscription-"+sourceVersion+".png"))){
@@ -122,22 +136,26 @@ public class ConsolidatedStorageRuntimeTest {
             long until=SystemClock.elapsedRealtime()+30000;
             while(SystemClock.elapsedRealtime()<until){
                 scenario.onActivity(activity->{
-                    AlertDialog dialog=subscriptionDialog();
-                    if(dialog!=null&&dialog.isShowing()){
-                        android.widget.TextView message=dialog.findViewById(android.R.id.message);
-                        if(message!=null)rendered.set(message.getText().toString());
-                    }
+                    android.view.View page=subscriptionPage();
+                    if(page!=null&&page.isShown())rendered.set(words(page));
                 });
                 if(rendered.get().contains(unavailable)||rendered.get().contains(offline))break;
                 SystemClock.sleep(200);
             }
             scenario.onActivity(activity->{
-                AlertDialog dialog=subscriptionDialog();
-                assertNotNull("Actual foreground subscription dialog",dialog);
-                assertTrue(dialog.getWindow().getDecorView().hasWindowFocus());
-                try{capture(dialog);}catch(Exception failure){throw new AssertionError(failure);}
+                android.view.View page=subscriptionPage();
+                assertNotNull("Actual foreground subscription page",page);
+                assertTrue(page.hasWindowFocus());
+                try{capture(activity.findViewById(android.R.id.content));}catch(Exception failure){throw new AssertionError(failure);}
             });
             assertTrue("Final offline outcome, not a loading screenshot: "+rendered.get(),rendered.get().contains(unavailable)||rendered.get().contains(offline));
+            // The exact answer of the service stands in a window of its own, together with the outcome of the last question.
+            scenario.onActivity(activity->{
+                assertTrue(subscriptionPage().findViewWithTag("subscription_record").performClick());
+                android.app.Dialog exact=window(activity);assertNotNull(exact);assertTrue(exact.isShowing());
+                rendered.set(words(exact.getWindow().getDecorView()));exact.dismiss();
+            });
+            assertTrue("Final offline outcome with the exact answer: "+rendered.get(),rendered.get().contains(unavailable)||rendered.get().contains(offline));
             assertFalse("Cache is never a fresh server result",rendered.get().contains(SubscriptionUi.text(context).get("subscription_refresh_current")));
         }
     }

@@ -1,12 +1,9 @@
 <resources>
     <string name="chat_official_support">✓ Поддержка Tact VPN</string>
     <string name="chat_support_unavailable">Поддержка · подтверждение недоступно</string>
-    <string name="app_vpn_title">Приложения и VPN</string>
     <string name="app_vpn_details">Ограничения Android и профилей</string>
     <string name="app_vpn_warning">Приложения вне VPN используют обычное подключение и остаются под ограничениями вашей сети.</string>
-    <string name="app_vpn_scope">Показан только этот профиль Android. Приложения с общим UID используют одно правило. Рабочий профиль имеет свой VPN. Системный запрет соединений без VPN может блокировать и исключённые приложения; этот экран его не меняет.</string>
     <string name="app_vpn_pending">Применится при следующем подключении; текущий сеанс не меняется</string>
-    <string name="app_vpn_next">Сохранённый выбор применяется при следующем явном Connect</string>
     <string name="app_vpn_invalid">Нельзя подключиться с этим выбором. В режиме «Только выбранные» выберите хотя бы одно установленное и включённое приложение. Уберите недоступные приложения или сохраните допустимую настройку.</string>
     <string name="app_vpn_loading">Читаем локальный список приложений…</string>
     <string name="app_vpn_search">Поиск по названию или package</string>
@@ -117,7 +114,6 @@
     <string name="terminal_settings">НАСТРОЙКИ</string>
     <string name="terminal_footer">Tact VPN // БЛИЖЕ ДРУГ К ДРУГУ</string>
     <string name="chat_title">Мессенджер</string>
-    <string name="chat_connection">К подключению</string>
     <string name="chat_local_notice">Обмен сообщениями ещё не включён</string>
     <string name="chat_welcome">Начните с настройки мессенджера, затем добавьте собеседника. Контакты и переписка сохраняются на этом устройстве.</string>
     <string name="chat_create">Начать общение</string>
@@ -168,14 +164,10 @@
     <string name="chat_network_wait">Ожидание сети. Сообщения в очереди сохранены.</string>
     <string name="chat_exchanging">Обмен сообщениями…</string>
     <string name="chat_exchange_error">Обмен не завершён. Сообщения сохранены; обновите для повтора.</string>
-    <string name="referral_title">Пригласить друга</string>
-    <string name="referral_hint">Покажите QR другу: он откроет страницу загрузки и установит приложение.</string>
     <string name="referral_load">Показать мой QR</string>
     <string name="referral_loading">Получаем ссылку-приглашение…</string>
     <string name="referral_remaining">В общем пуле осталось приглашений: %1$d</string>
     <string name="referral_qr">QR-код со ссылкой приглашения Tact VPN</string>
-    <string name="referral_copy">Скопировать ссылку-приглашение</string>
-    <string name="referral_copied">Ссылка-приглашение скопирована</string>
     <string name="referral_unavailable">Сначала активируйте устройство по приглашению. Если оно уже активировано, проверьте сеть и повторите.</string>
     <string name="dashboard_route">Выбранный маршрут</string>
     <string name="dashboard_motion">Анимация интерфейса</string>
@@ -235,7 +227,6 @@
     <string name="update_allow">Разрешите установку из Tact VPN, затем вернитесь и нажмите «Установить обновление».</string>
     <string name="update_install_failed">Не удалось открыть установщик. Можно повторить.</string>
     <string name="language">Язык</string>
-    <string name="language_system">Системный язык</string>
     <string name="chat_notifications">Сообщения</string>
     <string name="service_events">Tact VPN · события</string>
     <string name="chat_background">Мессенджер Tact VPN</string>
@@ -300,12 +291,7 @@
     <string name="update_optional_notice">Доступна новая версия Tact VPN. Обновите её в настройках; активация и данные сохранятся.</string>
     <string name="update_required_notice">Для поддержки нужна новая версия Tact VPN. Обновите её в настройках. Пока обновление недоступно, соединение и данные сохраняются.</string>
     <string name="update_later">Позже</string>
-    <string name="support_title">О приложении / Диагностика</string>
     <string name="support_unavailable">Support ID недоступен. Подключитесь к Интернету и обновите.</string>
-    <string name="support_value">Support ID: %1$s</string>
-    <string name="support_copy">Копировать Support ID</string>
-    <string name="support_copied">Support ID скопирован</string>
-    <string name="support_refresh">Обновить Support ID</string>
     <string name="diagnostics_send">Отправить диагностику</string>
     <string name="diagnostics_privacy">Передайте выбранному получателю недавние состояния подключения, коды ошибок, версию и случайные идентификаторы поддержки. История сайтов, сообщения, адреса и ключи не включены. Автоматической отправки нет.</string>
     <string name="diagnostics_failed">Не удалось экспортировать диагностику. Подключение не изменилось.</string>

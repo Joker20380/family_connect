@@ -1,6 +1,6 @@
 # Apps and VPN
 
-Beta123/code123 candidate: **Settings → Apps and VPN**. This is not a public update
+Beta123/code123 candidate: **Settings → Apps and VPN**, in the next version **Settings → Connection**. This is not a public update
 announcement. Exact artifact identity and acceptance belong to the
 [task receipt](releases/2026-11-08-android-app-vpn-recovery.md); the owner's installed
 beta122 and its signed bytes are not changed by this preparation.
@@ -15,6 +15,8 @@ and use the selected filter. Apps lists current-profile launcher packages, inclu
 preinstalled apps. All apps and components also exposes non-launcher services.
 Retained unavailable selections remain inspectable; disabled and unknown packages
 are distinguished without assuming that another profile means uninstalled.
+In the next version the button **System** shows the non-launcher packages and the package names, and
+**Save** appears when the choice has changed.
 Inclusion and exclusion lists are stored
 separately, locally only. Apps sharing an Android UID share a rule; a work profile
 has a separate VPN and cannot be managed from this profile's screen.

@@ -134,4 +134,13 @@ public class SubscriptionPresentationTest {
         long later=java.time.Instant.parse("2040-01-01T00:00:00Z").getEpochSecond();
         assertEquals("01 Jan 2040, 00:00:00 Z [UTC]",SubscriptionPresentation.time(later,Locale.ENGLISH,ZoneId.of("UTC")));
     }
+
+    @Test public void anAnswerThisVersionDoesNotKnowIsCalledIncorrectNotCurrent()throws Exception{
+        JsonObject view=active();view.addProperty("refresh_status","something new");
+        for(String language:new String[]{"en","ru"}){
+            assertEquals(text(language).get("subscription_refresh_invalid"),SubscriptionPresentation.availability(view,true,text(language)));
+            assertNotEquals(text(language).get("subscription_refresh_current"),SubscriptionPresentation.availability(view,true,text(language)));
+        }
+        assertEquals(text("ru").get("subscription_offline"),SubscriptionPresentation.availability(active(),false,text("ru")));assertEquals(text("ru").get("subscription_refresh_cached"),SubscriptionPresentation.availability(active(),true,text("ru")));
+    }
 }

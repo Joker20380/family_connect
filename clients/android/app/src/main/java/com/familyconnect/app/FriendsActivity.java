@@ -22,7 +22,7 @@ public final class FriendsActivity extends LocalizedActivity {
     private static final int[] METHOD_NOTES={R.string.method_auto_note,R.string.method_awg_note,R.string.method_tcp_note,R.string.method_mesh_note};
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
-    private TextView status,detail,loadLabel,loadValue;private LoadTicks loadBar;private Button activate,speedButton,connect;private Spinner countries,transports;
+    private TextView status,detail,loadLabel,loadValue;private LoadTicks loadBar;private Button connect;private Spinner countries,transports;
     private boolean busy,reconnect,initializing=true;
     /** The person has access: the saved answer of the service. */
     private boolean access;
@@ -34,7 +34,7 @@ public final class FriendsActivity extends LocalizedActivity {
     private boolean loadPending,loadResumed;private long loadNext;
     private final Runnable loadRefresh=new Runnable(){public void run(){refreshLoad();if(loadResumed)handler.postDelayed(this,3000);}};
     private final Runnable restrictedRefresh=new Runnable(){public void run(){if(!loadResumed)return;if(getPreferences(MODE_PRIVATE).getBoolean("activated",false))prewarmReadiness();handler.postDelayed(this,60000);}};
-    private AppUpdateUi appUpdate;
+    private AppUpdateUi appUpdate;private SettingsUi settings;
     private boolean motion;
     private String country,activeCountry,lastManualGateway,notedSubstitute;
     private String[] gatewayTargets;
@@ -56,7 +56,8 @@ public final class FriendsActivity extends LocalizedActivity {
     private RouteMapView dashboardMap;private RoutePage route;
     private RouteLocation place;private int placeState;
     private android.location.Location mapOrigin;
-    private View dashboardRoot;
+    /** rebuild: the other view of the main screen was chosen in the settings and is made when the person comes back to it. */
+    private View dashboardRoot;private boolean rebuild;
     private int currentTab;
     private String transport,seen="",shownStatus;
     private Sheet sheet;private LinearLayout sheetServers;
@@ -81,14 +82,53 @@ public final class FriendsActivity extends LocalizedActivity {
             public void onNothingSelected(AdapterView<?> parent){}
             public void onItemSelected(AdapterView<?> parent,View view,int position,long id){if(parent.isShown())chooseTransport((String)parent.getItemAtPosition(position));}
         });
-        activate=new Button(this);TerminalUi.actionStyle(activate);activate.setOnClickListener(v->{if(access)startActivity(new Intent(this,ReferralActivity.class));else activate();});
         connect=new Button(this);connect.setOnClickListener(v->{if(HomeState.of(ConnectionService.status,ConnectionService.healthStatus,ConnectionService.failed,online(),access,busy)==HomeState.OFFLINE)openNetworkSettings();else press();});
-        vpnTerminal=new ConnectionTerminalView(this,ConnectionTerminal.VPN,false,this::disconnect,true);vpnTerminal.retry(this::chooseMode);
+        vpnTerminal=new ConnectionTerminalView(this,ConnectionTerminal.VPN,false,this::disconnect,true);vpnTerminal.retry(this::chooseMode);vpnTerminal.opener(this::openSteps);
         place=new RouteLocation(this,found->{mapOrigin=found;if(dashboardMap!=null)dashboardMap.locate(found);if(route!=null)route.map.locate(found);},text->{placeState=text;if(route!=null)route.place(text);});
         placeState=place.permitted()?R.string.route_location_wait:R.string.route_location_permission;
-        appUpdate=new AppUpdateUi(this);buildDashboard();initializing=false;handleTabIntent();
+        appUpdate=new AppUpdateUi(this);settings=new SettingsUi(this);buildDashboard();initializing=false;if(state!=null)restore(state);handleTabIntent();
         handleInvitation();
     }
+    /** After a turn of the phone or a new language the person stays on the same page. */
+    @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putInt("tab",currentTab);state.putInt("section",settings.section().ordinal());}
+    private void restore(Bundle state){
+        int tab=state.getInt("tab",0),section=state.getInt("section",0);if(tab==2||tab==3)navigate(tab);
+        if(tab==3&&section>0&&section<SettingsUi.Section.values().length)settings.show(SettingsUi.Section.values()[section]);
+    }
+
+    /* ---------- what the pages of the settings need ---------- */
+
+    SettingsUi settings(){return settings;}
+    AppUpdateUi update(){return appUpdate;}
+    ExecutorService worker(){return worker;}
+    boolean access(){return access;}
+    boolean busy(){return busy;}
+    boolean simple(){return simple;}
+    /** The simple view opens at once, because it is a screen of its own; the full one waits until the person goes there. */
+    void view(boolean easy){
+        if(simple==easy)return;
+        simple=easy;getPreferences(MODE_PRIVATE).edit().putBoolean("simple_view",simple).apply();rebuild=true;if(simple)navigate(0);
+    }
+    /** A person whose phone uses large letters is asked once whether the app should be simpler too. Any answer, and the switch at the top as well, counts as a choice. */
+    void offerSimple(){
+        android.content.SharedPreferences saved=getPreferences(MODE_PRIVATE);
+        if(simple||currentTab!=0||!TerminalUi.large(this)||saved.contains("simple_view")||sheet!=null&&sheet.isShowing())return;
+        Sheet window=new Sheet(this,getString(R.string.look_offer),"");window.say(getString(R.string.look_offer_text));
+        window.button(R.string.look_offer_yes,true,()->view(true));window.button(R.string.look_offer_no,false,()->{});
+        // A turn of the phone closes the window too, but it is not an answer.
+        window.setOnDismissListener(closed->{if(!isDestroyed()&&!saved.contains("simple_view"))saved.edit().putBoolean("simple_view",false).apply();});
+        open(window);
+    }
+    boolean motion(){return motion;}
+    void motion(boolean moves){motion=moves;getPreferences(MODE_PRIVATE).edit().putBoolean("motion",motion).apply();dial.setMotion(motion);}
+    /** Shows a window over the screen. There is one at a time, and it goes away together with the screen. */
+    void open(Sheet window){if(openSheet(window)!=null)window.show();}
+    void openSteps(){openSteps(Diagnostics.latestAttempt(this));}
+    private void openSteps(com.google.gson.JsonObject attempt){
+        open(AttemptView.steps(this,attempt,()->{ConnectionTerminal.CHAT.end(ConnectionTerminal.CHAT.snapshot().attempt,ConnectionTerminal.Stage.CANCELLED,false);stopService(new Intent(this,ChatDeliveryService.class));ChatRuntime.stop();}));
+    }
+    void openFailure(com.google.gson.JsonObject attempt){open(AttemptView.failure(this,attempt,this::chooseMode,()->openSteps(attempt)));}
+
     /** Holds a choice. A tap opens a window of the app instead of the list of Android. */
     private static final class Picker extends Spinner {
         private final Runnable open;
@@ -112,7 +152,7 @@ public final class FriendsActivity extends LocalizedActivity {
     /** A window stays open while the VPN works on: a choice that has become impossible is not taken. */
     private void pickServer(String next){if(Ui60Presentation.canSelectRoute(ConnectionService.status,busy))chooseServer(next);}
     private Sheet openSheet(Sheet next){
-        if(next==null||isFinishing()||isDestroyed())return null;
+        if(isFinishing()||isDestroyed())return null;
         if(sheet!=null)sheet.dismiss();
         sheet=next;sheetServers=null;return next;
     }
@@ -132,7 +172,8 @@ public final class FriendsActivity extends LocalizedActivity {
         }
         window.show();
     }
-    private void openFailure(){Sheet window=openSheet(AttemptView.failure(this,this::chooseMode,vpnTerminal::showHistory));if(window!=null)window.show();else if(sheet==null||!sheet.isShowing())vpnTerminal.showHistory();}
+    /** Without a record there is nothing to tell but the stages. */
+    private void openFailure(){com.google.gson.JsonObject attempt=Diagnostics.latestAttempt(this);if(attempt==null)openSteps(null);else openFailure(attempt);}
     private void openNetworkSettings(){
         for(String action:Build.VERSION.SDK_INT>=29?new String[]{android.provider.Settings.Panel.ACTION_INTERNET_CONNECTIVITY,android.provider.Settings.ACTION_WIRELESS_SETTINGS}:new String[]{android.provider.Settings.ACTION_WIRELESS_SETTINGS})
             try{startActivity(new Intent(action));return;}catch(android.content.ActivityNotFoundException missing){/* The next one is on every phone. */}
@@ -144,7 +185,7 @@ public final class FriendsActivity extends LocalizedActivity {
         follow();
     }
     private void buildDashboard(){
-        CharSequence message=detail==null?"":detail.getText();
+        rebuild=false;CharSequence message=detail==null?"":detail.getText();
         dial=new TerminalUi.Dial(this,simple);dial.setMotion(motion);dial.setOnClickListener(view->press());
         if(simple){
             easy=new HomeSimple(this,dial,this::changeView);full=null;telemetry=null;dashboardMap=null;loadLabel=loadValue=null;loadBar=null;status=easy.title;detail=easy.detail;
@@ -160,18 +201,20 @@ public final class FriendsActivity extends LocalizedActivity {
         showServers();showHome();
     }
     private void showHome(){
+        if(rebuild){buildDashboard();return;}
         if(findViewById(android.R.id.content)!=dashboardRoot.getParent())setContentView(dashboardRoot);
         int night=simple?HomeSimple.NIGHT:TerminalUi.BACKGROUND;getWindow().setStatusBarColor(night);getWindow().setNavigationBarColor(night);render();
     }
     void navigate(int tab){
-        route=null;currentTab=tab;
+        // The chats are a screen of their own; this one stays as it is behind them.
         if(tab==1){startActivity(new Intent(this,ChatActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT|Intent.FLAG_ACTIVITY_SINGLE_TOP));return;}
+        route=null;currentTab=tab;settings.leave();
         if(tab==2)showRoute();else if(tab==3)showSettings();else showHome();
         follow();
     }
     /** The approximate place is asked for only while there is a map on the screen to show it. */
     private void follow(){if(loadResumed&&place.permitted()&&(route!=null||!simple&&dashboardRoot.getParent()!=null))place.start();else place.stop();}
-    @Override public void onBackPressed(){if(currentTab!=0){navigate(0);return;}if(easy!=null&&easy.open()){easy.open(false);return;}super.onBackPressed();}
+    @Override public void onBackPressed(){if(settings.back())return;if(currentTab!=0){navigate(0);return;}if(easy!=null&&easy.open()){easy.open(false);return;}super.onBackPressed();}
     private void handleTabIntent(){
         if(getIntent().getBooleanExtra("subscription_access",false)){
             getIntent().removeExtra("subscription_access");getIntent().removeExtra("tab");
@@ -180,93 +223,18 @@ public final class FriendsActivity extends LocalizedActivity {
         if(getIntent().hasExtra("tab")){int tab=getIntent().getIntExtra("tab",0);getIntent().removeExtra("tab");handler.post(()->{if(!isDestroyed())navigate(tab);});}
     }
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);handleTabIntent();handleInvitation();}
-    private void attach(LinearLayout parent,android.view.View view){
-        if(view.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)view.getParent()).removeView(view);
-        parent.addView(view,new LinearLayout.LayoutParams(-1,-2));
-    }
     private void showRoute(){
         route=new RoutePage(this,readings,connect,()->{if(place.permitted())place.start();else requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION},31);},this::checkIp);
         if(mapOrigin!=null)route.map.locate(mapOrigin);
         route.place(placeState);TerminalUi.show(this,route);TerminalUi.tabs(route,this,2);showServers();
         render();
     }
-    private void showSettings(){
-
-        LinearLayout page=TerminalUi.dashboard(this),panel=new LinearLayout(this);TerminalUi.titleHeader(page,R.string.dashboard_settings_short);
-        panel.setOrientation(LinearLayout.VERTICAL);int inset=TerminalUi.dp(this,18);panel.setPadding(inset,inset,inset,inset);
-        SubscriptionUi.attach(this,panel);
-        TerminalUi.button(panel,R.string.app_vpn_title,()->startActivity(new android.content.Intent(this,AppVpnActivity.class)));
-        TerminalUi.label(panel,getString(R.string.dashboard_motion),14,TerminalUi.TEXT);
-        TerminalToggle toggle=new TerminalToggle(this);toggle.setMotion(motion);toggle.setChecked(motion);
-        toggle.setText(R.string.dashboard_motion);toggle.setContentDescription(getString(R.string.dashboard_motion));
-        panel.addView(toggle,new LinearLayout.LayoutParams(-1,TerminalUi.dp(this,52)));
-        toggle.setOnCheckedChangeListener((button,checked)->{
-            motion=checked;toggle.setMotion(motion);getPreferences(MODE_PRIVATE).edit().putBoolean("motion",motion).apply();dial.setMotion(motion);
-        });
-        RadioSettings.attach(panel);
-        speedButton=TerminalUi.button(panel,R.string.mesh_speed_profile,()->{
-            if(!SpeedProfile.canSelect(ConnectionService.status,busy))return;
-            new android.app.AlertDialog.Builder(this).setTitle(R.string.mesh_speed_profile)
-                .setSingleChoiceItems(new String[]{"P0 · RS8/16 · legacy", "P1 · RS32/32 · CREDIT128", "P2 · P1 + Q1"},SpeedProfile.read(this),(dialog,index)->{
-                    if(SpeedProfile.canSelect(ConnectionService.status,busy))SpeedProfile.save(this,index);
-                    dialog.dismiss();render();
-                }).setNegativeButton(android.R.string.cancel,null).show();
-        });
-        TerminalUi.label(panel,getString(R.string.mesh_speed_hint),13,TerminalUi.MUTED);
-        String selectedLanguage=AppLanguage.selected(this);
-        String languageName=selectedLanguage.equals("ru")?"Русский":selectedLanguage.equals("en")?"English":getString(R.string.language_system);
-        TerminalUi.label(panel,getString(R.string.language),12,TerminalUi.AMBER);
-        Spinner languagePicker=new Spinner(this);languagePicker.setTag("app_language");TerminalUi.picker(languagePicker,new String[]{getString(R.string.language_system),"Русский","English"});
-        String[] languageCodes={"system","ru","en"};languagePicker.setSelection(java.util.Arrays.asList(languageCodes).indexOf(selectedLanguage));panel.addView(languagePicker);
-        languagePicker.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
-            public void onNothingSelected(AdapterView<?> parent){}
-            public void onItemSelected(AdapterView<?> parent,android.view.View view,int position,long id){
-                if(isFinishing()||isDestroyed()||!parent.isShown()||!selectedLanguage.equals(AppLanguage.selected(FriendsActivity.this))||languageCodes[position].equals(AppLanguage.selected(FriendsActivity.this)))return;
-                AppLanguage.select(FriendsActivity.this,languageCodes[position]);getIntent().putExtra("tab",3);recreate();
-            }
-        });
-        DeviceSupport.attach(this,panel,worker);
-        TerminalUi.label(panel,getString(R.string.product_version,TerminalUi.version(this)),12,TerminalUi.MUTED);
-        appUpdate.attach(panel);
-        SupportAutomation.controls(this,panel);
-        TechnicalMetadataUpload.controls(this,panel);
-        TerminalUi.button(panel,R.string.attempt_last,()->AttemptView.show(this,this::chooseMode));
-        TerminalUi.button(panel,R.string.diagnostics_send,()->Diagnostics.share(this));
-        TerminalUi.label(panel,getString(R.string.friends_hint),12,TerminalUi.MUTED);
-        attach(panel,activate);
-        Button readiness=new Button(this);readiness.setText(R.string.readiness_title);panel.addView(readiness);
-        readiness.setOnClickListener(view->{
-            readiness.setEnabled(false);
-            boolean activated=getPreferences(MODE_PRIVATE).getBoolean("activated",false);
-            worker.execute(()->{
-                String summary=FriendsReadiness.inspect(getApplicationContext(),activated);
-                handler.post(()->{
-                    readiness.setEnabled(true);if(isFinishing()||isDestroyed())return;
-                    new android.app.AlertDialog.Builder(this).setTitle(R.string.readiness_title).setMessage(summary)
-                        .setPositiveButton(android.R.string.ok,null)
-                        .setNeutralButton(R.string.readiness_access,(dialog,which)->{
-                            readiness.setEnabled(false);
-                            worker.execute(()->{
-                                String entitlement;
-                                try { entitlement=new FriendsAccessAndroid(getApplicationContext(),android.os.SystemClock.elapsedRealtime()+20000).deviceStatus().isEmpty()?"INACTIVE":"ACTIVE"; }
-                                catch(Exception ignored){entitlement="UNKNOWN";}
-                                String result="normal_entitlement: "+entitlement;
-                                handler.post(()->{readiness.setEnabled(true);if(!isFinishing()&&!isDestroyed())new android.app.AlertDialog.Builder(this).setTitle(R.string.readiness_title).setMessage(result).setPositiveButton(android.R.string.ok,null)
-                                    .setNeutralButton(R.string.subscription_title,(accessDialog,button)->SubscriptionUi.show(this)).show();});
-                            });
-                        }).show();
-                });
-            });
-        });
-        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
-        page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));TerminalUi.tabs(page,this,3);
-    }
+    private void showSettings(){settings.show(SettingsUi.Section.ALL);}
     private void text(TextView view,String value){if(!value.contentEquals(view.getText()))view.setText(value);}
     /** Whether the phone itself has a network: the VPN stands between it and the app only while it is on. */
     private boolean online(){String value=ConnectionService.status;return !value.equals("off")&&!value.equals("failed")||getSystemService(android.net.ConnectivityManager.class).getActiveNetwork()!=null;}
     private void render(){
         if(connect==null)return;String value=ConnectionService.status;boolean on=value.equals("on"),off=value.equals("off");
-        if(speedButton!=null){speedButton.setEnabled(SpeedProfile.canSelect(value,busy));speedButton.setText(getString(R.string.mesh_speed_profile)+": P"+SpeedProfile.read(this));}
         HomeState home=HomeState.of(value,ConnectionService.healthStatus,ConnectionService.failed,online(),access,busy);
         String server=loadTarget(),substitute=off?null:ConnectionService.substituteGateway,used=off?transport:ConnectionService.activeTransport;
         // A message belongs to the state it was written in. Only the name of a substitute stays as long as that server is used.
@@ -288,13 +256,12 @@ public final class FriendsActivity extends LocalizedActivity {
         }
         text(connect,getString(home==HomeState.FAILED?R.string.route_again:home==HomeState.OFFLINE?R.string.network_settings:home.open()?Ui60Presentation.action(value):R.string.friends_activate));connect.setEnabled(!busy);
         if(connect.isSelected()!=on||connect.getBackground()==null||connect.getTag()==null){connect.setTag("route_connect");connect.setSelected(on);TerminalUi.outline(connect,on?TerminalUi.MINT:TerminalUi.AMBER,Color.TRANSPARENT);}
-        text(activate,getString(access?R.string.referral_title:R.string.friends_activate));activate.setEnabled(!busy);
         if(route!=null){
             route.map.update(server,targetLabel(server),home.route,motion);route.show(home,busy,transport,methodLabel(used),seen);
             CharSequence message=detail.getText();if(message.length()==0&&!reason.isEmpty())StateBlock.write(route.message,reason,R.string.what_happened,this::openFailure);else StateBlock.write(route.message,message.toString(),0,null);route.message.setVisibility(route.message.length()>0?View.VISIBLE:View.GONE);
             for(int index=0;index<route.servers.getChildCount();index++){View row=route.servers.getChildAt(index);row.setEnabled(choice);row.setAlpha(choice?1:.55f);}
         }
-        renderLoad();
+        renderLoad();settings.render();
         if(Ui60Presentation.canReconnect(value,busy,reconnect)){reconnect=false;toggle();}
     }
     private String pendingInvitation="";
@@ -304,7 +271,7 @@ public final class FriendsActivity extends LocalizedActivity {
         if(!uri.matches("familyconnect://invite/[0-9a-f]{64}")){detail.setText(R.string.friends_invite_rejected);return;}
         pendingInvitation=uri.substring("familyconnect://invite/".length());navigate(0);activate();
     }
-    private void activate(){navigate(0);register(false);}
+    void activate(){navigate(0);register(false);}
     private void register(boolean connectAfter){
         if(busy)return;
         if(pendingInvitation.isEmpty()&&!access){
@@ -438,7 +405,7 @@ public final class FriendsActivity extends LocalizedActivity {
         View row=ServerRow.show(parent,recycled,form,targetLabel(code),chosen,reachable,presentation);
         row.setContentDescription(targetLabel(code)+" · "+presentation.label()+(chosen?" · "+getString(R.string.gateway_selected):"")+(reachable?"":" · "+getString(R.string.gateway_mesh_unavailable_short)));return row;
     }
-    @Override protected void onResume(){super.onResume();SupportAutomation.attach(this::supportCommand);ChatRuntime.deliverSavedNotifications(this);access=getPreferences(MODE_PRIVATE).getBoolean("activated",false);if(access){ChatNotifications.request(this);ChatDeliveryService.start(this);}if(appUpdate!=null){appUpdate.render();appUpdate.onForeground(this::showSettings);}loadResumed=true;follow();handler.post(loadRefresh);handler.post(restrictedRefresh);handler.post(refresh);}
+    @Override protected void onResume(){super.onResume();SupportAutomation.attach(this::supportCommand);ChatRuntime.deliverSavedNotifications(this);access=getPreferences(MODE_PRIVATE).getBoolean("activated",false);if(access){ChatNotifications.request(this);ChatDeliveryService.start(this);}if(appUpdate!=null){appUpdate.render();appUpdate.onForeground(()->{navigate(3);settings.show(SettingsUi.Section.ABOUT);});}settings.resume();loadResumed=true;follow();handler.post(()->{if(loadResumed&&!isDestroyed())offerSimple();});handler.post(loadRefresh);handler.post(restrictedRefresh);handler.post(refresh);}
     @Override protected void onPause(){SupportAutomation.detach();place.stop();loadResumed=false;handler.removeCallbacks(loadRefresh);handler.removeCallbacks(restrictedRefresh);handler.removeCallbacks(refresh);super.onPause();}
     @Override protected void onDestroy(){handler.removeCallbacks(refresh);handler.removeCallbacks(restrictedRefresh);if(place!=null)place.stop();if(sheet!=null)sheet.dismiss();loadResumed=false;handler.removeCallbacks(loadRefresh);loadWorker.shutdownNow();if(appUpdate!=null)appUpdate.close();worker.shutdownNow();super.onDestroy();}
 }

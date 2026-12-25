@@ -57,7 +57,7 @@ public class AppVpnRejectedPolicyTest {
     }
     private void saveMode(int mode)throws Exception{
         try(ActivityScenario<AppVpnActivity> screen=ActivityScenario.launch(AppVpnActivity.class)){
-            screen.onActivity(activity->((android.widget.Spinner)activity.getWindow().getDecorView().findViewWithTag("app_vpn_modes")).setSelection(mode));
+            screen.onActivity(activity->AppVpnRuntimeTest.choose(activity,AppVpnPolicy.Mode.values()[mode]));
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
             screen.onActivity(activity->activity.getWindow().getDecorView().findViewWithTag("app_vpn_save").performClick());
         }

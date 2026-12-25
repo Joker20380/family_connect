@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The sections of the settings and, on the first page, their present values. -->
+    <string name="set_invite">Invite a friend</string>
+    <string name="set_invite_note">QR code and link</string>
+    <string name="set_access_note">You need the link you were sent</string>
+    <string name="set_subscription">Subscription</string>
+    <string name="set_connection">Connection</string>
+    <string name="set_messages">Messages and voice</string>
+    <string name="set_look">Appearance</string>
+    <string name="set_help">Help</string>
+    <string name="set_about">About</string>
+    <string name="set_expert">For specialists</string>
+    <string name="set_apps">Through VPN: %1$s</string>
+    <string-array name="set_apps_modes"><item>all apps</item><item>only selected</item><item>all except selected</item></string-array>
+    <string name="set_voice">Voice: %1$s</string>
+    <string-array name="set_voice_modes"><item>normal quality</item><item>3200 bit/s</item><item>2400 bit/s</item><item>1600 bit/s</item></string-array>
+    <string name="set_look_value">%1$s, %2$s, %3$s</string>
+    <string name="set_look_language">English</string>
+    <string name="set_look_moves">animation on</string>
+    <string name="set_look_still">no animation</string>
+    <string name="set_code">Code %1$s</string>
+    <string name="set_code_none">No support code yet</string>
+    <!-- When something happened. -->
+    <string name="today_at">Today, %1$s</string>
+    <string name="day_at">%1$s, %2$s</string>
+    <!-- The subscription. -->
+    <string name="sub_value_active">Active until %1$s</string>
+    <string name="sub_value_trial">Trial access until %1$s</string>
+    <string name="sub_value_grace">Grace period, %1$s</string>
+    <string name="sub_value_elapsed">Period ended on %1$s, renewal not checked</string>
+    <string name="sub_value_ended">Ended on %1$s</string>
+    <string name="sub_value_outside">Access by invitation</string>
+    <string name="sub_value_unknown">No subscription data</string>
+    <string name="sub_tag_ended">Ended</string>
+    <string name="sub_tag_elapsed">Period ended</string>
+    <string name="sub_until">until %1$s</string>
+    <plurals name="sub_more"><item quantity="one">%d more day</item><item quantity="other">%d more days</item></plurals>
+    <plurals name="sub_left"><item quantity="one">%d day left.</item><item quantity="other">%d days left.</item></plurals>
+    <string name="sub_last_day">the last day</string>
+    <string name="sub_last_day_note">Today is the last day.</string>
+    <string name="sub_checked_today">Checked today at %1$s.</string>
+    <string name="sub_checked_day">Checked on %1$s at %2$s.</string>
+    <string name="sub_grace_note">The period ended on %1$s. The VPN works until %2$s, then it needs renewal.</string>
+    <string name="sub_ended_note">Access has to be renewed before the VPN can connect again.</string>
+    <string name="sub_check">Check now</string>
+    <string name="sub_ended_title">If access has ended</string>
+    <string name="sub_ended_how">Write to support or to the person who invited you.</string>
+    <string name="sub_event">Last event</string>
+    <string name="sub_event_none">No events yet</string>
+    <string name="sub_event_value">%1$s: %2$s</string>
+    <string name="sub_event_activated">access opened</string>
+    <string name="sub_event_renewed">access extended</string>
+    <string name="sub_event_confirmed">access confirmed</string>
+    <string name="sub_event_grace">grace period started</string>
+    <string name="sub_event_expire">access ended</string>
+    <string name="sub_event_revoke">access revoked</string>
+    <string name="sub_record">Exact data of the service</string>
+    <!-- Which applications use the VPN. -->
+    <string name="apps_title">Which apps use the VPN</string>
+    <string-array name="apps_modes"><item>All apps</item><item>Only selected</item><item>All except selected</item></string-array>
+    <string-array name="apps_modes_notes"><item>The whole phone works through the VPN</item><item>The rest go online directly</item><item>Selected apps go online directly</item></string-array>
+    <string name="apps_find">Find an app</string>
+    <string name="apps_only_via">Through VPN</string>
+    <string name="apps_only_direct">Direct</string>
+    <string name="apps_system">System</string>
+    <string name="apps_via">through VPN</string>
+    <string name="apps_direct">direct</string>
+    <string name="apps_nothing">Nothing found. Check the name.</string>
+    <string name="apps_next">Changes apply on the next connection.</string>
+    <string name="apps_next_some">Apps outside the VPN remain subject to your network restrictions. Changes apply on the next connection.</string>
+    <string name="apps_count">Selected apps: %1$d.</string>
+    <string name="apps_limits">Limitations</string>
+    <string name="apps_limits_lead">What to know about Android</string>
+    <string name="apps_limits_profile">Only this Android profile is shown. Apps sharing a UID share one rule. A work profile has its own VPN.</string>
+    <string name="apps_limits_lock">System “Block connections without VPN” may also block excluded apps; this screen does not change it.</string>
+    <string name="apps_save">Save</string>
+    <!-- Messages and voice. -->
+    <string name="voice_title">Voice message quality</string>
+    <string-array name="voice_modes"><item>Normal</item><item>Economy, 3200 bit/s</item><item>Economy, 2400 bit/s</item><item>Economy, 1600 bit/s</item></string-array>
+    <string-array name="voice_modes_notes"><item>Clear sound, Opus format</item><item>For a weak network, Codec2 format</item><item>Less data, Codec2 format</item><item>Least data, Codec2 format</item></string-array>
+    <string name="voice_note">Economy modes are experimental. Use them only if the other person’s app understands Codec2.</string>
+    <string name="delivery_title">Delivery</string>
+    <string name="delivery_path">Message path</string>
+    <string name="delivery_path_note">%1$s. Independent of the VPN</string>
+    <string name="delivery_path_none">Not connected yet. Independent of the VPN</string>
+    <string name="path_direct">directly</string>
+    <string name="path_existing">%1$s together with the VPN</string>
+    <string name="delivery_more">Contacts, profile, background work</string>
+    <string name="delivery_more_note">The menu in “Chats”</string>
+    <!-- The look. -->
+    <string name="look_view">App view</string>
+    <string name="look_simple">Simple</string>
+    <string name="look_simple_note">One large button and large words</string>
+    <string name="look_full">Full</string>
+    <string name="look_full_note">Readings, map, chats and settings</string>
+    <string name="look_language_phone">Same as the phone</string>
+    <string name="look_motion">Animation</string>
+    <string name="look_motion_name">Movement after a tap</string>
+    <string name="look_motion_note">Three rounds, then everything stops</string>
+    <string name="look_offer">Make it larger?</string>
+    <string name="look_offer_text">Your phone uses a large font. The app has a simple view: one large button and large words. The switch at the top of the screen brings everything back.</string>
+    <string name="look_offer_yes">Turn on the simple view</string>
+    <string name="look_offer_no">Leave it as it is</string>
+    <!-- Help. -->
+    <string name="help_write">Write to support</string>
+    <string name="help_write_note">Opens Telegram, @connectfamily_bot</string>
+    <string name="help_write_failed">The link could not be opened. Find @connectfamily_bot in Telegram</string>
+    <string name="help_code">Support code</string>
+    <string name="help_code_note">Give it to support so that they can find your device.</string>
+    <string name="help_code_none">Not received yet</string>
+    <string name="help_code_none_note">Connect to the internet and refresh the code with the arrow on the right.</string>
+    <string name="help_code_renew">Refresh the support code</string>
+    <string name="help_code_renewing">Refreshing the code…</string>
+    <string name="help_copy">Copy</string>
+    <string name="help_copied">Copied</string>
+    <string name="help_failures_none">No failed connections</string>
+    <string name="help_send_note">The file goes to the person you choose</string>
+    <string name="help_send_to">Choose who gets it</string>
+    <string name="help_data">Data for support</string>
+    <string name="help_data_note">Both are off until you turn them on yourself. They do not affect the VPN.</string>
+    <string name="allow">Turn on</string>
+    <string name="not_now">Not now</string>
+    <!-- Consent to the online diagnostics. Its meaning must not be changed. -->
+    <string name="online_title">Online diagnostics</string>
+    <string name="online_note">VPN state and error counters. Turns itself off after 7 days</string>
+    <string name="online_until">On until %1$s.</string>
+    <string name="online_path">The report does not go through the VPN.</string>
+    <string name="online_lead">For 7 days</string>
+    <string name="online_text">Once a minute: the version, the state of the VPN, a random session ID and counters of errors and bytes. No sites, IP addresses, messages, keys or full logs. Linked to the Support ID. Only the latest snapshot, kept on the server for up to 7 days; turn it off here at any time. It does not allow remote control.</string>
+    <!-- Consent to the technical information. Its meaning must not be changed. -->
+    <string name="tech_title">Technical information</string>
+    <string name="tech_note">Model, network and approximate city by IP. Until you turn it off</string>
+    <string name="tech_on">On until you turn it off.</string>
+    <string name="tech_revoking">Off. The revocation is waiting for a connection.</string>
+    <string name="tech_fault">Off, but the revocation is not stored on the phone yet. Do not restart the app until this line changes.</string>
+    <string name="tech_lead">Until you turn it off</string>
+    <string name="tech_text">Model, Android and app version; type of connection, the available operator of the SIM and of the registered network, radio; the actual VPN session, gateway, limited error/readiness; approximate country/region/city and ASN from a suitable IP observation. IP geography is not GPS and does not prove where you are. No phone number, IMEI, SSID/BSSID, cell ID, apps, sites, messages or keys.</string>
+    <string name="tech_text_more">Only the latest information, the hardware profile included, for up to 7 days. Collection goes on UNTIL YOU TURN IT OFF, separately from the earlier 7-day diagnostics. Turning it off stops collection at once; the server deletes the data after it receives the revocation. Offline, the revocation waits for a connection. Refusing does not limit the VPN, payment, updates or support.</string>
+    <!-- What became of the last report. -->
+    <string name="report_waiting">Waiting to be sent.</string>
+    <string name="report_sending">Sending.</string>
+    <string name="report_stored">The last report was sent.</string>
+    <string name="report_later">The service asks to wait.</string>
+    <string name="report_rejected">The service did not accept this device.</string>
+    <string name="report_timeout">The service did not answer in time.</string>
+    <string name="report_unavailable">The service is unavailable.</string>
+    <!-- About the application. -->
+    <string name="about_version">Version</string>
+    <string name="about_build">%1$s, build %2$d</string>
+    <string name="about_updates">Updates</string>
+    <string name="about_checking">Checking for updates</string>
+    <string name="about_current">The latest version</string>
+    <string name="about_new">Version %1$s is available</string>
+    <string name="about_new_note">%1$d MB. Your access, settings and chats are kept.</string>
+    <string name="about_loading">Downloading %1$s</string>
+    <string name="about_loading_note">%1$d of %2$d MB. The signature is checked next.</string>
+    <string name="about_verifying">Checking %1$s</string>
+    <string name="about_ready">%1$s is ready to install</string>
+    <string name="about_ready_note">The signature is verified. Android will ask you to confirm.</string>
+    <string name="about_ready_vpn_note">The signature is verified. Turn the VPN off first, Android will ask you to confirm.</string>
+    <string name="about_failed">It did not work</string>
+    <string name="about_open">Go to the update</string>
+    <string name="about_expert_note">Connection steps, checks, MESH test, USB</string>
+    <!-- For specialists. -->
+    <string name="expert_lead">You need these settings only if support asks for them.</string>
+    <string name="expert_checks">Checks</string>
+    <string name="expert_check">Check</string>
+    <string name="expert_checking">Checking…</string>
+    <string name="steps_title">Connection steps</string>
+    <string name="steps_lead">%1$s, attempt %2$s</string>
+    <string name="steps_now">Now: %1$s</string>
+    <string name="steps_done">The connection was closed.</string>
+    <string name="steps_on">The VPN is on.</string>
+    <string name="steps_took">%1$s, %2$s s</string>
+    <string name="steps_messages">Messages, separate from the VPN</string>
+    <string name="steps_messages_none">Not connected yet</string>
+    <string name="steps_messages_stop">Stop connecting the messages</string>
+    <string name="ready_note">Settings, key and servers on this phone</string>
+    <string name="ready_good">Checked: all ready</string>
+    <string name="ready_bad">Checked: not everything is ready</string>
+    <string name="ready_lead">Records of this phone</string>
+    <string name="entitled_title">Normal Tact VPN access</string>
+    <string name="entitled_note">Ask the service whether access is open</string>
+    <string name="entitled_open">Checked: access is open</string>
+    <string name="entitled_closed">Checked: access is closed</string>
+    <string name="entitled_unknown">The service did not answer, the state is unknown</string>
+    <string name="mesh_title">MESH owner test</string>
+    <string-array name="mesh_notes"><item>RS8/16, normal mode</item><item>RS32/32, CREDIT128</item><item>P1 and Q1</item></string-array>
+    <string name="mesh_shut">Can be changed only while the VPN is off.</string>
+    <!-- Consent to the support over USB. Its meaning must not be changed. -->
+    <string name="usb_title">USB support, 1 hour</string>
+    <string name="usb_note">Off. Trusted computer only</string>
+    <string name="usb_until">On until %1$s</string>
+    <string name="usb_window">USB support</string>
+    <string name="usb_lead">For 1 hour</string>
+    <string name="usb_text">A trusted ADB computer only: diagnostics, connect/disconnect and P0/P1/P2 for a new session. Not root and no remote control over the network. For 1 hour, until the app restarts; tap again to turn it off.</string>
+    <!-- The invitation. -->
+    <string name="invite_how">Show this code to a friend: it opens the page where they can download the app.</string>
+    <string name="invite_copy">Copy link</string>
+</resources>

@@ -1,0 +1,7 @@
+<!-- The invitation: a sign that looks like its QR code. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="40dp" android:height="40dp" android:viewportWidth="102" android:viewportHeight="102">
+    <group android:translateX="6" android:translateY="6">
+        <path android:pathData="M36,0h6v6h-6zM36,6h6v6h-6zM36,12h6v6h-6zM42,18h12v6h-12zM36,24h6v6h-6zM36,30h6v6h-6zM12,36h12v6h-12zM30,36h36v6h-36zM6,42h12v6h-12zM42,42h24v6h-24zM72,42h6v6h-6zM84,42h6v6h-6zM12,48h12v6h-12zM30,48h6v6h-6zM42,48h12v6h-12zM66,48h18v6h-18zM42,54h24v6h-24zM72,54h6v6h-6zM84,54h6v6h-6zM36,60h6v6h-6zM48,60h6v6h-6zM60,60h24v6h-24zM42,66h6v6h-6zM54,66h12v6h-12zM78,66h6v6h-6zM36,72h12v6h-12zM54,72h24v6h-24zM84,72h6v6h-6zM42,78h12v6h-12zM78,78h12v6h-12zM48,84h12v6h-12zM72,84h6v6h-6zM0,0h30v30h-30zM5,5v20h20v-20zM10,10h10v10h-10zM60,0h30v30h-30zM65,5v20h20v-20zM70,10h10v10h-10zM0,60h30v30h-30zM5,65v20h20v-20zM10,70h10v10h-10z" android:fillColor="#ffffff" android:fillType="evenOdd"/>
+        <path android:pathData="M-5,14V-5H14M76,-5H95V14M95,76V95H76M14,95H-5V76" android:strokeColor="#ffffff" android:strokeWidth="2.55"/>
+    </group>
+</vector>

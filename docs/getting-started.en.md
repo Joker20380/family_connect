@@ -55,6 +55,7 @@ an equivalent alternative to129.
 are available with the release. Installation requires Android confirmation; it is not forced.
 
 Update over the existing app via **Settings → Check for updates → Install beta129**.
+In the next version the button is in **Settings → About**.
 If the old updater fails, download the APK above in a browser. Do not uninstall, clear
 data or reenroll. Catalog10 is optional; publication does not mean other users have
 already installed129. [Public108 rollback evidence](https://185.251.89.19:8443/downloads/FamilyConnect-Test-0.1.18-beta108.apk)

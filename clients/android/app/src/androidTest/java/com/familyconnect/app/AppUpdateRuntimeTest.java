@@ -71,11 +71,11 @@ public class AppUpdateRuntimeTest {
         try(ParcelFileDescriptor command=ins.getUiAutomation().executeShellCommand("am start -W -n "+c.getPackageName()+"/com.familyconnect.app.FriendsActivity")){try(InputStream in=new FileInputStream(command.getFileDescriptor())){while(in.read()!=-1){}}}
         SystemClock.sleep(1000);AtomicReference<View> page=new AtomicReference<>();
         ins.runOnMainSync(()->{try{
-            FriendsActivity a=(FriendsActivity)ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).iterator().next();a.navigate(3);
+            FriendsActivity a=(FriendsActivity)ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).iterator().next();a.navigate(3);a.settings().show(SettingsUi.Section.ABOUT);
             View view=a.getWindow().getDecorView();page.set(view);Button check=button(view,c.getString(R.string.update_check));assertNotNull(check);check.performClick();
         }catch(Exception e){throw new AssertionError(e);}});
         long until=SystemClock.elapsedRealtime()+25000;AtomicReference<Boolean> done=new AtomicReference<>(false);
-        while(SystemClock.elapsedRealtime()<until){ins.runOnMainSync(()->done.set(contains(page.get(),c.getString(R.string.update_current))));if(done.get())break;SystemClock.sleep(200);}
+        while(SystemClock.elapsedRealtime()<until){ins.runOnMainSync(()->done.set(contains(page.get(),c.getString(R.string.about_current))));if(done.get())break;SystemClock.sleep(200);}
         assertTrue("Live check should report current version",done.get());
         ins.runOnMainSync(()->{View view=page.get();Bitmap image=Bitmap.createBitmap(view.getWidth(),view.getHeight(),Bitmap.Config.ARGB_8888);view.draw(new Canvas(image));File dir=c.getExternalFilesDir("ui-acceptance");try(FileOutputStream out=new FileOutputStream(new File(dir,"settings-update.png"))){image.compress(Bitmap.CompressFormat.PNG,100,out);}catch(Exception e){throw new AssertionError(e);}finally{image.recycle();}});
     }
