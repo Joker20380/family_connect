@@ -3,12 +3,11 @@ plugins { id 'com.android.application'; id 'com.chaquo.python' }
 // lint reads every file of a source directory, whatever the compiler is told to leave out, and the rest of the
 // application is not this harness.
 def ownerSources = layout.buildDirectory.dir('owner-sources').get().asFile
-sync {
-    from('../../app/src/main/java') {
-        include '**/ChatLocalAndroid.java', '**/ChatKeyVault.java', '**/ChatKeyEnvelope.java', '**/ChatStoreCipher.java',
-                '**/ChatNetworkAndroid.java', '**/PythonRuntimeAndroid.java', '**/UnderlayAndroid.java'
-    }
-    into ownerSources
+sync { spec ->
+    spec.from('../../app/src/main/java')
+    spec.include('**/ChatLocalAndroid.java', '**/ChatKeyVault.java', '**/ChatKeyEnvelope.java', '**/ChatStoreCipher.java',
+                 '**/ChatNetworkAndroid.java', '**/PythonRuntimeAndroid.java', '**/UnderlayAndroid.java')
+    spec.into(ownerSources)
 }
 android {
     namespace 'com.familyconnect.app'
