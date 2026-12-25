@@ -24,8 +24,13 @@ changed (`AutomaticConnection`, `ConnectivityOrchestrator`); their sums are a bl
 `tests/test_android_public_release.py`. In the development environment: 24 new unit tests and the 111 earlier ones of
 the order and of the wait pass; 735 of the 736 unit tests of the application pass on the new code, compiled by `javac`
 against the Android classes (the one that fails needs the real AWG library, which is a stand-in here); the Android
-contracts pass (64). **Not run here: Gradle, lint, an emulator or a phone.** The build and lint are left to the CI of
-the pull request, a phone to the owner. [Report](releases/2026-12-25-auto-modes-at-once.ru.md).
+contracts pass (64). **Not run here: the Gradle build of the application, lint, an emulator or a phone.** The build and
+lint are left to the CI of the pull request, a phone to the owner. Corrected at 18:10 UTC: the first CI run failed in
+the jobs `android` and `golden` at one place. A new test of `NormalReadinessTest` named
+`ConnectivityOrchestrator.Heard`, and the small Gradle project `clients/android/control-tests` compiles that test
+without the orchestrator. The test now throws a plain `IOException`, no application code changed, and that project
+passes here through Gradle as CI runs it (261 tests in 34 classes).
+[Report](releases/2026-12-25-auto-modes-at-once.ru.md).
 
 **25 December 13:45 UTC — ANDROID-MESSENGER-VOICE-20261225: Codec2 700C and 1200 in the Android application; SOURCE only.**
 Third step of putting the Android application on `messenger/v2`: the two lightest modes of the walkie-talkie voice. The

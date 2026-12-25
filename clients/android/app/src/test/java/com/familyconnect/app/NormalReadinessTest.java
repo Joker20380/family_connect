@@ -86,7 +86,8 @@ public final class NormalReadinessTest {
         long look=500,handshakeAt=Long.MAX_VALUE,leaveAt=Long.MAX_VALUE;
         int said;boolean instant;
         final java.util.List<Long> questions=new java.util.ArrayList<>();
-        final ConnectivityOrchestrator.Heard another=new ConnectivityOrchestrator.Heard("tcp");
+        // What the start throws to leave. Any IOException will do here: this test is compiled without the start too.
+        final java.io.IOException another=new java.io.IOException("another mode has answered");
         @Override public long silent()throws java.io.IOException{said++;if(time>=leaveAt)throw another;return look;}
         @Override public boolean dns(long deadline){questions.add(time);if(instant){checks++;return false;}return super.dns(deadline);}
         @Override public boolean handshake(){return accepted||time>=handshakeAt;}
