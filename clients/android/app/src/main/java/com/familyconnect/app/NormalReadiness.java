@@ -6,6 +6,8 @@ import java.io.InterruptedIOException;
 /** A started engine alone is not evidence that the remote VPN carries traffic. */
 final class NormalReadiness {
     static final long MANUAL_TIMEOUT_MS=15000;
+    /** How often the handshake of a mode is looked at while other modes are asked beside it. */
+    static final long POLL_MS=50;
     interface Probe {
         long now();
         boolean cancelled();
@@ -14,29 +16,60 @@ final class NormalReadiness {
         default boolean handshakeNeedsDns(){return false;}
         /** So long without any sign of life is enough, although the deadline is later. */
         default long patience(){return Long.MAX_VALUE;}
+        /**
+         * Nothing has come from the mode so far. Tells how long it may be waited for before this is said again, so that
+         * the start hears in time of another mode that answers meanwhile, and throws when it goes on with that one.
+         * Without a limit nobody is asked beside this mode, and this is not said again.
+         */
+        default long silent()throws IOException{return Long.MAX_VALUE;}
         default void dnsStarted(){}
         default void dnsResult(boolean good,long duration){}
         default void accepted(long duration){}
         void pause(long millis)throws InterruptedException;
     }
     static void await(Probe probe,long deadline)throws IOException,InterruptedException{
-        long started=probe.now();boolean reported=false,dnsReported=false,dnsStarted=false;
+        long started=probe.now();boolean reported=false,dnsReported=false,dnsStarted=false,alive=false,alone=false,beside=false;
         while(probe.now()<deadline){
             if(probe.cancelled())throw new InterruptedIOException("Connection cancelled");
+            // While nothing has come from the mode, the start may go on with another one that answers meanwhile. A mode
+            // that has given a sign of life is not left, and nothing changes for one beside which nobody is asked.
+            long look=Long.MAX_VALUE;
+            if(!alone){
+                if(beside&&!probe.handshakeNeedsDns()&&probe.handshake()){
+                    alone=alive=true;if(!reported){probe.accepted(probe.now()-started);reported=true;}
+                }else{
+                    try{look=probe.silent();}
+                    catch(IOException another){if(dnsStarted&&!dnsReported)probe.dnsResult(false,probe.now()-started);throw another;}
+                    beside=look!=Long.MAX_VALUE;alone=!beside;
+                }
+            }
+            if(!alone&&dnsStarted&&!probe.handshakeNeedsDns()){
+                // The first question has made the engine begin its handshake, which shows by itself when it comes. A new
+                // question at every look would only be cut off before its answer.
+                probe.pause(Math.max(1,Math.min(Math.min(look,POLL_MS),deadline-probe.now())));
+                if(probe.now()>=until(started,probe.patience(),deadline)&&!probe.handshake())break;
+                continue;
+            }
             if(!dnsStarted){probe.dnsStarted();dnsStarted=true;}
-            boolean dns=probe.dns(Math.max(probe.now()+1,until(started,probe.patience(),deadline)));
+            // The patience is for a mode that says nothing. One whose handshake has come is asked for as long as before it.
+            long asked=probe.now(),patient=alive?deadline:until(started,probe.patience(),deadline);
+            boolean cut=look<patient-asked;
+            boolean dns=probe.dns(Math.max(asked+1,cut?asked+look:patient));
             if(probe.cancelled())throw new InterruptedIOException("Connection cancelled");
             long observed=probe.now();if(dns&&observed<deadline&&!dnsReported){probe.dnsResult(true,observed-started);dnsReported=true;}
             if(observed>=deadline)break;
             // A fresh tunnel-bound DNS reply also proves TCP server acceptance.
             // AWG additionally requires the native handshake from this engine start.
             boolean accepted=probe.handshake()&&(dns||!probe.handshakeNeedsDns());
+            alive|=accepted;alone|=dns||accepted;
             if(probe.cancelled())throw new InterruptedIOException("Connection cancelled");
             long remaining=deadline-probe.now();if(remaining<=0)break;
             if(accepted&&!reported){probe.accepted(probe.now()-started);reported=true;}
             if(dns&&accepted){if(probe.cancelled())throw new InterruptedIOException("Connection cancelled");if(probe.now()>=deadline)break;return;}
             if(!dns&&!accepted&&probe.now()>=until(started,probe.patience(),deadline))break;
-            probe.pause(Math.min(100,remaining));
+            // A look that was cut short for another mode has made the pause itself, unless it ended before its time.
+            long rest=cut?asked+look-probe.now():100;
+            if(rest>0)probe.pause(Math.min(Math.min(100,rest),remaining));
         }
         if(!dnsReported)probe.dnsResult(false,probe.now()-started);
         throw new java.net.SocketTimeoutException("VPN response unavailable");

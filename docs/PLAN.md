@@ -2,6 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
+**AUTO-MODES-AT-ONCE-20261225 — owner-requested; Auto on Android asks the modes after the one it opens; SOURCE only, step 2 of 4 of the task on a faster MESH.**
+Dependency: none; step 1, MESH-UPLOAD-20261225, is independent and has a pull request of its own. Gate of this step,
+"the JVM tests show the time to a connection when the first mode is silent, about 12 s and more now, up to 2 s as the
+aim": MET in the development environment for the usual order AWG, TCP, MESH (7.8 s and 12.8 s before, 1.45 s now); where
+the next mode cannot be asked beforehand the model gives 2.3 s. The full build, lint and the runtime tests on emulators:
+CI of the pull request. Owner actions: a phone check of the four cases named in the report; two decisions (whether MESH
+that leads after a second and a half of silence teaches the 12-hour memory of closed networks; whether an empty
+connection to the conference service at a slow start is acceptable); if the two rarer cases must fit into two seconds as
+well, `SILENT_BESIDE_MS` from 1500 to 1200 ms after a measurement on a phone. The next steps of the same task are
+documents only: independent streams in `packetstream` (step 3) and UDP through MESH (step 4); their code waits for the
+owner's measurement of step 1. Not covered by any check yet: a real phone, three interfaces within about a second, the
+name of the service asked outside the VPN. Rollback is one revert; nothing is written to the settings of the
+application. [Report](releases/2026-12-25-auto-modes-at-once.ru.md).
+
 **ANDROID-SETTINGS-20261225 — owner-requested, mock-up approved by an employee; the settings of the Android application by sections; SOURCE only, step 3 of 3.**
 Dependency: ANDROID-HOME-20261225. Gate of this step: the Android contracts, the unit tests, every page and window of the
 settings on seven window sizes with three font sizes in two languages on the classes of Android 15 and 8.1, a table of old

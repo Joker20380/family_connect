@@ -424,3 +424,51 @@ def test_controlled_browser_localization_does_not_accept_url_or_error():
     assert not runner.browser_content('example.org', 'example.org')
     assert not runner.browser_content(text + ' ERR_CONNECTION_RESET', 'example.org')
     assert not runner.browser_content(text, 'example.com')
+
+
+def test_auto_asks_the_modes_after_the_one_it_opens_and_never_opens_two():
+    host = source('AutomaticConnection')
+    core = source('ConnectivityOrchestrator')
+    # A stagger of 300 to 500 ms between the questions, and a second and a half of silence beside a service that answers.
+    assert 'static final long STAGGER_MS=500;' in core and 'static final long SILENT_BESIDE_MS=1500;' in core
+    # The questions open nothing: only the turn of a mode does, after the interface of the mode before it is closed.
+    silent = core.split('long silent() throws Heard {', 1)[1].split('private void forget()', 1)[0]
+    for opening in ('host.open(', 'host.closeCandidate(', 'host.remember(', 'host.onlyRestricted('):
+        assert opening not in silent
+    run = core.split('private void run(boolean restoring,String heard) {', 1)[1].split('private List<String> heardFirst', 1)[0]
+    assert run.count('host.open(') == 1
+    assert run.index('host.closeCandidate();check(deadline);') < run.index('host.open(candidate,candidateDeadline)')
+    # Nobody is asked beside a leading MESH or on the way back from it, and the questions end with the turn.
+    assert 'rivals=heard!=null||restrictedAhead?Collections.emptyList():new ArrayList<>(pass.subList(index+1,pass.size()));' in run
+    assert 'try { host.open(candidate,candidateDeadline); }\n                finally { rivals=Collections.emptyList(); }' in run
+    # A mode that gives way has not failed, and MESH that leads after so short a silence does not teach the memory.
+    passed = run.split('if(failure==passing&&interrupted==null) {', 1)[1].split('last=interrupted!=null?interrupted:classify(failure);', 1)[0]
+    assert 'emit("candidate_passed",candidate,null);' in passed
+    for told in ('candidate_failed', 'silentIn', 'stalled', 'host.onlyRestricted('):
+        assert told not in passed
+    worked = core.split('private void worked(String candidate) {', 1)[1].split('static Failure classify', 1)[0]
+    assert 'if(network==null||restrictedAhead||candidates.size()<2)return;' in worked
+    assert 'if(interrupted==null&&!(unavailable instanceof ConnectivityOrchestrator.Heard)){' in host
+    assert ('if("candidate_passed".equals(event.name))Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.HANDSHAKE,'
+            'event.candidate,ConnectionAttempts.Result.SKIPPED,ConnectionAttempts.Code.SERVER_NO_REPLY,') in host
+    # TCP whose server has taken the empty connection is not silent, so nobody is asked beside it.
+    assert 'if(transport==Transport.TCP&&(knocked==null||knocked.took()>=0))return Long.MAX_VALUE;\n                    return orchestrator.silent();' in host
+    # AWG cannot be asked without a tunnel of its own; TCP not where it has frozen or where a test denies it.
+    askable = host.split('public boolean askable(String id) {', 1)[1].split('public long ask(String id) {', 1)[0]
+    assert 'if(!Transport.TCP.id.equals(id))return false;' in askable
+    assert 'meshNetworks().freezes(network(),System.currentTimeMillis())' in askable and 'getBoolean("deny_tcp",false)' in askable
+    # MESH is asked where a MESH session begins: an empty connection outside the VPN that sends nothing.
+    address = (ROOT / 'carrier/telemost/auth.go').read_text().split('DefaultAPIURL = "https://', 1)[1].split('/', 1)[0]
+    assert 'static final String MESH_SERVICE="' + address + '";' in host
+    knock = host.split('private Knock serviceKnock() {', 1)[1].split('private Knock knock() {', 1)[0]
+    assert (knock.index('outside.getAllByName(MESH_SERVICE)') < knock.index('socket.bind(') < knock.index('service.protect(socket)')
+            < knock.index('outside.bindSocket(socket)') < knock.index('socket.connect(new java.net.InetSocketAddress(address,443),timeoutMs)'))
+    for sent in ('getOutputStream', 'getInputStream', 'SSL', 'openConnection', 'write(', 'JoinURL', 'conference'):
+        assert sent not in knock
+    assert 'public void askNoMore() { Knock last=serviceKnock;serviceKnock=null;if(last!=null)last.close(); }' in host
+    assert 'if(last!=null)last.close();askNoMore();beside.end();owner.close();' in host.split('public void release()', 1)[1].split('\n', 1)[0]
+    # The wait for the first answer hears of another mode only while the mode itself has said nothing.
+    wait = source('NormalReadiness').split('static void await(', 1)[1].split('private static long until', 1)[0]
+    assert wait.index('if(!alone){') < wait.index('look=probe.silent();') < wait.index('boolean dns=probe.dns(')
+    assert 'alive|=accepted;alone|=dns||accepted;' in wait
+    assert 'long asked=probe.now(),patient=alive?deadline:until(started,probe.patience(),deadline);' in wait
