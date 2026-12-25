@@ -21,6 +21,13 @@ import (
 // speed. When more is lost than that for long enough, or a queue stays, the
 // speed goes back to what was carried. If that helps nothing, the speed was not
 // the reason, and the lane returns to it.
+//
+// A conference service also passes on no more than about twice what the sender
+// gave it lately. To a lane that was silent the path looks narrow, and it opens
+// while the lane sends. So while the lane looks for its speed, a probe that was
+// not carried says how wide the path is at that moment, not how wide it gets:
+// the lane keeps the speed it has unless packets were lost, and looks on for as
+// long as each probe is carried much faster than the one before.
 const (
 	slowest     = 12 << 10 // bytes a second
 	restDivisor = 2        // a lane that was silent starts from this part of its speed
@@ -49,6 +56,11 @@ const (
 	longCheckPeriod = 10 * time.Second
 
 	drainPeriod = 300 * time.Millisecond // a queue must become shorter within it
+
+	// longestQueue is the most that the packets of a lane may wait on a long
+	// path before that counts as a queue. The service throws away at the next
+	// key frame what has waited longer than about a third of a second.
+	longestQueue = 250 * time.Millisecond
 )
 
 type phase uint8
@@ -126,7 +138,8 @@ type controller struct {
 	start     float64
 	ceiling   float64
 	gain      float64 // of the next probe
-	searching bool    // no probe has failed yet
+	searching bool    // the path may carry much more than the lane has found
+	reach     float64 // what it carried of the last probe while the lane looked for its speed
 	lossy     float64 // counted losses while the lane settled
 	runs      float64 // all of them
 	settled   float64 // of so many packets
@@ -151,6 +164,26 @@ type controller struct {
 
 func newController(start, ceiling int) controller {
 	return controller{rate: float64(start), start: float64(start), ceiling: float64(ceiling), gain: 2, searching: true, pause: shortPause, checks: checkPeriod}
+}
+
+// state names what the lane does about its speed: it looks for it after a
+// start or a silence, it has taken it back and waits to see whether that
+// helped, it sends one interval faster, slower to empty a queue, at half the
+// speed to see what is lost anyway, or it keeps the speed it has found.
+func (control *controller) state() string {
+	switch current := control.current; {
+	case control.blamed != nil:
+		return "back"
+	case current != nil && !current.ended && current.phase == probing:
+		return "probe"
+	case control.searching:
+		return "search"
+	case current != nil && !current.ended && current.phase == settling:
+		return "settle"
+	case current != nil && !current.ended && current.phase == resting:
+		return "check"
+	}
+	return "keep"
 }
 
 func (control *controller) share(lost float64) float64 {
@@ -309,7 +342,7 @@ func (control *controller) interrupted(now time.Time) {
 	}
 	control.intervals, control.current, control.probe, control.blamed = nil, nil, nil, nil
 	control.rate = max(min(control.rate, control.start), control.rate/restDivisor)
-	control.searching, control.gain, control.pause, control.resume = true, 2, shortPause, now
+	control.searching, control.reach, control.gain, control.pause, control.resume = true, 0, 2, shortPause, now
 	control.trial, control.doubt = 0, suspicion{}
 }
 
@@ -390,10 +423,14 @@ func (i *interval) speeds(base float64) (sent, carried float64) {
 
 func (control *controller) probed(i *interval, now time.Time) {
 	sent, carried := i.speeds(control.base())
+	reach := control.reach
+	if control.searching {
+		control.reach = carried
+	}
 	switch {
 	case i.starved || i.packets < fewPackets/2 || sent < 1.1*control.rate:
 		// Nothing was tested. The next probe waits for enough to send.
-		control.resume = now
+		control.resume, control.reach = now, reach
 	case carried >= 0.9*sent:
 		control.hurry, control.rose, control.resume = true, now, now
 		if !control.searching {
@@ -407,10 +444,14 @@ func (control *controller) probed(i *interval, now time.Time) {
 		}
 	case control.searching && carried >= 1.5*control.rate:
 		control.rate, control.resume, control.hurry = carried, now, true
+	case control.searching && carried >= 1.5*reach:
+		// Less than the lane sent, but much more than the last time: the path
+		// is opening, and the next probe tells more.
+		control.rate, control.resume, control.hurry = i.lowered(control.rate, carried), now, true
 	default:
 		if control.searching {
 			control.searching = false
-			control.rate = min(control.rate, max(carried, 0.5*control.rate))
+			control.rate = i.lowered(control.rate, carried)
 		} else {
 			// The fewer packets, the less the number says.
 			better := max(0.97*min(carried, sent)-control.rate, 0)
@@ -420,6 +461,17 @@ func (control *controller) probed(i *interval, now time.Time) {
 		control.gain, control.resume = 1.25, now.Add(control.pause)
 	}
 	control.rate = max(control.rate, slowest)
+}
+
+// lowered is the speed of a lane after a probe that was not carried while it
+// looked for its speed. Only lost packets say that the speed it had was too
+// much. A queue alone may be the service that has not followed the lane yet,
+// and if it stays, the intervals after the probe show it.
+func (i *interval) lowered(rate, carried float64) float64 {
+	if i.losses().counted == 0 {
+		return rate
+	}
+	return min(rate, max(carried, 0.5*rate))
 }
 
 // compare tells whether what passes for the usual loss is one. If half the
@@ -458,7 +510,7 @@ func (control *controller) suspect(i *interval, now time.Time) {
 	doubt.bytes += float64(i.bytes)
 	doubt.duration += i.last.Sub(i.first) + time.Duration(float64(i.tail)/i.rate*float64(time.Second))
 	trip, shortest := control.trip(), least(i.trips)
-	queue := i.phase == cruising && !i.starved && shortest > trip+max(50*time.Millisecond, trip/2)
+	queue := i.phase == cruising && !i.starved && shortest > trip+max(50*time.Millisecond, min(trip/2, longestQueue))
 	crowded, long := doubt.excess > 2+3*math.Sqrt(50*base*(1-base)), doubt.runs > manyRuns
 	if !queue && !crowded && !long {
 		if doubt.excess == 0 && doubt.runs == 0 {

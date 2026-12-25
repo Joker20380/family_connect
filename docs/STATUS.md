@@ -1,5 +1,36 @@
 # Текущее состояние / Current state
 
+**25 December 16:10 UTC — MESH-UPLOAD-20261225: the slow way from the device with `packets`: a cause found in simulation and fixed, a measuring program that tells both directions; SOURCE only, `packets` stays switched OFF.**
+First step of the task to make MESH faster. On 25 December the owner measured on the real service 3.91 Mbit/s towards the
+device and 0.39 from it with `packets` (`messages`: 1.58 and 2.43). Found in the code of that measurement: the columns of
+losses and repeats came from the gateway end only, and the measured row had none of the three settings that `ON` switches
+on (`estimate`, `key_frames`, `refresh`), so the way that `ON` gives was never measured. Reproduced in the simulation of
+`packetstream` in the same order (40 s towards the device, then 15 s back, a single block takes 500 ms): a service that
+passes on about twice what its sender gave it lately, which is the model of the service built from the captures of 27
+September and 20 October, does not carry the first probe after silence, and the lane then ended its search and halved its
+own speed: 4.56 and 2.28 Mbit/s. Now a probe that was not carried lowers the speed only if packets were lost, the search
+goes on while each probe is carried one and a half times faster than the last, and on a long path a queue is what waits
+longer than 250 ms: 4.91 and 3.52. Paths with a constant limit give the figures they gave; on the grid of 96 paths the
+mean share of the path in use is 0.981 (was 0.970), the worst 0.804 (was 0.758), repeats 12.1% (were 11.2%). The
+simulation explains a difference of two times and the measurement showed ten: with a service that remembers its sender for
+10 s instead of 2 the old code gives 0.40 from the device and the new one 0.93, so the rest may belong to the service, and
+only a new measurement tells. `mesh-speed` now prints every second of each direction as its sender knew it (the speed
+found, the ceiling, what the lane does, the round trip, losses, repeats; numbers and names of states only), measures only
+the named ways (`-ways`), each several times in turn (`-runs`; the table shows the middle run and how far the runs are
+apart), in either order (`-order`), takes no more than ten minutes (`-limit`) and leaves its rooms on an interrupt, a stop
+of its unit, a closed terminal and a closed output. The rooms themselves stay in the list of meetings, empty: the API of
+the service cannot delete one. A new test of enabling, with the real operator file: an older application at a new gateway
+and a new application at an older gateway stay on `messages` and exchange data, `only` gives `packets` to the named phone
+with a new application and to nobody else, `OFF` takes it back. An application built from `main` after 132 and a gateway
+from `main` need no further change for `packets`; the speed from a phone is found by the application, so the fix reaches
+people with an application build. In the model of the service with the whole Pion (a test that runs on request) `packets`
+is several times faster than `messages` half a second away and with one packet in a hundred lost, and 3% and 6% slower on
+a near path without loss, where `messages` keeps a queue in the service. In the development environment: `go test ./...`
+in `carrier` passes in 28 packages, and in `roombroker` two tests fail that fail the same way on unchanged `main` here
+(they need one-time profiles and a second user); the changed packages pass under the race detector. **Not run: the real
+service, a phone.** The owner's order: merge, build `mesh-speed`, the two commands of step 3 of the operators' page,
+decide by its table. [Report](releases/2026-12-25-mesh-upload-speed.ru.md).
+
 **25 December 13:45 UTC — ANDROID-MESSENGER-VOICE-20261225: Codec2 700C and 1200 in the Android application; SOURCE only.**
 Third step of putting the Android application on `messenger/v2`: the two lightest modes of the walkie-talkie voice. The
 application records, previews and plays Codec2 700C and 1200 (100 and 150 bytes for a second of speech; the lightest
