@@ -26,14 +26,29 @@ type path struct {
 	curve  func(packets float64) float64 // share lost at so many packets a second
 	out    func(at time.Duration) bool   // nothing passes
 	holds  bool                          // a packet waits for the next one unless it was the last
-	free   time.Duration
-	tokens float64
-	last   time.Duration
-	pace   float64 // packets a second, smoothed
-	losing bool
-	held   []byte
-	passed int
-	lost   int
+	// A conference service passes the packets of a sender on at about twice
+	// the speed that the sender had on average lately, so its speed follows
+	// the sender: follows times what arrived within memory, at least floor and
+	// at most rate. What is faster waits, as with queues.
+	follows float64
+	memory  time.Duration
+	floor   float64
+	recent  []offered
+	volume  float64
+	free    time.Duration
+	tokens  float64
+	last    time.Duration
+	pace    float64 // packets a second, smoothed
+	losing  bool
+	held    []byte
+	passed  int
+	lost    int
+}
+
+// offered is what a path was given to carry.
+type offered struct {
+	at   time.Duration
+	size float64
 }
 
 type arrival struct {
@@ -165,6 +180,14 @@ func (world *world) carry(path *path, end, lane int, raw []byte) {
 	at := world.now
 	if path.rate != nil {
 		rate := path.rate(world.now)
+		if path.follows > 0 {
+			path.recent, path.volume = append(path.recent, offered{world.now, size}), path.volume+size
+			for world.now-path.recent[0].at > path.memory {
+				path.volume -= path.recent[0].size
+				path.recent = path.recent[1:]
+			}
+			rate = min(rate, max(path.floor, path.follows*path.volume/path.memory.Seconds()))
+		}
 		if path.queues {
 			path.free = max(path.free, world.now)
 			if (path.free-world.now).Seconds()*rate > path.depth {
@@ -302,3 +325,92 @@ func percentile(values []time.Duration, share float64) time.Duration {
 }
 
 var usual = Config{Packet: 1136, Window: 4 << 20, Start: 1_500_000 / 8, Ceiling: 20_000_000 / 8, MaxAge: 20 * time.Second}
+
+// followed is a path through a conference service the way the model of
+// Telemost in carrier/telemost has it: the service passes on twice what the
+// sender gave it within the last two seconds, at least 0.3 and at most 6
+// Mbit/s, and what is faster waits.
+func followed(oneWay time.Duration) *path {
+	return &path{rate: constant(6), queues: true, depth: 30 * 6e6 / 8, delay: oneWay, jitter: 3 * time.Millisecond, holds: true,
+		follows: 2, memory: 2 * second, floor: 0.3e6 / 8}
+}
+
+// limited is a path that drops what is above so many Mbit/s.
+func limited(megabits float64, oneWay time.Duration) *path {
+	return &path{rate: constant(megabits), depth: 16 * 1200, delay: oneWay, jitter: 3 * time.Millisecond, holds: true}
+}
+
+// measured loads two ends in the order of mesh-speed: single blocks for three
+// seconds, then all that goes towards the device for so long, and when the
+// last of it has arrived, all that goes back. It returns the Mbit/s of both,
+// without the first second of each, as the program counts them.
+func measured(test *testing.T, seed uint64, towards, back *path, first, then time.Duration) (down, up float64) {
+	world := newWorld(test, seed, usual, []*path{towards}, []*path{back})
+	quiet, turned := 3*second, time.Duration(0)
+	next := time.Duration(0)
+	world.want[0] = func(now time.Duration) int {
+		switch {
+		case now >= quiet+first:
+			return 0
+		case now >= quiet:
+			return 16 << 10
+		case now < next:
+			return 0
+		}
+		next += 200 * time.Millisecond
+		return 8192
+	}
+	world.want[1] = func(now time.Duration) int {
+		if turned == 0 || now >= turned+then {
+			return 0
+		}
+		return 16 << 10
+	}
+	var counted [2]uint64
+	world.each = func(now time.Duration) {
+		if turned == 0 && now >= quiet+first && world.read[1] == world.written[0] {
+			turned = now
+		}
+		if now <= quiet+second {
+			counted[1] = world.read[1]
+		}
+		if turned == 0 || now <= turned+second {
+			counted[0] = world.read[0]
+		}
+	}
+	world.run(quiet + first)
+	down = float64(world.read[1]-counted[1]) * 8 / 1e6 / (first - second).Seconds()
+	for turned == 0 && world.now < quiet+first+time.Minute {
+		world.run(world.now + second)
+	}
+	if turned == 0 {
+		test.Fatal("what was sent towards the device never arrived")
+	}
+	world.run(turned + then)
+	return down, float64(world.read[0]-counted[0]) * 8 / 1e6 / (then - second).Seconds()
+}
+
+// TestTheWayBackIsFoundInTime is the measurement of 25 December, where a room
+// of Telemost carried 3.91 Mbit/s towards the device and then 0.39 from it:
+// forty seconds one way and fifteen the other, with half a second on the way.
+// The lane that sends second meets a service that has heard nothing from it
+// but acknowledgements, so it passes little on at first. That must not look
+// like the limit of the path.
+func TestTheWayBackIsFoundInTime(test *testing.T) {
+	const oneWay = 480 * time.Millisecond // an 8 KB block alone takes 500 ms then
+	for seed := uint64(1); seed <= 8; seed++ {
+		// The service opens as fast as the lane sends, so fifteen seconds are
+		// enough for more than half of what the path carries in the end.
+		down, up := measured(test, seed, followed(oneWay), followed(oneWay), 40*second, 15*second)
+		test.Logf("a service that follows the sender, seed %d: %.2f Mbit/s towards the device, %.2f back", seed, down, up)
+		if down < 4.5 || up < 3 || up < 0.66*down {
+			test.Errorf("seed %d: %.2f Mbit/s towards the device and %.2f back through a service that follows the sender", seed, down, up)
+		}
+		// Where the limit is the same at any time, both ways are alike.
+		down, up = measured(test, seed, limited(4.2, oneWay), limited(4.2, oneWay), 40*second, 15*second)
+		test.Logf("a path of 4.2 Mbit/s, seed %d: %.2f Mbit/s towards the device, %.2f back", seed, down, up)
+		if down < 0.8*4.2 || up < 0.7*4.2 {
+			test.Errorf("seed %d: %.2f Mbit/s towards the device and %.2f back on a path of 4.2", seed, down, up)
+		}
+	}
+}

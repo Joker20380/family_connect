@@ -298,6 +298,8 @@ func (stream *Stream) Close() error {
 // Lane tells what has been found out about one lane.
 type Lane struct {
 	Speed   int           // bytes a second that it is known to carry
+	Ceiling int           // bytes a second that it never exceeds
+	State   string        // what it does about its speed now, see the controller
 	Trip    time.Duration // the shortest round trip lately
 	Usual   float64       // the share of packets it loses at any speed
 	Packets uint64
@@ -309,7 +311,8 @@ func (stream *Stream) Lanes() []Lane {
 	defer stream.mu.Unlock()
 	lanes := make([]Lane, 0, len(stream.engine.lanes))
 	for _, lane := range stream.engine.lanes {
-		lanes = append(lanes, Lane{Speed: int(lane.control.rate), Trip: lane.control.trip(), Usual: lane.control.base(), Packets: lane.packets, Lost: lane.losses})
+		lanes = append(lanes, Lane{Speed: int(lane.control.rate), Ceiling: int(lane.control.ceiling), State: lane.control.state(), Trip: lane.control.trip(),
+			Usual: lane.control.base(), Packets: lane.packets, Lost: lane.losses})
 	}
 	return lanes
 }
