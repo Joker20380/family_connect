@@ -54,6 +54,11 @@ days besides the packet keys, and five decisions for the owner. **Nothing is bui
 on.**
 [Design](design/mesh-udp-datagrams.ru.md).
 
+**25 December 17:45 UTC — MESH-GATEWAY-MAIN-20261224: NL1 runs the MESH gateway built from `main` too; both NLs are equal now.**
+Installed after a healthy day on NL2; login, HTTPS, DNS, exit and 18 of 18 requests in one session PASS through NL1. AWG and TCP
+were not touched. Both had stopped for less than a minute at 16:38 UTC on both NLs and came back by themselves (cause open).
+[Record](releases/2026-12-24-mesh-gateway-from-main.md#nl1-25-december).
+
 **25 December 17:30 UTC — MESH-STREAMS-20261225: independent streams in `packetstream`; DESIGN only, no code.**
 Step 3 of the owner's task on a faster MESH: a document, as the task requires; the code waits until the owner confirms
 step 1 by a measurement. Today every connection of a MESH session travels in one ordered stream of bytes (`packetstream`
@@ -430,7 +435,7 @@ squares behind the page became a quiet mesh of large regular hexagons, slightly 
 with `Publish website`; its last run shows what visitors see. Support: `@connectfamily_bot`.
 [Page and guide](../site/README.md).
 
-**24 December 17:28UTC — MESH-GATEWAY-MAIN-20261224: NL2 runs the MESH gateway built from `main`; NL1 not yet.**
+**24 December 17:28UTC — MESH-GATEWAY-MAIN-20261224: NL2 runs the MESH gateway built from `main`; NL1 since 25 December.**
 Program `ecd2654e`, source `ac7eab6d`. Earlier client through it: HTTPS, DNS, exit and 18 of 18 requests in one session pass;
 AWG, TCP and paid-watch untouched. NL1 follows after a day. **The next route successor needs new pins for NL2.** Not
 checked: a phone, chat inside the tunnel. [Record, rollback, pins](releases/2026-12-24-mesh-gateway-from-main.md).
