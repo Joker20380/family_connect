@@ -31,7 +31,7 @@ internal sealed class TerminalHeader : Control
         Polygon(mark,new PointF[]{new(8.431f,71.867f),new(8.431f,28.133f),new(17.669f,33.467f),new(17.668f,66.533f)});
         Polygon(mark,new PointF[]{new(10.278f,24.933f),new(48.153f,3.067f),new(48.153f,13.733f),new(19.516f,30.267f)});
         Polygon(mark,new PointF[]{new(31.525f,31.525f),new(68.475f,31.525f),new(68.475f,40.762f),new(54.619f,40.762f),new(54.619f,68.475f),new(45.381f,68.475f),new(45.381f,40.762f),new(31.525f,40.762f)});
-        Polygon(Color.FromArgb(255,175,67),new PointF[]{new(51.848f,3.067f),new(89.722f,24.934f),new(80.484f,30.267f),new(51.848f,13.733f)});g.Restore(saved);
+        Polygon(Color.FromArgb(219,182,116),new PointF[]{new(51.848f,3.067f),new(89.722f,24.934f),new(80.484f,30.267f),new(51.848f,13.733f)});g.Restore(saved);
         using var font=new Font("Consolas",(Width/scale>=350?19:16)*scale,FontStyle.Regular,GraphicsUnit.Pixel);
         using var small=new Font("Consolas",9*scale,FontStyle.Regular,GraphicsUnit.Pixel);
         using var text=new SolidBrush(Color.FromArgb(218,255,242));using var mint=new SolidBrush(Color.FromArgb(152,247,216));

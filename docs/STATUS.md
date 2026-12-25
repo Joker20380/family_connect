@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**25 December 19:58 UTC — LOGO-YELLOW-20261225: one beat of the Tact VPN mark is `#DBB674`, the yellow of the application, instead of `#FFAF43`; SOURCE only.**
+By the word of the employee, everywhere the mark is drawn: Android, the icons and the headers of the computer applications,
+the website, the panel, the invitation page. The drawing is the same. The website is published by its own workflow after the
+merge; the installed panel, the invitation page on its server and the applications show it after their next update.
+[Record](releases/2026-12-24-rename-tact-vpn.md).
+
 **25 December 17:45 UTC — MESH-GATEWAY-MAIN-20261224: NL1 runs the MESH gateway built from `main` too; both NLs are equal now.**
 Installed after a healthy day on NL2; login, HTTPS, DNS, exit and 18 of 18 requests in one session PASS through NL1. AWG and TCP
 were not touched. Both had stopped for less than a minute at 16:38 UTC on both NLs and came back by themselves (cause open).

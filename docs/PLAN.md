@@ -159,6 +159,7 @@ and on its limits for files; a pair of phones; a pair of Meshtastic devices. Rol
 [Report](releases/2026-12-24-messenger-core2.ru.md).
 
 **RENAME-TACT-VPN-20261224 — employee-requested; the product is called Tact VPN and has a new mark; SOURCE only.**
+On 25 December one beat of the mark became `#DBB674`, the yellow of the application (LOGO-YELLOW-20261225).
 Panel: installed. Remaining: invitation page and bot put in place, new builds of the applications; LICENSE and guides.
 Rollback is one revert. [Record](releases/2026-12-24-rename-tact-vpn.md).
 
