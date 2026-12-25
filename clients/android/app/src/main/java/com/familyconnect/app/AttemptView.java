@@ -24,6 +24,15 @@ final class AttemptView {
             default:return R.string.failed;
         }
     }
+    /** The same reason in two or three words, for the line under the state of the VPN. */
+    static int brief(int message){
+        int[][] pairs={{R.string.attempt_config_network,R.string.brief_config_network},{R.string.attempt_config_service,R.string.brief_config_service},{R.string.attempt_access_denied,R.string.brief_access_denied},
+            {R.string.attempt_config_invalid,R.string.brief_config_invalid},{R.string.attempt_storage_failed,R.string.brief_storage_failed},{R.string.attempt_server_no_reply,R.string.brief_server_no_reply},
+            {R.string.attempt_connection_reset,R.string.brief_connection_reset},{R.string.attempt_connection_refused,R.string.brief_connection_refused},{R.string.attempt_tls_failed,R.string.brief_tls_failed},
+            {R.string.attempt_dns_failed,R.string.brief_dns_failed},{R.string.attempt_data_stalled,R.string.brief_data_stalled},{R.string.attempt_network_changed,R.string.brief_network_changed},{R.string.attempt_cancelled,R.string.brief_cancelled},{R.string.app_vpn_invalid,R.string.brief_apps_invalid}};
+        for(int[] pair:pairs)if(pair[0]==message)return pair[1];
+        return R.string.brief_unknown;
+    }
     static ConnectionAttempts.Code reason(JsonObject attempt){
         if(attempt==null)return ConnectionAttempts.Code.INTERNAL;
         JsonArray events=attempt.getAsJsonArray("events");
@@ -36,6 +45,23 @@ final class AttemptView {
             }
         }
         return first;
+    }
+    /** What went wrong the last time, in four lines, and what can be done about it. Without a record there is nothing to tell. */
+    static Sheet failure(Activity activity,Runnable chooseMode,Runnable steps){
+        JsonObject attempt=Diagnostics.latestAttempt(activity);if(attempt==null)return null;
+        ConnectionAttempts.Code code=ConnectionAttempts.transferStalled(attempt)?ConnectionAttempts.Code.DATA_STALLED:reason(attempt);
+        Sheet sheet=new Sheet(activity,activity.getString(R.string.fail_title),moment(activity,attempt.get("started_at_ms").getAsLong()));
+        android.widget.LinearLayout lines=sheet.rows();String mode=attempt.get("mode").getAsString();
+        String gateway=attempt.get("gateway").getAsString();if(!"UNKNOWN".equals(gateway))sheet.line(lines,R.string.pick_server,activity.getString(GatewayPicker.label(gateway)));
+        sheet.line(lines,R.string.pick_method,"auto".equals(mode)?activity.getString(R.string.method_auto):TransportPresentation.label(mode));
+        if(code!=ConnectionAttempts.Code.NONE){sheet.line(lines,R.string.fail_reason,activity.getString(message(code)));sheet.line(lines,R.string.fail_code,code.name());}
+        if(code!=ConnectionAttempts.Code.ACCESS_DENIED)sheet.button(R.string.fail_other,true,chooseMode);
+        sheet.button(R.string.diagnostics_send,false,()->Diagnostics.share(activity));sheet.button(R.string.fail_steps,false,steps);return sheet;
+    }
+    /** The time of a record; the day only when it was not today. */
+    static String moment(android.content.Context context,long at){
+        java.util.Date date=new java.util.Date(at);String time=android.text.format.DateFormat.getTimeFormat(context).format(date);
+        return android.text.format.DateUtils.isToday(at)?time:java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM,context.getResources().getConfiguration().getLocales().get(0)).format(date)+", "+time;
     }
     static android.app.AlertDialog show(Activity activity,Runnable chooseMode){
         JsonObject attempt=Diagnostics.latestAttempt(activity);

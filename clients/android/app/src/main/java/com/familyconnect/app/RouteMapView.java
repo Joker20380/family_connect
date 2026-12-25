@@ -15,7 +15,7 @@ import java.util.Arrays;
  * Nothing moves by itself: a turn, a wave around the server and the dashes of a connection follow a press and stop. At rest nothing is redrawn.
  */
 final class RouteMapView extends View {
-    private static final int NIGHT=0xff04100d,SKY=0xff0a1f19,FRAME=0xff3b685c,INK=0xffdcefe7,MUTED=0xff97b7ab,AMBER=0xfff0b05c,MINT=0xff84e6c8,CORAL=0xfff2917d,PLATE=0xff06150f;
+    private static final int NIGHT=TerminalUi.BACKGROUND,INK=TerminalUi.TEXT,AMBER=TerminalUi.AMBER,MINT=TerminalUi.MINT,CORAL=TerminalUi.CORAL,PLATE=0xff06150f;
     private static final int LINES=0xff5f9f8f,LAND=0xff78b9a8,SHORE=0xff7fc9ba;
     /** The ball of the drawing; every other size of the globe is given for this radius. */
     private static final float BALL=265;
@@ -33,7 +33,7 @@ final class RouteMapView extends View {
     private Shader card;
     private final ScaleGestureDetector pinch;private final GestureDetector gestures;
 
-    private boolean compact,motion=true;
+    private boolean compact,joined,motion=true;
     private RouteSign sign=RouteSign.OFF;private String name="";
     private double[] server=Globe.AMSTERDAM,phone;
     /** How a finger or an animation has turned the globe; null while it stands at the server. */
@@ -66,7 +66,8 @@ final class RouteMapView extends View {
     }
     /** The near view for the main screen: it does not turn, a press opens the route. */
     void compactPreview(){compact=true;describe();}
-    int compactHeight(int width){return Ui60Presentation.mapHeight(width,TerminalUi.dp(getContext(),6),145/360f);}
+    /** The menu follows at once: its upper line is also the lower line of this frame. */
+    void joined(boolean value){if(joined!=value){joined=value;invalidate();}}
 
     /** The approximate place that Android has given with the permission of the person. */
     void locate(android.location.Location location){
@@ -139,12 +140,12 @@ final class RouteMapView extends View {
     @Override protected void onDraw(Canvas c){
         int all=c.save();c.clipRect(0,0,getWidth(),getHeight());
         if(compact)drawNear(c);else drawGlobe(c);
-        c.restoreToCount(all);pen(FRAME,1,d);c.drawRect(d/2,d/2,getWidth()-d/2,getHeight()-d/2,pen);
+        c.restoreToCount(all);pen(TerminalUi.FRAME,1,d);c.drawRect(d/2,d/2,getWidth()-d/2,getHeight()+(joined?d:-d/2),pen);
     }
     private Paint pen(int color,float alpha,float width){pen.setColor(color);pen.setAlpha(Math.round(255*alpha));pen.setStrokeWidth(width);pen.setStrokeCap(Paint.Cap.BUTT);pen.setPathEffect(null);return pen;}
     private Paint fill(int color,float alpha){fill.setShader(null);fill.setColor(color);fill.setAlpha(Math.round(255*alpha));return fill;}
     private Paint fill(Shader shader){fill.setColor(0xffffffff);fill.setShader(shader);return fill;}
-    private int ink(){switch(sign){case CONNECTED:return MINT;case FAILED:case UNFINISHED:return CORAL;case OFFLINE:return MUTED;default:return AMBER;}}
+    private int ink(){return TerminalUi.ink(sign);}
 
     /* ---------- the whole globe ---------- */
 
@@ -257,7 +258,7 @@ final class RouteMapView extends View {
     /** The Earth without the route is drawn once: it changes only with the size of the screen and the place of the phone. */
     private void drawGround(){
         int w=Math.max(1,getWidth()),h=Math.max(1,getHeight());look();
-        ground=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(ground);c.drawColor(SKY);
+        ground=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(ground);c.drawColor(TerminalUi.SURFACE);
         polygon(near.horizon(180));
         c.drawPath(shape,fill(new LinearGradient(0,0,0,h,0xff061813,0xff04100c,Shader.TileMode.CLAMP)));c.drawPath(shape,pen(SHORE,.24f,d));
         Path lines=new Path();

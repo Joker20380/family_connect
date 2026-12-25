@@ -1,37 +1,97 @@
 package com.familyconnect.app;
 
+import android.animation.TimeAnimator;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.*;
 import android.graphics.drawable.*;
 import android.view.*;
 import android.widget.*;
 
-/** Terminal presentation; animation follows view visibility and real connection state. */
+/** The common look of all screens: colours, letters, thin frames, the top and the bottom of a screen, and the round button. */
 final class TerminalUi {
-    static final int BACKGROUND = 0xff071211, SURFACE = 0xff102321, FRAME = 0xff416861;
-    static final int SWITCH_ON = 0xffa8dfce, SWITCH_OFF = 0xffdbb674;
-    static final int TEXT = 0xffe2eee8, MUTED = 0xffa4bab2, MINT = 0xffa8dfce, AMBER = 0xffdbb674;
-    static final float STROKE_FINE=.5f, STROKE_DETAIL=.65f, STROKE_FRAME=1f;
-    static float stroke(Context context,float width){return Math.max(.5f,width*context.getResources().getDisplayMetrics().density);}
+    static final int BACKGROUND=0xff04100d,SURFACE=0xff0a1f19,FRAME=0xff3b685c,LINE=0xff1d3b33;
+    static final int TEXT=0xffdcefe7,MUTED=0xff97b7ab,MINT=0xff84e6c8,AMBER=0xfff0b05c,CORAL=0xfff2917d;
+    static final int SWITCH_ON=MINT,SWITCH_OFF=AMBER;
+    private static final int PRESS=0x4484e6c8,FAINT=0xff66867a;
+    static final float STROKE_FINE=.5f,STROKE_DETAIL=.65f,STROKE_FRAME=1f;
+    /** From this font size of the phone on, texts stand below each other instead of side by side. */
+    static final float LARGE=1.5f;
+    private static Typeface dots,solid;
 
-    static int dp(Context context, int value) { return Math.round(value * context.getResources().getDisplayMetrics().density); }
+    static float stroke(Context context,float width){return Math.max(.5f,width*context.getResources().getDisplayMetrics().density);}
+    static int dp(Context context,float value){return Math.round(value*context.getResources().getDisplayMetrics().density);}
+    static boolean large(Context context){return context.getResources().getConfiguration().fontScale>=LARGE;}
+    static boolean aside(Context context){return context.getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;}
 
     static String version(Context context) {
         try { return context.getPackageManager().getPackageInfo(context.getPackageName(),0).versionName; }
         catch (android.content.pm.PackageManager.NameNotFoundException impossible) { return ""; }
     }
-
-    /** Shared viewport with independently scrollable workspaces. */
-    static LinearLayout dashboard(Activity activity) {
-        activity.getWindow().setStatusBarColor(BACKGROUND);activity.getWindow().setNavigationBarColor(BACKGROUND);
-        activity.getWindow().getDecorView().setSystemUiVisibility(0);
-        LinearLayout root=new DashboardLayout(activity);root.setOrientation(LinearLayout.VERTICAL);root.setBackground(new Grid(activity));
-        int p=dp(activity,12);root.setPadding(p,dp(activity,8),p,dp(activity,8));
-        install(activity,root);return root;
+    /** Colour of a state. A sign and words always say the same: the colour alone never does. */
+    static int ink(RouteSign sign){
+        switch(sign){case CONNECTED:return MINT;case FAILED:case UNFINISHED:return CORAL;case OFFLINE:return MUTED;default:return AMBER;}
     }
 
+    /* ---------- letters ---------- */
+
+    /** Dotted letters: the name of a screen and the state of the VPN. */
+    static Typeface dots(Context context){if(dots==null)dots=context.getResources().getFont(R.font.fc_matrix);return dots;}
+    /** The same letters without gaps between the dots, for small sizes: the name of the app and the words in the round button. */
+    static Typeface solid(Context context){if(solid==null)solid=context.getResources().getFont(R.font.fc_matrix_solid);return solid;}
+    /** Pixels of a text. Small letters follow the font size of the phone in full. A title grows by the same step only, so that it does not push the rest off the screen. */
+    static float size(Context context,float size){
+        float scale=context.getResources().getConfiguration().fontScale;
+        return (Math.min(size,14)*scale+Math.max(0,size-14))*context.getResources().getDisplayMetrics().density;
+    }
+    static void textStyle(TextView view,float size,int color) {
+        view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size(view.getContext(),size));view.setTextColor(color);
+        view.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));view.setIncludeFontPadding(true);
+    }
+    /** A text without spare space around it. */
+    static TextView text(Context context,float size,int color){
+        TextView text=new TextView(context);textStyle(text,size,color);text.setIncludeFontPadding(false);return text;
+    }
+    static TextView dotted(Context context,float size,int color){
+        TextView text=new FitText(context);textStyle(text,size,color);text.setTypeface(dots(context));text.setAllCaps(true);text.setIncludeFontPadding(false);return text;
+    }
+    /** Its letters get smaller when the longest word is wider than the place: words are never cut in the middle. */
+    static final class FitText extends TextView {
+        private float wanted,longest;
+        FitText(Context context){super(context);}
+        private float widest(String[] parts,float size){
+            android.text.TextPaint paint=new android.text.TextPaint(getPaint());paint.setTextSize(size);float widest=0;
+            for(String part:parts)widest=Math.max(widest,paint.measureText(part));
+            return widest;
+        }
+        @Override protected void onMeasure(int width,int height){
+            if(wanted==0||Math.abs(getTextSize()-wanted)>.01f&&getTextSize()!=longest)wanted=getTextSize();
+            float room=MeasureSpec.getSize(width)-getPaddingLeft()-getPaddingRight(),size=wanted;
+            if(MeasureSpec.getMode(width)!=MeasureSpec.UNSPECIFIED&&room>0){
+                CharSequence shown=getTransformationMethod()==null?getText():getTransformationMethod().getTransformation(getText(),this);
+                String[] parts=getMaxLines()==1?new String[]{shown.toString()}:shown.toString().split("\\s+");float widest=widest(parts,wanted);
+                // The width does not follow the size exactly, so the result is measured again.
+                if(widest>room)for(size=(float)Math.floor(wanted*room/widest);size>1&&widest(parts,size)>room;)size--;
+            }
+            if(size!=getTextSize()){longest=size;setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size);}
+            super.onMeasure(width,height);
+        }
+    }
+
+    /* ---------- the screen ---------- */
+
+    /** The page of a screen, one thing below another. */
+    static LinearLayout dashboard(Activity activity) {
+        LinearLayout page=new LinearLayout(activity);page.setOrientation(LinearLayout.VERTICAL);show(activity,page);return page;
+    }
+    static ScreenLayout show(Activity activity,View page){
+        activity.getWindow().setStatusBarColor(BACKGROUND);activity.getWindow().setNavigationBarColor(BACKGROUND);
+        activity.getWindow().getDecorView().setSystemUiVisibility(0);
+        ScreenLayout root=new ScreenLayout(activity,page);install(activity,root);return root;
+    }
     static void install(Activity activity,View root){
         int left=root.getPaddingLeft(),top=root.getPaddingTop(),right=root.getPaddingRight(),bottom=root.getPaddingBottom();
         if(android.os.Build.VERSION.SDK_INT>=35)root.setOnApplyWindowInsetsListener((view,insets)->{
@@ -39,14 +99,12 @@ final class TerminalUi {
             View navigation=root.findViewWithTag("exit_navigation");if(navigation!=null&&activity instanceof ChatActivity)navigation.setVisibility(insets.isVisible(WindowInsets.Type.ime())?View.GONE:View.VISIBLE);
             root.setPadding(left+bars.left,top+bars.top,right+bars.right,bottom+bars.bottom);return insets;
         });
-        root.addOnLayoutChangeListener((view,newLeft,newTop,newRight,newBottom,oldLeft,oldTop,oldRight,oldBottom)->{
-            if(root instanceof ViewGroup){ViewGroup group=(ViewGroup)root;if(group.getChildCount()>0&&group.getChildAt(0) instanceof BrandHeader){View header=group.getChildAt(0);int available=root.getHeight()-root.getPaddingTop()-root.getPaddingBottom();boolean compact=available<dp(activity,420)||(activity.getResources().getConfiguration().fontScale>=1.3f&&available<dp(activity,560));int visibility=compact?View.GONE:View.VISIBLE;if(header.getVisibility()!=visibility)root.post(()->header.setVisibility(visibility));}}
-        });
         activity.setContentView(root);root.requestApplyInsets();enter(root);
     }
-
+    /** Neither the phone nor the settings of the app ask for a still screen. */
+    static boolean moves(Context context){return ValueAnimator.areAnimatorsEnabled()&&context.getSharedPreferences(FriendsActivity.class.getName(),Context.MODE_PRIVATE).getBoolean("motion",true);}
     static void enter(View view) {
-        if (!android.animation.ValueAnimator.areAnimatorsEnabled() || !view.getContext().getSharedPreferences(FriendsActivity.class.getName(),Context.MODE_PRIVATE).getBoolean("motion",true)) return;
+        if(!moves(view.getContext()))return;
         view.setAlpha(.72f);view.setTranslationY(dp(view.getContext(),3));
         view.animate().alpha(1).translationY(0).setDuration(140).start();
         view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener(){
@@ -55,152 +113,122 @@ final class TerminalUi {
         });
     }
 
-    /** Keep navigation reachable while the workspace adapts to actual viewport pixels. */
-    private static final class DashboardLayout extends LinearLayout {
-        private LinearLayout panel,body;
-        private Dial dial;
-        private View workspace,map;
-        private ScrollView scroll;
-        DashboardLayout(Context context){super(context);}
-        void compact(LinearLayout panel,Dial dial,View workspace,View map){
-            this.panel=panel;this.dial=dial;this.workspace=workspace;this.map=map;
-            View header=getChildAt(0),footer=getChildAt(getChildCount()-1);
-            removeAllViews();addView(header);
-            body=new LinearLayout(getContext());body.setOrientation(VERTICAL);body.setTag("ui60_body");
-            panel.setTag("home_connection");dial.setTag("ui60_dial");workspace.setTag("home_workspace");map.setTag("home_map");
-            body.addView(panel,new LayoutParams(-1,-2));
-            LayoutParams network=new LayoutParams(-1,LiveNetworkPanel.minimumHeight(getContext()));network.topMargin=dp(getContext(),8);body.addView(workspace,network);
-            LayoutParams preview=new LayoutParams(-1,0);preview.topMargin=dp(getContext(),8);body.addView(map,preview);
-            scroll=new ScrollView(getContext());scroll.setFillViewport(false);scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
-            addView(scroll,new LayoutParams(-1,0,1));addView(footer);
+    /** A page and the four sections of the app: below it or, on a phone that lies on its side, at its left. */
+    static final class ScreenLayout extends ViewGroup {
+        private final View page;private final boolean aside;
+        private View menu;
+        ScreenLayout(Context context,View page){
+            super(context);this.page=page;aside=aside(context);setBackgroundColor(BACKGROUND);
+            setPadding(dp(context,12),dp(context,8),dp(context,12),dp(context,4));addView(page);
         }
+        void menu(View view){if(menu!=null)removeView(menu);menu=view;addView(menu);}
         @Override protected void onMeasure(int widthSpec,int heightSpec){
-            if(dial==null){super.onMeasure(widthSpec,heightSpec);return;}
-            int width=MeasureSpec.getSize(widthSpec)-getPaddingLeft()-getPaddingRight();
-            LiveNetworkPanel network=(LiveNetworkPanel)((ViewGroup)workspace).getChildAt(0);
-            LayoutParams networkParams=(LayoutParams)workspace.getLayoutParams();networkParams.height=network.requiredHeight(width,0);
-            LayoutParams dialParams=(LayoutParams)dial.getLayoutParams();dialParams.weight=0;dialParams.height=Ui60Presentation.dialHeight(width-panel.getPaddingLeft()-panel.getPaddingRight(),MeasureSpec.getSize(heightSpec),dp(getContext(),120));
-            LayoutParams mapParams=(LayoutParams)map.getLayoutParams();mapParams.height=0;map.setVisibility(GONE);
-            panel.forceLayout();dial.forceLayout();body.forceLayout();scroll.forceLayout();
-            super.onMeasure(widthSpec,heightSpec);
-            int free=scroll.getMeasuredHeight()-panel.getMeasuredHeight()-workspace.getMeasuredHeight()-dp(getContext(),16);
-            int preview=((RouteMapView)map).compactHeight(width),deficit=Math.max(0,preview-free);
-            int compactNetwork=network.requiredHeight(width,deficit);
-            deficit=Math.max(0,deficit-(networkParams.height-compactNetwork));networkParams.height=compactNetwork;
-            dialParams.height=Ui60Presentation.compactDialHeight(dialParams.height,dp(getContext(),120),deficit);
-            mapParams.height=preview;map.setVisibility(VISIBLE);
-            panel.forceLayout();dial.forceLayout();workspace.forceLayout();body.forceLayout();scroll.forceLayout();super.onMeasure(widthSpec,heightSpec);
-        }
-    }
-    static void compactDashboardDial(LinearLayout root,LinearLayout panel,Dial dial,View workspace,View map){((DashboardLayout)root).compact(panel,dial,workspace,map);}
-
-    static void dashboardHeader(LinearLayout root) {
-        root.addView(new BrandHeader(root.getContext()),new LinearLayout.LayoutParams(-1,dp(root.getContext(),72)));
-    }
-
-    private static final class BrandHeader extends View {
-        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-        private static final String NAME="Tact VPN";
-        private final Drawable mark;
-        BrandHeader(Context context){super(context);mark=context.getDrawable(R.drawable.ic_brand);setBackground(frame(context,BACKGROUND,FRAME));setContentDescription(NAME+" · Personal communications");}
-        @Override protected void onDraw(Canvas canvas){
-            float d=getResources().getDisplayMetrics().density,w=getWidth(),h=getHeight();
-            if(w<220*d){paint.setTypeface(Typeface.MONOSPACE);paint.setColor(TEXT);paint.setTextSize(18*getResources().getDisplayMetrics().scaledDensity);fit(w-8*d);canvas.drawText(NAME,(w-paint.measureText(NAME))/2,(h-paint.ascent()-paint.descent())/2,paint);return;}
-            if(h<60*d){
-                int size=dp(getContext(),30);mark.setBounds(dp(getContext(),12),(getHeight()-size)/2,dp(getContext(),12)+size,(getHeight()+size)/2);mark.draw(canvas);
-                paint.setTypeface(Typeface.MONOSPACE);paint.setColor(TEXT);paint.setTextSize(23*getResources().getDisplayMetrics().scaledDensity);
-                fit(w-66*d);canvas.drawText(NAME,54*d,(h-paint.ascent()-paint.descent())/2,paint);return;
+            int width=Math.max(0,MeasureSpec.getSize(widthSpec)-getPaddingLeft()-getPaddingRight()),height=Math.max(0,MeasureSpec.getSize(heightSpec)-getPaddingTop()-getPaddingBottom());
+            if(menu!=null&&menu.getVisibility()!=GONE){
+                if(aside){exact(menu,dp(getContext(),76),height);width=Math.max(0,width-dp(getContext(),88));}
+                else{menu.measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.AT_MOST));height-=menu.getMeasuredHeight();}
             }
-            int logo=dp(getContext(),46);int x=dp(getContext(),19),y=(getHeight()-logo)/2;
-            mark.setBounds(x,y,x+logo,y+logo);mark.draw(canvas);
-            paint.setColor(AMBER);for(int i=0;i<3;i++)canvas.drawRect(7*d,h/2-10*d+i*7*d,11*d,h/2-6*d+i*7*d,paint);
-            float left=76*d,available=w-left-14*d;
-            paint.setTypeface(Typeface.create(Typeface.MONOSPACE,Typeface.NORMAL));paint.setTextSize(27*d);paint.setTextScaleX(1);
-            paint.setTextSize(26*d);paint.setColor(TEXT);fit(available);
-            canvas.drawText(NAME,left,h*.49f,paint);
-            paint.setTypeface(Typeface.MONOSPACE);paint.setTextScaleX(1);paint.setTextSize(9*d);paint.setColor(MINT);
-            String sub="PERSONAL COMMUNICATIONS";paint.setTextSize(Math.min(9*d,paint.getTextSize()*available/paint.measureText(sub)));
-            canvas.drawText(sub,left,h*.73f,paint);
-            float ruleWidth=paint.measureText(sub);paint.setStrokeWidth(stroke(getContext(),STROKE_FINE));paint.setColor(0x38438e79);
-            canvas.drawLine(left,h*.55f,left+ruleWidth,h*.55f,paint);canvas.drawLine(left,h*.81f,left+ruleWidth,h*.81f,paint);
+            exact(page,width,height);setMeasuredDimension(MeasureSpec.getSize(widthSpec),MeasureSpec.getSize(heightSpec));
         }
-        private void fit(float available){paint.setTextSize(Math.min(paint.getTextSize(),paint.getTextSize()*available/paint.measureText(NAME)));}
-    }
-
-    static TextView compactLabel(LinearLayout root,String value,int size,int color) {
-        TextView text=new TextView(root.getContext());textStyle(text,size,color);text.setIncludeFontPadding(false);text.setText(value);
-        text.setPadding(0,dp(root.getContext(),5),0,dp(root.getContext(),5));
-        root.addView(text,new LinearLayout.LayoutParams(-1,-2));return text;
-    }
-
-    static LinearLayout dashboardPanel(LinearLayout root,float weight) {
-        Context c=root.getContext();LinearLayout panel=new LinearLayout(c);panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(c,10),dp(c,6),dp(c,10),dp(c,10));panel.setBackground(frame(c,SURFACE,FRAME));
-        root.addView(panel,new LinearLayout.LayoutParams(-1,0,weight));return panel;
-    }
-
-    static Button dashboardButton(LinearLayout root,int title,Runnable action) {
-        Context c=root.getContext();Button button=new Button(c);textStyle(button,14,TEXT);button.setAllCaps(false);button.setText(title);
-        button.setMaxLines(2);button.setIncludeFontPadding(false);button.setMinHeight(0);button.setMinimumHeight(0);
-        button.setPadding(dp(c,10),0,dp(c,10),0);
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x4470f4c6),frame(c,SURFACE,FRAME),null));
-        button.setOnClickListener(v->action.run());LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(c,52));p.topMargin=dp(c,7);root.addView(button,p);return button;
-    }
-
-    static void navigation(LinearLayout root,Runnable status,Runnable chats,Runnable route,Runnable settings) { navigation(root,0,status,chats,route,settings); }
-    static void navigation(LinearLayout root,int selected,Runnable status,Runnable chats,Runnable route,Runnable settings) {
-        Context c=root.getContext();LinearLayout row=new LinearLayout(c);row.setTag("exit_navigation");
-        int[] names={R.string.dashboard_status,R.string.dashboard_chats,R.string.dashboard_route_short,R.string.dashboard_settings_short};
-        Runnable[] actions={status,chats,route,settings};
-        for(int i=0;i<4;i++) {
-            final Runnable action=actions[i];Button button=new Button(c);textStyle(button,10,i==selected?AMBER:MUTED);
-            button.setText(names[i]);button.setSelected(i==selected);button.setAllCaps(false);button.setMaxLines(2);button.setMinHeight(dp(c,58));button.setIncludeFontPadding(false);
-            button.setPadding(dp(c,2),dp(c,5),dp(c,2),dp(c,4));button.setMinWidth(0);button.setMinimumWidth(0);
-            button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x4470f4c6),frame(c,i==selected?SURFACE:BACKGROUND,i==selected?AMBER:FRAME),null));
-            Drawable icon=new NavIcon(c,i,i==selected?AMBER:MINT);icon.setBounds(0,0,dp(c,21),dp(c,21));button.setCompoundDrawables(null,icon,null,null);
-            button.setOnClickListener(v->action.run());row.addView(button,new LinearLayout.LayoutParams(0,-1,1));
+        @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom){
+            int x=getPaddingLeft(),y=getPaddingTop();
+            if(menu!=null&&menu.getVisibility()!=GONE){
+                int at=aside?y:y+page.getMeasuredHeight();menu.layout(x,at,x+menu.getMeasuredWidth(),at+menu.getMeasuredHeight());
+                if(aside)x+=dp(getContext(),88);
+            }
+            page.layout(x,y,x+page.getMeasuredWidth(),y+page.getMeasuredHeight());
+            // A low window keeps its place for the content: with a keyboard, on a side of a phone or in very large letters the fixed top goes away.
+            View header=page instanceof LinearLayout&&((LinearLayout)page).getChildCount()>1?((LinearLayout)page).getChildAt(0):null;
+            if(header==null||!"screen_header".equals(header.getTag()))return;
+            int room=bottom-top-getPaddingTop()-getPaddingBottom(),shown=room<dp(getContext(),420)||getResources().getConfiguration().fontScale>=1.3f&&room<dp(getContext(),560)?GONE:VISIBLE;
+            if(header.getVisibility()!=shown)post(()->header.setVisibility(shown));
         }
-        root.addView(row,new LinearLayout.LayoutParams(-1,-2));
+    }
+    static void exact(View view,int width,int height){view.measure(View.MeasureSpec.makeMeasureSpec(Math.max(0,width),View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(Math.max(0,height),View.MeasureSpec.EXACTLY));}
+
+    /* ---------- the top of a screen ---------- */
+
+    private static LinearLayout top(Context context){
+        LinearLayout header=new LinearLayout(context);header.setGravity(Gravity.CENTER_VERTICAL);header.setMinimumHeight(dp(context,52));
+        header.setPadding(dp(context,9),0,dp(context,12),0);header.setBackground(frame(context,BACKGROUND,FRAME));header.setTag("screen_header");return header;
+    }
+    /** Three amber marks. */
+    static View marks(Context context,int width,int height,float mark){
+        View marks=new View(context){
+            private final Paint paint=new Paint();
+            @Override protected void onDraw(Canvas canvas){paint.setColor(0xffffaf43);float d=getResources().getDisplayMetrics().density;for(float y=0;y<getHeight();y+=mark*1.7f*d)canvas.drawRect(0,y,getWidth(),y+mark*d,paint);}
+        };
+        marks.setLayoutParams(new LinearLayout.LayoutParams(dp(context,width),dp(context,height)));return marks;
+    }
+    static void brand(LinearLayout header,int logo,int size){
+        Context context=header.getContext();ImageView mark=new ImageView(context);mark.setImageResource(R.drawable.ic_brand);
+        LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(dp(context,logo),dp(context,logo));place.leftMargin=place.rightMargin=dp(context,10);header.addView(mark,place);
+        TextView name=new TextView(context);name.setText("Tact VPN");name.setTypeface(solid(context));name.setTextColor(TEXT);name.setIncludeFontPadding(false);name.setSingleLine(true);
+        name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,dp(context,size));header.addView(name);
+    }
+    /** The top of a screen with the logo and the name of the app. */
+    static void dashboardHeader(LinearLayout page) {
+        Context context=page.getContext();LinearLayout header=top(context);header.addView(marks(context,4,18,4));brand(header,28,18);page.addView(header,new LinearLayout.LayoutParams(-1,-2));
+    }
+    /** The top of a screen with its name in dotted letters. */
+    static LinearLayout titleHeader(LinearLayout page,int title){
+        Context context=page.getContext();LinearLayout header=top(context);header.addView(marks(context,4,18,4));
+        TextView name=dotted(context,22,TEXT);name.setMaxLines(1);name.setText(title);if(android.os.Build.VERSION.SDK_INT>=28)name.setAccessibilityHeading(true);
+        LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(0,-2,1);place.leftMargin=dp(context,10);header.addView(name,place);
+        page.addView(header,new LinearLayout.LayoutParams(-1,-2));return header;
     }
 
-    static void actionStyle(Button button) {
-        Context c=button.getContext();textStyle(button,14,MINT);button.setAllCaps(false);button.setMinHeight(dp(c,48));
-        button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{MUTED,MINT}));
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x4470f4c6),frame(c,SURFACE,FRAME),null));
-        button.setPadding(dp(c,12),dp(c,6),dp(c,12),dp(c,6));
-    }
+    /* ---------- the bottom of a screen ---------- */
 
-    static void dialog(Activity activity,int title,View content) {
-        TextView heading=new TextView(activity);textStyle(heading,19,AMBER);heading.setText(title);
-        int p=dp(activity,18);heading.setPadding(p,p,p,dp(activity,10));
-        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(activity)
-            .setCustomTitle(heading).setView(content).setPositiveButton(android.R.string.ok,null).create();
-        dialog.show();dialog.getWindow().setBackgroundDrawable(frame(activity,BACKGROUND,FRAME));
-        textStyle(dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE),14,AMBER);
-    }
-
-    private static final class NavIcon extends Drawable {
-        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path path=new Path();private final int kind,color;
-        NavIcon(Context c,int kind,int color){this.kind=kind;this.color=color;}
-        @Override public void draw(Canvas c){
-            c.save();Rect b=getBounds();c.translate(b.left,b.top);c.scale(b.width()/24f,b.height()/24f);
-            paint.setColor(color);paint.setStrokeWidth(1.3f);paint.setStyle(Paint.Style.STROKE);
-            if(kind==0){path.reset();path.moveTo(1,13);path.lineTo(6,13);path.lineTo(9,4);path.lineTo(13,21);path.lineTo(16,10);path.lineTo(19,13);path.lineTo(23,13);c.drawPath(path,paint);}
-            else if(kind==1){c.drawRoundRect(2,3,22,18,2,2,paint);c.drawLine(6,18,6,23,paint);c.drawLine(6,23,12,18,paint);}
-            else if(kind==2){c.drawCircle(12,4,3,paint);c.drawCircle(4,20,3,paint);c.drawCircle(20,20,3,paint);c.drawLine(12,7,4,17,paint);c.drawLine(12,7,20,17,paint);}
-            else {c.drawCircle(12,12,6,paint);c.drawCircle(12,12,2,paint);for(int i=0;i<8;i++){c.save();c.rotate(i*45,12,12);c.drawLine(12,2,12,6,paint);c.restore();}}
-            c.restore();
+    /** The four sections of the app, a frame for each. The letters are of one size and always fit. */
+    private static final class Sections extends LinearLayout {
+        private final Paint paint=new Paint();private final int selected;
+        Sections(Context context,int selected,Runnable... actions){
+            super(context);this.selected=selected;setTag("exit_navigation");setWillNotDraw(false);setOrientation(aside(context)?VERTICAL:HORIZONTAL);setBackgroundColor(BACKGROUND);
+            int[] names={R.string.dashboard_status,R.string.dashboard_chats,R.string.dashboard_route_short,R.string.dashboard_settings_short};
+            int[] icons={R.drawable.ic_menu_home,R.drawable.ic_menu_chats,R.drawable.ic_menu_route,R.drawable.ic_menu_settings};
+            for(int index=0;index<4;index++){
+                Button button=new Button(context);textStyle(button,10.5f,index==selected?AMBER:MUTED);button.setText(names[index]);button.setSelected(index==selected);button.setAllCaps(false);
+                button.setMaxLines(1);button.setMinWidth(0);button.setMinimumWidth(0);button.setMinHeight(0);button.setMinimumHeight(dp(context,56));button.setIncludeFontPadding(false);button.setStateListAnimator(null);
+                Drawable icon=context.getDrawable(icons[index]);icon.setTint(index==selected?AMBER:0xff8fcfbd);button.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);button.setCompoundDrawablePadding(dp(context,4));
+                button.setBackground(ripple(index==selected?new ColorDrawable(SURFACE):null));button.setPadding(dp(context,2),dp(context,9),dp(context,2),dp(context,6));
+                Runnable action=actions[index];button.setOnClickListener(view->action.run());
+                addView(button,getOrientation()==VERTICAL?new LayoutParams(-1,0,1):new LayoutParams(0,-2,1));
+            }
         }
-        @Override public void setAlpha(int alpha){} @Override public void setColorFilter(ColorFilter filter){} @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+        @Override protected void onMeasure(int width,int height){
+            Context context=getContext();float d=getResources().getDisplayMetrics().density,wanted=Math.min(15.5f*d,size(context,10.5f)),widest=1;
+            android.text.TextPaint letters=new android.text.TextPaint(((Button)getChildAt(0)).getPaint());letters.setTextSize(wanted);
+            for(int index=0;index<4;index++)widest=Math.max(widest,letters.measureText(((Button)getChildAt(index)).getText().toString()));
+            float room=(getOrientation()==VERTICAL?1:.25f)*MeasureSpec.getSize(width)-6*d,size=widest>room?wanted*room/widest:wanted;
+            for(int index=0;index<4;index++){Button button=(Button)getChildAt(index);if(Math.abs(button.getTextSize()-size)>.01f)button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size);}
+            super.onMeasure(width,height);
+            // In a high cell the sign and the word stay together in its middle.
+            if(getOrientation()==VERTICAL)for(int index=0;index<4;index++){
+                Button button=(Button)getChildAt(index);int words=button.getLineHeight()+button.getCompoundDrawablePadding()+button.getCompoundDrawables()[1].getIntrinsicHeight(),free=Math.max(0,(button.getMeasuredHeight()-words)/2);
+                if(button.getPaddingTop()!=free){button.setPadding(button.getPaddingLeft(),free,button.getPaddingRight(),free);exact(button,button.getMeasuredWidth(),button.getMeasuredHeight());}
+            }
+        }
+        @Override protected void dispatchDraw(Canvas canvas){
+            super.dispatchDraw(canvas);float d=stroke(getContext(),STROKE_FRAME);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(d);
+            for(int turn=0;turn<2;turn++)for(int index=0;index<4;index++){
+                if((index==selected)!=(turn==1))continue;
+                View cell=getChildAt(index);boolean first=index==0,column=getOrientation()==VERTICAL;paint.setColor(turn==1?AMBER:FRAME);
+                canvas.drawRect(cell.getLeft()-(first||column?0:d)+d/2,cell.getTop()-(first||!column?0:d)+d/2,cell.getRight()-d/2,cell.getBottom()-d/2,paint);
+            }
+        }
     }
-
+    static void tabs(View page,Activity activity,int selected){
+        ((ScreenLayout)page.getParent()).menu(new Sections(activity,selected,()->goTab(activity,0),()->goTab(activity,1),()->goTab(activity,2),()->goTab(activity,3)));
+    }
     static void goTab(Activity activity,int tab) {
         if(activity instanceof FriendsActivity){((FriendsActivity)activity).navigate(tab);return;}
         if(tab==1&&activity instanceof ChatActivity)return;
         android.content.Intent intent=new android.content.Intent(activity,tab==1?ChatActivity.class:FriendsActivity.class);
         intent.addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT|android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);intent.putExtra("tab",tab);activity.startActivity(intent);
     }
-    static void tabs(LinearLayout root,Activity activity,int selected){navigation(root,selected,()->goTab(activity,0),()->goTab(activity,1),()->goTab(activity,2),()->goTab(activity,3));}
+
+    /* ---------- parts of a page ---------- */
 
     static LinearLayout screen(Activity activity, String subtitle) {
         LinearLayout root=dashboard(activity);dashboardHeader(root);
@@ -213,69 +241,41 @@ final class TerminalUi {
         if(activity.getPackageName().endsWith(".friends"))tabs(root,activity,activity instanceof ChatActivity?1:3);
         return column;
     }
-
     static LinearLayout section(LinearLayout parent, String title) {
         Context context = parent.getContext();
         LinearLayout panel = new LinearLayout(context); panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 16));
+        panel.setPadding(dp(context, 14), dp(context, 10), dp(context, 14), dp(context, 14));
         panel.setBackground(frame(context, SURFACE, FRAME));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2); params.bottomMargin = dp(context, 12);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2); params.bottomMargin = dp(context, 8);
         parent.addView(panel, params);
-        if (title != null) {
-            TextView label = label(panel, title, 13, MINT);
-            label.setTypeface(Typeface.MONOSPACE);label.setGravity(Gravity.START); label.setLetterSpacing(.04f);
-        }
+        if (title != null) label(panel, title, 12, MUTED);
         return panel;
     }
-
-    static void textStyle(TextView view, int size, int color) {
-        view.setTextSize(size); view.setTextColor(color); view.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));
-        view.setIncludeFontPadding(true);
+    static TextView compactLabel(LinearLayout root,String value,float size,int color) {
+        TextView text=text(root.getContext(),size,color);text.setText(value);text.setPadding(0,dp(root.getContext(),5),0,dp(root.getContext(),5));
+        root.addView(text,new LinearLayout.LayoutParams(-1,-2));return text;
     }
-
-    static TextView label(LinearLayout parent, String text, int size, int color) {
+    static TextView label(LinearLayout parent, String text, float size, int color) {
         TextView view = new TextView(parent.getContext()); textStyle(view, size, color);
         view.setText(text); view.setGravity(Gravity.START); view.setLineSpacing(dp(view.getContext(), 3), 1);
         view.setPadding(0, dp(view.getContext(), 7), 0, dp(view.getContext(), 7));
         parent.addView(view, new LinearLayout.LayoutParams(-1, -2)); return view;
     }
-
+    /** A thin outline: its colour says what the button is for. */
+    static void outline(Button button,int ink,int fill){
+        Context context=button.getContext();textStyle(button,14,ink);button.setAllCaps(false);button.setLetterSpacing(.02f);button.setStateListAnimator(null);
+        button.setTextColor(new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{FAINT,ink}));
+        StateListDrawable frames=new StateListDrawable();frames.addState(new int[]{-android.R.attr.state_enabled},frame(context,Color.TRANSPARENT,LINE));frames.addState(new int[]{},frame(context,fill,ink==TEXT?FRAME:ink));
+        button.setBackground(ripple(frames));button.setMinHeight(dp(context,48));button.setMinimumHeight(dp(context,48));button.setPadding(dp(context,12),dp(context,8),dp(context,12),dp(context,8));
+    }
+    static void actionStyle(Button button) { outline(button,TEXT,Color.TRANSPARENT); }
     static Button button(LinearLayout parent, int resource, Runnable action) {
-        Button button = new Button(parent.getContext()); button.setText(resource); button.setAllCaps(false);
-        textStyle(button, 15, MINT); button.setLetterSpacing(.03f);
-        ColorStateList text = new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled}, new int[]{}}, new int[]{0xff66867a, MINT});
-        button.setTextColor(text);
-        StateListDrawable surfaces = new StateListDrawable();
-        surfaces.addState(new int[]{-android.R.attr.state_enabled}, frame(parent.getContext(), BACKGROUND, 0xff25483d));
-        surfaces.addState(new int[]{}, frame(parent.getContext(), 0xff102e24, MINT));
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x4470f4c6), surfaces, null));
-        button.setMinHeight(dp(parent.getContext(), 54));
-        button.setPadding(dp(parent.getContext(), 12), dp(parent.getContext(), 12), dp(parent.getContext(), 12), dp(parent.getContext(), 12));
+        Button button = new Button(parent.getContext()); button.setText(resource); actionStyle(button);
         button.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2); params.topMargin = dp(parent.getContext(), 10);
         parent.addView(button, params); return button;
     }
-
-    static final class InlineLabel extends TextView {
-        InlineLabel(Context context){super(context);setMaxLines(3);setHorizontallyScrolling(false);}
-        void label(CharSequence value){setText(value);setContentDescription(value);}
-    }
-    static void inlinePicker(Spinner spinner,String[] items){
-        Context c=spinner.getContext();
-        spinner.setAdapter(new ArrayAdapter<String>(c,android.R.layout.simple_spinner_dropdown_item,items){
-            @Override public View getView(int position,View recycled,ViewGroup parent){
-                InlineLabel text=new InlineLabel(c);
-                textStyle(text,12,MINT);text.label(items[position]+" ▾");
-                text.setEllipsize(android.text.TextUtils.TruncateAt.END);text.setMinHeight(Math.max(dp(c,48),(int)Math.ceil(text.getPaint().getFontMetrics().bottom-text.getPaint().getFontMetrics().top)));text.setPadding(0,0,0,0);text.setGravity(Gravity.CENTER_VERTICAL);text.setBackgroundColor(Color.TRANSPARENT);return text;
-            }
-            @Override public View getDropDownView(int position,View recycled,ViewGroup parent){
-                TextView text=(TextView)super.getDropDownView(position,recycled instanceof InlineLabel?null:recycled,parent);textStyle(text,14,TEXT);
-                text.setMinHeight(dp(c,48));text.setPadding(dp(c,12),dp(c,8),dp(c,12),dp(c,8));text.setGravity(Gravity.CENTER_VERTICAL);return text;
-            }
-        });
-        spinner.setBackgroundColor(Color.TRANSPARENT);spinner.setPadding(0,0,0,0);
-        spinner.setPopupBackgroundDrawable(frame(c,SURFACE,FRAME));
-    }
+    static Drawable ripple(Drawable content){return new RippleDrawable(ColorStateList.valueOf(PRESS),content,new ColorDrawable(Color.WHITE));}
 
     static void picker(Spinner spinner, String[] items) {
         Context context = spinner.getContext();
@@ -297,130 +297,106 @@ final class TerminalUi {
         spinner.setPopupBackgroundDrawable(frame(context, SURFACE, FRAME));
     }
 
+    /** A scale of thin marks. */
+    static void ticks(Canvas canvas,Paint paint,float width,float height,int count,int lit,int ink){
+        float step=width/count;paint.setStyle(Paint.Style.FILL);
+        for(int index=0;index<count;index++){paint.setColor(index<lit?ink:0xff2b5146);float x=Math.round(index*step);canvas.drawRect(x,0,x+Math.max(1,Math.round(step*.25f)),height,paint);}
+    }
     static Drawable frame(Context context, int fill, int stroke) { return new TerminalFrame(context,fill,stroke); }
-    static Drawable backdrop(Context context){return new Grid(context);}
+    static Drawable backdrop(Context context){return new ColorDrawable(BACKGROUND);}
 
     private static final class TerminalFrame extends Drawable {
-        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path border=new Path();
-        private final float d;private final int fill,stroke;
-        TerminalFrame(Context c,int fill,int stroke){d=c.getResources().getDisplayMetrics().density;this.fill=fill;this.stroke=stroke;}
-        @Override protected void onBoundsChange(Rect bounds){
-            float left=bounds.left+d/2,top=bounds.top+d/2,right=bounds.right-d/2,bottom=bounds.bottom-d/2;
-            border.reset();border.addRect(left,top,right,bottom,Path.Direction.CW);
-        }
+        private final Paint paint=new Paint();
+        private final float line;private final int fill,stroke;
+        TerminalFrame(Context context,int fill,int stroke){line=stroke(context,STROKE_FRAME);this.fill=fill;this.stroke=stroke;}
         @Override public void draw(Canvas canvas){
-            Rect b=getBounds();canvas.save();canvas.clipPath(border);paint.setStyle(Paint.Style.FILL);paint.setColor(fill);canvas.drawRect(b,paint);
-            canvas.restore();paint.setStyle(Paint.Style.STROKE);paint.setColor(stroke);paint.setStrokeWidth(Math.max(.5f,STROKE_FRAME*d));canvas.drawPath(border,paint);
-
+            Rect bounds=getBounds();paint.setStyle(Paint.Style.FILL);paint.setColor(fill);if(Color.alpha(fill)>0)canvas.drawRect(bounds,paint);
+            paint.setStyle(Paint.Style.STROKE);paint.setColor(stroke);paint.setStrokeWidth(line);canvas.drawRect(bounds.left+line/2,bounds.top+line/2,bounds.right-line/2,bounds.bottom-line/2,paint);
         }
-        @Override public void setAlpha(int alpha){paint.setAlpha(alpha);invalidateSelf();}
-        @Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);invalidateSelf();}
+        @Override public void setAlpha(int alpha){}
+        @Override public void setColorFilter(ColorFilter filter){}
         @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
     }
 
-    private static final class Grid extends Drawable {
-        private final Paint paint = new Paint(); private final int step;
-        Grid(Context context) { step = dp(context, 12); }
-        @Override public void draw(Canvas canvas) {
-            canvas.drawColor(BACKGROUND);
-        }
-        @Override public void setAlpha(int alpha) {}
-        @Override public void setColorFilter(ColorFilter filter) {}
-        @Override public int getOpacity() { return PixelFormat.OPAQUE; }
-    }
+    /* ---------- the round button ---------- */
 
+    /** Turns the VPN on and off. Its wheel moves only after a tap and stops by itself; at rest nothing is drawn again. */
     static final class Dial extends View {
-        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF oval=new RectF();
-        private android.animation.ValueAnimator sweep;
-        private float phase;
+        /** Seconds in which the arc comes to its new place; the colours are faster. */
+        private static final float TURN=1.4f,FADE=.6f;
+        private final WheelArt art;private final WheelMotion clock=new WheelMotion();private final TimeAnimator timer=new TimeAnimator();
+        private final boolean simple;
         private boolean motion=true;
-        private String state="off",health="";
-        Dial(Context context){super(context);setClickable(true);setFocusable(true);describe();}
-        @Override public CharSequence getAccessibilityClassName(){return Button.class.getName();}
-        private void describe(){setContentDescription(getContext().getString(Ui60Presentation.action(state)));}
-        void setMotion(boolean enabled){motion=enabled;animateState();invalidate();}
-        private void animateState(){
-            boolean run=motion&&android.animation.ValueAnimator.areAnimatorsEnabled()&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE&&isShown()&&hasWindowFocus()&&(state.equals("on")||Ui60Presentation.pending(state));
-            if(run&&sweep==null){sweep=android.animation.ValueAnimator.ofFloat(0,360);sweep.setDuration(9000);sweep.setRepeatCount(-1);sweep.setInterpolator(new android.view.animation.LinearInterpolator());sweep.addUpdateListener(a->{phase=(float)a.getAnimatedValue();invalidate();});sweep.start();}
-            else if(!run&&sweep!=null){sweep.cancel();sweep=null;phase=0;}
+        private String state="off",first="",second="";private HomeState look=HomeState.OFF;
+        /** What is drawn now and what it was when the state has changed. */
+        private int ink,glyph,oldInk,oldGlyph;private float light,arc,oldLight,oldArc,changed=TURN;
+        Dial(Context context){this(context,false);}
+        /** simple: the wheel of the view with one button; its middle circle is larger. */
+        Dial(Context context,boolean simple){
+            super(context);this.simple=simple;art=new WheelArt(simple,solid(context));setClickable(true);setFocusable(true);
+            setDefaultFocusHighlightEnabled(false);
+            timer.setTimeListener((animator,total,step)->{clock.advance(step/1000f);changed=Math.min(TURN,changed+step/1000f);blend();if(!clock.moving()&&changed>=TURN)timer.cancel();});
+            describe();changed=TURN;blend();
         }
-        @Override protected void onAttachedToWindow(){super.onAttachedToWindow();animateState();}
-        @Override protected void onDetachedFromWindow(){if(sweep!=null){sweep.cancel();sweep=null;}super.onDetachedFromWindow();}
-        @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);animateState();}
-        @Override protected void onVisibilityChanged(View view,int visibility){super.onVisibilityChanged(view,visibility);animateState();}
-        @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);animateState();}
+        @Override public CharSequence getAccessibilityClassName(){return Button.class.getName();}
+        private void describe(){
+            java.util.Locale locale=getResources().getConfiguration().getLocales().get(0);
+            first=(simple?getContext().getString(look.easyAct):getContext().getString(look.word)).toUpperCase(locale);
+            // The words «get access» take two lines in both views.
+            second=(simple?look==HomeState.CLOSED?getContext().getString(R.string.wheel_access):"":getContext().getString(look.act)).toUpperCase(locale);
+            // Without access the button does not connect, and TalkBack says so.
+            setContentDescription(look==HomeState.CLOSED?getContext().getString(R.string.friends_activate):getContext().getString(Ui60Presentation.action(state)));
+            if(android.os.Build.VERSION.SDK_INT>=30)setStateDescription(getContext().getString(simple?look.easyTitle:look.title));
+        }
+        void setMotion(boolean enabled){motion=enabled;if(!motion)settle();}
+        void update(String state,String health){show(state,HomeState.of(state,health,false,true,true,false));}
+        void show(String state,HomeState next){
+            if(this.state.equals(state)&&look==next)return;
+            if(next.busy()&&!look.busy())clock.connecting();else if(next==HomeState.CONNECTED)clock.ready();
+            oldInk=ink;oldGlyph=glyph;oldLight=light;oldArc=arc;changed=0;this.state=state;look=next;describe();run();
+        }
+        /** A tap has started something: three full swings of the balance. */
+        void wind(){clock.tap();run();}
+        private void run(){
+            if(!motion||!isAttachedToWindow()||getWindowVisibility()!=VISIBLE||!isShown()||!ValueAnimator.areAnimatorsEnabled())settle();
+            else if(!timer.isStarted())timer.start();
+        }
+        /** Everything stands where it was going. */
+        private void settle(){timer.cancel();clock.end();changed=TURN;blend();}
+        private static int inkOf(HomeState look,boolean simple){
+            if(!simple)return ink(look.route);
+            switch(look.route){case CONNECTED:return 0xff7dffd8;case FAILED:case UNFINISHED:return 0xffffa694;case OFFLINE:return 0xffcfe6dc;default:return 0xffffbe5c;}
+        }
+        /** Colour of the words of the state in the simple view. */
+        static int bright(HomeState look){return inkOf(look,true);}
+        private static int glyphOf(HomeState look){
+            switch(look.route){case CONNECTED:return 0xffa6f8de;case FAILED:case UNFINISHED:return 0xffffae9d;case OFFLINE:return 0xffdcebe4;default:return 0xffffc671;}
+        }
+        private void blend(){
+            float colour=Math.min(1,changed/FADE),part=changed/TURN,smooth=part*part*(3-2*part);
+            ink=mix(oldInk,inkOf(look,simple),colour);glyph=mix(oldGlyph,simple?inkOf(look,true):glyphOf(look),colour);
+            light=oldLight+((look==HomeState.CONNECTED||look==HomeState.SILENT?.9f:look.busy()?.16f:.27f)-oldLight)*colour;arc=oldArc+((look.on()?266:look.busy()?120:0)-oldArc)*smooth;invalidate();
+        }
+        private static int mix(int from,int to,float part){
+            if(part>=1)return to;
+            return Color.rgb(Math.round(Color.red(from)+(Color.red(to)-Color.red(from))*part),Math.round(Color.green(from)+(Color.green(to)-Color.green(from))*part),Math.round(Color.blue(from)+(Color.blue(to)-Color.blue(from))*part));
+        }
+        boolean moving(){return timer.isStarted();}
+        @Override protected void onDetachedFromWindow(){settle();super.onDetachedFromWindow();}
+        @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);if(visibility!=VISIBLE)settle();}
+        @Override protected void onVisibilityChanged(View view,int visibility){super.onVisibilityChanged(view,visibility);if(timer.isStarted()&&!isShown())settle();}
         @Override protected void drawableStateChanged(){super.drawableStateChanged();invalidate();}
         @android.annotation.SuppressLint("ClickableViewAccessibility") // View dispatches native click/accessibility actions.
         @Override public boolean onTouchEvent(MotionEvent event){
-            if(!"home_action".equals(getTag())&&event.getActionMasked()==MotionEvent.ACTION_DOWN&&Math.hypot(event.getX()-getWidth()/2f,event.getY()-getHeight()/2f)>Math.min(getWidth(),getHeight())*.47f)return false;
+            if(event.getActionMasked()==MotionEvent.ACTION_DOWN&&Math.hypot(event.getX()-getWidth()/2f,event.getY()-getHeight()/2f)>Math.min(getWidth(),getHeight())*.47f)return false;
             return super.onTouchEvent(event);
         }
-        @Override public boolean performClick(){return super.performClick();}
-        void update(String state,String health){
-            if(this.state.equals(state)&&this.health.equals(health))return;
-            this.state=state;this.health=health;describe();animateState();invalidate();
-        }
-        private void ring(Canvas c,float x,float y,float r,float width,int color,int alpha){
-            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(width);paint.setColor(color);paint.setAlpha(alpha);c.drawCircle(x,y,r,paint);
-        }
-        private void arc(Canvas c,float x,float y,float r,float from,float span,float width,int color,int alpha){
-            oval.set(x-r,y-r,x+r,y+r);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(width);paint.setColor(color);paint.setAlpha(alpha);c.drawArc(oval,from,span,false,paint);
-        }
+        @Override public boolean performClick(){wind();return super.performClick();}
         @Override protected void onDraw(Canvas canvas){
-            super.onDraw(canvas);
-            boolean home="home_action".equals(getTag());
-            float captionSpace=home?17*getResources().getDisplayMetrics().scaledDensity+dp(getContext(),4):0;
-            float x=getWidth()/2f,y=(getHeight()-captionSpace)/2f,r=Math.min(getWidth(),getHeight()-captionSpace)*.385f,d=getResources().getDisplayMetrics().density;
-            if(r<4)return;
-            boolean off=state.equals("off"),ready=state.equals("on")&&health.equals("ok");
-            int accent=ready?SWITCH_ON:SWITCH_OFF;
-            paint.setStyle(Paint.Style.FILL);paint.setShader(new RadialGradient(x,y,r*1.23f,new int[]{(accent&0x00ffffff)|(isPressed()?0x30000000:0x12000000),accent&0x00ffffff},null,Shader.TileMode.CLAMP));canvas.drawCircle(x,y,r*1.23f,paint);paint.setShader(null);
-            ring(canvas,x,y,r*1.18f,.6f*d,accent,85);
-            ring(canvas,x,y,r*1.08f,.5f*d,accent,110);
-            ring(canvas,x,y,r*.72f,.65f*d,accent,170);
-            ring(canvas,x,y,r*.67f,.4f*d,accent,55);
-            paint.setStrokeCap(Paint.Cap.BUTT);
-            // Fine inner ticks and crosshairs echo the reference, not a progress scale.
-            for(int i=0;i<120;i++){
-                canvas.save();canvas.rotate(i*3,x,y);paint.setColor(accent);paint.setAlpha(i%5==0?175:85);paint.setStrokeWidth(.6f*d);
-                canvas.drawLine(x,y-r*.78f,x,y-r*(i%5==0?.86f:.825f),paint);canvas.restore();
-            }
-            for(int i=0;i<4;i++){
-                canvas.save();canvas.rotate(i*90,x,y);paint.setColor(accent);paint.setAlpha(160);paint.setStrokeWidth(.6f*d);
-                canvas.drawLine(x-r*1.25f,y,x-r*1.02f,y,paint);canvas.drawLine(x-r*.76f,y,x-r*.64f,y,paint);canvas.restore();
-            }
-            for(int i=0;i<64;i++){
-                float start=-90+i*5.625f;
-                boolean lit=ready||(!off&&((i-(int)(phase/5.625f)+64)%64)<19);
-                int color=accent;
-                int alpha=lit?230:off?65:40;
-                if(lit)arc(canvas,x,y,r,start,4.3f,r*.15f,color,20);
-                arc(canvas,x,y,r,start,4.3f,r*.105f,color,alpha);
-            }
-            // Sparse markers move slowly while connected/negotiating; no invented %.
-            for(int i=0;i<3;i++){
-                float angle=phase+i*119+14;
-                arc(canvas,x,y,r*1.18f,angle,1.8f,2*d,accent,off?100:240);
-            }
-            arc(canvas,x,y,r*.72f,-90-phase*.4f,94,.85f*d,accent,160);
-            if(isPressed()||isFocused())ring(canvas,x,y,r*1.11f,1.4f*d,accent,240);
-            // Lock icon: the closed state is only shown for verified Internet health.
-            float lockY=y-r*.30f,lockW=r*.19f;
-            paint.setColor(accent);paint.setAlpha(isEnabled()?255:100);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(d,r*.026f));
-            oval.set(x-lockW*.63f,lockY-lockW*1.15f,x+lockW*.63f,lockY+lockW*.2f);
-            canvas.drawArc(oval,180,180,false,paint);
-            // The open shackle stays attached on the right; only the left leg lifts.
-            canvas.drawLine(x+lockW*.63f,lockY-lockW*.475f,x+lockW*.63f,lockY+lockW*.08f,paint);
-            canvas.drawLine(x-lockW*.63f,lockY-lockW*.475f,x-lockW*.63f,ready?lockY+lockW*.08f:lockY-lockW*.25f,paint);
-            paint.setStyle(Paint.Style.FILL);canvas.drawRoundRect(x-lockW,lockY,x+lockW,lockY+lockW*1.15f,r*.025f,r*.025f,paint);
-            paint.setColor(BACKGROUND);canvas.drawCircle(x,lockY+lockW*.43f,r*.033f,paint);canvas.drawRect(x-r*.016f,lockY+lockW*.43f,x+r*.016f,lockY+lockW*.84f,paint);
-            paint.setStyle(Paint.Style.FILL);paint.setTypeface(Typeface.create(Typeface.MONOSPACE,Typeface.BOLD));paint.setTextAlign(Paint.Align.CENTER);paint.setColor(accent);paint.setAlpha(isEnabled()?255:110);
-            paint.setTextSize(Math.min(30*d,r*.29f));canvas.drawText(off?"OFF":ready?"ON":"…",x,y+r*.20f,paint);
-            String label=getContentDescription().toString().toUpperCase(java.util.Locale.ROOT);
-            paint.setTypeface(Typeface.MONOSPACE);paint.setTextSize(home?14*getResources().getDisplayMetrics().scaledDensity:Math.min(11*d,r*.115f));
-            if(!home)paint.setTextSize(Math.min(paint.getTextSize(),paint.getTextSize()*r*1.13f/Math.max(1,paint.measureText(label))));paint.setColor(accent);
-            canvas.drawText(label,x,home?getHeight()-dp(getContext(),2)-paint.descent():y+r*.39f,paint);paint.setAlpha(255);
+            float d=getResources().getDisplayMetrics().density;art.size(Math.min(getWidth(),getHeight())/d,large(getContext()));
+            canvas.save();canvas.translate(getWidth()/2f,getHeight()/2f);canvas.scale(d,d);
+            art.draw(canvas,clock,ink,light,arc,look.busy(),look==HomeState.OFFLINE,look==HomeState.CONNECTED,isPressed()||isFocused());
+            art.words(canvas,look.sign,first,second,look==HomeState.CLOSED,glyph,1);canvas.restore();
         }
     }
 }

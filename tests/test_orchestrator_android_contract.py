@@ -255,10 +255,18 @@ def test_failed_route_selection_is_available_but_reconnect_waits_for_cleanup():
     assert 'transports.setEnabled(Ui60Presentation.canSelectRoute(value,busy))' in render
     assert 'Ui60Presentation.canReconnect(value,busy,reconnect)' in render
     assert 'reconnect=false;toggle()' in render
-    for picker in ('countries', 'transports'):
+    for picker, choose in (('countries', 'chooseServer'), ('transports', 'chooseTransport')):
         listener = activity.split(picker + '.setOnItemSelectedListener(', 1)[1].split('});', 1)[0]
-        assert '!ConnectionService.status.equals("off")' in listener
-        assert 'reconnect=true;disconnect()' in listener
+        assert 'if(parent.isShown())' + choose + '((String)parent.getItemAtPosition(position))' in listener
+        choice = activity.split('private void ' + choose + '(String next){', 1)[1].split('\n    }', 1)[0]
+        assert '!ConnectionService.status.equals("off")' in choice
+        assert 'reconnect=true;disconnect()' in choice
+    # The lists open as windows of the app, which stay open while the VPN works on: the same rule holds for a tap in them.
+    assert 'private void pickServer(String next){if(Ui60Presentation.canSelectRoute(ConnectionService.status,busy))chooseServer(next);}' in activity
+    methods = activity.split('private void openMethods(boolean connect){', 1)[1].split('\n    }', 1)[0]
+    assert methods.index('if(!Ui60Presentation.canSelectRoute(ConnectionService.status,busy))return;') < methods.index('chooseTransport(method)')
+    assert 'if(connect&&"off".equals(ConnectionService.status))prepareConnect()' in methods
+    assert activity.count('chooseServer(') == 3 and activity.count('chooseTransport(') == 3
     toggle = activity.split('private void toggle(){', 1)[1].split('private void ', 1)[0]
     assert '!ConnectionService.status.equals("off")' in toggle
     assert 'reconnect=false;disconnect();return;' in toggle
@@ -268,11 +276,23 @@ def test_failed_route_selection_is_available_but_reconnect_waits_for_cleanup():
 
 def test_failed_connection_controls_match_disconnect_action_without_pending_animation():
     activity = source('FriendsActivity')
-    assert 'text(connect,getString(Ui60Presentation.action(value)))' in activity
-    assert 'connect.setPending(Ui60Presentation.pending(value))' in activity
+    states = source('HomeState')
+    # A failed connection that is still there is closed by a press, and only one that has left nothing behind is tried again.
+    assert 'text(connect,getString(home==HomeState.FAILED?R.string.route_again:home==HomeState.OFFLINE?R.string.network_settings:home.open()?Ui60Presentation.action(value):R.string.friends_activate))' in activity
+    assert 'case "failed":return STUCK;' in states
+    for state in ('STUCK', 'UNFINISHED'):
+        words = states.split('    ' + state + '(', 1)[1].split('),', 1)[0].split(',')
+        assert words.count('R.string.wheel_disconnect') == 2
+        assert not {'R.string.wheel_connect', 'R.string.wheel_again', 'R.string.wheel_cancel'} & set(words)
     dial = source('TerminalUi').split('static final class Dial', 1)[1]
     assert 'getString(Ui60Presentation.action(state))' in dial
-    assert '(state.equals("on")||Ui60Presentation.pending(state))' in dial
+    # The wheel is set going by a tap or by a start of the connection, never by a failure, and always comes to rest.
+    assert 'if(next.busy()&&!look.busy())clock.connecting();else if(next==HomeState.CONNECTED)clock.ready();' in dial
+    assert 'boolean busy(){return this==CONNECTING||this==RESTORING;}' in states
+    assert 'if(!clock.moving()&&changed>=TURN)timer.cancel();' in dial
+    assert 'boolean moving(){return time<stop*SWING;}' in source('WheelMotion')
+    for name in ('TerminalUi', 'WheelMotion', 'WheelArt', 'Wheel', 'HomeFull', 'HomeSimple', 'HomeHead', 'StateBlock', 'LoadTicks', 'LiveNetworkPanel', 'RoutePage', 'Sheet'):
+        assert 'setRepeatCount' not in source(name) and 'INFINITE' not in source(name), name
 
 
 def test_terminal_failure_keeps_controls_visible_and_history_accessible():
