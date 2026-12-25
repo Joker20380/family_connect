@@ -306,7 +306,6 @@ footer a { padding: 10px 0; }
 @media (max-width: 900px) {
   .bar nav, .wide { display: none; }
   .faq-head svg { display: none; }
-  .sheet { opacity: .7; }
   .privacy .sheet { opacity: .4; }
   h1 { font-size: 80px; }
   h2 { font-family: var(--dots); font-size: 40px; }
