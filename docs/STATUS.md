@@ -1,5 +1,32 @@
 # Текущее состояние / Current state
 
+**25 December 18:30 UTC — ANDROID-MESSENGER-IDLE-20261225: what the kept connection of the Android messenger sends at rest, measured on a local stand; no application code changed.**
+Step 5 of the owner's task on a faster MESH: three corrections of the messenger report. The report itself is kept
+outside the repository; its title in the text now names the core of the messenger, its section of checks carries the
+numbers of tests and of GitHub checks of each of the seven pull requests (94, 96, 97, 102, 104, 107, 108), and a new
+section answers the owner's question about the kept connection on Android. The measurement: the real Python of the
+Android application (`messenger/tests/android_peer.py`) kept its link to a local node for ten minutes with no message,
+through a relay with 40 ms each way; packets were counted on the loopback with their IP and TCP headers. With the node
+as it is deployed: 532 packets and 34,367 bytes in ten minutes, that is 201 KB an hour and 4.7 MB a day, 198 mailbox
+checks an hour. With the node that hints about new mail: 520 packets and 29,457 bytes, 173 KB an hour and 4.0 MB a day,
+30 checks an hour. 61 % and 67 % of the bytes are TCP keepalive probes, which RNS 1.5.1 sets on every TCP socket of an
+interface to go after five seconds of silence, from both ends; the longest silence between packets was 5.25 s, and the
+hinting node saves only 14 % of the traffic. Read in the code and not measured, because both go to the real server: the
+application also renews its registration every 80 seconds (two HTTPS requests; the lease of the node is 100 seconds) and
+fetches the notices feed every 30 seconds; both are older than the new core. **Battery is not measured: there is no
+phone here.** The report says why a mobile radio cannot rest with a packet every five seconds and gives the steps of a
+measurement on a phone. The limit of MESH, read in the code: on an ordinary network the connection goes straight to the
+node outside the VPN and takes no place; where the direct way is closed and the VPN works in MESH, it uses channels of
+at most 30 seconds inside the session of the VPN (one of its 4 service places and one of its 64 streams, no further
+place at the gateway); where the direct way is closed and the VPN does not work in MESH, the messenger opens a MESH
+session of its own, which takes one of the device places of the gateway (32 by default, `-devices`) and is not given up
+while background delivery runs, also after the direct way has opened again. New in the repository: the measurement tool
+`messenger/tests/idle_traffic.py`, run by hand with the right to open a raw socket; no test calls it. Not run: the tests
+of the repository, since no code of an application or of the core changed. Left to the owner: a measurement on a phone,
+the interval of the TCP probes (a change in the application and in the node program), how often the registration is
+renewed and the feed fetched in the background, whether a MESH session of the messenger that is not needed is given up.
+[Report](releases/2026-12-25-android-messenger-idle.ru.md).
+
 **25 December 17:50 UTC — MESH-UDP-20261225: UDP through MESH by a channel of datagrams; DESIGN only, no code.**
 Step 4 of the owner's task on a faster MESH: a document, as the task requires. Today a MESH session carries TCP and DNS
 only: `Allow` in `carrier/wholedevice/session.go` refuses every other UDP packet, the network stack of the device drops

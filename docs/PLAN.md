@@ -2,6 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID-MESSENGER-IDLE-20261225 — owner-requested; what the Android messenger costs at rest and the corrections of the messenger report; DOCUMENT and a measurement tool, no application code.**
+The messenger part of the owner's task on a faster MESH. Dependency: none, ANDROID-MESSENGER-VOICE-20261225 is in
+`main`. Gate of this step: the three corrections of the messenger report made; the traffic of the kept connection
+measured on the local stand for both formats of the node; the answer about the limit of MESH traced in the code: MET.
+Battery: NOT MEASURED, a phone is needed. Next, each by a decision of the owner: a measurement on a phone by the steps
+of the report; a longer interval of the TCP probes in the application and in the node program; a rarer renewal of the
+registration and of the notices feed in the background; giving up the messenger's own MESH session when it is not
+needed. Not covered by any check: a phone, a sleeping phone, the deployed node, a closed network. Rollback is one
+revert; nothing is installed or deployed. [Report](releases/2026-12-25-android-messenger-idle.ru.md).
+
 **MESH-UDP-20261225 — owner-requested; UDP through MESH by a channel of datagrams; DESIGN only, step 4 of 4 of the task on a faster MESH.**
 Dependency for the code: `packets` switched on after the owner's measurement of step 1 (MESH-UPLOAD-20261225) and the
 packet keys of step 3 (MESH-STREAMS-20261225). Gate of this step, a document that describes the unreliable channel of
