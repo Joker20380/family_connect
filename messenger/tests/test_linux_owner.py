@@ -155,6 +155,53 @@ def test_owner_exposes_only_validated_audio_and_requires_radio_confirmation(owne
         owner.invoke('voice_confirm', address='0' * 32)
 
 
+def test_the_light_voice_modes_are_chosen_kept_and_told_to_a_contact(owner_factory, monkeypatch):
+    import base64
+    from provisioning import chat_owner
+    # The library of this computer has every Codec2 mode; the other computer has no library at all.
+    monkeypatch.setattr(chat_owner, 'radio_modes', lambda: (3, 4, 7, 8, 9))
+    owner = owner_factory()
+    profile = owner.open(create=True)
+    monkeypatch.setattr(chat_owner, 'radio_modes', lambda: ())
+    peer = owner_factory('bob')
+    card = peer.open(create=True)
+    owner.invoke('trust_contact', public=card['public'], fingerprint=card['fingerprint'])
+    peer.invoke('trust_contact', public=profile['public'], fingerprint=profile['fingerprint'])
+    for mode in (3, 4):
+        assert owner.invoke('voice_mode', mode=mode) == {'mode': mode, 'confirmed': []}
+    for mode in (0, 1, 2, 5, 6, 10, 15, 17, 3.0, '3'):
+        with pytest.raises(LocalError, match='invalid_input'):
+            owner.invoke('voice_mode', mode=mode)
+    assert owner.invoke('voice_settings') == {'mode': 4, 'confirmed': []}
+    # Nothing is known about the other application yet: only what every released one plays.
+    assert owner.invoke('capabilities', address=card['address'])['audio_modes'] == [7, 8, 9, 16]
+    # A second of 700C is 25 frames of four bytes. It waits until the contact's application says that it plays it.
+    light = owner.invoke('queue_radio', address=card['address'], audio=base64.b64encode(bytes(100)).decode(),
+                         mode=3, confirmed=True)
+    assert owner.invoke('audio', message_id=light)['mode'] == 3
+    message = owner.invoke('page', address=card['address'], before=None, limit=5)['messages'][-1]
+    assert (message['duration_ms'], message.get('hold')) == (1000, 'contact_update')
+    # Each application tells the other one what it plays, without anybody asking the person.
+    for _ in range(3):
+        carry(owner.local, peer.local)
+        carry(peer.local, owner.local)
+    assert peer.invoke('capabilities', address=profile['address'])['audio_modes'] == [3, 4, 7, 8, 9, 16]
+    assert owner.invoke('capabilities', address=card['address'])['audio_modes'] == [7, 8, 9, 16]
+    assert owner.invoke('view', address=None)['conversations'][0]['audio_modes'] == [7, 8, 9, 16]
+    assert peer.invoke('view', address=None)['conversations'][0]['audio_modes'] == [3, 4, 7, 8, 9, 16]
+    # The other computer cannot play 700C, so the message still waits there; what it can play arrives.
+    assert peer.invoke('page', address=profile['address'], before=None, limit=5)['messages'] == []
+    usual = owner.invoke('queue_radio', address=card['address'], audio=base64.b64encode(bytes(200)).decode(),
+                         mode=7, confirmed=True)
+    carry(owner.local, peer.local)
+    assert [item['id'] for item in peer.invoke('page', address=profile['address'], before=None, limit=5)['messages']] == [usual]
+    # The choice survives a restart of the service.
+    owner.close()
+    monkeypatch.setattr(chat_owner, 'radio_modes', lambda: (3, 4, 7, 8, 9))
+    owner.open()
+    assert owner.invoke('voice_settings') == {'mode': 4, 'confirmed': []}
+
+
 def test_missing_computer_identity_does_not_touch_vault(tmp_path):
     def missing(create):
         assert create is False

@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**25 December 02:40 UTC — LINUX-MESSENGER-VOICE-20261225: the Linux application records and plays Codec2 700C and 1200, and its window no longer loads the network libraries; SOURCE only.**
+Third step of putting the Linux application on `messenger/v2`. Two lighter modes of the voice that sounds like a radio set:
+a second of speech is 100 and 150 bytes, where the lightest mode before gave 200, so the twelve Meshtastic packets of the
+radio path carry 22 seconds of speech instead of 11. The application tells its contacts only the Codec2 modes that the
+library on the computer really has. A light mode is recorded only for a contact whose application named it; otherwise the
+recording is made in Codec2 1600 and goes at once, and the screen says so before the recording. The question about a
+contact's Codec2 is no longer asked for an application of the second core. The service generation is 3. The window takes
+the error class, the text limit and the voice checks from modules without a network: loading the messenger modules in it
+takes 11 ms and 1.3 MB instead of 75 ms and 15.3 MB on the development machine. Untouched: the system component and its
+reference, the support worker, the first core, the accepted text table and voice reference, the store format, Android.
+380 messenger tests pass on Python 3.13 and 3.14, the `Linux voice and encrypted messaging` list (158, with the real
+codec), 90 tests with a real GTK window and the real-window checks at scales 1, 1.25, 1.5 and 2. **Not run: a real
+microphone or speaker, an installed application, a real account, node or network, a real Meshtastic device.**
+[Report](releases/2026-12-25-linux-messenger-voice.ru.md).
+
 **25 December 02:10 UTC — LINUX-MESSENGER-SCREEN-20261225: the messenger screen of the Linux application is updated by a signal of its service, sends files and deletes messages; SOURCE only.**
 Second step of putting the Linux application on `messenger/v2`. After every change the user service sends its windows a
 signal with one number; a window then asks for everything it shows in one request and redraws only the rows that differ.

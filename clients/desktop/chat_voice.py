@@ -5,7 +5,12 @@ import time
 
 from gi.repository import Gtk, GLib, Graphene
 
-from provisioning.chat_audio import Recorder, Player, _wipe
+from messenger.v2.model import LEGACY_RADIO
+from provisioning.chat_audio import COMMON, OPUS, RADIO, Recorder, Player, _wipe
+
+# The voice modes in the order of the chooser, and the bits a second of every Codec2 one.
+MODES = (OPUS, *RADIO)
+RATES = {3: 700, 4: 1200, 7: 1600, 8: 2400, 9: 3200}
 
 
 class VoiceControls(Gtk.Box):
@@ -142,10 +147,10 @@ class VoiceControls(Gtk.Box):
         self.profile_notice.set_text(text('radio_notice'))
         self.updating = True
         if self.labels_language != self.pane.ru:
-            self.picker.set_model(Gtk.StringList.new([text('radio_normal'), 'Codec2 · 1600 bit/s',
-                                                    'Codec2 · 2400 bit/s', 'Codec2 · 3200 bit/s']))
+            self.picker.set_model(Gtk.StringList.new([text('radio_normal')] +
+                                                    ['Codec2 · %d bit/s' % RATES[mode] for mode in RADIO]))
             self.labels_language = self.pane.ru
-        self.picker.set_selected((16, 7, 8, 9).index(self.settings['mode']))
+        self.picker.set_selected(MODES.index(self.settings['mode']))
         self.updating = False
         self.confirm.set_label(text('radio_confirm'))
         self.confirm.set_visible(self.state == 'confirm')
@@ -157,7 +162,10 @@ class VoiceControls(Gtk.Box):
         self.progress.set_visible(player is not None)
         self.progress.set_tooltip_text(text('chat_voice_progress'))
         if self.state == 'idle':
-            self.status.set_text(text('chat_voice_hint'))
+            chosen = self.settings['mode']
+            mode = self.plan()[0] if self.address is not None else chosen
+            self.status.set_text(self.replaced_note() if mode != chosen else text('chat_voice_hint') if mode == OPUS
+                                 else self.radio_hint(mode))
         elif self.state == 'confirm':
             self.status.set_text(text('radio_confirm_body'))
         elif self.state == 'ready':
@@ -172,8 +180,32 @@ class VoiceControls(Gtk.Box):
     def select_mode(self, *_):
         if self.updating or self.busy or self.state != 'idle' or not self.address:
             return
-        mode = (16, 7, 8, 9)[self.picker.get_selected()]
+        mode = MODES[self.picker.get_selected()]
         self.submit(lambda: self.pane.owner.invoke('voice_mode', mode=mode), self.loaded)
+
+    def plan(self):
+        """How a recording for the open contact is made: (mode, whether the user confirms Codec2 first).
+
+        An application with the second core says itself what it plays, so nothing is asked about it.
+        A light mode that it has not named would wait for its update; the recording is made in the
+        lightest mode that every application plays instead, and the message goes at once.
+        """
+        card = self.pane.abilities(self.address) or {}
+        mode = self.settings['mode']
+        if mode not in (OPUS, *LEGACY_RADIO) and mode not in (card.get('audio_modes') or ()):
+            mode = COMMON
+        known = card.get('files') is True
+        return mode, mode != OPUS and not known and self.address not in self.settings['confirmed']
+
+    def radio_hint(self, mode):
+        return self.pane.words(
+            'Рация Codec2 · %d бит/с · до 60 секунд. Перед отправкой можно прослушать. При выходе с экрана неотправленная запись удаляется.',
+            'Radio Codec2 · %d bit/s · up to 60 seconds. Listen before sending. Leaving this screen cancels an unsent recording.') % RATES[mode]
+
+    def replaced_note(self):
+        return self.pane.words(
+            'Приложение собеседника пока не воспроизводит выбранный режим. Запись будет сделана в Codec2 1600 бит/с, до 60 секунд.',
+            'This contact’s application does not play the chosen mode yet. The recording will be made in Codec2 1600 bit/s, up to 60 seconds.')
 
     def confirm_peer(self):
         address = self.address
@@ -185,8 +217,8 @@ class VoiceControls(Gtk.Box):
     def start(self, locked=False):
         if self.busy or self.closed or not self.address or not self.pane.active or self.state != 'idle':
             return
-        self.mode = self.settings['mode']
-        if self.mode != 16 and self.address not in self.settings['confirmed']:
+        self.mode, ask = self.plan()
+        if ask:
             self.state = 'confirm'
             self.render()
             return
@@ -316,13 +348,13 @@ class VoiceControls(Gtk.Box):
         if self.state != 'ready' or self.busy:
             return
         address, mode = self.address, self.mode
-        confirmed = address in self.settings['confirmed']
         self.state = 'sending'
         def send():
             arguments = {'address': address, 'audio': base64.b64encode(self.draft).decode('ascii')}
-            if mode != 16:
-                arguments.update(mode=mode, confirmed=confirmed)
-            self.pane.owner.invoke('queue_audio' if mode == 16 else 'queue_radio', **arguments)
+            if mode != OPUS:
+                # A Codec2 recording exists only after ``plan`` was settled, by the user or by the contact's application.
+                arguments.update(mode=mode, confirmed=True)
+            self.pane.owner.invoke('queue_audio' if mode == OPUS else 'queue_radio', **arguments)
             self.cleanup()
         def sent(_):
             self.state = 'idle'

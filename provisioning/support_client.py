@@ -1,7 +1,7 @@
 """GTK projection of support state; only the session service owns consent and uploads."""
 import threading
 
-from messenger.v2.local import LocalError
+from messenger.v2.errors import LocalError
 from .chat_client import ChatClient
 
 

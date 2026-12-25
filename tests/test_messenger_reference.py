@@ -103,10 +103,15 @@ def test_linux_voice_limits_and_codec_ids_match_accepted_contract():
     assert len(contract['accepted_sources']) == 9
     assert MAX_BYTES == contract['limits']['max_bytes'] == 131072
     assert MAX_MILLIS == contract['limits']['max_millis'] == 60000
-    assert OPUS == 16 and set(RADIO) == {7, 8, 9}
-    for mode, (library_mode, samples, size) in RADIO.items():
+    assert OPUS == 16 and set(contract['modes']) == {'16', '7', '8', '9'}
+    for mode in (7, 8, 9):
+        library_mode, samples, size = RADIO[mode]
         expected = contract['modes'][str(mode)]
         assert (library_mode, samples, size) == (expected['library_mode'], expected['samples'], expected['bytes'])
+    # Codec2 700C and 1200 came with the second core and are outside the accepted reference: an application
+    # sends them only to a contact whose application said that it plays them.
+    from messenger.v2.model import LEGACY_RADIO, RADIO_FRAMES
+    assert set(RADIO) - {7, 8, 9} == {3, 4} == set(RADIO_FRAMES) - LEGACY_RADIO
 
 
 def test_notification_reference_preserves_shared_sources_and_records_platform_limits():

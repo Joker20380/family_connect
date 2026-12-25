@@ -247,6 +247,10 @@ class ChatPane(Gtk.Box):
         """Whether the screen has to ask for its data again after a round of the delivery state."""
         return True
 
+    def abilities(self, address):
+        """The contact's card with what its application can do, as this screen last saw it; None while unknown."""
+        return None
+
     def resume_existing(self):
         if not self.closing and self.owner is None and (Path.home() / '.local/share/family-connect/chat/account.json').exists():
             self.open(False)

@@ -8,8 +8,7 @@ from gi.repository import Adw, Gio, GLib, Gtk
 from chat_ui import ChatPane, ERRORS
 from messenger_widgets import Bubble, Composer, DialogRow, accessible, icon_button, reconcile, stamp
 from smiley_widgets import AnimationClock, SmileyPicker
-from messenger.codec import MAX_TEXT
-from messenger.v2.model import MAX_FILE, safe_name
+from messenger.v2.model import MAX_FILE, MAX_TEXT, safe_name
 
 # Messages in one page of a conversation, and how many earlier pages one conversation keeps on the screen.
 PAGE = 50
@@ -100,6 +99,7 @@ class MessengerPane(ChatPane):
         self.background, self.waiting = False, None
         self.keep_distance = None
         self.file_chooser = None
+        self.cards = {}
         super().__init__(**options)
         for child in (self.heading, self.content, self.notice):
             self.remove(child)
@@ -367,6 +367,9 @@ class MessengerPane(ChatPane):
         self.last_snapshot = None
         self.refresh()
 
+    def abilities(self, address):
+        return self.cards.get(address)
+
     def changed(self, revision):
         if not self.closing and revision != self.revision_seen:
             self.refresh()
@@ -448,6 +451,10 @@ class MessengerPane(ChatPane):
         if self.sidebar_snapshot == shown:
             return
         self.sidebar_snapshot = shown
+        planned = self.voice.plan() if self.voice.address else None
+        self.cards = {card['address']: card for card in result['conversations']}
+        if self.voice.address and self.voice.plan() != planned:
+            self.voice.render()     # What is recorded for the open contact follows what its application said.
         rows = [(('dialog', card, self.ru), lambda card=card: DialogRow(card, card.get('last'), card.get('unread', 0), self.ru))
                 for card in result['conversations'][:self.loaded_contacts]]
         unread = result['events']['unread']

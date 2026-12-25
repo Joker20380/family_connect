@@ -4,7 +4,7 @@ import hashlib
 
 from gi.repository import Gdk, GObject, Gtk, Pango
 
-from messenger.codec import MAX_TEXT
+from messenger.v2.model import MAX_TEXT
 from smiley_catalog import insertion
 from smiley_widgets import SmileyLabel
 

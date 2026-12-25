@@ -1777,8 +1777,9 @@ installed/deployed versions; dated reports preserve what was checked at that tim
 - [Stage 5 control protocol](stage5-architecture.ru.md), [native binding](stage5-native-binding.ru.md).
 - [Messenger design](reticulum-messenger.ru.md) and [core](../messenger/README.ru.md);
   [second core, source only](../messenger/v2/README.ru.md);
-  [the Linux message service on it](releases/2026-12-25-linux-messenger-core2.ru.md) and
-  [the Linux messenger screen](releases/2026-12-25-linux-messenger-screen.ru.md).
+  [the Linux message service on it](releases/2026-12-25-linux-messenger-core2.ru.md),
+  [the Linux messenger screen](releases/2026-12-25-linux-messenger-screen.ru.md) and
+  [its light voice modes](releases/2026-12-25-linux-messenger-voice.ru.md).
 - [Android runtime acceptance](testing/android-stage5-live.ru.md).
 - Lab testing: [English](testing.en.md) / [Русский](testing.ru.md).
 

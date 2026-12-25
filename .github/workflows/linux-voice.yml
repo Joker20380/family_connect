@@ -26,7 +26,7 @@ jobs:
       - name: Actual codec and mailbox gates
         env:
           FC_TEST_LINUX_AUDIO: '1'
-        run: /tmp/fc-voice-env/bin/python -m pytest -q tests/test_linux_chat_audio.py tests/test_linux_chat_events.py messenger/tests/test_linux_owner.py messenger/tests/test_linux_mailbox.py messenger/tests/test_announcements.py messenger/tests/test_chat_rpc.py messenger/tests/test_chat_client.py clients/desktop/tests/test_chat_service.py tests/test_messenger_reference.py tests/test_linux_chat_package.py
+        run: /tmp/fc-voice-env/bin/python -m pytest -q tests/test_linux_chat_audio.py tests/test_linux_chat_modes.py tests/test_linux_chat_events.py messenger/tests/test_linux_owner.py messenger/tests/test_linux_mailbox.py messenger/tests/test_announcements.py messenger/tests/test_chat_rpc.py messenger/tests/test_chat_client.py clients/desktop/tests/test_chat_service.py tests/test_messenger_reference.py tests/test_linux_chat_package.py
       - name: Real GTK with synthetic microphone and silent output
         env:
           GDK_BACKEND: x11

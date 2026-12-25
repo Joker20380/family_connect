@@ -8,7 +8,9 @@ from types import SimpleNamespace
 import pytest
 
 from messenger.codec import opus_duration, radio_duration
-from provisioning.chat_audio import AudioError, OPUS, RADIO, Player, RadioCodec, Recorder, decode, encode, _element
+from messenger.v2.model import LEGACY_RADIO, audio_duration
+from provisioning.chat_audio import (AudioError, OPUS, RADIO, Player, RadioCodec, Recorder, decode, encode, radio_modes,
+                                     _element)
 
 
 pytestmark = pytest.mark.skipif(os.environ.get('FC_TEST_LINUX_AUDIO') != '1',
@@ -25,8 +27,10 @@ def test_real_codecs_accepted_wire_limits_and_playback(mode):
     rate = 16000 if mode == OPUS else 8000
     encoded = encode(tone(rate), mode)
     assert 0 < len(encoded) < 131072
-    duration = opus_duration(bytes(encoded)) if mode == OPUS else radio_duration(bytes(encoded), mode)
-    assert duration == 1000
+    assert audio_duration(bytes(encoded), mode) == 1000
+    if mode == OPUS or mode in LEGACY_RADIO:
+        # The first core, which released applications and the node run, measures the same.
+        assert (opus_duration(bytes(encoded)) if mode == OPUS else radio_duration(bytes(encoded), mode)) == 1000
     pcm, decoded_rate = decode(encoded, mode)
     assert decoded_rate == rate
     assert len(pcm) == rate * 2
@@ -51,6 +55,15 @@ def test_real_codecs_accepted_wire_limits_and_playback(mode):
     finally:
         player.close()
     assert not player.data and player.pipeline is None
+
+
+@pytest.mark.parametrize('mode, size', [(3, 100), (4, 150), (7, 200), (8, 300), (9, 400)])
+def test_a_second_of_speech_weighs_what_its_mode_promises(mode, size):
+    assert mode in radio_modes() == (3, 4, 7, 8, 9)
+    encoded = encode(tone(8000), mode)
+    assert len(encoded) == size
+    # Nothing but the frames travels: the same sound gives the same bytes, and they play back as a second.
+    assert encode(tone(8000), mode) == encoded and len(decode(encoded, mode)[0]) == 16000
 
 
 def test_accepted_android_opus_fixture_decodes_with_real_library():

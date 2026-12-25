@@ -4,16 +4,16 @@ import json
 import re
 import time
 
-from messenger.v2.local import LocalError
+from messenger.v2.errors import LocalError
 
 
 BUS_NAME = 'com.familyconnect.Chat1'
 OBJECT_PATH = '/com/familyconnect/Chat1'
 PROTOCOL = 1
-# The set of requests that a window and the service share. It is raised when a window starts to need a request
-# that earlier services do not answer; a window replaces a service whose number is lower or absent, which an
-# earlier build of the application left running.
-GENERATION = 2
+# The set of requests that a window and the service share. It is raised when a window starts to need a request,
+# or a value in one, that earlier services do not answer; a window replaces a service whose number is lower or
+# absent, which an earlier build of the application left running. 3: the voice modes Codec2 700C and 1200.
+GENERATION = 3
 MAX_REQUEST = 262144
 MAX_RESPONSE = 1048576
 MAX_TICKETS = 64

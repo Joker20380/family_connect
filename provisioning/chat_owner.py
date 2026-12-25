@@ -7,6 +7,7 @@ import stat
 import time
 
 from messenger.v2.local import LocalChat, LocalError, contact_card
+from .chat_audio import OPUS, RADIO, radio_modes
 from .chat_keyring import ChatKeyring, KeyringUnavailable
 from .chat_mailbox import initialize, SystemMailbox, ExistingExitMailbox, ProtectedMailbox
 from .chat_events import fetch_events, notification_batches
@@ -18,6 +19,8 @@ SETTINGS = ('desktop-delivery-v1', 'desktop-voice-v1', 'desktop-rpc-v1')
 BACKGROUND_POLL = 20
 # Messages in the newest page of a conversation, which the screen asks for after every change.
 PAGE = 50
+# The voice modes that a user chooses from: Opus and Codec2 at 700, 1200, 1600, 2400 and 3200 bits a second.
+VOICE_MODES = (OPUS, *RADIO)
 
 
 class ChatOwner:
@@ -102,8 +105,9 @@ class ChatOwner:
                     target.flush()
                     os.fsync(target.fileno())
             # An account of the first core moves to the store of the second one in this call, once.
+            # Contacts are told only the Codec2 modes that the library on this computer really has.
             self.local = LocalChat(self.directory / 'store', key, create=create, platform='linux', version=2011,
-                                   settings=SETTINGS)
+                                   audio_modes=(OPUS, *radio_modes()), settings=SETTINGS)
             self.local.subscribe(self._changed)
             if self.restricted_factory is not None:
                 self.restricted = self.restricted_factory(self.device.reference)
@@ -243,13 +247,13 @@ class ChatOwner:
         with self.local.exclusive():
             value = self.local.setting('desktop-voice-v1') or {'mode': 16, 'confirmed': []}
             if (type(value) is not dict or set(value) != {'mode', 'confirmed'} or
-                    type(value['mode']) is not int or value['mode'] not in (16, 7, 8, 9) or
+                    type(value['mode']) is not int or value['mode'] not in VOICE_MODES or
                     type(value['confirmed']) is not list or len(value['confirmed']) > 1000 or
                     any(type(peer) is not str or len(peer) != 32 or
                         any(char not in '0123456789abcdef' for char in peer) for peer in value['confirmed'])):
                 raise LocalError('store_unavailable')
             if mode is not None:
-                if type(mode) is not int or mode not in (16, 7, 8, 9):
+                if type(mode) is not int or mode not in VOICE_MODES:
                     raise LocalError('invalid_input')
                 value['mode'] = mode
             if address is not None:

@@ -17,6 +17,8 @@ class ChatFixture:
         self.unread = {self.cards[1]['address']: 1}
         self.unread_ids = set()     # Incoming messages of an open conversation that were not seen yet.
         self.files = {}
+        self.voice = dict(mode=16, confirmed=[])
+        self.abilities = {}         # By address: what the contact's application said, where it differs from the usual.
         self.revision = None        # A number makes the fixture an owner that tells its revision.
         self.calls = []
         self.open_count = self.close_count = 0
@@ -53,9 +55,9 @@ class ChatFixture:
             for card in self.cards:
                 messages = self.page(card['address'], None, 1)['messages']
                 last = messages[-1] if messages else None
+                abilities = dict(dict(files=True, audio_modes=[7, 8, 9, 16], radio=False), **self.abilities.get(card['address'], {}))
                 conversations.append(dict(card, total=sum(message['peer'] == card['address'] for message in self.messages),
-                                          unread=self.unread.get(card['address'], 0), last=last, files=True,
-                                          audio_modes=[7, 8, 9, 16], radio=False))
+                                          unread=self.unread.get(card['address'], 0), last=last, **abilities))
             conversations.sort(key=lambda card: -(card['last'] or {}).get('timestamp', 0))
             page = None
             if arguments['address'] is not None:
@@ -96,8 +98,18 @@ class ChatFixture:
             return dict(total=0, unread=0)
         if operation == 'service_events_page':
             return dict(events=[], total=0, next_offset=None)
-        if operation == 'voice_settings':
-            return dict(mode=16, confirmed=[])
+        if operation == 'voice_mode':
+            self.voice['mode'] = arguments['mode']
+        if operation == 'voice_confirm':
+            self.voice['confirmed'].append(arguments['address'])
+        if operation in ('voice_settings', 'voice_mode', 'voice_confirm'):
+            return deepcopy(self.voice)
+        if operation in ('queue_audio', 'queue_radio'):
+            ident = '%064x' % (0xa0 + len(self.messages))
+            self.messages.append(dict(id=ident, peer=arguments['address'], text='', kind='audio', duration_ms=1000,
+                                      audio_mode=arguments.get('mode', 16), timestamp=1793095300, outgoing=True,
+                                      status='queued'))
+            return ident
         if operation == 'delivery_settings':
             return dict(background=False, notifications=False)
         if operation == 'queue':

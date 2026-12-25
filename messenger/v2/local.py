@@ -22,15 +22,12 @@ import time
 
 from . import lform, migrate, model, ogg
 from .core import Core, CoreError, LEGACY_MODES
+from .errors import LocalError
 from .store import DATABASE, Store
 
 _CONTROL = '\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069'
 # Names of the core's own records: an application's setting never takes one of them.
 _RESERVED = ('meta', 'identity', 'migrated', 'waiting-edits', 'service-', 'support-', 'subscription-', 'notice:')
-
-
-class LocalError(Exception):
-    """Stable codes only: safe for a native UI, never the text of an underlying exception."""
 
 
 def _hex(value, size):

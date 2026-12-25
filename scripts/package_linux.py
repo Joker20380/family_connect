@@ -42,7 +42,7 @@ MESSENGER = ('__init__.py', 'admission.py', 'chat.py', 'codec.py', 'delivery.py'
 # The second core, on which the application's messenger runs. Modules of the first core stay beside it:
 # the screen and the audio code use its codec, and the second core shares its small modules for
 # admission, notices and support.
-MESSENGER_V2 = ('__init__.py', 'aead.py', 'cform.py', 'core.py', 'delivery.py', 'lform.py', 'local.py',
+MESSENGER_V2 = ('__init__.py', 'aead.py', 'cform.py', 'core.py', 'delivery.py', 'errors.py', 'lform.py', 'local.py',
                 'mailbox.py', 'meshtastic.py', 'migrate.py', 'model.py', 'ogg.py', 'radio.py', 'store.py',
                 'textcode.py')
 LEGACY_TAR = ('app.py', 'backend.py', 'profile_config.py', 'updates.py', 'update.pub', 'install-linux.sh')

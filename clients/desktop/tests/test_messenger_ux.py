@@ -479,6 +479,127 @@ def test_earlier_messages_are_put_above_what_is_being_read(window):
     assert sum(operation == 'page' for operation, _ in fixture.calls) == pages + 4      # Asked once for revision 3, then kept.
 
 
+class Recording:
+    """A recorder without a microphone: it tells the mode it was asked for and gives fixed frames."""
+    made = []
+
+    def __init__(self, mode, *, source_factory=None):
+        import threading
+        self.mode, self.finished = mode, threading.Event()
+        Recording.made.append(mode)
+
+    def finish(self, *, cancel=False):
+        return None if cancel else bytearray(b'\x55' * 100)
+
+
+def record_and_send(pane):
+    voice = pane.voice
+    voice.record.emit('clicked')
+    settle(pane)
+    assert voice.state == 'locked'
+    voice.record.emit('clicked')
+    settle(pane)
+    assert voice.state == 'ready'
+    voice.send.emit('clicked')
+    settle(pane)
+    assert voice.state == 'idle'
+
+
+def test_the_voice_chooser_offers_the_light_modes_and_keeps_the_choice(window):
+    pane, fixture = window[0].pane, window[1]
+    voice = pane.voice
+    labels = voice.picker.get_model()
+    assert [labels.get_string(index) for index in range(labels.get_n_items())] == [
+        'Обычный · Opus', 'Codec2 · 700 bit/s', 'Codec2 · 1200 bit/s', 'Codec2 · 1600 bit/s', 'Codec2 · 2400 bit/s',
+        'Codec2 · 3200 bit/s']
+    for index, mode in ((1, 3), (2, 4), (3, 7), (5, 9), (0, 16)):
+        voice.picker.set_selected(index)
+        settle(pane)
+        assert fixture.calls[-1] == ('voice_mode', dict(mode=mode))
+        assert voice.settings['mode'] == mode and voice.picker.get_selected() == index
+
+
+def test_a_light_mode_is_recorded_only_for_a_contact_whose_application_plays_it(window, monkeypatch):
+    import chat_voice
+    pane, fixture = window[0].pane, window[1]
+    voice, address = pane.voice, fixture.cards[0]['address']
+    monkeypatch.setattr(chat_voice, 'Recorder', Recording)
+    Recording.made = []
+    voice.picker.set_selected(1)        # Codec2 700C.
+    settle(pane)
+    # This contact's application has the second core and has not named the light modes: nothing is asked,
+    # and the recording is made in the lightest mode that every application plays, so it goes at once.
+    assert voice.plan() == (7, False)
+    assert voice.status.get_text() == voice.replaced_note() and 'Codec2 1600' in voice.status.get_text()
+    record_and_send(pane)
+    assert Recording.made == [7]
+    sent = [arguments for operation, arguments in fixture.calls if operation == 'queue_radio']
+    assert len(sent) == 1 and sent[0]['mode'] == 7 and sent[0]['confirmed'] is True
+    assert fixture.voice['confirmed'] == []      # The person was not asked and nothing was noted for them.
+    # The application said that it plays them: the next recording is made in the chosen mode.
+    fixture.abilities[address] = dict(audio_modes=[3, 4, 7, 8, 9, 16])
+    pane.last_snapshot = None
+    pane.refresh()
+    settle(pane)
+    assert voice.plan() == (3, False)
+    assert voice.status.get_text() == voice.radio_hint(3) and 'Codec2 · 700 бит/с' in voice.status.get_text()
+    record_and_send(pane)
+    assert Recording.made == [7, 3]
+    sent = [arguments for operation, arguments in fixture.calls if operation == 'queue_radio']
+    assert [arguments['mode'] for arguments in sent] == [7, 3] and sent[-1]['address'] == address
+
+
+def test_codec2_is_confirmed_by_the_person_only_for_an_application_that_says_nothing(window, monkeypatch):
+    import chat_voice
+    pane, fixture = window[0].pane, window[1]
+    voice, address = pane.voice, fixture.cards[0]['address']
+    monkeypatch.setattr(chat_voice, 'Recorder', Recording)
+    Recording.made = []
+    fixture.abilities[address] = dict(files=False)      # An application of the first core.
+    voice.picker.set_selected(2)        # Codec2 1200.
+    settle(pane)
+    pane.last_snapshot = None
+    pane.refresh()
+    settle(pane)
+    assert voice.plan() == (7, True)
+    voice.record.emit('clicked')
+    settle(pane)
+    assert voice.state == 'confirm' and Recording.made == []
+    assert voice.confirm.get_visible() and voice.status.get_text() == pane.t('radio_confirm_body')
+    voice.confirm.emit('clicked')
+    settle(pane)
+    assert voice.state == 'idle' and fixture.voice['confirmed'] == [address]
+    assert voice.plan() == (7, False)
+    record_and_send(pane)
+    assert Recording.made == [7]
+    # Opus needs no question for anyone.
+    voice.picker.set_selected(0)
+    settle(pane)
+    assert voice.status.get_text() == pane.t('chat_voice_hint')
+    fixture.voice['confirmed'].clear()
+    voice.settings = dict(fixture.voice)
+    assert voice.plan() == (16, False)
+
+
+def test_the_window_draws_the_messenger_without_the_network_libraries():
+    import subprocess
+    import sys
+    from pathlib import Path
+    desktop = Path(__file__).resolve().parents[1]
+    script = ('import sys\n'
+              'import app, chat_ui, chat_voice, chat_announcements, messenger_window, messenger_widgets\n'
+              'from provisioning import chat_audio, chat_client, support_client\n'
+              'from messenger.v2.errors import LocalError\n'
+              'from messenger.v2 import model\n'
+              'heavy = sorted({name.split(".")[0] for name in sys.modules} & '
+              '{"RNS", "LXMF", "cryptography", "sqlite3", "serial"})\n'
+              'print(heavy)\n')
+    result = subprocess.run([sys.executable, '-c', script], cwd=desktop, capture_output=True, text=True, timeout=120,
+                            env=dict(os.environ, PYTHONPATH=os.pathsep.join((str(desktop), str(desktop.parents[1])))))
+    assert result.returncode == 0, result.stderr[-2000:]
+    assert result.stdout.strip().splitlines()[-1] == '[]'
+
+
 @pytest.mark.parametrize('status,label', [('queued', 'В очереди'), ('sending', 'Отправляется'), ('relayed', 'Принято узлом; получатель ещё не подтвердил'), ('recipient_stored', 'Сохранено получателем'), ('delivered', 'Доставлено'), ('failed', 'Не доставлено'), ('expired', 'Срок доставки истёк')])
 def test_delivery_label_never_claims_read(window, status, label):
     assert window[0].pane.delivery_label(status) == label

@@ -12,6 +12,7 @@ from types import SimpleNamespace
 
 from app import App, Adw, Gtk, Gdk, Graphene
 from chat_ui_check import MemoryKeyring, carry, settled, click
+from chat_voice import MODES
 from mesh_ui_check import capture, pump, Driver, done
 from device_identity.friends import load_friends_identity
 from messenger.v2.local import LocalChat
@@ -165,7 +166,9 @@ def main(destination, scale):
     settled(pane)
     click(pane, pane.t('chat_create'))
     profile = pane.owner.invoke('profile')
-    peer = LocalChat(destination / 'peer', os.urandom(32), create=True, platform='android', version=118)
+    # The contact's application plays the light modes as well, and says so only when its answer is carried over.
+    peer = LocalChat(destination / 'peer', os.urandom(32), create=True, platform='android', version=118,
+                     audio_modes=MODES)
     card = peer.profile()
     peer.trust_contact(profile['public'], profile['fingerprint'])
     pane.owner.invoke('trust_contact', public=card['public'], fingerprint=card['fingerprint'])
@@ -179,7 +182,7 @@ def main(destination, scale):
             pane.conversation(card)
             settled(pane)
             wait_for(lambda: not voice.busy)
-            voice.picker.set_selected((16, 7, 8, 9).index(mode))
+            voice.picker.set_selected(MODES.index(mode))
             wait_for(lambda: not voice.busy)
             voice.record.emit('clicked')
             if mode == 7:
@@ -232,6 +235,51 @@ def main(destination, scale):
             wait_for(lambda: voice.player is None)
             assert pane.screen == 'conversation'
             modes.append(mode)
+        def record(expected):
+            voice.record.emit('clicked')
+            wait_for(lambda: voice.state == 'locked')
+            wait_for(lambda: voice.state == 'ready')
+            assert voice.mode == expected
+            voice.send.emit('clicked')
+            wait_for(lambda: not voice.busy and not pane.busy and voice.state == 'idle')
+            message = pane.owner.invoke('history', address=card['address'], offset=0, limit=50)['messages'][-1]
+            original = pane.owner.invoke('audio', message_id=message['id'])
+            assert original['mode'] == expected and message['duration_ms'] >= 400
+            assert carry(pane.owner.local, peer) and peer.audio(message['id']) == original
+            return message, base64.b64decode(original['audio'])
+        # Codec2 700C is chosen for a contact whose application has not said what it plays: the recording
+        # is made in 1600, which every application plays, and goes at once.
+        app.ru = True
+        app.paint()
+        pane.activate(True, True)
+        settled(pane)
+        voice.picker.set_selected(MODES.index(3))
+        wait_for(lambda: not voice.busy and voice.settings['mode'] == 3)
+        assert voice.plan() == (7, False) and voice.status.get_text() == voice.replaced_note()
+        pane.show_voice()
+        pump(.2)
+        capture(app, destination / 'light-mode-replaced.png')
+        message, frames = record(7)
+        assert len(frames) == message['duration_ms'] // 40 * 8
+        # The contact's application answers what it plays; the screen learns it from the core's change alone.
+        assert carry(peer, pane.owner.local) == 0
+        wait_for(lambda: voice.plan() == (3, False))
+        wait_for(lambda: voice.status.get_text() == voice.radio_hint(3))
+        light = []
+        for mode, size in ((3, 4), (4, 6)):
+            voice.picker.set_selected(MODES.index(mode))
+            wait_for(lambda: not voice.busy and voice.settings['mode'] == mode)
+            message, frames = record(mode)
+            assert len(frames) == message['duration_ms'] // 40 * size
+            voice.play_message(message['id'])
+            wait_for(lambda: not voice.busy)
+            assert voice.player is not None and abs(voice.player.duration_ms - message['duration_ms']) < 40
+            assert pane.key_pressed(None, Gdk.KEY_Escape, 0, 0)
+            wait_for(lambda: voice.player is None)
+            light.append(dict(mode=mode, duration_ms=message['duration_ms'], bytes=len(frames)))
+        voice.picker.set_selected(MODES.index(9))
+        wait_for(lambda: not voice.busy and voice.settings['mode'] == 9)
+        sent = len(modes) + 3
         entered, release, drained = threading.Event(), threading.Event(), threading.Event()
         previous_source = voice.source_factory
         def delayed_source():
@@ -248,7 +296,7 @@ def main(destination, scale):
         wait_for(drained.is_set)
         wait_for(lambda: voice.recorder is None and voice.draft is None)
         voice.source_factory = previous_source
-        assert pane.owner.invoke('history', address=card['address'], offset=0, limit=50)['total'] == 4
+        assert pane.owner.invoke('history', address=card['address'], offset=0, limit=50)['total'] == sent
         pane.conversation(card)
         settled(pane)
         wait_for(lambda: not voice.busy)
@@ -257,18 +305,19 @@ def main(destination, scale):
         assert pane.key_pressed(None, Gdk.KEY_Escape, 0, 0)
         wait_for(lambda: voice.recorder is None)
         pointer_checks(app, voice, destination)
-        assert pane.owner.invoke('history', address=card['address'], offset=0, limit=50)['total'] == 4
+        assert pane.owner.invoke('history', address=card['address'], offset=0, limit=50)['total'] == sent
         app.close(True)
         wait_for(lambda: app.closed)
         reopened = ChatOwner(destination / 'chat', friends, keyring=vault)
         try:
             assert reopened.open() == profile
             assert reopened.invoke('voice_settings') == {'mode': 9, 'confirmed': [card['address']]}
-            assert reopened.invoke('history', address=card['address'], offset=0, limit=50)['total'] == 4
+            assert reopened.invoke('history', address=card['address'], offset=0, limit=50)['total'] == sent
         finally:
             reopened.close()
         assert not failures, failures
-        (destination / 'result.json').write_text(json.dumps(dict(result='PASS', modes=modes,
+        (destination / 'result.json').write_text(json.dumps(dict(result='PASS', modes=modes, light_modes=light,
+            light_mode_replaced_until_the_contact_application_names_it=True,
             capture='GStreamer audiotestsrc', playback='GStreamer fakesink', microphone_opened=False,
             preview_pause_seek=True, explicit_send=True, encrypted_reopen=True, cancel_navigation=True,
             radio_confirmation=True, device_scale=int(os.environ.get('GDK_SCALE', '1')),
