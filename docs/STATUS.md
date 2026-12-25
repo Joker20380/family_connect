@@ -54,8 +54,8 @@ byte for byte those of `site/`; Chromium opened the address at 1440 and 390 px w
 day, at the request of the employee and without tests: «скоростной VPN» instead of «семейный VPN», and the movement of the
 dial stops after three swings instead of running all the time. On 25 December, by the word of the employee: the invented
 countries of the globe are Истерленд in Europe, Кальвадорра in South America and the isle Люмория in the Pacific, and the
-squares behind the page became a mesh of regular hexagons. Each change goes out only by hand with `Publish website`; its
-last run shows what visitors see. Support: `@connectfamily_bot`.
+squares behind the page became a quiet mesh of large regular hexagons, slightly tilted. Each change goes out only by hand
+with `Publish website`; its last run shows what visitors see. Support: `@connectfamily_bot`.
 [Page and guide](../site/README.md).
 
 **24 December 17:28UTC — MESH-GATEWAY-MAIN-20261224: NL2 runs the MESH gateway built from `main`; NL1 not yet.**
