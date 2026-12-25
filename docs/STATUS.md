@@ -76,6 +76,38 @@ working days, and four decisions for the owner: how the Mux is tied to the strea
 inside it, the limits, and the order with step 4. **Nothing is built, run on the real service or switched on.**
 [Design](design/mesh-independent-streams.ru.md).
 
+**25 December 17:25 UTC — AUTO-MODES-AT-ONCE-20261225: Auto on Android asks the next modes beside the one it opens; SOURCE only.**
+Step 2 of the owner's task on a faster MESH; it shortens the start, not MESH itself. The first mode of the order is
+opened as before. While it gives no sign of life, the modes after it are asked without a tunnel, each 500 ms later than
+the one before: TCP by the empty connection to its server that exists since 24 December, MESH by an empty connection to
+the conference service where every MESH session begins (`cloud-api.yandex.ru:443`, outside the VPN, nothing is sent);
+AWG cannot be asked without a tunnel of its own. TCP that answers takes the next turn once the mode that is being opened
+has been silent for half a second and the time of that answer. Where the service answers within half a second and a mode
+has been silent for a second and a half, that mode is not waited for any longer, and if nobody who could be asked has
+answered, MESH leads as in a remembered closed network (60 s, TCP asked beside it, `Heard`). A mode that has given a
+sign of life is never left; where nobody answers the questions, the order and the times are those of 24 December. One
+VPN interface and one engine exist at any moment: the wording of the task, "open the tunnel in the first that answers",
+cannot be met literally on Android, and the report says why. In the JVM model (the real `ConnectivityOrchestrator` and
+`NormalReadiness`, an imitated network): AWG silent and TCP passing, 7.8 s before and 1.45 s now (12.8 s before and 2.3
+s now where the address of TCP cannot be asked); an unknown network where only MESH passes, MESH begins after 1.5 s
+instead of 10.5 s; a mode that answers connects in the same time as before. The price: the first question to a healthy
+AWG is cut at half a second and asked again, which costs up to a quarter of a second where its first answer would have
+come between 0.5 and 1 s. A defect of the change of 24 December is fixed on the way: a mode whose handshake had come but
+whose first answer had not arrived by the seventh second could never connect, because every later question lasted one
+millisecond. MESH that leads after so short a silence does not teach the 12-hour memory of closed networks; that, and
+the empty connection to the conference service at a slow start, are decisions left to the owner. Two accepted files
+changed (`AutomaticConnection`, `ConnectivityOrchestrator`); their sums are a block of their own in
+`tests/test_android_public_release.py`. In the development environment: 24 new unit tests and the 111 earlier ones of
+the order and of the wait pass; 735 of the 736 unit tests of the application pass on the new code, compiled by `javac`
+against the Android classes (the one that fails needs the real AWG library, which is a stand-in here); the Android
+contracts pass (64). **Not run here: the Gradle build of the application, lint, an emulator or a phone.** The build and
+lint are left to the CI of the pull request, a phone to the owner. Corrected at 18:10 UTC: the first CI run failed in
+the jobs `android` and `golden` at one place. A new test of `NormalReadinessTest` named
+`ConnectivityOrchestrator.Heard`, and the small Gradle project `clients/android/control-tests` compiles that test
+without the orchestrator. The test now throws a plain `IOException`, no application code changed, and that project
+passes here through Gradle as CI runs it (261 tests in 34 classes).
+[Report](releases/2026-12-25-auto-modes-at-once.ru.md).
+
 **25 December 16:10 UTC — MESH-UPLOAD-20261225: the slow way from the device with `packets`: a cause found in simulation and fixed, a measuring program that tells both directions; SOURCE only, `packets` stays switched OFF.**
 First step of the task to make MESH faster. On 25 December the owner measured on the real service 3.91 Mbit/s towards the
 device and 0.39 from it with `packets` (`messages`: 1.58 and 2.43). Found in the code of that measurement: the columns of
