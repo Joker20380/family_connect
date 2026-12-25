@@ -1,5 +1,9 @@
 # Текущее состояние / Current state
 
+**25 December 02:15 UTC — UPDATE-CATALOG-RENEWAL-20261225: the shared update catalog (Linux, Windows 0.2.12 and older) is renewed.**
+`updates/pilot.json` sequence 10, still 0.2.11 with the same files, valid until 25 March 2027 02:15:23 UTC. The earlier one
+expired on 25 December at 14:33:17 UTC. No application changed. [Record](releases/2026-12-25-linux-update-catalog.ru.md).
+
 **25 December 01:00 UTC — LINUX-MESSENGER-CORE2-20261225: the message service of the Linux application runs on the second messenger core; SOURCE only.**
 First step of putting the applications on `messenger/v2`. The user service opens the account with the second core; an account
 of the first core moves over at the first start and `history.sqlite` is only read. The application's mailbox classes are in

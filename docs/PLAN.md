@@ -2,6 +2,9 @@
 
 ## Current engineering priority / Текущий critical path
 
+**UPDATE-CATALOG-RENEWAL-20261225 — owner-approved; DONE.** Next renewal of `updates/pilot.json` before 25 March 2027 with
+sequence 11 or higher. [Record](releases/2026-12-25-linux-update-catalog.ru.md).
+
 **LINUX-MESSENGER-CORE2-20261225 — employee-requested; the Linux application on the second messenger core; SOURCE only, step 1 of 3.**
 Dependency met: MESSENGER-CORE2-20261224 in `main`. Gate of this step: the messenger suite (356), the `Linux voice and
 encrypted messaging` list with its real GTK checks, `clients/desktop/tests`: MET in the development environment; the kernel
