@@ -2,6 +2,9 @@
 
 ## Current engineering priority / Текущий critical path
 
+**UPDATE-CATALOG-RENEWAL-20261225 — owner-approved; DONE.** Next renewal of `updates/pilot.json` before 25 March 2027 with
+sequence 11 or higher. [Record](releases/2026-12-25-linux-update-catalog.ru.md).
+
 **LINUX-MESSENGER-VOICE-20261225 — employee-requested; Codec2 700C and 1200 in the Linux application and a window without the network libraries; SOURCE only, step 3 of 4.**
 Dependency: LINUX-MESSENGER-SCREEN-20261225. The earlier third step is two steps now: this one and the Meshtastic device.
 Gate of this step: the messenger suite (380), the `Linux voice and encrypted messaging` list with the real codec

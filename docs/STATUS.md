@@ -15,6 +15,10 @@ codec), 90 tests with a real GTK window and the real-window checks at scales 1, 
 microphone or speaker, an installed application, a real account, node or network, a real Meshtastic device.**
 [Report](releases/2026-12-25-linux-messenger-voice.ru.md).
 
+**25 December 02:15 UTC — UPDATE-CATALOG-RENEWAL-20261225: the shared update catalog (Linux, Windows 0.2.12 and older) is renewed.**
+`updates/pilot.json` sequence 10, still 0.2.11 with the same files, valid until 25 March 2027 02:15:23 UTC. The earlier one
+expired on 25 December at 14:33:17 UTC. No application changed. [Record](releases/2026-12-25-linux-update-catalog.ru.md).
+
 **25 December 02:10 UTC — LINUX-MESSENGER-SCREEN-20261225: the messenger screen of the Linux application is updated by a signal of its service, sends files and deletes messages; SOURCE only.**
 Second step of putting the Linux application on `messenger/v2`. After every change the user service sends its windows a
 signal with one number; a window then asks for everything it shows in one request and redraws only the rows that differ.
@@ -85,8 +89,8 @@ byte for byte those of `site/`; Chromium opened the address at 1440 and 390 px w
 day, at the request of the employee and without tests: «скоростной VPN» instead of «семейный VPN», and the movement of the
 dial stops after three swings instead of running all the time. On 25 December, by the word of the employee: the invented
 countries of the globe are Истерленд in Europe, Кальвадорра in South America and the isle Люмория in the Pacific, and the
-squares behind the page became a mesh of regular hexagons. Each change goes out only by hand with `Publish website`; its
-last run shows what visitors see. Support: `@connectfamily_bot`.
+squares behind the page became a quiet mesh of large regular hexagons, slightly tilted. Each change goes out only by hand
+with `Publish website`; its last run shows what visitors see. Support: `@connectfamily_bot`.
 [Page and guide](../site/README.md).
 
 **24 December 17:28UTC — MESH-GATEWAY-MAIN-20261224: NL2 runs the MESH gateway built from `main`; NL1 not yet.**
