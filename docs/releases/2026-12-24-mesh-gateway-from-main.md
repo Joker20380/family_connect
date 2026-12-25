@@ -62,6 +62,10 @@ same day the earlier program on NL1 ended by itself once, at 11:02:53 UTC with e
 | 17:41:29 | Strict check on all nodes PASS |
 | 17:41:35 to 17:43:25 | Unchanged earlier client: login, 4 of 4 HTTPS, 3 of 3 DNS, exit through NL1, then 18 of 18 requests in the same session |
 
+First scheduled renewal with the new gateway on both NLs: `scheduled-1798223935-34dfe235e9701d3f`, committed by 18:40:20 UTC,
+strict check PASS, CRL 27677, certificate until 22:39:33 UTC. NL1 started again 18:40:02 UTC, zero automatic restarts. In its
+first hour NL1 logged ten device logins, the test client included.
+
 New node configuration of NL1: SHA256 `711f78f48f9162635bf2a929be83d2d2426fa812dca9c5a67d65527b2a8f5204`. Sessions of NL1 were
 cut once by the installation, as a scheduled renewal does.
 
