@@ -73,11 +73,15 @@ public class SubscriptionRuntimeTest {
         String expected=arguments.getString("screen");assertNotNull(expected);
         String outcome=arguments.getString("outcome","current");
         String availability=SubscriptionUi.text(context).get(outcome.equals("offline")?"subscription_offline":"subscription_refresh_"+outcome);
-        String rendered="";long deadline=android.os.SystemClock.elapsedRealtime()+30000;
+        // The page tells it in a few words; the exact answer of the service stands in the window that the last event opens.
+        String rendered="",exact=AppLanguage.wrap(context).getString(R.string.sub_event);long deadline=android.os.SystemClock.elapsedRealtime()+30000;
         while(android.os.SystemClock.elapsedRealtime()<deadline){
-            rendered=texts(InstrumentationRegistry.getInstrumentation().getUiAutomation().getRootInActiveWindow());
-            if(rendered.contains(expected)&&rendered.contains(availability))break;
-            Thread.sleep(200);
+            if(tap(exact)){
+                Thread.sleep(500);rendered=texts(root());
+                if(rendered.contains(expected)&&rendered.contains(availability))break;
+                InstrumentationRegistry.getInstrumentation().getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+            }else forward();
+            Thread.sleep(500);
         }
         Files.write(new File(context.getFilesDir(),"subscription-screen.txt").toPath(),rendered.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         assertTrue("Expected subscription screen text: "+expected,rendered.contains(expected));
@@ -133,16 +137,22 @@ public class SubscriptionRuntimeTest {
         return null;
     }
 
+    private AccessibilityNodeInfo root(){return InstrumentationRegistry.getInstrumentation().getUiAutomation().getRootInActiveWindow();}
+    /** Taps the button or the row in which a text stands. Returns false when the text is not on the screen. */
+    private boolean tap(String text){
+        AccessibilityNodeInfo node=findText(root(),text);while(node!=null&&!node.isClickable())node=node.getParent();
+        return node!=null&&node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+    }
+    private void forward(){AccessibilityNodeInfo scroll=scrollable(root());if(scroll!=null)scroll.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);}
+
     @Test public void recoverThroughUi()throws Exception{
         context.startActivity(new Intent(context,FriendsActivity.class).putExtra("tab",3).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        AccessibilityNodeInfo button=null;long deadline=android.os.SystemClock.elapsedRealtime()+30000;
-        while(button==null&&android.os.SystemClock.elapsedRealtime()<deadline){
-            AccessibilityNodeInfo root=InstrumentationRegistry.getInstrumentation().getUiAutomation().getRootInActiveWindow();
-            button=findText(root,"Get access");
-            if(button==null){AccessibilityNodeInfo scroll=scrollable(root);if(scroll!=null)scroll.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);}
+        boolean asked=false;long deadline=android.os.SystemClock.elapsedRealtime()+30000;
+        while(!asked&&android.os.SystemClock.elapsedRealtime()<deadline){
+            asked=tap("Get access");if(!asked)forward();
             Thread.sleep(500);
         }
-        assertNotNull(button);assertTrue(button.performAction(AccessibilityNodeInfo.ACTION_CLICK));
+        assertTrue(asked);
         var preferences=context.getSharedPreferences(FriendsActivity.class.getName(),Context.MODE_PRIVATE);
         while(!preferences.getBoolean("activated",false)&&android.os.SystemClock.elapsedRealtime()<deadline)Thread.sleep(200);
         assertTrue("Activation must come from real authenticated UI recovery",preferences.getBoolean("activated",false));

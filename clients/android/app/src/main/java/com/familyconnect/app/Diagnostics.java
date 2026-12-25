@@ -56,6 +56,7 @@ final class Diagnostics {
         try{Diagnostics store=get(context);synchronized(store){store.attempts.terminated(id,mode,store.physicalNetwork(),result,code,actor,System.currentTimeMillis(),duration);store.saveAttempts();}SupportAutomation.tick(context);}catch(Exception unavailable){}
     }
     static JsonObject latestAttempt(Context context){try{Diagnostics store=get(context);synchronized(store){return store.attempts.latest(System.currentTimeMillis());}}catch(Exception unavailable){return null;}}
+    static JsonObject lastFailure(Context context){try{Diagnostics store=get(context);synchronized(store){return store.attempts.failure(System.currentTimeMillis());}}catch(Exception unavailable){return null;}}
     private void saveAttempts()throws IOException{write(file("attempts"),attempts.encode(System.currentTimeMillis()));}
     private String physicalNetwork(){
         ConnectivityManager manager=context.getSystemService(ConnectivityManager.class);
@@ -123,28 +124,31 @@ final class Diagnostics {
     static JsonObject supportSnapshot(Context context){
         Diagnostics store=get(context);synchronized(store){store.network();JsonObject result=store.ring.snapshot();JsonObject latest=store.attempts.latest(System.currentTimeMillis());if(latest!=null)result.add("connection_attempt",latest);return result;}
     }
-    static void share(android.app.Activity activity){
-        new android.app.AlertDialog.Builder(activity).setTitle(R.string.diagnostics_send).setMessage(R.string.diagnostics_privacy)
-            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.diagnostics_send,(dialog,which)->{
-                try{Diagnostics store=get(activity);String support=DeviceSupport.cached(activity);JsonObject bundle=new JsonObject();String filename="diagnostics-"+UUID.randomUUID().toString().replace("-","")+".json";synchronized(store){
-                    store.ring.support(support);
-                    for(String name:new String[]{"ring","incident"}){
-                        try{DiagnosticRing.exportRecord(bundle,name,store.file(name).readFully(),support);}
-                        catch(FileNotFoundException missing){if(name.equals("ring"))bundle.add(name,store.ring.snapshot());}
-                    }
-                    bundle.add("attempts",store.attempts.snapshot(System.currentTimeMillis()));
-                    File[] previous=activity.getCacheDir().listFiles((directory,name)->name.matches("diagnostics-[0-9a-f]{32}\\.json"));
-                    if(previous!=null)for(File file:previous){
-                        activity.revokeUriPermission(Uri.parse("content://"+activity.getPackageName()+".diagnostics/"+file.getName()),Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        if(!file.delete())throw new IOException("Diagnostic cleanup");
-                    }
-                    byte[] encoded=DiagnosticRing.exportBytes(bundle);
-                    File target=new File(activity.getCacheDir(),filename);try(FileOutputStream output=new FileOutputStream(target)){output.write(encoded);}
-                }
-                Uri uri=Uri.parse("content://"+activity.getPackageName()+".diagnostics/"+filename);
-                Intent send=new Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                send.setClipData(ClipData.newRawUri("Diagnostics",uri));activity.startActivity(Intent.createChooser(send,activity.getString(R.string.diagnostics_send)));
-                }catch(Exception failure){android.widget.Toast.makeText(activity,R.string.diagnostics_failed,android.widget.Toast.LENGTH_LONG).show();}
-            }).show();
+    static void share(android.app.Activity activity){window(activity).show();}
+    /** Says what the file holds; it leaves the phone only through an app that the person chooses. */
+    static Sheet window(android.app.Activity activity){
+        Sheet sheet=new Sheet(activity,activity.getString(R.string.diagnostics_send),"");sheet.say(activity.getString(R.string.diagnostics_privacy));
+        sheet.button(R.string.help_send_to,true,()->export(activity));sheet.button(R.string.not_now,false,()->{});return sheet;
+    }
+    private static void export(android.app.Activity activity){
+        try{Diagnostics store=get(activity);String support=DeviceSupport.cached(activity);JsonObject bundle=new JsonObject();String filename="diagnostics-"+UUID.randomUUID().toString().replace("-","")+".json";synchronized(store){
+            store.ring.support(support);
+            for(String name:new String[]{"ring","incident"}){
+                try{DiagnosticRing.exportRecord(bundle,name,store.file(name).readFully(),support);}
+                catch(FileNotFoundException missing){if(name.equals("ring"))bundle.add(name,store.ring.snapshot());}
+            }
+            bundle.add("attempts",store.attempts.snapshot(System.currentTimeMillis()));
+            File[] previous=activity.getCacheDir().listFiles((directory,name)->name.matches("diagnostics-[0-9a-f]{32}\\.json"));
+            if(previous!=null)for(File file:previous){
+                activity.revokeUriPermission(Uri.parse("content://"+activity.getPackageName()+".diagnostics/"+file.getName()),Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                if(!file.delete())throw new IOException("Diagnostic cleanup");
+            }
+            byte[] encoded=DiagnosticRing.exportBytes(bundle);
+            File target=new File(activity.getCacheDir(),filename);try(FileOutputStream output=new FileOutputStream(target)){output.write(encoded);}
+        }
+        Uri uri=Uri.parse("content://"+activity.getPackageName()+".diagnostics/"+filename);
+        Intent send=new Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        send.setClipData(ClipData.newRawUri("Diagnostics",uri));activity.startActivity(Intent.createChooser(send,activity.getString(R.string.diagnostics_send)));
+        }catch(Exception failure){android.widget.Toast.makeText(activity,R.string.diagnostics_failed,android.widget.Toast.LENGTH_LONG).show();}
     }
 }

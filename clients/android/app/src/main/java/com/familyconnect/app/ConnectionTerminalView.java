@@ -14,6 +14,9 @@ final class ConnectionTerminalView extends LinearLayout {
     private final Button title,cancel;
     private Runnable retryAction;
     void retry(Runnable action){retryAction=action;}
+    private Runnable opener;
+    /** The Friends app has a window of its own for the course of the connection. */
+    void opener(Runnable action){opener=action;}
     private final TextView output;
     private final ScrollView scroll;
     private boolean expanded;
@@ -33,6 +36,7 @@ final class ConnectionTerminalView extends LinearLayout {
         cancel=new Button(context);TerminalUi.actionStyle(cancel);cancel.setText(android.R.string.cancel);cancel.setOnClickListener(view->{if(retryAction!=null&&model.snapshot().finished)retryAction.run();else cancelAction.run();});addView(cancel,new LayoutParams(-1,-2));refresh();
     }
     void showHistory(){
+        if(opener!=null){opener.run();return;}
         if(!chat&&getContext() instanceof android.app.Activity&&Diagnostics.latestAttempt(getContext())!=null){AttemptView.show((android.app.Activity)getContext(),retryAction);return;}
         ConnectionTerminal.Snapshot current=model.snapshot();if(current.attempt==0)return;
         StringBuilder history=new StringBuilder();

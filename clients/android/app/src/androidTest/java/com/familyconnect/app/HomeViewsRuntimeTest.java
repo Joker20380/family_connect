@@ -36,7 +36,7 @@ import static org.junit.Assume.assumeTrue;
 /** The two views of the main screen on small and large phones, with usual and with very large text. Every state is only shown: nothing connects and nothing is sent. */
 @RunWith(AndroidJUnit4.class)
 public class HomeViewsRuntimeTest {
-    private static final int[][] WINDOWS={{320,512},{320,640},{360,640},{360,800},{411,731},{640,320},{800,360}};
+    static final int[][] WINDOWS={{320,512},{320,640},{360,640},{360,800},{411,731},{640,320},{800,360}};
     private final Instrumentation instrument=InstrumentationRegistry.getInstrumentation();
     @Before public void friendsVariantOnly(){assumeTrue(instrument.getTargetContext().getPackageName().endsWith(".friends"));}
 
@@ -48,7 +48,7 @@ public class HomeViewsRuntimeTest {
     }
     private static Rect place(View view,View parent){Rect place=new Rect(0,0,view.getWidth(),view.getHeight());if(view!=parent)((ViewGroup)parent).offsetDescendantRectToMyCoords(view,place);return place;}
     /** Every text is whole and every control lies inside the page, is large enough for a finger and has a name for TalkBack. */
-    private void whole(String name,View view,View page){
+    static void whole(String name,View view,View page){
         if(view.getVisibility()!=View.VISIBLE)return;
         String what=name+": "+view.getClass().getSimpleName();Rect place=place(view,page);
         assertTrue(what+" leaves the page: "+place+" of "+page.getWidth(),place.left>=0&&place.right<=page.getWidth());
@@ -56,7 +56,11 @@ public class HomeViewsRuntimeTest {
             TextView text=(TextView)view;what+=" «"+text.getText()+"»";assertNotNull(what,text.getLayout());
             assertTrue(what+" is cut in height",text.getLayout().getHeight()<=text.getHeight()-text.getCompoundPaddingTop()-text.getCompoundPaddingBottom());
             int room=text.getWidth()-text.getCompoundPaddingLeft()-text.getCompoundPaddingRight();
-            for(int line=0;line<text.getLineCount();line++){assertEquals(what+" is shortened",0,text.getLayout().getEllipsisCount(line));assertTrue(what+" is wider than its place",text.getLayout().getLineMax(line)<=room+1);}
+            for(int line=0;line<text.getLineCount();line++){
+                assertEquals(what+" is shortened",0,text.getLayout().getEllipsisCount(line));assertTrue(what+" is wider than its place",text.getLayout().getLineMax(line)<=room+1);
+                // A word that is longer than the line is torn apart by Android.
+                if(line>0){char last=text.getText().charAt(text.getLayout().getLineStart(line)-1);assertTrue(what+": a word is torn apart before line "+(line+1)+" in "+room+" px",Character.isWhitespace(last)||last=='-'||last=='/');}
+            }
         }
         if(view.isClickable()){
             float least=48*view.getResources().getDisplayMetrics().density-1;
@@ -68,6 +72,8 @@ public class HomeViewsRuntimeTest {
     }
     private static boolean named(View view){
         if(view.getContentDescription()!=null&&view.getContentDescription().length()>0||view instanceof TextView&&((TextView)view).length()>0)return true;
+        // TalkBack reads the hint of an empty field for writing.
+        if(view instanceof android.widget.EditText&&((TextView)view).getHint()!=null&&((TextView)view).getHint().length()>0)return true;
         if(view instanceof ViewGroup)for(int index=0;index<((ViewGroup)view).getChildCount();index++)if(named(((ViewGroup)view).getChildAt(index)))return true;
         return false;
     }
@@ -79,7 +85,7 @@ public class HomeViewsRuntimeTest {
             a.inset(2,2);b.inset(2,2);assertFalse(name+": "+one.getClass().getSimpleName()+" "+a+" lies on "+two.getClass().getSimpleName()+" "+b,Rect.intersects(a,b));
         }
     }
-    private static void show(View view,Context phone,int width,int height){
+    static void show(View view,Context phone,int width,int height){
         float density=phone.getResources().getDisplayMetrics().density;width=Math.round(width*density);height=Math.round(height*density);
         for(int pass=0;pass<2;pass++){view.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));view.layout(0,0,width,height);}
     }
@@ -137,18 +143,18 @@ public class HomeViewsRuntimeTest {
         if(view instanceof ViewGroup)for(int index=0;index<((ViewGroup)view).getChildCount();index++){View found=named(((ViewGroup)view).getChildAt(index),part);if(found!=null)return found;}
         return null;
     }
-    private static Object part(Object owner,String name){
+    static Object part(Object owner,String name){
         try{java.lang.reflect.Field field=owner.getClass().getDeclaredField(name);field.setAccessible(true);return field.get(owner);}catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
     }
     /** The CI device has no access. Shows the screen of a person who has it; nothing is saved or sent. */
-    private static void withAccess(FriendsActivity activity){
+    static void withAccess(FriendsActivity activity){
         try{
             java.lang.reflect.Field access=FriendsActivity.class.getDeclaredField("access");access.setAccessible(true);access.setBoolean(activity,true);
             java.lang.reflect.Method render=FriendsActivity.class.getDeclaredMethod("render");render.setAccessible(true);render.invoke(activity);
         }catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
     }
     private void settle(){instrument.waitForIdleSync();SystemClock.sleep(250);instrument.waitForIdleSync();}
-    private static void save(Activity activity,View view,String name){
+    static void save(Activity activity,View view,String name){
         Bitmap image=Bitmap.createBitmap(view.getWidth(),view.getHeight(),Bitmap.Config.ARGB_8888);view.draw(new Canvas(image));File folder=activity.getExternalFilesDir("ui-acceptance");assertNotNull(folder);
         try(FileOutputStream out=new FileOutputStream(new File(folder,name))){assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,out));}catch(Exception failure){throw new AssertionError("Could not save UI rendering",failure);}finally{image.recycle();}
     }
@@ -225,7 +231,7 @@ public class HomeViewsRuntimeTest {
             SharedPreferences.Editor restore=preferences.edit();for(int index=0;index<keys.length;index++)if(saved[index]==null)restore.remove(keys[index]);else restore.putString(keys[index],saved[index]);assertTrue(restore.commit());
         }
     }
-    private static void choices(View view,List<View> rows){
+    static void choices(View view,List<View> rows){
         AccessibilityNodeInfo info=AccessibilityNodeInfo.obtain();view.onInitializeAccessibilityNodeInfo(info);
         if(info.isCheckable()&&android.widget.RadioButton.class.getName().contentEquals(info.getClassName())){rows.add(view);return;}
         if(view instanceof ViewGroup)for(int index=0;index<((ViewGroup)view).getChildCount();index++)choices(((ViewGroup)view).getChildAt(index),rows);

@@ -23,14 +23,19 @@ final class SubscriptionPresentation {
         }
     }
 
-    static String summary(JsonObject view,boolean online,Locale locale,ZoneId zone,long now,Text text){
+    /** What came of the last attempt to ask the service. */
+    static String availability(JsonObject view,boolean online,Text text){
         String refresh=view.has("refresh_status")?view.get("refresh_status").getAsString():online?"cached":"offline";
         switch(refresh){
             case "current": case "cached": case "unsupported": case "unavailable": case "identity_rejected":
             case "invalid": case "stale": case "busy": case "refreshing": case "offline": case "cancelled": break;
             default: refresh="invalid";
         }
-        String availability=text.get(refresh.equals("offline")?"subscription_offline":"subscription_refresh_"+refresh);
+        return text.get(refresh.equals("offline")?"subscription_offline":"subscription_refresh_"+refresh);
+    }
+
+    static String summary(JsonObject view,boolean online,Locale locale,ZoneId zone,long now,Text text){
+        String availability=availability(view,online,text);
         if(view.has("cohort")&&!view.get("cohort").getAsBoolean())return text.get("subscription_not_cohort")+"\n"+
             text.get("subscription_checked",time(view.get("confirmed_at").getAsLong(),locale,zone))+"\n\n"+availability;
         if(!view.has("snapshot")||view.get("snapshot").isJsonNull())return text.get("subscription_unknown")+"\n\n"+availability;

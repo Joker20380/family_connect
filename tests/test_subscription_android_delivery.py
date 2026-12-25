@@ -28,5 +28,6 @@ def test_hidden_dialog_does_not_ack_and_visible_dialog_suppresses_notification()
     assert 'getDecorView().hasWindowFocus()&&saved.has("notice")' in source
     assert 'addOnWindowFocusChangeListener(focus)' in source
     assert 'removeOnWindowFocusChangeListener(focus)' in source
-    assert 'else if(foregroundDialog==dialog)foregroundDialog=null' in source
+    # The page of the settings has taken the place of the window; both close the same way.
+    assert 'else if(foreground==page)foreground=null' in source
     assert 'SubscriptionUi.visible()' in (ROOT / 'ChatRuntime.java').read_text()

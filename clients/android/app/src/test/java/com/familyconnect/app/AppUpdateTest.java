@@ -35,4 +35,7 @@ public class AppUpdateTest {
         try{parse(manifest()).receive(failing,new ByteArrayOutputStream(),percent->highest[0]=percent);fail("Failed transfer accepted");}catch(java.io.UncheckedIOException expected){}
         assertTrue(highest[0]<100);
     }
+    @Test public void peopleReadTheVersionWithoutTheNameOfTheTestSeries(){
+        assertEquals("0.1.18",AppUpdateUi.brief("0.1.18-beta132"));assertEquals("0.2.0",AppUpdateUi.brief("0.2.0"));assertEquals("",AppUpdateUi.brief(""));
+    }
 }

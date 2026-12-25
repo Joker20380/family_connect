@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The sections of the settings and, on the first page, their present values. -->
+    <string name="set_invite">Пригласить близкого</string>
+    <string name="set_invite_note">QR-код и ссылка</string>
+    <string name="set_access_note">Нужна ссылка, которую вам прислали</string>
+    <string name="set_subscription">Подписка</string>
+    <string name="set_connection">Подключение</string>
+    <string name="set_messages">Сообщения и голосовые</string>
+    <string name="set_look">Вид</string>
+    <string name="set_help">Помощь</string>
+    <string name="set_about">О приложении</string>
+    <string name="set_expert">Для специалистов</string>
+    <string name="set_apps">Через VPN: %1$s</string>
+    <string-array name="set_apps_modes"><item>все приложения</item><item>только выбранные</item><item>все, кроме выбранных</item></string-array>
+    <string name="set_voice">Голосовые: %1$s</string>
+    <string-array name="set_voice_modes"><item>обычное качество</item><item>3200 бит/с</item><item>2400 бит/с</item><item>1600 бит/с</item></string-array>
+    <string name="set_look_value">%1$s, %2$s, %3$s</string>
+    <string name="set_look_language">русский</string>
+    <string name="set_look_moves">с анимацией</string>
+    <string name="set_look_still">без анимации</string>
+    <string name="set_code">Код %1$s</string>
+    <string name="set_code_none">Код поддержки ещё не получен</string>
+    <!-- When something happened. -->
+    <string name="today_at">Сегодня, %1$s</string>
+    <string name="day_at">%1$s, %2$s</string>
+    <!-- The subscription. -->
+    <string name="sub_value_active">Действует до %1$s</string>
+    <string name="sub_value_trial">Пробный доступ до %1$s</string>
+    <string name="sub_value_grace">Льготный период, %1$s</string>
+    <string name="sub_value_elapsed">Срок вышел %1$s, продление не проверено</string>
+    <string name="sub_value_ended">Закончилась %1$s</string>
+    <string name="sub_value_outside">Доступ по приглашению</string>
+    <string name="sub_value_unknown">Нет данных о подписке</string>
+    <string name="sub_tag_ended">Закончилась</string>
+    <string name="sub_tag_elapsed">Срок вышел</string>
+    <string name="sub_until">до %1$s</string>
+    <plurals name="sub_more"><item quantity="one">ещё %d день</item><item quantity="few">ещё %d дня</item><item quantity="many">ещё %d дней</item><item quantity="other">ещё %d дня</item></plurals>
+    <plurals name="sub_left"><item quantity="one">Остался %d день.</item><item quantity="few">Осталось %d дня.</item><item quantity="many">Осталось %d дней.</item><item quantity="other">Осталось %d дня.</item></plurals>
+    <string name="sub_last_day">последний день</string>
+    <string name="sub_last_day_note">Сегодня последний день.</string>
+    <string name="sub_checked_today">Проверено сегодня в %1$s.</string>
+    <string name="sub_checked_day">Проверено %1$s в %2$s.</string>
+    <string name="sub_grace_note">Срок закончился %1$s. VPN работает до %2$s, дальше нужно продление.</string>
+    <string name="sub_ended_note">Чтобы VPN снова подключался, доступ нужно продлить.</string>
+    <string name="sub_check">Проверить сейчас</string>
+    <string name="sub_ended_title">Если доступ закончился</string>
+    <string name="sub_ended_how">Напишите в поддержку или тому, кто вас пригласил.</string>
+    <string name="sub_event">Последнее событие</string>
+    <string name="sub_event_none">Событий пока нет</string>
+    <string name="sub_event_value">%1$s: %2$s</string>
+    <string name="sub_event_activated">доступ открыт</string>
+    <string name="sub_event_renewed">доступ продлён</string>
+    <string name="sub_event_confirmed">доступ подтверждён</string>
+    <string name="sub_event_grace">начался льготный период</string>
+    <string name="sub_event_expire">доступ закончился</string>
+    <string name="sub_event_revoke">доступ отозван</string>
+    <string name="sub_record">Точные данные сервиса</string>
+    <!-- Which applications use the VPN. -->
+    <string name="apps_title">Какие приложения через VPN</string>
+    <string-array name="apps_modes"><item>Все приложения</item><item>Только выбранные</item><item>Все, кроме выбранных</item></string-array>
+    <string-array name="apps_modes_notes"><item>Весь телефон работает через VPN</item><item>Остальные работают напрямую</item><item>Выбранные работают напрямую</item></string-array>
+    <string name="apps_find">Найти приложение</string>
+    <string name="apps_only_via">Через VPN</string>
+    <string name="apps_only_direct">Напрямую</string>
+    <string name="apps_system">Системные</string>
+    <string name="apps_via">через VPN</string>
+    <string name="apps_direct">напрямую</string>
+    <string name="apps_nothing">Ничего не нашлось. Проверьте название.</string>
+    <string name="apps_next">Поменяется при следующем подключении.</string>
+    <string name="apps_next_some">Приложения без VPN остаются под ограничениями вашей сети. Поменяется при следующем подключении.</string>
+    <string name="apps_count">Выбрано приложений: %1$d.</string>
+    <string name="apps_limits">Ограничения</string>
+    <string name="apps_limits_lead">Что важно знать про Android</string>
+    <string name="apps_limits_profile">Показан только этот профиль Android. Приложения с общим UID используют одно правило. Рабочий профиль имеет свой VPN.</string>
+    <string name="apps_limits_lock">Системный запрет соединений без VPN может блокировать и исключённые приложения; этот экран его не меняет.</string>
+    <string name="apps_save">Сохранить</string>
+    <!-- Messages and voice. -->
+    <string name="voice_title">Качество голосовых</string>
+    <string-array name="voice_modes"><item>Обычное</item><item>Экономное, 3200 бит/с</item><item>Экономное, 2400 бит/с</item><item>Экономное, 1600 бит/с</item></string-array>
+    <string-array name="voice_modes_notes"><item>Чистый звук, формат Opus</item><item>Для слабой сети, формат Codec2</item><item>Меньше данных, формат Codec2</item><item>Меньше всего данных, формат Codec2</item></string-array>
+    <string name="voice_note">Экономные режимы пробные. Включайте их, только если приложение собеседника понимает Codec2.</string>
+    <string name="delivery_title">Доставка</string>
+    <string name="delivery_path">Путь сообщений</string>
+    <string name="delivery_path_note">%1$s. Не зависит от VPN</string>
+    <string name="delivery_path_none">Пока не подключены. Не зависит от VPN</string>
+    <string name="path_direct">напрямую</string>
+    <string name="path_existing">%1$s вместе с VPN</string>
+    <string name="delivery_more">Контакты, профиль, работа в фоне</string>
+    <string name="delivery_more_note">Меню в разделе «Чаты»</string>
+    <!-- The look. -->
+    <string name="look_view">Вид приложения</string>
+    <string name="look_simple">Простой</string>
+    <string name="look_simple_note">Одна большая кнопка и крупные слова</string>
+    <string name="look_full">Расширенный</string>
+    <string name="look_full_note">Показания, карта, чаты и настройки</string>
+    <string name="look_language_phone">Как в телефоне</string>
+    <string name="look_motion">Анимация</string>
+    <string name="look_motion_name">Движение после нажатия</string>
+    <string name="look_motion_note">Три круга, потом всё останавливается</string>
+    <string name="look_offer">Сделать крупнее?</string>
+    <string name="look_offer_text">В телефоне выбран крупный шрифт. В приложении есть простой вид: одна большая кнопка и крупные слова. Вернуть всё обратно можно переключателем вверху экрана.</string>
+    <string name="look_offer_yes">Включить простой вид</string>
+    <string name="look_offer_no">Оставить как есть</string>
+    <!-- Help. -->
+    <string name="help_write">Написать в поддержку</string>
+    <string name="help_write_note">Откроется Telegram, бот @connectfamily_bot</string>
+    <string name="help_write_failed">Открыть ссылку не получилось. Найдите в Telegram бота @connectfamily_bot</string>
+    <string name="help_code">Код поддержки</string>
+    <string name="help_code_note">Назовите его в переписке, чтобы поддержка нашла ваше устройство.</string>
+    <string name="help_code_none">Ещё не получен</string>
+    <string name="help_code_none_note">Подключитесь к интернету и обновите код стрелкой справа.</string>
+    <string name="help_code_renew">Обновить код поддержки</string>
+    <string name="help_code_renewing">Обновляем код…</string>
+    <string name="help_copy">Скопировать</string>
+    <string name="help_copied">Скопировано</string>
+    <string name="help_failures_none">Неудачных подключений нет</string>
+    <string name="help_send_note">Файл получит тот, кого вы выберете</string>
+    <string name="help_send_to">Выбрать получателя</string>
+    <string name="help_data">Данные для поддержки</string>
+    <string name="help_data_note">Оба пункта выключены, пока вы сами их не включите. На работу VPN они не влияют.</string>
+    <string name="allow">Включить</string>
+    <string name="not_now">Не сейчас</string>
+    <!-- Consent to the online diagnostics. Its meaning must not be changed. -->
+    <string name="online_title">Онлайн-диагностика</string>
+    <string name="online_note">Состояние VPN и счётчики ошибок. Сама выключится через 7 дней</string>
+    <string name="online_until">Включена до %1$s.</string>
+    <string name="online_path">Отчёт идёт мимо VPN.</string>
+    <string name="online_lead">На 7 дней</string>
+    <string name="online_text">Раз в минуту: версия, состояние VPN, случайный ID сессии и счётчики ошибок/байтов. Без сайтов, IP, сообщений, ключей и полных журналов. Привязка к Support ID. Только последний снимок, сервер до 7 дней; выключить здесь в любой момент. Не включает удалённое управление.</string>
+    <!-- Consent to the technical information. Its meaning must not be changed. -->
+    <string name="tech_title">Технические сведения</string>
+    <string name="tech_note">Модель, сеть и приблизительный город по IP. Пока не выключите</string>
+    <string name="tech_on">Включены, пока вы их не выключите.</string>
+    <string name="tech_revoking">Выключены. Отзыв ждёт связи.</string>
+    <string name="tech_fault">Выключены, но отзыв ещё не сохранён в телефоне. Не перезапускайте приложение, пока эта строка не изменится.</string>
+    <string name="tech_lead">Пока вы их не выключите</string>
+    <string name="tech_text">Модель, Android и версия приложения; тип связи, доступный оператор SIM и зарегистрированной сети, радио; фактическая VPN-сессия, gateway, ограниченная ошибка/readiness; приблизительные страна/регион/город и ASN по подходящему IP-наблюдению. IP-география не GPS и не доказывает местонахождение. Без номера, IMEI, SSID/BSSID, cell ID, приложений, сайтов, сообщений и ключей.</string>
+    <string name="tech_text_more">Только последние сведения, включая аппаратный профиль, до 7 дней. Сбор действует ДО ВЫКЛЮЧЕНИЯ, отдельно от прежней 7-дневной диагностики. Выключение останавливает сбор немедленно; сервер удаляет данные после получения отзыва. В офлайне отзыв ожидает связи. Отказ не ограничивает VPN, оплату, обновления или поддержку.</string>
+    <!-- What became of the last report. -->
+    <string name="report_waiting">Ждём отправки.</string>
+    <string name="report_sending">Отправляем.</string>
+    <string name="report_stored">Последняя отправка удалась.</string>
+    <string name="report_later">Сервис просит подождать.</string>
+    <string name="report_rejected">Сервис не принял это устройство.</string>
+    <string name="report_timeout">Сервис не ответил вовремя.</string>
+    <string name="report_unavailable">Сервис недоступен.</string>
+    <!-- About the application. -->
+    <string name="about_version">Версия</string>
+    <string name="about_build">%1$s, сборка %2$d</string>
+    <string name="about_updates">Обновления</string>
+    <string name="about_checking">Проверяем обновления</string>
+    <string name="about_current">У вас последняя версия</string>
+    <string name="about_new">Есть версия %1$s</string>
+    <string name="about_new_note">%1$d МБ. Доступ, настройки и переписка сохранятся.</string>
+    <string name="about_loading">Скачиваем %1$s</string>
+    <string name="about_loading_note">%1$d из %2$d МБ. Потом проверим подпись.</string>
+    <string name="about_verifying">Проверяем %1$s</string>
+    <string name="about_ready">Можно установить %1$s</string>
+    <string name="about_ready_note">Подпись проверена. Android попросит подтвердить установку.</string>
+    <string name="about_ready_vpn_note">Подпись проверена. Сначала отключите VPN, Android попросит подтвердить установку.</string>
+    <string name="about_failed">Не получилось</string>
+    <string name="about_open">Перейти к обновлению</string>
+    <string name="about_expert_note">Ход подключения, проверки, MESH-тест, USB</string>
+    <!-- For specialists. -->
+    <string name="expert_lead">Эти настройки нужны, только если о них попросила поддержка.</string>
+    <string name="expert_checks">Проверки</string>
+    <string name="expert_check">Проверить</string>
+    <string name="expert_checking">Проверяем…</string>
+    <string name="steps_title">Ход подключения</string>
+    <string name="steps_lead">%1$s, попытка %2$s</string>
+    <string name="steps_now">Сейчас: %1$s</string>
+    <string name="steps_done">Соединение завершено.</string>
+    <string name="steps_on">VPN включён.</string>
+    <string name="steps_took">%1$s, %2$s с</string>
+    <string name="steps_messages">Сообщения, отдельно от VPN</string>
+    <string name="steps_messages_none">Ещё не подключались</string>
+    <string name="steps_messages_stop">Остановить подключение сообщений</string>
+    <string name="ready_note">Настройки, ключ и серверы на этом телефоне</string>
+    <string name="ready_good">Проверено: всё готово</string>
+    <string name="ready_bad">Проверено: готово не всё</string>
+    <string name="ready_lead">Записи этого телефона</string>
+    <string name="entitled_title">Обычный доступ Tact VPN</string>
+    <string name="entitled_note">Спросить у сервиса, открыт ли доступ</string>
+    <string name="entitled_open">Проверено: доступ открыт</string>
+    <string name="entitled_closed">Проверено: доступ закрыт</string>
+    <string name="entitled_unknown">Сервис не ответил, состояние неизвестно</string>
+    <string name="mesh_title">MESH owner-тест</string>
+    <string-array name="mesh_notes"><item>RS8/16, обычный режим</item><item>RS32/32, CREDIT128</item><item>P1 и Q1</item></string-array>
+    <string name="mesh_shut">Меняется только при выключенном VPN.</string>
+    <!-- Consent to the support over USB. Its meaning must not be changed. -->
+    <string name="usb_title">USB-поддержка на час</string>
+    <string name="usb_note">Выключена. Только доверенный компьютер</string>
+    <string name="usb_until">Включена до %1$s</string>
+    <string name="usb_window">Поддержка по USB</string>
+    <string name="usb_lead">На 1 час</string>
+    <string name="usb_text">Только доверенный ADB-компьютер: диагностика, подключение/отключение и P0/P1/P2 для новой сессии. Не root. На 1 час, до перезапуска приложения; повторное нажатие отключает.</string>
+    <!-- The invitation. -->
+    <string name="invite_how">Покажите код близкому человеку: откроется страница, где можно скачать приложение.</string>
+    <string name="invite_copy">Скопировать ссылку</string>
+</resources>

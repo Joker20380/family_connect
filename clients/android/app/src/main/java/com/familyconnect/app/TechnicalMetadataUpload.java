@@ -1,6 +1,5 @@
 package com.familyconnect.app;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
@@ -9,9 +8,6 @@ import android.net.NetworkCapabilities;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.widget.LinearLayout;
-import android.widget.Switch;
-import android.widget.TextView;
 import com.google.gson.JsonObject;
 
 final class TechnicalMetadataUpload {
@@ -25,8 +21,8 @@ final class TechnicalMetadataUpload {
     private ConnectivityManager.NetworkCallback callback;
     private boolean dirty;
     private boolean forcedOff;
-    private boolean storageFault;
-    private String status="OFF";
+    private volatile boolean storageFault;
+    private volatile String status="OFF";
     private TechnicalMetadataUpload(Context context){this.context=context.getApplicationContext();prefs=context.getSharedPreferences("technical-metadata-v1",Context.MODE_PRIVATE);}
     private static synchronized TechnicalMetadataUpload get(Context context){if(instance==null)instance=new TechnicalMetadataUpload(context);return instance;}
     static void start(Context context){get(context).changed();}
@@ -102,18 +98,13 @@ final class TechnicalMetadataUpload {
             }
         }
     }
-    static void controls(Activity activity,LinearLayout panel){
-        TechnicalMetadataUpload upload=get(activity);Switch toggle=new Switch(activity);
-        toggle.setText("Технические сведения для поддержки / Support technical information");toggle.setChecked(upload.enabled());panel.addView(toggle);
-        TextView status=new TextView(activity);panel.addView(status);
-        Runnable render=()->status.setText(upload.storageFault?"OFF · ошибка сохранения; не перезапускайте приложение до сохранения отзыва / storage failure; revocation not durable yet":upload.enabled()?"ON · до выключения / until disabled · "+upload.status:upload.prefs.getBoolean("revoke_pending",false)?"OFF · отзыв ожидает связи / revocation pending":"OFF");render.run();
-        toggle.setOnCheckedChangeListener((button,checked)->{
-            if(!checked){if(upload.enabled())upload.consent(false);render.run();return;}
-            new android.app.AlertDialog.Builder(activity).setTitle("Технические сведения / Technical information")
-                .setMessage("Модель, Android и версия приложения; тип связи, доступный оператор SIM и зарегистрированной сети, радио; фактическая VPN-сессия, gateway, ограниченная ошибка/readiness; приблизительные страна/регион/город и ASN по подходящему IP-наблюдению. IP-география не GPS и не доказывает местонахождение. Без номера, IMEI, SSID/BSSID, cell ID, приложений, сайтов, сообщений и ключей. Только последние сведения, включая аппаратный профиль, до 7 дней. Сбор действует ДО ВЫКЛЮЧЕНИЯ, отдельно от прежней 7-дневной диагностики. Выключение останавливает сбор немедленно; сервер удаляет данные после получения отзыва. В офлайне отзыв ожидает связи. Отказ не ограничивает VPN, оплату, обновления или поддержку.\nModel/OS/app, connection/operator/radio, VPN/session/error, approximate IP geography/ASN. Latest only, hardware included: up to 7 days. Enabled until switched off; offline revocation remains pending. No GPS or traffic content; optional for all services.")
-                .setNegativeButton(android.R.string.cancel,(dialog,which)->toggle.setChecked(false))
-                .setOnCancelListener(dialog->toggle.setChecked(false))
-                .setPositiveButton(android.R.string.ok,(dialog,which)->{if(!upload.consent(true))toggle.setChecked(false);render.run();}).show();
-        });
-    }
+    /** The person has read what is sent and has allowed it until the switch is turned off again. */
+    static boolean consent(Context context,boolean enabled){TechnicalMetadataUpload upload=get(context);return !enabled&&!upload.enabled()||upload.consent(enabled);}
+    static boolean allowed(Context context){return get(context).enabled();}
+    /** It is off, but the service does not know that yet: there was no connection. */
+    static boolean revoking(Context context){return get(context).prefs.getBoolean("revoke_pending",false);}
+    /** It is off, but the phone could not write that down yet. */
+    static boolean unsaved(Context context){return get(context).storageFault;}
+    /** What became of the last report. */
+    static String state(Context context){return get(context).status;}
 }

@@ -1,9 +1,6 @@
 package com.familyconnect.app;
 
-import android.app.Activity;
 import android.content.*;
-import android.widget.*;
-import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
@@ -37,21 +34,5 @@ final class DeviceSupport {
                 }
             }catch(Exception ignored){}finally{running.set(false);completed.accept(cached(context));}
         },"device-support").start();
-    }
-    static void attach(Activity activity,LinearLayout panel,Executor worker){
-        TerminalUi.label(panel,activity.getString(R.string.support_title),16,TerminalUi.AMBER);
-        TextView label=TerminalUi.label(panel,activity.getString(R.string.support_unavailable),14,TerminalUi.TEXT);
-        Button copy=TerminalUi.button(panel,R.string.support_copy,()->{
-            String value=(String)label.getTag();if(!SupportId.valid(value))return;
-            activity.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Tact VPN Support ID",value));
-            Toast.makeText(activity,R.string.support_copied,Toast.LENGTH_SHORT).show();
-        });copy.setEnabled(false);
-        Consumer<String> render=value->activity.runOnUiThread(()->{
-            if(activity.isFinishing()||activity.isDestroyed())return;
-            label.setTag(value);label.setText(SupportId.valid(value)?activity.getString(R.string.support_value,value):activity.getString(R.string.support_unavailable));copy.setEnabled(SupportId.valid(value));
-        });
-        worker.execute(()->render.accept(cached(activity)));
-        TerminalUi.button(panel,R.string.support_refresh,()->refresh(activity,true,render));
-        refresh(activity,false,render);
     }
 }

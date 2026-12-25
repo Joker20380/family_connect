@@ -26,12 +26,15 @@ public class AppLanguageRuntimeTest {
                 AtomicReference<FriendsActivity> previous=new AtomicReference<>();
                 ins.runOnMainSync(()->{
                     FriendsActivity activity=current();assertNotNull(activity);previous.set(activity);
-                    android.widget.Spinner picker=activity.getWindow().getDecorView().findViewWithTag("app_language");
-                    AppLanguage.select(activity,language);
-                    if(picker!=null){
-                        picker.getOnItemSelectedListener().onItemSelected(picker,picker.getSelectedView(),picker.getSelectedItemPosition(),picker.getSelectedItemId());
+                    // The page still shows the other language when the newer choice is made.
+                    AppLanguage.select(activity,language.equals("en")?"ru":"en");activity.navigate(3);activity.settings().show(SettingsUi.Section.LOOK);
+                    android.view.ViewGroup rows=activity.getWindow().getDecorView().findViewWithTag("app_language");assertNotNull(rows);
+                    AppLanguage.select(activity,language);int offered=0;
+                    for(int index=0;index<rows.getChildCount();index++)if(rows.getChildAt(index).isClickable()){
+                        offered++;rows.getChildAt(index).performClick();
                         assertEquals("Old settings callback cannot undo a newer language selection",language,AppLanguage.selected(c));
                     }
+                    assertEquals("The language of the phone, Russian and English",3,offered);
                     activity.getIntent().putExtra("tab",3);activity.recreate();
                 });
                 AtomicReference<String> text=new AtomicReference<>();long until=SystemClock.elapsedRealtime()+15000;
