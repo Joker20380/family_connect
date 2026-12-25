@@ -47,8 +47,8 @@ public class AppLanguageRuntimeTest {
                 ins.runOnMainSync(()->{
                     FriendsActivity activity=current();assertNotNull(activity);
                     assertEquals(language.equals("ru")?"Россия":"Russia",activity.getString(R.string.gateway_russia));
-                    assertEquals(language.equals("ru")?"Нидерланды":"Netherlands",activity.getString(R.string.gateway_amsterdam_1));
-                    assertEquals(language.equals("ru")?"Нидерланды 2":"Netherlands 2",activity.getString(R.string.gateway_amsterdam_2));
+                    assertEquals(language.equals("ru")?"Амстердам 1":"Amsterdam 1",activity.getString(R.string.gateway_amsterdam_1));
+                    assertEquals(language.equals("ru")?"Амстердам 2":"Amsterdam 2",activity.getString(R.string.gateway_amsterdam_2));
                     try{new DashboardLayoutRuntimeTest().verifyPickerLanguage(activity,language);}
                     catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
                 });

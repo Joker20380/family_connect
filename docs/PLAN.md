@@ -2,6 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID-GLOBE-20261225 — owner-requested, mock-up approved by an employee; a globe instead of the flat map in the Android application; SOURCE only, step 1 of 3.**
+Dependency: the approved [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA). Gate of this step: the Android contracts, unit tests and
+drawings of 24 places, eight states and five sizes: MET in the development environment; the full build, lint and the runtime
+tests on Android 15 and 8.1: CI of the pull request. The steps after it: the main screen in two views with «Маршрут»
+(ANDROID-HOME-20261225); the settings by sections (ANDROID-SETTINGS-20261225); then Windows, Linux and iPhone after the same
+mock-up. Owner decisions, gathered on the last page of the mock-up: whether «Россия» leaves the choice of servers and people
+who saved it move to Amsterdam, the city of the Russian server if it stays, who prolongs an expired access, the place of the
+support code. Not covered by any check yet: smoothness and battery use on a weak phone with Android 8.1. Rollback is one
+revert; saved settings are not changed. [Report](releases/2026-12-25-android-globe.ru.md).
+
 **UPDATE-CATALOG-RENEWAL-20261225 — owner-approved; DONE.** Next renewal of `updates/pilot.json` before 25 March 2027 with
 sequence 11 or higher. [Record](releases/2026-12-25-linux-update-catalog.ru.md).
 

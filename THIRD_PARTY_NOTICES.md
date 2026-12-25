@@ -32,7 +32,7 @@ license and is not MIT: it includes use restrictions. See the
 | Xray-core, d2758a023cd7f4174a5a5fa4ff66e487d4342ba0 in Windows record | MPL-2.0; file-level obligations remain applicable | [Retained Xray license](pilot/tcp/LICENSE-Xray), [Windows record](clients/windows/THIRD-PARTY.md) |
 | amneziawg-go 3.1, b5928efb6ca19f0153958460c3d141f04abc5c2e in Windows record | MIT, upstream contributors; existing local TUN startup patch | [Windows record](clients/windows/THIRD-PARTY.md); `awg/licenses` in package |
 | .NET runtime | MIT, Microsoft and contributors | [Windows record](clients/windows/THIRD-PARTY.md); bundled runtime notices |
-| Natural Earth land data | Public domain; derived polygon data | [Land notice](clients/assets/land-NOTICE.txt), [Android maps notice](clients/android/app/src/main/assets/maps/NOTICE.txt) |
+| Natural Earth land data | Public domain; derived polygon data. Android takes the 1:50m land from world-atlas 2.0.2 (ISC, Michael Bostock), the desktop applications keep the 1:110m land | [Land notice](clients/assets/land-NOTICE.txt), [Android maps notice](clients/android/app/src/main/assets/maps/NOTICE.txt) |
 | Roboto (website and local control panel, `@fontsource/roboto` 5.3.1, Latin and Cyrillic subsets) | SIL Open Font License 1.1, The Roboto Project Authors | [roboto-LICENSE.txt](site/fonts/roboto-LICENSE.txt) |
 | Classic ICQ smiley assets | Redistribution rights unresolved; excluded from claims of project ownership | [Provenance](clients/android/app/src/main/assets/chat/icq-classic/provenance.json); existing beta contains assets, replacement previously deferred |
 
