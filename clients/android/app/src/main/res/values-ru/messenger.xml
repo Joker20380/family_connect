@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The messenger screen: files, and what a long press on a message offers. -->
+    <string name="chat_attach">Отправить файл</string>
+    <string name="chat_file">Файл</string>
+    <string name="chat_file_confirm">Отправить файл «%1$s» (%2$s)?</string>
+    <string name="chat_file_caption">Набранный текст уйдёт вместе с файлом как подпись.</string>
+    <string name="chat_file_too_large">Этот файл больше %1$s. Мессенджер отправляет только небольшие файлы.</string>
+    <string name="chat_file_empty">Этот файл пуст.</string>
+    <string name="chat_file_unreadable">Не удалось прочитать файл.</string>
+    <string name="chat_file_wait_update">У собеседника прежняя версия приложения. Файл дойдёт, когда он её обновит.</string>
+    <string name="chat_hold_update">ждёт, пока собеседник обновит приложение</string>
+    <string name="chat_file_save">Сохранить файл</string>
+    <string name="chat_file_saved">Файл сохранён.</string>
+    <string name="chat_file_save_failed">Не удалось сохранить файл.</string>
+    <string name="chat_copy_text">Копировать текст</string>
+    <string name="chat_text_copied">Текст скопирован.</string>
+    <string name="chat_delete_message">Удалить на этом устройстве</string>
+    <string name="chat_delete_message_confirm">Сообщение будет удалено только на этом устройстве. У собеседника оно останется.</string>
+    <string name="chat_delete">Удалить</string>
+    <string name="chat_clear_conversation">Очистить переписку</string>
+    <string name="chat_clear_conversation_confirm">Все сообщения этого разговора будут удалены только на этом устройстве. Контакт останется.</string>
+    <string name="chat_size_bytes">%1$d Б</string>
+    <string name="chat_size_kilobytes">%1$s КБ</string>
+</resources>

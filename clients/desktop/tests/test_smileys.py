@@ -24,9 +24,11 @@ def test_exact_android_catalog_and_assets():
 def test_reviewed_android108_source_baseline():
     catalog = verify()
     assert catalog['baseline'] == 'Android108'
+    # ANDROID-MESSENGER-SCREEN-20261225 changed how this view keeps and places the bubbles of messages. Its
+    # picker of smileys, the insertion of a token and the animated text of a message are line for line as before.
     assert catalog['android_sources'][
         'clients/android/app/src/main/java/com/familyconnect/app/ChatThreadView.java'
-    ] == 'a02c2f36ee8f8a91df929748c6535b9af6ce757a463ea086e078be14951d5328'
+    ] == 'c1585d5786c92ebbaedf0781daa9a4a94413019032ef6de7117cf78c25f60d86'
 
 
 @pytest.mark.parametrize('boundary', [' ', '\n', '\t', '\r', '\v', '\f', '\x1c', '\u2003', '\u2028', '\u2029'])

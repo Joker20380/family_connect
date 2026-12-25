@@ -21,7 +21,18 @@ final class ChatThreadView extends LinearLayout {
     private String rendered="";
     private android.view.ViewTreeObserver.OnGlobalLayoutListener pendingScroll;
     private boolean revealLatest;
+    // Whether what is shown reaches the newest message. Only then does a list that stands at its end follow what arrives.
+    private boolean live=true;
     Consumer<JsonObject> editMessage,playAudio;
+    /** What a long press on a message opens, and what a tap on a file does. */
+    Consumer<JsonObject> messageMenu,openFile;
+    // What is on the screen: each message as it was drawn, its id and its bubble. A bubble whose message did not
+    // change stays as it is when the conversation is shown again.
+    private final java.util.List<String> drawn=new java.util.ArrayList<>(),idents=new java.util.ArrayList<>();
+    private final java.util.List<View> bubbles=new java.util.ArrayList<>();
+    private Runnable previous,next;
+    private Button earlier,later;
+    private TextView empty;
     final VoiceHoldButton voice;
     private final Button faces,submit,cancelVoice;
     private final TextView recordingInfo;
@@ -93,37 +104,90 @@ final class ChatThreadView extends LinearLayout {
         if(pendingScroll!=null&&history.getViewTreeObserver().isAlive())history.getViewTreeObserver().removeOnGlobalLayoutListener(pendingScroll);
         pendingScroll=null;
     }
-    private void scrollAfterLayout(boolean bottom,int position){
+    private void scrollAfterLayout(boolean bottom,int position,View anchor,int shift){
         clearPendingScroll();
-        pendingScroll=()->{clearPendingScroll();history.scrollTo(0,bottom?messages.getHeight():position);};
+        pendingScroll=()->{clearPendingScroll();history.scrollTo(0,bottom?messages.getHeight():anchor!=null&&anchor.getParent()==messages?anchor.getTop()-shift:position);};
         history.getViewTreeObserver().addOnGlobalLayoutListener(pendingScroll);
         history.requestLayout();
     }
+    /** ``offset`` above 0 says that there are earlier messages, a ``next_offset`` that there are later ones. */
     void show(JsonObject data,Runnable previous,Runnable next){
-        String signature=data.toString();if(signature.equals(rendered)){if(revealLatest){revealLatest=false;scrollAfterLayout(true,0);}return;}
-        boolean bottom=revealLatest||rendered.isEmpty()||!history.canScrollVertically(1);revealLatest=false;int position=history.getScrollY();rendered=signature;
-        boolean active=foreground;setForeground(false);messages.removeAllViews();foreground=active;
-        if(data.get("offset").getAsInt()>0)TerminalUi.button(messages,R.string.chat_previous,previous);
-        for(JsonElement entry:data.getAsJsonArray("messages")){
-            JsonObject message=entry.getAsJsonObject();boolean outgoing=message.get("outgoing").getAsBoolean();
-            LinearLayout bubble=new LinearLayout(getContext());bubble.setOrientation(VERTICAL);int pad=TerminalUi.dp(getContext(),10);bubble.setPadding(pad,pad,pad,pad);
-            bubble.setBackground(TerminalUi.frame(getContext(),outgoing?0xff1b3430:TerminalUi.SURFACE,outgoing?TerminalUi.FRAME:0xff29453f));
-            LayoutParams bp=new LayoutParams(-1,-2);bp.topMargin=TerminalUi.dp(getContext(),6);if(outgoing)bp.leftMargin=TerminalUi.dp(getContext(),38);else bp.rightMargin=TerminalUi.dp(getContext(),38);messages.addView(bubble,bp);
-            if(message.has("kind")&&message.get("kind").getAsString().equals("audio")){
-                bubble.addView(new ChatVoiceView(getContext(),message.get("id").getAsString(),message.get("duration_ms").getAsInt(),audio,
-                    ()->{if(playAudio!=null)playAudio.accept(message);}),new LayoutParams(-1,-2));
-            }else{
-                ChatSmileyTextView text=new ChatSmileyTextView(getContext());TerminalUi.textStyle(text,17,TerminalUi.TEXT);text.setMinHeight(TerminalUi.dp(getContext(),48));text.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));text.setMessage(message.get("text").getAsString());text.setTextIsSelectable(true);text.setForegroundActive(foreground);bubble.addView(text,new LayoutParams(-1,-2));
-                if(outgoing){
-                    bubble.setOnLongClickListener(v->{if(editMessage!=null)editMessage.accept(message);return true;});
-                    text.setOnLongClickListener(v->{if(editMessage!=null)editMessage.accept(message);return true;});
-                }
-            }
-            String timestamp=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(new Date((long)(message.get("timestamp").getAsDouble()*1000)));
-            TextView meta=new TextView(getContext());TerminalUi.textStyle(meta,12,TerminalUi.MUTED);meta.setGravity(Gravity.END);meta.setText(timestamp+(message.has("edited")?" · "+getContext().getString(R.string.notice_edited):"")+(outgoing?" · "+getContext().getString(ChatActivity.status(message.get("status").getAsString())):""));bubble.addView(meta);
+        this.previous=previous;this.next=next;
+        String signature=data.toString();if(signature.equals(rendered)){if(revealLatest){revealLatest=false;scrollAfterLayout(true,0,null,0);}return;}
+        // After "Next 50" the person reads on from where they were: the list does not jump to its new end.
+        boolean bottom=revealLatest||rendered.isEmpty()||(live&&!history.canScrollVertically(1));revealLatest=false;int position=history.getScrollY();rendered=signature;
+        live=data.get("next_offset").isJsonNull();
+        // The message at the top of what is seen stays where it is, whatever is added or taken away around it.
+        String held=null;int shift=0;
+        for(int i=0;i<bubbles.size();i++){View bubble=bubbles.get(i);if(bubble.getBottom()>position){held=idents.get(i);shift=bubble.getTop()-position;break;}}
+        java.util.Map<String,java.util.ArrayDeque<View>> kept=new java.util.HashMap<>();
+        for(int i=0;i<bubbles.size();i++)kept.computeIfAbsent(drawn.get(i),key->new java.util.ArrayDeque<>()).add(bubbles.get(i));
+        drawn.clear();idents.clear();bubbles.clear();
+        java.util.List<View> wanted=new java.util.ArrayList<>();View anchor=null;
+        JsonArray list=data.getAsJsonArray("messages");
+        if(data.get("offset").getAsInt()>0){if(earlier==null)earlier=pager(R.string.chat_previous,()->{if(this.previous!=null)this.previous.run();});wanted.add(earlier);}
+        for(JsonElement entry:list){
+            JsonObject message=entry.getAsJsonObject();String key=message.toString(),ident=message.has("id")?message.get("id").getAsString():null;
+            java.util.ArrayDeque<View> same=kept.get(key);
+            View bubble=same==null||same.isEmpty()?bubble(message):same.poll();
+            drawn.add(key);idents.add(ident);bubbles.add(bubble);wanted.add(bubble);
+            if(held!=null&&held.equals(ident))anchor=bubble;
         }
-        if(data.getAsJsonArray("messages").isEmpty())TerminalUi.label(messages,getContext().getString(R.string.chat_no_messages),14,TerminalUi.MUTED);
-        if(!data.get("next_offset").isJsonNull())TerminalUi.button(messages,R.string.chat_next,next);
-        scrollAfterLayout(bottom,position);
+        if(list.isEmpty()){if(empty==null){empty=TerminalUi.label(messages,getContext().getString(R.string.chat_no_messages),14,TerminalUi.MUTED);messages.removeView(empty);}wanted.add(empty);}
+        if(!data.get("next_offset").isJsonNull()){if(later==null)later=pager(R.string.chat_next,()->{if(this.next!=null)this.next.run();});wanted.add(later);}
+        place(wanted);
+        scrollAfterLayout(bottom,position,anchor,shift);
+    }
+    private Button pager(int text,Runnable action){Button button=TerminalUi.button(messages,text,action);messages.removeView(button);return button;}
+    /** Makes the list hold exactly these views in this order. A view that stays is not touched: a selection in
+     * its text, its animation and the place of the voice player go on. */
+    private void place(java.util.List<View> wanted){
+        java.util.Set<View> staying=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());staying.addAll(wanted);
+        for(int i=messages.getChildCount()-1;i>=0;i--)if(!staying.contains(messages.getChildAt(i)))messages.removeViewAt(i);
+        for(int i=0;i<wanted.size();i++){
+            View view=wanted.get(i);
+            if(i<messages.getChildCount()&&messages.getChildAt(i)==view)continue;
+            if(view.getParent()==messages)messages.removeView(view);
+            messages.addView(view,i);
+        }
+    }
+    private View bubble(JsonObject message){
+        Context c=getContext();boolean outgoing=message.get("outgoing").getAsBoolean();
+        String kind=message.has("kind")?message.get("kind").getAsString():"text";
+        LinearLayout bubble=new LinearLayout(c);bubble.setOrientation(VERTICAL);int pad=TerminalUi.dp(c,10);bubble.setPadding(pad,pad,pad,pad);
+        bubble.setBackground(TerminalUi.frame(c,outgoing?0xff1b3430:TerminalUi.SURFACE,outgoing?TerminalUi.FRAME:0xff29453f));
+        LayoutParams bp=new LayoutParams(-1,-2);bp.topMargin=TerminalUi.dp(c,6);if(outgoing)bp.leftMargin=TerminalUi.dp(c,38);else bp.rightMargin=TerminalUi.dp(c,38);bubble.setLayoutParams(bp);
+        // A long press opens what can be done with the message. Where nobody gave such a list, a long press on
+        // one's own text opens it for editing and one on a contact's text selects it.
+        View.OnLongClickListener held=v->{
+            if(messageMenu!=null){messageMenu.accept(message);return true;}
+            if(!outgoing||kind.equals("audio"))return false;
+            if(editMessage!=null)editMessage.accept(message);
+            return true;
+        };
+        bubble.setOnLongClickListener(held);
+        if(kind.equals("audio")){
+            ChatVoiceView player=new ChatVoiceView(c,message.get("id").getAsString(),message.get("duration_ms").getAsInt(),audio,
+                ()->{if(playAudio!=null)playAudio.accept(message);});
+            player.setOnLongClickListener(held);bubble.addView(player,new LayoutParams(-1,-2));
+        }else{
+            String body=message.has("text")?message.get("text").getAsString():"";
+            if(kind.equals("file")){
+                String name=message.get("name").getAsString();
+                TextView file=new TextView(c);TerminalUi.textStyle(file,16,TerminalUi.MINT);file.setMinHeight(TerminalUi.dp(c,48));file.setGravity(Gravity.CENTER_VERTICAL);
+                file.setText(c.getString(R.string.chat_file_line,name,ChatFiles.size(message.get("size").getAsLong(),c.getString(R.string.chat_size_bytes),c.getString(R.string.chat_size_kilobytes),c.getResources().getConfiguration().getLocales().get(0))));
+                file.setContentDescription(c.getString(R.string.chat_file_save)+": "+name);
+                file.setOnClickListener(v->{if(openFile!=null)openFile.accept(message);});file.setOnLongClickListener(held);
+                bubble.addView(file,new LayoutParams(-1,-2));
+            }
+            if(!kind.equals("file")||!body.isEmpty()){
+                ChatSmileyTextView text=new ChatSmileyTextView(c);TerminalUi.textStyle(text,17,TerminalUi.TEXT);text.setMinHeight(TerminalUi.dp(c,48));text.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));text.setMessage(body);text.setTextIsSelectable(true);text.setForegroundActive(foreground);
+                text.setOnLongClickListener(held);bubble.addView(text,new LayoutParams(-1,-2));
+            }
+        }
+        String timestamp=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(new Date((long)(message.get("timestamp").getAsDouble()*1000)));
+        // A message that waits for the contact's application to be updated says so in place of its status.
+        TextView meta=new TextView(c);TerminalUi.textStyle(meta,12,TerminalUi.MUTED);meta.setGravity(Gravity.END);meta.setText(timestamp+(message.has("edited")?" · "+c.getString(R.string.notice_edited):"")+(outgoing?" · "+c.getString(message.has("hold")?R.string.chat_hold_update:ChatActivity.status(message.get("status").getAsString())):""));bubble.addView(meta);
+        return bubble;
     }
 }

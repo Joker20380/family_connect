@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The messenger screen: files, and what a long press on a message offers. -->
+    <string name="chat_attach">Send a file</string>
+    <string name="chat_file">File</string>
+    <string name="chat_file_line" translatable="false">📎 %1$s · %2$s</string>
+    <string name="chat_file_confirm">Send the file “%1$s” (%2$s)?</string>
+    <string name="chat_file_caption">The text you typed goes with it as a caption.</string>
+    <string name="chat_file_too_large">This file is larger than %1$s. The messenger sends small files only.</string>
+    <string name="chat_file_empty">This file is empty.</string>
+    <string name="chat_file_unreadable">The file could not be read.</string>
+    <string name="chat_file_wait_update">Your contact has an earlier version of the app. The file will arrive after they update it.</string>
+    <string name="chat_hold_update">waits for the contact to update the app</string>
+    <string name="chat_file_save">Save the file</string>
+    <string name="chat_file_saved">The file is saved.</string>
+    <string name="chat_file_save_failed">The file could not be saved.</string>
+    <string name="chat_copy_text">Copy the text</string>
+    <string name="chat_text_copied">The text is copied.</string>
+    <string name="chat_delete_message">Delete on this device</string>
+    <string name="chat_delete_message_confirm">The message will be deleted on this device only. Your contact keeps their copy.</string>
+    <string name="chat_delete">Delete</string>
+    <string name="chat_clear_conversation">Clear the conversation</string>
+    <string name="chat_clear_conversation_confirm">Every message of this conversation will be deleted on this device only. The contact stays.</string>
+    <string name="chat_size_bytes">%1$d B</string>
+    <string name="chat_size_kilobytes">%1$s KB</string>
+</resources>

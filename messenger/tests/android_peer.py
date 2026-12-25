@@ -131,8 +131,6 @@ for line in sys.stdin:
             else:
                 held.pop().release()
                 result = True
-        elif op == 'wait':
-            result = session.wait(request['revision'], request['timeout'])
         elif op == 'close':
             session.close()
             result = True

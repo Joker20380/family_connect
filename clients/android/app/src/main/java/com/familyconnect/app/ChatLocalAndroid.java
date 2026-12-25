@@ -159,6 +159,16 @@ final class ChatLocalAndroid implements AutoCloseable {
         }
     }
 
+    /** After every change of the store the listener is told, on the thread that made the change. */
+    void watch(ChatStoreListener listener) throws ChatException {
+        requireWorker();
+        synchronized (LOCK) {
+            if (session == null) throw new ChatException("closed");
+            try { session.callAttr("watch", listener); }
+            catch (Exception failure) { throw new ChatException("store_unavailable"); }
+        }
+    }
+
     @Override public void close() throws ChatException {
         requireWorker();
         synchronized (LOCK) {
