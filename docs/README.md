@@ -1777,6 +1777,8 @@ installed/deployed versions; dated reports preserve what was checked at that tim
 - Device identity: [English ADR](adr/001-identity-provisioning.en.md) / [Русский ADR](adr/001-identity-provisioning.ru.md).
 - Provisioning: [English](provisioning-provider.en.md) / [Русский](provisioning-provider.ru.md).
 - [Stage 5 control protocol](stage5-architecture.ru.md), [native binding](stage5-native-binding.ru.md).
+- [MESH: UDP by a channel of datagrams, design only](design/mesh-udp-datagrams.ru.md): calls and programs that know only
+  UDP through MESH, the limits, the protection from abuse and the counters; no code.
 - [Messenger design](reticulum-messenger.ru.md) and [core](../messenger/README.ru.md);
   [second core, source only](../messenger/v2/README.ru.md);
   [the Linux message service on it](releases/2026-12-25-linux-messenger-core2.ru.md),

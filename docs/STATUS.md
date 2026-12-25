@@ -1,5 +1,32 @@
 # Текущее состояние / Current state
 
+**25 December 17:50 UTC — MESH-UDP-20261225: UDP through MESH by a channel of datagrams; DESIGN only, no code.**
+Step 4 of the owner's task on a faster MESH: a document, as the task requires. Today a MESH session carries TCP and DNS
+only: `Allow` in `carrier/wholedevice/session.go` refuses every other UDP packet, the network stack of the device drops
+it without an answer, and the gateway sends no UDP for a device. So calls go round through TCP or fail, programs that
+know only UDP do not work, and every attempt of HTTP/3 is lost. The design adds an unreliable part to a packet of
+`packetstream` after the model of QUIC datagrams: it is not repeated when lost, the search of the speed of its lane
+counts it, it has no window, and a short one shares a packet with other parts. The device numbers its UDP flows and
+tells the gateway each number in the packet that carries the first datagram; one port of an application is one port of
+the gateway whatever the destination, and the gateway takes an answer only from an address the device has written to. A
+packet of `packets` holds 1122 bytes of a datagram and the VPN interface lets an application send 1252, so a longer
+datagram goes in two packets; HTTP/3 and the video of calls send such ones. The document gives the limits (16 ports for
+a session, 16 flows for a port, 64 new destinations a minute, 30 seconds of silence, a queue of 100 ms that drops the
+oldest, half of the speed while streams have data), what stands against abuse (the destination rules of `tcpforward`, no
+port 53 past the resolver of the gateway, the limits, the key of the session on every packet and no datagram from a
+packet whose number has come before), the counters on the device and the gateway (numbers only), how old applications
+and gateways go on, and the checks in the simulation and on one machine. Said plainly in the document: the channel needs
+the packet keys of step 3, because what travels outside TLS is protected today by the key of the room only; it does not
+remove the delay of the service (a block of 8 KB took 496 ms one way in the owner's measurement of 25 December, the time
+of one packet is not measured); beside a download at full speed 3 to 4% of the packets are lost, datagrams among them;
+and in a network with losses HTTP/3 through datagrams would be slower than today's path: by the usual formula about 0.6
+Mbit/s at 1% of loss, where the stream of `packetstream` gave 14.9 Mbit/s in the simulation of step 3. That figure is a
+calculation, not a measurement. So the design proposes to open UDP for everything but HTTP/3 at first and to answer
+HTTP/3 with a refusal at once; a refusal in place of silence can be made first and apart. Estimate: 14 to 18 working
+days besides the packet keys, and five decisions for the owner. **Nothing is built, run on the real service or switched
+on.**
+[Design](design/mesh-udp-datagrams.ru.md).
+
 **25 December 13:45 UTC — ANDROID-MESSENGER-VOICE-20261225: Codec2 700C and 1200 in the Android application; SOURCE only.**
 Third step of putting the Android application on `messenger/v2`: the two lightest modes of the walkie-talkie voice. The
 application records, previews and plays Codec2 700C and 1200 (100 and 150 bytes for a second of speech; the lightest
