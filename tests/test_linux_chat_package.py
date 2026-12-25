@@ -21,6 +21,9 @@ def test_new_chat_runtime_closure_and_legacy_shape(tmp_path):
     assert (bundle / 'clients/desktop/chat_daemon.py').is_file()
     assert (bundle / 'clients/desktop/messenger_window.py').is_file()
     assert (bundle / 'clients/desktop/messenger_widgets.py').is_file()
+    # The Meshtastic device: its connection in the service and its screen in the window.
+    assert (bundle / 'provisioning/chat_radio.py').is_file()
+    assert (bundle / 'clients/desktop/messenger_radio.py').is_file()
     assert (bundle / 'clients/desktop/chat_announcements.py').is_file()
     assert (bundle / 'provisioning/chat_client.py').is_file()
     assert (bundle / 'provisioning/chat_rpc.py').is_file()

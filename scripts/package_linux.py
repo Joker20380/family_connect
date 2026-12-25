@@ -26,7 +26,7 @@ PACKAGING = ROOT / 'packaging' / 'linux'
 
 DESKTOP_RUNTIME = (
     'app.py', 'backend.py', 'profile_config.py', 'updates.py', 'update.pub',
-    'friends_qr.py', 'friends_ui.py', 'chat_ui.py', 'messenger_window.py', 'messenger_widgets.py', 'smiley_catalog.py', 'smiley_catalog.json', 'smiley_widgets.py', 'chat_strings.py', 'chat_voice.py', 'chat_notifications.py', 'chat_daemon.py', 'chat_announcements.py', 'support_daemon.py',
+    'friends_qr.py', 'friends_ui.py', 'chat_ui.py', 'messenger_window.py', 'messenger_widgets.py', 'messenger_radio.py', 'smiley_catalog.py', 'smiley_catalog.json', 'smiley_widgets.py', 'chat_strings.py', 'chat_voice.py', 'chat_notifications.py', 'chat_daemon.py', 'chat_announcements.py', 'support_daemon.py',
 )
 DEVICE_IDENTITY = ('__init__.py', 'device.py', 'friends.py')
 PROVISIONING = (
@@ -35,7 +35,7 @@ PROVISIONING = (
     'relay.py', 'reticulum.py', 'runtime.py', 'transaction.py',
     'friends.py', 'friends_application.py', 'friends_catalog.py',
     'friends_owner.py', 'friends_store.py', 'support.py', 'support_client.py', 'requirements.lock',
-    'chat_owner.py', 'chat_keyring.py', 'chat_mailbox.py', 'chat_bridge.py', 'chat_bridge_protocol.py', 'chat_direct.py', 'chat_audio.py', 'chat_events.py', 'chat_rpc.py', 'chat_client.py', 'chat_admin.py',
+    'chat_owner.py', 'chat_keyring.py', 'chat_mailbox.py', 'chat_bridge.py', 'chat_bridge_protocol.py', 'chat_direct.py', 'chat_audio.py', 'chat_events.py', 'chat_rpc.py', 'chat_client.py', 'chat_admin.py', 'chat_radio.py',
 )
 MESSENGER = ('__init__.py', 'admission.py', 'chat.py', 'codec.py', 'delivery.py', 'local.py',
              'mailbox.py', 'notices.py', 'routed.py', 'service_events.py', 'store.py', 'support.py')

@@ -13,18 +13,19 @@ PROTOCOL = 1
 # The set of requests that a window and the service share. It is raised when a window starts to need a request,
 # or a value in one, that earlier services do not answer; a window replaces a service whose number is lower or
 # absent, which an earlier build of the application left running. 3: the voice modes Codec2 700C and 1200.
-GENERATION = 3
+# 4: the Meshtastic device.
+GENERATION = 4
 MAX_REQUEST = 262144
 MAX_RESPONSE = 1048576
 MAX_TICKETS = 64
 REQUEST_AGE = 120
 READS = frozenset(('profile', 'contacts', 'inbox_summary', 'preview_contact', 'history', 'audio',
                   'voice_settings', 'delivery_settings', 'event_counts', 'service_events_page', 'announcements_list',
-                  'conversations', 'page', 'capabilities', 'file', 'view'))
+                  'conversations', 'page', 'capabilities', 'file', 'view', 'radio_settings'))
 WRITES = frozenset(('trust_contact', 'rename_contact', 'queue', 'edit_message', 'queue_audio', 'queue_radio',
                    'voice_mode', 'voice_confirm', 'background_delivery', 'notification_settings', 'visible_read',
                    'announcements_publish', 'announcements_edit',
-                   'queue_file', 'delete_message', 'delete_conversation'))
+                   'queue_file', 'delete_message', 'delete_conversation', 'radio_device'))
 # Writes that change nothing when they are repeated and so take no place in the replay fence. A window that
 # shows a conversation answers every incoming message with one, and must not use up the places of what is sent.
 REPEATABLE = frozenset(('visible_read',))

@@ -1,5 +1,23 @@
 # Текущее состояние / Current state
 
+**25 December 04:30 UTC — LINUX-MESSENGER-RADIO-20261225: the Linux application connects a Meshtastic radio by USB or over the network; SOURCE only.**
+Fourth and last step of putting the Linux application on `messenger/v2`. The message service of the user opens the serial
+port or the network address that the person chose on the new screen «Рация Meshtastic», carries the bytes between the
+device and the core, and connects again by itself after 2, 5, 15, 30 and then every 60 seconds. The choice is kept in the
+encrypted store of the account. The screen lists the USB ports found, with the name that the device gives itself, and
+says in plain words why a device cannot be used: no right to the port (with the group and the command), a port held by
+another program, no device, no answer on the network, something that does not answer as Meshtastic. A conversation says
+when the server is out of reach and short messages go by radio. Nothing needs more rights than the user has, and there is
+no new dependency: the port is opened with the standard library. The core is not changed. The service generation is 4.
+Untouched: the system component and its reference, the support worker, the first core, the accepted text table, the store
+format, Android. Measured on two real services with simulated devices and no server, LongFast: «Привет» arrives in 1 s
+(36 bytes), a text of 531 letters in 6 s (2 packets), 10 seconds of 700C voice in 26 s (6 packets), 22 seconds in 56 s
+(12 packets), a file of 2000 bytes in 52 s (11 packets); a connected idle radio costs about 1 ms of CPU a second.
+406 messenger tests pass on Python 3.13 and 3.14, the `Linux voice and encrypted messaging` list (175, with the real
+codec), 93 tests with a real GTK window and the real-window checks at scales 1, 1.25, 1.5 and 2. **Not run: a real
+Meshtastic device, cable or air; the rights to a port on a real system; an installed application; a real account, node or
+network.** [Report](releases/2026-12-25-linux-messenger-radio.ru.md).
+
 **25 December 02:40 UTC — LINUX-MESSENGER-VOICE-20261225: the Linux application records and plays Codec2 700C and 1200, and its window no longer loads the network libraries; SOURCE only.**
 Third step of putting the Linux application on `messenger/v2`. Two lighter modes of the voice that sounds like a radio set:
 a second of speech is 100 and 150 bytes, where the lightest mode before gave 200, so the twelve Meshtastic packets of the
