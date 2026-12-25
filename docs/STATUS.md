@@ -6,10 +6,122 @@ the website, the panel, the invitation page. The drawing is the same. The websit
 merge; the installed panel, the invitation page on its server and the applications show it after their next update.
 [Record](releases/2026-12-24-rename-tact-vpn.md).
 
+**25 December 18:30 UTC — ANDROID-MESSENGER-IDLE-20261225: what the kept connection of the Android messenger sends at rest, measured on a local stand; no application code changed.**
+Step 5 of the owner's task on a faster MESH: three corrections of the messenger report. The report itself is kept
+outside the repository; its title in the text now names the core of the messenger, its section of checks carries the
+numbers of tests and of GitHub checks of each of the seven pull requests (94, 96, 97, 102, 104, 107, 108), and a new
+section answers the owner's question about the kept connection on Android. The measurement: the real Python of the
+Android application (`messenger/tests/android_peer.py`) kept its link to a local node for ten minutes with no message,
+through a relay with 40 ms each way; packets were counted on the loopback with their IP and TCP headers. With the node
+as it is deployed: 532 packets and 34,367 bytes in ten minutes, that is 201 KB an hour and 4.7 MB a day, 198 mailbox
+checks an hour. With the node that hints about new mail: 520 packets and 29,457 bytes, 173 KB an hour and 4.0 MB a day,
+30 checks an hour. 61 % and 67 % of the bytes are TCP keepalive probes, which RNS 1.5.1 sets on every TCP socket of an
+interface to go after five seconds of silence, from both ends; the longest silence between packets was 5.25 s, and the
+hinting node saves only 14 % of the traffic. Read in the code and not measured, because both go to the real server: the
+application also renews its registration every 80 seconds (two HTTPS requests; the lease of the node is 100 seconds) and
+fetches the notices feed every 30 seconds; both are older than the new core. **Battery is not measured: there is no
+phone here.** The report says why a mobile radio cannot rest with a packet every five seconds and gives the steps of a
+measurement on a phone. The limit of MESH, read in the code: on an ordinary network the connection goes straight to the
+node outside the VPN and takes no place; where the direct way is closed and the VPN works in MESH, it uses channels of
+at most 30 seconds inside the session of the VPN (one of its 4 service places and one of its 64 streams, no further
+place at the gateway); where the direct way is closed and the VPN does not work in MESH, the messenger opens a MESH
+session of its own, which takes one of the device places of the gateway (32 by default, `-devices`) and is not given up
+while background delivery runs, also after the direct way has opened again. New in the repository: the measurement tool
+`messenger/tests/idle_traffic.py`, run by hand with the right to open a raw socket; no test calls it. Not run: the tests
+of the repository, since no code of an application or of the core changed. Left to the owner: a measurement on a phone,
+the interval of the TCP probes (a change in the application and in the node program), how often the registration is
+renewed and the feed fetched in the background, whether a MESH session of the messenger that is not needed is given up.
+[Report](releases/2026-12-25-android-messenger-idle.ru.md).
+
+**25 December 17:50 UTC — MESH-UDP-20261225: UDP through MESH by a channel of datagrams; DESIGN only, no code.**
+Step 4 of the owner's task on a faster MESH: a document, as the task requires. Today a MESH session carries TCP and DNS
+only: `Allow` in `carrier/wholedevice/session.go` refuses every other UDP packet, the network stack of the device drops
+it without an answer, and the gateway sends no UDP for a device. So calls go round through TCP or fail, programs that
+know only UDP do not work, and every attempt of HTTP/3 is lost. The design adds an unreliable part to a packet of
+`packetstream` after the model of QUIC datagrams: it is not repeated when lost, the search of the speed of its lane
+counts it, it has no window, and a short one shares a packet with other parts. The device numbers its UDP flows and
+tells the gateway each number in the packet that carries the first datagram; one port of an application is one port of
+the gateway whatever the destination, and the gateway takes an answer only from an address the device has written to. A
+packet of `packets` holds 1122 bytes of a datagram and the VPN interface lets an application send 1252, so a longer
+datagram goes in two packets; HTTP/3 and the video of calls send such ones. The document gives the limits (16 ports for
+a session, 16 flows for a port, 64 new destinations a minute, 30 seconds of silence, a queue of 100 ms that drops the
+oldest, half of the speed while streams have data), what stands against abuse (the destination rules of `tcpforward`, no
+port 53 past the resolver of the gateway, the limits, the key of the session on every packet and no datagram from a
+packet whose number has come before), the counters on the device and the gateway (numbers only), how old applications
+and gateways go on, and the checks in the simulation and on one machine. Said plainly in the document: the channel needs
+the packet keys of step 3, because what travels outside TLS is protected today by the key of the room only; it does not
+remove the delay of the service (a block of 8 KB took 496 ms one way in the owner's measurement of 25 December, the time
+of one packet is not measured); beside a download at full speed 3 to 4% of the packets are lost, datagrams among them;
+and in a network with losses HTTP/3 through datagrams would be slower than today's path: by the usual formula about 0.6
+Mbit/s at 1% of loss, where the stream of `packetstream` gave 14.9 Mbit/s in the simulation of step 3. That figure is a
+calculation, not a measurement. So the design proposes to open UDP for everything but HTTP/3 at first and to answer
+HTTP/3 with a refusal at once; a refusal in place of silence can be made first and apart. Estimate: 14 to 18 working
+days besides the packet keys, and five decisions for the owner. **Nothing is built, run on the real service or switched
+on.**
+[Design](design/mesh-udp-datagrams.ru.md).
+
 **25 December 17:45 UTC — MESH-GATEWAY-MAIN-20261224: NL1 runs the MESH gateway built from `main` too; both NLs are equal now.**
 Installed after a healthy day on NL2; login, HTTPS, DNS, exit and 18 of 18 requests in one session PASS through NL1. AWG and TCP
 were not touched. Both had stopped for less than a minute at 16:38 UTC on both NLs and came back by themselves (cause open).
 [Record](releases/2026-12-24-mesh-gateway-from-main.md#nl1-25-december).
+
+**25 December 17:30 UTC — MESH-STREAMS-20261225: independent streams in `packetstream`; DESIGN only, no code.**
+Step 3 of the owner's task on a faster MESH: a document, as the task requires; the code waits until the owner confirms
+step 1 by a measurement. Today every connection of a MESH session travels in one ordered stream of bytes (`packetstream`
+under Family TLS, the Mux of `tcpforward` inside TLS), so one lost packet delays all of them. The design keeps the order
+inside one connection only: `packetstream` gets numbered streams after the model of QUIC, the losses are still found and
+repeated by packets and each lane still finds its speed, so the throughput stays. TLS stays for the admission and gives
+the keys (`ExportKeyingMaterial`, as the renewal of the admission already does); after the handshake every packet is
+sealed with the key of the session in place of the key of the room, by the construction of `veil`, so a packet is no
+longer than now. Old applications and gateways go on as they are: the application names a feature, the gateway puts a
+field into the plan only for such an application and only where the operator allows it, and the TLS protocol name
+confirms the choice. The numbers of the owner's model were reproduced on 25 December in the simulation of the repository
+by a temporary test that is not part of the change: at 1% of loss a piece of the stream reaches its reader in 243 ms at
+the middle and 403 ms at the 95th percentile, while the piece itself arrives in 77 and 78 ms; the owner's model says 243
+and 401 against 77 and 79. Two things the table of the task does not show: a loaded stream loses about 3% of its packets
+by looking for the limit of the path, so the wait is 237 ms without any random loss; and "without waiting for others" is
+an upper bound, reached when every packet belongs to a connection of its own. With 4, 8, 16 and 64 equal connections in
+the session the middle is 210, 163, 78 and 77 ms. The document names the checks in the simulation with their conditions,
+the risks (a layer of encryption of our own needs a review by a person who works on security), an estimate of 18 to 23
+working days, and four decisions for the owner: how the Mux is tied to the streams, the seal in place of the veil or
+inside it, the limits, and the order with step 4. **Nothing is built, run on the real service or switched on.**
+[Design](design/mesh-independent-streams.ru.md).
+
+**25 December 17:25 UTC — AUTO-MODES-AT-ONCE-20261225: Auto on Android asks the next modes beside the one it opens; SOURCE only.**
+Step 2 of the owner's task on a faster MESH; it shortens the start, not MESH itself. The first mode of the order is
+opened as before. While it gives no sign of life, the modes after it are asked without a tunnel, each 500 ms later than
+the one before: TCP by the empty connection to its server that exists since 24 December, MESH by an empty connection to
+the conference service where every MESH session begins (`cloud-api.yandex.ru:443`, outside the VPN, nothing is sent);
+AWG cannot be asked without a tunnel of its own. TCP that answers takes the next turn once the mode that is being opened
+has been silent for half a second and the time of that answer. Where the service answers within half a second and a mode
+has been silent for a second and a half, that mode is not waited for any longer, and if nobody who could be asked has
+answered, MESH leads as in a remembered closed network (60 s, TCP asked beside it, `Heard`). A mode that has given a
+sign of life is never left; where nobody answers the questions, the order and the times are those of 24 December. One
+VPN interface and one engine exist at any moment: the wording of the task, "open the tunnel in the first that answers",
+cannot be met literally on Android, and the report says why. In the JVM model (the real `ConnectivityOrchestrator` and
+`NormalReadiness`, an imitated network): AWG silent and TCP passing, 7.8 s before and 1.45 s now (12.8 s before and 2.3
+s now where the address of TCP cannot be asked); an unknown network where only MESH passes, MESH begins after 1.5 s
+instead of 10.5 s; a mode that answers connects in the same time as before. The price: the first question to a healthy
+AWG is cut at half a second and asked again, which costs up to a quarter of a second where its first answer would have
+come between 0.5 and 1 s. A defect of the change of 24 December is fixed on the way: a mode whose handshake had come but
+whose first answer had not arrived by the seventh second could never connect, because every later question lasted one
+millisecond. MESH that leads after so short a silence does not teach the 12-hour memory of closed networks; that, and
+the empty connection to the conference service at a slow start, are decisions left to the owner. Two accepted files
+changed (`AutomaticConnection`, `ConnectivityOrchestrator`); their sums are a block of their own in
+`tests/test_android_public_release.py`. In the development environment: 24 new unit tests and the 111 earlier ones of
+the order and of the wait pass; 735 of the 736 unit tests of the application pass on the new code, compiled by `javac`
+against the Android classes (the one that fails needs the real AWG library, which is a stand-in here); the Android
+contracts pass (64). **Not run here: the Gradle build of the application, lint, an emulator or a phone.** The build and
+lint are left to the CI of the pull request, a phone to the owner. Corrected at 18:10 UTC: the first CI run failed in
+the jobs `android` and `golden` at one place. A new test of `NormalReadinessTest` named
+`ConnectivityOrchestrator.Heard`, and the small Gradle project `clients/android/control-tests` compiles that test
+without the orchestrator. The test now throws a plain `IOException`, no application code changed, and that project
+passes here through Gradle as CI runs it (261 tests in 34 classes). Added at 19:15 UTC: the CI of the pull request
+passed on the corrected commit `f831a30`, 25 checks passed and 12 skipped (the builds for Windows and Linux and the
+release, which this change does not concern): the Gradle builds, the unit tests and lint in the job `android`, `golden`,
+and the six emulator jobs on Android 8.1, 9, 12 and 15 with the scenarios that existed. No scenario was added for the
+new rule; a phone remains with the owner.
+[Report](releases/2026-12-25-auto-modes-at-once.ru.md).
 
 **25 December 16:10 UTC — MESH-UPLOAD-20261225: the slow way from the device with `packets`: a cause found in simulation and fixed, a measuring program that tells both directions; SOURCE only, `packets` stays switched OFF.**
 First step of the task to make MESH faster. On 25 December the owner measured on the real service 3.91 Mbit/s towards the

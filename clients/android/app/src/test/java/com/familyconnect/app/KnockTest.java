@@ -72,4 +72,15 @@ public final class KnockTest {
         Knock knock=knock(100,0,later);
         knock.close();assertEquals(1,closed);waiting.run();assertEquals(0,opened);
     }
+    @Test public void itTellsHowLongTheServerNeededAndSinceWhenItIsAsked() {
+        Knock knock=knock(300,0,later);
+        assertEquals(-1,knock.took());assertEquals(0,knock.elapsed());
+        time+=200;assertEquals(200,knock.elapsed());assertEquals(-1,knock.took());
+        waiting.run();assertEquals(500,knock.took());
+        time+=4000;assertEquals(500,knock.took());assertEquals(4500,knock.elapsed());
+        // A server that says nothing has not answered, however long it is asked.
+        assertEquals(-1,knock(NEVER,0,Runnable::run).took());
+        // Where nothing is known, nobody may take that for silence.
+        assertEquals(ALL,knock(10,0,task->{throw new RejectedExecutionException();}).took());
+    }
 }

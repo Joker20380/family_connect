@@ -218,6 +218,9 @@ stay terminal; runtime adapter samples evidence once before cleanup.
 режим; `TcpBeside` — вопрос DNS через настоящий модуль TCP рядом с MESH; `ReturnTimes` — когда спрашивать и когда
 возвращаться. Тесты: `MeshFirstTest`, `KnockTest`, `TcpBesideTest`, `ReturnTimesTest`, `MeshNetworksTest`, на эмуляторе
 `TcpBesideRuntimeTest`. [Причина и измерения](../releases/2026-12-24-auto-closed-networks.ru.md).
+Пока открывается первый режим и молчит, `ConnectivityOrchestrator.silent()` спрашивает следующие: TCP тем же пустым
+соединением, MESH пустым соединением с сервисом конференций. Ответивший получает очередь, туннель и интерфейс всегда
+одни. Тесты: `ModesAtOnceTest`. [Правило и числа](../releases/2026-12-25-auto-modes-at-once.ru.md).
 `AutomaticConnection` — adapter/lifecycle host на existing ConnectionService worker;
 `AutomaticVpnOwner` — full-route guard и TUN handover в existing TcpVpnService; первый guard без DNS,
 `hold()` закрывает и имена, `attach()` отдаёт этот же интерфейс MESH; прежний интерфейс остаётся открытым до

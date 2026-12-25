@@ -10,7 +10,8 @@ import java.util.function.LongSupplier;
 /**
  * An empty connection to the address of the TCP mode, opened while the first mode is being tried. A network that closes the
  * way to a server drops everything without a word. How soon the server takes this connection tells whether a mode that
- * stays silent is worth waiting for: in a slow network it is, in a fast or a closed one it is not.
+ * stays silent is worth waiting for: in a slow network it is, in a fast or a closed one it is not. The same question
+ * goes to the service of MESH when the modes before it say nothing: its answer shows that the network itself is alive.
  */
 final class Knock implements AutoCloseable {
     /** Until then AWG has sent its handshake twice, and a connection has been tried four times. */
@@ -46,9 +47,12 @@ final class Knock implements AutoCloseable {
         } catch(InterruptedException stopped) { Thread.currentThread().interrupt(); }
         finally { close(); }
     }
-    private long elapsed() { return clock.getAsLong()-started; }
+    /** How long ago the connection was begun. */
+    long elapsed() { return clock.getAsLong()-started; }
     /** It speaks for the modes that are tried one after another now, not for a later attempt. */
     boolean recent() { return elapsed()<RECENT_MS; }
+    /** How long the server needed to take the connection: less than zero while it has not, without a limit where nothing is known. */
+    long took() { return answered; }
     /** How long a mode may give no sign of life before the next one has its turn. Without a limit it keeps all its time. */
     long patience(boolean tcp) {
         long answer=answered;

@@ -461,6 +461,11 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'RadioCodec.java': 'b59bcd54ddaed13e179aed8d4ce196d4615e8c4fdf7743ac4ea4cbcc9975778d',
         'RadioSettings.java': '9d58b611acfd459ba5e93771a6dc32bfbe73c6001c1403776c8d3828ccbe2422',
     }
+    # Auto asks the modes after the one that it is opening and goes on with the first that answers; source only.
+    reviewed_auto_modes_at_once_source_only_20261225 = {
+        'AutomaticConnection.java': '8c6c80f9f6666fb0240ac864632bce4f2255f48bef357aa197f4fb077aca1a5c',
+        'ConnectivityOrchestrator.java': 'e0176e1b1f8ae02d06ad4b840f774d9f979844a055a5047aa0f012b9710c9822',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
@@ -470,6 +475,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     reviewed_transfer_source_only_20261222.update(reviewed_auto_closed_networks_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_meetings_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_rename_source_only_20261224)
+    reviewed_transfer_source_only_20261222.update(reviewed_auto_modes_at_once_source_only_20261225)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)
