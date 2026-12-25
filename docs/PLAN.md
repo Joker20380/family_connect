@@ -2,6 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-UDP-20261225 — owner-requested; UDP through MESH by a channel of datagrams; DESIGN only, step 4 of 4 of the task on a faster MESH.**
+Dependency for the code: `packets` switched on after the owner's measurement of step 1 (MESH-UPLOAD-20261225) and the
+packet keys of step 3 (MESH-STREAMS-20261225). Gate of this step, a document that describes the unreliable channel of
+datagrams over `packetstream`, the limits, the protection from abuse and the counters: MET. Owner decisions before any
+code: HTTP/3 refused at first and let through only after a comparison in the simulation (proposed); whether calls are
+worth it at the delay of the service, by the column `trip` of the measurement of step 1; the limits; a measurement of
+whether the service passes longer frames, so that a datagram of 1252 bytes needs one packet; the order with the streams
+of step 3. Gate of the code, when it is allowed: in the owner's model the datagrams beside a stream at full speed arrive
+in the time of the path (no more than 85 ms at the middle and 90 ms at the 95th percentile), the stream loses no more
+than the share the datagrams take, and every limit refuses, counts and keeps the session. Estimate: 14 to 18 working
+days besides the packet keys. Not in the design: redundant packets, IPv6, connections from the internet to the device,
+DNS past the resolver of the gateway.
+[Design](design/mesh-udp-datagrams.ru.md).
+
 **MESH-STREAMS-20261225 — owner-requested; independent streams in `packetstream`; DESIGN only, step 3 of 4 of the task on a faster MESH.**
 Dependency for the code: the owner's measurement of step 1 (MESH-UPLOAD-20261225) and `packets` switched on; without
 `packets` streams are of no use. Gate of this step, a document that says how the order stays inside one connection, how
