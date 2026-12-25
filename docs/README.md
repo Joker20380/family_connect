@@ -1774,6 +1774,8 @@ installed/deployed versions; dated reports preserve what was checked at that tim
 
 - [Contribution and build checks](../CONTRIBUTING.md).
 - [Architecture map](architecture.md): current product versus experimental relay paths.
+- [MESH: independent streams in `packetstream`, design only](design/mesh-independent-streams.ru.md): one lost packet
+  delays one connection instead of all; the code waits for the owner's measurement.
 - Device identity: [English ADR](adr/001-identity-provisioning.en.md) / [Русский ADR](adr/001-identity-provisioning.ru.md).
 - Provisioning: [English](provisioning-provider.en.md) / [Русский](provisioning-provider.ru.md).
 - [Stage 5 control protocol](stage5-architecture.ru.md), [native binding](stage5-native-binding.ru.md).

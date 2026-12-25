@@ -2,6 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-STREAMS-20261225 — owner-requested; independent streams in `packetstream`; DESIGN only, step 3 of 4 of the task on a faster MESH.**
+Dependency for the code: the owner's measurement of step 1 (MESH-UPLOAD-20261225) and `packets` switched on; without
+`packets` streams are of no use. Gate of this step, a document that says how the order stays inside one connection, how
+TLS stays for the admission and the keys, how every packet is encrypted with the key of the session, how old
+applications and gateways go on working and how to check it in the simulation: MET. Owner decisions before any code: the
+Mux inside TLS with only the data on streams, or every connection whole in a stream of its own (proposed); the seal of a
+packet with the key of the session in place of the veil (proposed) or inside it; the limits (64 streams, the window of a
+stream by today's protocol name, 4 MB for a session); the order with step 4, whose datagrams use the same keys. Gate of
+the code, when it is allowed: in the owner's model short messages beside a download arrive in 85 ms at the middle and 90
+ms at the 95th percentile at 1% of loss (243 and 403 today) at the same throughput within 3%. Estimate: 18 to 23 working
+days, each part a pull request of its own that changes nothing for people until the operator's file allows it. Not in
+the design: redundant packets, removing `reliablestream`, streams for `messages`.
+[Design](design/mesh-independent-streams.ru.md).
+
 **ANDROID-SETTINGS-20261225 — owner-requested, mock-up approved by an employee; the settings of the Android application by sections; SOURCE only, step 3 of 3.**
 Dependency: ANDROID-HOME-20261225. Gate of this step: the Android contracts, the unit tests, every page and window of the
 settings on seven window sizes with three font sizes in two languages on the classes of Android 15 and 8.1, a table of old
