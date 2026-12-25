@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+**25 December 17:45 UTC — MESH-GATEWAY-MAIN-20261224: NL1 runs the MESH gateway built from `main` too; both NLs are equal now.**
+Installed after a healthy day on NL2; login, HTTPS, DNS, exit and 18 of 18 requests in one session PASS through NL1. AWG and TCP
+were not touched. Both had stopped for less than a minute at 16:38 UTC on both NLs and came back by themselves (cause open).
+[Record](releases/2026-12-24-mesh-gateway-from-main.md#nl1-25-december).
+
 **25 December 16:10 UTC — MESH-UPLOAD-20261225: the slow way from the device with `packets`: a cause found in simulation and fixed, a measuring program that tells both directions; SOURCE only, `packets` stays switched OFF.**
 First step of the task to make MESH faster. On 25 December the owner measured on the real service 3.91 Mbit/s towards the
 device and 0.39 from it with `packets` (`messages`: 1.58 and 2.43). Found in the code of that measurement: the columns of
@@ -318,7 +323,7 @@ squares behind the page became a quiet mesh of large regular hexagons, slightly 
 with `Publish website`; its last run shows what visitors see. Support: `@connectfamily_bot`.
 [Page and guide](../site/README.md).
 
-**24 December 17:28UTC — MESH-GATEWAY-MAIN-20261224: NL2 runs the MESH gateway built from `main`; NL1 not yet.**
+**24 December 17:28UTC — MESH-GATEWAY-MAIN-20261224: NL2 runs the MESH gateway built from `main`; NL1 since 25 December.**
 Program `ecd2654e`, source `ac7eab6d`. Earlier client through it: HTTPS, DNS, exit and 18 of 18 requests in one session pass;
 AWG, TCP and paid-watch untouched. NL1 follows after a day. **The next route successor needs new pins for NL2.** Not
 checked: a phone, chat inside the tunnel. [Record, rollback, pins](releases/2026-12-24-mesh-gateway-from-main.md).
