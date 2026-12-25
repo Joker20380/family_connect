@@ -2,6 +2,21 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-UPLOAD-20261225 — employee-requested; the way from the device with `packets`; SOURCE only, switched OFF, step 1 of 4 of making MESH faster.**
+Dependencies met: MESH-PACKETS-20261224 and the owner's measurement of 25 December. Gate of this step: `go test ./...` in
+`carrier`, the reproduction of the measurement in the simulation of `packetstream`, the comparison with `messages` in the
+model of the service: MET in the development environment, except that on a near path without loss `packets` is 3% and 6%
+below `messages`; `Client builds`: CI of the pull request. Remaining with the owner, in this order: merge; on a Dutch
+server `mesh-speed -ways packets,on -order up,down` and then `mesh-speed` without flags, 13 minutes together; `ON` if the
+row `+ refresh (ON)` gives at least 3 Mbit/s towards the device and 2.4 from it, is not below `messages` and has no zero
+in `worst`; then an application build after 132, `mesh-packets` with `only` and the ten-minute check on one phone. If the
+way from the device stays slow, the lines of every second tell whether the service limits a sender that was silent; the
+workarounds and what they cost are in the report: the settings of `ON` (nothing), different ways for the two directions
+(5–7 working days), several rooms in one connection (8–10). The steps after it, each a pull request of its own: Android
+«Авто» tries the modes at once; a document on independent streams; a document on UDP through MESH. Rollback: `OFF` in the
+file, or one revert. [Report](releases/2026-12-25-mesh-upload-speed.ru.md), [operators'
+page](operators/mesh-rollout.ru.md#шаг-3-измерение).
+
 **ANDROID-SETTINGS-20261225 — owner-requested, mock-up approved by an employee; the settings of the Android application by sections; SOURCE only, step 3 of 3.**
 Dependency: ANDROID-HOME-20261225. Gate of this step: the Android contracts, the unit tests, every page and window of the
 settings on seven window sizes with three font sizes in two languages on the classes of Android 15 and 8.1, a table of old
