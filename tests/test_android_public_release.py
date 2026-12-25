@@ -444,6 +444,14 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'SupportAutomation.java': '4182cb04dfe68ce9cb8eb7f8e93af4a264a9922345e2210ea1d42448b3a72ed0',
         'TerminalUi.java': '5d3eb4c300767315e21abb2ae5f5cb86e916a067cf860f7b6cc7d9820883222e',
     }
+    # The messenger screen on the second core: the store tells the screen of its changes, a conversation is shown
+    # as a window of pages, small files are sent and saved, messages are deleted on this device; source only.
+    reviewed_messenger_screen_source_only_20261225 = {
+        'ChatActivity.java': '3d0d3d475c0b51b6f1269080d8aba763ff938c6bd93e9e7ec6c813f311d41434',
+        'ChatLocalAndroid.java': '63f5486dabd8d4227f89adff0e67c71a026fbf7f8ff4ebe8ee87f7d2b8c9d5cd',
+        'ChatRuntime.java': 'e4a515299ea71eb392d6e63cac7076e551efa3a02df72125bfc2514b47ed8389',
+        'ChatThreadView.java': 'c1585d5786c92ebbaedf0781daa9a4a94413019032ef6de7117cf78c25f60d86',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
@@ -485,7 +493,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_rename_source_only_20261224,
                          **reviewed_globe_source_only_20261225,
                          **reviewed_home_source_only_20261225,
-                         **reviewed_settings_source_only_20261225}
+                         **reviewed_settings_source_only_20261225,
+                         **reviewed_messenger_screen_source_only_20261225}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',

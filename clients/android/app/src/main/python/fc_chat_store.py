@@ -7,6 +7,7 @@ import json
 
 from messenger.v2.errors import LocalError
 from messenger.v2.local import LocalChat, contact_card
+from messenger.v2.model import safe_name
 from fc_rns_transport import initialize
 
 # What the application may ask for by name, and the fields of each request.
@@ -20,7 +21,7 @@ SIGNATURES = {
     'import_events': ('feed',), 'mark_events': ('ids', 'flag'),
     'subscription_status': ('device',),
     # What came with the second core.
-    'revision': (), 'view': ('address',), 'conversations': (), 'page': ('address', 'before', 'limit'),
+    'revision': (), 'view': ('address', 'end', 'pages'), 'conversations': (), 'page': ('address', 'before', 'limit'),
     'capabilities': ('address',), 'mark_conversation': ('address', 'flag'),
     'queue_file': ('address', 'name', 'data', 'text'), 'file': ('message_id',),
     'delete_message': ('message_id',), 'delete_conversation': ('address',),
@@ -31,6 +32,7 @@ ERRORS = frozenset(('closed', 'closing', 'close_pending', 'delivery_unavailable'
                     'own_contact', 'contact_not_saved', 'contact_changed', 'store_unavailable', 'unverified_contact',
                     'message_not_saved'))
 PAGE = 50
+WINDOW = 8      # The most pages of a conversation that one request of the screen brings.
 
 
 class _JavaCipher:
@@ -78,8 +80,11 @@ class Session:
             if operation == 'preview_contact':
                 value = contact_card(data['public'])
             elif operation == 'view':
-                value = self.view(data['address'])
+                value = self.view(**data)
             else:
+                if operation == 'queue_file' and type(data['name']) is str:
+                    # A file is called on this device as its owner pleased; the core takes a display name only.
+                    data['name'] = safe_name(data['name'])
                 value = getattr(self.local, operation)(**data)
             if operation == 'history':
                 # A screen that asks this way knows text and voice alone: a file is shown there by its name.
@@ -97,33 +102,42 @@ class Session:
             code = 'store_unavailable'
         return json.dumps(dict(ok=False, error=code), separators=(',', ':'))
 
-    def view(self, address):
+    def view(self, address, end=None, pages=1):
         """What the messenger screen shows, in one request: the conversations with their last message and
-        unread count, the count of service notices and, for an open conversation, its newest messages."""
-        if address is not None and type(address) is not str:
+        unread count, or for an open conversation its own card alone and a window of its messages.
+
+        The window is ``pages`` pages of messages, oldest first: the newest ones, or with ``end`` (a ``seq``)
+        those before that message. ``before`` in the answer is where an earlier page would begin, or None.
+        """
+        if ((address is not None and type(address) is not str) or (end is not None and type(end) is not int)
+                or type(pages) is not int or not 1 <= pages <= WINDOW):
             raise LocalError('invalid_input')
         local = self.local
         # The revision is read before the data: a change in between costs the screen one more request,
         # and the screen never takes older data for a newer revision.
-        revision = local.revision()
-        events = local.service_events()
-        result = dict(revision=revision, conversations=local.conversations(),
-                      events=dict(total=len(events), unread=sum(not event['read'] for event in events)), page=None)
+        result = dict(revision=local.revision(), conversations=local.conversations(), page=None)
         if address is not None:
-            page = local.page(address, before=None, limit=PAGE)
-            page['unread'] = [item['id'] for item in local.inbox() if item['peer'] == address and not item['read']]
-            result['page'] = page
+            result['conversations'] = [card for card in result['conversations'] if card['address'] == address]
+            messages, before = [], end
+            with local.exclusive():     # One step: a message that arrives meanwhile cannot fall between two pages.
+                for _ in range(pages):
+                    part = local.page(address, before=before, limit=PAGE)
+                    messages[:0] = part['messages']
+                    before = part['before']
+                    if before is None:
+                        break
+            result['page'] = dict(messages=messages, before=before)
         return result
 
-    def wait(self, revision, timeout):
-        """Returns the revision of the store once it is past ``revision``, or after ``timeout`` seconds.
+    def watch(self, listener):
+        """``listener.changed(revision)`` is called after every change that a screen may show.
 
-        For a thread of its own: nothing else of this session waits for it.
+        It is called on the thread that made the change, which may still hold the lock of the store:
+        the listener takes note and returns, and never asks the store for anything.
         """
-        local = self.local
-        if local is None:
+        if self.local is None:
             raise LocalError('closed')
-        return local.changes(revision, timeout)
+        self.local.subscribe(lambda revision: listener.changed(revision))
 
     def accept_subscription(self, raw, device):
         if self.local is None:

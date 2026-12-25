@@ -42,16 +42,30 @@ public final class ChatActivity extends LocalizedActivity {
     private java.util.Map<String,String> drafts=new java.util.HashMap<>();
     private static final class DraftCommit { volatile String text; }
     private static final class Retained {
-        final JsonObject peer; final String draft; final int offset; final DraftCommit commit; final java.util.Map<String,String> drafts;
-        Retained(JsonObject peer, String draft, int offset, DraftCommit commit,java.util.Map<String,String> drafts) {
-            this.drafts=drafts;
-            this.peer = peer; this.draft = draft; this.offset = offset; this.commit = commit;
+        final JsonObject peer; final String draft; final ChatWindow window; final DraftCommit commit; final java.util.Map<String,String> drafts; final String saving;
+        Retained(JsonObject peer, String draft, ChatWindow window, DraftCommit commit,java.util.Map<String,String> drafts,String saving) {
+            this.drafts=drafts;this.saving=saving;
+            this.peer = peer; this.draft = draft; this.window = window; this.commit = commit;
         }
     }
     private DraftCommit committed = new DraftCommit();
-    private int offset;
-    private int observedHistoryTotal=-1;
-    private String observedHistoryPeer;
+    private ChatWindow window=new ChatWindow();
+    private LinearLayout toolbar;
+    // What is on the screen now: the list of chats as it was drawn, or the messages of the open conversation.
+    private String shownChats,shownEvents;
+    private JsonArray shownMessages;
+    // The number of the newest message shown while the screen reaches the end of the conversation, else -1.
+    private long shownNewest=-1;
+    // Whose conversation the composer and the list of messages on the screen belong to.
+    private String threadPeer;
+    // The store's count of changes and its own number at the moment the screen was last read from it.
+    private long shownChanges=-1,shownRevision=-1;
+    private boolean reading,readAgain,reopenOffered;
+    private long nextNotices; // Worker only.
+    private final Runnable storeListener=this::refresh;
+    // What a file chooser returned waits here until the conversation is on the screen again.
+    private android.net.Uri pendingAttach,pendingSave;
+    private String savingId;
     private boolean revealLatestMessage;
     private boolean busy;
     private volatile boolean deliveryAttached;
@@ -64,9 +78,7 @@ public final class ChatActivity extends LocalizedActivity {
     private Runnable voiceSendTimer;
     private long recordingStarted;
     private Runnable voiceTimer;
-    private int renderedAttempt;
     private long renderedEventsRevision;
-    private volatile int serviceUnread;
     private ChatPollPolicy polling=new ChatPollPolicy();
     private final ConnectivityManager.NetworkCallback networks = new ConnectivityManager.NetworkCallback() {
         @Override public void onAvailable(Network network) { updateNetwork(); }
@@ -104,12 +116,21 @@ public final class ChatActivity extends LocalizedActivity {
                     if (chat == null || !visible || generation != expected) return;
                     ChatRuntime.syncEvents(ChatActivity.this,chat,false);
                     JsonObject state = chat.call("delivery_state", args()).getAsJsonObject();
-                    ChatRuntime.deliverNotifications(ChatActivity.this,chat);
+                    // The store tells the screen about every change by itself. Its number is read here as well:
+                    // a screen that was not told, whatever the reason, catches up within two seconds.
+                    final long revision=chat.call("revision",args()).getAsLong();
+                    long now=android.os.SystemClock.elapsedRealtime();
+                    // What is notified because of the date alone, such as a subscription that is about to end.
+                    if(now>=nextNotices){nextNotices=now+30000;ChatRuntime.deliverNotifications(ChatActivity.this,chat);}
                     if(!state.get("attached").getAsBoolean()){
-                        runOnUiThread(()->{if(visible&&generation==expected&&!busy&&(screen.equals("contacts")||screen.equals("conversation")))notice.setText(R.string.chat_local_only);});
+                        runOnUiThread(()->{
+                            if(!visible||generation!=expected||busy)return;
+                            if(screen.equals("contacts")||screen.equals("conversation"))notice.setText(R.string.chat_local_only);
+                            if(revision!=shownRevision&&!reading)refresh();
+                        });
                         return;
                     }
-                    if(deliveryAttached&&polling.poll(android.os.SystemClock.elapsedRealtime(),visible&&generation==expected,
+                    if(deliveryAttached&&!ChatRuntime.watching(state)&&polling.poll(now,visible&&generation==expected,
                             state.get("online").getAsBoolean(),state.get("running").getAsBoolean(),
                             state.get("pending").getAsBoolean(),state.get("error").isJsonNull()))
                         chat.call("request_sync",args());
@@ -120,16 +141,12 @@ public final class ChatActivity extends LocalizedActivity {
                             : running ? R.string.chat_exchanging : !state.get("error").isJsonNull()
                             ? R.string.chat_exchange_error : R.string.chat_delivery_ready;
                         if(screen.equals("contacts")||screen.equals("conversation"))notice.setText(deliveryLabel);
+                        // Notices also change by the date and by what the server of subscriptions said.
                         if(renderedEventsRevision!=ChatRuntime.eventsRevision){
                             renderedEventsRevision=ChatRuntime.eventsRevision;
-                            if(screen.equals("events")){serviceEvents(false);return;}
-                            if(screen.equals("contacts")){refreshContacts();return;}
+                            if(screen.equals("events")||screen.equals("contacts")){refresh();return;}
                         }
-                        int attempts = state.get("attempts").getAsInt();
-                        if (!running && attempts != renderedAttempt) {
-                            renderedAttempt = attempts;
-                            if (screen.equals("conversation")) conversation(); else if(screen.equals("contacts")) refreshContacts(); else if(screen.equals("events"))serviceEvents(false);
-                        }
+                        if(revision!=shownRevision&&!reading)refresh();
                     });
                 } catch (Exception ignored) { }
             });
@@ -142,7 +159,7 @@ public final class ChatActivity extends LocalizedActivity {
         Object previous = getLastNonConfigurationInstance();
         if (previous instanceof Retained) {
             Retained retained = (Retained) previous;
-            peer = retained.peer; draft = retained.draft; offset = retained.offset; committed = retained.commit; drafts=retained.drafts;
+            peer = retained.peer; draft = retained.draft; window = retained.window; committed = retained.commit; drafts=retained.drafts; savingId=retained.saving;
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -150,7 +167,7 @@ public final class ChatActivity extends LocalizedActivity {
     }
     @Override public Object onRetainNonConfigurationInstance() {
         // Rotation retains only UI data in RAM; process death does not persist a draft.
-        return new Retained(peer, draft, offset, committed,drafts);
+        return new Retained(peer, draft, window, committed,drafts,savingId);
     }
     @Override protected void onStart() {
         super.onStart(); ChatNotifications.request(this); visible = true;ChatRuntime.uiVisible=true; generation++; busy = false;
@@ -158,10 +175,10 @@ public final class ChatActivity extends LocalizedActivity {
         if (connectivity != null) connectivity.registerNetworkCallback(new NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(), networks);
-        handler.post(deliveryTick);
+        handler.post(deliveryTick);ChatRuntime.storeScreen(storeListener);
         job(() -> {
             chat = null;
-            deliveryAttached = false; renderedAttempt = 0; polling=new ChatPollPolicy();
+            deliveryAttached = false; polling=new ChatPollPolicy();
             if (!ChatLocalAndroid.hasState(this)) return JsonNull.INSTANCE;
             chat = ChatRuntime.open(this, false);
             {
@@ -181,7 +198,7 @@ public final class ChatActivity extends LocalizedActivity {
     @Override protected void onStop() {
         clearVoice();
         visible = false; generation++;
-        handler.removeCallbacks(deliveryTick);
+        handler.removeCallbacks(deliveryTick);ChatRuntime.storeScreenGone(storeListener);
         if (connectivity != null) { connectivity.unregisterNetworkCallback(networks); connectivity = null; }
         ChatRuntime.visiblePeer=null;ChatRuntime.uiVisible=false;
         WORKER.execute(()->{if(!ChatRuntime.uiVisible&&!ChatDeliveryService.enabled(this)&&chat!=null)try{chat.deliveryUpdate(false,false);}catch(Exception ignored){}});
@@ -192,9 +209,10 @@ public final class ChatActivity extends LocalizedActivity {
     private void shell(String title,Runnable back,Runnable menu) {
         if(recordingVoice||voiceDraft!=null)clearVoice();
         ChatRuntime.visiblePeer=null;
-        if(thread!=null)thread.setForeground(false);thread=null;
+        if(thread!=null)thread.setForeground(false);thread=null;threadPeer=null;
+        shownChats=null;shownMessages=null;shownNewest=-1;reopenOffered=false;
         page=TerminalUi.dashboard(this);TerminalUi.titleHeader(page,R.string.dashboard_chats);
-        LinearLayout toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);
+        toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);
         if(back!=null){Button button=ChatThreadView.small(this,"‹",getString(R.string.chat_dialogs));button.setOnClickListener(v->back.run());toolbar.addView(button,new LinearLayout.LayoutParams(TerminalUi.dp(this,48),TerminalUi.dp(this,48)));}
         TextView heading=new TextView(this);TerminalUi.textStyle(heading,20,TerminalUi.TEXT);heading.setText(title);heading.setSingleLine(true);heading.setEllipsize(android.text.TextUtils.TruncateAt.END);toolbar.addView(heading,new LinearLayout.LayoutParams(0,TerminalUi.dp(this,48),1));heading.setGravity(Gravity.CENTER_VERTICAL);
         if(menu!=null){Button button=ChatThreadView.small(this,"⋮",getString(R.string.chat_menu));button.setOnClickListener(v->menu.run());toolbar.addView(button,new LinearLayout.LayoutParams(TerminalUi.dp(this,48),TerminalUi.dp(this,48)));}
@@ -229,41 +247,105 @@ public final class ChatActivity extends LocalizedActivity {
     private void contacts() {
         if(busy)return;
         if(peer!=null)drafts.put(peer.get("address").getAsString(),draft);
-        ChatRuntime.visiblePeer=null;peer=null;draft="";offset=0;screen="contacts";
+        ChatRuntime.visiblePeer=null;peer=null;draft="";window.reset();pendingAttach=pendingSave=null;savingId=null;screen="contacts";
         shell(getString(R.string.chat_dialogs),null,this::chatMenu);
         TerminalUi.button(content,R.string.chat_add,this::addContact);
-        refreshContacts();
+        refresh();
     }
-    private void refreshContacts(){
-        job(()->{
-            JsonArray cards=chat.call("contacts",args()).getAsJsonArray();
-            JsonArray inbox=chat.call("inbox",args()).getAsJsonArray();
-            serviceUnread=0;for(JsonElement entry:ChatRuntime.serviceEvents(this,chat))if(!entry.getAsJsonObject().get("read").getAsBoolean())serviceUnread++;
-            for(JsonElement item:cards){JsonObject card=item.getAsJsonObject();int unread=0;for(JsonElement entry:inbox){JsonObject message=entry.getAsJsonObject();if(!message.get("read").getAsBoolean()&&message.get("peer").equals(card.get("address")))unread++;}card.addProperty("unread",unread);}
-            for(JsonElement entry:cards){JsonObject card=entry.getAsJsonObject();JsonObject request=args("address",card.get("address").getAsString());request.addProperty("offset",0);request.addProperty("limit",1);
-                JsonObject h=chat.call("history",request).getAsJsonObject();int total=h.get("total").getAsInt();
-                if(total>1){request.addProperty("offset",total-1);h=chat.call("history",request).getAsJsonObject();}
-                if(!h.getAsJsonArray("messages").isEmpty())card.add("last",h.getAsJsonArray("messages").get(0));
-            }return cards;
-        },result->{
-            if(!screen.equals("contacts"))return;content.removeAllViews();
-            TerminalUi.button(content,R.string.chat_add,this::addContact);
-            Button events=TerminalUi.button(content,R.string.service_events,this::serviceEvents);if(serviceUnread>0)events.setText(getString(R.string.service_events)+" · "+serviceUnread);
-            if(!getSystemService(android.app.NotificationManager.class).areNotificationsEnabled())TerminalUi.button(content,R.string.chat_enable_notifications,()->startActivity(new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName())));
-            if(!deliveryAttached)TerminalUi.button(content,R.string.chat_enable_delivery,this::registerDelivery);
-            if(result.getAsJsonArray().isEmpty())TerminalUi.label(content,getString(R.string.chat_empty_simple),15,TerminalUi.MUTED);
-            java.util.List<JsonObject> cards=new java.util.ArrayList<>();for(JsonElement item:result.getAsJsonArray())cards.add(item.getAsJsonObject());
-            cards.sort((a,b)->Double.compare(b.has("last")?b.getAsJsonObject("last").get("timestamp").getAsDouble():0,a.has("last")?a.getAsJsonObject("last").get("timestamp").getAsDouble():0));
-            for(JsonObject card:cards){
-                LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);int pad=TerminalUi.dp(this,12);row.setPadding(pad,pad,pad,pad);row.setMinimumHeight(TerminalUi.dp(this,80));row.setBackground(TerminalUi.frame(this,TerminalUi.SURFACE,TerminalUi.FRAME));
-                TextView avatar=new TextView(this);TerminalUi.textStyle(avatar,22,TerminalUi.AMBER);avatar.setText(card.get("address").getAsString().substring(0,2).toUpperCase(java.util.Locale.ROOT));row.addView(avatar,new LinearLayout.LayoutParams(TerminalUi.dp(this,48),-2));
-                LinearLayout text=new LinearLayout(this);text.setOrientation(LinearLayout.VERTICAL);row.addView(text,new LinearLayout.LayoutParams(0,-2,1));
-                TextView title=TerminalUi.label(text,contactTitle(card)+(card.get("unread").getAsInt()>0?" · "+card.get("unread").getAsInt():""),16,TerminalUi.TEXT);title.setGravity(Gravity.START);
-                TextView preview=TerminalUi.label(text,card.has("last")?card.getAsJsonObject("last").get("text").getAsString():getString(R.string.chat_no_messages),13,TerminalUi.MUTED);preview.setGravity(Gravity.START);preview.setMaxLines(1);preview.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                if(card.has("last")){JsonObject last=card.getAsJsonObject("last");if(last.has("kind")&&last.get("kind").getAsString().equals("audio"))preview.setText(R.string.chat_voice_play);String stamp=DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date((long)(last.get("timestamp").getAsDouble()*1000)));TerminalUi.label(text,stamp+(last.get("outgoing").getAsBoolean()?" · "+getString(status(last.get("status").getAsString())):""),12,TerminalUi.MUTED);}
-                row.setFocusable(true);row.setContentDescription(contactTitle(card));row.setOnClickListener(v->{if(busy)return;peer=card;offset=-1;draft=drafts.getOrDefault(card.get("address").getAsString(),"");screen="opening";conversation();});content.addView(row,new LinearLayout.LayoutParams(-1,-2));
-            }
+    /** Brings the list of chats, the open conversation or the notices up to the store, in one request.
+     *
+     * The person is not held meanwhile: what they do goes first, and a reading that comes back to another
+     * screen is thrown away. The store asks for this after every change; nothing asks by the clock.
+     */
+    private void refresh(){
+        if(!visible)return;
+        final String shown=screen;
+        final String address=shown.equals("conversation")&&peer!=null?peer.get("address").getAsString():null;
+        if(!(shown.equals("contacts")||shown.equals("events")||address!=null))return;
+        if(reading){readAgain=true;return;}
+        reading=true;readAgain=false;
+        final int expected=generation;
+        final long end=address==null?0:window.end();final int pages=address==null?1:window.pages();
+        final long changes=ChatRuntime.storeChanges();
+        WORKER.execute(()->{
+            JsonObject value=null;String error=null;
+            try{
+                if(chat!=null&&shown.equals("events")){
+                    // The number is read before the notices, as the store does it for the other screens.
+                    long revision=chat.call("revision",args()).getAsLong();String events=eventsShown(ChatRuntime.serviceEvents(this,chat));
+                    value=new JsonObject();value.addProperty("revision",revision);value.addProperty("events",events);
+                }else if(chat!=null){
+                    JsonObject request=new JsonObject();request.addProperty("address",address);
+                    if(end==0)request.add("end",JsonNull.INSTANCE);else request.addProperty("end",end);
+                    request.addProperty("pages",pages);
+                    value=chat.call("view",request).getAsJsonObject();
+                    if(address==null){int unread=0;for(JsonElement entry:ChatRuntime.serviceEvents(this,chat))if(!entry.getAsJsonObject().get("read").getAsBoolean())unread++;value.addProperty("notices",unread);}
+                }
+            }catch(ChatLocalAndroid.ChatException failure){error=failure.code;}
+            catch(Exception failure){error="store_unavailable";}
+            final JsonObject result=value;final String code=error;
+            runOnUiThread(()->{
+                reading=false;boolean again=readAgain;readAgain=false;
+                if(!visible||isDestroyed())return;
+                String current=screen.equals("conversation")&&peer!=null?peer.get("address").getAsString():null;
+                if(generation==expected&&screen.equals(shown)&&java.util.Objects.equals(current,address)&&(address==null||(window.end()==end&&window.pages()==pages))){
+                    if(shown.equals("events")){
+                        // The notices are drawn again only when they are other notices, and not while the person is held.
+                        if(code!=null||result==null){/* The screen keeps what it shows; the next change asks again. */}
+                        else if(result.get("events").getAsString().equals(shownEvents)){shownChanges=changes;shownRevision=result.get("revision").getAsLong();}
+                        else if(!busy)serviceEvents(false);
+                    }else if(code!=null){
+                        notice.setText(errorText(code));
+                        if(!reopenOffered&&shown.equals("contacts")&&(code.equals("store_unavailable")||code.equals("busy"))){reopenOffered=true;TerminalUi.button(content,R.string.chat_reopen,this::recreate);}
+                    }else if(result!=null){
+                        shownChanges=changes;shownRevision=result.get("revision").getAsLong();
+                        if(address==null)showChats(result);else showConversation(result);
+                        again|=ChatRuntime.storeChanges()!=changes;
+                    }
+                }
+                if(again)refresh();
+            });
         });
+    }
+    /** The notices as the screen shows them: which they are and what they say, not whether they were read. */
+    private static String eventsShown(JsonArray events){
+        StringBuilder shown=new StringBuilder();
+        for(JsonElement item:events){JsonObject event=item.getAsJsonObject().deepCopy();event.remove("read");event.remove("notified");shown.append(event).append('\n');}
+        return shown.toString();
+    }
+    /** Opens the conversation with this contact at its newest message. What was typed to another contact stays theirs. */
+    private void openConversation(JsonObject card){
+        String address=card.get("address").getAsString(),before=peer==null?null:peer.get("address").getAsString();
+        if(!address.equals(before)){if(before!=null)drafts.put(before,draft);draft=drafts.getOrDefault(address,"");}
+        peer=card;window.reset();revealLatestMessage=true;conversation();
+    }
+    private void showChats(JsonObject view){
+        JsonArray cards=view.getAsJsonArray("conversations");int notices=view.get("notices").getAsInt();
+        boolean notified=getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
+        // Drawn again only when something of it changed: a change in another place of the store costs nothing here.
+        String signature=cards.toString()+'|'+notices+'|'+notified+'|'+deliveryAttached;
+        if(signature.equals(shownChats))return;
+        shownChats=signature;content.removeAllViews();
+        TerminalUi.button(content,R.string.chat_add,this::addContact);
+        Button events=TerminalUi.button(content,R.string.service_events,this::serviceEvents);if(notices>0)events.setText(getString(R.string.service_events)+" · "+notices);
+        if(!notified)TerminalUi.button(content,R.string.chat_enable_notifications,()->startActivity(new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName())));
+        if(!deliveryAttached)TerminalUi.button(content,R.string.chat_enable_delivery,this::registerDelivery);
+        if(cards.isEmpty())TerminalUi.label(content,getString(R.string.chat_empty_simple),15,TerminalUi.MUTED);
+        // The store gives the chats in order: the one with the latest message first.
+        for(JsonElement item:cards){
+            JsonObject card=item.getAsJsonObject(),last=card.get("last").isJsonNull()?null:card.getAsJsonObject("last");
+            String address=card.get("address").getAsString();
+            LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);int pad=TerminalUi.dp(this,12);row.setPadding(pad,pad,pad,pad);row.setMinimumHeight(TerminalUi.dp(this,80));row.setBackground(TerminalUi.frame(this,TerminalUi.SURFACE,TerminalUi.FRAME));
+            TextView avatar=new TextView(this);TerminalUi.textStyle(avatar,22,TerminalUi.AMBER);avatar.setText(address.substring(0,2).toUpperCase(java.util.Locale.ROOT));row.addView(avatar,new LinearLayout.LayoutParams(TerminalUi.dp(this,48),-2));
+            LinearLayout text=new LinearLayout(this);text.setOrientation(LinearLayout.VERTICAL);row.addView(text,new LinearLayout.LayoutParams(0,-2,1));
+            TextView title=TerminalUi.label(text,contactTitle(card)+(card.get("unread").getAsInt()>0?" · "+card.get("unread").getAsInt():""),16,TerminalUi.TEXT);title.setGravity(Gravity.START);
+            String words=last==null?getString(R.string.chat_no_messages):last.get("text").getAsString();
+            if(last!=null&&last.get("kind").getAsString().equals("audio"))words=getString(R.string.chat_voice_play);
+            else if(last!=null&&last.get("kind").getAsString().equals("file"))words="\uD83D\uDCCE "+(words.isEmpty()?getString(R.string.chat_file):words);
+            TextView preview=TerminalUi.label(text,words,13,TerminalUi.MUTED);preview.setGravity(Gravity.START);preview.setMaxLines(1);preview.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            if(last!=null){String stamp=DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date((long)(last.get("timestamp").getAsDouble()*1000)));TerminalUi.label(text,stamp+(last.get("outgoing").getAsBoolean()?" · "+getString(status(last.get("status").getAsString())):""),12,TerminalUi.MUTED);}
+            row.setFocusable(true);row.setContentDescription(contactTitle(card));row.setOnClickListener(v->{if(!busy)openConversation(card);});content.addView(row,new LinearLayout.LayoutParams(-1,-2));
+        }
     }
     private String contactTitle(JsonObject card){
         if(card.has("official_support")&&card.get("official_support").getAsBoolean())return getString(R.string.chat_official_support);
@@ -320,60 +402,199 @@ public final class ChatActivity extends LocalizedActivity {
             if (!checked.isChecked()) return;
             job(() -> chat.call("trust_contact", args("public", card.get("public").getAsString(),
                 "fingerprint", card.get("fingerprint").getAsString())), result -> {
-                    peer = result.getAsJsonObject(); offset = -1; conversation();
+                    openConversation(result.getAsJsonObject());
                 });
         });
         save.setEnabled(false);
         checked.setOnCheckedChangeListener((button, yes) -> save.setEnabled(yes && !busy));
         TerminalUi.button(panel, R.string.chat_contacts, this::contacts);
     }
+    /** Opens the conversation with ``peer`` at once; its messages come a moment later, in one request. */
     private void conversation() {
         if (peer == null) { contacts(); return; }
         String address = peer.get("address").getAsString();
-        JsonObject request = args("address", address);
-        request.addProperty("offset", Math.max(0, offset)); request.addProperty("limit", 50);
-        job(() -> chat.call("history", request), result -> {
-            JsonObject history = result.getAsJsonObject();
-            int total=history.get("total").getAsInt();
-            boolean appended=address.equals(observedHistoryPeer)&&total>observedHistoryTotal;
-            observedHistoryPeer=address;observedHistoryTotal=total;
-            if(offset<0||appended){
-                revealLatestMessage=true;offset=Math.max(0,(total-1)/50*50);
-                if(request.get("offset").getAsInt()!=offset){conversation();return;}
-            }
-            history.addProperty("offset",offset);
-            if(thread==null||!screen.equals("conversation")){
-                screen="conversation";
-                shell(contactTitle(peer),this::contacts,()->new AlertDialog.Builder(this).setItems(new String[]{getString(R.string.chat_verify),getString(R.string.chat_refresh_history),getString(R.string.chat_rename)},(d,which)->{
-                    if(which==0)new AlertDialog.Builder(this).setTitle(R.string.chat_fingerprint).setMessage(groups(peer.get("fingerprint").getAsString())).setPositiveButton(android.R.string.ok,null).show();
-                    else if(which==2)renameContact();
-                    else if(deliveryAttached)job(()->chat.call("request_sync",args()),ignored->conversation());else conversation();
-                }).show());
-                View scroll=(View)content.getParent();int index=page.indexOfChild(scroll);page.removeView(scroll);
-                thread=new ChatThreadView(this,draft,value->draft=value,text->sendMessage(address,text));
-                thread.editMessage=this::editChatMessage;thread.voice.listener=new VoiceHoldButton.Listener(){
-                    public boolean start(){return startVoice();}
-                    public void lock(){if(recordingVoice&&thread!=null)thread.recordingState(VoiceHoldButton.LOCKED);}
-                    public void release(){stopVoice(false);}
-                    public void cancel(){clearVoice();}
-                    public void send(){if(recordingVoice)stopVoice(false);else sendVoiceDraft();}
-                };thread.playAudio=this::playVoice;thread.audio=audio;
-                thread.preview=()->{if(voiceDraft!=null)try{audio.play(voiceDraft,()->{});}catch(Exception failure){notice.setText(R.string.chat_voice_failed);}};
-                page.addView(thread,index,new LinearLayout.LayoutParams(-1,0,1));
-            }
-            ChatRuntime.visiblePeer=address;ChatNotifications.cancel(this,address);
-            JsonArray readIds=new JsonArray();for(JsonElement item:history.getAsJsonArray("messages")){JsonObject message=item.getAsJsonObject();if(!message.get("outgoing").getAsBoolean())readIds.add(message.get("id"));}
-            WORKER.execute(()->{try{ChatRuntime.mark(chat,"mark_inbox",readIds,"read");ChatRuntime.deliverNotifications(ChatActivity.this,chat);}catch(Exception ignored){}});
-            if(revealLatestMessage){thread.revealLatest();revealLatestMessage=false;}
-            thread.setForeground(visible);thread.show(history,()->{offset=Math.max(0,offset-50);conversation();},()->{offset=history.get("next_offset").getAsInt();conversation();});
+        // Built anew for another contact too: what is typed must never go to the one who was here before.
+        if(thread==null||!screen.equals("conversation")||!address.equals(threadPeer)){
+            screen="conversation";
+            shell(contactTitle(peer),this::contacts,this::conversationMenu);threadPeer=address;
+            Button attach=ChatThreadView.small(this,"\uD83D\uDCCE",getString(R.string.chat_attach));attach.setOnClickListener(v->attachFile());
+            toolbar.addView(attach,toolbar.getChildCount()-1,new LinearLayout.LayoutParams(TerminalUi.dp(this,48),TerminalUi.dp(this,48)));
+            View scroll=(View)content.getParent();int index=page.indexOfChild(scroll);page.removeView(scroll);
+            thread=new ChatThreadView(this,draft,value->draft=value,text->sendMessage(address,text));
+            thread.editMessage=this::editChatMessage;thread.messageMenu=this::messageMenu;thread.openFile=this::saveFile;thread.voice.listener=new VoiceHoldButton.Listener(){
+                public boolean start(){return startVoice();}
+                public void lock(){if(recordingVoice&&thread!=null)thread.recordingState(VoiceHoldButton.LOCKED);}
+                public void release(){stopVoice(false);}
+                public void cancel(){clearVoice();}
+                public void send(){if(recordingVoice)stopVoice(false);else sendVoiceDraft();}
+            };thread.playAudio=this::playVoice;thread.audio=audio;
+            thread.preview=()->{if(voiceDraft!=null)try{audio.play(voiceDraft,()->{});}catch(Exception failure){notice.setText(R.string.chat_voice_failed);}};
+            page.addView(thread,index,new LinearLayout.LayoutParams(-1,0,1));
+            thread.setForeground(visible);
+        }
+        refresh();
+    }
+    private void conversationMenu(){
+        if(peer==null)return;
+        new AlertDialog.Builder(this).setItems(new String[]{getString(R.string.chat_verify),getString(R.string.chat_refresh_history),getString(R.string.chat_rename),getString(R.string.chat_clear_conversation)},(d,which)->{
+            if(peer==null)return;
+            if(which==0)new AlertDialog.Builder(this).setTitle(R.string.chat_fingerprint).setMessage(groups(peer.get("fingerprint").getAsString())).setPositiveButton(android.R.string.ok,null).show();
+            else if(which==2)renameContact();
+            else if(which==3)clearConversation();
+            else if(deliveryAttached)job(()->chat.call("request_sync",args()),ignored->conversation());else conversation();
+        }).show();
+    }
+    private void showConversation(JsonObject view){
+        JsonObject data=view.getAsJsonObject("page");String address=peer.get("address").getAsString();
+        // The card as the store has it now: the name, what the contact's application can take, how much is unread.
+        int unread=0;
+        for(JsonElement item:view.getAsJsonArray("conversations"))if(item.getAsJsonObject().get("address").getAsString().equals(address)){peer=item.getAsJsonObject();unread=peer.get("unread").getAsInt();break;}
+        shownMessages=data.getAsJsonArray("messages");
+        boolean latest=window.latest();
+        long newest=shownMessages.isEmpty()?0:shownMessages.get(shownMessages.size()-1).getAsJsonObject().get("seq").getAsLong();
+        // While the person reads far back, what arrives is not on the screen: it stays unread and is notified.
+        ChatRuntime.visiblePeer=latest?address:null;
+        if(latest){
+            ChatNotifications.cancel(this,address);
+            if(unread>0)WORKER.execute(()->{try{if(chat!=null)chat.call("mark_conversation",args("address",address,"flag","read"));}catch(Exception ignored){}});
+            // A message that arrives is brought into view, as it always was.
+            if(shownNewest>=0&&newest>shownNewest)revealLatestMessage=true;
+        }
+        shownNewest=latest?newest:-1;
+        // The view takes a page as it always did: an offset above 0 means earlier messages, a next offset later ones.
+        JsonObject history=new JsonObject();history.addProperty("offset",data.get("before").isJsonNull()?0:1);
+        if(latest)history.add("next_offset",JsonNull.INSTANCE);else history.addProperty("next_offset",1);
+        history.add("messages",shownMessages);
+        if(revealLatestMessage){thread.revealLatest();revealLatestMessage=false;}
+        thread.setForeground(visible);thread.show(history,this::earlier,this::later);
+        pendingFiles();
+    }
+    private void earlier(){
+        if(shownMessages==null)return;
+        window.earlier(shownMessages.size()>=ChatWindow.PAGE?shownMessages.get(shownMessages.size()-ChatWindow.PAGE).getAsJsonObject().get("seq").getAsLong():0);
+        refresh();
+    }
+    private void later(){window.later();refresh();}
+    private void say(int text){Toast.makeText(this,text,Toast.LENGTH_LONG).show();}
+    private String fileSize(long bytes){return ChatFiles.size(bytes,getString(R.string.chat_size_bytes),getString(R.string.chat_size_kilobytes),getResources().getConfiguration().getLocales().get(0));}
+    private void messageMenu(JsonObject message){
+        if(busy||peer==null||!screen.equals("conversation"))return;
+        String kind=message.has("kind")?message.get("kind").getAsString():"text",text=message.has("text")?message.get("text").getAsString():"";
+        java.util.List<String> labels=new java.util.ArrayList<>();java.util.List<Runnable> actions=new java.util.ArrayList<>();
+        if(kind.equals("file")){labels.add(getString(R.string.chat_file_save));actions.add(()->saveFile(message));}
+        if(!kind.equals("audio")&&!text.isEmpty()){labels.add(getString(R.string.chat_copy_text));actions.add(()->{
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(getString(R.string.chat_title),text));
+            // From Android 13 the system says by itself that something was copied.
+            if(android.os.Build.VERSION.SDK_INT<33)say(R.string.chat_text_copied);
+        });}
+        if(kind.equals("text")&&message.get("outgoing").getAsBoolean()){labels.add(getString(R.string.chat_edit_message));actions.add(()->editChatMessage(message));}
+        labels.add(getString(R.string.chat_delete_message));actions.add(()->new AlertDialog.Builder(this).setMessage(R.string.chat_delete_message_confirm).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.chat_delete,(dialog,which)->{
+            String id=message.get("id").getAsString();
+            if(audio.selected(id))audio.stopPlayback();
+            job(()->chat.call("delete_message",args("message_id",id)),result->conversation());
+        }).show());
+        new AlertDialog.Builder(this).setItems(labels.toArray(new String[0]),(dialog,which)->actions.get(which).run()).show();
+    }
+    private void clearConversation(){
+        if(busy||peer==null)return;
+        String address=peer.get("address").getAsString();
+        new AlertDialog.Builder(this).setMessage(R.string.chat_clear_conversation_confirm).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.chat_delete,(dialog,which)->{
+            audio.stopPlayback();
+            job(()->chat.call("delete_conversation",args("address",address)),result->{window.reset();conversation();});
+        }).show();
+    }
+    // Files. The system's own chooser gives one document to read or one place to write: no permission is asked for.
+    private void attachFile(){
+        if(busy||peer==null||thread==null||!screen.equals("conversation"))return;
+        try{startActivityForResult(new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("*/*"),82);}
+        catch(android.content.ActivityNotFoundException missing){say(R.string.chat_file_unreadable);}
+    }
+    private void saveFile(JsonObject message){
+        if(busy||peer==null||!screen.equals("conversation"))return;
+        String name=message.get("name").getAsString();int dot=name.lastIndexOf('.');
+        String type=dot<0?null:android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substring(dot+1).toLowerCase(java.util.Locale.ROOT));
+        savingId=message.get("id").getAsString();
+        try{startActivityForResult(new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE).setType(type==null?"application/octet-stream":type).putExtra(android.content.Intent.EXTRA_TITLE,name),83);}
+        catch(android.content.ActivityNotFoundException missing){savingId=null;say(R.string.chat_file_save_failed);}
+    }
+    @Override protected void onActivityResult(int request,int result,android.content.Intent data){
+        super.onActivityResult(request,result,data);
+        android.net.Uri chosen=result==RESULT_OK&&data!=null?data.getData():null;
+        if(request==82)pendingAttach=chosen;
+        else if(request==83){pendingSave=chosen;if(chosen==null)savingId=null;}
+        pendingFiles();
+    }
+    /** What a file chooser returned is used once the conversation is on the screen again and nothing else goes on. */
+    private void pendingFiles(){
+        if(!visible||busy||peer==null||thread==null||!screen.equals("conversation"))return;
+        if(pendingAttach!=null){android.net.Uri chosen=pendingAttach;pendingAttach=null;offerFile(chosen);}
+        else if(pendingSave!=null){android.net.Uri chosen=pendingSave;String id=savingId;pendingSave=null;savingId=null;if(id!=null)writeFile(id,chosen);}
+    }
+    private void offerFile(android.net.Uri chosen){
+        final String address=peer.get("address").getAsString();
+        job(()->{
+            JsonObject file=new JsonObject();String name=null;
+            try(android.database.Cursor cursor=getContentResolver().query(chosen,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null)){
+                if(cursor!=null&&cursor.moveToFirst()&&!cursor.isNull(0))name=cursor.getString(0);
+            }catch(Exception unnamed){}
+            if(name==null||name.trim().isEmpty())name=chosen.getLastPathSegment();
+            file.addProperty("name",name==null||name.trim().isEmpty()?"file":name);
+            byte[] bytes;
+            // One byte over the limit at most: a large file is recognised without being read whole.
+            try(java.io.InputStream input=getContentResolver().openInputStream(chosen)){
+                if(input==null)throw new java.io.IOException("No stream");
+                bytes=ChatFiles.read(input);
+            }catch(Exception unreadable){file.addProperty("unreadable",true);return file;}
+            file.addProperty("size",bytes.length);
+            if(bytes.length>0&&bytes.length<=ChatFiles.LIMIT)file.addProperty("data",java.util.Base64.getEncoder().encodeToString(bytes));
+            java.util.Arrays.fill(bytes,(byte)0);
+            return file;
+        },result->{
+            JsonObject file=result.getAsJsonObject();
+            if(file.has("unreadable")){say(R.string.chat_file_unreadable);return;}
+            int size=file.get("size").getAsInt();
+            if(size==0){say(R.string.chat_file_empty);return;}
+            if(size>ChatFiles.LIMIT){Toast.makeText(this,getString(R.string.chat_file_too_large,fileSize(ChatFiles.LIMIT)),Toast.LENGTH_LONG).show();return;}
+            if(peer==null||!address.equals(peer.get("address").getAsString())||!screen.equals("conversation"))return;
+            String name=file.get("name").getAsString(),caption=draft.trim().isEmpty()?"":draft;
+            if(caption.getBytes(StandardCharsets.UTF_8).length>4096){say(R.string.chat_invalid_message);return;}
+            StringBuilder question=new StringBuilder(getString(R.string.chat_file_confirm,name,fileSize(size)));
+            if(!caption.isEmpty())question.append("\n\n").append(getString(R.string.chat_file_caption));
+            // The file is kept and goes by itself when the contact's application learns to take files.
+            if(peer.has("files")&&!peer.get("files").getAsBoolean())question.append("\n\n").append(getString(R.string.chat_file_wait_update));
+            new AlertDialog.Builder(this).setMessage(question).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.chat_send,(dialog,which)->{
+                boolean started=job(()->{JsonElement saved=chat.call("queue_file",args("address",address,"name",name,"data",file.get("data").getAsString(),"text",caption));if(!caption.isEmpty())committed.text=caption;return saved;},saved->{
+                    if(!caption.isEmpty()&&draft.equals(caption)){draft="";if(thread!=null)thread.composer.setText("");}
+                    committed.text=null;window.reset();revealLatestMessage=true;conversation();
+                });
+                if(!started)say(R.string.chat_not_saved);
+            }).show();
         });
+    }
+    private void writeFile(String id,android.net.Uri place){
+        boolean started=job(()->{
+            byte[] bytes=null;
+            try{
+                bytes=java.util.Base64.getDecoder().decode(chat.call("file",args("message_id",id)).getAsJsonObject().get("data").getAsString());
+                try(java.io.OutputStream output=getContentResolver().openOutputStream(place)){
+                    if(output==null)throw new java.io.IOException("No stream");
+                    output.write(bytes);
+                }
+                return new JsonPrimitive(true);
+            }catch(Exception failure){
+                // The chooser has already made an empty document: it is not left behind.
+                try{android.provider.DocumentsContract.deleteDocument(getContentResolver(),place);}catch(Exception kept){}
+                return new JsonPrimitive(false);
+            }finally{if(bytes!=null)java.util.Arrays.fill(bytes,(byte)0);}
+        },result->say(result.getAsBoolean()?R.string.chat_file_saved:R.string.chat_file_save_failed));
+        if(!started)say(R.string.chat_file_save_failed);
     }
     @Override protected void onNewIntent(android.content.Intent intent){super.onNewIntent(intent);setIntent(intent);if(visible&&chat!=null&&!busy)openNotification();}
     private void openNotification(){
         String address=getIntent().getStringExtra("chat_peer");getIntent().removeExtra("chat_peer");
         if("service".equals(address)){serviceEvents();return;}
         job(()->chat.call("contacts",args()),result->{
-            for(JsonElement item:result.getAsJsonArray())if(item.getAsJsonObject().get("address").getAsString().equals(address)){peer=item.getAsJsonObject();offset=-1;conversation();return;}
+            for(JsonElement item:result.getAsJsonArray())if(item.getAsJsonObject().get("address").getAsString().equals(address)){openConversation(item.getAsJsonObject());return;}
             contacts();
         });
     }
@@ -385,7 +606,7 @@ public final class ChatActivity extends LocalizedActivity {
             shell(getString(R.string.service_events),this::contacts,this::noticeAdmin);ChatRuntime.visiblePeer="service";
             renderedEventsRevision=ChatRuntime.eventsRevision;
             if(ChatRuntime.eventsUnavailable)notice.setText(R.string.service_events_unavailable);
-            JsonArray events=result.getAsJsonArray(),ids=new JsonArray();
+            JsonArray events=result.getAsJsonArray(),ids=new JsonArray();shownEvents=eventsShown(events);
             if(events.isEmpty())TerminalUi.label(content,getString(R.string.service_events_empty),15,TerminalUi.MUTED);
             for(int i=events.size()-1;i>=0;i--){JsonObject event=events.get(i).getAsJsonObject();ids.add(event.get("id"));
                 LinearLayout card=TerminalUi.section(content,null);
@@ -545,7 +766,7 @@ public final class ChatActivity extends LocalizedActivity {
             runOnUiThread(()->{
                 if(!visible||generation!=expected||isDestroyed())return;
                 busy=false;voiceSending=false;
-                if(code==null){clearVoice();offset=-1;conversation();}
+                if(code==null){clearVoice();window.reset();revealLatestMessage=true;conversation();}
                 else{if(thread!=null)thread.recordingState(VoiceHoldButton.READY);notice.setText(errorText(code));}
             });
         });
@@ -567,7 +788,7 @@ public final class ChatActivity extends LocalizedActivity {
     private void sendMessage(String address,String text){
         if(text.trim().isEmpty()||text.getBytes(StandardCharsets.UTF_8).length>4096){notice.setText(R.string.chat_invalid_message);return;}
         job(()->{JsonElement result=chat.call("queue",args("address",address,"text",text));committed.text=text;return result;},saved->{
-            if(draft.equals(text)){draft="";if(thread!=null)thread.composer.setText("");}committed.text=null;offset=-1;conversation();
+            if(draft.equals(text)){draft="";if(thread!=null)thread.composer.setText("");}committed.text=null;window.reset();revealLatestMessage=true;conversation();
         });
     }
     @Override public void onBackPressed(){clearVoice();if(!screen.equals("contacts")&&!screen.equals("welcome"))contacts();else super.onBackPressed();}
@@ -582,8 +803,8 @@ public final class ChatActivity extends LocalizedActivity {
         parent.addView(edit, new LinearLayout.LayoutParams(-1, -2)); return edit;
     }
     private interface Work { JsonElement run() throws Exception; }
-    private void job(Work work, Consumer<JsonElement> success) {
-        if (!visible || busy) return;
+    private boolean job(Work work, Consumer<JsonElement> success) {
+        if (!visible || busy) return false;
         busy = true;
         final int expected = generation;
         WORKER.execute(() -> {
@@ -601,8 +822,12 @@ public final class ChatActivity extends LocalizedActivity {
                     if (code.equals("store_unavailable") || code.equals("busy"))
                         TerminalUi.button(content, R.string.chat_reopen, this::recreate);
                 }
+                // What the store changed while the person was held, and what a chooser of files brought.
+                if(!reading&&ChatRuntime.storeChanges()!=shownChanges)refresh();
+                pendingFiles();
             });
         });
+        return true;
     }
     private static void enable(View view, boolean enabled) {
         view.setEnabled(enabled);

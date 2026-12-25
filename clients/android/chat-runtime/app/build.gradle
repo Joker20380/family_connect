@@ -5,8 +5,9 @@ plugins { id 'com.android.application'; id 'com.chaquo.python' }
 def ownerSources = layout.buildDirectory.dir('owner-sources').get().asFile
 sync { spec ->
     spec.from('../../app/src/main/java')
-    spec.include('**/ChatLocalAndroid.java', '**/ChatKeyVault.java', '**/ChatKeyEnvelope.java', '**/ChatStoreCipher.java',
-                 '**/ChatNetworkAndroid.java', '**/PythonRuntimeAndroid.java', '**/UnderlayAndroid.java')
+    spec.include('**/ChatLocalAndroid.java', '**/ChatStoreListener.java', '**/ChatKeyVault.java', '**/ChatKeyEnvelope.java',
+                 '**/ChatStoreCipher.java', '**/ChatNetworkAndroid.java', '**/PythonRuntimeAndroid.java',
+                 '**/UnderlayAndroid.java')
     spec.into(ownerSources)
 }
 android {

@@ -77,11 +77,14 @@ def test_java_callback_store_format_matches_desktop(tmp_path, bridge):
 @pytest.mark.parametrize('operation,payload', [
     ('close', '{}'), ('__getattribute__', '{}'), ('profile', '{"key":1}'),
     ('configure_delivery', '{}'), ('delivery_update', '{}'),
-    ('enrollment_proof', '{}'), ('wait', '{}'), ('changes', '{}'), ('attach_radio', '{}'),
+    ('enrollment_proof', '{}'), ('watch', '{}'), ('wait', '{}'), ('changes', '{}'), ('attach_radio', '{}'),
     ('pin_service_publisher', '{}'), ('accept_support_role', '{}'), ('save_setting', '{}'),
     ('queue', '{"address":1,"address":2,"text":"x"}'), ('history', '[]'),
     ('queue', '{'), ('profile', 'x'*32769), ('profile', '\ud800'),
-    ('view', '{"address":1}'), ('page', '{"address":"00","before":null,"limit":50}'),
+    ('view', '{"address":null}'), ('view', '{"address":1,"end":null,"pages":1}'),
+    ('view', '{"address":null,"end":"7","pages":1}'), ('view', '{"address":null,"end":null,"pages":0}'),
+    ('view', '{"address":null,"end":null,"pages":9}'), ('view', '{"address":null,"end":null,"pages":true}'),
+    ('page', '{"address":"00","before":null,"limit":50}'),
 ])
 def test_bridge_rejects_non_api_requests_without_tracebacks(tmp_path, bridge, operation, payload):
     session = bridge.Session(str(tmp_path/'chat'), 'unused', AESGCM(b'x'*32), True, platform='android', version=119)
@@ -98,7 +101,7 @@ def test_every_named_operation_is_a_public_method_of_the_account(bridge):
             assert callable(getattr(LocalChat, operation)) and not operation.startswith('_')
     # What only the trusted Java owner may call never has a name in the JSON API.
     assert not set(bridge.SIGNATURES) & {'configure_delivery', 'pin_publisher', 'accept_support', 'accept_subscription',
-                                           'enrollment_proof', 'delivery_update', 'close', 'wait'}
+                                           'enrollment_proof', 'delivery_update', 'close', 'watch'}
 
 
 def test_the_application_carries_every_module_that_its_messenger_imports():
@@ -398,34 +401,49 @@ def test_the_screen_gets_everything_in_one_request_and_is_told_about_a_change(tm
     peer = contact_card(RNS.Identity().get_public_key().hex())
     other = contact_card(RNS.Identity().get_public_key().hex())
     try:
-        empty = value(session, 'view', address=None)
-        assert empty['conversations'] == [] and empty['page'] is None and empty['events'] == dict(total=0, unread=0)
+        empty = value(session, 'view', address=None, end=None, pages=1)
+        assert empty['conversations'] == [] and empty['page'] is None and set(empty) == {'revision', 'conversations', 'page'}
         assert value(session, 'revision') == empty['revision']
         for card in (peer, other):
             value(session, 'trust_contact', public=card['public'], fingerprint=card['fingerprint'])
         first = value(session, 'queue', address=peer['address'], text='Первое')
         second = value(session, 'queue', address=peer['address'], text='Второе')
-        view = value(session, 'view', address=peer['address'])
-        assert view['revision'] > empty['revision']
-        assert [item['address'] for item in view['conversations']] == [peer['address'], other['address']]
-        assert view['conversations'][0]['last']['id'] == second and view['conversations'][0]['total'] == 2
-        assert view['conversations'][1]['last'] is None
+        chats = value(session, 'view', address=None, end=None, pages=1)
+        assert chats['revision'] > empty['revision'] and chats['page'] is None
+        assert [item['address'] for item in chats['conversations']] == [peer['address'], other['address']]
+        assert chats['conversations'][0]['last']['id'] == second and chats['conversations'][0]['total'] == 2
+        assert chats['conversations'][1]['last'] is None
+        # An open conversation gets its own card alone: the name, what the contact's application can take, and
+        # how much is unread, by which the screen marks the conversation read.
+        view = value(session, 'view', address=peer['address'], end=None, pages=1)
+        assert view['conversations'] == chats['conversations'][:1] and view['conversations'][0]['unread'] == 0
         assert [item['id'] for item in view['page']['messages']] == [first, second]
-        assert view['page']['before'] is None and view['page']['unread'] == []
+        assert view['page']['before'] is None and set(view['page']) == {'messages', 'before'}
+        assert value(session, 'view', address='00' * 16, end=None, pages=1)['conversations'] == []
         assert value(session, 'page', address=peer['address'], before=view['page']['messages'][1]['seq'], limit=50)[
             'messages'][0]['id'] == first
 
-        # A thread of its own waits for a change instead of asking every two seconds.
-        seen = []
-        waiter = threading.Thread(target=lambda: seen.append(session.wait(view['revision'], 20)))
-        waiter.start()
-        time.sleep(.2)
-        assert not seen
-        started = time.monotonic()
+        # The store tells about every change by itself, on the thread that made it: nobody asks every two seconds.
+        class Listener:
+            def __init__(self):
+                self.heard = []
+
+            def changed(self, revision):
+                self.heard.append((revision, threading.get_ident()))
+
+        listener = Listener()
+        session.watch(listener)
+        assert listener.heard == []
         third = value(session, 'queue', address=other['address'], text='Третье')
-        waiter.join(5)
-        assert seen and seen[0] > view['revision'] and time.monotonic() - started < 2
-        assert session.wait(seen[0], 0) == value(session, 'revision')      # Nothing new: it answers at once.
+        assert [revision for revision, _ in listener.heard] == [value(session, 'revision')] and listener.heard[0][
+            0] > view['revision']
+        assert listener.heard[0][1] == threading.get_ident()
+        # A listener that fails loses nothing: the message is saved and the next change is told again.
+        failing = type('Failing', (), {'changed': lambda self, revision: 1 / 0})()
+        session.watch(failing)
+        fourth = value(session, 'queue', address=other['address'], text='Четвёртое')
+        assert len(listener.heard) == 2 and value(session, 'delete_message', message_id=fourth) is True
+        assert len(listener.heard) == 3
 
         # A small file, with its name and caption, and what the contact's application can take.
         data = os.urandom(3000)
@@ -435,6 +453,14 @@ def test_the_screen_gets_everything_in_one_request_and_is_told_about_a_change(tm
         saved = value(session, 'file', message_id=ident)
         assert saved['name'] == 'схема.pdf' and saved['size'] == 3000 and saved['text'] == 'Подпись'
         assert base64.b64decode(saved['data']) == data
+        # A name as a file manager gives it: what the core does not take in a display name is replaced, not refused.
+        named = value(session, 'queue_file', address=other['address'], name=' отчёт/2026\\12\u202e:1.pdf\n',
+                      data=base64.b64encode(b'x').decode(), text='')
+        assert value(session, 'file', message_id=named)['name'] == 'отчёт_2026_12_:1.pdf_'
+        assert value(session, 'delete_message', message_id=named) is True
+        for name in (7, None, ['a.txt']):
+            assert invoke(session, 'queue_file', address=other['address'], name=name,
+                          data=base64.b64encode(b'x').decode(), text='') == {'ok': False, 'error': 'invalid_input'}
         assert invoke(session, 'queue_file', address=other['address'], name='big.bin',
                       data=base64.b64encode(bytes(120001)).decode(), text='') == {'ok': False, 'error': 'invalid_input'}
         assert invoke(session, 'file', message_id=third) == {'ok': False, 'error': 'invalid_input'}
@@ -449,11 +475,45 @@ def test_the_screen_gets_everything_in_one_request_and_is_told_about_a_change(tm
         assert [item['id'] for item in value(session, 'page', address=peer['address'], before=None, limit=50)[
             'messages']] == [second]
         assert value(session, 'delete_conversation', address=other['address']) == 2
-        after = value(session, 'view', address=None)
+        after = value(session, 'view', address=None, end=None, pages=1)
         assert {item['address']: item['total'] for item in after['conversations']} == {peer['address']: 1,
                                                                                        other['address']: 0}
         assert value(session, 'mark_conversation', address=peer['address'], flag='read') == 0
     finally:
         session.close()
     with pytest.raises(LocalError, match='closed'):
-        session.wait(0, 0)
+        session.watch(listener)
+
+
+def test_a_long_conversation_comes_to_the_screen_as_a_window_of_pages(tmp_path, bridge):
+    session = bridge.Session(str(tmp_path/'chat'), 'unused', AESGCM(b'x'*32), True, platform='android', version=131)
+    peer = contact_card(RNS.Identity().get_public_key().hex())
+    try:
+        value(session, 'trust_contact', public=peer['public'], fingerprint=peer['fingerprint'])
+        sent = [value(session, 'queue', address=peer['address'], text='Сообщение %d' % number) for number in range(120)]
+
+        def window(end, pages):
+            page = value(session, 'view', address=peer['address'], end=end, pages=pages)['page']
+            return [item['id'] for item in page['messages']], page
+
+        # The newest page, then as many more as the person asked for by going back; all of them oldest first.
+        ids, page = window(None, 1)
+        assert ids == sent[70:] and page['before'] == page['messages'][0]['seq']
+        ids, page = window(None, 2)
+        assert ids == sent[20:] and page['before'] == page['messages'][0]['seq']
+        ids, page = window(None, 3)
+        assert ids == sent and page['before'] is None
+        assert window(None, bridge.WINDOW)[0] == sent
+        # A window that ends before a message: what the screen shows after it went far back.
+        newest = window(None, 1)[1]['messages']
+        ids, page = window(newest[0]['seq'], 1)
+        assert ids == sent[20:70] and page['before'] == page['messages'][0]['seq']
+        ids, page = window(newest[0]['seq'], 2)
+        assert ids == sent[:70] and page['before'] is None
+        # A message that is deleted leaves no hole in a page: the page is filled from further back.
+        assert value(session, 'delete_message', message_id=sent[100]) is True
+        ids, page = window(None, 1)
+        assert ids == sent[69:100] + sent[101:] and len(ids) == 50
+        assert invoke(session, 'view', address=peer['address'], end=0, pages=1) == {'ok': False, 'error': 'invalid_input'}
+    finally:
+        session.close()

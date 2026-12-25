@@ -155,6 +155,74 @@ public class ChatLocalRuntimeTest {
         reset();
     }
 
+    @Test public void theStoreTellsOfAChangeAndGivesTheScreenItsWindowFilesAndDeleting() throws Exception {
+        reset();
+        ChatLocalAndroid closed;
+        java.util.concurrent.atomic.AtomicInteger told = new java.util.concurrent.atomic.AtomicInteger();
+        try (ChatLocalAndroid chat = ChatLocalAndroid.open(context(), true)) {
+            closed = chat;
+            JsonObject peer = peer(chat); trust(chat, peer);
+            String address = peer.get("address").getAsString();
+            // The store calls the application by itself after a change, on the thread that made it.
+            chat.watch(new ChatStoreListener(told::incrementAndGet));
+            long before = chat.call("revision", args()).getAsLong();
+            assertEquals(0, told.get());
+            String first = chat.call("queue", args("address", address, "text", "Первое")).getAsString();
+            assertEquals(1, told.get());
+            assertTrue(chat.call("revision", args()).getAsLong() > before);
+            // One request brings the conversations and, for an open one, a window of its messages.
+            JsonObject list = args("address", null); list.add("end", com.google.gson.JsonNull.INSTANCE); list.addProperty("pages", 1);
+            JsonObject chats = chat.call("view", list).getAsJsonObject();
+            assertTrue(chats.get("page").isJsonNull());
+            JsonObject card = chats.getAsJsonArray("conversations").get(0).getAsJsonObject();
+            assertEquals(address, card.get("address").getAsString());
+            assertEquals(1, card.get("total").getAsInt()); assertEquals(0, card.get("unread").getAsInt());
+            assertEquals(first, card.getAsJsonObject("last").get("id").getAsString());
+            // A small file under a name as a file manager gives it, with a caption.
+            byte[] data = new byte[3000]; new java.security.SecureRandom().nextBytes(data);
+            String file = chat.call("queue_file", args("address", address, "name", "отчёт/2026.pdf",
+                "data", java.util.Base64.getEncoder().encodeToString(data), "text", "Подпись")).getAsString();
+            assertEquals(2, told.get());
+            JsonObject saved = chat.call("file", args("message_id", file)).getAsJsonObject();
+            assertEquals("отчёт_2026.pdf", saved.get("name").getAsString());
+            assertEquals(3000, saved.get("size").getAsInt()); assertEquals("Подпись", saved.get("text").getAsString());
+            assertArrayEquals(data, java.util.Base64.getDecoder().decode(saved.get("data").getAsString()));
+            JsonObject open = args("address", address); open.add("end", com.google.gson.JsonNull.INSTANCE); open.addProperty("pages", 2);
+            JsonObject page = chat.call("view", open).getAsJsonObject().getAsJsonObject("page");
+            assertTrue(page.get("before").isJsonNull());
+            JsonArray messages = page.getAsJsonArray("messages");
+            assertEquals(2, messages.size());
+            assertEquals(first, messages.get(0).getAsJsonObject().get("id").getAsString());
+            JsonObject shown = messages.get(1).getAsJsonObject();
+            assertEquals("file", shown.get("kind").getAsString()); assertEquals("отчёт_2026.pdf", shown.get("name").getAsString());
+            assertEquals(3000, shown.get("size").getAsInt()); assertEquals("Подпись", shown.get("text").getAsString());
+            assertTrue(shown.get("seq").getAsLong() > messages.get(0).getAsJsonObject().get("seq").getAsLong());
+            // A window that ends before the file holds the first message alone.
+            open.addProperty("end", shown.get("seq").getAsLong()); open.addProperty("pages", 1);
+            messages = chat.call("view", open).getAsJsonObject().getAsJsonObject("page").getAsJsonArray("messages");
+            assertEquals(1, messages.size()); assertEquals(first, messages.get(0).getAsJsonObject().get("id").getAsString());
+            // Nothing here is unread; deleting touches this device only and is told like any other change.
+            assertEquals(0, chat.call("mark_conversation", args("address", address, "flag", "read")).getAsInt());
+            assertTrue(chat.call("delete_message", args("message_id", first)).getAsBoolean());
+            assertEquals(3, told.get());
+            assertEquals(1, chat.call("delete_conversation", args("address", address)).getAsInt());
+            chats = chat.call("view", list).getAsJsonObject();
+            assertEquals(1, chats.getAsJsonArray("conversations").size());
+            assertEquals(0, chats.getAsJsonArray("conversations").get(0).getAsJsonObject().get("total").getAsInt());
+            assertTrue(told.get() > 3);
+        }
+        try { closed.watch(new ChatStoreListener(told::incrementAndGet)); fail("A closed store took a listener"); }
+        catch (ChatLocalAndroid.ChatException expected) { assertEquals("closed", expected.code); }
+        // The store that is opened next is listened to anew: the application registers itself at every opening.
+        int earlier = told.get();
+        try (ChatLocalAndroid chat = ChatLocalAndroid.open(context(), false)) {
+            JsonObject peer = peer(chat);
+            chat.call("queue", args("address", peer.get("address").getAsString(), "text", "Без слушателя"));
+            assertEquals(earlier, told.get());
+        }
+        reset();
+    }
+
     @Test public void orphanAndMissingDatabaseNeverRegenerate() throws Exception {
         reset();
         assertFalse(ChatLocalAndroid.hasState(context()));

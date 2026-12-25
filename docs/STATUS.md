@@ -1,5 +1,37 @@
 # Текущее состояние / Current state
 
+**25 December 11:10 UTC — ANDROID-MESSENGER-SCREEN-20261225: the messenger screen of the Android application reads the second core without polling, shows small files and deletes messages; SOURCE only.**
+Second step of putting the Android application on `messenger/v2`: the screen. The store now calls the application
+after every change that a screen may show, and the screen reads what it shows in one request (`view`): the conversations
+with their last message and unread count, and for an open conversation its card and a window of its messages. Before, the
+screen asked every two seconds and after every attempt of an exchange read and drew everything again: the list of chats
+took 43 requests for 20 contacts, now 2. A message that did not change keeps its bubble; a long conversation is a window
+of at most four pages of fifty messages that moves back and forward and keeps the place of reading; what arrives while
+the person reads far back stays unread and is notified. A paperclip sends a file of at most 120 000 bytes through the
+system chooser, with the typed text as its caption; a received file is saved through the system chooser; no new
+permission. A long press on a message offers to save the file, copy the text, edit one's own text or delete the message
+on this device; the menu of a conversation clears it on this device. The application's own requests to check the mail
+stop while the node tells about new mail itself (no such node is deployed yet). Found by reading the earlier screen and
+closed here: a notification that was pressed while another conversation was open left the composer and the send button
+with the earlier contact; the feed of notices was fetched on the worker of the messenger, so a server that did not
+answer held the screen and the sending of a message for up to 16 seconds every half a minute, and it is now fetched
+aside. Kept as it was and written down as a step of its own: the registration for delivery still runs on that worker
+and can hold the screen for up to a minute on a slow network. The look of the screens is not changed; the new words are
+in `res/values*/messenger.xml`. No file of `messenger/v2` is changed. Four accepted files of the application changed
+(`ChatActivity`, `ChatLocalAndroid`, `ChatRuntime`, `ChatThreadView`); their sums are a block of their own in
+`tests/test_android_public_release.py`. In the development environment the application was built with Gradle for the
+first time: the main code, the unit tests and the device tests compile, 712 of 713 unit tests pass (the one that fails
+needs the real VPN library, which is a stand-in here, and failed the same way before the change), lint reports no error
+and the same 97 warnings as before. The messenger suite with the support tests passes on Python 3.13 (425, 1 skipped),
+the list of what the application packages on Python 3.10 (115), the Android contracts with the subscription tests (105).
+Measured on the development machine, Python side only: the list of chats 2.4 ms before and 0.4 ms now, the check every two
+seconds 0.31 ms and 0.02 ms; one refresh of an open conversation is not cheaper (0.64 ms and 0.94 ms), it is only no
+longer made by the clock. **Not run anywhere: the screen as a whole with a real store.** The emulator jobs of CI do not
+open the chat store; a new device test of the conversation view (place of reading, kept bubbles, file, menu) runs there,
+and a sixth test of the acceptance application checks the new requests through the real bridge by hand on an emulator.
+A person has to go through the screen on a test build before a release.
+[Report](releases/2026-12-25-android-messenger-screen.ru.md).
+
 **25 December 09:30 UTC — ANDROID-MESSENGER-CORE2-20261225: the chat store and the mailbox of the Android application run on the second messenger core; SOURCE only.**
 First step of putting the Android application on `messenger/v2`: what a person does not see. `fc_chat_store.py` opens
 the account with the second core, and an account of the first core is moved at its first opening with its contacts,
