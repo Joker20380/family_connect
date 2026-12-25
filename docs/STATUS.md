@@ -1,6 +1,6 @@
 # Текущее состояние / Current state
 
-**25 December 05:40 UTC — ANDROID-GLOBE-20261225: the Android application draws a globe instead of the flat map; SOURCE only.**
+**25 December 05:15 UTC — ANDROID-GLOBE-20261225: the Android application draws a globe instead of the flat map; SOURCE only.**
 First of three steps after the [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA) that was approved on 25 December. «Маршрут»
 shows the whole globe: a finger turns it, a double tap returns to the server. The main screen shows a near part of the same
 globe with the server and the phone in one view. The chosen server is named beside the point of its city, so Amsterdam 1 and

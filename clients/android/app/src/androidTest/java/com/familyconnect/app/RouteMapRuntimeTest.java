@@ -31,12 +31,18 @@ public class RouteMapRuntimeTest {
         try{Field field=RouteMapView.class.getDeclaredField(name);field.setAccessible(true);field.set(view,value);}catch(Exception e){throw new AssertionError(e);}
     }
     private static Context context(){return InstrumentationRegistry.getInstrumentation().getTargetContext();}
+    /** An ordinary phone has 480 dpi. The emulators of CI have 160: a line of 1.7 dp is a blur there, and its pixels say nothing about its shape. */
+    private static Context screen(int dpi){
+        android.content.res.Configuration configuration=new android.content.res.Configuration(context().getResources().getConfiguration());configuration.densityDpi=dpi;
+        return context().createConfigurationContext(configuration);
+    }
     private static void onScreen(Runnable test){InstrumentationRegistry.getInstrumentation().runOnMainSync(test);}
-    private static RouteMapView view(boolean near,RouteSign sign,int server,double[] phone){
-        RouteMapView view=new RouteMapView(context());if(near)view.compactPreview();
+    private static RouteMapView view(boolean near,RouteSign sign,int server,double[] phone){return view(480,near,sign,server,phone);}
+    private static RouteMapView view(int dpi,boolean near,RouteSign sign,int server,double[] phone){
+        Context screen=screen(dpi);RouteMapView view=new RouteMapView(screen);if(near)view.compactPreview();
         if(phone!=null){Location location=new Location("synthetic");location.setLongitude(phone[0]);location.setLatitude(phone[1]);view.locate(location);}
         view.update("nl-amsterdam-"+server,context().getString(server==1?R.string.gateway_amsterdam_1:R.string.gateway_amsterdam_2),sign,false);
-        int w=TerminalUi.dp(context(),336);view.layout(0,0,w,TerminalUi.dp(context(),near?142:347));return view;
+        int w=TerminalUi.dp(screen,336);view.layout(0,0,w,TerminalUi.dp(screen,near?142:347));return view;
     }
     /** The picture of the view with an empty margin around it: anything drawn there has left the view. */
     private static Bitmap render(RouteMapView view){
@@ -63,13 +69,15 @@ public class RouteMapRuntimeTest {
 
     @Test public void zoomedRouteAndDeviceStayInsideMap(){
         onScreen(()->{
-            for(int width:new int[]{320,720,1080})for(float zoom:new float[]{1,2,3})for(double[] turn:new double[][]{null,{0,0},{160,-60},{-120,80}}){
-                RouteMapView view=view(false,RouteSign.CONNECTED,1,new double[]{20,31});view.layout(0,0,width,width);
-                field(view,"zoom",zoom);if(turn!=null)field(view,"turn",new Globe.Turn(turn[0],turn[1]));
-                staysInside(view,"zoom "+zoom+" at "+width);
-            }
-            for(double[] phone:new double[][]{null,PHONE,{20,31},{-74,40.7},{151,-34},{4.9,52.3},{33,69}})for(int height:new int[]{100,142,240}){
-                RouteMapView view=view(true,RouteSign.FAILED,1,phone);view.layout(0,0,view.getWidth(),TerminalUi.dp(context(),height));staysInside(view,"near view "+height);
+            for(int dpi:new int[]{160,480}){
+                for(int width:new int[]{320,720,1080})for(float zoom:new float[]{1,2,3})for(double[] turn:new double[][]{null,{0,0},{160,-60},{-120,80}}){
+                    RouteMapView view=view(dpi,false,RouteSign.CONNECTED,1,new double[]{20,31});view.layout(0,0,width,width);
+                    field(view,"zoom",zoom);if(turn!=null)field(view,"turn",new Globe.Turn(turn[0],turn[1]));
+                    staysInside(view,"zoom "+zoom+" at "+width+", "+dpi+" dpi");
+                }
+                for(double[] phone:new double[][]{null,PHONE,{20,31},{-74,40.7},{151,-34},{4.9,52.3},{33,69}})for(int height:new int[]{100,142,240}){
+                    RouteMapView view=view(dpi,true,RouteSign.FAILED,1,phone);view.layout(0,0,view.getWidth(),TerminalUi.dp(view.getContext(),height));staysInside(view,"near view "+height+", "+dpi+" dpi");
+                }
             }
         });
     }
@@ -145,7 +153,7 @@ public class RouteMapRuntimeTest {
                 }
                 for(int i=0;i<signs.length;i++)for(int j=i+1;j<signs.length;j++){
                     int different=0;for(int k=0;k<shapes[i].length;k++)if(shapes[i][k]!=shapes[j][k])different++;
-                    assertTrue(signs[i]+" and "+signs[j]+" differ only by colour",different>TerminalUi.dp(context(),8));
+                    assertTrue(signs[i]+" and "+signs[j]+" differ only by colour",different>TerminalUi.dp(screen(480),8));
                 }
             }
         });
