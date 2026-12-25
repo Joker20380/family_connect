@@ -30,6 +30,8 @@ import static org.junit.Assume.assumeTrue;
 public class SupportChatRuntimeTest {
     private Context context;
     private Bundle arguments;
+    // The most that one exchange refused, of those this test saw: every exchange counts anew.
+    private int rejected;
 
     private JsonObject data(String... pairs) {
         JsonObject result = new JsonObject();
@@ -62,6 +64,7 @@ public class SupportChatRuntimeTest {
             }).get(30, TimeUnit.SECONDS);
             JsonArray messages = observation.getAsJsonArray("messages");
             JsonObject state = observation.getAsJsonObject("delivery");
+            refused(state);
             boolean accepted = !outgoingAccepted;
             if (messages.size() == expected && outgoingAccepted) {
                 String status = messages.get(expected - 1).getAsJsonObject().get("status").getAsString();
@@ -73,6 +76,11 @@ public class SupportChatRuntimeTest {
             SystemClock.sleep(300);
         }
         throw new AssertionError("Ordinary Android worker/mailbox deadline");
+    }
+
+    private void refused(JsonObject state) {
+        if (state.has("result") && state.get("result").isJsonObject())
+            rejected = Math.max(rejected, state.getAsJsonObject("result").get("rejected").getAsInt());
     }
 
     private SSLSocketFactory trustFixture() throws Exception {
@@ -227,8 +235,8 @@ public class SupportChatRuntimeTest {
                     assertEquals(0, history(chat, arguments.getString("foreign")).size());
                     return chat.call("delivery_state", new JsonObject()).getAsJsonObject();
                 }).get(30, TimeUnit.SECONDS);
-                assertTrue("Actual mailbox payload must be rejected, not just absent",
-                        state.getAsJsonObject("result").getAsJsonObject("received").get("rejected").getAsInt() > 0);
+                refused(state);
+                assertTrue("Actual mailbox payload must be rejected, not just absent", rejected > 0);
                 result.addProperty("untrusted_rejected", true);
             }
             if ("reply".equals(phase)) {

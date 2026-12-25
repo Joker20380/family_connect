@@ -1,3 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The network class of the store owner asks the system which networks there are. No test here connects. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application android:label="Chat acceptance only" android:allowBackup="false" />
 </manifest>

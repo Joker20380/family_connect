@@ -64,6 +64,9 @@ jobs:
           java -cp /tmp/chat-cipher com.familyconnect.app.ChatCipherChecks
       - run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
         working-directory: clients/android/chat-runtime
+      - name: What lint found
+        if: failure()
+        run: head -c 60000 clients/android/chat-runtime/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true
       - name: Enable emulator KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

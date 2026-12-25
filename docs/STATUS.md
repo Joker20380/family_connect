@@ -28,7 +28,10 @@ test that had failed in CI passes 32 times of 32; before the fixes 6 runs of 32 
 environment: any Gradle build, any emulator, a phone, a real account or node.** The build, `verify-apk.py` and the
 application tests on emulators are CI of the pull request; the acceptance test of the move with the real Android key
 store is written and runs only by hand. The acceptance application had not compiled since before this change; it is
-repaired and checked here with the Java compiler only. [Report](releases/2026-12-25-android-messenger-core.ru.md).
+repaired and now builds in CI. Its second run by hand stopped at lint, which read every file of the application and not
+the seven that the acceptance application takes; these are now copied for it, and the third run is the check of that.
+**The test of the move has therefore not run on an emulator yet.** The support acceptance test reads the count of
+refused messages as the second core reports it; compiled only. [Report](releases/2026-12-25-android-messenger-core.ru.md).
 
 **25 December 06:55 UTC — ANDROID-HOME-20261225: the main screen of the Android application has two views, and «Маршрут» is rebuilt; SOURCE only.**
 Second of three steps after the approved [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA). A switch at the top changes between
