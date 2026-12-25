@@ -24,6 +24,19 @@ jobs:
       - run: python -m pip install -r control/requirements.lock -r provisioning/requirements.lock
       - run: python -m pip install --no-deps --require-hashes -r messenger/requirements.lock
       - run: python -m pytest -q messenger/tests
+  android-python:
+    # The Android application runs the second core on Python 3.10, and without the system cryptography
+    # library: the tests of what it packages run here on that Python on every change.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -r control/requirements.lock -r provisioning/requirements.lock
+      - run: python -m pip install --no-deps --require-hashes -r messenger/requirements.lock
+      - run: python -m pytest -q messenger/tests/test_android_bridge.py messenger/tests/test_android_carrier.py messenger/tests/test_v2_core.py messenger/tests/test_v2_formats.py messenger/tests/test_v2_local.py messenger/tests/test_v2_store.py messenger/tests/test_v2_meshtastic.py
   android-local:
     # Separate test harness; explicit manual opt-in, not a consumer release.
     if: github.event_name == 'workflow_dispatch' && inputs.android_chat_runtime

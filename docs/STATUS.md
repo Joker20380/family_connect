@@ -1,5 +1,26 @@
 # Текущее состояние / Current state
 
+**25 December 06:30 UTC — ANDROID-MESSENGER-CORE2-20261225: the chat store and the mailbox of the Android application run on the second messenger core; SOURCE only.**
+First step of putting the Android application on `messenger/v2`: what a person does not see. `fc_chat_store.py` opens
+the account with the second core, and an account of the first core is moved at its first opening with its contacts,
+messages, voice, read marks, notices, support role, subscription view and queue; `history.sqlite` stays as it was. The
+mailbox keeps its link to the node between exchanges, sends at once, gives the one session of the runtime to the control
+channel the moment that channel asks, and follows the fixed life of the channels of the native carrier in closed
+networks. The application packages the second core and no longer LXMF or the first core; `verify-apk.py` checks that.
+**No Java and no resource of the application is changed**: its screens ask as before and get every field they read,
+which a test compares with the first core (17 kinds of request, 20 refusals); the screen itself is the next step, after
+the new design that another work is doing in the same files. Found and closed in the core, so also for Linux: an opening
+that was stopped between creating the new store and its first commit left a store that every later opening refused,
+although the account of the first core was whole; such a store is now recognised and the move starts again. Measured as
+in the application (Python 3.10 without `cryptography`) on the development machine: sealing a message for a contact on
+the second core takes 0.09 ms for a short text and 115 ms for the largest file, against 4.0 ms and 887 ms; an account of
+the first core near its cap (660 messages, 60 of them voice) moves in 0.11 s. 382 messenger tests pass on Python 3.13,
+the 90 tests of what the application packages on Python 3.10 (a CI job of their own now), 72 subscription tests and the
+`Linux voice and encrypted messaging` list (185, real codec). **Not run in the development environment: any Gradle
+build, any emulator, a phone, a real account or node.** The build, `verify-apk.py` and the application tests on
+emulators are CI of the pull request; the acceptance test of the move with the real Android key store is written and
+runs only by hand. [Report](releases/2026-12-25-android-messenger-core.ru.md).
+
 **25 December 04:30 UTC — LINUX-MESSENGER-RADIO-20261225: the Linux application connects a Meshtastic radio by USB or over the network; SOURCE only.**
 Fourth and last step of putting the Linux application on `messenger/v2`. The message service of the user opens the serial
 port or the network address that the person chose on the new screen «Рация Meshtastic», carries the bytes between the

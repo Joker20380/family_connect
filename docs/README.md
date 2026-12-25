@@ -1779,8 +1779,9 @@ installed/deployed versions; dated reports preserve what was checked at that tim
   [second core, source only](../messenger/v2/README.ru.md);
   [the Linux message service on it](releases/2026-12-25-linux-messenger-core2.ru.md),
   [the Linux messenger screen](releases/2026-12-25-linux-messenger-screen.ru.md),
-  [its light voice modes](releases/2026-12-25-linux-messenger-voice.ru.md) and
-  [a Meshtastic radio in the Linux application](releases/2026-12-25-linux-messenger-radio.ru.md).
+  [its light voice modes](releases/2026-12-25-linux-messenger-voice.ru.md),
+  [a Meshtastic radio in the Linux application](releases/2026-12-25-linux-messenger-radio.ru.md) and
+  [the chat store and mailbox of the Android application](releases/2026-12-25-android-messenger-core.ru.md).
 - [Android runtime acceptance](testing/android-stage5-live.ru.md).
 - Lab testing: [English](testing.en.md) / [Русский](testing.ru.md).
 

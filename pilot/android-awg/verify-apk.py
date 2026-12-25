@@ -33,10 +33,14 @@ with zipfile.ZipFile(apk) as z:
  assert z.read('assets/rns-relay.json')==(root/'clients/android/app/src/main/assets/rns-relay.json').read_bytes()
  with zipfile.ZipFile(io.BytesIO(z.read('assets/chaquopy/app.imy'))) as source:
   assert 'fc_rns_transport.pyc' in source.namelist()
-  for name in ('fc_chat_store.pyc','fc_chat_transport.pyc','messenger/local.pyc','messenger/delivery.pyc','messenger/admission.pyc'):
+  # The messenger runs on its second core. The first one and LXMF stay out of the application.
+  for name in ('fc_chat_store.pyc','fc_chat_transport.pyc','messenger/admission.pyc','messenger/subscription_view.pyc','messenger/v2/local.pyc','messenger/v2/delivery.pyc','messenger/v2/mailbox.pyc','messenger/v2/migrate.pyc'):
    assert name in source.namelist()
+  for name in ('messenger/local.pyc','messenger/chat.pyc','messenger/store.pyc','messenger/codec.pyc','fc_earlier_account.pyc'):
+   assert name not in source.namelist(), name
  with zipfile.ZipFile(io.BytesIO(z.read('assets/chaquopy/requirements-common.imy'))) as requirements:
-  for module in ('RNS/__init__.pyc','LXMF/__init__.pyc','serial/__init__.pyc'):assert module in requirements.namelist()
+  for module in ('RNS/__init__.pyc','serial/__init__.pyc'):assert module in requirements.namelist()
+  assert not any(name.startswith('LXMF/') for name in requirements.namelist())
  for abi in expected:
   assert z.read('lib/'+abi+'/libpython3.10.so')
  assert not any('control-v1/' in n or 'TEST-ONLY' in n for n in z.namelist())

@@ -1,8 +1,36 @@
-"""Android chat owner. Private keys and bootstrap are never exposed by JSON API."""
+"""Android chat owner on the second messenger core. Private keys and bootstrap are never exposed by JSON API.
+
+An account that the first core created is moved to the store of the second one
+when it is opened here for the first time; the old file stays as it was.
+"""
 import json
 
-from messenger.local import LocalChat, LocalError, contact_card
+from messenger.v2.errors import LocalError
+from messenger.v2.local import LocalChat, contact_card
 from fc_rns_transport import initialize
+
+# What the application may ask for by name, and the fields of each request.
+SIGNATURES = {
+    'profile': (), 'contacts': (), 'preview_contact': ('public',),
+    'trust_contact': ('public', 'fingerprint'), 'queue': ('address', 'text'),
+    'history': ('address', 'offset', 'limit'), 'delivery_state': (), 'request_sync': (), 'inbox': (),
+    'mark_inbox': ('ids', 'flag'), 'rename_contact': ('address', 'name'), 'service_events': (),
+    'edit_message': ('address', 'message_id', 'text'), 'queue_audio': ('address', 'audio'), 'audio': ('message_id',),
+    'queue_radio': ('address', 'audio', 'mode', 'confirmed'),
+    'import_events': ('feed',), 'mark_events': ('ids', 'flag'),
+    'subscription_status': ('device',),
+    # What came with the second core.
+    'revision': (), 'view': ('address',), 'conversations': (), 'page': ('address', 'before', 'limit'),
+    'capabilities': ('address',), 'mark_conversation': ('address', 'flag'),
+    'queue_file': ('address', 'name', 'data', 'text'), 'file': ('message_id',),
+    'delete_message': ('message_id',), 'delete_conversation': ('address',),
+}
+# The largest request, in bytes of JSON: a feed of notices, a minute of voice or a file, and everything else.
+LIMITS = {'import_events': 1048608, 'queue_audio': 180000, 'queue_radio': 180000, 'queue_file': 180000}
+ERRORS = frozenset(('closed', 'closing', 'close_pending', 'delivery_unavailable', 'invalid_input', 'fingerprint_mismatch',
+                    'own_contact', 'contact_not_saved', 'contact_changed', 'store_unavailable', 'unverified_contact',
+                    'message_not_saved'))
+PAGE = 50
 
 
 class _JavaCipher:
@@ -35,7 +63,6 @@ class Session:
             initialize(str(runtime_directory))
             self.local = LocalChat(str(directory), create=create, cipher=_JavaCipher(cipher),
                                    platform=platform, version=version)
-            self.local._chat.durable_delivery = True
         except Exception:
             raise LocalError('store_unavailable') from None
 
@@ -43,34 +70,60 @@ class Session:
         try:
             if self.local is None:
                 raise LocalError('closed')
-            if type(payload) is not str or len(payload.encode('utf-8')) > (1048608 if operation == 'import_events' else 180000 if operation=='queue_audio' else 32768):
+            if type(payload) is not str or len(payload.encode('utf-8')) > LIMITS.get(operation, 32768):
                 raise LocalError('invalid_input')
             data = json.loads(payload, object_pairs_hook=_object)
-            signatures = {'profile': (), 'contacts': (), 'preview_contact': ('public',),
-                          'trust_contact': ('public', 'fingerprint'), 'queue': ('address', 'text'),
-                          'history': ('address', 'offset', 'limit'), 'delivery_state': (), 'request_sync': (), 'inbox': (),
-                          'mark_inbox': ('ids', 'flag'), 'rename_contact': ('address', 'name'), 'service_events': (),
-                          'edit_message': ('address','message_id','text'), 'queue_audio': ('address','audio'), 'audio': ('message_id',),
-                          'queue_radio': ('address','audio','mode','confirmed'),
-                          'import_events': ('feed',), 'mark_events': ('ids', 'flag'),
-                          'subscription_status': ('device',)}
-            if operation not in signatures or type(data) is not dict or set(data) != set(signatures[operation]):
+            if operation not in SIGNATURES or type(data) is not dict or set(data) != set(SIGNATURES[operation]):
                 raise LocalError('invalid_input')
             if operation == 'preview_contact':
                 value = contact_card(data['public'])
+            elif operation == 'view':
+                value = self.view(data['address'])
             else:
                 value = getattr(self.local, operation)(**data)
+            if operation == 'history':
+                # A screen that asks this way knows text and voice alone: a file is shown there by its name.
+                for item in value['messages']:
+                    if item['kind'] == 'file':
+                        item['text'] = '\U0001F4CE ' + item['name'] + ('\n' + item['text'] if item['text'] else '')
             return json.dumps(dict(ok=True, value=value), ensure_ascii=False, separators=(',', ':'))
         except LocalError as error:
             code = str(error)
-            if code not in ('closed', 'closing', 'close_pending', 'delivery_unavailable', 'invalid_input', 'fingerprint_mismatch', 'own_contact',
-                            'contact_not_saved', 'store_unavailable', 'unverified_contact', 'message_not_saved'):
+            if code not in ERRORS:
                 code = 'store_unavailable'
         except (ValueError, TypeError, RecursionError):
             code = 'invalid_input'
         except Exception:
             code = 'store_unavailable'
         return json.dumps(dict(ok=False, error=code), separators=(',', ':'))
+
+    def view(self, address):
+        """What the messenger screen shows, in one request: the conversations with their last message and
+        unread count, the count of service notices and, for an open conversation, its newest messages."""
+        if address is not None and type(address) is not str:
+            raise LocalError('invalid_input')
+        local = self.local
+        # The revision is read before the data: a change in between costs the screen one more request,
+        # and the screen never takes older data for a newer revision.
+        revision = local.revision()
+        events = local.service_events()
+        result = dict(revision=revision, conversations=local.conversations(),
+                      events=dict(total=len(events), unread=sum(not event['read'] for event in events)), page=None)
+        if address is not None:
+            page = local.page(address, before=None, limit=PAGE)
+            page['unread'] = [item['id'] for item in local.inbox() if item['peer'] == address and not item['read']]
+            result['page'] = page
+        return result
+
+    def wait(self, revision, timeout):
+        """Returns the revision of the store once it is past ``revision``, or after ``timeout`` seconds.
+
+        For a thread of its own: nothing else of this session waits for it.
+        """
+        local = self.local
+        if local is None:
+            raise LocalError('closed')
+        return local.changes(revision, timeout)
 
     def accept_subscription(self, raw, device):
         if self.local is None:
@@ -93,20 +146,20 @@ class Session:
         from fc_chat_transport import CarrierMailbox, ServiceMailbox
         public = bytes.fromhex(public_hex)
         self.configuration = (host, port, public_hex)
+        # Thirty seconds for one exchange, as before: a mobile network and the carrier of closed networks are slow.
         self.carrier = self.local.attach_carrier(
-            lambda chat: CarrierMailbox(chat, host, port, public, callbacks) if expires is None else
-            ServiceMailbox(chat, host, port, public, callbacks, expires), timeout=30)
+            lambda core: CarrierMailbox(core, host, port, public, callbacks) if expires is None else
+            ServiceMailbox(core, host, port, public, callbacks, expires), timeout=30)
 
     def pin_publisher(self, public_hex):
         if self.local is None:
             raise LocalError('closed')
-        self.local._chat.pin_service_publisher(bytes.fromhex(public_hex))
+        self.local.pin_service_publisher(public_hex)
 
     def accept_support(self, payload, device):
-        from messenger.support import accept
         if self.local is None:
             raise LocalError('closed')
-        accept(self.local._store, json.loads(payload, object_pairs_hook=_object), device, self.local.profile()['public'])
+        self.local.accept_support_role(json.loads(payload, object_pairs_hook=_object), device)
 
     def enrollment_proof(self, device, challenge):
         if self.local is None:

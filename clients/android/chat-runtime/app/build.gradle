@@ -40,4 +40,7 @@ chaquopy {
     sourceSets { getByName('main') { srcDir '../../app/src/main/python' } }
 }
 ext.chatCoreDirectory = file('../../../../messenger')
+// Acceptance only: the first core and LXMF, to make an account as an earlier version of the application left it
+// (src/main/python/fc_earlier_account.py). The application itself carries neither.
+ext.chatFirstCore = true
 apply from: '../../chat-python.gradle'
