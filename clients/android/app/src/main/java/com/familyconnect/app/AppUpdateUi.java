@@ -39,16 +39,15 @@ final class AppUpdateUi {
     void render(){
         if(title==null||closed)return;
         // The words of a state: its name with a sign, and one line about it.
-        String name=candidate==null?"":found(),words=activity.getString(message);int heading=R.string.about_updates,ink=TerminalUi.AMBER;Sign.Shape sign=Sign.Shape.DIAMOND;
-        if(message==R.string.update_checking){heading=R.string.about_checking;words="";}
-        else if(message==R.string.update_current){heading=R.string.about_current;ink=TerminalUi.MINT;sign=Sign.Shape.LAMP;words=Moments.checked(activity,checked);}
-        else if(message==R.string.update_available&&candidate!=null){heading=R.string.about_new;words=activity.getString(R.string.about_new_note,megabytes(100));}
-        else if(message==R.string.update_downloading&&candidate!=null){heading=R.string.about_loading;words=activity.getString(R.string.about_loading_note,megabytes(percent),megabytes(100));}
-        else if(message==R.string.update_verifying&&candidate!=null){heading=R.string.about_verifying;words="";}
-        else if(ready!=null&&message!=R.string.update_install_failed){heading=R.string.about_ready;if(message==R.string.update_ready)words=activity.getString(ConnectionService.status.equals("off")?R.string.about_ready_note:R.string.about_ready_vpn_note);}
-        else if(message==R.string.update_check_failed||message==R.string.update_download_failed||message==R.string.update_install_failed){heading=R.string.about_failed;ink=TerminalUi.CORAL;sign=Sign.Shape.CROSS;}
+        String name=candidate==null?"":found(),told=activity.getString(R.string.about_updates),words=activity.getString(message);int ink=TerminalUi.AMBER;Sign.Shape sign=Sign.Shape.DIAMOND;
+        if(message==R.string.update_checking){told=activity.getString(R.string.about_checking);words="";}
+        else if(message==R.string.update_current){told=activity.getString(R.string.about_current);ink=TerminalUi.MINT;sign=Sign.Shape.LAMP;words=Moments.checked(activity,checked);}
+        else if(message==R.string.update_available&&candidate!=null){told=activity.getString(R.string.about_new,name);words=activity.getString(R.string.about_new_note,megabytes(100));}
+        else if(message==R.string.update_downloading&&candidate!=null){told=activity.getString(R.string.about_loading,name);words=activity.getString(R.string.about_loading_note,megabytes(percent),megabytes(100));}
+        else if(message==R.string.update_verifying&&candidate!=null){told=activity.getString(R.string.about_verifying,name);words="";}
+        else if(ready!=null&&message!=R.string.update_install_failed){told=activity.getString(R.string.about_ready,name);if(message==R.string.update_ready)words=activity.getString(ConnectionService.status.equals("off")?R.string.about_ready_note:R.string.about_ready_vpn_note);}
+        else if(message==R.string.update_check_failed||message==R.string.update_download_failed||message==R.string.update_install_failed){told=activity.getString(R.string.about_failed);ink=TerminalUi.CORAL;sign=Sign.Shape.CROSS;}
         else{sign=null;ink=TerminalUi.TEXT;}
-        String told=activity.getString(heading,name);
         if(!told.contentEquals(title.getText())||title.getCurrentTextColor()!=ink){title.setText(told);if(sign==null){title.setTextColor(ink);title.setCompoundDrawables(null,null,null,null);}else Sign.before(title,sign,ink);}
         Rows.set(note,words);note.setVisibility(words.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
         // Looking for a version is a quiet thing; a new version is the main thing on the page.

@@ -434,7 +434,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     }
     # The settings by sections. The consents, the export of the diagnostics and the check of an update keep their meaning; source only.
     reviewed_settings_source_only_20261225 = {
-        'AppUpdateUi.java': '17ba820ab0363eaa53a127fb0400f52649b7187238fbc0f9e2709e6522bf2cdb',
+        'AppUpdateUi.java': 'b62a3dc5e65bf544d46517343de2b6f72520554137e9960046d7cd2dc3c8a116',
         'ConnectionTerminalView.java': 'ad5c491c62a822209821819c57a1330707ae64231a53de9175a9e0b27fa54fb8',
         'DeviceSupport.java': 'abc3376f1cd810d824a6a39323916859a1797095cf6b0c596e3583e8815f970d',
         'Diagnostics.java': '9e5cd632401293c589c0797b5299af4b92e526c4c66df31cac0f51fe88b36f78',
@@ -548,11 +548,11 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/values-ru/exit_radio.xml': 'fd6104f6da1a2fcb08a27babab0bc1c06e5fadc5ab14019cb5facb45275f3cec',
         'clients/android/app/src/main/res/values-ru/readiness.xml': '9db4296f07053a4fa2acb9de13e98f70384ceb78186697fe7f186ab372fb41b9',
         'clients/android/app/src/main/res/values-ru/speed_profile.xml': 'e2efb4f059d6170c2c75a1cac7f76d35f0a284b0e254e34273826688c77d2974',
-        'clients/android/app/src/main/res/values-ru/strings.xml': 'a8257c200ff7d3b0389d4cdf44c3d72d3321ac1fd1eee9b44aaa9e15fbbab5d5',
+        'clients/android/app/src/main/res/values-ru/strings.xml': '8e1f6ecacde60b47c06673a0e6c9c569976174bf60b26ee2c4e164d215747068',
         'clients/android/app/src/main/res/values/exit_radio.xml': '808ca59a0b79212f2dddd4fcf3d019cb8e3159c74665293306ae53e8fbfb39e7',
         'clients/android/app/src/main/res/values/readiness.xml': '0aa07862c526a99b1efe91399997d37a6a49e7d829946d3bf03e06eafb2e99ca',
         'clients/android/app/src/main/res/values/speed_profile.xml': 'f9a0e52de048b49efc682da085a013837910142b93ed27acc1ceaeb8520f487b',
-        'clients/android/app/src/main/res/values/strings.xml': '394ea458a3be2ea9ebc79f3b4d4e5a03f0bf77d6f74dad0fc14ae77cb1b00e88',
+        'clients/android/app/src/main/res/values/strings.xml': '3d4b1866dd93c320dacfb64196ba7203a178dea2b1aa62891a8ec6649eaf6e06',
     }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,

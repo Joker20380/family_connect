@@ -66,7 +66,7 @@ final class SettingsUi {
         catch(ActivityNotFoundException missing){Toast.makeText(context,R.string.help_write_failed,Toast.LENGTH_LONG).show();}
     }
     /** Says where that leads. The lines get the same length, so that the address of the bot is not torn apart. */
-    static void where(TextView note){note.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);note.setText(R.string.help_write_note);}
+    static void where(TextView note){note.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);note.setText(R.string.help_write_note);}
 
     private final class First implements Part {
         private final EnumMap<Section,TextView> values=new EnumMap<>(Section.class);private final boolean access=activity.access();
