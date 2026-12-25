@@ -46,6 +46,9 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     /** While MESH is only being opened, an answer of TCP ends that. Later the return has a time of its own. */
     private volatile boolean meshOpening;
     private Knock knock;
+    /** A MESH session begins with a question to this service. That it answers shows that the network itself is alive. */
+    static final String MESH_SERVICE="cloud-api.yandex.ru";
+    private Knock serviceKnock;
     /** A changed network was no good for AWG and TCP earlier, so the first silence is enough now. */
     private boolean doubtful;
     private volatile ConnectionAttempts.Actor diagnosticActor=ConnectionAttempts.Actor.UNKNOWN;
@@ -137,12 +140,19 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
                 public boolean handshake(){return normal.handshakeConfirmed();}
                 public boolean handshakeNeedsDns(){return transport==Transport.TCP;}
                 public long patience(){return knocked==null?Long.MAX_VALUE:knocked.patience(transport==Transport.TCP);}
+                public long silent()throws java.io.IOException{
+                    // TCP gives no sign of life before its first answer. Where its server has taken the empty connection, or
+                    // nobody can tell, it is not silent, and no other mode is asked beside it.
+                    if(transport==Transport.TCP&&(knocked==null||knocked.took()>=0))return Long.MAX_VALUE;
+                    return orchestrator.silent();
+                }
                 public void dnsStarted(){Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.DNS,id,ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,0);}
                 public void dnsResult(boolean good,long duration){Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.DNS,id,good?ConnectionAttempts.Result.OK:ConnectionAttempts.Result.FAILED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,duration);}
                 public void accepted(long duration){Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.HANDSHAKE,id,ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,duration,normal.normalStats());}
                 public void pause(long millis)throws InterruptedException{AutomaticConnection.this.pause(millis);}
             },deadline);}catch(java.io.IOException unavailable){
-                if(interrupted==null){
+                // A mode that gives way to one that has answered has not failed.
+                if(interrupted==null&&!(unavailable instanceof ConnectivityOrchestrator.Heard)){
                     ConnectionAttempts.Code code=transport!=Transport.TCP&&normal.handshakeConfirmed()?ConnectionAttempts.Code.DNS_FAILED:ConnectionAttempts.Code.SERVER_NO_REPLY;
                     ConnectionAttempts.Code nativeCode=normal.normalFailure();if(nativeCode!=ConnectionAttempts.Code.NONE)code=nativeCode;
                     Diagnostics.attempt(context,diagnosticAttempt,code==ConnectionAttempts.Code.DNS_FAILED?ConnectionAttempts.Stage.DNS:ConnectionAttempts.Stage.HANDSHAKE,id,ConnectionAttempts.Result.FAILED,code,ConnectionAttempts.Source.NONE,0,now()-readinessStarted,normal.normalStats());
@@ -190,6 +200,60 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             else if(beside.finished()) { beside.end();returnTimes.silent(now()); }
             else if(!beside.asking()&&returnTimes.due(now(),quiet)&&!askTcp())returnTimes.silent(now());
         } catch(Exception unavailable) { returnTimes.silent(now()); } // MESH goes on.
+    }
+    /** Connection worker, like the three after it. AWG says nothing without an interface and a tunnel of its own. */
+    public boolean askable(String id) {
+        if(ConnectivityOrchestrator.RESTRICTED.equals(id))return GatewayPicker.meshSupported(country);
+        if(!Transport.TCP.id.equals(id))return false;
+        String profile=profiles.get(Transport.TCP);
+        // As beside MESH: an answer is worth nothing where TCP has frozen, and a test that denies TCP denies it here too.
+        if(profile==null||meshNetworks().freezes(network(),System.currentTimeMillis())
+            ||debug&&context.getSharedPreferences("orchestrator-diagnostic",Context.MODE_PRIVATE).getBoolean("deny_tcp",false))return false;
+        if(knock!=null&&knock.recent())return true;
+        try { return !TcpProfile.isQuic(TcpProfile.parse(profile)); }
+        catch(Exception unusable) { return false; }
+    }
+    public long ask(String id) {
+        if(ConnectivityOrchestrator.RESTRICTED.equals(id)) {
+            if(serviceKnock==null)serviceKnock=serviceKnock();
+            return serviceKnock==null?-1:serviceKnock.elapsed();
+        }
+        if(!Transport.TCP.id.equals(id))return -1;
+        // The empty connection that began with the first of AWG and TCP speaks for this question as well.
+        if(knock==null||!knock.recent())knock=knock();
+        return knock==null?-1:knock.elapsed();
+    }
+    public long answered(String id) {
+        Knock asked=ConnectivityOrchestrator.RESTRICTED.equals(id)?serviceKnock:Transport.TCP.id.equals(id)?knock:null;
+        return asked==null?-1:asked.took();
+    }
+    public void askNoMore() { Knock last=serviceKnock;serviceKnock=null;if(last!=null)last.close(); }
+    /**
+     * An empty connection to the service of MESH, outside the VPN. It sends nothing and joins no conference. Null where
+     * the phone has no network to ask in.
+     */
+    private Knock serviceKnock() {
+        try {
+            TcpVpnService service=owner.service();
+            android.net.Network outside=UnderlayAndroid.select(context.getSystemService(android.net.ConnectivityManager.class));
+            return new Knock(new Knock.Door() {
+                private volatile java.net.Socket current;
+                private volatile boolean ended;
+                public void open(int timeoutMs) throws java.io.IOException {
+                    // The name is asked in the network of the phone: in the VPN nothing answers yet.
+                    java.net.InetAddress address=outside.getAllByName(MESH_SERVICE)[0];
+                    try(java.net.Socket socket=new java.net.Socket()) {
+                        current=socket;
+                        if(ended)throw new java.io.IOException("Knock ended");
+                        socket.bind(new java.net.InetSocketAddress(0)); // Only a bound socket exists and can be taken out of the VPN.
+                        if(!service.protect(socket))throw new java.io.IOException("Knock refused");
+                        outside.bindSocket(socket);
+                        socket.connect(new java.net.InetSocketAddress(address,443),timeoutMs);
+                    }
+                }
+                public void close() throws java.io.IOException { ended=true;java.net.Socket last=current;if(last!=null)last.close(); }
+            },this::now,TcpBeside.EXECUTOR);
+        } catch(Exception unusable) { return null; }
     }
     /** Null where the address of TCP cannot be tried this way. */
     private Knock knock() {
@@ -339,7 +403,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         } else if(starting)starting=false; // The first of AWG and TCP comes next, with an interface of its own.
         else owner.hold();
     }
-    public void release() throws Exception { FriendsAccessAndroid request=access;if(request!=null)request.cancel();access=null;Knock last=knock;if(last!=null)last.close();beside.end();owner.close();ownerOpen=false;profiles.clear(); }
+    public void release() throws Exception { FriendsAccessAndroid request=access;if(request!=null)request.cancel();access=null;Knock last=knock;if(last!=null)last.close();askNoMore();beside.end();owner.close();ownerOpen=false;profiles.clear(); }
     public void down() throws Exception {
         orchestrator.disconnect();
         if(ownerOpen)throw new IllegalStateException("Owner cleanup required");
@@ -362,6 +426,8 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         if("candidate_attempted".equals(event.name)){
             candidateStarted=now();candidateFailureRecorded=false;if(!ConnectivityOrchestrator.RESTRICTED.equals(event.candidate))Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.ENGINE,event.candidate,ConnectionAttempts.Result.STARTED,ConnectionAttempts.Code.NONE,ConnectionAttempts.Source.NONE,0,0);
         }
+        // A mode that gave way to another one has not failed: the report tells only how long it said nothing.
+        if("candidate_passed".equals(event.name))Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.HANDSHAKE,event.candidate,ConnectionAttempts.Result.SKIPPED,ConnectionAttempts.Code.SERVER_NO_REPLY,ConnectionAttempts.Source.NONE,0,now()-candidateStarted);
         if("candidate_skipped".equals(event.name))Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.ENGINE,event.candidate,ConnectionAttempts.Result.SKIPPED,ConnectionAttempts.Code.CONFIG_NETWORK,ConnectionAttempts.Source.NONE,0,0);
         if("candidate_failed".equals(event.name)&&!candidateFailureRecorded)Diagnostics.attempt(context,diagnosticAttempt,ConnectionAttempts.Stage.ENGINE,event.candidate,event.failure==ConnectivityOrchestrator.Failure.CANCELLED?ConnectionAttempts.Result.CANCELLED:ConnectionAttempts.Result.FAILED,failureCode(event.failure),ConnectionAttempts.Source.NONE,0,now()-candidateStarted);
         if("connect_failed".equals(event.name)||"restoration_failed".equals(event.name)||"disconnected".equals(event.name)){

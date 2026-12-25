@@ -2,6 +2,59 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID-MESSENGER-IDLE-20261225 — owner-requested; what the Android messenger costs at rest and the corrections of the messenger report; DOCUMENT and a measurement tool, no application code.**
+The messenger part of the owner's task on a faster MESH. Dependency: none, ANDROID-MESSENGER-VOICE-20261225 is in
+`main`. Gate of this step: the three corrections of the messenger report made; the traffic of the kept connection
+measured on the local stand for both formats of the node; the answer about the limit of MESH traced in the code: MET.
+Battery: NOT MEASURED, a phone is needed. Next, each by a decision of the owner: a measurement on a phone by the steps
+of the report; a longer interval of the TCP probes in the application and in the node program; a rarer renewal of the
+registration and of the notices feed in the background; giving up the messenger's own MESH session when it is not
+needed. Not covered by any check: a phone, a sleeping phone, the deployed node, a closed network. Rollback is one
+revert; nothing is installed or deployed. [Report](releases/2026-12-25-android-messenger-idle.ru.md).
+
+**MESH-UDP-20261225 — owner-requested; UDP through MESH by a channel of datagrams; DESIGN only, step 4 of 4 of the task on a faster MESH.**
+Dependency for the code: `packets` switched on after the owner's measurement of step 1 (MESH-UPLOAD-20261225) and the
+packet keys of step 3 (MESH-STREAMS-20261225). Gate of this step, a document that describes the unreliable channel of
+datagrams over `packetstream`, the limits, the protection from abuse and the counters: MET. Owner decisions before any
+code: HTTP/3 refused at first and let through only after a comparison in the simulation (proposed); whether calls are
+worth it at the delay of the service, by the column `trip` of the measurement of step 1; the limits; a measurement of
+whether the service passes longer frames, so that a datagram of 1252 bytes needs one packet; the order with the streams
+of step 3. Gate of the code, when it is allowed: in the owner's model the datagrams beside a stream at full speed arrive
+in the time of the path (no more than 85 ms at the middle and 90 ms at the 95th percentile), the stream loses no more
+than the share the datagrams take, and every limit refuses, counts and keeps the session. Estimate: 14 to 18 working
+days besides the packet keys. Not in the design: redundant packets, IPv6, connections from the internet to the device,
+DNS past the resolver of the gateway.
+[Design](design/mesh-udp-datagrams.ru.md).
+
+**MESH-STREAMS-20261225 — owner-requested; independent streams in `packetstream`; DESIGN only, step 3 of 4 of the task on a faster MESH.**
+Dependency for the code: the owner's measurement of step 1 (MESH-UPLOAD-20261225) and `packets` switched on; without
+`packets` streams are of no use. Gate of this step, a document that says how the order stays inside one connection, how
+TLS stays for the admission and the keys, how every packet is encrypted with the key of the session, how old
+applications and gateways go on working and how to check it in the simulation: MET. Owner decisions before any code: the
+Mux inside TLS with only the data on streams, or every connection whole in a stream of its own (proposed); the seal of a
+packet with the key of the session in place of the veil (proposed) or inside it; the limits (64 streams, the window of a
+stream by today's protocol name, 4 MB for a session); the order with step 4, whose datagrams use the same keys. Gate of
+the code, when it is allowed: in the owner's model short messages beside a download arrive in 85 ms at the middle and 90
+ms at the 95th percentile at 1% of loss (243 and 403 today) at the same throughput within 3%. Estimate: 18 to 23 working
+days, each part a pull request of its own that changes nothing for people until the operator's file allows it. Not in
+the design: redundant packets, removing `reliablestream`, streams for `messages`.
+[Design](design/mesh-independent-streams.ru.md).
+
+**AUTO-MODES-AT-ONCE-20261225 — owner-requested; Auto on Android asks the modes after the one it opens; SOURCE only, step 2 of 4 of the task on a faster MESH.**
+Dependency: none; step 1, MESH-UPLOAD-20261225, is independent and has a pull request of its own. Gate of this step,
+"the JVM tests show the time to a connection when the first mode is silent, about 12 s and more now, up to 2 s as the
+aim": MET in the development environment for the usual order AWG, TCP, MESH (7.8 s and 12.8 s before, 1.45 s now); where
+the next mode cannot be asked beforehand the model gives 2.3 s. The full build, lint and the runtime tests on emulators:
+PASSED in the CI of the pull request on `f831a30`; the emulators ran the scenarios that existed, none was added for the
+new rule. Owner actions: a phone check of the four cases named in the report; two decisions (whether MESH that leads
+after a second and a half of silence teaches the 12-hour memory of closed networks; whether an empty connection to the
+conference service at a slow start is acceptable); if the two rarer cases must fit into two seconds as well,
+`SILENT_BESIDE_MS` from 1500 to 1200 ms after a measurement on a phone. The next steps of the same task are documents
+only: independent streams in `packetstream` (step 3) and UDP through MESH (step 4); their code waits for the owner's
+measurement of step 1. Not covered by any check yet: a real phone, three interfaces within about a second, the name of
+the service asked outside the VPN. Rollback is one revert; nothing is written to the settings of the application.
+[Report](releases/2026-12-25-auto-modes-at-once.ru.md).
+
 **MESH-UPLOAD-20261225 — employee-requested; the way from the device with `packets`; SOURCE only, switched OFF, step 1 of 4 of making MESH faster.**
 Dependencies met: MESH-PACKETS-20261224 and the owner's measurement of 25 December. Gate of this step: `go test ./...` in
 `carrier`, the reproduction of the measurement in the simulation of `packetstream`, the comparison with `messages` in the

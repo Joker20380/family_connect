@@ -1774,9 +1774,13 @@ installed/deployed versions; dated reports preserve what was checked at that tim
 
 - [Contribution and build checks](../CONTRIBUTING.md).
 - [Architecture map](architecture.md): current product versus experimental relay paths.
+- [MESH: independent streams in `packetstream`, design only](design/mesh-independent-streams.ru.md): one lost packet
+  delays one connection instead of all; the code waits for the owner's measurement.
 - Device identity: [English ADR](adr/001-identity-provisioning.en.md) / [Русский ADR](adr/001-identity-provisioning.ru.md).
 - Provisioning: [English](provisioning-provider.en.md) / [Русский](provisioning-provider.ru.md).
 - [Stage 5 control protocol](stage5-architecture.ru.md), [native binding](stage5-native-binding.ru.md).
+- [MESH: UDP by a channel of datagrams, design only](design/mesh-udp-datagrams.ru.md): calls and programs that know only
+  UDP through MESH, the limits, the protection from abuse and the counters; no code.
 - [Messenger design](reticulum-messenger.ru.md) and [core](../messenger/README.ru.md);
   [second core, source only](../messenger/v2/README.ru.md);
   [the Linux message service on it](releases/2026-12-25-linux-messenger-core2.ru.md),
@@ -1784,8 +1788,9 @@ installed/deployed versions; dated reports preserve what was checked at that tim
   [its light voice modes](releases/2026-12-25-linux-messenger-voice.ru.md),
   [a Meshtastic radio in the Linux application](releases/2026-12-25-linux-messenger-radio.ru.md),
   [the chat store and mailbox of the Android application](releases/2026-12-25-android-messenger-core.ru.md),
-  [its messenger screen](releases/2026-12-25-android-messenger-screen.ru.md) and
-  [its light voice modes](releases/2026-12-25-android-messenger-voice.ru.md).
+  [its messenger screen](releases/2026-12-25-android-messenger-screen.ru.md),
+  [its light voice modes](releases/2026-12-25-android-messenger-voice.ru.md) and
+  [what its kept connection sends at rest, measured on a stand](releases/2026-12-25-android-messenger-idle.ru.md).
 - [Android runtime acceptance](testing/android-stage5-live.ru.md).
 - Lab testing: [English](testing.en.md) / [Русский](testing.ru.md).
 
