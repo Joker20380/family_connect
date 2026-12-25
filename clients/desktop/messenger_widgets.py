@@ -32,7 +32,42 @@ def preview(message, ru=True):
         return 'Начните разговор' if ru else 'Start a conversation'
     if message.get('kind') == 'audio':
         return 'Голосовое сообщение' if ru else 'Voice message'
+    if message.get('kind') == 'file':
+        caption = ' '.join(message.get('text', '').split())
+        return ('Файл' if ru else 'File') + (': ' + caption if caption else '')
     return ' '.join(message['text'].split())
+
+
+def file_size(size, ru=True):
+    if size < 1024:
+        return f'{size} ' + ('Б' if ru else 'B')
+    return f'{size / 1024:.0f} ' + ('КБ' if ru else 'KB')
+
+
+def reconcile(old, new, remove, insert):
+    """Brings a list of widgets to ``new`` by touching only what differs.
+
+    ``old`` is a list of (key, widget) as this function returned it, ``new`` a list of (key, build).
+    Equal keys at the start and at the end keep their widgets: a status that changed rebuilds one
+    row, a new message adds one, an earlier page is put in front. ``insert(widget, position, previous)``
+    gets the place of the new widget as a number and as the widget before it, None for the first place.
+    """
+    start = 0
+    while start < len(old) and start < len(new) and old[start][0] == new[start][0]:
+        start += 1
+    end = 0
+    while end < len(old) - start and end < len(new) - start and old[-1 - end][0] == new[-1 - end][0]:
+        end += 1
+    for key, widget in old[start:len(old) - end]:
+        remove(widget)
+    built = []
+    previous = old[start - 1][1] if start else None
+    for offset, (key, build) in enumerate(new[start:len(new) - end]):
+        widget = build()
+        insert(widget, start + offset, previous)
+        previous = widget
+        built.append((key, widget))
+    return old[:start] + built + old[len(old) - end:]
 
 
 def stamp(timestamp, pattern='%H:%M'):
@@ -151,7 +186,8 @@ class Bubble(Gtk.Box):
         self.add_css_class('outgoing' if message['outgoing'] else 'incoming')
         if grouped:
             self.add_css_class('grouped')
-        if message.get('kind') == 'audio':
+        kind = message.get('kind', 'text')
+        if kind == 'audio':
             duration = message.get('duration_ms', 0) // 1000
             label = pane.words('Голосовое сообщение', 'Voice message') + f' · {duration // 60}:{duration % 60:02}'
             self.play = icon_button('media-playback-start-symbolic', label, lambda: pane.play_voice(message['id']))
@@ -159,25 +195,54 @@ class Bubble(Gtk.Box):
             audio.append(self.play)
             audio.append(Gtk.Label(label=label, wrap=True, max_width_chars=24))
             self.append(audio)
+        elif kind == 'file':
+            # The name is what the sender wrote: it is shown, never opened or run from here.
+            name, size = message.get('name', ''), file_size(message.get('size', 0), pane.ru)
+            attachment = Gtk.Box(spacing=8)
+            attachment.append(Gtk.Image(icon_name='mail-attachment-symbolic'))
+            titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            titles.append(Gtk.Label(label=name, xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=28))
+            titles.append(Gtk.Label(label=size, xalign=0, css_classes=['caption', 'dim-label']))
+            attachment.append(titles)
+            self.save = icon_button('document-save-symbolic',
+                                    pane.words('Сохранить файл', 'Save file') + ' · ' + name + ' · ' + size,
+                                    lambda: pane.save_file(message))
+            attachment.append(self.save)
+            self.append(attachment)
+            if message['text']:
+                self.append(SmileyLabel(message['text'], pane.animation_clock))
         else:
             text = SmileyLabel(message['text'], pane.animation_clock)
             self.append(text)
+        if message.get('hold') == 'contact_update':
+            self.append(Gtk.Label(label=pane.words('Отправится, когда собеседник обновит приложение.',
+                                                   'Will be sent once your contact updates the app.'),
+                                  xalign=0, wrap=True, max_width_chars=32, css_classes=['caption', 'dim-label']))
         footer = Gtk.Box(spacing=8, halign=Gtk.Align.END)
         timestamp = stamp(message['timestamp'])
         if message.get('revision', 0) > 0:
             timestamp += ' · ' + pane.words('изменено', 'edited')
+        if message.get('via') == 'radio':
+            timestamp += ' · ' + pane.words('по радио', 'by radio')
         footer.append(Gtk.Label(label=timestamp, css_classes=['caption', 'dim-label']))
         if message['outgoing']:
             label = pane.delivery_label(message['status'])
             symbols = {'queued': '◷', 'sending': '↑', 'relayed': '↥', 'recipient_stored': '✓', 'delivered': '✓', 'failed': '!', 'expired': '!'}
             footer.append(accessible(Gtk.Label(label=symbols.get(message['status'], '·')), label))
-            if message.get('kind', 'text') == 'text':
-                self.menu = accessible(Gtk.MenuButton(icon_name='view-more-symbolic'), pane.words('Действия с сообщением', 'Message actions'))
-                self.menu.add_css_class('flat')
-                popover = Gtk.Popover()
-                action = Gtk.Button(label=pane.words('Изменить', 'Edit'))
-                action.connect('clicked', lambda *_: (popover.popdown(), pane.edit(message)))
-                popover.set_child(action)
-                self.menu.set_popover(popover)
-                footer.append(self.menu)
+        self.menu = accessible(Gtk.MenuButton(icon_name='view-more-symbolic'), pane.words('Действия с сообщением', 'Message actions'))
+        self.menu.add_css_class('flat')
+        popover = Gtk.Popover()
+        choices = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.actions = {}
+        if message['outgoing'] and kind == 'text':
+            self.actions['edit'] = (pane.words('Изменить', 'Edit'), pane.edit)
+        self.actions['delete'] = (pane.words('Удалить у себя', 'Delete for me'), pane.delete_message)
+        for name, (label, action) in self.actions.items():
+            button = Gtk.Button(label=label)
+            button.connect('clicked', lambda *_, action=action: (popover.popdown(), action(message)))
+            choices.append(button)
+            self.actions[name] = button
+        popover.set_child(choices)
+        self.menu.set_popover(popover)
+        footer.append(self.menu)
         self.append(footer)

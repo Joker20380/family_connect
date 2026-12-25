@@ -58,6 +58,24 @@ def file_name(value):
     return name
 
 
+def safe_name(value):
+    """A name that ``file_name`` takes, made from what a file is called on this device: a forbidden
+    character becomes ``_`` and a name over the limit is cut, with its extension kept."""
+    if type(value) is not str:
+        return 'file'
+    value = value.encode('utf-8', 'replace').decode('utf-8', 'replace')
+    name = ''.join('_' if char in _FORBIDDEN else char for char in value).strip()
+    if not name or name in ('.', '..'):
+        return 'file'
+    stem, dot, suffix = name.rpartition('.')
+    if not dot or not stem or len(suffix.encode('utf-8')) > 16:
+        stem, suffix = name, ''
+    tail = '.' + suffix if suffix else ''
+    while len((stem + tail).encode('utf-8')) > MAX_NAME:
+        stem = stem[:-1]
+    return (stem + tail).strip() or 'file'
+
+
 def text_value(value, *, required):
     if type(value) is not str:
         raise ValueError('Invalid text')

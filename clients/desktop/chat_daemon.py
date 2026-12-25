@@ -7,6 +7,7 @@ import signal
 import stat
 import subprocess
 import sys
+import threading
 import time
 import uuid
 
@@ -20,13 +21,16 @@ from gi.repository import Gio, GLib
 from chat_notifications import Notifications
 from messenger.v2.local import LocalError
 from provisioning.chat_owner import ChatOwner
-from provisioning.chat_rpc import BUS_NAME, OBJECT_PATH, SUPPORT, parse_request, encode_response, invoke
+from provisioning.chat_rpc import BUS_NAME, GENERATION, OBJECT_PATH, SUPPORT, parse_request, encode_response, invoke
 from provisioning.chat_client import entry_command, session_environment
 from provisioning.friends_owner import FriendsOwner
 
 
-XML = '<node><interface name="' + BUS_NAME + '"><method name="Request"><arg type="s" direction="in"/><arg type="s" direction="out"/></method></interface></node>'
+XML = ('<node><interface name="' + BUS_NAME + '"><method name="Request"><arg type="s" direction="in"/>'
+       '<arg type="s" direction="out"/></method><signal name="Changed"><arg type="t"/></signal></interface></node>')
 LEASE_SECONDS = 15
+# Milliseconds in which changes that follow one another reach the windows as one signal.
+ANNOUNCE_DELAY = 30
 
 
 def open_window(peer):
@@ -54,7 +58,9 @@ class ChatService:
         self.loop = GLib.MainLoop()
         self.clients = {}
         self.pending = 0
-        self.network_busy = self.notice_busy = self.stopping = False
+        self.network_busy = self.notice_busy = self.notice_again = self.stopping = False
+        self.change_lock = threading.Lock()
+        self.announcing = False
         self.posting = set()
         self.next_resume = 0
         self.idle_since = time.monotonic()
@@ -70,6 +76,45 @@ class ChatService:
             'NameOwnerChanged', '/org/freedesktop/DBus', None, Gio.DBusSignalFlags.NONE, self.name_changed)
         self.connection.connect('closed', lambda *_: self.stop())
         self.timer = GLib.timeout_add_seconds(6, self.poll)
+        owner.listen(self.changed)
+
+    def changed(self, revision):
+        """Something that a window shows has changed. Called on the thread that made the change, which
+        may hold locks of the account: only ask the main loop for one signal a little later."""
+        with self.change_lock:
+            if self.announcing or self.stopping:
+                return
+            self.announcing = True
+        GLib.timeout_add(ANNOUNCE_DELAY, self.announce)
+
+    def announce(self):
+        with self.change_lock:
+            self.announcing = False
+        if self.stopping:
+            return False
+        # The signal carries a number and nothing of the account. It goes to the windows that hold a
+        # lease, each by its own connection name, not to the whole session bus.
+        revision = GLib.Variant('(t)', (self.owner.revision(),))
+        now = time.monotonic()
+        for name, lease in list(self.clients.items()):
+            if lease[0] > now:
+                try:
+                    self.connection.emit_signal(name, OBJECT_PATH, BUS_NAME, 'Changed', revision)
+                except GLib.Error:
+                    pass
+        self.notify()
+        return False
+
+    def notify(self):
+        """A notification follows the message at once instead of at the next six-second round."""
+        if self.owner.local is None or self.stopping:
+            return
+        if self.notice_busy:
+            self.notice_again = True
+            return
+        self.notice_busy = True
+        if not self.submit(lambda: self.owner.invoke('notification_snapshot'), self.notices):
+            self.notice_busy = False
 
     def name_changed(self, connection, sender, path, interface, signal_name, parameters):
         name, old, new = parameters.unpack()
@@ -114,7 +159,10 @@ class ChatService:
                 self.clients[sender] = (time.monotonic() + LEASE_SECONDS, arguments['visible'], arguments['peer'])
                 if arguments['visible'] and arguments['peer']:
                     self.notifier.withdraw(arguments['peer'])
-                invocation.return_value(GLib.Variant('(s)', (encode_response(self.state),)))
+                # With the revision a window knows whether it missed a signal and has to ask again; with the
+                # generation, whether this service knows the requests of that window.
+                state = dict(self.state, revision=self.owner.revision(), generation=GENERATION)
+                invocation.return_value(GLib.Variant('(s)', (encode_response(state),)))
                 return
             if operation in ('detach', 'status'):
                 if arguments:
@@ -210,16 +258,17 @@ class ChatService:
                     self.state = {'attached': False, 'registration_error': 'delivery_unavailable'}
                 return False
             future.add_done_callback(lambda result: GLib.idle_add(completed, result))
-        if not self.notice_busy:
-            self.notice_busy = True
-            if not self.submit(lambda: self.owner.invoke('notification_snapshot'), self.notices):
-                self.notice_busy = False
+        self.notify()
         return True
 
     def notices(self, result):
         self.notice_busy = False
         if self.stopping:
             return
+        if self.notice_again:
+            # A change arrived while this snapshot was being made: look once more after it.
+            self.notice_again = False
+            GLib.idle_add(lambda: self.notify() and False)
         try:
             snapshot = result.result()
         except Exception:

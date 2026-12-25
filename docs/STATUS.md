@@ -1,5 +1,20 @@
 # Текущее состояние / Current state
 
+**25 December 02:10 UTC — LINUX-MESSENGER-SCREEN-20261225: the messenger screen of the Linux application is updated by a signal of its service, sends files and deletes messages; SOURCE only.**
+Second step of putting the Linux application on `messenger/v2`. After every change the user service sends its windows a
+signal with one number; a window then asks for everything it shows in one request and redraws only the rows that differ.
+A screen that drew the current number asks for nothing. On the development machine, over the real session bus and service
+process, an account of 50 contacts with 100 messages each: one refresh is 1 request and 4 ms instead of 104 requests and
+150 ms, and a change is in the window about 0.04 s later instead of at the next six-second round. Files up to 120 000 bytes
+are sent and saved through the system file dialog and never opened or run; a message or a whole conversation is deleted on
+this device after a confirmation. Marks of reading take no place in the replay fence. A window replaces a service that an
+earlier build of the application left running. Untouched: the system component and its reference, the support worker, the
+first core, the store format, Android. 369 messenger tests pass on Python 3.13 and 3.14, the `Linux voice and
+encrypted messaging` list (127), 86 tests with a real GTK window and the real-window checks at scales 1, 1.25, 1.5 and 2.
+**Not run: an installed application, a real account, a real node or network, the system file dialog itself, the
+replacement of an older service under a real user systemd.**
+[Report](releases/2026-12-25-linux-messenger-screen.ru.md).
+
 **25 December 01:00 UTC — LINUX-MESSENGER-CORE2-20261225: the message service of the Linux application runs on the second messenger core; SOURCE only.**
 First step of putting the applications on `messenger/v2`. The user service opens the account with the second core; an account
 of the first core moves over at the first start and `history.sqlite` is only read. The application's mailbox classes are in
@@ -9,7 +24,8 @@ On a local stand, in a live conversation, an incoming message reaches the servic
 deployed, and at once with the updated node, window open or closed. The system component gives a channel 30 seconds, so a
 link lives 27 and is replaced. 356 messenger tests pass on Python 3.13 and 3.14, the `Linux voice and encrypted messaging`
 list (122) and its real GTK checks at scales 1, 1.25 and 2. **Not run: an installed application, a real account, a real node
-or network; the kernel check of the protected route and the packaged candidate run only in CI.**
+or network.** In `main` since 25 December 01:38 UTC (PR 96); its CI passed, with the kernel check of the protected route
+and the packaged candidate. The screen has its own step since: LINUX-MESSENGER-SCREEN-20261225.
 [Report](releases/2026-12-25-linux-messenger-core2.ru.md).
 
 **24 December 23:30 UTC — MESSENGER-CORE2-20261224: a second messenger core beside the first one; SOURCE only, no application uses it.**

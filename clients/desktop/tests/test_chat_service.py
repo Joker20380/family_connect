@@ -22,7 +22,7 @@ def bare_service():
     service.pending = 0
     service.clients = {}
     service.state = {'attached': False}
-    service.owner = SimpleNamespace(local=None)
+    service.owner = SimpleNamespace(local=None, revision=lambda: 0)
     service.idle_since = 0
     service.next_resume = 1000
     service.notifier = SimpleNamespace(withdraw=lambda _: None)
@@ -141,3 +141,55 @@ def test_fit_waits_for_frame_and_preserves_outer_window_geometry():
     app.page = 'route'
     App.fit_height(app)
     assert not calls
+
+
+def announcing_service(clients, revision=41):
+    service = bare_service()
+    service.owner = SimpleNamespace(local=object(), revision=lambda: revision, invoke=lambda operation: {})
+    service.change_lock = chat_daemon.threading.Lock()
+    service.announcing = service.notice_busy = service.notice_again = False
+    service.clients = clients
+    sent, snapshots = [], []
+    service.connection = SimpleNamespace(emit_signal=lambda *arguments: sent.append(arguments))
+    service.submit = lambda work, callback: snapshots.append(work) or True
+    return service, sent, snapshots
+
+
+def test_a_change_reaches_only_windows_with_a_lease_and_carries_only_a_number(monkeypatch):
+    now = time.monotonic()
+    service, sent, snapshots = announcing_service({':1.7': (now + 10, True, 'service'), ':1.8': (now - 1, True, None),
+                                                   ':1.9': (now + 10, False, None)})
+    timers = []
+    monkeypatch.setattr(chat_daemon.GLib, 'timeout_add', lambda delay, callback: timers.append((delay, callback)))
+    # Many changes of one exchange, from the thread that made them: one signal is asked for.
+    for revision in range(30):
+        service.changed(revision)
+    assert len(timers) == 1 and timers[0][0] == chat_daemon.ANNOUNCE_DELAY and not sent
+    assert timers[0][1]() is False
+    assert [(name, path, interface, signal) for name, path, interface, signal, _ in sent] == [
+        (name, chat_daemon.OBJECT_PATH, chat_daemon.BUS_NAME, 'Changed') for name in (':1.7', ':1.9')]
+    assert all(value.get_type_string() == '(t)' and value.unpack() == (41,) for *_, value in sent)
+    # A notification follows the change at once instead of at the next round.
+    assert len(snapshots) == 1 and service.notice_busy
+    service.changed(31)
+    assert len(timers) == 2
+    timers[1][1]()
+    assert len(snapshots) == 1 and service.notice_again     # The running snapshot is followed by one more.
+
+
+def test_a_stopping_service_announces_nothing(monkeypatch):
+    service, sent, snapshots = announcing_service({':1.7': (time.monotonic() + 10, True, None)})
+    timers = []
+    monkeypatch.setattr(chat_daemon.GLib, 'timeout_add', lambda delay, callback: timers.append(callback))
+    service.changed(1)
+    service.stopping = True
+    service.changed(2)
+    assert len(timers) == 1 and timers[0]() is False and not sent and not snapshots
+
+
+def test_the_heartbeat_tells_a_window_the_revision_to_have_drawn_and_the_generation_of_the_service():
+    service = bare_service()
+    service.owner = SimpleNamespace(local=None, revision=lambda: 17)
+    reply = request(service, 'heartbeat', dict(visible=True, peer=None))
+    assert reply['ok'] and reply['value'] == dict(attached=False, revision=17, generation=chat_daemon.GENERATION)
+    assert service.state == {'attached': False}

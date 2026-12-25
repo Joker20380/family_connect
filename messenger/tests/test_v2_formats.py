@@ -295,3 +295,19 @@ def test_content_limits():
                 dict(kind='file', name='a\x00', data=b'x'), None, 'text'):
         with pytest.raises(ValueError):
             model.validate(bad)
+
+
+def test_a_local_file_name_is_made_fit_to_travel():
+    assert model.safe_name('отчёт за май.pdf') == 'отчёт за май.pdf'
+    assert model.safe_name(' ../etc/passwd ') == '.._etc_passwd'
+    assert model.safe_name('a\\b\x00c\u202edoc.exe') == 'a_b_c_doc.exe'
+    for empty in ('', '   ', '.', '..', None, 7, b'name'):
+        assert model.safe_name(empty) == 'file'
+    long = model.safe_name('я' * 200 + '.tar.gz')
+    assert long.endswith('.gz') and len(long.encode()) <= model.MAX_NAME and long.startswith('я' * 50)
+    assert len(model.safe_name('x' * 300).encode()) == model.MAX_NAME
+    assert model.safe_name('x' * 300 + '.' + 'y' * 40) == 'x' * model.MAX_NAME      # Not an extension: cut as a whole.
+    assert model.safe_name('\udcff.txt') == '?.txt'                                 # A name that is not Unicode.
+    for name in ('отчёт за май.pdf', ' ../etc/passwd ', 'a\\b\x00c\u202edoc.exe', '', 'я' * 200 + '.tar.gz', 'x' * 300,
+                 '.' * 5, '\udcff.txt', ' .hidden', 'a' * 119 + '. ' + 'b'):
+        assert model.file_name(model.safe_name(name)) == model.safe_name(name)

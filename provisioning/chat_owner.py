@@ -16,6 +16,8 @@ from .friends import FriendsClient, FriendsError
 SETTINGS = ('desktop-delivery-v1', 'desktop-voice-v1', 'desktop-rpc-v1')
 # Seconds between mailbox checks while no window shows the messenger and the node cannot hint.
 BACKGROUND_POLL = 20
+# Messages in the newest page of a conversation, which the screen asks for after every change.
+PAGE = 50
 
 
 class ChatOwner:
@@ -38,6 +40,22 @@ class ChatOwner:
         self.events_error = False
         self.restricted_factory, self.restricted = restricted_factory, None
         self.direct_factory, self.direct = direct_factory, None
+        self.listener = None
+
+    def listen(self, listener):
+        """``listener(revision)`` after every change that a screen may show. It is called on the thread
+        that made the change and must return at once, leaving the work to a thread of its own."""
+        self.listener = listener
+
+    def _changed(self, revision):
+        listener = self.listener
+        if listener is not None:
+            listener(revision)
+
+    def revision(self):
+        """The number of the last change; never waits. A screen that drew this revision has nothing to ask for."""
+        local = self.local
+        return 0 if local is None else local.revision()
 
     def open(self, *, create=False):
         if self.local is not None:
@@ -86,6 +104,7 @@ class ChatOwner:
             # An account of the first core moves to the store of the second one in this call, once.
             self.local = LocalChat(self.directory / 'store', key, create=create, platform='linux', version=2011,
                                    settings=SETTINGS)
+            self.local.subscribe(self._changed)
             if self.restricted_factory is not None:
                 self.restricted = self.restricted_factory(self.device.reference)
                 if hasattr(self.restricted, 'configure') and hasattr(self.friends, 'chat_materials'):
@@ -107,6 +126,7 @@ class ChatOwner:
         signatures = {'profile': (), 'contacts': (), 'inbox': (), 'preview_contact': ('public',),
                       'inbox_summary': (), 'event_counts': (), 'service_events_page': ('offset', 'limit'),
                       'conversations': (), 'page': ('address', 'before', 'limit'), 'capabilities': ('address',),
+                      'view': ('address',),
                       'queue_file': ('address', 'name', 'data', 'text'), 'file': ('message_id',),
                       'delete_message': ('message_id',), 'delete_conversation': ('address',),
                       'announcements_list': ('offset',), 'announcements_publish': ('notice',), 'announcements_edit': ('notice',),
@@ -152,6 +172,8 @@ class ChatOwner:
             events = list(reversed(self.local.service_events()))
             return dict(events=events[offset:offset+limit], total=len(events),
                         next_offset=offset+limit if offset+limit < len(events) else None)
+        if operation == 'view':
+            return self.view(arguments['address'])
         if operation == 'delivery_settings':
             return self.delivery_settings()
         if operation in ('background_delivery', 'notification_settings'):
@@ -172,6 +194,23 @@ class ChatOwner:
                 raise LocalError('invalid_input')
             return self.voice_settings(**arguments)
         return getattr(self.local, operation)(**arguments)
+
+    def view(self, address):
+        """What the messenger screen shows, in one request: the list of conversations, the count of service
+        events and, for an open conversation, its newest messages with the ids of those not read yet."""
+        if address is not None and type(address) is not str:
+            raise LocalError('invalid_input')
+        # The revision is read before the data: a change that lands in between costs the screen one more
+        # request, and the screen never takes older data for a newer revision.
+        revision = self.local.revision()
+        events = self.local.service_events()
+        result = dict(revision=revision, conversations=self.local.conversations(),
+                      events=dict(total=len(events), unread=sum(not event['read'] for event in events)), page=None)
+        if address is not None:
+            page = self.local.page(address, before=None, limit=PAGE)
+            page['unread'] = [item['id'] for item in self.local.inbox() if item['peer'] == address and not item['read']]
+            result['page'] = page
+        return result
 
     def delivery_settings(self, setting=None, enabled=None):
         with self.local.exclusive():
@@ -301,6 +340,7 @@ class ChatOwner:
         state['registration_error'] = self.delivery_error
         state['events_unavailable'] = self.events_error
         state['route'] = None if self.carrier is None else self.carrier.route
+        state['revision'] = self.local.revision()
         return state
 
     def close(self):

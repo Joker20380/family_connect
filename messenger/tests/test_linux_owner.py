@@ -349,3 +349,56 @@ def test_private_edit_notification_ack_is_revision_fenced(owner_factory):
     # A read message leaves the list of what still asks for attention.
     assert alice.invoke('inbox') == []
     assert alice.invoke('conversations')[0]['unread'] == 0
+
+
+def test_one_request_gives_the_screen_its_view_and_every_change_is_announced(owner_factory):
+    alice, bob = owner_factory(), owner_factory('bob')
+    assert alice.revision() == 0
+    profile, peer = alice.open(create=True), bob.open(create=True)
+    heard = []
+    alice.listen(heard.append)
+    empty = alice.invoke('view', address=None)
+    assert empty == dict(revision=alice.revision(), conversations=[], events=dict(total=0, unread=0), page=None)
+    alice.invoke('trust_contact', public=peer['public'], fingerprint=peer['fingerprint'])
+    bob.invoke('trust_contact', public=profile['public'], fingerprint=profile['fingerprint'])
+    assert heard and heard[-1] == alice.revision() > empty['revision']
+    sent = [bob.invoke('queue', address=profile['address'], text='Сообщение %d' % number) for number in range(3)]
+    before = alice.revision()
+    assert len(carry(bob.local, alice.local)) == 3
+    assert heard[-1] == alice.revision() > before
+    view = alice.invoke('view', address=peer['address'])
+    assert view['revision'] == alice.revision()
+    card = view['conversations'][0]
+    assert (card['address'], card['unread'], card['total'], card['last']['text']) == (peer['address'], 3, 3, 'Сообщение 2')
+    assert [message['id'] for message in view['page']['messages']] == sent == view['page']['unread']
+    assert view['page']['before'] is None
+    # What the screen showed is read; the rest stays unread and the screen can tell which.
+    alice.invoke('visible_read', peer=peer['address'], receipts=[dict(id=ident, revision=0) for ident in sent[:2]])
+    view = alice.invoke('view', address=peer['address'])
+    assert view['page']['unread'] == sent[2:] and view['conversations'][0]['unread'] == 1
+    # The delivery state tells the same number, so a screen that drew it asks for nothing.
+    assert alice.tick(online=False, visible=False)['revision'] == alice.revision() == heard[-1]
+    for invalid in (7, 'not-an-address', peer['address'].upper()):
+        with pytest.raises(LocalError, match='invalid_input'):
+            alice.invoke('view', address=invalid)
+    with pytest.raises(LocalError, match='invalid_input'):
+        alice.invoke('view')
+    alice.listen(None)
+    count = len(heard)
+    alice.invoke('rename_contact', address=peer['address'], name='Боб')
+    assert len(heard) == count
+    alice.close()
+    assert alice.revision() == 0
+
+
+def test_the_newest_page_is_bounded_and_earlier_ones_are_asked_for(owner_factory):
+    alice, bob = owner_factory(), owner_factory('bob')
+    profile, peer = alice.open(create=True), bob.open(create=True)
+    alice.invoke('trust_contact', public=peer['public'], fingerprint=peer['fingerprint'])
+    sent = [alice.invoke('queue', address=peer['address'], text=str(number)) for number in range(120)]
+    page = alice.invoke('view', address=peer['address'])['page']
+    assert [message['id'] for message in page['messages']] == sent[-50:] and page['unread'] == []
+    earlier = alice.invoke('page', address=peer['address'], before=page['before'], limit=50)
+    assert [message['id'] for message in earlier['messages']] == sent[20:70]
+    first = alice.invoke('page', address=peer['address'], before=earlier['before'], limit=50)
+    assert [message['id'] for message in first['messages']] == sent[:20] and first['before'] is None

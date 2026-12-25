@@ -181,10 +181,17 @@ def test_pagination_keeps_composer_and_local_search(window):
     pane.refresh()
     settle(pane)
     composer = pane.compose
-    pane.page(50)
+    bubbles = [child for child in children(pane.content) if isinstance(child, Bubble)]
+    assert [bubble.message['text'] for bubble in bubbles] == [f'Сообщение {index}' for index in range(15, 65)]
+    pane.earlier()
     settle(pane)
     assert pane.compose is composer and composer.get_text() == 'Черновик'
-    assert len([child for child in children(pane.content) if isinstance(child, Bubble)]) == 15
+    earlier = [child for child in children(pane.content) if isinstance(child, Bubble)]
+    assert [bubble.message['text'] for bubble in earlier] == [f'Сообщение {index}' for index in range(65)]
+    # What was on the screen stays as it is and the earlier page is put above it. Only the bubble that
+    # was the first one is made again: it now follows a message of the same minute.
+    assert earlier[16:] == bubbles[1:] and earlier[15] is not bubbles[0]
+    assert earlier[15].has_css_class('grouped') and not bubbles[0].has_css_class('grouped')
     pane.search.set_text('МИХАИЛ')
     pump(.3)
     assert not pane.dialogs.get_row_at_index(0).get_child_visible()
@@ -221,7 +228,7 @@ def test_bubbles_delivery_preview_edit_voice_and_badge(window):
     assert 'изменено' in bubbles[2].get_last_child().get_first_child().get_text()
     assert pane.dialogs.get_row_at_index(1).badge.get_text() == '1'
     assert pane.dialogs.get_row_at_index(1).badge.get_visible()
-    assert pane.dialogs.get_selected_row().card == window[1].cards[0]
+    assert pane.dialogs.get_selected_row().card['address'] == window[1].cards[0]['address']
     assert pane.dialogs.get_row_at_index(0).preview.get_text() == 'До завтра! ✨'
     assert preview(window[1].messages[3]) == 'Голосовое сообщение'
     assert initials(window[1].cards[0]) == 'АЛ'
@@ -230,13 +237,246 @@ def test_bubbles_delivery_preview_edit_voice_and_badge(window):
     bubbles[3].play.emit('clicked')
     assert played == [window[1].messages[3]['id']]
     assert pane.voice.get_visible()
-    bubbles[2].menu.get_popover().get_child().emit('clicked')
+    assert set(bubbles[0].actions) == {'delete'} and set(bubbles[3].actions) == {'delete'}
+    bubbles[2].actions['edit'].emit('clicked')
     assert pane.screen == 'edit'
     pane.content.get_first_child().set_text('Изменено 🙂')
     list(children(pane.content))[1].emit('clicked')
     settle(pane)
     assert window[1].messages[2]['text'] == 'Изменено 🙂'
     assert window[1].messages[2]['revision'] == 2
+
+
+def bubbles_of(pane):
+    return [child for child in children(pane.content) if isinstance(child, Bubble)]
+
+
+def test_reconcile_touches_only_what_differs():
+    from messenger_widgets import reconcile
+    for before, after in (('abcde', 'abcde'), ('abcde', 'abcdef'), ('abcde', 'zabcde'), ('abcde', 'abXde'),
+                          ('abcde', 'abde'), ('abcde', ''), ('', 'abc'), ('abcde', 'xyz'), ('aaa', 'aa'), ('ab', 'abab')):
+        shown, built, removed = [], [], []
+        def insert(widget, position, previous):
+            assert previous == (shown[position - 1] if position else None)
+            shown.insert(position, widget)
+        rows = reconcile([], [(key, lambda key=key: (built.append(key), object())[1]) for key in before], shown.remove, insert)
+        kept = {id(widget) for _, widget in rows}
+        built.clear()
+        rows = reconcile(rows, [(key, lambda key=key: (built.append(key), object())[1]) for key in after],
+                         lambda widget: (removed.append(widget), shown.remove(widget)), insert)
+        assert [key for key, _ in rows] == list(after) and [widget for _, widget in rows] == shown
+        common = 0
+        while common < min(len(before), len(after)) and before[common] == after[common]:
+            common += 1
+        tail = 0
+        while tail < min(len(before), len(after)) - common and before[-1 - tail] == after[-1 - tail]:
+            tail += 1
+        assert len(built) == len(after) - common - tail and len(removed) == len(before) - common - tail
+        assert sum(id(widget) in kept for widget in shown) == common + tail
+
+
+def test_a_change_draws_one_bubble_and_an_unchanged_revision_asks_for_nothing(window):
+    pane, fixture = window[0].pane, window[1]
+    fixture.revision = 5
+    pane.last_snapshot = None
+    pane.refresh()
+    settle(pane)
+    assert pane.revision_seen == 5 and not pane.outdated({'revision': 5})
+    assert pane.outdated({'revision': 6}) and pane.outdated({})
+    before, views = bubbles_of(pane), sum(operation == 'view' for operation, _ in fixture.calls)
+    pane.changed(5)
+    settle(pane)
+    assert sum(operation == 'view' for operation, _ in fixture.calls) == views
+    # A message arrives: its bubble is added and every other bubble is the widget it was.
+    fixture.messages.append(dict(id='0a' * 32, peer=fixture.cards[0]['address'], text='Новое', timestamp=1793095290,
+                                 outgoing=False, status='received'))
+    fixture.revision = 6
+    pane.changed(6)
+    settle(pane)
+    after = bubbles_of(pane)
+    assert after[:-1] == before and after[-1].message['text'] == 'Новое' and pane.revision_seen == 6
+    assert pane.dialogs.get_row_at_index(0).preview.get_text() == 'Новое'
+    # A status changes: only that bubble is made again.
+    fixture.messages[4]['status'] = 'delivered'
+    fixture.revision = 7
+    pane.changed(7)
+    settle(pane)
+    final = bubbles_of(pane)
+    assert [new is old for new, old in zip(final, after)] == [True, True, True, True, False, True]
+    assert final[4].message['status'] == 'delivered'
+
+
+def test_an_action_asked_for_while_a_request_runs_is_done_after_it(window):
+    import threading
+    pane, fixture = window[0].pane, window[1]
+    entered, released = threading.Event(), threading.Event()
+    original = fixture.invoke
+    def slow(operation, **arguments):
+        if operation == 'view' and not released.is_set():
+            entered.set()
+            assert released.wait(5)
+        return original(operation, **arguments)
+    fixture.invoke = slow
+    pane.last_snapshot = None
+    pane.refresh()
+    deadline = time.monotonic() + 5
+    while not entered.is_set() and time.monotonic() < deadline:
+        pump(.02)
+    assert entered.is_set() and pane.busy
+    pane.compose.set_text('Не потеряно')
+    pane.compose.emit('activate')
+    pane.changed(99)
+    assert not any(operation == 'queue' for operation, _ in fixture.calls) and pane.refresh_wanted
+    released.set()
+    settle(pane)
+    assert [arguments['text'] for operation, arguments in fixture.calls if operation == 'queue'] == ['Не потеряно']
+    assert pane.compose.get_text() == '' and bubbles_of(pane)[-1].message['text'] == 'Не потеряно'
+    assert pane.waiting is None and not pane.refresh_wanted
+
+
+def test_a_file_is_sent_with_its_caption_and_saved_where_the_person_chose(window, tmp_path):
+    import base64
+    from gi.repository import Gio
+    pane, fixture = window[0].pane, window[1]
+    content = os.urandom(1000)
+    source = tmp_path / 'отчёт май.pdf'
+    source.write_bytes(content)
+    pane.compose.set_text('Подпись 🙂')
+    pane.send_file(Gio.File.new_for_path(str(source)))
+    settle(pane)
+    sent = [arguments for operation, arguments in fixture.calls if operation == 'queue_file']
+    assert sent == [dict(address=fixture.cards[0]['address'], name='отчёт май.pdf', text='Подпись 🙂',
+                         data=base64.b64encode(content).decode())]
+    assert pane.compose.get_text() == '' and fixture.cards[0]['address'] not in pane.drafts
+    bubble = bubbles_of(pane)[-1]
+    assert bubble.message['kind'] == 'file' and 'отчёт май.pdf' in bubble.save.get_tooltip_text()
+    assert pane.dialogs.get_row_at_index(0).preview.get_text() == 'Файл: Подпись 🙂'
+    target = tmp_path / 'saved.bin'
+    pane.write_file(bubble.message, Gio.File.new_for_path(str(target)))
+    settle(pane)
+    assert target.read_bytes() == content and pane.notice.get_text() == 'Файл сохранён.'
+    # The save dialog offers the name the file came with, never a hidden one, and stays one at a time.
+    pane.save_file(dict(bubble.message, name='.profile'))
+    chooser = pane.file_chooser
+    assert chooser.get_action() == Gtk.FileChooserAction.SAVE and chooser.get_current_name() == 'profile'
+    pane.save_file(bubble.message)
+    pane.attach()
+    assert pane.file_chooser is chooser
+    chooser.emit('response', Gtk.ResponseType.CANCEL)
+    assert pane.file_chooser is None
+    # What the core would refuse is not read into the request, and the typed text is kept.
+    for name, data, notice in (('large.bin', bytes(120001), 'Файл больше 120 КБ. Он не отправлен.'),
+                               ('empty.bin', b'', 'Файл пуст. Он не отправлен.')):
+        (tmp_path / name).write_bytes(data)
+        pane.compose.set_text('Останется')
+        pane.send_file(Gio.File.new_for_path(str(tmp_path / name)))
+        settle(pane)
+        assert pane.notice.get_text() == notice and pane.compose.get_text() == 'Останется'
+        assert pane.composer_box.get_sensitive()
+    pane.send_file(Gio.File.new_for_path(str(tmp_path)))
+    settle(pane)
+    assert pane.notice.get_text() == 'Файл не удалось прочитать. Он не отправлен.'
+    pane.send_file(Gio.File.new_for_path(str(tmp_path / 'absent')))
+    settle(pane)
+    assert pane.notice.get_text() == 'Файл не удалось прочитать. Он не отправлен.'
+    assert sum(operation == 'queue_file' for operation, _ in fixture.calls) == 1
+    exact = tmp_path / 'exact.bin'
+    exact.write_bytes(bytes(120000))
+    pane.compose.set_text('')
+    pane.send_file(Gio.File.new_for_path(str(exact)))
+    settle(pane)
+    assert [arguments['text'] for operation, arguments in fixture.calls if operation == 'queue_file'] == ['Подпись 🙂', '']
+
+
+def test_only_messages_not_seen_yet_are_reported_as_read(window, monkeypatch):
+    pane, fixture = window[0].pane, window[1]
+    address = fixture.cards[0]['address']
+    monkeypatch.setattr(pane, 'visible_peer', lambda: address)
+    fixture.unread_ids = {'02' * 32, '04' * 32}
+    fixture.calls.clear()
+    pane.last_snapshot = None
+    pane.refresh()
+    settle(pane)
+    seen = [arguments for operation, arguments in fixture.calls if operation == 'visible_read']
+    assert seen == [dict(peer=address, receipts=[dict(id='02' * 32, revision=0), dict(id='04' * 32, revision=0)])]
+    # They are read now, and the bubbles stayed as they were: the view that follows reports nothing.
+    bubbles = bubbles_of(pane)
+    fixture.calls.clear()
+    pane.last_snapshot = None
+    pane.refresh()
+    settle(pane)
+    assert not [operation for operation, _ in fixture.calls if operation == 'visible_read']
+    assert bubbles_of(pane) == bubbles
+
+
+def test_a_message_and_a_conversation_are_deleted_after_one_confirmation(window):
+    pane, fixture = window[0].pane, window[1]
+    first = bubbles_of(pane)[0]
+    first.actions['delete'].emit('clicked')
+    assert pane.screen == 'delete' and 'только с этого устройства' in pane.content.get_first_child().get_text()
+    list(children(pane.content))[2].emit('clicked')         # Cancel.
+    settle(pane)
+    assert pane.screen == 'conversation' and len(bubbles_of(pane)) == 5
+    assert not any(operation.startswith('delete') for operation, _ in fixture.calls)
+    unsent = bubbles_of(pane)[4]
+    unsent.actions['delete'].emit('clicked')
+    assert 'перестанет его отправлять' in pane.content.get_first_child().get_text()
+    list(children(pane.content))[1].emit('clicked')         # Delete.
+    settle(pane)
+    assert ('delete_message', dict(message_id='05' * 32)) in fixture.calls
+    assert [bubble.message['id'] for bubble in bubbles_of(pane)] == ['01' * 32, '02' * 32, '03' * 32, '04' * 32]
+    pane.header_menu.emit('clicked')
+    pump()
+    assert set(pane.conversation_actions) == {'rename', 'clear'}
+    pane.conversation_actions['clear'].emit('clicked')
+    assert pane.screen == 'delete'
+    list(children(pane.content))[1].emit('clicked')
+    settle(pane)
+    assert ('delete_conversation', dict(address=fixture.cards[0]['address'])) in fixture.calls
+    assert pane.screen == 'conversation' and not bubbles_of(pane) and pane.composer_box.get_visible()
+    assert [pane.dialogs.get_row_at_index(index).card['address'] for index in range(2)] == [card['address'] for card in fixture.cards]
+    assert pane.dialogs.get_row_at_index(0).preview.get_text() == 'Начните разговор'
+
+
+def test_earlier_messages_are_put_above_what_is_being_read(window):
+    pane, fixture = window[0].pane, window[1]
+    fixture.messages = [dict(fixture.messages[0], id=f'{index:064x}', text=f'Сообщение {index}', timestamp=1793008800 + index * 400)
+                        for index in range(130)]
+    pane.last_snapshot = None
+    pane.refresh()
+    settle(pane)
+    pump(.3)
+    adjustment = pane.messages_scroll.get_vadjustment()
+    assert adjustment.get_value() >= adjustment.get_upper() - adjustment.get_page_size() - 1     # Opened at the newest message.
+    adjustment.set_value(0)
+    pump(.2)
+    reading = bubbles_of(pane)[1]
+    place = reading.compute_bounds(pane.messages_scroll)[1].get_y()
+    pane.earlier()
+    settle(pane)
+    pump(.8)
+    assert len(bubbles_of(pane)) == 100 and bubbles_of(pane)[51] is reading
+    assert abs(reading.compute_bounds(pane.messages_scroll)[1].get_y() - place) <= 2
+    assert pane.keep_distance is None
+    pane.earlier()
+    settle(pane)
+    assert len(bubbles_of(pane)) == 130 and pane.depth == 2
+    assert not any(isinstance(child, Gtk.Button) for child in children(pane.content))        # Nothing earlier is left.
+    # A new message does not pull a reader of old messages down, and nothing is asked for twice.
+    pages = sum(operation == 'page' for operation, _ in fixture.calls)
+    value = adjustment.get_value()
+    pane.last_snapshot = None
+    pane.refresh()
+    settle(pane)
+    pump(.3)
+    assert adjustment.get_value() == value
+    assert sum(operation == 'page' for operation, _ in fixture.calls) == pages + 2
+    fixture.revision = 3
+    for _ in range(2):
+        pane.last_snapshot = None
+        pane.refresh()
+        settle(pane)
+    assert sum(operation == 'page' for operation, _ in fixture.calls) == pages + 4      # Asked once for revision 3, then kept.
 
 
 @pytest.mark.parametrize('status,label', [('queued', 'В очереди'), ('sending', 'Отправляется'), ('relayed', 'Принято узлом; получатель ещё не подтвердил'), ('recipient_stored', 'Сохранено получателем'), ('delivered', 'Доставлено'), ('failed', 'Не доставлено'), ('expired', 'Срок доставки истёк')])

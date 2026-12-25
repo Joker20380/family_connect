@@ -128,6 +128,12 @@ class LocalChat:
             self._require_open()
             self._core.subscribe(lambda event: listener(event['revision']))
 
+    def revision(self):
+        """The number of the last change, as ``subscribe`` and ``changes`` give it. Never waits for the
+        lock, so the owner of a main loop may call it; 0 once the account is closed."""
+        core = self._core
+        return 0 if core is None else core.revision
+
     def exclusive(self):
         """``with chat.exclusive():`` makes several calls one step: no other caller gets in between."""
         return self._lock
