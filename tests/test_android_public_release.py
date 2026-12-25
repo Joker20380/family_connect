@@ -579,6 +579,11 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/values/speed_profile.xml': 'f9a0e52de048b49efc682da085a013837910142b93ed27acc1ceaeb8520f487b',
         'clients/android/app/src/main/res/values/strings.xml': '3d4b1866dd93c320dacfb64196ba7203a178dea2b1aa62891a8ec6649eaf6e06',
     }
+    # The amber beat of the mark has the yellow of the application.
+    reviewed_logo_resources_20261225 = {
+        'clients/android/app/src/main/res/drawable/ic_brand.xml': '37a3fc2129d9f17d770878036afceb10bafd0ea0924077b3bcc9318c6622da1b',
+        'clients/android/app/src/main/res/drawable/ic_launcher_foreground.xml': 'd520e6c1651fb3f60ec84818ee435119b36c8ea8d189b7f0add4312fb4a1c851',
+    }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,
                           **reviewed_support_resources_beta124, **reviewed_mesh_second_server_resources_20261224,
@@ -586,7 +591,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                           **reviewed_rename_resources_20261224,
                           **reviewed_globe_resources_20261225,
                           **reviewed_home_resources_20261225,
-                          **reviewed_settings_resources_20261225}
+                          **reviewed_settings_resources_20261225,
+                          **reviewed_logo_resources_20261225}
     changes = {'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ChatAudio.java'}

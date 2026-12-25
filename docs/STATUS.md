@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**25 December 19:58 UTC — LOGO-YELLOW-20261225: one beat of the Tact VPN mark is `#DBB674`, the yellow of the application, instead of `#FFAF43`; SOURCE only.**
+By the word of the employee, everywhere the mark is drawn: Android, the icons and the headers of the computer applications,
+the website, the panel, the invitation page. The drawing is the same. The website is published by its own workflow after the
+merge; the installed panel, the invitation page on its server and the applications show it after their next update.
+[Record](releases/2026-12-24-rename-tact-vpn.md).
+
 **25 December 18:30 UTC — ANDROID-MESSENGER-IDLE-20261225: what the kept connection of the Android messenger sends at rest, measured on a local stand; no application code changed.**
 Step 5 of the owner's task on a faster MESH: three corrections of the messenger report. The report itself is kept
 outside the repository; its title in the text now names the core of the messenger, its section of checks carries the

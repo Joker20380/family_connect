@@ -24,6 +24,10 @@ word of the employee; the rest is SOURCE only: nothing is built or installed.
   On 25 December the employee gave an exact drawing with even gaps: a regular hexagon, `#98F5D9`, `#FFAF43`, on
   `#041812`. It is used everywhere as given; the icons for computers take the size of the mark from it too. Tests were not
   run after this replacement, by the word of the employee.
+- The yellow beat, in the evening of 25 December, by the word of the employee: one beat of the mark is `#DBB674`, the yellow
+  of the application, instead of `#FFAF43`. The drawing, the mint colour and the background are the same. Changed at once
+  on Android, in the icons for Windows, Linux and Mac, in the headers of both computer applications, on the website, in the
+  panel and on the invitation page; a comparison of the icons before and after shows a difference inside that beat only.
 
 ## Kept on purpose
 
