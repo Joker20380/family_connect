@@ -105,7 +105,11 @@ lint are left to the CI of the pull request, a phone to the owner. Corrected at 
 the jobs `android` and `golden` at one place. A new test of `NormalReadinessTest` named
 `ConnectivityOrchestrator.Heard`, and the small Gradle project `clients/android/control-tests` compiles that test
 without the orchestrator. The test now throws a plain `IOException`, no application code changed, and that project
-passes here through Gradle as CI runs it (261 tests in 34 classes).
+passes here through Gradle as CI runs it (261 tests in 34 classes). Added at 19:15 UTC: the CI of the pull request
+passed on the corrected commit `f831a30`, 25 checks passed and 12 skipped (the builds for Windows and Linux and the
+release, which this change does not concern): the Gradle builds, the unit tests and lint in the job `android`, `golden`,
+and the six emulator jobs on Android 8.1, 9, 12 and 15 with the scenarios that existed. No scenario was added for the
+new rule; a phone remains with the owner.
 [Report](releases/2026-12-25-auto-modes-at-once.ru.md).
 
 **25 December 16:10 UTC — MESH-UPLOAD-20261225: the slow way from the device with `packets`: a cause found in simulation and fixed, a measuring program that tells both directions; SOURCE only, `packets` stays switched OFF.**

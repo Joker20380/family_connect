@@ -45,14 +45,15 @@ Dependency: none; step 1, MESH-UPLOAD-20261225, is independent and has a pull re
 "the JVM tests show the time to a connection when the first mode is silent, about 12 s and more now, up to 2 s as the
 aim": MET in the development environment for the usual order AWG, TCP, MESH (7.8 s and 12.8 s before, 1.45 s now); where
 the next mode cannot be asked beforehand the model gives 2.3 s. The full build, lint and the runtime tests on emulators:
-CI of the pull request. Owner actions: a phone check of the four cases named in the report; two decisions (whether MESH
-that leads after a second and a half of silence teaches the 12-hour memory of closed networks; whether an empty
-connection to the conference service at a slow start is acceptable); if the two rarer cases must fit into two seconds as
-well, `SILENT_BESIDE_MS` from 1500 to 1200 ms after a measurement on a phone. The next steps of the same task are
-documents only: independent streams in `packetstream` (step 3) and UDP through MESH (step 4); their code waits for the
-owner's measurement of step 1. Not covered by any check yet: a real phone, three interfaces within about a second, the
-name of the service asked outside the VPN. Rollback is one revert; nothing is written to the settings of the
-application. [Report](releases/2026-12-25-auto-modes-at-once.ru.md).
+PASSED in the CI of the pull request on `f831a30`; the emulators ran the scenarios that existed, none was added for the
+new rule. Owner actions: a phone check of the four cases named in the report; two decisions (whether MESH that leads
+after a second and a half of silence teaches the 12-hour memory of closed networks; whether an empty connection to the
+conference service at a slow start is acceptable); if the two rarer cases must fit into two seconds as well,
+`SILENT_BESIDE_MS` from 1500 to 1200 ms after a measurement on a phone. The next steps of the same task are documents
+only: independent streams in `packetstream` (step 3) and UDP through MESH (step 4); their code waits for the owner's
+measurement of step 1. Not covered by any check yet: a real phone, three interfaces within about a second, the name of
+the service asked outside the VPN. Rollback is one revert; nothing is written to the settings of the application.
+[Report](releases/2026-12-25-auto-modes-at-once.ru.md).
 
 **MESH-UPLOAD-20261225 — employee-requested; the way from the device with `packets`; SOURCE only, switched OFF, step 1 of 4 of making MESH faster.**
 Dependencies met: MESH-PACKETS-20261224 and the owner's measurement of 25 December. Gate of this step: `go test ./...` in
