@@ -7,7 +7,7 @@ import android.widget.LinearLayout;
 /** How voice messages are recorded: in normal quality or in one of the sparing test modes for a weak network. */
 final class RadioSettings {
     /** The modes as the person sees them, from the best sound to the least data. */
-    private static final int[] ORDER={16,9,8,7};
+    private static final int[] ORDER={16,9,8,7,4,3};
     static android.content.SharedPreferences preferences(Context context){return context.getSharedPreferences("exit-voice",Context.MODE_PRIVATE);}
     static int mode(Context context){return VoiceCompatibility.mode(preferences(context).getInt("mode",16),Build.VERSION.SDK_INT);}
     /** The place of a mode in the list. */
@@ -19,6 +19,7 @@ final class RadioSettings {
         String[] names=context.getResources().getStringArray(R.array.voice_modes),notes=context.getResources().getStringArray(R.array.voice_modes_notes);
         Rows.Choice[] choice=new Rows.Choice[1];choice[0]=new Rows.Choice(list,index->{preferences(context).edit().putInt("mode",modes[index]).apply();choice[0].choose(index);});
         for(int index=0;index<modes.length;index++){choice[0].add(names[place(modes[index])],notes[place(modes[index])]);if(modes[index]==mode(context))choice[0].choose(index);}
-        Rows.say(list,context.getString(Build.VERSION.SDK_INT>=29?R.string.voice_note:R.string.radio_legacy_notice),12,TerminalUi.MUTED,11,13);
+        Rows.say(list,context.getString(Build.VERSION.SDK_INT>=29?R.string.voice_note:R.string.radio_legacy_notice),12,TerminalUi.MUTED,11,6);
+        Rows.say(list,context.getString(R.string.voice_light_note),12,TerminalUi.MUTED,0,13);
     }
 }

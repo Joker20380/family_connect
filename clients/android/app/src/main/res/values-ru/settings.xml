@@ -14,7 +14,7 @@
     <string name="set_apps">Через VPN: %1$s</string>
     <string-array name="set_apps_modes"><item>все приложения</item><item>только выбранные</item><item>все, кроме выбранных</item></string-array>
     <string name="set_voice">Голосовые: %1$s</string>
-    <string-array name="set_voice_modes"><item>обычное качество</item><item>3200 бит/с</item><item>2400 бит/с</item><item>1600 бит/с</item></string-array>
+    <string-array name="set_voice_modes"><item>обычное качество</item><item>3200 бит/с</item><item>2400 бит/с</item><item>1600 бит/с</item><item>1200 бит/с</item><item>700 бит/с</item></string-array>
     <string name="set_look_value">%1$s, %2$s, %3$s</string>
     <string name="set_look_language">русский</string>
     <string name="set_look_moves">с анимацией</string>
@@ -77,8 +77,8 @@
     <string name="apps_save">Сохранить</string>
     <!-- Messages and voice. -->
     <string name="voice_title">Качество голосовых</string>
-    <string-array name="voice_modes"><item>Обычное</item><item>Экономное, 3200 бит/с</item><item>Экономное, 2400 бит/с</item><item>Экономное, 1600 бит/с</item></string-array>
-    <string-array name="voice_modes_notes"><item>Чистый звук, формат Opus</item><item>Для слабой сети, формат Codec2</item><item>Меньше данных, формат Codec2</item><item>Меньше всего данных, формат Codec2</item></string-array>
+    <string-array name="voice_modes"><item>Обычное</item><item>Экономное, 3200 бит/с</item><item>Экономное, 2400 бит/с</item><item>Экономное, 1600 бит/с</item><item>Экономное, 1200 бит/с</item><item>Экономное, 700 бит/с</item></string-array>
+    <string-array name="voice_modes_notes"><item>Чистый звук, формат Opus</item><item>Для слабой сети, формат Codec2</item><item>Меньше данных, формат Codec2</item><item>Ещё меньше данных, формат Codec2</item><item>Для очень слабой сети. Воспроизводят не все версии приложения</item><item>Меньше всего данных. Воспроизводят не все версии приложения</item></string-array>
     <string name="voice_note">Экономные режимы пробные. Включайте их, только если приложение собеседника понимает Codec2.</string>
     <string name="delivery_title">Доставка</string>
     <string name="delivery_path">Путь сообщений</string>

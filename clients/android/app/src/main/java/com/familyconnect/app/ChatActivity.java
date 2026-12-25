@@ -725,13 +725,16 @@ public final class ChatActivity extends LocalizedActivity {
     private boolean startVoice(){
         if(!visible||busy||peer==null||thread==null||!screen.equals("conversation")||recordingVoice||voiceSending)return false;
         if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},81);return false;}
-        int selected=RadioSettings.mode(this);String confirmation="peer-"+peer.get("address").getAsString();
-        if(selected!=16&&!RadioSettings.preferences(this).getBoolean(confirmation,false)){
+        // A light mode is recorded only for a contact whose application plays it; anyone else gets 1600 bit/s.
+        int chosen=RadioSettings.mode(this),selected=VoiceCompatibility.record(chosen,voiceModes(peer));String confirmation="peer-"+peer.get("address").getAsString();
+        // An application that told about itself is not asked about: only an earlier one cannot say that it plays Codec2.
+        if(selected!=16&&!told(peer)&&!RadioSettings.preferences(this).getBoolean(confirmation,false)){
             new AlertDialog.Builder(this).setTitle(R.string.radio_confirm).setMessage(R.string.radio_confirm_body).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(dialog,which)->RadioSettings.preferences(this).edit().putBoolean(confirmation,true).apply()).show();return false;
         }
         clearVoice();
         try{
             audio.start(selected,()->stopVoice(false));recordingVoice=true;recordingStarted=android.os.SystemClock.elapsedRealtime();
+            if(selected!=chosen)notice.setText(R.string.voice_light_replaced);
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             thread.recordingElapsed(0);thread.recordingState(VoiceHoldButton.HOLDING);
             voiceTimer=new Runnable(){public void run(){if(!recordingVoice||thread==null)return;thread.recordingElapsed(android.os.SystemClock.elapsedRealtime()-recordingStarted);handler.postDelayed(this,200);}};handler.post(voiceTimer);
@@ -756,10 +759,10 @@ public final class ChatActivity extends LocalizedActivity {
         if(busy){if(voiceSendTimer==null){voiceSendTimer=()->{voiceSendTimer=null;sendVoiceDraft();};handler.postDelayed(voiceSendTimer,100);}return;}
         busy=true;voiceSending=true;final int expected=generation;
         final String encoded=java.util.Base64.getEncoder().encodeToString(voiceDraft),address=peer.get("address").getAsString();
-        final int selectedMode=audio.mode();
+        final int selectedMode=audio.mode();final boolean told=told(peer);
         WORKER.execute(()->{
             String error=null;
-            try{JsonObject request=args("address",address,"audio",encoded);if(selectedMode!=16){request.addProperty("mode",selectedMode);request.addProperty("confirmed",RadioSettings.preferences(this).getBoolean("peer-"+address,false));}chat.call(selectedMode==16?"queue_audio":"queue_radio",request);}
+            try{JsonObject request=args("address",address,"audio",encoded);if(selectedMode!=16){request.addProperty("mode",selectedMode);request.addProperty("confirmed",told||RadioSettings.preferences(this).getBoolean("peer-"+address,false));}chat.call(selectedMode==16?"queue_audio":"queue_radio",request);}
             catch(ChatLocalAndroid.ChatException failure){error=failure.code.equals("invalid_input")?"invalid_audio":failure.code;}
             catch(Exception failure){error="store_unavailable";}
             final String code=error;
@@ -771,6 +774,15 @@ public final class ChatActivity extends LocalizedActivity {
             });
         });
     }
+    /** The voice modes that the application of this contact plays, as the card of the store names them. */
+    private static int[] voiceModes(JsonObject card){
+        if(!card.has("audio_modes")||!card.get("audio_modes").isJsonArray())return new int[0];
+        JsonArray named=card.getAsJsonArray("audio_modes");int[] modes=new int[named.size()];
+        for(int index=0;index<modes.length;index++)modes[index]=named.get(index).getAsInt();
+        return modes;
+    }
+    /** Whether the contact's application told about itself, as only one with the new messenger does. */
+    private static boolean told(JsonObject card){return card.has("files")&&card.get("files").getAsBoolean();}
     private void playVoice(JsonObject message){
         if(busy||recordingVoice||voiceDraft!=null)return;
         String id=message.get("id").getAsString();

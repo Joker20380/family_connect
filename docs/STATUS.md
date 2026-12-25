@@ -1,5 +1,41 @@
 # Текущее состояние / Current state
 
+**25 December 13:45 UTC — ANDROID-MESSENGER-VOICE-20261225: Codec2 700C and 1200 in the Android application; SOURCE only.**
+Third step of putting the Android application on `messenger/v2`: the two lightest modes of the walkie-talkie voice. The
+application records, previews and plays Codec2 700C and 1200 (100 and 150 bytes for a second of speech; the lightest
+earlier mode gave 200) with the same Codec2 library of the pinned version 1.2.0, which always had both modes; the native
+wrapper only did not name them. The settings offer six modes (five on Android 8 and 9); the default is as before. At
+every opening of the account the application makes and reads back one frame of each light mode and tells the
+applications of the contacts which modes it plays; before, the Android application named only the three earlier radio
+modes, so the Linux application sent it no light recording. A light mode is recorded only for a contact whose
+application named it; for anyone else the recording is made at 1600 bit/s and leaves at once, and the status line of the
+conversation says so. The question "This contact supports Codec2" is no longer asked about a contact whose application
+told about itself. A list of modes that the application could not have meant is refused before a key is made, by the
+owner of the store and by the store: a key left without a store would close the account for good. No file of
+`messenger/v2` is changed. Five accepted files of the application changed (`ChatActivity`, `ChatLocalAndroid`,
+`ChatRuntime`, `RadioCodec`, `RadioSettings`); their sums are a block of their own in
+`tests/test_android_public_release.py`. Two places of the work on the new design changed and were told to it: three
+lists of mode names in `res/values*/settings.xml` and one count in `SettingsRuntimeTest`. In the development
+environment: the real codec code of the application (`RadioCodec.java` and `native/radio.c`), built for this machine
+with `libcodec2` 1.2, makes frames of 4 and 6 bytes for 40 ms in the new modes and reads them back; 716 of 717 unit
+tests pass (the one that fails needs the real VPN library, which is a stand-in here, and failed the same way before the
+change), lint reports no error and the same 97 warnings as before; the messenger suite passes on Python 3.13 (437, 1
+skipped) and the list of what the application packages on Python 3.10 (142), with 27 new tests of the bridge in both;
+the Android contracts with the subscription tests and the messenger references pass (125). **Not run here: an emulator
+or a phone.** In the first CI run of this change every check passed. On the Android 8.1 and Android 15 emulators the
+device tests passed (55 tests of the screens on each, none failed; 5 and 4 skipped by their own conditions, as before
+the change): the library built for Android encodes a second of a tone in the five radio modes into exactly 100, 150,
+200, 300 and 400 bytes, reads it back and Android plays it; the application names all six modes; the settings offer six
+modes (five on Android 8.1) and their page is readable on every screen size and font size in both languages. The
+acceptance application, started by hand, passed all seven tests on the Android 15 emulator, the seventh of them the list
+of modes through the real bridge of Java and Python. Not checked anywhere: a real microphone and speaker, how
+intelligible 700C and 1200 are, an exchange of light recordings between installed Android and Linux applications. A
+limit of the core, written down as a candidate step of its own: it does not tell the contacts again when the list of
+modes of an application changes after an update; no released application runs the second core, so today it changes
+nothing. A Meshtastic radio in the Android application: the employee who requested the work decided on 25 December not
+to connect one for now; the radio stays in the core and in the Linux application, and Android comes back to it after the
+radio is checked with a real device. [Report](releases/2026-12-25-android-messenger-voice.ru.md).
+
 **25 December 13:15 UTC — OWNER-SUCCESSOR-20261225: INSTALLED; new deadline 26 December 13:09:59 UTC.**
 Finite successor `recovery-20261225-131118-f7caa6e1`; configuration, AWG, TCP and MESH PASS on both NLs, AWG and TCP not
 interrupted. Postponed by an hour because the NL1 gateway had ended by itself at 11:02 UTC and restarted (cause open).

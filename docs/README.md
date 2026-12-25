@@ -1783,8 +1783,9 @@ installed/deployed versions; dated reports preserve what was checked at that tim
   [the Linux messenger screen](releases/2026-12-25-linux-messenger-screen.ru.md),
   [its light voice modes](releases/2026-12-25-linux-messenger-voice.ru.md),
   [a Meshtastic radio in the Linux application](releases/2026-12-25-linux-messenger-radio.ru.md),
-  [the chat store and mailbox of the Android application](releases/2026-12-25-android-messenger-core.ru.md) and
-  [its messenger screen](releases/2026-12-25-android-messenger-screen.ru.md).
+  [the chat store and mailbox of the Android application](releases/2026-12-25-android-messenger-core.ru.md),
+  [its messenger screen](releases/2026-12-25-android-messenger-screen.ru.md) and
+  [its light voice modes](releases/2026-12-25-android-messenger-voice.ru.md).
 - [Android runtime acceptance](testing/android-stage5-live.ru.md).
 - Lab testing: [English](testing.en.md) / [Русский](testing.ru.md).
 

@@ -48,7 +48,8 @@ final class ChatRuntime {
     }
     static ChatLocalAndroid open(Context context,boolean create)throws Exception{
         if(owner==null){
-            ChatLocalAndroid opened=ChatLocalAndroid.open(context,create);
+            // The contacts' applications are told which voice modes this one plays, the light ones among them.
+            ChatLocalAndroid opened=ChatLocalAndroid.open(context,create,VoiceCompatibility.played());
             Context app=context.getApplicationContext();
             // A store that cannot tell about its changes is still the account: the screen then looks by itself.
             try{opened.watch(new ChatStoreListener(()->storeChanged(app)));}catch(Exception|LinkageError unavailable){}

@@ -38,8 +38,9 @@ public class AndroidCompatibilityRuntimeTest {
     @Test public void nativeRadioRoundTripAndPlayback()throws Exception{
         short[] samples=new short[8000];
         for(int index=0;index<samples.length;index++)samples[index]=(short)(4000*Math.sin(index*2*Math.PI*440/8000));
-        for(int mode:new int[]{7,8,9}){
-            byte[] encoded=RadioCodec.encode(samples,mode);assertTrue(encoded.length>0&&encoded.length<=ChatAudio.MAX_BYTES);
+        // One second in every radio mode: 700C and 1200 bit/s, then the three that every application plays.
+        for(int[] rate:new int[][]{{3,100},{4,150},{7,200},{8,300},{9,400}}){
+            int mode=rate[0];byte[] encoded=RadioCodec.encode(samples,mode);assertEquals("mode "+mode,rate[1],encoded.length);assertTrue(encoded.length<=ChatAudio.MAX_BYTES);
             short[] decoded=RadioCodec.decode(encoded,mode);assertTrue(decoded.length>=samples.length&&decoded.length<samples.length+320);
             File file=File.createTempFile("compatibility-voice-",".wav",context().getCacheDir());
             MediaPlayer player=new MediaPlayer();CountDownLatch finished=new CountDownLatch(1);AtomicBoolean failed=new AtomicBoolean();
@@ -51,6 +52,12 @@ public class AndroidCompatibilityRuntimeTest {
             }finally{player.release();file.delete();Arrays.fill(decoded,(short)0);Arrays.fill(encoded,(byte)0);}
         }
         Arrays.fill(samples,(short)0);
+    }
+    @Test public void theApplicationTellsThatItPlaysTheLightModes(){
+        // What the contacts' applications are told: the native library of this build really makes 700C and 1200.
+        assertArrayEquals(new int[]{16,7,8,9,3,4},VoiceCompatibility.played());
+        for(int unknown:new int[]{0,1,2,5,6,10,16})try{RadioCodec.encode(new short[320],unknown);fail("mode "+unknown);}catch(IllegalArgumentException refused){assertEquals("unsupported_codec",refused.getMessage());}
+        try{RadioCodec.decode(new byte[5],3);fail();}catch(IllegalArgumentException refused){assertEquals("invalid_audio_frames",refused.getMessage());}
     }
     @Test public void radioRecordingCanFinishWithoutOpusEncoder()throws Exception{
         shell("pm grant "+context().getPackageName()+" android.permission.RECORD_AUDIO");
@@ -79,7 +86,7 @@ public class AndroidCompatibilityRuntimeTest {
                 if(!android.widget.RadioButton.class.getName().contentEquals(row.getClassName()))continue;
                 assertTrue(row.isClickable());offered++;if(row.isChecked())chosen++;
             }
-            assertEquals(Build.VERSION.SDK_INT<29?3:4,offered);assertEquals(1,chosen);
+            assertEquals(Build.VERSION.SDK_INT<29?5:6,offered);assertEquals(1,chosen);
         });
         SystemClock.sleep(300);
         instrumentation.runOnMainSync(()->{

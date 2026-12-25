@@ -452,6 +452,15 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'ChatRuntime.java': 'e4a515299ea71eb392d6e63cac7076e551efa3a02df72125bfc2514b47ed8389',
         'ChatThreadView.java': 'c1585d5786c92ebbaedf0781daa9a4a94413019032ef6de7117cf78c25f60d86',
     }
+    # Voice modes Codec2 700C and 1200 in the Android application: the application names what its codec makes,
+    # records a light mode only for a contact whose application plays it and offers both in the settings; source only.
+    reviewed_messenger_voice_source_only_20261225 = {
+        'ChatActivity.java': '1e0db2c8dc482bf703f531af091af7483181f966bc8d3667a34a3b03c6b8c941',
+        'ChatLocalAndroid.java': 'ab15617258144f594603382c310da0056fb2edf0f3bd196add72071b02de70c2',
+        'ChatRuntime.java': '5dacc9b61818c22b21495defaf93e174be5fb7dc6a1e135a574554956b7c7aaf',
+        'RadioCodec.java': 'b59bcd54ddaed13e179aed8d4ce196d4615e8c4fdf7743ac4ea4cbcc9975778d',
+        'RadioSettings.java': '9d58b611acfd459ba5e93771a6dc32bfbe73c6001c1403776c8d3828ccbe2422',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
@@ -494,7 +503,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_globe_source_only_20261225,
                          **reviewed_home_source_only_20261225,
                          **reviewed_settings_source_only_20261225,
-                         **reviewed_messenger_screen_source_only_20261225}
+                         **reviewed_messenger_screen_source_only_20261225,
+                         **reviewed_messenger_voice_source_only_20261225}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',

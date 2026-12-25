@@ -22,4 +22,7 @@
     <string name="chat_clear_conversation_confirm">Все сообщения этого разговора будут удалены только на этом устройстве. Контакт останется.</string>
     <string name="chat_size_bytes">%1$d Б</string>
     <string name="chat_size_kilobytes">%1$s КБ</string>
+    <!-- The two lightest voice modes: what the conversation says when another is recorded, and the note of the settings. -->
+    <string name="voice_light_replaced">Запись в 1600 бит/с: приложение собеседника не воспроизводит выбранный режим.</string>
+    <string name="voice_light_note">Режимы 1200 и 700 бит/с воспроизводят не все версии приложения. Если приложение собеседника их не воспроизводит, запись для него делается в 1600 бит/с.</string>
 </resources>
