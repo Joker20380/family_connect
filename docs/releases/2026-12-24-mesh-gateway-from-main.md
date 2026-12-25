@@ -66,7 +66,7 @@ New node configuration of NL1: SHA256 `711f78f48f9162635bf2a929be83d2d2426fa812d
 cut once by the installation, as a scheduled renewal does.
 
 **Separate, not caused by this work:** at 16:38:31 UTC paid-watch hit its 12 s watchdog on both NLs in the same second, an hour
-before the installation. The [self-recovery](2026-12-24-transport-self-recovery.md) brought AWG and TCP back within 24 s on NL1
+before the installation. The [self-recovery](2026-12-24-owner-successor-3.md) brought AWG and TCP back within 24 s on NL1
 and 38 s on NL2; MESH kept running. The cause, probably shared storage of the hosting provider, is still open.
 
 ## Not checked
