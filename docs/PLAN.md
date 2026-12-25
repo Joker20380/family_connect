@@ -35,12 +35,30 @@ revert; saved settings are not changed. [Report](releases/2026-12-25-android-glo
 **UPDATE-CATALOG-RENEWAL-20261225 — owner-approved; DONE.** Next renewal of `updates/pilot.json` before 25 March 2027 with
 sequence 11 or higher. [Record](releases/2026-12-25-linux-update-catalog.ru.md).
 
+**ANDROID-MESSENGER-CORE2-20261225 — employee-requested; the chat store and the mailbox of the Android application on the second core; SOURCE only, step 1 of 3.**
+Dependency: LINUX-MESSENGER-RADIO-20261225. Gate of this step: the messenger suite with the support tests (418), the
+tests of what the application packages on Python 3.10 (108), the subscription tests (72) and the `Linux voice and
+encrypted messaging` list (185): MET in the development environment, after three faults of an exchange that the first
+CI run found in the mailbox of the core were closed; the APK build with `verify-apk.py`, the application tests on emulators and
+the upgrade check: CI of the pull request; the acceptance app on an emulator (`messenger.yml`, by hand), which holds the
+test of the move with the real key store: MET in CI on Android 15, see the report. A repair of the mail node (it could
+leave clients without an answer for 45 seconds after a start, or after a client that hung up before the node got to
+its request) is in the source; deploying it is the owner's step. Two repairs of the mailbox and of delivery in the core,
+found by the same search, are in this change for both applications. No
+Java and no resource of the application is touched, so the work on the new design goes on in parallel. Next, not started: step 2, the messenger screen without polling, files and
+deleting, from `main` after the second step of the new design; step 3, voice modes 700C and 1200. A Meshtastic radio on
+Android needs a decision of its own (USB or Bluetooth) and is not planned as a step yet. Not covered by any check yet:
+an installed build updated over an earlier one, a phone, a mobile network, battery use. Limits kept: the screens poll as
+before; a file from a contact is shown by its name and cannot be opened; the first store stays beside the new one.
+Owner decisions as in MESSENGER-CORE2-20261224. Rollback is one revert; the application then shows the conversation as
+it was at the move. [Report](releases/2026-12-25-android-messenger-core.ru.md).
+
 **LINUX-MESSENGER-RADIO-20261225 — employee-requested; a Meshtastic radio by USB and network in the Linux application; SOURCE only, step 4 of 4.**
 Dependency: LINUX-MESSENGER-VOICE-20261225. Gate of this step: the messenger suite (406), the `Linux voice and encrypted
 messaging` list with the real codec (175), `clients/desktop/tests`, `test_messenger_ux.py` with a real window and the
 real-window checks at scales 1, 1.25, 1.5 and 2: MET in the development environment; the tests with the native worker and
 the packaged candidate on Ubuntu 26.04: CI of the pull request. With this step the Linux application is on the second
-core. Next, a step of its own and not started: the Android application on the second core. Not covered by any check yet:
+core. Next, a step of its own: the Android application on the second core (ANDROID-MESSENGER-CORE2-20261225). Not covered by any check yet:
 a real Meshtastic device and air, the rights to a port on a real system, an installed application. Limits kept: no
 Bluetooth; the first channel of the device; one device for an account; about 2.2 KB for a message by radio; no button to
 send by radio while the server works. Owner decisions as in MESSENGER-CORE2-20261224, plus the 30-second channel of the

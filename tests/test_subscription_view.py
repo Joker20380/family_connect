@@ -4,7 +4,6 @@ import importlib
 import json
 from pathlib import Path
 import sqlite3
-import threading
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -199,21 +198,29 @@ def test_trial_snapshot_is_not_payment(backend, store):
     assert trial['snapshot']['effective_state'] == 'trial' and trial['notice'] is None
 
 
-def test_android_rpc_reads_real_store_but_cannot_import_payment(backend, store, monkeypatch):
-    from messenger.local import LocalChat
+def test_android_rpc_reads_real_store_but_cannot_import_payment(backend, tmp_path, monkeypatch):
+    from messenger.subscription_view import accept as accepted, view
+    from messenger.v2.local import LocalChat
+    monkeypatch.setattr('time.time', lambda: NOW)
     monkeypatch.syspath_prepend(str(ROOT / 'clients/android/app/src/main/python'))
     bridge = importlib.import_module('fc_chat_store')
-    local = LocalChat.__new__(LocalChat)
-    local._lock, local._store, local._chat, local._closing = threading.RLock(), store, object(), False
     session = bridge.Session.__new__(bridge.Session)
-    session.local = local
-    status, event = evidence(backend)
-    expected = accept(store, status, event)
-    assert json.loads(session.invoke('subscription_status', json.dumps(dict(device=DEVICE)))) == dict(ok=True, value=expected)
-    for operation in ('accept_confirmed_subscription', 'payment_return', 'subscription_refresh'):
-        assert json.loads(session.invoke(operation, '{}')) == dict(ok=False, error='invalid_input')
-    assert json.loads(session.invoke('subscription_status', json.dumps(dict(device='wrong')))) == dict(ok=False, error='invalid_input')
-    assert store.subscription_status(DEVICE) == expected
+    session.local = local = LocalChat(tmp_path / 'chat', bytes(range(32)), create=True)
+    try:
+        status, event = evidence(backend)
+        record = accepted(None, status, device=DEVICE, confirmed_at=NOW, event=event)
+        with local.exclusive():
+            local._store.put('subscription-view', record)
+        expected = view(record, DEVICE, NOW)
+        assert expected['snapshot']['effective_state'] == 'active' and expected['notice']['subscription_event'] == 'activated'
+        assert json.loads(session.invoke('subscription_status', json.dumps(dict(device=DEVICE)))) == dict(ok=True, value=expected)
+        for operation in ('accept_confirmed_subscription', 'accept_subscription_response', 'accept_subscription',
+                          'payment_return', 'subscription_refresh'):
+            assert json.loads(session.invoke(operation, '{}')) == dict(ok=False, error='invalid_input')
+        assert json.loads(session.invoke('subscription_status', json.dumps(dict(device='wrong')))) == dict(ok=False, error='invalid_input')
+        assert local.subscription_status(DEVICE) == expected
+    finally:
+        local.close()
 
 
 def test_long_delayed_payment_has_no_fresh_notification(backend, store, monkeypatch):
@@ -233,7 +240,7 @@ def test_public_feed_cannot_supply_subscription_events():
 def test_android_ui_rpc_is_read_only_and_sources_are_packaged():
     source = ROOT / 'clients/android/app/src/main/python/fc_chat_store.py'
     signatures = next(ast.literal_eval(node.value) for node in ast.walk(ast.parse(source.read_text()))
-                      if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == 'signatures' for target in node.targets))
+                      if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == 'SIGNATURES' for target in node.targets))
     assert signatures['subscription_status'] == ('device',)
     assert 'accept_confirmed_subscription' not in signatures
     assert 'subscription_view.py' in (ROOT / 'clients/android/chat-python.gradle').read_text()

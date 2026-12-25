@@ -31,6 +31,11 @@ Friends допуск расположен отдельно: `control/friends/cha
 `ChatNetworkAndroid`, `ChatRuntime` связывают ключи/локальное состояние с Python.
 Bridge-файлы: `fc_chat_store.py`, `fc_chat_transport.py`, `fc_rns_transport.py` в
 `clients/android/app/src/main/python/`. Не переносить тяжёлую сеть в UI thread.
+С ANDROID-MESSENGER-CORE2-20261225 первые два работают на втором ядре `messenger/v2`: учётная запись первого ядра
+переносится при первом открытии, почтовое соединение остаётся между обменами и уступает сеанс управляющему каналу.
+Состав Python в приложении задаёт `clients/android/chat-python.gradle`; LXMF и первое ядро несёт только приёмочное
+приложение `clients/android/chat-runtime`. Экраны Java пока спрашивают по-прежнему.
+[Отчёт](../releases/2026-12-25-android-messenger-core.ru.md).
 
 Тесты: `messenger/tests`, Android `Chat*Test`, instrumented UI/voice/notification tests.
 Пилот подтверждал текст/правки/голос и уведомления с выключенным экраном. Долгий Doze,

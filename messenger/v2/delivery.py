@@ -241,6 +241,10 @@ class Delivery:
                             self._pending = True
                         # Later it keeps looking by itself, slowly, so that it recovers without being told.
                         self._poll_at = now + max(delay, self.idle_poll)
+                    elif error == 'exchange_failed':
+                        # An error that nobody foresaw, so nobody knows that it lasts: no quick retries, and the
+                        # same slow look by itself. Without it one such error ended delivery until the owner asked.
+                        self._poll_at = now + max(delay, self.idle_poll)
                     else:
                         self._poll_at = math.inf    # Access or protocol trouble: the owner has to act.
                 self._condition.notify_all()

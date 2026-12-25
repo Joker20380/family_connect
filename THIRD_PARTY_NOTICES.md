@@ -22,7 +22,7 @@ license and is not MIT: it includes use restrictions. See the
 
 | Component | License / provenance | Existing notice or packaging record |
 | --- | --- | --- |
-| LXMF 1.1.1, Mark Qvist | Reticulum License | [LXMF.txt](clients/android/app/src/main/assets/control-licenses/LXMF.txt), Android `chat-python.gradle` |
+| LXMF 1.1.1, Mark Qvist | Reticulum License | [LXMF.txt](clients/android/app/src/main/assets/control-licenses/LXMF.txt); the Linux package (`scripts/package_linux.py`) and the Android acceptance app (`chat-python.gradle`, `chatFirstCore`). The Android application does not install the library since ANDROID-MESSENGER-CORE2-20261225 and keeps the notice. |
 | Chaquopy, Chaquo Ltd and contributors | MIT; runtime dependencies retain separate terms | [Chaquopy.txt](clients/android/app/src/main/assets/control-licenses/Chaquopy.txt) |
 | pyserial 3.5, Chris Liechti | BSD-3-Clause | [PySerial.txt](clients/android/app/src/main/assets/control-licenses/PySerial.txt) |
 | Bouncy Castle: Android 1.85.2 / Windows 2.7.0 | MIT, respective Bouncy Castle copyright holders | [Android text](clients/android/app/src/main/assets/control-licenses/BouncyCastle.txt), [Windows record](clients/windows/THIRD-PARTY.md) |

@@ -15,7 +15,6 @@ attempt tokens.
 """
 import base64
 import hashlib
-import os
 from pathlib import Path
 import threading
 import time
@@ -23,7 +22,7 @@ import time
 from . import lform, migrate, model, ogg
 from .core import Core, CoreError, LEGACY_MODES
 from .errors import LocalError
-from .store import DATABASE, Store
+from .store import DATABASE, Store, discard_unsettled
 
 _CONTROL = '\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069'
 # Names of the core's own records: an application's setting never takes one of them.
@@ -90,6 +89,9 @@ class LocalChat:
             else:
                 if not second.exists() and not first.exists():
                     raise ValueError('Chat store unavailable')
+                if first.exists() and second.exists():
+                    # An opening that stopped half-way left a store without the account: the move starts again.
+                    discard_unsettled(root)
                 made = not second.exists()
                 self._store = Store(root, key, create=made, cipher=cipher)
                 if self._store.get('identity') is None:
@@ -100,11 +102,7 @@ class LocalChat:
             self.close()
             if made:
                 # The move did not happen: leave no empty store that a later opening could mistake for the account.
-                for suffix in ('', '-wal', '-shm'):
-                    try:
-                        os.unlink(str(second) + suffix)
-                    except OSError:
-                        pass
+                discard_unsettled(root)
             raise LocalError('store_unavailable') from None
 
     def _require_open(self):

@@ -223,6 +223,50 @@ def test_radio_and_carrier_are_attached_through_the_door(pair):
     alice.close()
 
 
+@pytest.mark.parametrize('failure,again', [(RuntimeError('nobody foresaw this'), True), ('access_denied', False)])
+def test_after_an_error_nobody_foresaw_delivery_looks_again_by_itself(pair, failure, again):
+    from messenger.v2.mailbox import ExchangeResult, MailboxError
+    alice = pair[0]
+
+    class Carrier:
+        on_hint = on_drop = None
+        connected = watching = False
+        route = None
+
+        def __init__(self):
+            self.calls = 0
+
+        def exchange(self, **options):
+            self.calls += 1
+            if self.calls == 1:
+                raise failure if isinstance(failure, Exception) else MailboxError(failure)
+            return ExchangeResult(0, 0, 0, 0, 0, False, False, False, 'ROUTE')
+
+        def release(self, timeout=5):
+            return True
+
+        close = reset = release
+    carrier = Carrier()
+    alice.attach_carrier(lambda core: carrier, retry=.05, idle_poll=.1)
+    try:
+        assert alice.delivery_update(online=True, foreground=True) is True
+        deadline = time.monotonic() + 5
+        while alice.delivery_state()['error'] is None and time.monotonic() < deadline:
+            time.sleep(.01)
+        assert alice.delivery_state()['error'] == ('exchange_failed' if again else failure)
+        # Nobody asks from here on. What the node refused waits for the owner; the unforeseen is tried again.
+        deadline = time.monotonic() + (5 if again else .6)
+        while carrier.calls < 2 and time.monotonic() < deadline:
+            time.sleep(.01)
+        state = alice.delivery_state()
+        if again:
+            assert carrier.calls >= 2 and state['error'] is None and state['result']['route'] == 'ROUTE'
+        else:
+            assert carrier.calls == 1 and state['error'] == failure and not state['pending']
+    finally:
+        alice.detach_carrier()
+
+
 def test_signed_notices_of_a_pinned_publisher_and_the_support_sender(tmp_path):
     from messenger.chat import Chat
     from messenger.store import Store as FirstStore
@@ -495,6 +539,98 @@ def test_move_keeps_an_account_without_flags_read_and_the_support_conversation(t
         assert moved._core.server_pending() == [reply]
     finally:
         moved.close()
+
+
+@pytest.mark.parametrize('stopped', ['file', 'tables', 'meta', 'cleanup', 'log'])
+def test_a_move_that_was_cut_short_starts_again_at_the_next_opening(tmp_path, stopped):
+    """An application is stopped at any moment. Whatever the first opening after an update left
+    behind, the next one finds the account of the first core and moves it."""
+    import sqlite3
+    from messenger.v2.store import DATABASE, Store, discard_unsettled
+    key = os.urandom(32)
+    root = tmp_path / 'account'
+    local, chat = first_account(root, key)
+    card = contact_card(RNS.Identity().get_public_key().hex())
+    local.trust_contact(card['public'], card['fingerprint'])
+    sent = local.queue(card['address'], 'До обновления')
+    profile = local.profile()
+    local.close()
+    second = root / DATABASE
+    if stopped == 'file':                   # The file was made and nothing else.
+        os.close(os.open(second, os.O_CREAT | os.O_RDWR, 0o600))
+    elif stopped == 'tables':               # Some of the tables, and no record at all.
+        os.close(os.open(second, os.O_CREAT | os.O_RDWR, 0o600))
+        db = sqlite3.connect(second)
+        db.execute('PRAGMA journal_mode=WAL')
+        db.execute('CREATE TABLE contacts (conv BLOB PRIMARY KEY, sealed BLOB NOT NULL)')
+        db.commit()
+        db.close()
+    elif stopped == 'meta':                 # A complete empty store: the move itself did not commit.
+        Store(root, key, create=True).close()
+    elif stopped == 'cleanup':              # The move failed and the process stopped before it cleared up.
+        Store(root, os.urandom(32), create=True).close()
+    else:                                   # The clearing up itself stopped: the database is gone, its log is not.
+        other = tmp_path / 'other'
+        stray = Store(other, os.urandom(32), create=True)
+        stray.put('identity', 'of another account')
+        (root / (DATABASE + '-wal')).write_bytes((other / (DATABASE + '-wal')).read_bytes())
+        os.chmod(root / (DATABASE + '-wal'), 0o600)
+        stray.close()
+    assert second.exists() or stopped == 'log'
+    moved = LocalChat(root, key, create=False)
+    try:
+        assert moved.migrated == dict(contacts=1, messages=1, voice=0, pending=1, skipped=0)
+        assert moved.profile() == profile
+        assert [item['id'] for item in moved.history(card['address'])['messages']] == [sent]
+        after = moved.queue(card['address'], 'После обновления')
+    finally:
+        moved.close()
+    # What was moved is an account now, and nothing removes it: neither this check nor another opening.
+    assert discard_unsettled(root) is False
+    again = LocalChat(root, key, create=False)
+    try:
+        assert again.migrated is None
+        assert [item['id'] for item in again.history(card['address'])['messages']] == [sent, after]
+    finally:
+        again.close()
+
+
+def test_only_a_store_without_an_account_is_ever_removed(tmp_path):
+    from messenger.v2.store import DATABASE, Store, discard_unsettled
+    key = os.urandom(32)
+    # No store at all, and a directory that is not there.
+    assert discard_unsettled(tmp_path / 'nothing') is False
+    root = tmp_path / 'account'
+    local, _ = first_account(root, key)
+    local.close()
+    assert discard_unsettled(root) is False and not (root / DATABASE).exists()
+    # A store that another owner has open is that owner's to finish.
+    held = Store(root, key, create=True)
+    try:
+        assert discard_unsettled(root) is False and (root / DATABASE).exists()
+        # The opening that finds it busy fails without touching it, and leaves the account of the first core.
+        with pytest.raises(LocalError, match='store_unavailable'):
+            LocalChat(root, key, create=False)
+        assert (root / DATABASE).exists()
+    finally:
+        held.close()
+    # Bytes that are not a store are not known to be empty: they stay, and the opening refuses them as before.
+    assert discard_unsettled(root) is True
+    (root / DATABASE).write_bytes(b'not a database' * 400)
+    os.chmod(root / DATABASE, 0o600)
+    assert discard_unsettled(root) is False
+    with pytest.raises(LocalError, match='store_unavailable'):
+        LocalChat(root, key, create=False)
+    assert (root / DATABASE).read_bytes() == b'not a database' * 400
+    # An enrollment that was cut short has no account of the first core behind it: it is not made again silently.
+    fresh = tmp_path / 'fresh'
+    Store(fresh, key, create=True).close()
+    with pytest.raises(LocalError, match='store_unavailable'):
+        LocalChat(fresh, key, create=False)
+    assert (fresh / DATABASE).exists()
+    with pytest.raises(LocalError, match='store_unavailable'):
+        LocalChat(fresh, key, create=True)
+    assert (fresh / DATABASE).exists()
 
 
 def test_benchmark_against_the_first_core_runs(capsys):

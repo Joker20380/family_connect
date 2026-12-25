@@ -13,9 +13,10 @@ import pytest
 from control.friends.access import Access
 from control.friends import paid_beta, support_ids
 from device_identity.device import DeviceIdentity
-from messenger.local import LocalChat, LocalError
-from messenger.store import Store
 from messenger.subscription_view import decode_response
+from messenger.v2.errors import LocalError
+from messenger.v2.local import LocalChat
+from messenger.v2.store import DATABASE
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,17 +100,21 @@ def protected(runtime):
 def client(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / 'clients/android/app/src/main/python'))
     bridge = importlib.import_module('fc_chat_store')
-    store = Store(tmp_path / 'chat', bytes(range(32)), create=True)
-    local = LocalChat.__new__(LocalChat)
-    local._lock, local._store, local._chat, local._closing = threading.RLock(), store, object(), False
+    # The Android owner of the chat account, on the core that the application runs.
     session = bridge.Session.__new__(bridge.Session)
-    session.local = local
-    yield session, store
-    store.close()
+    session.local = LocalChat(tmp_path / 'chat', bytes(range(32)), create=True)
+    yield session
+    session.local.close()
+
+
+def restart(client, tmp_path):
+    client.local.close()
+    client.local = LocalChat(tmp_path / 'chat', bytes(range(32)), create=False)
+    return client.local
 
 
 def ingest(client, runtime, raw):
-    return json.loads(client[0].accept_subscription(raw.decode('utf-8'), runtime.devices[0].reference))
+    return json.loads(client.accept_subscription(raw.decode('utf-8'), runtime.devices[0].reference))
 
 
 def test_real_http_decoder_encrypted_store_event_path(runtime, client):
@@ -224,26 +229,22 @@ def test_reads_preserve_existing_admission_grants_and_certificates(runtime):
 def test_closed_owner_cannot_accept_late_response(runtime, client):
     payment(runtime)
     raw = read(runtime)[1]
-    client[0].local._closing = True
+    client.local._closing = True
     with pytest.raises(LocalError, match='closing'): ingest(client, runtime, raw)
-    assert client[1].subscription_status(runtime.devices[0].reference)['snapshot'] is None
+    client.local._closing = False
+    assert client.local.subscription_status(runtime.devices[0].reference)['snapshot'] is None
 
 
 def test_non_cohort_survives_restart_without_freshness_and_cannot_erase_cohort(runtime, client, tmp_path):
     outside = read(runtime)[1]
     ingest(client, runtime, outside)
-    client[1].close()
-    reopened = Store(tmp_path / 'chat', bytes(range(32)), create=False)
-    try:
-        client[0].local._store = reopened
-        saved = reopened.subscription_status(runtime.devices[0].reference)
-        assert saved['cohort'] is False and saved['notice'] is None and 'refresh_status' not in saved
-        payment(runtime)
-        ingest(client, runtime, read(runtime)[1])
-        with pytest.raises(ValueError): ingest(client, runtime, outside)
-        assert reopened.subscription_status(runtime.devices[0].reference)['snapshot']['version'] == 1
-    finally:
-        reopened.close()
+    reopened = restart(client, tmp_path)
+    saved = reopened.subscription_status(runtime.devices[0].reference)
+    assert saved['cohort'] is False and saved['notice'] is None and 'refresh_status' not in saved
+    payment(runtime)
+    ingest(client, runtime, read(runtime)[1])
+    with pytest.raises(ValueError): ingest(client, runtime, outside)
+    assert reopened.subscription_status(runtime.devices[0].reference)['snapshot']['version'] == 1
 
 
 def test_grace_naturally_expires_without_new_revision_or_event(runtime, client):
@@ -301,7 +302,7 @@ def test_expiry_duplicate_late_revision_conflict_and_restart(runtime, client, tm
     payment(runtime)
     first = read(runtime)[1]
     view = ingest(client, runtime, first)['view']
-    client[1].service_mark([view['notice']['id']], 'notified')
+    client.local.mark_events([view['notice']['id']], 'notified')
     assert ingest(client, runtime, read(runtime)[1])['view']['notice']['notified']
     runtime.now[0] += 3600
     expired = read(runtime)[1]
@@ -316,16 +317,13 @@ def test_expiry_duplicate_late_revision_conflict_and_restart(runtime, client, tm
     conflict['subscription']['paid_until'] += 100
     conflict['subscription']['entitlement_until'] += 100
     with pytest.raises(ValueError): ingest(client, runtime, json.dumps(conflict).encode())
-    client[1].service_mark([current['notice']['id']], 'read')
-    client[1].close()
-    reopened = Store(tmp_path / 'chat', bytes(range(32)), create=False)
-    try:
-        saved = reopened.subscription_status(runtime.devices[0].reference)
-        assert saved['notice']['read'] and saved['notice']['notified']
-        assert saved['snapshot']['version'] == 2
-        assert b'synthetic-renewal-2' not in (tmp_path / 'chat/history.sqlite').read_bytes()
-    finally:
-        reopened.close()
+    client.local.mark_events([current['notice']['id']], 'read')
+    saved = restart(client, tmp_path).subscription_status(runtime.devices[0].reference)
+    assert saved['notice']['read'] and saved['notice']['notified']
+    assert saved['snapshot']['version'] == 2
+    client.local.close()
+    stored = b''.join(path.read_bytes() for path in sorted((tmp_path / 'chat').iterdir()) if path.name.startswith(DATABASE))
+    assert stored and b'synthetic-renewal-2' not in stored
 
 
 @pytest.mark.parametrize('mutation', ['schema', 'recipient', 'extra-private', 'boolean-time', 'float-time', 'mismatched-event', 'not-applied', 'fake-effective'])
@@ -343,7 +341,7 @@ def test_strict_wire_validation_before_store(runtime, client, mutation):
     if mutation == 'not-applied': bad['event']['result'] = 'PENDING'
     if mutation == 'fake-effective': bad['subscription']['effective_state'] = 'expired'
     with pytest.raises(ValueError): ingest(client, runtime, json.dumps(bad).encode())
-    assert client[1].subscription_status(runtime.devices[0].reference) == original
+    assert client.local.subscription_status(runtime.devices[0].reference) == original
 
 
 @pytest.mark.parametrize('raw', [b'{"schema":1,"schema":1}', b'\xff', b' ' * 16385, b'null', b'[]'])
@@ -362,7 +360,7 @@ def test_temporary_failure_keeps_cache_and_no_success_from_http200_alone(runtime
     assert post(runtime.server, PATH, ownership)[0] == 403
     with pytest.raises(ValueError): ingest(client, runtime, raw)
     with pytest.raises(ValueError): ingest(client, runtime, b'{"status":"success"}')
-    assert client[1].subscription_status(runtime.devices[0].reference) == original
+    assert client.local.subscription_status(runtime.devices[0].reference) == original
 
 
 def test_registration_status_exact_response_is_unchanged(runtime):

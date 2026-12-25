@@ -3,7 +3,9 @@ package com.familyconnect.app;
 import android.content.Context;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -25,7 +27,7 @@ public class ChatLocalRuntimeTest {
     static void reset() throws Exception {
         KeyStore keys = KeyStore.getInstance("AndroidKeyStore"); keys.load(null);
         keys.deleteEntry("family-connect-chat-store-v1");
-        for (String name : new String[]{"chat-store", "chat-store-key.enc", "chat-store-key.enc.bak", "chat-store-key.enc.new", "chat-receipt.json"})
+        for (String name : new String[]{"chat-store", "chat-other", "chat-store-key.enc", "chat-store-key.enc.bak", "chat-store-key.enc.new", "chat-receipt.json"})
             remove(new File(root(), name));
     }
     private static void remove(File path) throws Exception {
@@ -79,7 +81,6 @@ public class ChatLocalRuntimeTest {
         try (ChatLocalAndroid chat = ChatLocalAndroid.open(context(), true)) {
             var python = PythonRuntimeAndroid.get(context());
             assertEquals("1.5.1", python.getModule("RNS").get("__version__").toString());
-            assertEquals("1.1.1", python.getModule("LXMF").get("__version__").toString());
             assertEquals("internal", python.getModule("RNS.Cryptography.Provider").callAttr("backend").toString());
             profile = chat.call("profile", args()).getAsJsonObject();
             peer = peer(chat); trust(chat, peer);
@@ -96,13 +97,61 @@ public class ChatLocalRuntimeTest {
             assertEquals("queued", message.get("status").getAsString());
             assertFalse(message.has("packed")); assertFalse(message.has("attempt"));
         }
-        byte[] database = Files.readAllBytes(new File(root(), "chat-store/history.sqlite").toPath());
+        byte[] database = Files.readAllBytes(new File(root(), "chat-store/history2.sqlite").toPath());
         assertFalse(new String(database, StandardCharsets.UTF_8).contains("История"));
         File envelope = new File(root(), "chat-store-key.enc");
         byte[] raw = Files.readAllBytes(envelope.toPath()); raw[raw.length - 1] ^= 1;
         Files.write(envelope.toPath(), raw);
         refused(false); refused(true);
-        assertArrayEquals(database, Files.readAllBytes(new File(root(), "chat-store/history.sqlite").toPath()));
+        assertArrayEquals(database, Files.readAllBytes(new File(root(), "chat-store/history2.sqlite").toPath()));
+        reset();
+    }
+
+    @Test public void accountOfAnEarlierVersionOpensWithItsConversation() throws Exception {
+        reset();
+        // The key and the cipher are the application's own; the account is made by the core that earlier versions ran.
+        JsonObject before;
+        byte[] key = new ChatKeyVault(context()).create();
+        try (ChatStoreCipher cipher = new ChatStoreCipher(key)) {
+            Arrays.fill(key, (byte) 0);
+            before = JsonParser.parseString(PythonRuntimeAndroid.get(context()).getModule("fc_earlier_account").callAttr("make",
+                new File(root(), "chat-store").getAbsolutePath(), new File(root(), "rns-control").getAbsolutePath(), cipher,
+                new File(root(), "chat-other").getAbsolutePath(), 129).toString()).getAsJsonObject();
+        } finally { Arrays.fill(key, (byte) 0); }
+        File first = new File(root(), "chat-store/history.sqlite"), second = new File(root(), "chat-store/history2.sqlite");
+        byte[] left = Files.readAllBytes(first.toPath());
+        assertFalse(second.exists());
+        String address = before.get("address").getAsString();
+        JsonArray was = before.getAsJsonObject("history").getAsJsonArray("messages");
+        assertEquals(5, was.size());
+        String added;
+        try (ChatLocalAndroid chat = ChatLocalAndroid.open(context(), false)) {
+            assertEquals(before.get("profile"), chat.call("profile", args()));
+            assertEquals(before.get("contacts"), chat.call("contacts", args()));
+            JsonArray now = history(chat, before).getAsJsonArray("messages");
+            assertEquals(was.size(), now.size());
+            for (int i = 0; i < was.size(); i++)
+                for (String field : new String[]{"id", "text", "outgoing", "status"})
+                    assertEquals(field, was.get(i).getAsJsonObject().get(field), now.get(i).getAsJsonObject().get(field));
+            JsonArray unread = chat.call("inbox", args()).getAsJsonArray();
+            assertEquals(1, unread.size());
+            assertEquals(before.get("unread"), unread.get(0).getAsJsonObject().get("id"));
+            JsonObject voice = chat.call("audio", args("message_id", before.get("voice").getAsString())).getAsJsonObject();
+            assertEquals(7, voice.get("mode").getAsInt());
+            assertEquals(1000, voice.get("duration_ms").getAsInt());
+            added = chat.call("queue", args("address", address, "text", "После обновления")).getAsString();
+        }
+        // The store of the earlier version is only read: an application that is rolled back still finds what it had.
+        assertArrayEquals(left, Files.readAllBytes(first.toPath()));
+        assertTrue(second.exists());
+        assertFalse(new String(Files.readAllBytes(second.toPath()), StandardCharsets.UTF_8).contains("После обновления"));
+        try (ChatLocalAndroid chat = ChatLocalAndroid.open(context(), false)) {
+            JsonArray now = history(chat, before).getAsJsonArray("messages");
+            assertEquals(6, now.size());
+            assertEquals(before.get("waiting"), now.get(4).getAsJsonObject().get("id"));
+            assertEquals(added, now.get(5).getAsJsonObject().get("id").getAsString());
+        }
+        assertArrayEquals(left, Files.readAllBytes(first.toPath()));
         reset();
     }
 
@@ -110,10 +159,10 @@ public class ChatLocalRuntimeTest {
         reset();
         assertFalse(ChatLocalAndroid.hasState(context()));
         try (ChatLocalAndroid chat = ChatLocalAndroid.open(context(), true)) { chat.call("profile", args()); }
-        Files.delete(new File(root(), "chat-store/history.sqlite").toPath());
+        Files.delete(new File(root(), "chat-store/history2.sqlite").toPath());
         assertTrue(ChatLocalAndroid.hasState(context()));
         refused(false); refused(true);
-        assertFalse(new File(root(), "chat-store/history.sqlite").exists());
+        assertFalse(new File(root(), "chat-store/history2.sqlite").exists());
         reset();
         byte[] key = new ChatKeyVault(context()).create(); Arrays.fill(key, (byte) 0);
         assertTrue(ChatLocalAndroid.hasState(context()));
@@ -125,13 +174,13 @@ public class ChatLocalRuntimeTest {
     @Test public void missingWrappingKeyDoesNotReplaceHistory() throws Exception {
         reset();
         try (ChatLocalAndroid chat = ChatLocalAndroid.open(context(), true)) { chat.call("profile", args()); }
-        byte[] before = Files.readAllBytes(new File(root(), "chat-store/history.sqlite").toPath());
+        byte[] before = Files.readAllBytes(new File(root(), "chat-store/history2.sqlite").toPath());
         KeyStore keys = KeyStore.getInstance("AndroidKeyStore"); keys.load(null);
         keys.deleteEntry("family-connect-chat-store-v1");
         assertTrue(ChatLocalAndroid.hasState(context()));
         refused(false); refused(true);
         assertFalse(keys.containsAlias("family-connect-chat-store-v1"));
-        assertArrayEquals(before, Files.readAllBytes(new File(root(), "chat-store/history.sqlite").toPath()));
+        assertArrayEquals(before, Files.readAllBytes(new File(root(), "chat-store/history2.sqlite").toPath()));
         reset();
     }
 }

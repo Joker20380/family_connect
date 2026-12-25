@@ -179,6 +179,9 @@ def test_routes_fail_over_the_runtime_is_shared_and_a_restarted_node_is_found_ag
     alice.call('queue', peer=bench.address['bob'], text='по запасному маршруту')
     wait_for(lambda: texts(bob, bench.address['alice']) == [['по запасному маршруту', 'received']])
     wait_for(lambda: texts(alice, bench.address['bob']) == [['по запасному маршруту', 'recipient_stored']])
+    # The route is that of an exchange that has ended, and the first one of Bob may still be going on with the
+    # message in his history.
+    wait_for(lambda: settled(alice) and settled(bob))
     assert alice.call('state')['route'] == 'DIRECT' and bob.call('state')['route'] == 'DIRECT'
 
     # A control channel asks for the one session of the runtime: the idle mailbox lets go and comes back.
@@ -202,6 +205,54 @@ def test_routes_fail_over_the_runtime_is_shared_and_a_restarted_node_is_found_ag
     assert [item for item in alice.call('outbox') if item['id'] == queued] == []
     wait_for(lambda: alice.call('state')['watching'] and bob.call('state')['watching'])
     assert alice.call('state')['failures'] == 0
+
+
+def test_a_request_that_comes_before_a_starting_node_has_its_mailbox_shuts_nobody_out(stand):
+    bench = stand(['alice', 'bob'])
+    node = bench.start('node', 'node')
+    public = node.info['public']
+    node.close()
+    bench.peers.remove(node)
+    alice, bob = bench.start('routed', 'alice'), bench.start('routed', 'bob')
+    for peer in (alice, bob):
+        assert peer.call('relay', public=public) is True
+
+    # RNS of a starting node listens before the node can register its mailbox. Alice asks for the way in between, as
+    # any client may, and nothing answers her.
+    node = bench.start('held', 'node')
+    assert node.info == {'listening': True}
+    assert alice.call('exchange', timeout=3) == {'error': 'timeout'}
+    assert node.call('open') == {'public': public}
+
+    # RNS 1.5.1 would now drop every request for the way to this node for 45 seconds from the first one, as a repeat:
+    # those of Bob, who has not asked before, and those of Alice.
+    for peer in (bob, alice):
+        started = time.monotonic()
+        result = peer.call('exchange', timeout=12)
+        assert 'error' not in result and result['route'] == 'DIRECT', result
+        assert time.monotonic() - started < 8
+
+
+def test_a_client_that_hangs_up_before_the_node_gets_to_its_request_shuts_nobody_out(stand):
+    bench = stand(['alice', 'bob'])
+    node = bench.start('node', 'node')
+    alice, bob = bench.start('routed', 'alice'), bench.start('routed', 'bob')
+    for peer in (alice, bob):
+        assert peer.call('relay', public=node.info['public']) is True
+
+    # The node gets to the request of Alice a second and a half after it has arrived, as a machine with much to do
+    # may. By then she has given up and hung up, and RNS drops what came from a connection that is gone.
+    assert node.call('busy', seconds=1.5) is True
+    assert alice.call('exchange', timeout=.5) == {'error': 'timeout'}
+
+    # RNS 1.5.1 would go on waiting for the answer to that request for 45 seconds and take every other request for
+    # the way to this node for a repeat of it.
+    for peer in (bob, alice):
+        started = time.monotonic()
+        result = peer.call('exchange', timeout=12)
+        assert 'error' not in result and result['route'] == 'DIRECT', result
+        assert time.monotonic() - started < 8
+
 
 
 def test_burst_voice_and_the_largest_file_arrive_in_order(stand):

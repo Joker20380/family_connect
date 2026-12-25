@@ -1,10 +1,18 @@
 // Shared by the actual client and the isolated chat runtime acceptance app.
 // Explicit source allowlist: never put the repository root on the Python path.
 def chatRoot = project.ext.chatCoreDirectory
-def chatSources = ['__init__.py', 'codec.py', 'chat.py', 'store.py', 'local.py', 'mailbox.py', 'delivery.py', 'admission.py', 'service_events.py', 'notices.py', 'routed.py', 'subscription_view.py', 'support.py']
+// The second messenger core, and what it shares with the first one. No LXMF: the core reads and writes that form itself.
+def chatShared = ['__init__.py', 'admission.py', 'service_events.py', 'notices.py', 'subscription_view.py', 'support.py']
+def chatCore = ['__init__.py', 'aead.py', 'cform.py', 'core.py', 'delivery.py', 'errors.py', 'lform.py', 'local.py',
+                'mailbox.py', 'meshtastic.py', 'migrate.py', 'model.py', 'ogg.py', 'radio.py', 'store.py', 'textcode.py']
+// Only the acceptance app also carries the first core: it makes an account as an earlier version left it,
+// to check that this version opens it with its conversation.
+def chatFirstCore = project.ext.has('chatFirstCore') && project.ext.chatFirstCore
+if (chatFirstCore) chatShared += ['codec.py', 'chat.py', 'store.py', 'local.py']
 def generatedChat = layout.buildDirectory.dir('generated/chatPython')
 def stageChatPython = tasks.register('stageChatPython', Sync) {
-    from(chatRoot) { include chatSources; into 'messenger' }
+    from(chatRoot) { include chatShared; into 'messenger' }
+    from(new File(chatRoot, 'v2')) { include chatCore; into 'messenger/v2' }
     into generatedChat
 }
 chaquopy {
@@ -14,7 +22,7 @@ chaquopy {
         // Leave Chaquopy's normal discovery unchanged when the property is absent.
         def hostPython = providers.gradleProperty('fcBuildPython').orNull
         if (hostPython != null) buildPython hostPython
-        pip { install 'lxmf==1.1.1' }
+        if (chatFirstCore) pip { install 'lxmf==1.1.1' }
     }
 }
 // Chaquopy's merge task enumerates source directories, so make generation explicit.

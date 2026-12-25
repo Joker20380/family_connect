@@ -1,5 +1,54 @@
 # Текущее состояние / Current state
 
+**25 December 09:30 UTC — ANDROID-MESSENGER-CORE2-20261225: the chat store and the mailbox of the Android application run on the second messenger core; SOURCE only.**
+First step of putting the Android application on `messenger/v2`: what a person does not see. `fc_chat_store.py` opens
+the account with the second core, and an account of the first core is moved at its first opening with its contacts,
+messages, voice, read marks, notices, support role, subscription view and queue; `history.sqlite` stays as it was. The
+mailbox keeps its link to the node between exchanges, sends at once, gives the one session of the runtime to the control
+channel the moment that channel asks, and follows the fixed life of the channels of the native carrier in closed
+networks. The application packages the second core and no longer LXMF or the first core; `verify-apk.py` checks that.
+**No Java and no resource of the application is changed**: its screens ask as before and get every field they read,
+which a test compares with the first core (17 kinds of request, 20 refusals); the screen itself is the next step, after
+the new design that another work is doing in the same files. Found and closed in the core, so also for Linux: an opening
+that was stopped between creating the new store and its first commit left a store that every later opening refused,
+although the account of the first core was whole; such a store is now recognised and the move starts again. The first
+CI run of the pull request found three faults of an exchange in the mailbox of the core, closed here for both
+applications. An answer of one packet that RNS drops because it arrives before the request is registered was waited for
+until the end of the exchange; such a request is now asked once more over the same link. A large answer over a kept link
+was taken for a dead link after three seconds and downloaded again; an answer that has begun may now take what is left
+of the exchange. The time limit of an exchange was not checked between its steps, so a route was started with no time
+left and an endpoint that accepted the connection and stayed silent held the exchange without any limit. Measured as
+in the application (Python 3.10 without `cryptography`) on the development machine: sealing a message for a contact on
+the second core takes 0.09 ms for a short text and 115 ms for the largest file, against 4.0 ms and 887 ms; an account of
+the first core near its cap (660 messages, 60 of them voice) moves in 0.11 s. The CI list that had failed (all of
+`messenger/tests` and four files of support tests) passes on Python 3.13 (418, 1 skipped), as do the 108 tests of what
+the application packages on Python 3.10 (a CI job of their own now), 72 subscription tests, the `Linux voice and
+encrypted messaging` list (185, real codec) and the tests of the Linux mailbox adapter (82). Under processor load the
+test that had failed in CI passes 32 times of 32; before the fixes 6 runs of 32 failed. **Not run in the development
+environment: any Gradle build, any emulator, a phone, a real account or node.** The build, `verify-apk.py` and the
+application tests on emulators are CI of the pull request; the acceptance test of the move with the real Android key
+store runs only by hand. The acceptance application had not compiled since before this change; it is repaired, and its
+fourth run by hand passed as a whole in CI on an Android 15 emulator: the build with lint, five tests of the store with
+the real Android key store, among them the move of an account of the earlier version, and the test of a process that is
+stopped and started again. **That run is the first time the second core ran on a device.** A later CI run failed once
+in the test of a node that goes away and comes back; under load three causes were found. Two of them are ways into one
+fault of the mail node that is older than this change. RNS 1.5.1 notes a path request when it arrives and forgets the
+note when it answers; it never answers a request that arrives after RNS began to listen and before the node program
+registered its destination, nor one whose sender hangs up before RNS gets to it, and then drops every later request
+for that destination, from anyone, as a repeat for 45 seconds: no client reaches the node for that long. The node
+program now forgets such a note when it registers its destination and four times a second from then on
+(`messenger/relay.py`; source only, it reaches the network when the owner deploys the node), and the core no longer
+asks for the way when the time of an exchange is almost up. Two live tests, one that holds a node before the
+registration and one whose node gets to a request late, fail without the repair. The third cause is in the core, so in
+both applications: a node that is going away accepts a connection and drops it, the mailbox met a system error it did
+not expect, and after an error that nobody foresaw delivery no longer looked by itself until the application asked,
+which both do once a minute. Such a connection is now a route that failed, and after an unforeseen error delivery looks
+again by itself with its growing pauses. Under load the test of a restarted node failed 3 times of 56 before the
+repairs; with all of them the three node tests pass 50 times of 50, and the run with detailed tracing, which had shown the
+last cause within seven runs, 110 times of 110.
+The support acceptance test reads the count of refused messages as the second core reports it; compiled only.
+[Report](releases/2026-12-25-android-messenger-core.ru.md).
+
 **25 December 08:40 UTC — ANDROID-SETTINGS-20261225: the settings of the Android application are divided into sections; SOURCE only.**
 Third and last step after the approved [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA). The one long list became six
 sections, «Подписка», «Подключение», «Сообщения и голосовые», «Вид», «Помощь» and «О приложении», with the invitation in a

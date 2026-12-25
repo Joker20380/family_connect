@@ -175,6 +175,25 @@ class Spool:
             if self.owner is not None:os.close(self.owner);self.owner=None
 
 
+def forget_unanswered(destination):
+    """Lets RNS answer path requests for a destination of this program again. True if RNS keeps such notes.
+
+    RNS 1.5.1 notes a path request as waiting for an answer when the request arrives, and forgets the note when it
+    answers. Two kinds of request are never answered: one that arrives after RNS began to listen and before the program
+    registered the destination, and one whose sender hangs up before RNS gets to it. RNS then takes every later request
+    for that destination, from anyone, for a repeat of the one that it is still working on: for 45 seconds no client is
+    told the way to this node. RNS answers a request for a destination of this program as soon as it gets to it, so a
+    note about one has nothing to wait for. With it forgotten, the next request is answered; a client asks again within
+    two seconds.
+    """
+    waiting=getattr(RNS.Transport,'inflight_path_requests',None)
+    lock=getattr(RNS.Transport,'inflight_path_requests_lock',None)
+    target=getattr(destination,'hash',None)
+    if not isinstance(waiting,dict) or lock is None or target is None:return False
+    with lock:waiting.pop(target,None)
+    return True
+
+
 class ClosedRelay:
     def __init__(self,relay_identity,spool,*,allowed_public,membership=None,watch_limit=512):
         if not 1<=len(allowed_public)<=100:raise ValueError('Closed pilot requires 1..100 identities')
@@ -193,6 +212,14 @@ class ClosedRelay:
         # No native upload callbacks or peer offer handlers: requests only.
         established=getattr(self.destination,'set_link_established_callback',None)
         if established is not None:established(self.link_established)
+        # Now, for a request that came before the destination existed, and then for as long as the node runs.
+        if forget_unanswered(self.destination):
+            threading.Thread(target=self.keep_answering,name='relay-path-requests',daemon=True).start()
+
+    def keep_answering(self,pause=.25):
+        while True:
+            time.sleep(pause)
+            forget_unanswered(self.destination)
 
     def members(self):
         """Identity hash -> mailbox address of everyone admitted right now."""

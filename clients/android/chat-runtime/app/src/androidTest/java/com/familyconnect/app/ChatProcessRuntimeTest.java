@@ -22,6 +22,11 @@ public class ChatProcessRuntimeTest {
         JsonObject peer = peer(chat); trust(chat, peer); receipt.add("peer", peer);
         receipt.add("id", chat.call("queue", args("address", peer.get("address").getAsString(), "text", "after force-stop")));
         Files.write(new File(root(), "chat-receipt.json").toPath(), receipt.toString().getBytes(StandardCharsets.UTF_8));
+        // This process did what the application does: neither LXMF nor the first core was loaded for it.
+        var loaded = PythonRuntimeAndroid.get(context()).getModule("sys").get("modules");
+        for (String name : new String[]{"LXMF", "messenger.codec", "messenger.chat", "messenger.store", "messenger.local"})
+            assertFalse(name, loaded.callAttr("__contains__", name).toBoolean());
+        assertTrue(loaded.callAttr("__contains__", "messenger.v2.local").toBoolean());
         // Intentionally leave the owner open. The harness stops this app's process.
     }
     @Test public void resume() throws Exception {

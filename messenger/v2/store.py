@@ -588,3 +588,49 @@ class _Transaction:
 # and write named records through these names.
 Store._get = Store.get
 Store._put = Store.put
+
+
+def discard_unsettled(directory):
+    """Removes a store that holds no account, so that it can be made again. True when one was removed.
+
+    The identity is the first thing an account writes, in the same commit as the
+    rest of it. A process that stopped before that commit left an empty file or
+    empty tables, which an opening would refuse for good. Whether the identity is
+    there is read without the key: the names of records are not secret.
+
+    A store that another process has open is left alone, and so is one that
+    cannot be read for any other reason: only a store that is known to be empty
+    is removed.
+    """
+    root = Path(directory)
+    path = root / DATABASE
+    try:
+        owner = Store._open(root / '.lock', create=True)
+    except (OSError, ValueError):
+        return False
+    try:
+        try:
+            fcntl.flock(owner, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            os.close(Store._open(path, create=False))
+        except (OSError, ValueError):
+            return False
+        db = sqlite3.connect(path)
+        try:
+            if db.execute("SELECT 1 FROM records WHERE id='identity'").fetchone() is not None:
+                return False
+        except sqlite3.OperationalError as failure:
+            if 'no such table' not in str(failure):
+                return False
+        except sqlite3.Error:
+            return False
+        finally:
+            db.close()
+        # The database itself goes last: stopped in between, this leaves a store that is removed the next time.
+        for suffix in ('-wal', '-shm', '-journal', ''):
+            try:
+                os.unlink(str(path) + suffix)
+            except OSError:
+                pass
+        return True
+    finally:
+        os.close(owner)
