@@ -30,6 +30,37 @@ application tests on emulators are CI of the pull request; the acceptance test o
 store is written and runs only by hand. The acceptance application had not compiled since before this change; it is
 repaired and checked here with the Java compiler only. [Report](releases/2026-12-25-android-messenger-core.ru.md).
 
+**25 December 06:55 UTC — ANDROID-HOME-20261225: the main screen of the Android application has two views, and «Маршрут» is rebuilt; SOURCE only.**
+Second of three steps after the approved [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA). A switch at the top changes between
+the extended view (wheel, state, load of the server, network, signal, traffic, server, method, map) and the simple one: one
+round button, large words and the server at the bottom. The choice is remembered, the extended view opens first. The words
+inside the button say what a press does; there are no other large buttons. The clockwork of the wheel moves only after a
+press, three swings or at most three rounds while connecting, and then nothing is redrawn. The reason of a failure stands
+beside the state and a window tells the rest; no internet is a state of its own with a link to the network settings of the
+phone. The server and the method are chosen in windows of the application. «Маршрут» has the globe, the servers with their
+load, one button and the details of the connection. The approximate place is asked for only while a map is on the screen.
+The sections are called the same in the menu and on the screens. The dotted letters of the website stand only in the name,
+the titles, the state and the button. Untouched: the VPN, the order of the ways to connect, keys, activation, subscriptions,
+updates, saved settings (one new key, `simple_view`), the version (0.1.18-beta132); «Россия» stays in the list until the
+owner agrees; the settings keep their content until the third step. The full build and the emulators of Android 15 and 8.1
+run in CI of the pull request. **Not run: a real phone, the battery use, TalkBack on a phone, an update over an installed
+version.** Next: the settings by sections. [Report](releases/2026-12-25-android-home.ru.md).
+
+**25 December 05:15 UTC — ANDROID-GLOBE-20261225: the Android application draws a globe instead of the flat map; SOURCE only.**
+First of three steps after the [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA) that was approved on 25 December. «Маршрут»
+shows the whole globe: a finger turns it, a double tap returns to the server. The main screen shows a near part of the same
+globe with the server and the phone in one view. The chosen server is named beside the point of its city, so Amsterdam 1 and
+Amsterdam 2 differ; the list of servers uses the same names as the operator panel. A server without a confirmed city, the
+Russian one, has no mark and no line. The line appears only with a connection and every state has its own sign, not only a
+colour. The place of the phone needs the permission for the approximate location, stays in the memory of the screen and is
+never saved, sent or logged. Nothing moves by itself: a turn, a wave and the dashes follow a press and stop, and at rest
+nothing is redrawn. Drawn by Android itself, without a WebView, a library or a download; the land is Natural Earth 1:50m,
+34 KB instead of 85. Untouched: the VPN, the choice of the way to connect, keys, activation, subscriptions, updates, saved
+settings, the version (0.1.18-beta132); «Россия» stays in the list until the owner agrees. The full build and the emulators
+of Android 15 and 8.1 run in CI of the pull request. **Not run: a real phone, above all a weak one with Android 8.1, the
+battery use, TalkBack on a phone, an update over an installed version.** Next: the main screen in two views with «Маршрут»,
+then the settings. [Report](releases/2026-12-25-android-globe.ru.md).
+
 **25 December 04:30 UTC — LINUX-MESSENGER-RADIO-20261225: the Linux application connects a Meshtastic radio by USB or over the network; SOURCE only.**
 Fourth and last step of putting the Linux application on `messenger/v2`. The message service of the user opens the serial
 port or the network address that the person chose on the new screen «Рация Meshtastic», carries the bytes between the

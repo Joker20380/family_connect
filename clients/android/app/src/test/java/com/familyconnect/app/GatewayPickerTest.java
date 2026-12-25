@@ -50,6 +50,15 @@ public class GatewayPickerTest {
             assertArrayEquals(new String[]{"nl-amsterdam-1"},GatewayPicker.readinessTargets("nl-amsterdam-2",transport));
     }
 
+    @Test public void everyServerHasItsOwnNameAndItsCountry(){
+        java.util.Set<Integer> names=new java.util.HashSet<>();
+        for(String target:GatewayPicker.targets("auto"))assertTrue(target,names.add(GatewayPicker.label(target)));
+        assertEquals(GatewayPicker.country("nl-amsterdam-1"),GatewayPicker.country("nl-amsterdam-2"));
+        assertNotEquals(GatewayPicker.country("nl-amsterdam-1"),GatewayPicker.country("ru"));
+        // The service itself chooses the server of an old profile, so no number is made up for it.
+        assertFalse(names.contains(GatewayPicker.label("nl")));
+    }
+
     @Test public void readinessChoicesCannotMutateOtherScopes(){
         GatewayPicker.readinessTargets("nl-amsterdam-2","auto")[0]="ru";
         assertArrayEquals(new String[]{"nl-amsterdam-1","nl-amsterdam-2"},GatewayPicker.readinessTargets("nl-amsterdam-2","telemost"));

@@ -41,6 +41,14 @@ public final class Ui60PresentationTest {
         assertEquals(R.string.unable_connect,Ui60Presentation.status("off",true));
         assertEquals(R.string.connecting,Ui60Presentation.status("tun-created",false));
     }
+    @Test public void globeLeavesAPlaceToScrollOnLowAndTurnedScreens(){
+        assertEquals(347,Ui60Presentation.globeHeight(360,800));
+        assertEquals(418,Ui60Presentation.globeHeight(412,915));
+        assertEquals(250,Ui60Presentation.globeHeight(360,640));
+        assertEquals(200,Ui60Presentation.globeHeight(800,360));
+        assertEquals(250,Ui60Presentation.globeHeight(915,412));
+        assertEquals(180,Ui60Presentation.globeHeight(512,320));
+    }
     @Test public void previewDoesNotStealMinimumControlsSpace(){
         assertEquals(209,Ui60Presentation.dialHeight(348,780,120));
         assertEquals(166,Ui60Presentation.dialHeight(276,640,120));

@@ -52,11 +52,23 @@ public class ServerLoadPresentationTest {
     }
     @Test public void squareMeterWarnsAt85AndNeverInventsMissingLoad(){
         ServerLoadPresentation missing=ServerLoadPresentation.from(null,"nl",1010,false);
-        assertFalse(missing.warning());assertEquals(0,missing.filledSegments());
-        assertEquals(0,ServerLoadPresentation.from(sample(0,0.0,false),"nl",1010,false).filledSegments());
+        assertFalse(missing.warning());assertEquals(0,missing.filled(10));
+        assertEquals(0,ServerLoadPresentation.from(sample(0,0.0,false),"nl",1010,false).filled(10));
         for(double percent:new double[]{1,50,84,84.99})assertFalse(ServerLoadPresentation.from(sample(percent,percent,false),"nl",1010,false).warning());
         for(double percent:new double[]{85,90,100})assertTrue(ServerLoadPresentation.from(sample(percent,percent,false),"nl",1010,false).warning());
-        assertEquals(9,ServerLoadPresentation.from(sample(85,85.0,false),"nl",1010,false).filledSegments());
-        assertEquals(10,ServerLoadPresentation.from(sample(100,100.0,false),"nl",1010,false).filledSegments());
+        assertEquals(9,ServerLoadPresentation.from(sample(85,85.0,false),"nl",1010,false).filled(10));
+        assertEquals(10,ServerLoadPresentation.from(sample(100,100.0,false),"nl",1010,false).filled(10));
+    }
+    @Test public void everyMeasuredLoadLightsAtLeastOneMarkOfAnyScale(){
+        for(int marks:new int[]{10,20,44})for(double percent:new double[]{.4,1,14,34,50,99.6,100}){
+            int lit=ServerLoadPresentation.from(sample(percent,percent,false),"nl",1010,false).filled(marks);
+            assertTrue(percent+" of "+marks,lit>=1&&lit<=marks);assertTrue(Math.abs(lit-percent*marks/100)<1);
+        }
+        assertEquals(0,ServerLoadPresentation.from(sample(30,75.0,false),"nl",1046,false).filled(44));
+    }
+    @Test public void theFigureStandsBesideATitleThatNamesWhatIsMeasured(){
+        ServerLoadPresentation cpu=ServerLoadPresentation.from(sample(13.8,null,false),"nl",1010,true),channel=ServerLoadPresentation.from(sample(30,75.0,true),"nl",1010,true),missing=ServerLoadPresentation.from(null,"nl",1010,true);
+        assertEquals("14%",cpu.figure());assertEquals("CPU сервера",cpu.title);assertEquals("≈ 75%",channel.figure());assertEquals("Нет данных",missing.figure());
+        for(ServerLoadPresentation shown:new ServerLoadPresentation[]{cpu,channel,missing})assertEquals(shown.title+" · "+shown.figure(),shown.label());
     }
 }

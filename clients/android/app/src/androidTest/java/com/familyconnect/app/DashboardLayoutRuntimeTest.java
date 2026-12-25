@@ -36,6 +36,14 @@ public class DashboardLayoutRuntimeTest {
             return (android.widget.Spinner)field.get(activity);
         }catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
     }
+    /** The CI device has no access, and without it the screen offers no server. Shows the screen of a person who has it; nothing is saved or sent. */
+    private void withAccess(FriendsActivity activity){
+        try{
+            java.lang.reflect.Field access=FriendsActivity.class.getDeclaredField("access");access.setAccessible(true);access.setBoolean(activity,true);
+            java.lang.reflect.Method refresh=FriendsActivity.class.getDeclaredMethod("render");refresh.setAccessible(true);refresh.invoke(activity);
+        }catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
+    }
+    private Object part(Object owner,String name)throws ReflectiveOperationException{java.lang.reflect.Field field=owner.getClass().getDeclaredField(name);field.setAccessible(true);return field.get(owner);}
     private void assertGatewayPicker(FriendsActivity activity,String target,String... expected){
         android.widget.Spinner servers=picker(activity,"countries");
         assertEquals(expected.length,servers.getCount());
@@ -54,7 +62,7 @@ public class DashboardLayoutRuntimeTest {
         try{
             assertTrue(preferences.edit().putString("country","nl").putString("transport","tcp").putString("gateway_id","nl-amsterdam-2").commit());
             try(androidx.test.core.app.ActivityScenario<FriendsActivity> scenario=androidx.test.core.app.ActivityScenario.launch(FriendsActivity.class)){
-                instrument.waitForIdleSync();
+                instrument.waitForIdleSync();scenario.onActivity(this::withAccess);instrument.waitForIdleSync();
                 scenario.onActivity(activity->{
                     assertSame(preferences,activity.getPreferences(0));
                     assertGatewayPicker(activity,"nl-amsterdam-2","ru","nl-amsterdam-1","nl-amsterdam-2");
@@ -71,7 +79,7 @@ public class DashboardLayoutRuntimeTest {
                 }
                 scenario.onActivity(activity->picker(activity,"countries").setSelection(0));
                 instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
-                scenario.recreate();instrument.waitForIdleSync();
+                scenario.recreate();instrument.waitForIdleSync();scenario.onActivity(this::withAccess);instrument.waitForIdleSync();
                 scenario.onActivity(activity->{
                     assertGatewayPicker(activity,"ru","ru","nl-amsterdam-1","nl-amsterdam-2");
                     assertEquals("ru",preferences.getString("country",""));assertEquals("nl-amsterdam-2",preferences.getString("gateway_id",""));
@@ -92,7 +100,7 @@ public class DashboardLayoutRuntimeTest {
                 instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
                 scenario.onActivity(activity->{assertGatewayPicker(activity,"nl-amsterdam-1","ru","nl-amsterdam-1","nl-amsterdam-2");picker(activity,"transports").setSelection(2);});
                 instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
-                scenario.recreate();instrument.waitForIdleSync();
+                scenario.recreate();instrument.waitForIdleSync();scenario.onActivity(this::withAccess);instrument.waitForIdleSync();
                 scenario.onActivity(activity->{
                     assertGatewayPicker(activity,"nl-amsterdam-1","ru","nl-amsterdam-1","nl-amsterdam-2");
                     assertEquals("nl-amsterdam-1",preferences.getString("gateway_id",""));
@@ -100,13 +108,13 @@ public class DashboardLayoutRuntimeTest {
                     picker(activity,"transports").setSelection(3);
                 });
                 instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
-                scenario.recreate();instrument.waitForIdleSync();
+                scenario.recreate();instrument.waitForIdleSync();scenario.onActivity(this::withAccess);instrument.waitForIdleSync();
                 scenario.onActivity(activity->{
                     assertGatewayPicker(activity,"nl-amsterdam-1","ru","nl-amsterdam-1","nl-amsterdam-2");
                     picker(activity,"countries").setSelection(2);
                 });
                 instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
-                scenario.recreate();instrument.waitForIdleSync();
+                scenario.recreate();instrument.waitForIdleSync();scenario.onActivity(this::withAccess);instrument.waitForIdleSync();
                 scenario.onActivity(activity->{
                     assertGatewayPicker(activity,"nl-amsterdam-2","ru","nl-amsterdam-1","nl-amsterdam-2");
                     assertEquals("telemost",preferences.getString("transport",""));
@@ -162,16 +170,19 @@ public class DashboardLayoutRuntimeTest {
         java.util.Map<String,ServerLoad> previous=new java.util.HashMap<>(samples);
         java.lang.reflect.Method refresh=FriendsActivity.class.getDeclaredMethod("renderLoad");refresh.setAccessible(true);
         java.lang.reflect.Field labelField=FriendsActivity.class.getDeclaredField("loadLabel");labelField.setAccessible(true);
+        java.lang.reflect.Field valueField=FriendsActivity.class.getDeclaredField("loadValue");valueField.setAccessible(true);
         java.lang.reflect.Field barField=FriendsActivity.class.getDeclaredField("loadBar");barField.setAccessible(true);
         android.widget.TextView label=(android.widget.TextView)labelField.get(activity);
+        android.widget.TextView value=(android.widget.TextView)valueField.get(activity);
         android.widget.ProgressBar bar=(android.widget.ProgressBar)barField.get(activity);
         try{
             double now=System.currentTimeMillis()/1000.0;
             for(String country:new String[]{"ru","nl","nl-amsterdam-1","nl-amsterdam-2"})samples.put(country,new ServerLoad(country,now,13.8,12.5,7.3,null,false));
             refresh.invoke(activity);
             assertTrue("Unknown channel capacity must show measured CPU",label.getText().toString().contains("CPU"));
-            assertTrue(label.getText().toString().contains("14%"));assertEquals(138,bar.getProgress());
-            assertEquals(label.getText().toString(),bar.getContentDescription().toString());
+            assertEquals("14%",value.getText().toString());assertEquals(138,bar.getProgress());
+            assertTrue("The load must stay on the screen",label.isShown()&&value.isShown()&&bar.isShown());
+            assertEquals(label.getText()+" · "+value.getText(),bar.getContentDescription().toString());
             java.lang.reflect.Method rowMethod=FriendsActivity.class.getDeclaredMethod("serverRow",String.class,View.class,ViewGroup.class,boolean.class);rowMethod.setAccessible(true);
             android.widget.LinearLayout parent=new android.widget.LinearLayout(activity);
             View row=(View)rowMethod.invoke(activity,"nl",null,parent,false);
@@ -185,11 +196,12 @@ public class DashboardLayoutRuntimeTest {
                 String gatewayLabel=activity.getString(index==1?R.string.gateway_amsterdam_1:R.string.gateway_amsterdam_2);
                 String gateway="nl-amsterdam-"+index;
                 View collapsedRow=(View)rowMethod.invoke(activity,gateway,null,parent,true);
-                assertTrue("Collapsed country label retains disclosure arrow",containsText(collapsedRow,gatewayLabel+"  ▾"));
+                assertTrue("Collapsed row names the server",containsText(collapsedRow,gatewayLabel));
+                assertEquals("Collapsed country label retains disclosure arrow",View.VISIBLE,collapsedRow.findViewWithTag("server_choice_arrow").getVisibility());
                 View gatewayRow=(View)rowMethod.invoke(activity,gateway,null,parent,false);
                 assertTrue("Exact country/node label",containsText(gatewayRow,gatewayLabel));
                 assertTrue("Explicit node CPU measurement is visible",containsText(gatewayRow,"CPU 14%"));
-                assertNotNull(gatewayRow.findViewWithTag("server_load_meter"));
+                assertNotNull(gatewayRow.findViewWithTag("server_load_meter"));assertNull("Only the collapsed row opens the choice",gatewayRow.findViewWithTag("server_choice_arrow"));
                 boolean selected=gateway.equals(countries.getSelectedItem());
                 assertEquals(selected,gatewayRow.isActivated());
                 assertEquals(selected?View.VISIBLE:View.INVISIBLE,gatewayRow.findViewWithTag("server_selected").getVisibility());
@@ -212,7 +224,8 @@ public class DashboardLayoutRuntimeTest {
             render(activity,list,TerminalUi.dp(activity,312),TerminalUi.dp(activity,192),"server-list.png");
             for(String country:new String[]{"ru","nl","nl-amsterdam-1","nl-amsterdam-2"})samples.put(country,new ServerLoad(country,now-60,13.8,12.5,7.3,null,false));
             refresh.invoke(activity);
-            assertFalse("Stale CPU must not remain visible",label.getText().toString().contains("14%"));assertEquals(0,bar.getProgress());
+            assertFalse("Stale CPU must not remain visible",label.getText().toString().contains("CPU")||value.getText().toString().contains("14%"));assertEquals(0,bar.getProgress());
+            assertFalse(bar.getContentDescription().toString().contains("14%"));
             assertEquals(TerminalUi.MUTED,ServerLoadMeter.color(ServerLoadPresentation.from(samples.get("nl-amsterdam-2"),"nl-amsterdam-2",now,false)));
             View unknown=(View)rowMethod.invoke(activity,"nl-amsterdam-2",null,parent,false);
             assertTrue("Unknown load is not zero",containsText(unknown,"—"));
@@ -268,16 +281,18 @@ public class DashboardLayoutRuntimeTest {
             long attempt=ConnectionTerminal.VPN.begin(ConnectionTerminal.Stage.TELEMOST);
             ConnectionTerminal.VPN.end(attempt,ConnectionTerminal.Stage.AUTH,false);ConnectionService.failed=true;
             for(String state:new String[]{"failed","cleanup-required","off","connecting"}){
-                ConnectionService.status=state;refresh.invoke(activity);
+                ConnectionService.status=state;refresh.invoke(activity);root.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));root.layout(0,0,width,height);
                 for(String fieldName:new String[]{"countries","transports"}){
                     java.lang.reflect.Field field=FriendsActivity.class.getDeclaredField(fieldName);field.setAccessible(true);
                     View selector=(View)field.get(activity);
-                    assertEquals(state,!"connecting".equals(state),selector.isShown());
+                    assertTrue(state,selector.isShown());
                     assertEquals(state,"failed".equals(state)||"off".equals(state),selector.isEnabled());
                 }
                 assertEquals(activity.getString("off".equals(state)?R.string.connect:"connecting".equals(state)?android.R.string.cancel:R.string.disconnect),dial.getContentDescription());
                 if("failed".equals(state)){
                     assertTrue("Failure history remains reachable",statusLabel.isShown()&&statusLabel.hasOnClickListeners());
+                    android.widget.TextView reason=((StateBlock)part(part(activity,"full"),"state")).note;
+                    assertTrue("The reason of the failure and the way to its details stay in sight",reason.isShown()&&reason.hasOnClickListeners()&&reason.getText().toString().contains(activity.getString(R.string.what_happened).replace(' ','\u00a0')));
                     render(activity,root,width,height,"dashboard-failed-controls.png");
                 }
             }
@@ -305,20 +320,19 @@ public class DashboardLayoutRuntimeTest {
         assertFalse("Synthetic connection requires an empty CI device",activity.getPreferences(0).getBoolean("activated",false));
         assertEquals("off",ConnectionService.status);
         java.lang.reflect.Field detailField=FriendsActivity.class.getDeclaredField("detail");detailField.setAccessible(true);
-        java.lang.reflect.Field captionField=FriendsActivity.class.getDeclaredField("routeCaption");captionField.setAccessible(true);
         java.lang.reflect.Field chosenField=FriendsActivity.class.getDeclaredField("activeCountry");chosenField.setAccessible(true);
         java.lang.reflect.Method refresh=FriendsActivity.class.getDeclaredMethod("render");refresh.setAccessible(true);
-        android.widget.TextView detail=(android.widget.TextView)detailField.get(activity),caption=(android.widget.TextView)captionField.get(activity);
+        android.widget.TextView detail=(android.widget.TextView)detailField.get(activity);View map=(View)part(activity,"dashboardMap");
         Object previousChosen=chosenField.get(activity);String previousTransport=ConnectionService.activeTransport;CharSequence previousText=detail.getText();
         String first=activity.getString(R.string.gateway_amsterdam_1),second=activity.getString(R.string.gateway_amsterdam_2);
         try{
             chosenField.set(activity,"nl-amsterdam-1");ConnectionService.activeTransport="restricted";ConnectionService.status="connecting";detail.setText("");
             refresh.invoke(activity);
-            assertEquals("The chosen server needs no remark","",detail.getText().toString());assertTrue(caption.getText().toString().startsWith(first+"  /"));
+            assertEquals("The chosen server needs no remark","",detail.getText().toString());assertTrue(map.getContentDescription().toString().contains(first));
             ConnectionService.substituteGateway="nl-amsterdam-2";refresh.invoke(activity);
             assertEquals(activity.getString(R.string.gateway_mesh_substitute,first,second),detail.getText().toString());
             assertTrue("The replaced server must be named on the screen",detail.isShown());
-            assertTrue("The server in use must be the shown one",caption.getText().toString().startsWith(second+"  /"));
+            assertTrue("The server in use must be the shown one",map.getContentDescription().toString().contains(second)&&!map.getContentDescription().toString().contains(first));
             render(activity,root,TerminalUi.dp(activity,320),TerminalUi.dp(activity,512),"dashboard-mesh-substitute-320x512.png");
             for(String language:new String[]{"ru","en"}){
                 android.content.res.Configuration configuration=new android.content.res.Configuration(activity.getResources().getConfiguration());
@@ -362,6 +376,16 @@ public class DashboardLayoutRuntimeTest {
         assertNotNull("Friends dashboard did not resume within 15 seconds",found.get());
         instrument.runOnMainSync(()->found.get().navigate(0));
         SystemClock.sleep(1300);
+        if(!preferences.getBoolean("activated",false)){
+            instrument.runOnMainSync(()->{
+                FriendsActivity activity=found.get();View root=((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0);
+                assertTrue("Without access the screen asks for an invitation",containsText(root,activity.getString(R.string.home_closed)));
+                assertFalse("Without access there is no server to choose",picker(activity,"countries").isShown()||picker(activity,"transports").isShown());
+                try{assertEquals(activity.getString(R.string.friends_activate),((View)part(activity,"dial")).getContentDescription().toString());}catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
+                render(activity,root,root.getWidth(),root.getHeight(),"dashboard-no-access.png");withAccess(activity);
+            });
+            SystemClock.sleep(500);
+        }
         instrument.runOnMainSync(()->{
             FriendsActivity activity=found.get();
             View root=((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0);
@@ -369,7 +393,7 @@ public class DashboardLayoutRuntimeTest {
             try{
                 for(String fieldName:new String[]{"countries","transports"}){
                     java.lang.reflect.Field f=FriendsActivity.class.getDeclaredField(fieldName);f.setAccessible(true);
-                    View selector=(View)f.get(activity);assertTrue("Selectors belong beside battery",selector.getParent() instanceof LiveNetworkPanel);
+                    View selector=(View)f.get(activity);assertTrue("Selectors belong beside the readings",selector.getParent() instanceof LiveNetworkPanel);
                     assertTrue("Inline selector must be visible",selector.isShown());
                     assertTrue("Inline selector must have usable width",selector.getWidth()>TerminalUi.dp(activity,80));
                     android.widget.Spinner picker=(android.widget.Spinner)selector;
@@ -439,6 +463,7 @@ public class DashboardLayoutRuntimeTest {
                 FriendsActivity activity=found.get();View root=activity.findViewById(android.R.id.content);
                 Button route=findButton(root,activity.getString(R.string.dashboard_route_short));assertNotNull(route);route.performClick();
             });
+            AtomicReference<Bitmap> globe=new AtomicReference<>();
             SystemClock.sleep(400);
             instrument.runOnMainSync(()->{
                 FriendsActivity activity=found.get();boolean captured=false;
@@ -449,9 +474,13 @@ public class DashboardLayoutRuntimeTest {
                         save(activity,window,window.getWidth(),window.getHeight(),"route-native.png");captured=true;
                         RouteMapView map=findMap(window);assertNotNull(map);
                         assertNull("Navigation replaces back button",findButton(window,activity.getString(R.string.route_back)));
-                        long time=SystemClock.uptimeMillis();float x=map.getWidth()*185/360f,y=map.getHeight()*.78f*33/145f;
-                        android.view.MotionEvent down=android.view.MotionEvent.obtain(time,time,0,x,y,0),up=android.view.MotionEvent.obtain(time,time+30,1,x,y,0);
-                        map.dispatchTouchEvent(down);map.dispatchTouchEvent(up);down.recycle();up.recycle();
+                        String server=activity.getString(R.string.gateway_amsterdam_2);map.update("nl-amsterdam-2",server,RouteSign.OFF,false);
+                        assertTrue("The globe must name the chosen server",map.getContentDescription().toString().contains(server));globe.set(smallPicture(map));
+                        float x=map.getWidth()/2f,y=map.getHeight()/2f;long time=SystemClock.uptimeMillis();
+                        for(int step=0;step<=8;step++)touch(map,time,time+step*16,step==0?0:step==8?1:2,x-step*map.getWidth()/24f,y);
+                        assertFalse("A finger must turn the globe",globe.get().sameAs(smallPicture(map)));time+=1000;
+                        touch(map,time,time,0,x,y);touch(map,time,time+30,1,x,y);touch(map,time+130,time+130,0,x,y);touch(map,time+130,time+160,1,x,y);
+                        assertTrue("A double tap must return the globe to the server",globe.get().sameAs(smallPicture(map)));
                     }
                 }
                 assertTrue("Route rendering missing",captured);
@@ -462,7 +491,8 @@ public class DashboardLayoutRuntimeTest {
                 for(View window:activityWindows()){
                     RouteMapView visibleMap=findMap(window);
                     if(window==found.get().getWindow().getDecorView()&&window.isShown()&&visibleMap!=null){
-                        assertTrue("Tapping NL must display region information",containsText(window,activity.getString(R.string.route_preview,activity.getString(R.string.gateway_netherlands))));
+                        assertTrue("The line must not pass for the real way of the traffic",containsText(window,activity.getString(R.string.route_note)));
+                        assertTrue("The globe must describe itself",visibleMap.getContentDescription().toString().startsWith(activity.getString(R.string.globe_title)));
                         findButton(window,activity.getString(R.string.dashboard_status)).performClick();
                     }
                 }
@@ -539,6 +569,8 @@ public class DashboardLayoutRuntimeTest {
         int[] ids={R.string.dashboard_status,R.string.dashboard_chats,R.string.dashboard_route_short,R.string.dashboard_settings_short};
         for(int i=0;i<ids.length;i++){Button button=findButton(root,activity.getString(ids[i]));assertNotNull("Missing persistent tab",button);assertTrue(button.isShown());assertEquals(i==selected,button.isSelected());}
     }
+    private void touch(View view,long down,long time,int action,float x,float y){android.view.MotionEvent event=android.view.MotionEvent.obtain(down,time,action,x,y,0);view.dispatchTouchEvent(event);event.recycle();}
+    private Bitmap smallPicture(View view){Bitmap image=Bitmap.createBitmap(view.getWidth()/2,view.getHeight()/2,Bitmap.Config.ARGB_8888);Canvas canvas=new Canvas(image);canvas.scale(.5f,.5f);view.draw(canvas);return image;}
     private RouteMapView findMap(View view){
         if(view instanceof RouteMapView)return (RouteMapView)view;
         if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++){RouteMapView found=findMap(((ViewGroup)view).getChildAt(i));if(found!=null)return found;}

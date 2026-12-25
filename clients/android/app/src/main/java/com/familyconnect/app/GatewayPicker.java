@@ -22,6 +22,10 @@ final class GatewayPicker {
         return ControlFriendsCatalog.explicit(gateway)?gateway:"nl-amsterdam-1";
     }
 
+    /** Name of a server for the screen. */
+    static int label(String target){return "nl-amsterdam-1".equals(target)?R.string.gateway_amsterdam_1:"nl-amsterdam-2".equals(target)?R.string.gateway_amsterdam_2:"ru".equals(target)?R.string.gateway_russia:R.string.gateway_assigned;}
+    static int country(String target){return "ru".equals(target)?R.string.gateway_russia:R.string.gateway_netherlands;}
+
     static boolean meshSupported(String target){return target==null||"nl".equals(target)||ControlFriendsCatalog.explicit(target);}
     static boolean available(String target,String transport){return !"telemost".equals(transport)||meshSupported(target);}
 }

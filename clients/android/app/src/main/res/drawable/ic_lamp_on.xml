@@ -1,0 +1,4 @@
+<!-- The core of the lamp of the chosen one. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="22dp" android:viewportWidth="30" android:viewportHeight="32">
+    <path android:pathData="M15,9L21,12.5V19.5L15,23L9,19.5V12.5Z" android:fillColor="#ffffff"/>
+</vector>

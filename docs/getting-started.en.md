@@ -25,6 +25,8 @@ Android8.1/API27 and ARM64 are required. MESH still requires current admission.
    If Telegram's embedded browser does not open the app, use an external browser.
 4. Select a country and transport beside the battery panel, enable VPN and accept Android's
    VPN prompt. Check the external IP on the Route screen, then open a normal website.
+   In the next version these are the fields Server and Method below the round button; in the
+   simple view the server stands at the very bottom of the screen.
 
 ## Update an existing app
 
@@ -81,7 +83,7 @@ not established. [Notification and announcement guide (RU)](testing/messenger-no
 - VPN without Internet: check the public IP and try another region/transport.
 - Missing messages: check connectivity, both registrations, contact keys, background
   service and notification permission. Open the app again after a system force-stop.
-- Missing map location: allow approximate location; VPN does not require it.
+- Missing location on the map or the globe: allow approximate location; VPN does not require it.
 - Update failure: record the error and versions; do not erase data to bypass a signature mismatch.
 
 Report model, Android/app version and network type. Exclude invitations, keys, profiles
@@ -101,7 +103,8 @@ channel capacity is unknown. CPU is not channel utilization or the monthly traff
 Known-capacity servers retain their combined CPU/channel indicator; stale/missing samples show No data.
 [Release status](releases.md).
 
-Auto/AWG/TCP/MESH share Russia, Netherlands and Netherlands2. Switching mode keeps the
+Auto/AWG/TCP/MESH share Russia, Netherlands and Netherlands2; the next version calls the last
+two Amsterdam 1 and Amsterdam 2, the servers are the same. Switching mode keeps the
 chosen node. Both NL nodes have MESH paths, subject to admission/readiness; Russia/MESH
 is explicitly unavailable. This release does not claim sustained MESH stability.
 Each row uses that node's measurements: green squares below85%, orange from85%, grey
