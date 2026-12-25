@@ -4,7 +4,7 @@ import uuid
 
 from gi.repository import Gtk
 
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 
 
 def limited_text(text, maximum):

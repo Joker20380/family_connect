@@ -96,7 +96,7 @@ def run(worker, host_netns):
     from chat_direct_host import DirectHost, Native
     from provisioning.chat_direct import DirectBridge
     from provisioning.chat_owner import ChatOwner
-    from provisioning.chat_transport import ProtectedMailbox, initialize
+    from provisioning.chat_mailbox import ProtectedMailbox, initialize
     from provisioning import chat_bridge_protocol as wire
     from test_chat_direct import API
     import httpx

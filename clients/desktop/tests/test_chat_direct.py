@@ -25,9 +25,9 @@ from provisioning import chat_bridge_protocol as wire
 from provisioning.chat_bridge import ChatHTTP
 from provisioning.chat_direct import DirectBridge, DirectHTTP, authority_digest, validate
 from provisioning.chat_owner import ChatOwner
-from provisioning.chat_transport import ProtectedMailbox, _DirectDeadline
+from provisioning.chat_mailbox import ProtectedMailbox, _DirectDeadline
 from provisioning.friends import FriendsError
-from messenger.mailbox import MailboxError
+from messenger.v2.mailbox import MailboxError
 
 
 class API:
@@ -101,6 +101,11 @@ class SyntheticNative:
             self.closed.set()
 
 
+def unreachable(**options):
+    """The mailbox of a test that is about registration: the node is simply not there."""
+    raise MailboxError('unavailable')
+
+
 @pytest.fixture
 def integration(tmp_path):
     tmp_path.chmod(0o700)
@@ -118,7 +123,9 @@ def integration(tmp_path):
     owner = ChatOwner(tmp_path / 'store', friends, keyring=SimpleNamespace(key=lambda *args, **kwargs: key),
         runtime_factory=lambda _: SimpleNamespace(), events_fetcher=lambda _: [],
         restricted_factory=lambda _: fallback, direct_factory=lambda _: direct,
-        mailbox_factory=lambda *args: SimpleNamespace(route=None, close=lambda: None, exchange=lambda **kwargs: {}))
+        mailbox_factory=lambda *args: SimpleNamespace(
+            route=None, connected=False, watching=False, close=lambda: None, release=lambda timeout=5: True,
+            reset=lambda: None, exchange=unreachable))
     yield SimpleNamespace(api=api, host=host, direct=direct, owner=owner, native=native, fallback=fallback)
     owner.close()
     direct.close()
@@ -138,10 +145,10 @@ def enroll(integration):
 @pytest.mark.parametrize('changed_node', [False, True])
 @pytest.mark.parametrize('route', ['EXISTING_EXIT', 'SERVICE_ONLY'])
 def test_direct_exit_registration_provenance_and_recovery(integration, tmp_path, monkeypatch, expired, changed_node, route):
-    from messenger.local import LocalChat
-    from messenger.mailbox import Mailbox
+    from messenger.v2.local import LocalChat
+    from messenger.v2.mailbox import Mailbox, _Session
     from provisioning.chat_bridge import ChatBridge
-    from provisioning.chat_transport import SystemMailbox
+    from provisioning.chat_mailbox import SystemMailbox
     from mesh_chat_host import Binding, Host
     from test_mesh_chat_host import Lane
 
@@ -178,15 +185,16 @@ def test_direct_exit_registration_provenance_and_recovery(integration, tmp_path,
     monkeypatch.setattr(LocalChat, 'request_sync', lambda _: None)
     monkeypatch.setattr(LocalChat, 'delivery_update', lambda *args, **kwargs: None)
 
-    def exchange(mailbox, *, timeout, cancel):
-        route, connect = mailbox._selected
-        with connect(time.monotonic() + timeout, cancel) as channel:
+    # The routes and their order are real; what travels over the opened channel is a probe, not RNS.
+    def connect(mailbox, route, opener, deadline, cancel):
+        with opener(deadline, cancel) as channel:
             if route == 'DIRECT':
                 channel.sendall(b'direct')
             assert channel.recv(32) == (b'DIRECT' if route == 'DIRECT' else b'EXIT')
-        return route
+        return _Session(route)
 
-    monkeypatch.setattr(Mailbox, 'exchange', exchange)
+    monkeypatch.setattr(Mailbox, '_connect', connect)
+    monkeypatch.setattr(Mailbox, '_run', lambda mailbox, session, deadline, cancel, keep: session.route)
     owner = integration.owner
     owner.mailbox_factory = SystemMailbox
     try:
@@ -353,19 +361,75 @@ def test_direct_terminal_error_cannot_fall_back(code):
         assert str(failure.value) not in ('unavailable', 'timeout')
 
 
-def test_established_direct_mailbox_deadline_is_timeout_without_next_route(monkeypatch):
-    from messenger.mailbox import Mailbox
-    mailbox = object.__new__(ProtectedMailbox)
-    mailbox.closed, mailbox.expires = False, time.time()+30
-    mailbox._route_lock = threading.Lock()
+def test_established_direct_mailbox_deadline_is_timeout_without_next_route():
     def denied(*args):
         raise wire.BridgeError('DEADLINE')
-    mailbox.direct = SimpleNamespace(open_mailbox=denied)
-    mailbox.routes = (('DIRECT', mailbox._direct), ('EXISTING_EXIT', lambda *args: pytest.fail('deadline fallback')))
-    monkeypatch.setattr(Mailbox, 'exchange', lambda self, *, timeout, cancel: self._selected[1](time.monotonic()+timeout, cancel))
+    node = dict(host='192.0.2.10', port=4242, public_key=RNS.Identity().get_public_key().hex(),
+                expires_at=int(time.time()) + 30)
+    exit_bridge = SimpleNamespace(open_mailbox=lambda *args: pytest.fail('deadline fallback'),
+                                  open_service_mailbox=lambda *args: pytest.fail('deadline fallback'))
+    mailbox = ProtectedMailbox(SimpleNamespace(), node, SimpleNamespace(), SimpleNamespace(open_mailbox=denied),
+                               exit_bridge)
+    assert [name for name, _ in mailbox.routes] == ['DIRECT', 'EXISTING_EXIT', 'SERVICE_ONLY']
     with pytest.raises(MailboxError, match='^timeout$'):
         mailbox.exchange()
     assert mailbox.attempted == ['DIRECT']
+    # Nothing is left behind: the next exchange is not refused as busy, and the one-session lock is free.
+    with pytest.raises(MailboxError, match='^timeout$'):
+        mailbox.exchange()
+    assert not mailbox.session_lock.locked()
+
+
+def test_a_channel_is_asked_for_its_full_time_whatever_the_time_to_open_it(integration):
+    """The link is kept on the channel, so the channel must not end with the time allowed for opening it."""
+    enroll(integration)
+    seen = []
+    original = integration.native.operation
+
+    @contextmanager
+    def observed(cancel, deadline, **fields):
+        seen.append((fields['action'], deadline - time.monotonic()))
+        with original(cancel, deadline, **fields) as result:
+            yield result
+
+    integration.native.operation = observed
+    mailbox = object.__new__(ProtectedMailbox)
+    mailbox.direct = integration.direct
+    with mailbox._direct(time.monotonic() + 2, threading.Event()) as channel:
+        channel.sendall(b'kept')
+        assert channel.recv(16) == b'KEPT'
+    with integration.direct.open_mailbox(time.monotonic() + 2, threading.Event()) as channel:
+        channel.sendall(b'brief')
+        assert channel.recv(16) == b'BRIEF'
+    opened = [left for action, left in seen if action == 'open']
+    assert len(opened) == 2 and 25 < opened[0] <= 30 and opened[1] <= 2
+
+
+def test_the_time_to_open_a_channel_is_still_the_callers(tmp_path):
+    """Asking for the channel's full time must not let a silent system component hold the exchange."""
+    tmp_path.chmod(0o700)
+    endpoint = tmp_path / 'silent.sock'
+    with socket.socket(socket.AF_UNIX) as silent:
+        silent.bind(str(endpoint))
+        endpoint.chmod(0o600)
+        silent.listen(4)
+        direct = DirectBridge('0' * 32, _paths=[endpoint], _root_uid=os.getuid())
+        direct.authority = '0' * 64
+        mailbox = object.__new__(ProtectedMailbox)
+        mailbox.direct = direct
+        try:
+            started = time.monotonic()
+            with pytest.raises(_DirectDeadline):
+                mailbox._direct(started + .5, threading.Event())
+            assert .4 < time.monotonic() - started < 3
+            cancel = threading.Event()
+            threading.Timer(.3, cancel.set).start()
+            started = time.monotonic()
+            with pytest.raises(MailboxError, match='^cancelled$'):
+                mailbox._direct(started + 20, cancel)
+            assert time.monotonic() - started < 3
+        finally:
+            direct.close()
 
 
 def test_direct_unavailable_preserves_existing_exit_not_system():

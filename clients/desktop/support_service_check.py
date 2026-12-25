@@ -17,7 +17,7 @@ from gi.repository import Gio, GLib
 from app import App, Gtk, Adw, Gdk
 from control.friends.access import Access
 from control.friends import diagnostics, support_ids
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 from provisioning.chat_client import ChatClient
 from provisioning.chat_rpc import BUS_NAME
 from provisioning.friends_owner import FriendsOwner

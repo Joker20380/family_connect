@@ -10,7 +10,7 @@ import pytest
 import backend
 import chat_daemon
 from support_daemon import SupportCollector, SupportSession, version_info
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 from provisioning.support import SupportConsent, SupportUpload, SupportSnapshot
 from provisioning.support_client import SupportClient
 from scripts.diagnostic106_vectors import baseline

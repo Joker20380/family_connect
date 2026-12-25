@@ -8,9 +8,9 @@ import time
 import RNS
 import pytest
 
-from messenger.local import LocalChat
+from messenger.v2.local import LocalChat
 from messenger.tests.test_offline import Peer
-from provisioning.chat_transport import SystemMailbox
+from provisioning.chat_mailbox import SystemMailbox
 from messenger.tests.test_linux_owner import owner_factory
 
 
@@ -18,7 +18,6 @@ from messenger.tests.test_linux_owner import owner_factory
 def test_two_owners_real_mailbox_and_recipient_storage_ack(tmp_path, chat_runtime, mode):
     alice = LocalChat(tmp_path / 'alice', b'a' * 32, create=True, platform='linux', version=2011)
     bob = LocalChat(tmp_path / 'bob', b'b' * 32, create=True, platform='android', version=118)
-    alice._chat.durable_delivery = bob._chat.durable_delivery = True
     for sender, recipient in ((alice, bob), (bob, alice)):
         card = recipient.profile()
         sender.trust_contact(card['public'], card['fingerprint'])
@@ -30,8 +29,8 @@ def test_two_owners_real_mailbox_and_recipient_storage_ack(tmp_path, chat_runtim
     node = Peer('budget-node', tmp_path / 'node', port, script='closed_peer.py', extra=[str(allowed)])
     baseline = list(RNS.Transport.interfaces)
     lease = dict(host='127.0.0.1', port=port, public_key=node.info['public'], expires_at=int(time.time()) + 120)
-    send = SystemMailbox(alice._chat, lease, chat_runtime)
-    receive = SystemMailbox(bob._chat, lease, chat_runtime)
+    send = SystemMailbox(alice._core, lease, chat_runtime)
+    receive = SystemMailbox(bob._core, lease, chat_runtime)
     try:
         if mode is None:
             message = alice.queue(bob.profile()['address'], 'Byte-exact Привет ' + 'Ж' * 500)
@@ -43,8 +42,10 @@ def test_two_owners_real_mailbox_and_recipient_storage_ack(tmp_path, chat_runtim
                        alice.queue_radio(**arguments, mode=mode, confirmed=True))
         assert send.exchange(timeout=20).relayed == 1
         assert alice.history(bob.profile()['address'])['messages'][0]['status'] == 'relayed'
-        assert receive.exchange(timeout=20).received.stored == 1
-        assert send.exchange(timeout=20).received.stored >= 0
+        # The recipient stores the message and its storage receipt leaves in the same exchange.
+        assert receive.exchange(timeout=20).stored == 1
+        back = send.exchange(timeout=20)
+        assert back.stored == 0 and back.duplicates >= 1      # A receipt is no message of its own.
         actual = alice.history(bob.profile()['address'])['messages'][0]
         assert actual['status'] == 'recipient_stored'
         assert actual['id'] == message
@@ -56,7 +57,7 @@ def test_two_owners_real_mailbox_and_recipient_storage_ack(tmp_path, chat_runtim
         assert list(RNS.Transport.interfaces) == baseline
         cancelled = threading.Event()
         cancelled.set()
-        from messenger.mailbox import MailboxError
+        from messenger.v2.mailbox import MailboxError
         with pytest.raises(MailboxError, match='cancelled'):
             send.exchange(cancel=cancelled)
         assert list(RNS.Transport.interfaces) == baseline
@@ -81,7 +82,7 @@ def test_background_owner_receives_without_visible_ui_and_persists_notification_
         port = probe.getsockname()[1]
     node = Peer('budget-node', tmp_path / 'background-node', port, script='closed_peer.py', extra=[str(allowed)])
     lease = dict(host='127.0.0.1', port=port, public_key=node.info['public'], expires_at=int(time.time()) + 120)
-    sender = SystemMailbox(alice.local._chat, lease, chat_runtime)
+    sender = SystemMailbox(alice.local._core, lease, chat_runtime)
     try:
         message = alice.invoke('queue', address=second['address'], text='Hidden-window real mailbox delivery')
         assert sender.exchange(timeout=20).relayed == 1
@@ -106,3 +107,11 @@ def test_background_owner_receives_without_visible_ui_and_persists_notification_
         sender.close()
         bob.close()
         node.close()
+
+
+def test_the_runtime_is_started_by_the_same_code_for_both_cores():
+    """``initialize`` lives in both transport modules; a correction of one must reach the other."""
+    import inspect
+    from provisioning import chat_mailbox, chat_transport
+    for name in ('initialize', '_ApplicationSignals'):
+        assert inspect.getsource(getattr(chat_mailbox, name)) == inspect.getsource(getattr(chat_transport, name))

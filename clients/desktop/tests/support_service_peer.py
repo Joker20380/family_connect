@@ -15,7 +15,7 @@ from chat_daemon import ChatService
 from control.friends.access import Access, Rejected
 from control.friends import diagnostics
 from control.friends.referrals import RateLimited
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 from provisioning.friends_owner import FriendsOwner
 from support_daemon import SupportSession
 

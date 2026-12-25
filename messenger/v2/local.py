@@ -25,6 +25,8 @@ from .core import Core, CoreError, LEGACY_MODES
 from .store import DATABASE, Store
 
 _CONTROL = '\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069'
+# Names of the core's own records: an application's setting never takes one of them.
+_RESERVED = ('meta', 'identity', 'migrated', 'waiting-edits', 'service-', 'support-', 'subscription-', 'notice:')
 
 
 class LocalError(Exception):
@@ -64,14 +66,18 @@ def contact_card(public):
 
 class LocalChat:
     def __init__(self, directory, key=None, *, create, cipher=None, platform='android', version=0,
-                 audio_modes=LEGACY_MODES, durable=True, compact_mailbox=True):
+                 audio_modes=LEGACY_MODES, durable=True, compact_mailbox=True, settings=()):
         """``audio_modes`` are the voice modes that this application plays (see ``queue_radio``).
 
         ``compact_mailbox=False`` keeps every message on the server in the signed
         form of the first core, at four times the size of a short text.
+        ``settings`` names the application's own small records in the encrypted
+        store (see ``setting``); they move with an account of the first core.
         """
-        if type(create) is not bool:
+        if (type(create) is not bool or type(settings) not in (tuple, list)
+                or any(type(name) is not str or not name or name.startswith(_RESERVED) for name in settings)):
             raise LocalError('invalid_input')
+        self._settings = tuple(settings)
         self._lock = threading.RLock()
         self._store = self._core = self._delivery = self._radio = None
         self._closing = False
@@ -90,7 +96,7 @@ class LocalChat:
                 made = not second.exists()
                 self._store = Store(root, key, create=made, cipher=cipher)
                 if self._store.get('identity') is None:
-                    self.migrated = migrate.run(self._store, root)
+                    self.migrated = migrate.run(self._store, root, settings=self._settings)
             self._core = Core(self._store, create_identity=create, durable=durable, platform=platform,
                               version=version, audio_modes=audio_modes, compact_mailbox=compact_mailbox)
         except Exception:
@@ -113,6 +119,37 @@ class LocalChat:
     def _address(self, address):
         _hex(address, 16)
         return address
+
+    def subscribe(self, listener):
+        """``listener(revision)`` is called after every change that a screen may show, on the thread
+        that made the change. It must return at once and leave the work to its own thread: the caller
+        may still hold the lock of this object."""
+        with self._lock:
+            self._require_open()
+            self._core.subscribe(lambda event: listener(event['revision']))
+
+    def exclusive(self):
+        """``with chat.exclusive():`` makes several calls one step: no other caller gets in between."""
+        return self._lock
+
+    def setting(self, name):
+        """One of the application's own records, None before it was saved."""
+        if name not in self._settings:
+            raise LocalError('invalid_input')
+        with self._lock:
+            self._require_open()
+            return self._store.get(name)
+
+    def save_setting(self, name, value):
+        """Replaces one of the application's own records; durable when this returns."""
+        if name not in self._settings:
+            raise LocalError('invalid_input')
+        with self._lock:
+            self._require_open()
+            try:
+                self._store.put(name, value)
+            except (TypeError, ValueError):
+                raise LocalError('invalid_input') from None
 
     # Account and contacts ------------------------------------------------------
 
@@ -235,7 +272,9 @@ class LocalChat:
             if self._core._contact(address) is None:
                 raise LocalError('unverified_contact')
             self._store.update_contact(address, name=name.strip() or None)
-            return next(card for card in self.contacts() if card['address'] == address)
+            card = next(card for card in self.contacts() if card['address'] == address)
+        self._core._emit('contact', peer=address)
+        return card
 
     # Sending -------------------------------------------------------------------
 
@@ -370,7 +409,8 @@ class LocalChat:
                     if row[name]:
                         for head in self._store.pending(address, name):
                             result[head['seq']] = {key: head[key] for key in
-                                                   ('id', 'peer', 'text', 'timestamp', 'read', 'notified', 'kind')}
+                                                   ('id', 'peer', 'text', 'timestamp', 'read', 'notified', 'kind',
+                                                    'revision') if key in head}
             return [result[seq] for seq in sorted(result)]
 
     def mark_inbox(self, ids, flag):
@@ -387,10 +427,14 @@ class LocalChat:
                     raise LocalError('invalid_input') from None
                 if head is not None:
                     groups.setdefault(head['peer'], []).append(ident)
+            changed = 0
             with self._store.transaction():
                 for address, members in groups.items():
-                    self._store.flag(address, members, flag)
-            return True
+                    changed += self._store.flag(address, members, flag)
+            core = self._core
+        if changed:
+            core._emit('flags')     # Another window shows the same counters.
+        return True
 
     def mark_conversation(self, address, flag='read'):
         """Everything in one conversation is read (or notified): what opening a chat does."""
@@ -399,7 +443,11 @@ class LocalChat:
             raise LocalError('invalid_input')
         with self._lock:
             self._require_open()
-            return self._store.flag_all(address, flag)
+            changed = self._store.flag_all(address, flag)
+            core = self._core
+        if changed:
+            core._emit('flags', peer=address)
+        return changed
 
     def delete_message(self, message_id):
         """Removes one message from this device only. A copy that arrives later is not shown again,
@@ -473,24 +521,42 @@ class LocalChat:
 
     def import_events(self, feed):
         from ..service_events import validate_feed
+        try:
+            events = validate_feed(feed, platform=self._core.platform)
+        except (ValueError, RuntimeError):
+            raise LocalError('invalid_input') from None
+        return self.accept_events(events)
+
+    def accept_events(self, events):
+        """Events that trusted platform code already took through ``service_events.validate_feed``."""
         with self._lock:
             self._require_open()
+            before = self._store.get('service-events')
             try:
-                return self._events(validate_feed(feed, platform=self._core.platform))
-            except (ValueError, RuntimeError):
+                result = self._events(events)
+            except (ValueError, RuntimeError, KeyError, TypeError):
                 raise LocalError('invalid_input') from None
+            changed = self._store.get('service-events') != before
+            core = self._core
+        if changed:
+            core._emit('notice')
+        return result
 
     def mark_events(self, ids, flag):
         if (flag not in ('read', 'notified') or type(ids) is not list or len(ids) > 1000
                 or any(type(ident) is not str for ident in ids)):
             raise LocalError('invalid_input')
+        changed = []
 
         def mark(event):
             if event['id'] not in ids:
                 return False
+            before = (event.get('read'), event.get('notified'))
             event[flag] = True
             if flag == 'read':
                 event['notified'] = True
+            if (event['read'], event['notified']) != before:
+                changed.append(event['id'])
             return True
         with self._lock:
             self._require_open()
@@ -506,7 +572,10 @@ class LocalChat:
                     event = store.get(name)
                     if mark(event):
                         store.put(name, event)
-            return True
+            core = self._core
+        if changed:
+            core._emit('flags')
+        return True
 
     def subscription_status(self, device):
         from ..subscription_view import view
@@ -550,12 +619,12 @@ class LocalChat:
                 self._radio.server_ok = self._delivery.healthy
             return carrier
 
-    def delivery_update(self, *, online=None, foreground=None, keep=None):
+    def delivery_update(self, *, online=None, foreground=None, keep=None, hinted_only=None):
         with self._lock:
             self._require_open()
             if self._delivery is None:
                 raise LocalError('delivery_unavailable')
-            return self._delivery.update(online=online, foreground=foreground, keep=keep)
+            return self._delivery.update(online=online, foreground=foreground, keep=keep, hinted_only=hinted_only)
 
     def request_sync(self):
         with self._lock:

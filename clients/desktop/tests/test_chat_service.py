@@ -11,7 +11,7 @@ import pytest
 pytest.importorskip('gi')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import chat_daemon
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 
 
 def bare_service():

@@ -6,11 +6,16 @@ from pathlib import Path
 import stat
 import time
 
-from messenger.local import LocalChat, LocalError, contact_card
+from messenger.v2.local import LocalChat, LocalError, contact_card
 from .chat_keyring import ChatKeyring, KeyringUnavailable
-from .chat_transport import initialize, SystemMailbox, ExistingExitMailbox, ProtectedMailbox
+from .chat_mailbox import initialize, SystemMailbox, ExistingExitMailbox, ProtectedMailbox
 from .chat_events import fetch_events, notification_batches
 from .friends import FriendsClient, FriendsError
+
+# The desktop's own records in the encrypted store: preferences and the replay fence of the session IPC.
+SETTINGS = ('desktop-delivery-v1', 'desktop-voice-v1', 'desktop-rpc-v1')
+# Seconds between mailbox checks while no window shows the messenger and the node cannot hint.
+BACKGROUND_POLL = 20
 
 
 class ChatOwner:
@@ -78,8 +83,9 @@ class ChatOwner:
                     json.dump({'schema': 1, 'device': self.device.reference}, target)
                     target.flush()
                     os.fsync(target.fileno())
-            self.local = LocalChat(self.directory / 'store', key, create=create, platform='linux', version=2011)
-            self.local._chat.durable_delivery = True
+            # An account of the first core moves to the store of the second one in this call, once.
+            self.local = LocalChat(self.directory / 'store', key, create=create, platform='linux', version=2011,
+                                   settings=SETTINGS)
             if self.restricted_factory is not None:
                 self.restricted = self.restricted_factory(self.device.reference)
                 if hasattr(self.restricted, 'configure') and hasattr(self.friends, 'chat_materials'):
@@ -100,6 +106,9 @@ class ChatOwner:
             raise LocalError('closed')
         signatures = {'profile': (), 'contacts': (), 'inbox': (), 'preview_contact': ('public',),
                       'inbox_summary': (), 'event_counts': (), 'service_events_page': ('offset', 'limit'),
+                      'conversations': (), 'page': ('address', 'before', 'limit'), 'capabilities': ('address',),
+                      'queue_file': ('address', 'name', 'data', 'text'), 'file': ('message_id',),
+                      'delete_message': ('message_id',), 'delete_conversation': ('address',),
                       'announcements_list': ('offset',), 'announcements_publish': ('notice',), 'announcements_edit': ('notice',),
                       'trust_contact': ('public', 'fingerprint'), 'rename_contact': ('address', 'name'),
                       'history': ('address', 'offset', 'limit'), 'queue': ('address', 'text'),
@@ -150,8 +159,8 @@ class ChatOwner:
                 raise LocalError('invalid_input')
             return self.delivery_settings('background' if operation == 'background_delivery' else 'notifications', arguments['enabled'])
         if operation == 'notification_snapshot':
-            with self.local._lock:
-                result = notification_batches(self.local._store.inbox(), self.local.service_events())
+            with self.local.exclusive():
+                result = notification_batches(self.local.inbox(), self.local.service_events())
                 result['settings'] = self.delivery_settings()
                 return result
         if operation == 'notification_posted':
@@ -165,9 +174,8 @@ class ChatOwner:
         return getattr(self.local, operation)(**arguments)
 
     def delivery_settings(self, setting=None, enabled=None):
-        store = self.local._store
-        with store._lock, store._db:
-            value = store._get('desktop-delivery-v1')
+        with self.local.exclusive():
+            value = self.local.setting('desktop-delivery-v1')
             if value is None:
                 value = {'background': True, 'notifications': True}
             if (type(value) is not dict or set(value) != {'background', 'notifications'} or
@@ -175,7 +183,7 @@ class ChatOwner:
                 raise LocalError('store_unavailable')
             if setting is not None:
                 value[setting] = enabled
-                store._put('desktop-delivery-v1', value)
+                self.local.save_setting('desktop-delivery-v1', value)
             return value
 
     def notification_posted(self, peer, receipts, flag='notified'):
@@ -185,17 +193,16 @@ class ChatOwner:
                     type(item['id']) is not str or len(item['id']) > 160 or
                     type(item['revision']) is not int for item in receipts)):
             raise LocalError('invalid_input')
-        with self.local._lock, self.local._store._lock, self.local._store._db:
-            messages = self.local.service_events() if peer == 'service' else self.local._store.inbox()
+        with self.local.exclusive():
+            messages = self.local.service_events() if peer == 'service' else self.local.inbox()
             wanted = {(item['id'], item['revision']) for item in receipts}
             ids = [item['id'] for item in messages if (item['id'], item.get('revision', 1 if peer == 'service' else 0)) in wanted and
                    (peer == 'service' or item['peer'] == peer)]
             return (self.local.mark_events if peer == 'service' else self.local.mark_inbox)(ids, flag)
 
     def voice_settings(self, *, mode=None, address=None):
-        store = self.local._store
-        with store._lock, store._db:
-            value = store._get('desktop-voice-v1') or {'mode': 16, 'confirmed': []}
+        with self.local.exclusive():
+            value = self.local.setting('desktop-voice-v1') or {'mode': 16, 'confirmed': []}
             if (type(value) is not dict or set(value) != {'mode', 'confirmed'} or
                     type(value['mode']) is not int or value['mode'] not in (16, 7, 8, 9) or
                     type(value['confirmed']) is not list or len(value['confirmed']) > 1000 or
@@ -207,14 +214,14 @@ class ChatOwner:
                     raise LocalError('invalid_input')
                 value['mode'] = mode
             if address is not None:
-                if type(address) is not str or address not in store.contacts():
+                if type(address) is not str or all(card['address'] != address for card in self.local.contacts()):
                     raise LocalError('unverified_contact')
                 if address not in value['confirmed']:
                     if len(value['confirmed']) >= 1000:
                         raise LocalError('invalid_input')
                     value['confirmed'].append(address)
             if mode is not None or address is not None:
-                store._put('desktop-voice-v1', value)
+                self.local.save_setting('desktop-voice-v1', value)
             return value
 
     def tick(self, *, online, visible, background=False):
@@ -249,6 +256,7 @@ class ChatOwner:
                              all(self.node[field] == node[field] for field in ('host', 'port', 'public_key')))
                 if unchanged:
                     self.carrier.expires = node['expires_at']
+                    self.next_sync = 0      # A delivery that stopped at the end of the old lease starts again.
                 else:
                     if self.carrier is not None:
                         self.local.detach_carrier()
@@ -256,11 +264,12 @@ class ChatOwner:
                         self.carrier = None
                     self.node = None
                     if self.direct is not None and self.mailbox_factory is SystemMailbox:
-                        self.carrier = self.local.attach_carrier(lambda chat: ProtectedMailbox(chat, node, self.runtime, self.direct, self.restricted, registration_route=registration_route))
+                        factory = lambda core: ProtectedMailbox(core, node, self.runtime, self.direct, self.restricted, registration_route=registration_route)
                     elif self.restricted is not None and self.mailbox_factory is SystemMailbox:
-                        self.carrier = self.local.attach_carrier(lambda chat: ExistingExitMailbox(chat, node, self.runtime, self.restricted))
+                        factory = lambda core: ExistingExitMailbox(core, node, self.runtime, self.restricted)
                     else:
-                        self.carrier = self.local.attach_carrier(lambda chat: self.mailbox_factory(chat, node, self.runtime))
+                        factory = lambda core: self.mailbox_factory(core, node, self.runtime)
+                    self.carrier = self.local.attach_carrier(factory, idle_poll=BACKGROUND_POLL)
                 self.node = node
                 self.registration_route = registration_route
                 self.delivery_error = None
@@ -270,17 +279,21 @@ class ChatOwner:
                     self.node = None
         if self.carrier is not None:
             allowed = online and enabled and self.node is not None and time.time() < self.node['expires_at']
-            self.local.delivery_update(online=allowed, foreground=enabled)
+            # While a window shows the messenger the link to the node is kept. In the background it is kept
+            # only where the node hints over it; otherwise the worker looks into the mailbox on its own
+            # schedule and lets go of the link in between.
+            self.local.delivery_update(online=allowed, foreground=enabled, keep=True, hinted_only=not visible)
             current = self.local.delivery_state()
-            if allowed and not current.get('running') and not current.get('pending') and now >= self.next_sync:
-                self.next_sync = now + (60 if current.get('error') else 15)
+            # The worker sends at once and checks the mailbox by itself. It stops only after a refusal,
+            # such as the end of a lease, and that is when this owner starts it again.
+            if (allowed and current.get('error') and not current.get('running') and not current.get('pending')
+                    and now >= self.next_sync):
+                self.next_sync = now + 60
                 self.local.request_sync()
         if online and enabled and now >= self.next_events:
             self.next_events = now + 30
             try:
-                events = self.events_fetcher(self.friends.http_factory)
-                with self.local._lock:
-                    self.local._store.service_events(events)
+                self.local.accept_events(self.events_fetcher(self.friends.http_factory))
                 self.events_error = False
             except Exception:
                 self.events_error = True

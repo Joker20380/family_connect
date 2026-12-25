@@ -11,10 +11,10 @@ import threading
 from types import SimpleNamespace
 
 from app import App, Adw, Gtk, Gdk, Graphene
-from chat_ui_check import MemoryKeyring, settled, click
+from chat_ui_check import MemoryKeyring, carry, settled, click
 from mesh_ui_check import capture, pump, Driver, done
 from device_identity.friends import load_friends_identity
-from messenger.local import LocalChat
+from messenger.v2.local import LocalChat
 from provisioning.chat_owner import ChatOwner
 from provisioning.chat_audio import _element
 
@@ -220,8 +220,7 @@ def main(destination, scale):
             assert message['kind'] == 'audio' and message['duration_ms'] >= 400
             original = pane.owner.invoke('audio', message_id=message['id'])
             assert original['mode'] == mode
-            packed = next(item for item in pane.owner.local._store.messages() if item['id'] == message['id'])
-            assert peer._chat.receive(bytes.fromhex(packed['packed']))
+            assert carry(pane.owner.local, peer)
             assert peer.audio(message['id']) == original
             for path in (destination / 'chat').rglob('*'):
                 if path.is_file():

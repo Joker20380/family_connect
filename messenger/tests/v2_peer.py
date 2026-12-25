@@ -136,7 +136,7 @@ for line in sys.stdin:
             result = True
         elif op == 'lifecycle':
             result = local.delivery_update(online=request.get('online'), foreground=request.get('foreground'),
-                                           keep=request.get('keep'))
+                                           keep=request.get('keep'), hinted_only=request.get('hinted_only'))
         elif op == 'state':
             result = local.delivery_state()
         elif op == 'close':

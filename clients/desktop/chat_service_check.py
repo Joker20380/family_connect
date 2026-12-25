@@ -16,11 +16,11 @@ from chat_notifications_check import Daemon, wait
 from chat_ui_check import settled
 from mesh_ui_check import capture, pump, Driver, done
 from device_identity.friends import load_friends_identity
-from messenger.local import LocalChat, LocalError
+from messenger.v2.local import LocalChat, LocalError
 from messenger.tests.test_offline import Peer
 from provisioning.chat_client import ChatClient
 from provisioning.chat_rpc import BUS_NAME, OBJECT_PATH
-from provisioning.chat_transport import initialize, SystemMailbox
+from provisioning.chat_mailbox import initialize, SystemMailbox
 
 
 def main(root):
@@ -90,7 +90,7 @@ def main(root):
         node = Peer('budget-node', root / 'node', port, script='closed_peer.py', extra=[str(allowed)])
         lease = dict(host='127.0.0.1', port=port, public_key=node.info['public'], expires_at=int(time.time()) + 120)
         (root / 'node.json').write_text(json.dumps(lease))
-        sender = SystemMailbox(bob._chat, lease, runtime)
+        sender = SystemMailbox(bob._core, lease, runtime)
         controller.close()
         Adw.init()
         Gtk.Settings.get_default().set_property('gtk-enable-animations', False)

@@ -69,9 +69,10 @@ def available(directory):
     return os.path.isfile(os.path.join(directory, FIRST))
 
 
-def run(store, directory, *, clock=time.time):
+def run(store, directory, *, clock=time.time, settings=()):
     """Fills the empty format 2 ``store`` from the first core's file in ``directory``.
 
+    ``settings`` names the application's own records that move as they are.
     Returns the counts of what moved. Any failure leaves the store empty, so
     the caller can report it and nothing is half done.
     """
@@ -80,14 +81,14 @@ def run(store, directory, *, clock=time.time):
     first = _First(os.path.join(directory, FIRST), store._cipher)
     try:
         with store.transaction():
-            return _move(first, store, clock())
+            return _move(first, store, clock(), tuple(settings))
     except StoreFull as full:
         raise ValueError(str(full)) from None
     finally:
         first.close()
 
 
-def _move(first, store, now):
+def _move(first, store, now, settings=()):
     identity = first.get('identity')
     if type(identity) is not str:
         raise ValueError('Chat identity unavailable')
@@ -98,7 +99,7 @@ def _move(first, store, now):
         store.save_contact(address, public)
         if names.get(address):
             store.update_contact(address, name=names[address])
-    for name in _COPIED:
+    for name in _COPIED + settings:
         value = first.get(name)
         if value is not None:
             store.put(name, value)

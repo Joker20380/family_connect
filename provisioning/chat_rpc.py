@@ -4,7 +4,7 @@ import json
 import re
 import time
 
-from messenger.local import LocalError
+from messenger.v2.local import LocalError
 
 
 BUS_NAME = 'com.familyconnect.Chat1'
@@ -15,16 +15,18 @@ MAX_RESPONSE = 1048576
 MAX_TICKETS = 64
 REQUEST_AGE = 120
 READS = frozenset(('profile', 'contacts', 'inbox_summary', 'preview_contact', 'history', 'audio',
-                  'voice_settings', 'delivery_settings', 'event_counts', 'service_events_page', 'announcements_list'))
+                  'voice_settings', 'delivery_settings', 'event_counts', 'service_events_page', 'announcements_list',
+                  'conversations', 'page', 'capabilities', 'file'))
 WRITES = frozenset(('trust_contact', 'rename_contact', 'queue', 'edit_message', 'queue_audio', 'queue_radio',
                    'voice_mode', 'voice_confirm', 'background_delivery', 'notification_settings', 'visible_read',
-                   'announcements_publish', 'announcements_edit'))
+                   'announcements_publish', 'announcements_edit',
+                   'queue_file', 'delete_message', 'delete_conversation'))
 SUPPORT = frozenset(('support_status', 'support_consent'))
 ERRORS = frozenset(('closed', 'invalid_input', 'not_created', 'identity_unavailable', 'identity_mismatch',
     'keyring_unavailable', 'store_unavailable', 'own_contact', 'fingerprint_mismatch', 'unverified_contact',
     'message_not_saved', 'invalid_audio', 'audio_unavailable', 'operation_outcome_unknown', 'busy',
     'service_unavailable', 'response_too_large', 'request_expired', 'notice_denied', 'notice_conflict', 'notice_unavailable',
-    'support_unavailable', 'support_conflict'))
+    'support_unavailable', 'support_conflict', 'contact_not_saved', 'contact_changed'))
 
 
 def object_pairs(pairs):
@@ -73,10 +75,10 @@ def invoke(owner, request):
         return owner.invoke(operation, **arguments)
     if operation not in WRITES or owner.local is None:
         raise LocalError('invalid_input')
-    store = owner.local._store
+    local = owner.local
     digest = hashlib.sha256(json.dumps(request, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
-    with owner.local._lock, store._lock:
-        tickets = store._get('desktop-rpc-v1')
+    with local.exclusive():
+        tickets = local.setting('desktop-rpc-v1')
         if tickets is None:
             tickets = {}
         if type(tickets) is not dict or len(tickets) > MAX_TICKETS:
@@ -96,17 +98,14 @@ def invoke(owner, request):
             raise LocalError('busy')
         ticket = dict(digest=digest, expires=request['created'] + REQUEST_AGE, state='pending')
         tickets[request['id']] = ticket
-        with store._db:
-            store._put('desktop-rpc-v1', tickets)
+        local.save_setting('desktop-rpc-v1', tickets)
         try:
             result = owner.invoke(operation, **arguments)
         except LocalError as failure:
             code = str(failure) if str(failure) in ERRORS else 'store_unavailable'
             ticket.update(state='complete', error=code)
-            with store._db:
-                store._put('desktop-rpc-v1', tickets)
+            local.save_setting('desktop-rpc-v1', tickets)
             raise LocalError(code) from None
         ticket.update(state='complete', value=result)
-        with store._db:
-            store._put('desktop-rpc-v1', tickets)
+        local.save_setting('desktop-rpc-v1', tickets)
         return result

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from app import App, Adw, Gtk, Gdk
 from mesh_ui_check import capture, pump, Driver, done
 from device_identity.friends import load_friends_identity
-from messenger.local import LocalChat
+from messenger.v2.local import LocalChat
 from provisioning.chat_owner import ChatOwner
 
 
@@ -23,6 +23,21 @@ class MemoryKeyring:
             assert create
             self.keys[device] = os.urandom(32)
         return self.keys[device]
+
+
+def carry(source, target):
+    """What the node does, without a network: every message ``source`` has queued reaches ``target`` once.
+
+    Returns how many of them were new to ``target``.
+    """
+    core, added = source._core, 0
+    for ident in core.server_pending():
+        if core.store.outbox_entry(ident) is None:
+            continue
+        token = core.begin_attempt(ident)
+        added += bool(target._core.receive(core.blob(ident, token)))
+        core.finish_attempt(ident, token, relayed=True)
+    return added
 
 
 def settled(pane):

@@ -119,8 +119,11 @@ class Mailbox:
                  expires=None):
         """``routes`` is an ordered list of ``(name, connect)``; ``connect(deadline, cancel)`` returns a
         connected socket to the node. Without routes the node is reached over the interfaces that the
-        RNS runtime already has. ``lifetimes`` maps a route name to the seconds its socket may live.
-        ``expires`` is the wall-clock end of the node lease and may be moved by the owner at any time.
+        RNS runtime already has. ``lifetimes`` maps a route name to the seconds its socket may live,
+        counted from the call of ``connect``: a route that hands out channels for a fixed time starts
+        its clock there. ``expires`` is the wall-clock end of the node lease and may be moved by the
+        owner at any time. ``on_drop(planned)`` is told whether a kept link ended because its time
+        was up or by itself.
         """
         self.core = core
         self.node = lform.identity(node_public)
@@ -147,6 +150,7 @@ class Mailbox:
         self._preferred = None
         self._failed = {}
         self._receive_wanted = True
+        self._hinted_only = False
 
     # Small helpers -----------------------------------------------------------
 
@@ -211,6 +215,8 @@ class Mailbox:
                     if not self.session_lock.acquire(blocking=False):
                         raise MailboxError('busy')
                     session.locked = True
+                lifetime = self.lifetimes.get(name)
+                session.ends = None if lifetime is None else time.monotonic() + lifetime
                 try:
                     session.sock = connect(deadline, cancel)
                 except ssl.SSLError:
@@ -257,8 +263,6 @@ class Mailbox:
                 raise MailboxError('link_failed')
             link.set_packet_callback(lambda data, packet: self._packet(session, data))
             link.identify(self.core.identity)
-            lifetime = self.lifetimes.get(name)
-            session.ends = None if lifetime is None else time.monotonic() + lifetime
             return session
         except BaseException:
             self._close(session)
@@ -294,7 +298,8 @@ class Mailbox:
         if kept:
             callback = self.on_drop
             if callback is not None:
-                callback()
+                # A route with a fixed channel time ends every link like this: expected, not a fault.
+                callback(session.ends is not None and time.monotonic() >= session.ends - 3)
 
     def _close(self, session):
         link, interface, sock, reader = session.link, session.interface, session.sock, session.reader
@@ -332,7 +337,7 @@ class Mailbox:
             self._busy.release()
         callback = self.on_drop
         if session is not None and callback is not None:
-            callback()      # The owner connects again once the other session is over.
+            callback(False)     # The owner connects again once the other session is over.
 
     def release(self, timeout=5):
         """Closes the kept link. False when an exchange is still running after ``timeout`` seconds."""
@@ -381,16 +386,20 @@ class Mailbox:
         session.probe = False
         return response[0]
 
-    def exchange(self, *, timeout=12, cancel=None, keep=False, receive=True):
+    def exchange(self, *, timeout=12, cancel=None, keep=False, receive=True, hinted_only=False):
         """Relays what is pending and takes what is waiting. ``keep`` leaves the link open afterwards.
 
+        ``hinted_only`` narrows ``keep`` to a link over which the node hints at new mail: a link
+        without hints would only wait for the next check of the mailbox.
         ``receive=False`` is for an exchange that only has something to send: the
         mailbox is then not asked, provided that the node hints on this link.
         Partial progress is committed to the store even if a later step fails.
         """
-        if type(timeout) not in (int, float) or not 0 < timeout <= 30 or type(keep) is not bool:
+        if (type(timeout) not in (int, float) or not 0 < timeout <= 30 or type(keep) is not bool
+                or type(hinted_only) is not bool):
             raise ValueError('Mailbox timeout must be within (0,30] seconds')
         self._receive_wanted = bool(receive)
+        self._hinted_only = hinted_only
         cancel = cancel if cancel is not None else threading.Event()
         if not self._busy.acquire(blocking=False):
             raise MailboxError('busy')
@@ -443,7 +452,7 @@ class Mailbox:
             raise
         self.route = self._preferred = session.route
         self._failed.pop(session.route, None)
-        if keep and self._alive(session):
+        if keep and self._alive(session) and (session.watching or not self._hinted_only):
             self._session = session
             if session.locked and hasattr(self.session_lock, 'idle'):
                 self.session_lock.idle(self._give_way)

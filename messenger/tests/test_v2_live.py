@@ -144,6 +144,32 @@ def test_node_of_the_first_format_is_polled_and_takes_padded_envelopes(stand):
     wait_for(lambda: node.call('stats')['count'] == 0)
 
 
+@pytest.mark.parametrize('role', ['node', 'node1'])
+def test_in_the_background_the_link_is_kept_only_where_the_node_hints(stand, role):
+    """What an application does while no window shows the messenger."""
+    bench = stand(['alice', 'bob'])
+    node = bench.start(role, 'node')
+    alice = bench.client('alice', node, trust=['bob'], limits=dict(idle_poll=2))
+    bob = bench.client('bob', node, trust=['alice'])
+    assert alice.call('lifecycle', hinted_only=True) is True
+    wait_for(lambda: settled(alice) and alice.call('state')['connected'] is (role == 'node'))
+    state = alice.call('state')
+    assert (state['connected'], state['watching'], state['error']) == (role == 'node', role == 'node', None), state
+    bob.call('queue', peer=bench.address['alice'], text='в фоне')
+    if role == 'node':
+        # The node tells the recipient over the kept link: no timer is involved.
+        wait_for(lambda: texts(alice, bench.address['bob']) == [['в фоне', 'received']], timeout=1.9, pause=.01)
+    else:
+        # Nothing to listen to on a link to this node: it is let go, and the mailbox is asked on schedule.
+        wait_for(lambda: texts(alice, bench.address['bob']) == [['в фоне', 'received']])
+        wait_for(lambda: settled(alice) and not alice.call('state')['connected'])
+        wait_for(lambda: node.call('stats')['links'] <= 1)
+    # A window shows the messenger again: the link stays whatever the node can do.
+    assert alice.call('lifecycle', hinted_only=False) is True
+    wait_for(lambda: settled(alice) and alice.call('state')['connected'])
+    assert alice.call('close') is True and bob.call('close') is True
+
+
 def test_routes_fail_over_the_runtime_is_shared_and_a_restarted_node_is_found_again(stand):
     bench = stand(['alice', 'bob'])
     node = bench.start('node', 'node')

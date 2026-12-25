@@ -35,10 +35,16 @@ PROVISIONING = (
     'relay.py', 'reticulum.py', 'runtime.py', 'transaction.py',
     'friends.py', 'friends_application.py', 'friends_catalog.py',
     'friends_owner.py', 'friends_store.py', 'support.py', 'support_client.py', 'requirements.lock',
-    'chat_owner.py', 'chat_keyring.py', 'chat_transport.py', 'chat_bridge.py', 'chat_bridge_protocol.py', 'chat_direct.py', 'chat_audio.py', 'chat_events.py', 'chat_rpc.py', 'chat_client.py', 'chat_admin.py',
+    'chat_owner.py', 'chat_keyring.py', 'chat_mailbox.py', 'chat_bridge.py', 'chat_bridge_protocol.py', 'chat_direct.py', 'chat_audio.py', 'chat_events.py', 'chat_rpc.py', 'chat_client.py', 'chat_admin.py',
 )
 MESSENGER = ('__init__.py', 'admission.py', 'chat.py', 'codec.py', 'delivery.py', 'local.py',
              'mailbox.py', 'notices.py', 'routed.py', 'service_events.py', 'store.py', 'support.py')
+# The second core, on which the application's messenger runs. Modules of the first core stay beside it:
+# the screen and the audio code use its codec, and the second core shares its small modules for
+# admission, notices and support.
+MESSENGER_V2 = ('__init__.py', 'aead.py', 'cform.py', 'core.py', 'delivery.py', 'lform.py', 'local.py',
+                'mailbox.py', 'meshtastic.py', 'migrate.py', 'model.py', 'ogg.py', 'radio.py', 'store.py',
+                'textcode.py')
 LEGACY_TAR = ('app.py', 'backend.py', 'profile_config.py', 'updates.py', 'update.pub', 'install-linux.sh')
 
 FORBIDDEN_NAMES = ('.env', 'state-v2', 'state-product', 'friends-identity', '__pycache__')
@@ -97,6 +103,8 @@ def assemble_bundle(destination):
         safe_copy(ROOT / 'provisioning' / name, destination / 'provisioning' / name)
     for name in MESSENGER:
         safe_copy(ROOT / 'messenger' / name, destination / 'messenger' / name)
+    for name in MESSENGER_V2:
+        safe_copy(ROOT / 'messenger/v2' / name, destination / 'messenger/v2' / name)
     for name in ('Reticulum', 'LXMF', 'PySerial'):
         safe_copy(ROOT / 'clients/android/app/src/main/assets/control-licenses' / (name + '.txt'),
                   destination / 'licenses' / (name + '.txt'))

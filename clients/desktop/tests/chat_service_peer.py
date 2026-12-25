@@ -14,7 +14,7 @@ from gi.repository import GLib
 from chat_daemon import ChatService
 from device_identity.friends import load_friends_identity
 from provisioning.chat_owner import ChatOwner
-from provisioning.chat_transport import SystemMailbox
+from provisioning.chat_mailbox import SystemMailbox
 
 
 root = Path(sys.argv[1])
@@ -35,7 +35,7 @@ class Owner(ChatOwner):
         if self.local is not None and self.carrier is None and lease.exists():
             node = json.loads(lease.read_text())
             if node['expires_at'] > time.time():
-                self.carrier = self.local.attach_carrier(lambda chat: SystemMailbox(chat, node, self.runtime))
+                self.carrier = self.local.attach_carrier(lambda core: SystemMailbox(core, node, self.runtime))
                 self.node = node
         return super().tick(**arguments)
 
