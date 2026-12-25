@@ -17,9 +17,12 @@ android {
     }
     sourceSets {
         main {
-            java.srcDirs = ['../../app/src/main/java']
+            // The store owner and what it needs, as they are in the application. Two classes of the application's
+            // network stack that these sources name and no test here uses have stand-ins in src/main/java.
+            java.srcDirs = ['../../app/src/main/java', 'src/main/java']
             java.includes = ['**/ChatLocalAndroid.java', '**/ChatKeyVault.java',
-                '**/ChatKeyEnvelope.java', '**/ChatStoreCipher.java', '**/ChatNetworkAndroid.java', '**/PythonRuntimeAndroid.java']
+                '**/ChatKeyEnvelope.java', '**/ChatStoreCipher.java', '**/ChatNetworkAndroid.java', '**/PythonRuntimeAndroid.java',
+                '**/UnderlayAndroid.java', '**/AcceptanceStandIns.java']
         }
     }
 }

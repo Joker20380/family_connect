@@ -62,6 +62,7 @@ class Network:
             remote = socket.create_connection(('127.0.0.1', int(port)), timeout=2)
         except OSError:
             return -1
+        remote.settimeout(None)     # The time to connect is not a limit on silence: a channel ends by its timer.
         ours, theirs = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
 
         def end():

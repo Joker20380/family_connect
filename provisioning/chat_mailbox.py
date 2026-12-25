@@ -84,12 +84,12 @@ class SystemMailbox(Mailbox):
         return list(self.routes)
 
     def _system(self, deadline, cancel):
-        self._wait(lambda: True, deadline, cancel)
+        self._proceed(deadline, cancel)
         connection = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
             connection.settimeout(min(2, max(.001, deadline - time.monotonic())))
             connection.connect((self.host, self.port))
-            self._wait(lambda: True, deadline, cancel)
+            self._proceed(deadline, cancel)
             return connection
         except BaseException:
             connection.close()

@@ -105,7 +105,7 @@ class _Session:
         self.locked = False
         self.dead = threading.Event()
         self.ends = None        # Monotonic end of life of this session, None without a limit.
-        self.probe = False      # The next small request tells whether a kept link still works.
+        self.probe = False      # The next request of one packet tells whether a kept link still works.
         self.watching = False
 
 
@@ -114,6 +114,8 @@ class Mailbox:
     ROUNDS = 8          # Mailbox requests in one exchange.
     PUBLISH = 8         # Messages relayed in one exchange.
     SMALL = 384         # A ciphertext up to this size travels in one packet.
+    SIGN = 3.0          # Seconds in which a request of one packet shows the first sign of an answer.
+    SPARE = 2.0         # A further route is started only while this much of the exchange is left.
 
     def __init__(self, core, node_public, *, runtime=None, routes=None, session_lock=None, lifetimes=None,
                  expires=None):
@@ -166,6 +168,17 @@ class Mailbox:
                 raise MailboxError('timeout')
             (event or cancel).wait(min(.05, remaining))
 
+    @staticmethod
+    def _proceed(deadline, cancel):
+        """Between two steps: an exchange that was cancelled or has used up its time goes no further.
+
+        Without a deadline only a cancellation stops the step.
+        """
+        if cancel.is_set():
+            raise MailboxError('cancelled')
+        if deadline is not None and time.monotonic() >= deadline:
+            raise MailboxError('timeout')
+
     def _alive(self, session, margin=0):
         return (session.link is not None and session.link.status == RNS.Link.ACTIVE and not session.dead.is_set()
                 and (session.ends is None or time.monotonic() + margin < session.ends)
@@ -204,7 +217,7 @@ class Mailbox:
     def _connect(self, name, connect, deadline, cancel):
         session = _Session(name)
         try:
-            self._wait(lambda: True, deadline, cancel)
+            self._proceed(deadline, cancel)
             if self._destination is None:
                 self._destination = RNS.Destination(self.node, RNS.Destination.OUT, RNS.Destination.SINGLE,
                                                     'lxmf', 'propagation')
@@ -223,7 +236,7 @@ class Mailbox:
                     raise MailboxError('access_denied') from None
                 except OSError:
                     raise MailboxError('unavailable') from None
-                self._wait(lambda: True, deadline, cancel)
+                self._proceed(deadline, cancel)
                 sock = session.sock
                 sock.settimeout(None)
                 if sock.family == socket.AF_UNIX:
@@ -252,7 +265,8 @@ class Mailbox:
                     # Asked again now and then: the first request may leave before the interface is up.
                     RNS.Transport.request_path(destination.hash)
                     asked = time.monotonic()
-                self._wait(lambda: True, deadline, cancel)
+                # An endpoint that takes the connection and then says nothing costs this route's share, no more.
+                self._proceed(deadline, cancel)
                 cancel.wait(.02)
             ready = threading.Event()
             session.link = link = RNS.Link(destination, established_callback=lambda _: ready.set(),
@@ -356,31 +370,64 @@ class Mailbox:
     # Requests ----------------------------------------------------------------
 
     def _request(self, session, data, deadline, cancel, *, path=GET_PATH, small=True):
-        self._wait(lambda: True, deadline, cancel)
+        """One request and its answer. ``small`` says that the request fits one packet on any link.
+
+        A request that left in one packet has a short time for the first sign of an answer. Half
+        of that time in, it is asked once more: RNS drops an answer that arrives before the request
+        is registered, an answer of one packet is not sent twice, and every request of the mailbox
+        may be repeated. An answer that has begun may take what is left of the exchange, however
+        large it is. Without any sign, a kept link is taken for dead, so that a link that went
+        silent does not cost the whole exchange; a link that was just made waits on, as the node
+        may be slow.
+        """
+        self._proceed(deadline, cancel)
         link = session.link
         if link is None or link.status != RNS.Link.ACTIVE:
             raise MailboxError('link_failed')
-        limit = deadline
-        if session.probe and small:
-            # A kept link that went silent must not cost the whole exchange.
-            limit = min(deadline, time.monotonic() + max(3.0, 12 * (link.rtt or .25)))
-        done = threading.Event()
+        done, begun = threading.Event(), threading.Event()
         response = []
+        asked = []
 
         def received(receipt):
             response.append(receipt.response)
             done.set()
 
-        receipt = link.request(path, data=data, response_callback=received, failed_callback=lambda _: done.set(),
-                               timeout=max(.001, limit - time.monotonic()), max_response_size=MAX_RESPONSE)
-        if receipt is None or receipt is False:
-            raise MailboxError('request_failed')
-        try:
-            self._wait(lambda: done.is_set() or link.status == RNS.Link.CLOSED or session.dead.is_set(),
-                       limit, cancel, done)
-        except MailboxError as error:
-            # Past the short limit of a probe the link is taken for dead, not the node for slow.
-            raise MailboxError('request_failed' if str(error) == 'timeout' and limit < deadline else str(error)) from None
+        def failed(receipt):
+            if asked and receipt is asked[-1]:      # The end of an earlier asking is not the end of a later one.
+                done.set()
+
+        def ask():
+            receipt = link.request(path, data=data, response_callback=received, failed_callback=failed,
+                                   progress_callback=lambda _: begun.set(),
+                                   timeout=max(.001, deadline - time.monotonic()), max_response_size=MAX_RESPONSE)
+            if receipt is None or receipt is False:
+                raise MailboxError('request_failed')
+            asked.append(receipt)
+
+        def ended():
+            return done.is_set() or link.status == RNS.Link.CLOSED or session.dead.is_set()
+
+        def sign(limit):
+            """True once an answer shows itself or the request ended, False when ``limit`` came first."""
+            try:
+                self._wait(lambda: begun.is_set() or ended(), min(limit, deadline), cancel, done)
+                return True
+            except MailboxError as error:
+                if str(error) != 'timeout' or limit >= deadline:
+                    raise
+                return False
+
+        ask()
+        # RNS knows whether the request left in one packet: on a link with a large MTU far more fits than
+        # the caller counts on. Where RNS does not say, the caller's estimate stands.
+        if small or getattr(asked[0], 'packet_receipt', None) is not None:
+            started = time.monotonic()
+            window = max(self.SIGN, 12 * (link.rtt or .25))
+            if not sign(started + window / 2):
+                ask()
+                if not sign(started + window) and session.probe:
+                    raise MailboxError('request_failed')
+        self._wait(ended, deadline, cancel, done)
         if not response:
             raise MailboxError('request_failed')
         session.probe = False
@@ -428,9 +475,13 @@ class Mailbox:
                     self._close(session)
             routes = self._order()
             for index, (name, connect) in enumerate(routes):
-                self._wait(lambda: True, deadline, cancel)
+                self._proceed(None, cancel)
+                left = deadline - time.monotonic()
+                if left <= (self.SPARE if failure is not None else 0):
+                    # No time for one more route: it is neither tried nor counted as failed.
+                    raise failure if failure is not None else MailboxError('timeout')
                 self.attempted.append(name)
-                share = (deadline - time.monotonic()) / (len(routes) - index)
+                share = left / (len(routes) - index)
                 try:
                     session = self._running = self._connect(name, connect, time.monotonic() + share, cancel)
                     return self._run(session, deadline, cancel, keep)
@@ -483,7 +534,7 @@ class Mailbox:
     def _publish_pending(self, session, deadline, cancel):
         relayed = 0
         for ident in self.core.server_pending()[:self.PUBLISH]:
-            self._wait(lambda: True, deadline, cancel)
+            self._proceed(deadline, cancel)
             if self.core.store.outbox_entry(ident) is None:
                 continue        # It rode along with an acknowledgement that just left.
             outcome = self._publish(session, ident, deadline, cancel)
@@ -585,7 +636,7 @@ class Mailbox:
             seen = set(self._left)
             stored = 0
             for blob in messages:
-                self._wait(lambda: True, deadline, cancel)
+                self._proceed(None, cancel)         # What has arrived is stored, even past the deadline.
                 transient, accepted = self._take(blob, counts)
                 if transient in seen:
                     raise MailboxError('unexpected_message')
@@ -623,7 +674,7 @@ class Mailbox:
             raise MailboxError('invalid_batch')
         haves = []
         for blob in messages:
-            self._wait(lambda: True, deadline, cancel)
+            self._proceed(None, cancel)             # What has arrived is stored, even past the deadline.
             transient, stored = self._take(blob, counts)
             if transient not in wanted or transient in haves or transient in self._rejected:
                 raise MailboxError('unexpected_message')

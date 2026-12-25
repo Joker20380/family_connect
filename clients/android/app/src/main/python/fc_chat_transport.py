@@ -82,7 +82,7 @@ class CarrierMailbox(Mailbox):
         return sorted(self.routes, key=lambda route: route[0] in recent)
 
     def _direct(self, deadline, cancel):
-        self._wait(lambda: True, deadline, cancel)
+        self._proceed(deadline, cancel)
         sock = socket.socket(socket.AF_INET6 if self.host.version == 6 else socket.AF_INET, socket.SOCK_STREAM)
         try:
             if not self.callbacks.bindSocket(sock.fileno()):
@@ -122,7 +122,7 @@ class ServiceMailbox(CarrierMailbox):
         return super()._connect(name, connect, deadline, cancel)
 
     def _service(self, deadline, cancel):
-        self._wait(lambda: True, deadline, cancel)
+        self._proceed(deadline, cancel)
         # The carrier counts the life of a channel from this call, the opening included.
         descriptor = self.callbacks.openMailbox(max(1, int(min(CHANNEL, deadline - time.monotonic()) * 1000)))
         if descriptor < 0:

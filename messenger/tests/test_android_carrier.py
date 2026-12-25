@@ -139,6 +139,35 @@ def test_the_underlying_network_goes_first_and_a_route_that_failed_waits_a_minut
     finally: session.close()
 
 
+def test_the_carrier_is_not_asked_for_a_channel_that_would_have_no_time(tmp_path, bridge, transport, monkeypatch):
+    class Slow(Bindings):
+        """The underlying network refuses the binding only after the whole exchange has passed."""
+
+        def __init__(self):
+            super().__init__(False)
+            self.opened = []
+
+        def bindSocket(self, fd):
+            time.sleep(1.2)
+            return super().bindSocket(fd)
+
+        def openMailbox(self, millis):
+            self.opened.append(millis)
+            return -1
+
+    monkeypatch.setattr(transport, '_runtime', object())
+    session = bridge.Session(str(tmp_path/'chat'), 'unused', AESGCM(b'x'*32), True, platform='android', version=131)
+    callbacks = Slow()
+    try:
+        session.configure_delivery('127.0.0.1', 4243, RNS.Identity().get_public_key().hex(), callbacks, int(time.time()) + 120)
+        carrier = session.carrier
+        with pytest.raises(MailboxError, match='^unavailable$'): carrier.exchange(timeout=1)
+        # Neither a channel of a millisecond nor a mark against the carrier: it was not tried at all.
+        assert carrier.attempted == ['DIRECT'] and callbacks.opened == [] and set(carrier._failed) == {'DIRECT'}
+        assert [name for name, _ in carrier._order()] == ['SERVICE_ONLY', 'DIRECT']
+    finally: session.close()
+
+
 def history(session, address):
     return [(item['text'], item['status']) for item in value(session, 'page', address=address, before=None, limit=50)['messages']]
 
@@ -225,6 +254,7 @@ class Carrier(Bindings):
     def openMailbox(self, millis):
         self.opened.append(millis)
         remote = socket.create_connection(('127.0.0.1', self.port), timeout=2)
+        remote.settimeout(None)     # The time to connect is not a limit on silence: a channel ends by its timer.
         ours, theirs = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
 
         def end():

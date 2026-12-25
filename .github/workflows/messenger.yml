@@ -36,7 +36,7 @@ jobs:
           python-version: '3.10'
       - run: python -m pip install -r control/requirements.lock -r provisioning/requirements.lock
       - run: python -m pip install --no-deps --require-hashes -r messenger/requirements.lock
-      - run: python -m pytest -q messenger/tests/test_android_bridge.py messenger/tests/test_android_carrier.py messenger/tests/test_v2_core.py messenger/tests/test_v2_formats.py messenger/tests/test_v2_local.py messenger/tests/test_v2_store.py messenger/tests/test_v2_meshtastic.py
+      - run: python -m pytest -q messenger/tests/test_android_bridge.py messenger/tests/test_android_carrier.py messenger/tests/test_v2_core.py messenger/tests/test_v2_formats.py messenger/tests/test_v2_local.py messenger/tests/test_v2_mailbox.py messenger/tests/test_v2_store.py messenger/tests/test_v2_meshtastic.py
   android-local:
     # Separate test harness; explicit manual opt-in, not a consumer release.
     if: github.event_name == 'workflow_dispatch' && inputs.android_chat_runtime

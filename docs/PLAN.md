@@ -6,9 +6,10 @@
 sequence 11 or higher. [Record](releases/2026-12-25-linux-update-catalog.ru.md).
 
 **ANDROID-MESSENGER-CORE2-20261225 — employee-requested; the chat store and the mailbox of the Android application on the second core; SOURCE only, step 1 of 3.**
-Dependency: LINUX-MESSENGER-RADIO-20261225. Gate of this step: the messenger suite (382), the tests of what the
-application packages on Python 3.10 (90), the subscription tests (72) and the `Linux voice and encrypted messaging` list
-(185): MET in the development environment; the APK build with `verify-apk.py`, the application tests on emulators and
+Dependency: LINUX-MESSENGER-RADIO-20261225. Gate of this step: the messenger suite with the support tests (411), the
+tests of what the application packages on Python 3.10 (104), the subscription tests (72) and the `Linux voice and
+encrypted messaging` list (185): MET in the development environment, after three faults of an exchange that the first
+CI run found in the mailbox of the core were closed; the APK build with `verify-apk.py`, the application tests on emulators and
 the upgrade check: CI of the pull request; the acceptance app on an emulator (`messenger.yml`, by hand), which holds the
 test of the move with the real key store: see the report. No Java and no resource of the application is touched, so the
 work on the new design goes on in parallel. Next, not started: step 2, the messenger screen without polling, files and
