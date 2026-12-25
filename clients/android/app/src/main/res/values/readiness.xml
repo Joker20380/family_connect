@@ -1,4 +1,3 @@
 <resources>
     <string name="readiness_title">Connection readiness</string>
-    <string name="readiness_access">Check normal Tact VPN access</string>
 </resources>

@@ -98,6 +98,18 @@ final class ConnectionAttempts {
     }
     private void prune(long now){attempts.removeIf(entry->{long at=entry.get("started_at_ms").getAsLong();return at<now-RETENTION_MS||at>now+300000;});}
     synchronized JsonObject latest(long now){prune(now);return attempts.isEmpty()?null:attempts.getLast().deepCopy();}
+    /** The newest attempt that has not worked. */
+    synchronized JsonObject failure(long now){
+        prune(now);
+        for(Iterator<JsonObject> newest=attempts.descendingIterator();newest.hasNext();){JsonObject entry=newest.next();if(failed(entry)||transferStalled(entry))return entry.deepCopy();}
+        return null;
+    }
+    /** A failed attempt stays one after the person has closed it. */
+    static boolean failed(JsonObject attempt){
+        if(text(attempt.get("state")).equals("FAILED"))return true;
+        for(JsonElement raw:attempt.getAsJsonArray("events")){JsonObject event=raw.getAsJsonObject();if(text(event.get("stage")).equals(Stage.TERMINATED.name())&&text(event.get("result")).equals(Result.FAILED.name()))return true;}
+        return false;
+    }
     synchronized JsonObject snapshot(long now){
         prune(now);JsonObject result=new JsonObject();result.addProperty("schema",1);JsonArray records=new JsonArray();
         for(JsonObject entry:attempts)records.add(entry.deepCopy());result.add("attempts",records);return result;

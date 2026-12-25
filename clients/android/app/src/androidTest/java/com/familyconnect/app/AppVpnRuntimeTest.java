@@ -432,27 +432,28 @@ public class AppVpnRuntimeTest {
         String language=AppLanguage.selected(context);String requested=InstrumentationRegistry.getArguments().getString("app_vpn_language");
         if(requested!=null)AppLanguage.select(context,requested);
         try(androidx.test.core.app.ActivityScenario<AppVpnActivity> screen=androidx.test.core.app.ActivityScenario.launch(AppVpnActivity.class)){
-            long deadline=SystemClock.elapsedRealtime()+10000;java.util.concurrent.atomic.AtomicBoolean loaded=new java.util.concurrent.atomic.AtomicBoolean();
-            while(!loaded.get()&&SystemClock.elapsedRealtime()<deadline){screen.onActivity(activity->loaded.set(((android.widget.ListView)activity.getWindow().getDecorView().findViewWithTag("app_vpn_list")).getCount()>1));SystemClock.sleep(100);}
-            assertTrue("Installed package inventory",loaded.get());
             screen.onActivity(activity->{
-                ((android.widget.Spinner)activity.getWindow().getDecorView().findViewWithTag("app_vpn_modes")).setSelection(1);
-                ((android.widget.EditText)activity.getWindow().getDecorView().findViewWithTag("app_vpn_search")).setText(ALPHA);
+                android.view.View root=activity.getWindow().getDecorView();assertEquals("The whole phone uses the VPN, so there is nothing to choose",1,((android.widget.ListView)root.findViewWithTag("app_vpn_list")).getCount());
+                assertFalse(root.findViewWithTag("app_vpn_search").isShown());
             });
+            assertTrue("Installed package inventory",inventory(screen)>1);
+            screen.onActivity(activity->((android.widget.EditText)activity.getWindow().getDecorView().findViewWithTag("app_vpn_search")).setText(ALPHA));
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
             scroll(screen,1);
             screen.onActivity(activity->{
                 android.widget.ListView list=activity.getWindow().getDecorView().findViewWithTag("app_vpn_list");assertEquals(2,list.getCount());
-                list.getChildAt(1-list.getFirstVisiblePosition()).performClick();activity.getWindow().getDecorView().findViewWithTag("app_vpn_save").performClick();
+                list.getChildAt(1-list.getFirstVisiblePosition()).performClick();
             });
-            captureScreen(screen,"selected");
+            captureScreen(screen,"choosing",true);assertEquals("Nothing changes before it is saved",AppVpnPolicy.Mode.ALL,settings.read().mode);
+            screen.onActivity(activity->activity.getWindow().getDecorView().findViewWithTag("app_vpn_save").performClick());
+            captureScreen(screen,"selected",false);
             assertEquals(Set.of(ALPHA),settings.read().selected());assertEquals(AppVpnPolicy.Mode.INCLUDE,settings.read().mode);
             AppVpnAndroid snapshot=new AppVpnAndroid(context,settings.read());ConnectionService.activeApplications=snapshot.policy;
             AutomaticVpnOwner owner=new AutomaticVpnOwner(context,snapshot);AutomaticNormalEngine engine=new AutomaticNormalEngine(context,owner,Transport.TCP);
             try{
                 owner.open(()->{});engine.up(TcpRuntimeTest.profile());SystemClock.sleep(700);pair(AppVpnPolicy.Mode.INCLUDE,"VPN_TCP");
                 scroll(screen,0);
-                screen.onActivity(activity->{((android.widget.Spinner)activity.getWindow().getDecorView().findViewWithTag("app_vpn_modes")).setSelection(2);});
+                screen.onActivity(activity->choose(activity,AppVpnPolicy.Mode.EXCLUDE));
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync();
                 scroll(screen,1);
                 screen.onActivity(activity->{
@@ -463,10 +464,21 @@ public class AppVpnRuntimeTest {
                 screen.onActivity(activity->{
                     assertTrue(((android.widget.TextView)activity.getWindow().getDecorView().findViewWithTag("app_vpn_summary")).getText().toString().contains(activity.getString(R.string.app_vpn_pending)));
                 });
-                captureScreen(screen,"pending");
+                captureScreen(screen,"pending",false);
                 pair(AppVpnPolicy.Mode.INCLUDE,"VPN_TCP");assertEquals(Set.of(ALPHA),settings.read().excluded);
             }finally{engine.down();owner.close();ConnectionService.activeApplications=null;helper.clean();}
         }finally{settings.save(previous);AppLanguage.select(context,language);ConnectionService.activeApplications=null;receipt("screen");}
+    }
+    /** Taps the row of a mode, as a person does. The rows stand at the top of the list, so it must not be scrolled. */
+    static void choose(AppVpnActivity activity,AppVpnPolicy.Mode mode){
+        android.view.View row=activity.getWindow().getDecorView().findViewWithTag("app_vpn_mode_"+mode.ordinal());assertNotNull("The row of "+mode,row);assertTrue(row.performClick());
+    }
+    /** Opens the list of the applications, which is there only while some of them are chosen, and waits for it. Returns the number of its rows; the first one is the top of the page. */
+    private int inventory(androidx.test.core.app.ActivityScenario<AppVpnActivity> screen){
+        java.util.concurrent.atomic.AtomicInteger count=new java.util.concurrent.atomic.AtomicInteger();long deadline=SystemClock.elapsedRealtime()+10000;
+        screen.onActivity(activity->choose(activity,AppVpnPolicy.Mode.INCLUDE));
+        while(count.get()<=1&&SystemClock.elapsedRealtime()<deadline){screen.onActivity(activity->count.set(((android.widget.ListView)activity.getWindow().getDecorView().findViewWithTag("app_vpn_list")).getCount()));SystemClock.sleep(100);}
+        return count.get();
     }
     private void scroll(androidx.test.core.app.ActivityScenario<AppVpnActivity> screen,int position){
         screen.onActivity(activity->{android.widget.ListView list=activity.getWindow().getDecorView().findViewWithTag("app_vpn_list");list.setSelection(position);});
@@ -491,11 +503,9 @@ public class AppVpnRuntimeTest {
         try{
             String preinstalledName=catalog.stream().filter(entry->entry.launcher&&entry.system()).findFirst().get().name;
             try(androidx.test.core.app.ActivityScenario<AppVpnActivity> screen=androidx.test.core.app.ActivityScenario.launch(AppVpnActivity.class)){
-                long deadline=SystemClock.elapsedRealtime()+10000;java.util.concurrent.atomic.AtomicInteger count=new java.util.concurrent.atomic.AtomicInteger();
-                while(count.get()<=1&&SystemClock.elapsedRealtime()<deadline){screen.onActivity(activity->count.set(((android.widget.ListView)activity.getWindow().getDecorView().findViewWithTag("app_vpn_list")).getCount()));SystemClock.sleep(100);}
-                assertEquals(expected.size()+1,count.get());
+                assertEquals(expected.size()+1,inventory(screen));
                 screen.onActivity(activity->{
-                    assertEquals(0,((android.widget.Spinner)activity.getWindow().getDecorView().findViewWithTag("app_vpn_categories")).getSelectedItemPosition());
+                    assertFalse("The parts of Android stay out until they are asked for",((android.widget.CheckBox)activity.getWindow().getDecorView().findViewWithTag("app_vpn_categories")).isChecked());
                     ((android.widget.EditText)activity.getWindow().getDecorView().findViewWithTag("app_vpn_search")).setText(preinstalledName);
                 });InstrumentationRegistry.getInstrumentation().waitForIdleSync();
                 screen.onActivity(activity->assertEquals(2,((android.widget.ListView)activity.getWindow().getDecorView().findViewWithTag("app_vpn_list")).getCount()));
@@ -520,10 +530,8 @@ public class AppVpnRuntimeTest {
     }
     private void saveFromScreen(AppVpnPolicy.Mode mode,String packageName)throws Exception{
         try(androidx.test.core.app.ActivityScenario<AppVpnActivity> screen=androidx.test.core.app.ActivityScenario.launch(AppVpnActivity.class)){
-            long deadline=SystemClock.elapsedRealtime()+10000;java.util.concurrent.atomic.AtomicBoolean loaded=new java.util.concurrent.atomic.AtomicBoolean();
-            while(!loaded.get()&&SystemClock.elapsedRealtime()<deadline){screen.onActivity(activity->loaded.set(((android.widget.ListView)activity.getWindow().getDecorView().findViewWithTag("app_vpn_list")).getCount()>1));SystemClock.sleep(100);}
-            assertTrue(loaded.get());screen.onActivity(activity->{
-                ((android.widget.Spinner)activity.getWindow().getDecorView().findViewWithTag("app_vpn_modes")).setSelection(mode.ordinal());
+            assertTrue(inventory(screen)>1);screen.onActivity(activity->{
+                choose(activity,mode);
                 ((android.widget.EditText)activity.getWindow().getDecorView().findViewWithTag("app_vpn_search")).setText(packageName==null?"":packageName);
             });InstrumentationRegistry.getInstrumentation().waitForIdleSync();
             if(packageName!=null){scroll(screen,1);screen.onActivity(activity->{
@@ -570,16 +578,18 @@ public class AppVpnRuntimeTest {
             if(priorProfile==null)profile.clear();else profile.save(priorProfile);receipt("ui-recovery");
         }
     }
-    private void captureScreen(androidx.test.core.app.ActivityScenario<AppVpnActivity> screen,String name){
-        scroll(screen,0);screen.onActivity(activity->render(activity,name+"-controls"));
-        scroll(screen,1);screen.onActivity(activity->render(activity,name));
+    private void captureScreen(androidx.test.core.app.ActivityScenario<AppVpnActivity> screen,String name,boolean unsaved){
+        scroll(screen,0);screen.onActivity(activity->render(activity,name+"-controls",unsaved));
+        scroll(screen,1);screen.onActivity(activity->render(activity,name,unsaved));
     }
-    private void render(AppVpnActivity activity,String name){
+    /** unsaved: the button that saves is on the screen exactly as long as it has something to save. */
+    private void render(AppVpnActivity activity,String name,boolean unsaved){
         assertTrue((activity.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_SECURE)!=0);
         android.view.View root=activity.findViewById(android.R.id.content);
         assertTrue(root.getWidth()>0&&root.getHeight()>0);
         android.widget.ListView list=root.findViewWithTag("app_vpn_list");assertTrue("App list remains reachable",list.getHeight()>80*activity.getResources().getDisplayMetrics().density);
-        for(String tag:new String[]{"app_vpn_save","app_vpn_back"}){
+        assertEquals("Only a change can be saved",unsaved,root.findViewWithTag("app_vpn_save").isShown());
+        for(String tag:unsaved?new String[]{"app_vpn_save","app_vpn_back"}:new String[]{"app_vpn_back"}){
             android.view.View button=root.findViewWithTag(tag);android.graphics.Rect bounds=new android.graphics.Rect();
             assertTrue("Action remains visible",button.getGlobalVisibleRect(bounds));assertEquals(button.getHeight(),bounds.height());
         }

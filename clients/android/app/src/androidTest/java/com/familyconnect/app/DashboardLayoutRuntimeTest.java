@@ -546,6 +546,10 @@ public class DashboardLayoutRuntimeTest {
             dialog.setContentView(smiley);dialog.show();dialog.getWindow().setLayout(TerminalUi.dp(activity,300),TerminalUi.dp(activity,100));animationDialog.set(dialog);animated.set(smiley);
         });
         try{
+            // A GIF moves only in the window in front, and a slow emulator may need a while to bring the new window there.
+            AtomicReference<Boolean> front=new AtomicReference<>(false);long frontDeadline=SystemClock.uptimeMillis()+15000;
+            while(!front.get()&&SystemClock.uptimeMillis()<frontDeadline){instrument.runOnMainSync(()->front.set(animated.get().hasWindowFocus()));if(!front.get())SystemClock.sleep(50);}
+            assertTrue("The window with the GIF must come to the front",front.get());
             SystemClock.sleep(400);long first=smileyTime(instrument,animated.get());SystemClock.sleep(500);long second=smileyTime(instrument,animated.get());assertTrue("Visible GIF clock must advance without external drawing",second>first);
             AtomicReference<Bitmap> firstFrame=new AtomicReference<>();instrument.runOnMainSync(()->firstFrame.set(smileyFrame(animated.get())));
             boolean different=false;

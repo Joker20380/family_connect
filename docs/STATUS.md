@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**25 December 08:40 UTC — ANDROID-SETTINGS-20261225: the settings of the Android application are divided into sections; SOURCE only.**
+Third and last step after the approved [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA). The one long list became six
+sections, «Подписка», «Подключение», «Сообщения и голосовые», «Вид», «Помощь» and «О приложении», with the invitation in a
+frame of its own above them and the technical things on the page «Для специалистов». Every row of the first page says what is
+set now. The subscription shows its state, the date and what to do when the access has ended. The apps for the VPN have
+switches, and nothing changes before «Сохранить». The two consents stay separate and off until the person presses «Включить»
+in the window that says what is sent; the Russian words are the same, the English ones are now a full translation of them. A
+phone with a large font is offered the simple view once. The Support ID moved to «Помощь»: the greeting of the bot and the
+quick answer of the panel name the new place and the earlier one; on the server they change with the next update of the
+panel. Nothing of the earlier settings is lost, the report has a table of old and new places. Untouched: the VPN, the
+choice of the way to connect, keys, activation, the rules of the subscription, updates, saved settings (no new key), the
+chats, the version (0.1.18-beta132); «Россия» stays in the list until the owner agrees. The full build and the emulators of
+Android 15 and 8.1 run in CI of the pull request. **Not run: a real phone, TalkBack on a phone, an update over an installed
+version.** Next: the answers of the owner to the six questions of the mock-up; then Windows, Linux and iPhone after the same
+mock-up. [Report](releases/2026-12-25-android-settings.ru.md).
+
 **25 December 06:55 UTC — ANDROID-HOME-20261225: the main screen of the Android application has two views, and «Маршрут» is rebuilt; SOURCE only.**
 Second of three steps after the approved [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA). A switch at the top changes between
 the extended view (wheel, state, load of the server, network, signal, traffic, server, method, map) and the simple one: one

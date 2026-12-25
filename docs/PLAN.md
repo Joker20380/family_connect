@@ -2,6 +2,17 @@
 
 ## Current engineering priority / Текущий critical path
 
+**ANDROID-SETTINGS-20261225 — owner-requested, mock-up approved by an employee; the settings of the Android application by sections; SOURCE only, step 3 of 3.**
+Dependency: ANDROID-HOME-20261225. Gate of this step: the Android contracts, the unit tests, every page and window of the
+settings on seven window sizes with three font sizes in two languages on the classes of Android 15 and 8.1, a table of old
+and new places: MET in the development environment; the full build, lint, the runtime tests on emulators and the tests of the
+panel: CI of the pull request. Owner decisions for this step: who prolongs an expired access (now the app says to write to
+the support or to the person who sent the invitation), the Support ID in «Помощь», the offer of the simple view to a phone
+with a large font. A separate step after the owner agrees: «Россия» leaves the choice, and people who saved it move to
+Amsterdam once, with an explanation. After it Windows, Linux and iPhone by the same mock-up. Not covered by any check yet: a
+real phone, TalkBack on a phone, an update over an installed version. Rollback is one revert; saved settings are not
+changed. [Report](releases/2026-12-25-android-settings.ru.md).
+
 **ANDROID-HOME-20261225 — owner-requested, mock-up approved by an employee; the main screen in two views and «Маршрут» in the Android application; SOURCE only, step 2 of 3.**
 Dependency: ANDROID-GLOBE-20261225. Gate of this step: the Android contracts, the unit tests, every state of both views on
 seven window sizes with three font sizes in two languages on the classes of Android 15 and 8.1: MET in the development

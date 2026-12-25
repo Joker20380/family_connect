@@ -43,7 +43,7 @@ def main():
     if sdk >= 33:
         subprocess.run(["adb", "-s", serial, "shell", "pm", "grant", "com.familyconnect.app.friends", "android.permission.POST_NOTIFICATIONS"], check=True)
     classes = ["AppLanguageRuntimeTest", "AppUpdateRuntimeTest", "DashboardLayoutRuntimeTest", "HomeViewsRuntimeTest",
-               "DialRuntimeTest", "RouteMapRuntimeTest", "ChatNotificationRuntimeTest",
+               "SettingsRuntimeTest", "DialRuntimeTest", "RouteMapRuntimeTest", "ChatNotificationRuntimeTest",
                "ChatScrollRuntimeTest", "VoiceBubbleRuntimeTest", "VoiceHoldRuntimeTest", "VoiceRuntimeTest", "InvitationRuntimeTest", "AndroidCompatibilityRuntimeTest", "TechnicalMetadataRuntimeTest", "ConnectionAttemptsRuntimeTest"]
     try:
         subprocess.run(gradle + [":app:connectedFriendsAndroidTest",
@@ -54,7 +54,8 @@ def main():
         if args.legacy:
             images = images / "api27"
         images.mkdir(parents=True, exist_ok=True)
-        for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "dashboard-mesh-substitute.png", "dashboard-mesh-substitute-320x512.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png", "route-native.png", "route-globe.png", "route-near.png", "dashboard-no-access.png", "home-simple.png", "home-simple-list.png", "window-countries.png", "window-transports.png"):
+        for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "dashboard-mesh-substitute.png", "dashboard-mesh-substitute-320x512.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png", "route-native.png", "route-globe.png", "route-near.png", "dashboard-no-access.png", "home-simple.png", "home-simple-list.png", "window-countries.png", "window-transports.png",
+                     "settings-all.png", "settings-subscription.png", "settings-messages.png", "settings-look.png", "settings-help.png", "settings-about.png", "settings-expert.png", "settings-apps.png", "settings-apps-chosen.png", "settings-offer.png"):
             subprocess.run(["adb", "-s", serial, "pull",
                 "/sdcard/Android/data/com.familyconnect.app.friends/files/ui-acceptance/" + name,
                 str(images / name)], check=True)

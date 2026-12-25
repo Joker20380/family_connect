@@ -291,7 +291,8 @@ def test_failed_connection_controls_match_disconnect_action_without_pending_anim
     assert 'boolean busy(){return this==CONNECTING||this==RESTORING;}' in states
     assert 'if(!clock.moving()&&changed>=TURN)timer.cancel();' in dial
     assert 'boolean moving(){return time<stop*SWING;}' in source('WheelMotion')
-    for name in ('TerminalUi', 'WheelMotion', 'WheelArt', 'Wheel', 'HomeFull', 'HomeSimple', 'HomeHead', 'StateBlock', 'LoadTicks', 'LiveNetworkPanel', 'RoutePage', 'Sheet'):
+    for name in ('TerminalUi', 'WheelMotion', 'WheelArt', 'Wheel', 'HomeFull', 'HomeSimple', 'HomeHead', 'StateBlock', 'LoadTicks', 'LiveNetworkPanel', 'RoutePage', 'Sheet',
+                 'Knob', 'SettingsPage', 'SettingsUi', 'HelpPage', 'ExpertPage', 'SubscriptionUi', 'AppVpnActivity', 'ReferralActivity'):
         assert 'setRepeatCount' not in source(name) and 'INFINITE' not in source(name), name
 
 

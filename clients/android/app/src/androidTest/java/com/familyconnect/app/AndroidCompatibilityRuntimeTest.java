@@ -9,7 +9,6 @@ import android.os.Build;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.widget.LinearLayout;
-import android.widget.Spinner;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
@@ -74,9 +73,13 @@ public class AndroidCompatibilityRuntimeTest {
             assertNotNull(activity.get());LinearLayout root=new LinearLayout(activity.get());root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(TerminalUi.BACKGROUND);root.setPadding(24,40,24,24);
             RadioSettings.attach(root);activity.get().setContentView(root);panel.set(root);
             assertEquals(Build.VERSION.SDK_INT<29?9:16,RadioSettings.mode(context()));
-            LinearLayout section=(LinearLayout)root.getChildAt(0);Spinner picker=null;
-            for(int index=0;index<section.getChildCount();index++)if(section.getChildAt(index) instanceof Spinner)picker=(Spinner)section.getChildAt(index);
-            assertNotNull(picker);assertEquals(Build.VERSION.SDK_INT<29?3:4,picker.getCount());
+            LinearLayout section=root.findViewWithTag("voice_modes");assertNotNull(section);int offered=0,chosen=0;
+            for(int index=0;index<section.getChildCount();index++){
+                android.view.accessibility.AccessibilityNodeInfo row=section.getChildAt(index).createAccessibilityNodeInfo();
+                if(!android.widget.RadioButton.class.getName().contentEquals(row.getClassName()))continue;
+                assertTrue(row.isClickable());offered++;if(row.isChecked())chosen++;
+            }
+            assertEquals(Build.VERSION.SDK_INT<29?3:4,offered);assertEquals(1,chosen);
         });
         SystemClock.sleep(300);
         instrumentation.runOnMainSync(()->{

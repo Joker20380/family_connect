@@ -27,7 +27,7 @@ final class HomeHead extends ViewGroup {
         int width=MeasureSpec.getSize(widthSpec),any=MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED);brand.measure(any,any);flip.measure(any,any);
         apart=simple&&!TerminalUi.aside(getContext())||brand.getMeasuredWidth()+flip.getMeasuredWidth()+dp(25)>width;
         first=simple?brand.getMeasuredHeight()+dp(apart?20:16):dp(52);if(!apart)first=Math.max(first,flip.getMeasuredHeight()+dp(2));
-        if(apart)flip.measure(MeasureSpec.makeMeasureSpec(width-dp(2),MeasureSpec.EXACTLY),any);
+        if(apart){flip.fit(width-dp(2));flip.measure(MeasureSpec.makeMeasureSpec(width-dp(2),MeasureSpec.EXACTLY),any);}
         setMeasuredDimension(width,first+(apart?flip.getMeasuredHeight()+dp(1):0));
     }
     @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom){
@@ -42,10 +42,11 @@ final class HomeHead extends ViewGroup {
 
     /** One switch for TalkBack: on means the full view. */
     private final class Flip extends LinearLayout {
+        private final TextView[] words;private float size;
         Flip(Context context){
             super(context);setGravity(Gravity.CENTER);setMinimumHeight(dp(simple&&!TerminalUi.aside(context)?64:50));setPadding(dp(simple?6:4),0,dp(simple?6:2),0);setFocusable(true);
             setBackground(TerminalUi.ripple(null));setContentDescription(context.getString(R.string.view_full_name));
-            addView(word(R.string.view_simple,simple,Gravity.END));
+            words=new TextView[]{word(R.string.view_simple,simple,Gravity.END),word(R.string.view_full,!simple,Gravity.START)};addView(words[0]);
             View capsule=new View(context){
                 @Override protected void onDraw(Canvas canvas){
                     float line=dp(simple?2:1),r=getHeight()/2f;paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(line);paint.setColor(simple?HomeSimple.EDGE:TerminalUi.FRAME);
@@ -54,13 +55,19 @@ final class HomeHead extends ViewGroup {
                 }
             };
             LayoutParams place=simple?new LayoutParams(dp(60),dp(34)):new LayoutParams(dp(36),dp(20));place.leftMargin=place.rightMargin=dp(simple?10:7);addView(capsule,place);
-            addView(word(R.string.view_full,!simple,Gravity.START));
+            addView(words[1]);
+        }
+        /** On a narrow phone both words get a little smaller together, so that the longer one stays whole. */
+        void fit(int room){
+            float wide=0;for(TextView word:words){Paint letters=new Paint(word.getPaint());letters.setTextSize(size);float longest=0;for(String line:word.getText().toString().split("\n"))longest=Math.max(longest,letters.measureText(line));wide+=longest;}
+            float free=room-dp(simple?80:50)-getPaddingLeft()-getPaddingRight()-2,letters=wide>free?(float)Math.floor(size*free/wide):size;
+            for(TextView word:words)if(word.getTextSize()!=letters)word.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,letters);
         }
         private TextView word(int text,boolean chosen,int side){
             boolean large=TerminalUi.large(getContext());TextView word=TerminalUi.text(getContext(),0,chosen?simple?0xffffffff:TerminalUi.TEXT:simple?HomeSimple.QUIET:0xff7d9e92);
             // Two short words beside the switch: their size stops where they would no longer fit.
-            float size=simple?large?22:Math.min(20,17*getResources().getConfiguration().fontScale):large?21:Math.min(14,10.5f*getResources().getConfiguration().fontScale);
-            word.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,dp(size));word.setText(text);word.setGravity(side);word.setLineSpacing(0,1.05f);
+            size=dp(simple?large?22:Math.min(20,17*getResources().getConfiguration().fontScale):large?21:Math.min(14,10.5f*getResources().getConfiguration().fontScale));
+            word.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size);word.setText(text);word.setGravity(side);word.setLineSpacing(0,1.05f);
             if(simple&&chosen)word.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.NORMAL));
             word.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);return word;
         }

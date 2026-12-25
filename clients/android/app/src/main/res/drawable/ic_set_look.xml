@@ -1,0 +1,4 @@
+<!-- Settings: the look of the application. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M2 12C6 5.5 18 5.5 22 12C18 18.5 6 18.5 2 12ZM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6Z" android:strokeColor="#ffffff" android:strokeWidth="1.09"/>
+</vector>

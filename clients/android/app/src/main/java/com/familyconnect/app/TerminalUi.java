@@ -58,9 +58,18 @@ final class TerminalUi {
     static TextView dotted(Context context,float size,int color){
         TextView text=new FitText(context);textStyle(text,size,color);text.setTypeface(dots(context));text.setAllCaps(true);text.setIncludeFontPadding(false);return text;
     }
+    /** The name of a row or a window: large, and still never torn apart in the middle of a word. */
+    static TextView whole(Context context,CharSequence words,float size,int color){
+        FitText text=new FitText(context);text.least=.6f;textStyle(text,size,color);text.setIncludeFontPadding(false);text.setText(words);
+        // Android goes to a new line after a hyphen only when it may hyphenate, and earlier versions cannot be relied on in this.
+        if(android.os.Build.VERSION.SDK_INT>=28&&words.toString().indexOf('-')>=0){text.gaps="\\s+|(?<=-)";text.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NORMAL);}
+        return text;
+    }
     /** Its letters get smaller when the longest word is wider than the place: words are never cut in the middle. */
     static final class FitText extends TextView {
-        private float wanted,longest;
+        private float wanted,longest;private String gaps="\\s+";
+        /** The smallest part of the size that can still be read. A word that needs less, as the technical name of an application, keeps the whole size and is torn apart. */
+        private float least;
         FitText(Context context){super(context);}
         private float widest(String[] parts,float size){
             android.text.TextPaint paint=new android.text.TextPaint(getPaint());paint.setTextSize(size);float widest=0;
@@ -72,9 +81,10 @@ final class TerminalUi {
             float room=MeasureSpec.getSize(width)-getPaddingLeft()-getPaddingRight(),size=wanted;
             if(MeasureSpec.getMode(width)!=MeasureSpec.UNSPECIFIED&&room>0){
                 CharSequence shown=getTransformationMethod()==null?getText():getTransformationMethod().getTransformation(getText(),this);
-                String[] parts=getMaxLines()==1?new String[]{shown.toString()}:shown.toString().split("\\s+");float widest=widest(parts,wanted);
+                String[] parts=getMaxLines()==1?new String[]{shown.toString()}:shown.toString().split(gaps);float widest=widest(parts,wanted);
                 // The width does not follow the size exactly, so the result is measured again.
                 if(widest>room)for(size=(float)Math.floor(wanted*room/widest);size>1&&widest(parts,size)>room;)size--;
+                if(size<wanted*least)size=wanted;
             }
             if(size!=getTextSize()){longest=size;setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size);}
             super.onMeasure(width,height);
@@ -96,7 +106,7 @@ final class TerminalUi {
         int left=root.getPaddingLeft(),top=root.getPaddingTop(),right=root.getPaddingRight(),bottom=root.getPaddingBottom();
         if(android.os.Build.VERSION.SDK_INT>=35)root.setOnApplyWindowInsetsListener((view,insets)->{
             Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
-            View navigation=root.findViewWithTag("exit_navigation");if(navigation!=null&&activity instanceof ChatActivity)navigation.setVisibility(insets.isVisible(WindowInsets.Type.ime())?View.GONE:View.VISIBLE);
+            View navigation=root.findViewWithTag("exit_navigation");if(navigation!=null&&(activity instanceof ChatActivity||activity instanceof AppVpnActivity))navigation.setVisibility(insets.isVisible(WindowInsets.Type.ime())?View.GONE:View.VISIBLE);
             root.setPadding(left+bars.left,top+bars.top,right+bars.right,bottom+bars.bottom);return insets;
         });
         activity.setContentView(root);root.requestApplyInsets();enter(root);
@@ -226,6 +236,8 @@ final class TerminalUi {
         if(tab==1&&activity instanceof ChatActivity)return;
         android.content.Intent intent=new android.content.Intent(activity,tab==1?ChatActivity.class:FriendsActivity.class);
         intent.addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT|android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);intent.putExtra("tab",tab);activity.startActivity(intent);
+        // A page of the settings is left for good; only the chats go on behind the other screens.
+        if(!(activity instanceof ChatActivity))activity.finish();
     }
 
     /* ---------- parts of a page ---------- */
