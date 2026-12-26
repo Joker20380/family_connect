@@ -239,7 +239,8 @@ section[id] { scroll-margin-top: calc(var(--bar) - 10px); }
 .switches [aria-checked=true] .sign-off, .switches [aria-checked=false] .sign-on { display: none; }
 
 .chat { display: flex; align-items: center; padding: var(--side); border-top: 1px solid var(--line); }
-.voice { display: flex; align-items: center; gap: 22px; width: 100%; padding: 16px 20px 16px 16px; border: 1px solid var(--line); background: var(--surface); }
+/* the playhead is as wide as the record, so at the end of it most of it lies outside the bubble */
+.voice { display: flex; align-items: center; gap: 22px; width: 100%; padding: 16px 20px 16px 16px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
 .voice button { flex: none; width: 60px; height: 60px; background: var(--mint); color: var(--background); transition: background .2s; }
 .voice button:hover { background: var(--text); }
 .voice button svg { display: block; width: 100%; fill: currentColor; }
