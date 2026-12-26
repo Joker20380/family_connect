@@ -106,26 +106,6 @@ internal sealed partial class MainForm
             var cover=FlatMap.Dots(dots,5,3,scale,(int)(360*scale),(int)(height*scale)+6);var seen=cover.Where(value=>value>0).Distinct().ToArray();
             Must(seen.Length==1&&seen[0]==1,$"Map dots blurred across physical pixels: scale={scale}, covers={string.Join(' ',seen)}");
         }
-        // The whole world, and the strip of it for a low window: a sea as dark as the window, and a land as bright as on the map of the earlier programs, however sharp the screen is.
-        foreach(float high in new[]{151f,96f})foreach(float scale in zooms)foreach(var sign in new[]{RouteSign.Off,RouteSign.Failed}){
-            var frame=new RectangleF(0,0,358,high);var flat=new FlatMap();using var sheet=new Bitmap((int)MathF.Round(frame.Width*scale),(int)MathF.Round(high*scale));string where=$"{sign}, height={high}, scale={scale}";
-            using(var paper=Graphics.FromImage(sheet))flat.Paint(new(paper,scale),frame,sign,Earth.Amsterdam,sign==RouteSign.Off?null:Earth.At(37.6,55.7),Look.Coral,0,-1,false);
-            var all=Inks(sheet);int sea=all.Count(ink=>ink==Look.Background.ToArgb()),side=FlatMap.Dot(scale).side;
-            Must(sea>all.Length/2&&!all.Contains(Look.Surface.ToArgb()),$"The sea of the map is not as dark as the window: {where}, {sea} of {all.Length}");
-            // The lines of the net are much darker than the land. Few of its dots lie over them and differ a little from the others; the marks of the route are small.
-            var land=all.Where(ink=>Color.FromArgb(ink).G>60).GroupBy(ink=>ink).OrderByDescending(group=>group.Count()).Select(group=>(ink:Color.FromArgb(group.Key),count:group.Count())).ToArray();
-            Must(land.Length>0&&land[0].count>land.Sum(one=>one.count)*.7,"Dots of the land are not equally bright: "+where);
-            Must(Math.Abs((land[0].ink.G-Look.Background.G)*side*side/(scale*scale)-84)<3,$"The land is not as bright as on the earlier map: {where}, {land[0].ink}");
-            int Near(double lon,double lat){
-                var spot=FlatMap.Spot(frame,Earth.At(lon,lat));int found=0,reach=(int)(5*scale);
-                for(int y=(int)(spot.Y*scale)-reach;y<=(int)(spot.Y*scale)+reach;y++)for(int x=(int)(spot.X*scale)-reach;x<=(int)(spot.X*scale)+reach;x++)if(y>=0&&y<sheet.Height&&Color.FromArgb(all[y*sheet.Width+x]).G>60)found++;
-                return found;
-            }
-            bool whole=high>140;var south=FlatMap.Spot(frame,Earth.At(-68,-55));Must(Near(12,23)>6&&Near(-150,10)==0,"The land is not at its place: "+where);
-            Must(south.Y<high==whole&&Near(-70,-50)>6==whole,"The whole world is not whole: "+where);
-            // The world stands in the middle of its frame; the strip begins in the north, where Amsterdam is.
-            Must(Math.Abs(whole?FlatMap.Spot(frame,Earth.At(0,85)).Y+FlatMap.Spot(frame,Earth.At(0,-60)).Y-high:FlatMap.Spot(frame,Earth.At(0,80)).Y-5)<.01,"The map does not stand at its place: "+where);
-        }
         Must(Earth.Dots.Length==6694*3,"The land of the globe is not whole");
         // One mark for the city and none for a server whose city nobody has confirmed.
         Must(new[]{"nl","nl-amsterdam-1","nl-amsterdam-2"}.All(one=>Earth.Server(one)==Earth.Amsterdam)&&Earth.Server("ru") is null&&Earth.Server(null) is null,"A server stands at a place that is not known");
@@ -135,6 +115,29 @@ internal sealed partial class MainForm
             var map=new FlatMap();map.Paint(board,new(0,0,358,96),sign,Earth.Amsterdam,known?here:null,Look.Mint,0,-1,false);
             bool own=known&&sign!=RouteSign.Closed,line=known&&sign is RouteSign.Connecting or RouteSign.Connected or RouteSign.Failed;line&=known;
             Must(globe.Own==own&&map.Own==own,"The place of the computer is made up or missing: "+sign);Must(globe.Line==line&&map.Line==line,"A line without a connection, or none with it: "+sign);
+        }
+        // The whole world, and the strip of it for a low window: a sea as dark as the window, and a land as bright as on the map of the earlier programs, however sharp the screen is.
+        foreach(float high in new[]{151f,96f})foreach(float scale in zooms){
+            var frame=new RectangleF(0,0,358,high);var area=new Board(g,scale).Box(frame);string where=$"height={high}, scale={scale}";
+            using var sheet=new Bitmap(area.Width,area.Height);using var paper=Graphics.FromImage(sheet);var flat=new FlatMap();
+            flat.Paint(new(paper,scale),frame,RouteSign.Off,null,null,Look.Mint,0,-1,false);var all=Inks(sheet);
+            // Between the lines of the net, which begin in this corner, there are two colours only: no dot is blurred, and nothing else is drawn on the sea.
+            var corner=FlatMap.Spot(frame,Earth.At(-180,85));var inks=new Dictionary<int,int>();int sea=Look.Background.ToArgb(),side=FlatMap.Dot(scale).side;
+            bool Net(int at,float from){float line=((at+.5f)/scale-from)/16;return MathF.Abs(line-MathF.Round(line))*16*scale<.25f*scale+1.5f;}
+            for(int y=0;y<sheet.Height;y++)for(int x=0;x<sheet.Width;x++)if(!Net(x,corner.X)&&!Net(y,corner.Y)){int ink=all[y*sheet.Width+x];inks[ink]=inks.GetValueOrDefault(ink)+1;}
+            string seen=string.Join(' ',inks.OrderByDescending(one=>one.Value).Take(9).Select(one=>$"{one.Key:x8}:{one.Value}"));var land=Color.FromArgb(inks.Keys.FirstOrDefault(ink=>ink!=sea));
+            Must(inks.Count==2&&inks.GetValueOrDefault(sea)>inks.Values.Sum()/2,$"The sea is not as dark as the window, or the dots of the land are not equally bright: {where}, {seen}");
+            Must(Math.Abs((land.G-Look.Background.G)*side*side/(scale*scale)-84)<3,$"The land is not as bright as on the earlier map: {where}, {seen}");
+            int Near(double lon,double lat){
+                var spot=FlatMap.Spot(frame,Earth.At(lon,lat));int found=0,reach=(int)(5*scale),left=(int)(spot.X*scale)-reach,top=(int)(spot.Y*scale)-reach;
+                for(int y=top;y<=top+2*reach&&y<sheet.Height;y++)for(int x=left;x<=left+2*reach;x++)if(all[y*sheet.Width+x]==land.ToArgb())found++;
+                return found;
+            }
+            bool whole=high>140;Must(Near(12,23)>6&&Near(-150,10)==0,"The land is not at its place: "+where);
+            Must(FlatMap.Spot(frame,Earth.At(-68,-55)).Y<high==whole&&Near(-70,-50)>6==whole,"The whole world is not whole: "+where);
+            // The world stands in the middle of its frame; the strip begins in the north, where Amsterdam is.
+            Must(Math.Abs(whole?corner.Y+FlatMap.Spot(frame,Earth.At(0,-60)).Y-high:FlatMap.Spot(frame,Earth.At(0,80)).Y-5)<.01,"The map does not stand at its place: "+where);
+            flat.Paint(new(paper,scale),frame,RouteSign.Failed,Earth.Amsterdam,here,Look.Coral,0,-1,false);Must(!Inks(sheet).Contains(Look.Surface.ToArgb()),"The cross of a broken line stands on the ground of the frames: "+where);
         }
         var turned=new Globe();turned.Update(Earth.Amsterdam,null,"Амстердам 1","Компьютер",RouteSign.Off,false);double lon0=turned.Now.Lon;turned.Drag(60,0,264);Must(Math.Abs(turned.Now.Lon-lon0)>10&&!turned.Moving,"The globe does not turn");
         Must(turned.Back(true)&&turned.Moving,"A double click does not bring the globe back");for(int i=0;i<60;i++)turned.Advance(.05f);Must(!turned.Moving&&Math.Abs(turned.Now.Lon-lon0)<.01,"The globe has not come back to its server");
