@@ -20,12 +20,14 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/familysession"
 	"github.com/Joker20380/family_connect/carrier/internal/disposable"
 	"github.com/Joker20380/family_connect/carrier/sessionprofile"
 	"github.com/Joker20380/family_connect/carrier/tcpforward"
+	"github.com/pion/rtp"
 )
 
 func quantile(values []time.Duration, q float64) time.Duration {
@@ -370,6 +372,69 @@ func (connection *benchConnection) put(size int) error {
 		return err
 	}
 	return response.Body.Close()
+}
+
+// TestBenchFirstAnswer lets a device come into the room of a gateway at 40
+// moments and ask again after 1, 2 and 4 seconds, as ReliableStream does. An end
+// of an earlier version sends no key frame for the other one. The time is that of
+// the model, so all of it takes a few seconds.
+func TestBenchFirstAnswer(test *testing.T) {
+	benchOnly(test)
+	for _, room := range []struct {
+		name  string
+		size  int // of what the gateway says to a neighbour of the device
+		pause time.Duration
+	}{{"silent gateway", 0, 0}, {"a word every 1.7 s", 100, 1700 * time.Millisecond}, {"0.8 Mbit/s", 16 << 10, 164 * time.Millisecond}, {"3 Mbit/s", 16 << 10, 43 * time.Millisecond}} {
+		for _, earlier := range [][2]bool{{true, true}, {false, true}, {true, false}, {false, false}} {
+			var waits []time.Duration
+			for turn := range 40 {
+				synctest.Test(test, func(test *testing.T) {
+					ctx, cancel := context.WithCancel(test.Context())
+					defer func() { cancel(); time.Sleep(5 * time.Second) }()
+					sessions, _, enter := mediaRoom(test, ctx, steadyPath, [2]Config{}, [2]func(*rtp.Packet){})
+					gateway, device := sessions[0], sessions[1]
+					acquaint(gateway)
+					for index, session := range sessions {
+						if earlier[index] {
+							session.newcomers.heard(sessions[1-index].senderID)
+							session.newcomers.fresh = false
+						}
+					}
+					enter(0)
+					go func() {
+						for room.size > 0 && gateway.SendContext(ctx, make([]byte, room.size)) == nil {
+							time.Sleep(room.pause)
+						}
+					}()
+					go func() {
+						for {
+							question, err := gateway.Recv(ctx)
+							if err != nil || gateway.SendContext(ctx, question) != nil {
+								return
+							}
+						}
+					}()
+					time.Sleep(11*time.Second + time.Duration(turn)*273*time.Millisecond)
+					enter(1)
+					started := time.Now()
+					go func() {
+						for wait := time.Second; device.SendContext(ctx, []byte("question")) == nil && ctx.Err() == nil; wait = min(2*wait, 4*time.Second) {
+							time.Sleep(wait)
+						}
+					}()
+					for message := []byte(nil); string(message) != "question"; {
+						var err error
+						if message, err = device.Recv(ctx); err != nil {
+							test.Fatal(err)
+						}
+					}
+					waits = append(waits, time.Since(started))
+				})
+			}
+			versions := map[bool]string{true: "earlier", false: "this"}
+			test.Logf("%-18s | gateway %-7s | device %-7s | %s", room.name, versions[earlier[0]], versions[earlier[1]], summary(waits))
+		}
+	}
 }
 
 // TestBenchTunnel measures what an application sees through the whole MESH

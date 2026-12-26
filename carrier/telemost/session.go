@@ -188,6 +188,7 @@ type Session struct {
 	reassembler *reassembler
 	veil        *veil.Veil
 	older       *reassembler // messages in the open format, if both are taken
+	newcomers   newcomers
 
 	sendQueue        chan outboundFrame
 	keyframeRequests chan struct{}
@@ -287,10 +288,10 @@ func New(ctx context.Context, cfg Config) (*Session, error) {
 	}
 	s.pendingICE = make(map[string][]webrtc.ICECandidateInit)
 	s.reassembler = newReassembler(s.senderID, s.deliver)
-	s.reassembler.trace = cfg.Trace
+	s.reassembler.trace, s.reassembler.onSender = cfg.Trace, s.newcomers.heard
 	if cover != nil && cfg.Bilingual {
 		s.older = newReassembler(s.senderID, s.deliverOpen)
-		s.older.trace = cfg.Trace
+		s.older.trace, s.older.onSender = cfg.Trace, s.newcomers.heard
 	}
 	s.configureReceiveObservation()
 	go func() {
@@ -828,7 +829,7 @@ func (s *Session) video() bool { return s.mode != ModeDataChannel }
 func (s *Session) newTrack() (webrtc.TrackLocal, error) {
 	var err error
 	if s.mode == ModePackets {
-		s.packets, err = newPacketVideo(s.cfg.Packets, s.veil)
+		s.packets, err = newPacketVideo(s.cfg.Packets, s.veil, &s.newcomers)
 		return s.packets, err
 	}
 	s.track, err = newVP8Track()

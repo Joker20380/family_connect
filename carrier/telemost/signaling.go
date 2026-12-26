@@ -629,7 +629,7 @@ func (s *Session) writerLoop() {
 }
 
 // writeVP8Frames publishes the send queue as VP8 frames and injects decodable
-// keepalive keyframes so the SFU keeps forwarding the track. Two properties of
+// keepalive keyframes so the SFU keeps forwarding the track. Three properties of
 // the Telemost SFU shape it:
 //
 //   - a frame is forwarded only once the next one arrives, so an empty
@@ -637,7 +637,10 @@ func (s *Session) writerLoop() {
 //     every message burst waits for the next keepalive;
 //   - a keyframe discards what is still queued for the subscriber, so it waits
 //     until that queue has drained. Steady data postpones it for at most
-//     vp8KeyframeLatest, then new data pauses for the drain time.
+//     vp8KeyframeLatest, then new data pauses for the drain time;
+//   - like any SFU it shows a participant the track from its next keyframe on,
+//     so one goes before the first message and before the first answer to
+//     somebody new. New data pauses for it as well.
 //
 // A keyframe the SFU asks for does not wait: nothing is forwarded without it.
 // Repeated requests are answered no more often than idle keepalives.
@@ -682,6 +685,17 @@ func (s *Session) writeVP8Frames() {
 			if !ok {
 				return
 			}
+			if s.newcomers.need(time.Now()) {
+				if !s.pause(time.Until(drained)) {
+					return
+				}
+				s.writeVP8Sample(vp8Keepalive)
+				lastKeyframe = time.Now()
+				if requested {
+					requested, lastAnswer = false, lastKeyframe
+				}
+				time.Sleep(vp8SendInterval)
+			}
 			if !frame.local.Begin() {
 				continue
 			}
@@ -698,6 +712,18 @@ func (s *Session) writeVP8Frames() {
 			drained, held = drainedAfter(drained, time.Now(), len(frame.data)), true
 			time.Sleep(vp8SendInterval)
 		}
+	}
+}
+
+// pause waits and reports whether the session is still open.
+func (s *Session) pause(wait time.Duration) bool {
+	timer := time.NewTimer(wait)
+	defer timer.Stop()
+	select {
+	case <-timer.C:
+		return true
+	case <-s.closeCh:
+		return false
 	}
 }
 

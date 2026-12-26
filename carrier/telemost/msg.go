@@ -45,6 +45,7 @@ type reassembler struct {
 	recent    map[[2]uint32]time.Time
 	onData    func([]byte)
 	onMessage func([]byte, sessiontrace.Boundary)
+	onSender  func(uint32) // of every fragment, before its message is whole
 	selfID    uint32
 	echoed    atomic.Bool
 	now       func() time.Time
@@ -78,6 +79,9 @@ func (r *reassembler) ingest(data []byte) {
 	if total != expectedTotal || uint32(len(data)-fragmentHeaderLen) != expectedLength {
 		r.malformed()
 		return
+	}
+	if r.onSender != nil {
+		r.onSender(sender)
 	}
 	key := [2]uint32{sender, messageID}
 	point := fragmentBoundary(data)

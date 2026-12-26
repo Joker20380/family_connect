@@ -25,6 +25,9 @@ import (
 //     the publisher, between a floor and a ceiling;
 //   - a key frame discards the frames still queued for the subscriber when that
 //     queue is long, and the sequence numbers of those packets stay missing.
+//
+// Like any service that passes video on, it shows a subscriber nothing before
+// the first key frame after its coming. No record tells that of Telemost.
 type mediaPath struct {
 	uplink, downlink time.Duration
 	floor, ceiling   float64       // bytes per second
@@ -59,6 +62,8 @@ type mediaServer struct {
 	changed   chan struct{}
 	discarded int
 	keyframes []time.Time
+	joined    bool // the subscriber is there
+	shown     bool // and has got a key frame since
 
 	ingress  chan mediaArrival
 	packets  chan []byte
@@ -107,6 +112,12 @@ func waitUntil(done <-chan struct{}, at time.Time) bool {
 	}
 }
 
+func (server *mediaServer) join() {
+	server.mu.Lock()
+	defer server.mu.Unlock()
+	server.joined, server.shown = true, false
+}
+
 func (server *mediaServer) accept() {
 	for {
 		select {
@@ -125,9 +136,7 @@ func (server *mediaServer) receive(packet *rtp.Packet) {
 	server.mu.Lock()
 	defer server.mu.Unlock()
 	now := time.Now()
-	var descriptor codecs.VP8Packet
-	payload, err := descriptor.Unmarshal(packet.Payload)
-	if err == nil && descriptor.S == 1 && len(payload) > 0 && payload[0]&1 == 0 {
+	if startsKeyframe(packet) {
 		server.keyframes = append(server.keyframes, now)
 		if server.busyUntil.Sub(now) > server.patience {
 			kept := server.queue[:0]
@@ -148,12 +157,21 @@ func (server *mediaServer) receive(packet *rtp.Packet) {
 		server.arrived = server.arrived[1:]
 	}
 	if len(server.held) > 0 && server.held[0].Timestamp != packet.Timestamp {
+		server.shown = server.shown || server.joined && startsKeyframe(server.held[0])
 		for _, held := range server.held {
-			server.schedule(held, now)
+			if server.shown {
+				server.schedule(held, now)
+			}
 		}
 		server.held = server.held[:0]
 	}
 	server.held = append(server.held, packet)
+}
+
+func startsKeyframe(packet *rtp.Packet) bool {
+	var descriptor codecs.VP8Packet
+	payload, err := descriptor.Unmarshal(packet.Payload)
+	return err == nil && descriptor.S == 1 && len(payload) > 0 && payload[0]&1 == 0
 }
 
 func (server *mediaServer) schedule(packet *rtp.Packet, now time.Time) {
@@ -274,7 +292,17 @@ func mediaPair(test testing.TB, ctx context.Context, path mediaPath, phase time.
 // packet of a session with the function of the same index.
 func mediaPairOf(test testing.TB, ctx context.Context, path mediaPath, phase time.Duration, configs [2]Config, seen [2]func(*rtp.Packet)) (*Session, *Session, *mediaServer, *mediaServer) {
 	test.Helper()
-	sessions, servers := make([]*Session, 2), make([]*mediaServer, 2)
+	sessions, servers, enter := mediaRoom(test, ctx, path, configs, seen)
+	enter(0)
+	time.Sleep(phase)
+	enter(1)
+	return sessions[0], sessions[1], servers[0], servers[1]
+}
+
+// mediaRoom prepares two sessions and the two directions between them. Each is
+// in the room once it has entered.
+func mediaRoom(test testing.TB, ctx context.Context, path mediaPath, configs [2]Config, seen [2]func(*rtp.Packet)) (sessions [2]*Session, servers [2]*mediaServer, enter func(int)) {
+	test.Helper()
 	for index, config := range configs {
 		config.RoomURL = "local-test"
 		session, err := New(ctx, config)
@@ -297,11 +325,9 @@ func mediaPairOf(test testing.TB, ctx context.Context, path mediaPath, phase tim
 		}
 		sessions[index], servers[index] = session, server
 	}
-	for index, session := range sessions {
-		if index > 0 {
-			time.Sleep(phase)
-		}
-		incoming := servers[1-index]
+	return sessions, servers, func(index int) {
+		session, incoming := sessions[index], servers[1-index]
+		incoming.join()
 		read := session.readVP8Track
 		if session.mode == ModePackets {
 			read = session.readPackets
@@ -312,5 +338,4 @@ func mediaPairOf(test testing.TB, ctx context.Context, path mediaPath, phase tim
 		session.subReady.Store(true)
 		session.maybeConnected()
 	}
-	return sessions[0], sessions[1], servers[0], servers[1]
 }
