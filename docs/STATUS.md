@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**26 December 05:55 UTC — LINUX-TACT-OWNER-20261226: Tact VPN 0.2.12~l03.2.15 is installed on the owner's laptop; not published.**
+Built from `main` `4d369d60`; package check PASS, system part READY. The message account moved to the second core without
+losses (15 messages, 1 contact), the old file is untouched. **AWG, TCP, Disconnect and Amsterdam 1/2 were not tested in
+this build.** The public Linux version stays 0.2.11.
+[Hashes, steps, open checks, rollback](releases/2026-12-26-linux-tact-owner-install.md).
+
 **26 December 04:35 UTC — MESH-MTS-COMPUTERS-20261226: MESH begins in the meeting of МТС Линк on iPhone, Mac, Windows and Linux too, SOURCE only.**
 The second half of the employee's word of the same day. On these systems a session has a process of its own, so what a
 device knows of the two ways would be gone with it. The core now hands its application one small text, where the gateway
