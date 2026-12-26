@@ -17,6 +17,7 @@ from layout_check import parts
 from mouse import ENTER, ESCAPE, SPACE, TAB, Input, wait, wait_for
 
 LINK = 'https://185.251.89.19:8443/invite/#' + '0123456789abcdef' * 4
+SHORT = LINK.replace('/invite/', '/i/')     # The service has given out links in this form too.
 
 
 class Driver:
@@ -521,11 +522,11 @@ def test_an_invitation_is_refused_and_then_accepted(start, hand):
     asked = len(Owner.tokens)
     hand.click(go_on)
     assert len(said()) == 1 and 'полную ссылку' in said()[0] and len(Owner.tokens) == asked, 'a wrong link is not sent'
-    field.set_text(LINK)
+    field.set_text(SHORT)
     app.window.set_focus(field)
     hand.key(ENTER)
     wait_for(lambda: len(Owner.tokens) == asked + 1 and not app.busy and said())
-    assert Owner.tokens[-1] == LINK[-64:] and app.sheet == 'enter' and field.get_text() == LINK
+    assert Owner.tokens[-1] == LINK[-64:] and app.sheet == 'enter' and field.get_text() == SHORT
     Owner.refusal = None
     hand.click(go_on)
     wait_for(lambda: not app.sheet and not app.busy)

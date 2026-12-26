@@ -9,6 +9,10 @@ settings, versions and texts are not touched. Checked without a network: the win
 `/layout-test` on Windows, the map and the main screen on Android 8.1, 14 and 15. **Not checked: a real phone and a real computer.**
 [Record](releases/2026-12-26-map-windows-android.ru.md).
 
+**26 December 14:45 UTC — INVITE-LINK-20261226: the server gives out invitation links in the form that every program reads; INSTALLED on RU.**
+Before, Windows, iPhone and Mac refused the short `/i/` link of the service. The programs take both forms in SOURCE only. A real link from a
+released program is not checked yet. [Record](releases/2026-12-26-invitation-links.md).
+
 **26 December 14:20 UTC — LINUX-TACT-OWNER-20261226: `0.2.12~l03.2.17` is INSTALLED on the owner's laptop; AWG worked in l03.2.16, MESH does NOT connect yet, its cause is found.**
 The guard of MESH makes the kernel of Ubuntu drop the answers of the login server, so the login data never arrives (`RNS_UNAVAILABLE`).
 Fix: PR 137, tested with a real kernel in isolation; a build with it and a whole connection on the laptop are still missing. Android has the

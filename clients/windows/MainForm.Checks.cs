@@ -255,7 +255,7 @@ internal sealed partial class MainForm
             var calls=new List<Request>();
             using var form=Ready(one=>{one.friendsReady=one.awgReady=false;one.state="inactive";},russian);
             form.call=request=>{calls.Add(request);return Task.FromResult(new Reply(true,"inactive",Code:request.Action=="friends-referral"?InviteSite+A:null,FriendsReady:true));};
-            form.Open("sub");form.field.Text=InviteSite+B;form.Press("enroll");
+            form.Open("sub");form.field.Text=InviteSite.Replace("/invite/","/i/")+B;form.Press("enroll");
             Must(calls.Count==1&&calls[0].Action=="friends-register"&&calls[0].Activation==B&&form.scene.Key("enroll") is {Enabled:true}&&form.field.TextLength==0&&form.friendsReady&&form.enterNote=="","Inline registration failed");
             Must(form.Words("note").Contains(russian?"Доступ готов":"Access is ready"),"The registered access is not announced");
             form.field.Text="not an invitation";form.Press("enroll");Must(calls.Count==1&&form.Words("link-note").Length>0,"Malformed invitation reached broker");

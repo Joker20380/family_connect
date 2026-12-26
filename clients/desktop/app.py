@@ -2316,7 +2316,7 @@ class Place:
 # ---------- what the window knows, and the words for it ----------
 
 SUPPORT = 'https://t.me/connectfamily_bot'
-INVITATION = re.compile(r'(?:https://185\.251\.89\.19:8443/invite/#|familyconnect://invite/)([0-9a-f]{64})')
+INVITATION = re.compile(r'(?:https://185\.251\.89\.19:8443/(?:invite|i)/#|familyconnect://invite/)([0-9a-f]{64})')
 TITLES = {'status': ('Tact VPN', 'Tact VPN'), 'messenger': ('Чаты', 'Chats'), 'route': ('Маршрут', 'Route'), 'settings': ('Настройки', 'Settings'),
           'sub': ('Подписка', 'Subscription'), 'conn': ('Подключение', 'Connection'), 'voice': ('Сообщения и голосовые', 'Messages and voice'),
           'look': ('Вид', 'Appearance'), 'help': ('Помощь', 'Help'), 'about': ('О приложении', 'About'), 'pro': ('Для специалистов', 'For specialists'),

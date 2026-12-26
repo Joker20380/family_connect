@@ -19,6 +19,7 @@ internal static class FriendsAccessChecks
         using var identity = ControlIdentity.Restore(Enumerable.Range(0, 96).Select(i => (byte)i).ToArray());
         string nonce = Convert.ToBase64String(Enumerable.Range(0, 32).Select(i => (byte)i).ToArray());
         int proofs = 0, claims = 0;
+        string form = "invite";
         var handler = new Handler(request => {
             string path = request.RequestUri!.AbsolutePath;
             if(path=="/friends/referral/claim"){
@@ -33,13 +34,16 @@ internal static class FriendsAccessChecks
             if (!JsonElement.DeepEquals(body.RootElement, expected.RootElement)) throw new Exception("Proof not sent");
             proofs++;
             return path == "/friends/activate" ? Json(new { device = identity.Reference, status = "active" })
-                : Json(new { url = "https://185.251.89.19:8443/invite/#" + new string('a', 64), pool_limit = 500, remaining = 499 });
+                : Json(new { url = "https://185.251.89.19:8443/" + form + "/#" + new string('a', 64), pool_limit = 500, remaining = 499 });
         });
         using (var client = new FriendsAccessClient(identity, handler, () => 1000))
         {
             await client.Activate("FC-" + new string('A', 32));
             await client.Register(invitationToken:new string('a',64));
             await client.Register();
+            form = "i";
+            if (!(await client.Referral()).EndsWith("/i/#" + new string('a', 64))) throw new Exception("The short link is refused");
+            form = "invite"; proofs--;
             if (!(await client.Referral()).EndsWith(new string('a', 64)) || proofs != 4 || claims != 1)
                 throw new Exception("Activation/referral mismatch");
         }
