@@ -476,6 +476,7 @@ struct EasyPage: View {
         return VStack(spacing: -1) {
             Brand(easy: true)
             ZStack(alignment: .topLeading) {
+                if now.entered { Corners(now: now) }
                 HStack(spacing: 36) {
                     WheelButton(now: now, dial: plan.dial, simple: true).frame(width: plan.dial.side)
                     VStack(alignment: .leading, spacing: 0) {
@@ -485,9 +486,9 @@ struct EasyPage: View {
                     .frame(width: max(0, wide)).padding(.bottom, 17)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                if now.entered { Corners(now: now) }
             }
-            .framed()
+            // The frame lies under the content here: the shade of an open list covers it together with everything else.
+            .padding(1).background { Rectangle().fill(Look.surface.color).overlay(Rectangle().strokeBorder(Look.frame.color, lineWidth: 1)) }
         }
     }
 }

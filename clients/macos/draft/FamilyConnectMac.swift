@@ -358,8 +358,15 @@ enum SelfTestRun {
             try check("list closed", shell.list == nil)
             try await press(330, 100)
             try check("full", !shell.simple && standing())
-            let before = window.frame.origin
-            try await press(300, 36, to: CGPoint(x: 340, y: 66))
+            // The system itself follows the pointer while a window is carried, so this press is one of the real pointer.
+            let before = window.frame.origin, top = NSScreen.screens.first?.frame.maxY ?? 0, grip = CGPoint(x: window.frame.minX + 300, y: top - window.frame.maxY + 36)
+            print("window", "pointer", CGPreflightPostEventAccess())
+            let way: [(CGEventType, CGFloat)] = [(.mouseMoved, 0), (.leftMouseDown, 0)] + (1...10).map { (CGEventType.leftMouseDragged, CGFloat($0) / 10) } + [(.leftMouseUp, 1)]
+            for (type, part) in way {
+                CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: CGPoint(x: grip.x + 40 * part, y: grip.y + 10 * part), mouseButton: .left)?.post(tap: .cghidEventTap)
+                try await pause(0.06)
+            }
+            try await pause()
             print("window", "carried", before, window.frame.origin)
             window.performClose(nil)
             try await pause()

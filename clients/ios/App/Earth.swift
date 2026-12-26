@@ -199,14 +199,16 @@ struct FlatGround: View, Equatable {
             for x in stride(from: 0, to: world.width, by: 16) { grid.move(to: CGPoint(x: world.minX + x, y: world.minY)); grid.addLine(to: CGPoint(x: world.minX + x, y: world.maxY)) }
             for y in stride(from: 0, to: world.height, by: 16) { grid.move(to: CGPoint(x: world.minX, y: world.minY + y)); grid.addLine(to: CGPoint(x: world.maxX, y: world.minY + y)) }
             board.stroke(grid, with: .color(Look.frame.thin(0.18).color), lineWidth: 0.5)
-            // A dot takes whole pixels and stands exactly on them, so all dots are equally bright and none is blurred.
-            let pixels = max(1, (0.65 * scale).rounded()), side = pixels / scale, shift = pixels.truncatingRemainder(dividingBy: 2) == 1 ? 0.5 / scale : 0
+            // A dot is one point wide, so the land is equally bright however sharp the screen is. It takes whole pixels and stands exactly on them:
+            // no dot is blurred or paler than its neighbours.
+            let pixels = max(1, scale.rounded()), side = pixels / scale, shift = pixels.truncatingRemainder(dividingBy: 2) == 1 ? 0.5 / scale : 0
             for dot in FlatMap.land(world.size, shown: size.height - world.minY + 2) {
                 let x = ((world.minX + dot.x) * scale).rounded(.down) / scale + shift, y = ((world.minY + dot.y) * scale).rounded(.down) / scale + shift
-                land.addRect(CGRect(x: x - side / 2, y: y - side / 2, width: side, height: side))
+                let box = CGRect(x: x - side / 2, y: y - side / 2, width: side, height: side)
+                if pixels < 3 { land.addRect(box) } else { land.addEllipse(in: box) }
             }
-            // The land has the colour it had on the maps of the earlier windows. A round dot covers less than its square.
-            board.fill(land, with: .color(Look.logo.thin((dark ? 0.28 : 0.47) * (pixels < 3 ? 0.785 : 0.86)).color))
+            // The land has the colour it had on the maps of the earlier windows. A round dot of one or two pixels is a square with less light.
+            board.fill(land, with: .color(Look.logo.thin((dark ? 0.28 : 0.47) * (pixels < 3 ? 0.785 : 1)).color))
         }
     }
 }

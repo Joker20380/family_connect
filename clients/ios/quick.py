@@ -248,7 +248,7 @@ def main(what):
     draft = IOS.parent / 'macos/draft/FamilyConnectMac.swift'
     if draft.exists():
         shutil.copy2(draft, IOS.parent / 'macos/App/FamilyConnectMac.swift')
-    fine = typecheck() if what not in ('old', 'macold') else {'iPhone': True}
+    fine = typecheck() if what not in ('old', 'macold', 'few') else {'iPhone': True, 'Mac': True}
     if what == 'types' or not fine['Mac' if what in ('mac', 'macs') else 'iPhone']:
         return
     with tempfile.TemporaryDirectory(prefix='fc-quick-') as directory:
@@ -256,14 +256,15 @@ def main(what):
         (work / 'stub.c').write_text(STUB)
         (work / 'native').mkdir(); (work / 'notices').mkdir(); (work / 'project').mkdir()
         (work / 'notices/README').write_text('empty\n')
-        if what in ('mac', 'macold', 'macs'):
+        if what in ('mac', 'macold', 'macs', 'few'):
             for one, act in (('mac', mac), ('macold', macold)):
-                if what in (one, 'macs'):
+                if what in (one, 'macs') or what == 'few' and one == 'mac':
                     (work / one).mkdir()
                     shutil.copy2(work / 'stub.c', work / one / 'stub.c'); shutil.copytree(work / 'notices', work / one / 'notices')
                     act(work / one)
-            return
-        if what != 'old':
+            if what != 'few':
+                return
+        if what not in ('old', 'few'):
             checks(work)
         if what == 'checks':
             return
@@ -289,7 +290,9 @@ def main(what):
         pictures = work / 'pictures'
         for kind, prefix, names in (('iPhone-16', '', 'all'), ('iPhone-SE-3rd-generation', 'se-', 'home,home-off,home-new,easy,easy-new,route,chats,settings,access,sheet-enter,home-large,home-lying,settings-lying'),
                                     ('iPad-A16', 'pad-', 'home,settings,sheet-mode')):
-            if what not in ('all', 'phone', kind):
+            if what == 'few' and not prefix:
+                names = 'home,home-off,home-fail,home-new,home-offline,home-lying,easy,easy-lying,easy-mode-lying,sheet-enter,sheet-mode,route,settings,connection,invite'
+            elif what not in ('all', 'phone', kind):
                 continue
             simulator(app, kind, names, pictures / (prefix or 'phone'))
             for path in sorted((pictures / (prefix or 'phone')).glob('*.jpg')):
