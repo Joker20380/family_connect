@@ -1,5 +1,16 @@
 # Текущее состояние / Current state
 
+**26 December 17:09 UTC — SITE-LOOK-20261226: the website looks like the applications and has the new mark; SOURCE only, the published page is still the earlier one.**
+The employee gave the drawing of a new mark and asked for it everywhere on the website, and for styles and colours after the
+design of the applications, in a branch of its own. The page is built from their parts: flat panels in thin straight frames, a
+title bar with three amber marks and dotted capitals, Roboto for the text, the fourteen colours of `TerminalUi.java`, the wheel
+with the load of the server on its ring, the globe on its table, the dark flat map with a way for each protocol, rows with
+hexagons, the switches. The clockwork, the honeycomb and the bright fields are gone, as in the applications. Nothing moves
+before a press; the wheel makes three rounds and stands. The texts are the same, the words under the wheel are those of the
+applications. The mark in the applications, in the panel and on the invitation page is the work of another branch. Checked in
+Chromium from 320 to 1920 px with every control pressed, and by `tests/test_site.py`. **Not checked: Safari, Firefox, a real
+phone.** It goes out only with `Publish website`, after the word of the employee. [Record](releases/2026-12-26-site-look.ru.md).
+
 **26 December 16:01 UTC — MAP-WINDOWS-ANDROID-20261226: the dark map on the main screen of Windows and Android, as in the other three programs; SOURCE only.**
 The employee asked for a separate branch for it, `claude/map-windows-android`. The ground of the flat map is that of the window,
 and the land is as bright as on the map of the earlier programs, however sharp the screen is. In Windows the whole world is seen
