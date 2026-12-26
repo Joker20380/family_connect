@@ -44,6 +44,18 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force artifacts/windows-ui | Out-Null
           Get-ChildItem "$env:TEMP/Windows-*.png","$env:TEMP/fc-layout-*.txt" -ErrorAction SilentlyContinue | Copy-Item -Destination artifacts/windows-ui/
+      - name: Print the main pages into the log
+        if: always()
+        shell: pwsh
+        run: |
+          # For a review where the artifact cannot be downloaded: a line with the name, then the parts of the picture.
+          foreach ($name in 'home-on','home-fail','route-on','easy-on','easy-mode','chats','settings','sub','conn','look','help','about','invite','sheet-server','sheet-mode','sheet-quit') {
+            $file = "$env:TEMP/Windows-$name.png"
+            if (-not (Test-Path $file)) { continue }
+            Write-Host "picture $name"
+            $data = [Convert]::ToBase64String([IO.File]::ReadAllBytes($file))
+            for ($at = 0; $at -lt $data.Length; $at += 3000) { Write-Host $data.Substring($at, [Math]::Min(3000, $data.Length - $at)) }
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

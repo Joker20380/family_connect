@@ -6,6 +6,10 @@ Tact VPN включает встраиваемую службу WireGuard и о�
 
 .NET runtime: Microsoft and contributors, MIT; https://github.com/dotnet/runtime/blob/main/LICENSE.TXT . Bundled runtime files retain their signatures and notices.
 
+Roboto (Light, Regular and Medium, Latin and Cyrillic letters of `@fontsource/roboto` 5.3.1 joined into one file for each weight): The Roboto Project Authors, SIL Open Font License 1.1; https://github.com/googlefonts/roboto-classic . The license is installed in this directory as `Roboto.txt`. The dot letters are Tact VPN's own.
+
+The map and the globe are drawn from Natural Earth's 1:50m land (public domain), taken from world-atlas 2.0.2 (Michael Bostock, ISC); https://github.com/topojson/world-atlas . The notice is installed in this directory as `Land.txt`.
+
 BouncyCastle.Cryptography 2.7.0: The Legion of the Bouncy Castle, MIT; https://github.com/bcgit/bc-csharp/blob/master/LICENSE.md . The build copies the NuGet package's license into this directory.
 
 Dependency source / исходники зависимостей:
