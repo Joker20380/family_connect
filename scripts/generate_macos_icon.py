@@ -18,7 +18,7 @@ CANVAS, BODY, RADIUS = 1024*SCALE, 824*SCALE, 185*SCALE
 margin = (CANVAS-BODY)/2
 image = Image.new('RGBA', (CANVAS, CANVAS))
 draw = ImageDraw.Draw(image)
-draw.rounded_rectangle((margin, margin, margin+BODY-1, margin+BODY-1), radius=RADIUS, fill='#041812')
+draw.rounded_rectangle((margin, margin, margin+BODY-1, margin+BODY-1), radius=RADIUS, fill='#04130F')
 # The mark takes the same share of the square as in the Linux and Windows pictures.
 unit = BODY*8.66/1024
 origin = margin+BODY/2-50*unit
@@ -32,6 +32,6 @@ for path in ET.parse(source).getroot().iter('path'):
         points = [tuple(map(float, pair)) for pair in re.findall(r'(-?[\d.]+),(-?[\d.]+)', polygon)]
         assert len(points) >= 3
         draw.polygon([(origin+x*unit, origin+y*unit) for x, y in points],
-                     fill='#041812' if i and path.attrib.get(ANDROID+'fillType') == 'evenOdd' else fill)
+                     fill='#04130F' if i and path.attrib.get(ANDROID+'fillType') == 'evenOdd' else fill)
 image = image.resize((1024, 1024), Image.Resampling.LANCZOS)
 image.save(ROOT/'clients/assets/macos-door.png', optimize=True)
