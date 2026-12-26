@@ -132,6 +132,8 @@ func TestInvitationForms(test *testing.T) {
 		// Thirty-two digits that happen to start with FC are the code itself.
 		"FCFC-4567-89AB-CDEF-0123-4567-89AB-CDEF":    {"FC-FCFC-4567-89AB-CDEF-0123-4567-89AB-CDEF", ""},
 		friendsOrigin + "/invite/#" + token:          {"", token},
+		friendsOrigin + "/i/#" + token:               {"", token},
+		friendsOrigin + "/other/#" + token:           {"", ""},
 		token:                                        {"", token},
 		"https://example.org/invite/#" + token:       {"", ""},
 		"FC-0123-4567-89AB-CDEF-0123-4567-89AB-CDEG": {"", ""},
@@ -192,6 +194,16 @@ func TestReferralLinkIsForAnActiveDevice(test *testing.T) {
 	if code, token := Invitation(link); code != "" || token != service.token {
 		test.Fatalf("the link reads as %q %q", code, token)
 	}
+	short := friendsOrigin + "/i/#" + service.token
+	service.change = func(path string, _ *int, reply map[string]any) {
+		if path == "/friends/referral/issue" {
+			reply["url"] = short
+		}
+	}
+	if link, _, err := friends.Referral(context.Background(), material); err != nil || link != short {
+		test.Fatalf("short link %q: %v", link, err)
+	}
+	service.change = nil
 	if _, _, err := friends.Referral(context.Background(), make([]byte, 5)); err != FriendsInvalid {
 		test.Fatalf("a damaged key: %v", err)
 	}

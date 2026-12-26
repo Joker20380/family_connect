@@ -122,7 +122,7 @@ internal sealed class FriendsAccessClient : IDisposable
         {
             ControlProtocol.Fields(result, "url pool_limit remaining");
             var url = ControlProtocol.Text(result.GetProperty("url"));
-            if (!Regex.IsMatch(url, "\\Ahttps://185\\.251\\.89\\.19:8443/invite/#[0-9a-f]{64}\\z")
+            if (!Regex.IsMatch(url, "\\Ahttps://185\\.251\\.89\\.19:8443/(?:invite|i)/#[0-9a-f]{64}\\z")
                 || ControlProtocol.Integer(result.GetProperty("pool_limit"), 1) != 500
                 || ControlProtocol.Integer(result.GetProperty("remaining")) > 500)
                 throw new FormatException();

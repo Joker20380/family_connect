@@ -140,7 +140,7 @@ internal sealed partial class MainForm:Form
     /// <summary>Activates the access with the link from the field. Without a link the server is asked about the access that this computer may already have.</summary>
     async Task Enroll(){
         if(busy)return;
-        var match=Regex.Match(field.Text.Trim(),@"\A(?:(?:https://185\.251\.89\.19:8443/invite/#|familyconnect://invite/)([0-9a-f]{64}))?\z");
+        var match=Regex.Match(field.Text.Trim(),@"\A(?:(?:https://185\.251\.89\.19:8443/(?:invite|i)/#|familyconnect://invite/)([0-9a-f]{64}))?\z");
         if(!match.Success){enterNote=T("Вставьте полную ссылку приглашения, полученную в приложении на телефоне.","Paste the full invitation link from the app on your phone.");PaintState();return;}
         enterNote=T("Подождите…","Please wait…");
         var reply=await Execute(new("friends-register",match.Groups[1].Value));
@@ -166,7 +166,7 @@ internal sealed partial class MainForm:Form
         try{
             var reply=await call(new("friends-referral"));
             if(!reply.Ok)linkNote=AccessError(reply.Error,ru);
-            else if(reply.Code is null||!Regex.IsMatch(reply.Code,@"\Ahttps://185\.251\.89\.19:8443/invite/#[0-9a-f]{64}\z"))throw new IOException();
+            else if(reply.Code is null||!Regex.IsMatch(reply.Code,@"\Ahttps://185\.251\.89\.19:8443/(?:invite|i)/#[0-9a-f]{64}\z"))throw new IOException();
             else link=reply.Code;
         }catch(OperationCanceledException){linkNote=AccessError("broker-timeout",ru);}
         catch(Exception){linkNote=AccessError("broker-unavailable",ru);}

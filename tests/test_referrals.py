@@ -1,4 +1,5 @@
 import concurrent.futures
+import re
 import secrets
 import pytest
 from control.friends.access import Access,Rejected
@@ -29,6 +30,12 @@ def test_referral_chain_one_use_and_idempotent_claim(referrals):
     assert next_token!=token
     assert referrals.claim(next_token,secrets.token_hex(16))['invitation']!=result['invitation']
     assert referrals.issue(proof(referrals.access,parent,purpose='refer'))['url'].endswith(token)
+
+
+def test_link_has_the_form_that_every_program_reads(referrals):
+    device,_=sponsor(referrals)
+    url=referrals.issue(proof(referrals.access,device,purpose='refer'))['url']
+    assert re.fullmatch(r'https://185\.251\.89\.19:8443/invite/#[0-9a-f]{64}',url)
 
 
 def test_500_is_one_shared_atomic_pool(referrals):
