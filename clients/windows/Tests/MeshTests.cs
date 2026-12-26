@@ -352,17 +352,23 @@ internal static class MeshTests
         internal Exception? Fault, CloseFault;
         internal long Attempt, Budget;
         internal int Underlying;
-        internal string? Meetings;
+        internal string? Meetings, Knows = "{}";
+        bool started;
         internal Worker(List<string> calls) { Calls = calls; }
         MeshWorkerReply Next() => Fault is not null && Replies.Count == 0 ? throw Fault : Replies.Count > 0 ? Last = Replies.Dequeue() : Last;
         public Task<MeshWorkerReply> Start(MeshIdentity materials, byte[] readiness, string? meetings, long attempt, long budget, int underlying)
         {
             Calls.Add("start");
+            started = true;
             Attempt = attempt; Budget = budget; Underlying = underlying; Meetings = meetings;
             if (Encoding.UTF8.GetString(readiness) != "{\"version\":1,\"token\":\"t\"}") throw new Exception("readiness was not passed to the worker");
             return Task.FromResult(Next());
         }
-        public Task<MeshWorkerReply> Call(string action) { Calls.Add(action); return Task.FromResult(Next()); }
+        public Task<MeshWorkerReply> Call(string action)
+        {
+            Calls.Add(action);
+            return Task.FromResult(started ? Next() : new(true, "DISCONNECTED", null, null, null, Knows));
+        }
         public Task Close() { Calls.Add("close"); return CloseFault is null ? Task.CompletedTask : Task.FromException(CloseFault); }
     }
 
@@ -419,14 +425,17 @@ internal static class MeshTests
         const string first = "{\"links\":[\"a\"]}", ended = "{\"links\":[\"a\"],\"lately\":{\"broken\":\"now\"}}";
         using var material = Material();
         var stored = new Memory();
+        string? knows = "{}";
         async Task<string?[]> Run(IMeshStore? store, params MeshWorkerReply[][] scripts)
         {
             var platform = new Platform();
             var (native, _, _, _) = Owner();
             var supervisor = new MeshSupervisor(platform, new MeshMaterials(native.Exchange, new Memory(), new Memory(), () => platform.Clock, "windows-0.2.18", 2018,
                 store is null ? null : new MeshMeetings(store)));
-            foreach (var script in scripts) platform.Scripts.Enqueue(worker => { foreach (var reply in script) worker.Replies.Enqueue(reply); });
+            foreach (var script in scripts) platform.Scripts.Enqueue(worker => { worker.Knows = knows; foreach (var reply in script) worker.Replies.Enqueue(reply); });
             await supervisor.Run(material, default);
+            Check(platform.Calls.Take(4).SequenceEqual(store is null ? ["prepare", "launch", "start", "status"] : ["prepare", "launch", "status", "start"]),
+                "only a service that keeps meetings asks the worker for them: " + string.Join(",", platform.Calls));
             Check(supervisor.Status.Detail == "RELIABLE_PROTOCOL", "meetings change nothing else in a session: " + supervisor.Status);
             return platform.Workers.Select(worker => worker.Meetings).ToArray();
         }
@@ -434,11 +443,15 @@ internal static class MeshTests
         MeshWorkerReply Over(string? told) => Failed("RELIABLE_PROTOCOL") with { Meetings = told };
 
         var given = await Run(null, [Connecting, Over(null)]);
-        Check(given.SequenceEqual([null]), "a service that keeps nothing does not ask for meetings");
+        Check(given.SequenceEqual([null]), "a service that keeps nothing gives no meetings");
         given = await Run(stored, [Connecting, Transport with { Meetings = first }, Lost(ended)], [Connecting, Over(null)]);
         Check(given.SequenceEqual(["{}", ended]) && stored.Writes == 2 && Encoding.UTF8.GetString(stored.Value!) == ended, "the next worker is given what the last one has told at its end: " + string.Join(" ", given));
         given = await Run(stored, [Connecting, Over(ended)]);
         Check(given.SequenceEqual([ended]) && stored.Writes == 2, "a new service process goes on with it and writes only what is new");
+        knows = null;
+        given = await Run(stored, [Connecting, Over(null)]);
+        Check(given.SequenceEqual([null]) && stored.Writes == 2, "a worker of an older engine, which refuses unknown fields, gets no meetings and leaves them stored");
+        knows = "{}";
         foreach (var damaged in new[] { "", "[]", "{", "{\"a\":1,\"a\":2}", "{\"links\":[\"" + new string('a', MeshWire.MaxMeetings) + "\"]}" })
         {
             var store = new Memory { Value = Utf8(damaged) };
@@ -830,10 +843,11 @@ internal static class MeshTests
         using (var worker = new MeshProcess(Launch("--stdio")))
         {
             var status = await worker.Call("status");
-            Check(status.Ok && status.State == "DISCONNECTED" && status.Interface is null, "idle worker is disconnected");
+            Check(status.Ok && status.State == "DISCONNECTED" && status.Interface is null && status.Meetings is null or "{}", "idle worker is disconnected");
+            Console.WriteLine("MESH worker keeps meetings: " + (status.Meetings is null ? "no, its engine is older" : "yes"));
             var routed = await worker.Call("routed");
             Check(!routed.Ok && routed.Error == "ROUTE_ACK_REJECTED" && routed.State == "DISCONNECTED", "routes cannot be asserted before the packet path exists");
-            var start = await worker.Start(material, readiness, "{}", 1, 5000, absent);
+            var start = await worker.Start(material, readiness, status.Meetings, 1, 5000, absent);
             Check(!start.Ok && start.Error == "UNDERLAY_UNAVAILABLE" && start.State == "DISCONNECTED", "worker accepts the start command and refuses a missing uplink");
             await worker.Close();
         }

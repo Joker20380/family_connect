@@ -9,9 +9,11 @@ damaged one stops nothing. The gateway and its file need no change. The real ser
 the real gateway and copies of both services: the first connection in 6 seconds through Telemost, every later one in 0.1
 to 0.3 through МТС Линк with no question to Telemost; refusal, silence, a guest thrown out, a meeting that falls silent and
 one that the operator takes away all end in a working VPN without the owner. The gateway installed now behaves the same.
-Windows with the stand-in worker, and the build and self-tests of iPhone and Mac: CI of the pull request. **Nothing is
-installed, no version is changed, no real device and no real МТС Линк has been used.** Next: the release owner's
-measurement and the steps of MESH-MTS-FIRST below.
+Windows with the stand-in worker, and the build and self-tests of iPhone and Mac: CI of the pull request. **The worker of
+Windows and Linux is built from pinned sources that do not know МТС Линк, so these two go on through Telemost until the
+release owner moves the pins; the new services work with both pinned workers.** Nothing is installed, no version is
+changed, no real device and no real МТС Линк has been used. Next: the release owner's measurement and the steps of
+MESH-MTS-FIRST below.
 [What changed, what is kept where, results](releases/2026-12-26-mesh-mts-computers.ru.md).
 
 **26 December 03:45 UTC — MESH-MTS-FIRST-20261226: MESH begins in the meeting of МТС Линк and keeps Telemost in reserve, GATEWAY, DEVICE CORE AND ANDROID SOURCE only.**

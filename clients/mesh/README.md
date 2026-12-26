@@ -43,7 +43,10 @@ Every command has `schema:1`, a strictly increasing positive `id`, and `action`:
   and `anchor` (32 packaged public bytes). The broker, not the GUI, supplies these.
   Optional `meetings`: the object of the last session, or `{}` if nothing is kept.
   With it MESH begins in the meeting of МТС Линк where the gateway waits and keeps
-  Telemost in reserve; without it Telemost is the only way.
+  Telemost in reserve; without it Telemost is the only way. A worker without this
+  field, such as those pinned in `packaging/*/native-reference.json` on 26 December,
+  refuses the whole command, so a service asks for the `status` first and gives
+  `meetings` only to a worker whose idle answer carries them.
 - `status`: bounded metadata/sanitized native snapshot; no credentials/room URLs.
   To a service that has given `meetings`, every reply since there is a connection
   carries them beside the snapshot, at most8192 bytes: where the gateway waits and

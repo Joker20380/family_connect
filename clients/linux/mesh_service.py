@@ -174,6 +174,9 @@ class PacketSession:
             if remaining <= 0:
                 raise SessionFailure('DEADLINE')
             self.worker = self.worker_factory()
+            # The worker may come from an older engine, which refuses a field it does not know.
+            if 'meetings' in start and 'meetings' not in self.worker.call('status'):
+                del start['meetings']
             start.update(attempt=self.attempt, budget_ms=min(200000, remaining),
                          resolver='1.1.1.1:53', underlying_index=underlying)
             self.reply = self.worker.call('start', start)

@@ -2,6 +2,7 @@ package worker
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net"
@@ -102,6 +103,11 @@ func (server *Server) Handle(request Request) Reply {
 		server.done, server.routed = make(chan struct{}), make(chan struct{})
 		go server.connect(request.Start, *underlying)
 	case "status":
+		if !server.started {
+			// A worker without meetings refuses their field in the start, so a
+			// service that keeps them asks first and finds the field here.
+			reply.Meetings = json.RawMessage("{}")
+		}
 	case "routed":
 		if server.state != "PACKET_READY" || server.ctx.Err() != nil {
 			reply.OK, reply.Error = false, "ROUTE_ACK_REJECTED"

@@ -197,7 +197,9 @@ internal sealed class MeshSupervisor
             if (remaining <= 0) throw new MeshFailure("DEADLINE");
             Stage("mesh-transport");
             worker = platform.Launch();
-            MeshWorkerReply? next = await worker.Start(materials, readiness, owner.Meetings?.Load(), attempt, Math.Min(200000, remaining), underlying);
+            // The worker may come from an older engine, which refuses a field it does not know.
+            bool keeps = owner.Meetings is not null && (await worker.Call("status")).Meetings is not null;
+            MeshWorkerReply? next = await worker.Start(materials, readiness, keeps ? owner.Meetings!.Load() : null, attempt, Math.Min(200000, remaining), underlying);
             var limit = startup + Routing;
             while (!token.IsCancellationRequested)
             {

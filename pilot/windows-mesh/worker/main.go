@@ -54,6 +54,7 @@ type plan struct {
 	Materials string   `json:"materials"` // refuse the refresh with this code
 	Delay     int      `json:"delay_ms"`  // how long the refresh takes
 	Attempts  []string `json:"attempts"`  // per start attempt: ok, exit, hold, fail:CODE, lose:CODE, drop:CODE
+	Older     bool     `json:"older"`     // an engine that knows no meetings and refuses their field
 }
 
 type attemptIDs struct {
@@ -610,7 +611,9 @@ func (w *worker) run() {
 		return
 	}
 	w.gate.Lock()
-	w.told = w.kept + 1
+	if !w.steps.Older {
+		w.told = w.kept + 1
+	}
 	w.gate.Unlock()
 	if err := w.launch(); err != nil {
 		w.fail("STAND_IN_ENGINE_FAILED")
@@ -676,7 +679,7 @@ func (w *worker) handle(call *request) (workerReply, int) {
 		body := call.Start
 		var response readiness
 		if w.started || body == nil || body.Attempt < 1 || body.Budget < 1 || body.Budget > 200000 || body.Profile != "P0" ||
-			body.Resolver != "1.1.1.1:53" || body.Underlying <= 0 || len(body.Identity) != 64 || len(body.Anchor) != 32 || body.Meetings == nil ||
+			body.Resolver != "1.1.1.1:53" || body.Underlying <= 0 || len(body.Identity) != 64 || len(body.Anchor) != 32 || (body.Meetings == nil) != w.steps.Older ||
 			strict(body.Readiness, &response) != nil {
 			note(w.dir, map[string]any{"mode": "session", "event": "rejected", "reason": "start fields"})
 			answer := w.reply(call.ID, false)
@@ -693,16 +696,23 @@ func (w *worker) handle(call *request) (workerReply, int) {
 			return answer, -1
 		}
 		w.gate.Lock()
-		w.started, w.state, w.kept = true, "CONNECTING", body.Meetings.Count
+		w.started, w.state = true, "CONNECTING"
+		if body.Meetings != nil {
+			w.kept = body.Meetings.Count
+		}
 		w.gate.Unlock()
 		note(w.dir, map[string]any{"mode": "session", "event": "start", "attempt": body.Attempt, "budget_ms": body.Budget,
 			"profile": body.Profile, "resolver": body.Resolver, "underlying_index": body.Underlying, "step": step,
 			"nonce": response.Nonce, "readiness_owner": response.Owner == device,
-			"identity_bytes": len(body.Identity), "anchor_bytes": len(body.Anchor), "meetings": body.Meetings.Count})
+			"identity_bytes": len(body.Identity), "anchor_bytes": len(body.Anchor), "meetings": w.kept})
 		go w.run()
 		return w.reply(call.ID, true), -1
 	case "status":
-		return w.reply(call.ID, true), -1
+		answer := w.reply(call.ID, true)
+		if !w.started && !w.steps.Older {
+			answer.Meetings = &meetings{}
+		}
+		return answer, -1
 	case "routed":
 		if !w.set("PACKET_READY", "ROUTE_CONFIRMING") {
 			note(w.dir, map[string]any{"mode": "session", "event": "rejected", "reason": "routed out of order"})

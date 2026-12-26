@@ -64,7 +64,7 @@ jobs:
           python -c 'import os; from pathlib import Path; from scripts.stage_linux_native import verify; verify(Path(os.environ["RUNNER_TEMP"]) / "auto-native-source")'
       - name: Native signed configuration compatibility
         shell: bash
-        run: FC_TEST_MESH_WORKER="$RUNNER_TEMP/auto-native/fc-mesh" python -m pytest -q clients/desktop/tests/test_auto_configuration_native.py clients/desktop/tests/test_auto_platform.py
+        run: FC_TEST_MESH_WORKER="$RUNNER_TEMP/auto-native/fc-mesh" python -m pytest -q clients/desktop/tests/test_auto_configuration_native.py clients/desktop/tests/test_auto_platform.py clients/desktop/tests/test_mesh_service.py
       - name: Fixed chat DIRECT dependencies and admission regressions
         run: |
           python -m pip install --no-deps --require-hashes -r messenger/requirements.lock

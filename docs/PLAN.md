@@ -6,8 +6,10 @@
 Dependency met: MESH-MTS-FIRST-20261226 in `main`. Gate: Go tests of the core and the worker, the tests of the Linux and
 Windows services, the real Linux programs against copies of both services: MET in the development environment; the Windows
 session pilot, the build and self-tests of iPhone and Mac, complete `Client builds`: CI of the pull request. Remaining with
-the release owner: nothing beyond the steps of MESH-MTS-FIRST; the applications get the change with their next build. Open
-until a real device: the memory of the packet tunnel on an iPhone while it looks for both ways. Rollback: the operator's
+the release owner beyond the steps of MESH-MTS-FIRST: for Windows and Linux,
+[a new pin of the engine](releases/2026-12-26-mesh-mts-computers.ru.md#движок-для-windows-и-linux) before their next build,
+as for Windows 0.2.18; iPhone and Mac get the change with their next build. Open until a real device: the engine of `main`
+on a real computer, the memory of the packet tunnel on an iPhone while it looks for both ways. Rollback: the operator's
 file, or one revert. [Record](releases/2026-12-26-mesh-mts-computers.ru.md).
 
 **MESH-MTS-FIRST-20261226 — employee-requested; МТС Линк is the first way of MESH and Telemost the reserve; SOURCE only.**

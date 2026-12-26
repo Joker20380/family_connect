@@ -13,7 +13,7 @@ host=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve()
 exe=host/'FamilyConnect.exe';mesh=host/'mesh';root=Path(os.environ['ProgramData'])/'FamilyConnect'
 plan_path=mesh/'stand-in-plan.json';log_path=mesh/'stand-in-log.jsonl';journal=root/'mesh-session.json'
 STEPS=('connect-disconnect','worker-killed','session-dropped','retries-before-first-connection','lost-during-routes','access-refused',
- 'family-refused','unknown-failure','cancel-connecting','cancel-access','service-killed','service-stopped')
+ 'family-refused','unknown-failure','cancel-connecting','cancel-access','service-killed','service-stopped','older-engine')
 result={'steps':[],'passed':False};zero=time.monotonic()
 def ps(code):
  p=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',"$ErrorActionPreference='Stop'; "+code+'; exit 0'],capture_output=True,text=True,timeout=100)
@@ -62,8 +62,8 @@ def clean(label):
  seen=observe()
  assert not seen['adapter'] and not seen['stray'] and not seen['processes'] and not seen['rules'],label+': left behind '+json.dumps(seen)
  assert (seen['defaults'],seen['servers'],seen['nrpt'])==baseline,label+': network settings changed '+json.dumps(seen)
-def plan(attempts=('ok',),materials='',delay=0):
- plan_path.write_text(json.dumps({'port':fixture.server_port,'attempts':list(attempts),'materials':materials,'delay_ms':delay}))
+def plan(attempts=('ok',),materials='',delay=0,older=False):
+ plan_path.write_text(json.dumps({'port':fixture.server_port,'attempts':list(attempts),'materials':materials,'delay_ms':delay,'older':older}))
  if log_path.exists():log_path.unlink()
 def log():
  # What the stand-in was asked and did. A line still being written is left for the next read.
@@ -309,6 +309,12 @@ try:
  ps('Stop-Service FamilyConnectBroker');clean('service-stopped');ps('Start-Service FamilyConnectBroker')
  reply=follow(lambda reply:reply.get('state')=='inactive',150,trail);assert reply.get('error') is None,str(reply)
  row['clean']=True
+
+ # 13. A program built with the worker of an older engine, which knows no meetings and refuses their
+ #     field: it connects as before, and what a newer worker has told stays stored.
+ row=step('older-engine');before=stored[0].read_bytes();plan(older=True);trail=connect(row);follow(on,150,trail);established(row)
+ begun,=events('start');assert not events('rejected') and begun['attempt']==1 and begun['meetings']==0,'An older worker was given meetings: '+json.dumps(log()[-20:])
+ disconnect(row,'older-engine');assert stored[0].read_bytes()==before,'An older worker changed what is stored of the meetings'
 
  reply=call('status');assert reply['state']=='inactive' and reply.get('error') is None and reply.get('meshAvailable') is True,str(reply)
  result['passed']=tuple(row['step'] for row in result['steps'])==STEPS and all(row['clean'] for row in result['steps']) and \

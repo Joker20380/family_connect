@@ -194,6 +194,22 @@ func TestReplayAndSecondStartCannotReplaceSession(test *testing.T) {
 	}
 }
 
+// A service that keeps the meetings looks for the field here before its start,
+// because a worker without it refuses the whole command.
+func TestIdleWorkerSaysThatItKnowsMeetings(test *testing.T) {
+	server, _ := testServer()
+	defer server.Close()
+	for id := uint64(1); id < 3; id++ {
+		reply := server.Handle(Request{Schema: Schema, ID: id, Action: "status"})
+		if raw, err := json.Marshal(reply); err != nil || !reply.OK || !bytes.Contains(raw, []byte(`"meetings":{}`)) {
+			test.Fatalf("%s %v", raw, err)
+		}
+	}
+	if reply := server.Handle(Request{Schema: Schema, ID: 3, Action: "stop"}); reply.Meetings != nil {
+		test.Fatal("meetings in an answer that nobody has asked for them")
+	}
+}
+
 // The service gives each worker what the last one has told it of the meetings.
 func TestMeetingsGoWithEveryReplyToAServiceThatKeepsThem(test *testing.T) {
 	const told, later = `{"links":["told"]}`, `{"links":["told"],"lately":{}}`
@@ -218,6 +234,10 @@ func TestMeetingsGoWithEveryReplyToAServiceThatKeepsThem(test *testing.T) {
 		}
 		if reply := server.Handle(request); !reply.OK || reply.Meetings != nil {
 			test.Fatal("meetings before there is a session")
+		}
+		id++
+		if reply := server.Handle(Request{Schema: Schema, ID: id, Action: "status"}); reply.State == "CONNECTING" && reply.Meetings != nil {
+			test.Fatal("a session that begins has already told ", string(reply.Meetings))
 		}
 		reply := waitState(test, server, "PACKET_READY", &id)
 		if heard := <-dialled; heard != given && !(given == "" && heard == "nothing") {
