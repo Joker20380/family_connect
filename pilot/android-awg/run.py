@@ -15,7 +15,7 @@ try:
  with peers(r) as counts,(r/'android-awg-runtime.log').open('w') as log:
   counts.begin_tests()
   # Android diagnostic acceptance does not build the MESH library and says so; everywhere else its test must run.
-  without_mesh=['-Pandroid.testInstrumentationRunnerArguments.fc_without_mesh=true'] if os.environ.get('FC_WITHOUT_MESH_LIBRARY')=='true' else []
+  without_mesh=['-Pandroid.testInstrumentationRunnerArguments.notClass=com.familyconnect.app.ProvisioningDiagnosticRuntimeTest'] if os.environ.get('FC_WITHOUT_MESH_LIBRARY')=='true' else []
   result=subprocess.run(['gradle','--no-daemon',':app:connectedDebugAndroidTest','-Pandroid.testInstrumentationRunnerArguments.fc_disposable=true',*without_mesh],cwd=r/'clients/android',stdout=log,stderr=subprocess.STDOUT)
  print((r/'android-awg-runtime.log').read_text(),flush=True)
  result.check_returncode()

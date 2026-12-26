@@ -12,7 +12,6 @@ import static org.junit.Assert.*;
 public class ProvisioningDiagnosticRuntimeTest {
     public boolean protect(int fd){throw new AssertionError("Provider-free probe must not open sockets");}
     @Test public void distinguishesJniArgumentsGoRejectionAndClosedHandle(){
-        org.junit.Assume.assumeFalse("Built without the MESH library","true".equals(InstrumentationRegistry.getArguments().getString("fc_without_mesh")));
         NativeTcp.load(InstrumentationRegistry.getInstrumentation().getTargetContext());
         assertEquals(0,NativeTcp.connections(0));
         NativeRestricted.load();
