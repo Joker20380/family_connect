@@ -98,11 +98,19 @@ class Network:
         routes = self.query("-4", "route", "show", "table", "all") + self.query("-6", "route", "show", "table", "all")
         network.available(self.query("-4", "rule", "show"), self.query("-6", "rule", "show"), routes, links)
         self.save()
+        self.admit_replies()
         for index, arguments in enumerate(network.guard_commands("add"), 1):
             self.record["guard_count"] = index
             self.save()
             command(*arguments)
         self.verify_guard()
+
+    def admit_replies(self):
+        for arguments in network.reply_commands("add"):
+            command(*arguments)
+        # Without it the kernel ignores the mark. As with WireGuard the setting stays: another VPN may rely on it by then.
+        if command("sysctl", "-n", network.REPLY_MARK).stdout.strip() != b"1":
+            command("sysctl", "-q", "-w", network.REPLY_MARK + "=1")
 
     def reconcile_guard(self):
         rules4 = self.query('-4', 'rule', 'show')
@@ -116,6 +124,7 @@ class Network:
         missing = network.missing_guard(rules4, rules6,
             self.query('-4', 'route', 'show', 'table', str(network.TABLE)),
             self.query('-6', 'route', 'show', 'table', str(network.TABLE)), self.record['guard_count'])
+        self.admit_replies()
         commands = network.guard_commands('add')
         for index in missing:
             self.record['guard_count'] = max(self.record['guard_count'], index + 1)
@@ -188,5 +197,7 @@ class Network:
             routes = self.query(family, "route", "show", "table", "all")
             if any(rule.get("priority") in network.PRIORITIES for rule in rules) or any(str(route.get("table")) == str(network.TABLE) for route in routes):
                 raise RuntimeError("MESH cleanup incomplete; guard retained")
+        for arguments in network.reply_commands("del"):
+            command(*arguments)
         self.journal.unlink()
         self.owns_journal = False

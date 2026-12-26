@@ -538,6 +538,10 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'AutomaticConnection.java': '8c6c80f9f6666fb0240ac864632bce4f2255f48bef357aa197f4fb077aca1a5c',
         'ConnectivityOrchestrator.java': 'e0176e1b1f8ae02d06ad4b840f774d9f979844a055a5047aa0f012b9710c9822',
     }
+    # The smileys of the chats make three rounds and rest until the message is touched, as in the window for Linux.
+    reviewed_smiley_source_only_20261226 = {
+        'ChatSmileyTextView.java': 'bc575678be00587c445eb8be5d2503c83e3a954217e14098d160b764ee9081c4',
+    }
     # The approved look: the colours, the wheel and the flat map of the earlier application, the load of the server on
     # the ring, the row under the header, «Options» of the chats. What the screens do stays as it was; source only.
     reviewed_look_source_only_20261226 = {
@@ -596,7 +600,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_settings_source_only_20261225,
                          **reviewed_messenger_screen_source_only_20261225,
                          **reviewed_messenger_voice_source_only_20261225,
-                         **reviewed_look_source_only_20261226}
+                         **reviewed_look_source_only_20261226,
+                         **reviewed_smiley_source_only_20261226}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',

@@ -4,7 +4,14 @@
 Before, Windows, iPhone and Mac refused the short `/i/` link of the service. The programs take both forms in SOURCE only. A real link from a
 released program is not checked yet. [Record](releases/2026-12-26-invitation-links.md).
 
-**26 December 13:40 UTC — MAC-LOOK-20261226: the approved look in the application for Mac, in a small window of one size; SOURCE only.**
+**26 December 14:09 UTC — ANDROID-SMILEYS-20261226: the smileys of the Android chats rest after three rounds; SOURCE only.**
+The employee has asked that nothing in the applications moves for ever: three rounds, and a new cycle only after a press. The
+smileys of the Android chats were the last thing that did not keep to it. A picture now makes its three rounds and stands on its
+first frame until the message is touched, as in the window for Linux. The pictures, their list, the text of a message and what is
+sent are not touched. Checked on emulators in CI. **Not checked: a real phone, TalkBack aloud.**
+[Record](releases/2026-12-26-android-look.ru.md#движение).
+
+**26 December 13:40 UTC — MAC-LOOK-20261226: the approved look in the application for Mac, in a small window of one size; SOURCE only, in `main` since 14:09 UTC (PR 135).**
 The last of five steps: the look of Android is now in the sources of all five programs. The Mac draws the same pages as the
 iPhone, from the same files, in a window of 380 × 725 points that cannot be stretched; on a lower screen it is 380 × 660 or lower
 and the pages scroll. The window has no title bar: it is carried by its header, and the round buttons of the system stand in it
