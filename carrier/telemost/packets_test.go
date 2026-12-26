@@ -24,7 +24,8 @@ var _ packetstream.Link = (*Packets)(nil)
 
 var packetRoom = Config{RoomURL: "local-test", Mode: ModePackets, Secret: veil.Secret("dedicated-packets", strings.Repeat("ab", 32))}
 
-// packetSession is a session in ModePackets that publishes to memory.
+// packetSession is a session in ModePackets that publishes to memory. It has
+// shown its video to another participant already.
 func packetSession(test *testing.T, media PacketMedia) (*Session, *[]*rtp.Packet) {
 	test.Helper()
 	config := packetRoom
@@ -48,6 +49,7 @@ func packetSession(test *testing.T, media PacketMedia) (*Session, *[]*rtp.Packet
 	session.pubReady.Store(true)
 	session.subReady.Store(true)
 	session.maybeConnected()
+	acquaint(session)
 	return session, published
 }
 
@@ -267,6 +269,74 @@ func TestKeyframesBetweenPackets(test *testing.T) {
 				}
 				if !slices.EqualFunc(keys, scenario.keys, func(got, wanted time.Duration) bool { return (got - wanted).Abs() <= 10*time.Millisecond }) {
 					test.Fatalf("key frames at %v, wanted %v", keys, scenario.keys)
+				}
+			})
+		})
+	}
+}
+
+// TestKeyframeGoesBeforePacketsForANewcomer: every track is a participant.
+func TestKeyframeGoesBeforePacketsForANewcomer(test *testing.T) {
+	for name, scenario := range map[string]struct {
+		media  PacketMedia
+		wanted string
+	}{
+		"changes":    {PacketMedia{}, "key data empty data empty key data empty key data empty data empty key data empty"},
+		"key frames": {PacketMedia{KeyFrames: true}, strings.TrimSpace(strings.Repeat("data empty ", 6))},
+	} {
+		test.Run(name, func(test *testing.T) {
+			synctest.Test(test, func(test *testing.T) {
+				session, published := packetSession(test, scenario.media)
+				session.newcomers = newcomers{}
+				defer session.Close()
+				say := func() {
+					if err := session.Packets().Send(0, []byte("packet"), false); err != nil {
+						test.Fatal(err)
+					}
+				}
+				say()
+				say() // too soon for another key frame
+				time.Sleep(vp8KeyframeSpacing)
+				say() // nobody has answered yet
+				other, answers := packetSession(test, PacketMedia{})
+				defer other.Close()
+				if err := other.Packets().Send(0, []byte("answer"), true); err != nil {
+					test.Fatal(err)
+				}
+				answer, err := (*answers)[0].Marshal()
+				if err != nil {
+					test.Fatal(err)
+				}
+				reading, stop := context.WithCancel(test.Context())
+				defer stop()
+				var tracks [2]*idleRTPReader
+				for index := range tracks {
+					tracks[index] = &idleRTPReader{ctx: reading, packets: make(chan []byte, 8)}
+					session.startWorker(func() { session.readPackets(tracks[index]) })
+				}
+				for _, track := range []int{0, 0, 1} { // one answers twice, then another
+					tracks[track].packets <- answer
+					if _, err := session.Packets().Recv(test.Context()); err != nil {
+						test.Fatal(err)
+					}
+					time.Sleep(vp8KeyframeSpacing)
+					say()
+				}
+				stop()
+				var frames []string
+				var assembly vp8FrameState
+				for _, packet := range *published {
+					switch frame := assembly.process(packet); {
+					case bytes.Equal(frame, vp8Keepalive):
+						frames = append(frames, "key")
+					case bytes.Equal(frame, vp8Interframe):
+						frames = append(frames, "empty")
+					default:
+						frames = append(frames, "data")
+					}
+				}
+				if got := strings.Join(frames, " "); got != scenario.wanted {
+					test.Fatalf("published %s, wanted %s", got, scenario.wanted)
 				}
 			})
 		})
