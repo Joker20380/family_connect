@@ -221,7 +221,7 @@ public class HomeViewsRuntimeTest {
                 });settle();
                 scenario.onActivity(activity->{
                     HomeSimple easy=(HomeSimple)part(activity,"easy");save(activity,easy.getRootView(),"home-simple-list.png");
-                    chosen(easy.server,GatewayPicker.targets("auto").length,1).getChildAt(2).performClick();assertFalse(easy.open());
+                    chosen(easy.server,GatewayPicker.targets("auto").length,0).getChildAt(1).performClick();assertFalse(easy.open());
                 });settle();
                 scenario.onActivity(activity->{
                     assertEquals("nl-amsterdam-2",preferences.getString("gateway_id",""));HomeSimple easy=(HomeSimple)part(activity,"easy");
@@ -260,9 +260,9 @@ public class HomeViewsRuntimeTest {
                         Sheet sheet=(Sheet)part(activity,"sheet");assertTrue(sheet.isShowing());View window=sheet.getWindow().getDecorView();assertTrue(window.getWidth()>0);
                         assertTrue("A window with the settings must stay out of pictures of the screen",(sheet.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_SECURE)!=0);
                         whole(choice,window,window);save(activity,window,"window-"+choice+".png");
-                        List<View> rows=new ArrayList<>();choices(window,rows);assertEquals(choice.equals("countries")?GatewayPicker.targets("auto").length:4,rows.size());int chosen=choice.equals("countries")?1:0;
+                        List<View> rows=new ArrayList<>();choices(window,rows);assertEquals(choice.equals("countries")?GatewayPicker.targets("auto").length:4,rows.size());int chosen=0;
                         for(int index=0;index<rows.size();index++){AccessibilityNodeInfo info=AccessibilityNodeInfo.obtain();rows.get(index).onInitializeAccessibilityNodeInfo(info);assertEquals(choice+index,index==chosen,info.isChecked());}
-                        rows.get(2).performClick();assertFalse("The choice closes the window",sheet.isShowing());
+                        rows.get(choice.equals("countries")?1:2).performClick();assertFalse("The choice closes the window",sheet.isShowing());
                     });settle();
                 }
                 scenario.onActivity(activity->{assertEquals("nl-amsterdam-2",((Spinner)part(activity,"countries")).getSelectedItem());assertEquals("tcp",((Spinner)part(activity,"transports")).getSelectedItem());});

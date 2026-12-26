@@ -105,7 +105,8 @@ Known-capacity servers retain their combined CPU/channel indicator; stale/missin
 [Release status](releases.md).
 
 Auto/AWG/TCP/MESH share Russia, Netherlands and Netherlands2; the next version calls the last
-two Amsterdam 1 and Amsterdam 2, the servers are the same. Switching mode keeps the
+two Amsterdam 1 and Amsterdam 2, the servers are the same, and has no Russia in the list: nobody can
+connect to it, and a saved choice of it becomes Amsterdam by itself. Switching mode keeps the
 chosen node. Both NL nodes have MESH paths, subject to admission/readiness; Russia/MESH
 is explicitly unavailable. This release does not claim sustained MESH stability.
 Each row uses that node's measurements: green squares below85%, orange from85%, grey

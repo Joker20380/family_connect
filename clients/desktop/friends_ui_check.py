@@ -39,10 +39,11 @@ if node is not None and len(sys.argv)>1:
 assert qr.is_ancestor(w.content)
 qr.get_last_child().emit('clicked');assert w.qr_window is None
 w.prepare.emit('clicked');pump(lambda:not w.busy);assert 'сохранены' in w.status.get_text()
-w.region.set_selected(1);w.connect_button.emit('clicked');pump(lambda:not w.busy)
-assert owner.connected==[('ru',driver,'tcp')] and 'проверен' in w.status.get_text()
+assert w.region.get_model().get_n_items()==1
+w.connect_button.emit('clicked');pump(lambda:not w.busy)
+assert owner.connected==[('nl',driver,'tcp')] and 'проверен' in w.status.get_text()
 w.transport.set_selected(1);w.connect_button.emit('clicked');pump(lambda:not w.busy)
-assert owner.connected[-1]==('ru',driver,'awg')
+assert owner.connected[-1]==('nl',driver,'awg')
 # Busy close is rejected and duplicate network actions remain disabled.
 w.busy=True;w.sensitivity();assert w.close() is True and not w.connect_button.get_sensitive()
 w.busy=False;w.close_pending=False;w.back.set_label('Назад');w.sensitivity()

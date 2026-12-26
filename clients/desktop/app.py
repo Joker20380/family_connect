@@ -1,7 +1,8 @@
 """Native Linux GTK 4 client. Keys and network operations stay in the backend."""
 APP_VERSION='0.2.11'
 TRANSPORTS=(('awg','AWG 3.1'),('tcp','TCP REALITY'))
-GATEWAY_TARGETS=('nl-amsterdam-1','ru','nl-amsterdam-2')
+# «Россия» was offered until 0.2.11. Nobody can connect to it any more; a saved choice of it becomes Amsterdam.
+GATEWAY_TARGETS=('nl-amsterdam-1','nl-amsterdam-2')
 EXPLICIT_GATEWAYS=('nl-amsterdam-1','nl-amsterdam-2')
 LOAD_TARGETS=('nl','ru',*EXPLICIT_GATEWAYS)
 # The same words as in the Android application (res/values*/home.xml and strings.xml).
@@ -3872,7 +3873,7 @@ class App(Pages):
             self.friends_owner_class=FriendsOwner
         except ImportError:pass  # Standalone six-file archive has no paired core.
         self.model=Gtk.StringList.new([]);self.choose=Choice(self.model)
-        self.country=Choice(Gtk.StringList.new(list(GATEWAY_TARGETS)))
+        self.country=Choice(Gtk.StringList.new(list(GATEWAY_TARGETS)));self.route_moved=False
         self.protocol=Choice(Gtk.StringList.new([label for _,label in TRANSPORTS]))
         self.mesh_profile=Choice(Gtk.StringList.new(['P0','P1']))
         if self.route_path:
@@ -3881,7 +3882,7 @@ class App(Pages):
                 if len(raw)>8192:raise ValueError('Route settings too large')
                 saved=json.loads(raw)
                 if not isinstance(saved,dict):raise ValueError('Invalid route settings')
-                self.route_options=saved;self.country.set_selected(1 if saved.get('country')=='ru' else 0);self.protocol.set_selected(1 if saved.get('transport')=='tcp' else 0)
+                self.route_options=saved;self.route_moved=saved.get('country')=='ru';self.protocol.set_selected(1 if saved.get('transport')=='tcp' else 0)
                 if saved.get('gateway_id') in EXPLICIT_GATEWAYS:
                     self.last_manual_gateway=saved['gateway_id'];self.country.set_selected(GATEWAY_TARGETS.index(saved['gateway_id']))
                 self.mesh_profile.set_selected(1 if saved.get('mesh_profile')=='P1' else 0)
@@ -4208,13 +4209,18 @@ class App(Pages):
 
     # ---------- the methods of the earlier window ----------
 
+    def moved_words(self):
+        """Said once, when an earlier version had «Россия» saved; the choice is written down as Amsterdam."""
+        if not self.route_moved:return ''
+        self.route_moved=False;self.route_changed()
+        return self.say('Сервер «Россия» закрыт. Вместо него выбран ', 'The server Russia is closed. Chosen instead: ')+self.city_name(self.route_target())+'.'
     def configure_gateway_picker(self):
-        targets=('nl','ru') if self.transport_id() in ('auto','mesh') else GATEWAY_TARGETS
+        targets=('nl',) if self.transport_id() in ('auto','mesh') else GATEWAY_TARGETS
         model=self.country.get_model()
         if tuple(model.get_string(index) for index in range(model.get_n_items()))==targets:return
         previous=self.route_target()
         if previous in EXPLICIT_GATEWAYS:self.last_manual_gateway=previous
-        selected='ru' if previous=='ru' else self.last_manual_gateway if targets==GATEWAY_TARGETS else 'nl'
+        selected=self.last_manual_gateway if targets==GATEWAY_TARGETS else 'nl'
         rendering=self.rendering;self.rendering=True
         try:
             self.country.set_model(Gtk.StringList.new(list(targets)))
@@ -4441,7 +4447,7 @@ class App(Pages):
         try:
             result=future.result()
             if kind=='initialized':
-                self.driver,self.items,self.active=result[:3];self.selected_id=self.items[-1][0] if self.items else None;self.initializing=False;self.detail_text=self.registration_error or ('' if self.items or self.friends_registered else self.t('empty'))
+                self.driver,self.items,self.active=result[:3];self.selected_id=self.items[-1][0] if self.items else None;self.initializing=False;self.detail_text=self.registration_error or self.moved_words() or ('' if self.items or self.friends_registered else self.t('empty'))
                 self.configure_transports()
                 if len(result)>3:self.accept_mesh_state(result[3])
                 if len(result)>4:self.accept_auto_state(result[4])
@@ -4533,9 +4539,9 @@ class App(Pages):
         self.configure_gateway_picker()
         if self.route_target() in EXPLICIT_GATEWAYS:self.last_manual_gateway=self.route_target()
         self.revision+=1;self.load_next=0
-        self.route_options.update(country='ru' if self.country.get_selected()==1 else 'nl',transport=self.transport_id(),
+        self.route_options.update(country='nl',transport=self.transport_id(),
                                   mesh_profile='P1' if self.mesh_profile.get_selected()==1 else 'P0',
-                                  gateway_id=self.last_manual_gateway if self.route_target()!='ru' else None)
+                                  gateway_id=self.last_manual_gateway)
         if self.route_path:
             try:
                 from updates import atomic
@@ -4576,7 +4582,7 @@ class App(Pages):
         self.recovery.stop();driver=self.driver
         if not active and self.transport_id()=='auto':
             if not (self.mesh_identity_available or self.friends_registered) or not self.friends_owner_class:return
-            profile='P1' if self.mesh_profile.get_selected()==1 else 'P0';country='ru' if self.country.get_selected()==1 else 'nl'
+            profile='P1' if self.mesh_profile.get_selected()==1 else 'P0';country='nl'
             owner=self.friends_owner_class(Path.home()/'.local/share/family-connect/friends-identity',Path(__file__).with_name('update.pub'))
             self.service_starting=True;self.service_cancel_requested=False
             self.auto_state={'state':'CONNECTING','desired_connected':True,'requested_profile':profile,'generation':''}

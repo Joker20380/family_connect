@@ -1,5 +1,7 @@
 # Текущее состояние / Current state
 
+**26 December 22:15 UTC — «Россия» is out of the server lists of Android beta133, Windows 0.2.19 and the Linux application (owner: «убери россию»); NOT PUBLISHED yet.** A saved choice of it becomes Amsterdam and the window says so once; on Android an automatic restart goes the same way. Earlier profiles with `ru`, the services and the pinned engines are untouched. 1302 Linux tests pass, Windows builds; its checks and the Android tests are for CI. [Record](releases/2026-12-26-android133-windows0219.md).
+
 **26 December 21:40 UTC — ANDROID133-WINDOWS0219-20261226: Android 0.1.18-beta133 and Windows 0.2.19 are being built for publication; NOT PUBLISHED yet.** The owner decided to
 release and to check MESH in use. [Record](releases/2026-12-26-android133-windows0219.md).
 

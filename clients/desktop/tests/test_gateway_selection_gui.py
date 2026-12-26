@@ -41,7 +41,7 @@ def test_real_picker_has_two_nodes_with_distinct_metrics_and_exact_connection(mo
         application.present()
         pump()
         assert application.route_target() == 'nl-amsterdam-1'
-        assert application.country.get_model().get_n_items() == 3
+        assert application.country.get_model().get_n_items() == 2 and 'ru' not in module.GATEWAY_TARGETS
         application.all_loads={target:dict(country=target,percent=percent,cpu=percent,rx=5,tx=2,capacity=5000,
             estimated=True,capacity_basis='operator-assumed-capacity',observed_at=time.time())
             for target,percent in zip(module.EXPLICIT_GATEWAYS,(23,7))}
