@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+**26 December 23:20 UTC — SERVER-LIST-20261226: the programs will learn the servers from a signed list; step A, the checks of the catalogue of schema 4 in Android, Windows and the Go engine by the shared vectors; CHECKPOINT, SOURCE only.**
+Owner: «это важно чтобы клиент даже если не обновился мог видеть новые сервера». Python, Android, Windows and the engine now judge every vector of
+`tests/vectors/server-list-v1.json` alike; no program offers a server of the list yet. The engines are pinned at `2ca5cf37`, so «Авто» on a server of the list waits for
+a new pin. Nothing in `main` until the owner's word; the branch `claude/project-thread-vbym3j`, PR 149. [Record](releases/2026-12-26-server-list.md).
+
 **26 December 22:15 UTC — «Россия» is out of the server lists of Android beta133, Windows 0.2.19 and the Linux application (owner: «убери россию»); NOT PUBLISHED yet.** A saved choice of it becomes Amsterdam and the window says so once; on Android an automatic restart goes the same way. Earlier profiles with `ru`, the services and the pinned engines are untouched. 1302 Linux tests pass, Windows builds; its checks and the Android tests are for CI. [Record](releases/2026-12-26-android133-windows0219.md).
 
 **26 December 21:40 UTC — ANDROID133-WINDOWS0219-20261226: Android 0.1.18-beta133 and Windows 0.2.19 are being built for publication; NOT PUBLISHED yet.** The owner decided to

@@ -36,7 +36,7 @@ final class ServerList {
     String[] idents(){String[] result=new String[servers.size()];for(int index=0;index<result.length;index++)result[index]=servers.get(index).ident;return result;}
 
     private static String name(JsonElement value){
-        String name=text(value);require(!name.isEmpty()&&name.length()<=40&&name.equals(name.trim())&&!name.contains("  "));
+        String name=text(value);require(!name.isEmpty()&&name.codePointCount(0,name.length())<=40&&name.equals(name.trim())&&!name.contains("  "));
         require(java.text.Normalizer.isNormalized(name,java.text.Normalizer.Form.NFC));
         // Letters, digits, a space, a hyphen and a full stop: nothing that could draw a control, a link or another direction of writing.
         for(int index=0;index<name.length();){

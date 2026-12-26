@@ -30,12 +30,12 @@ internal static class FriendsCatalog
         Require(IPAddress.TryParse(value, out var ip) && ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && ip.ToString() == value);
         return value;
     }
-    static int Number(string text, int low, int high)
+    internal static int Number(string text, int low, int high)
     {
         Require(Matches(text, "[0-9]{1,5}") && int.TryParse(text, out _));
         int value = int.Parse(text); Require(value >= low && value <= high); return value;
     }
-    static void Tcp(JsonElement p)
+    internal static void Tcp(JsonElement p)
     {
         Fields(p, "type server port id public_key server_name short_id");
         Require(S(p, "type") == "vless-reality-v1" && S(p, "id") == "DEVICE_CREDENTIAL");
@@ -43,7 +43,7 @@ internal static class FriendsCatalog
         TcpProfile.Validate(new TcpGrant(1, Sample, 1, 1, S(p, "server"), checked((int)Integer(p.GetProperty("port"), 1)),
             "11111111-1111-4111-8111-111111111111", S(p, "public_key"), S(p, "server_name"), S(p, "short_id")));
     }
-    static (Dictionary<string,string> Face, Dictionary<string,string> Peer) Awg(string template)
+    internal static (Dictionary<string,string> Face, Dictionary<string,string> Peer) Awg(string template)
     {
         Require(Encoding.UTF8.GetByteCount(template) <= 8192 && !template.Contains('\0'));
         Require(template.Split("LOCAL_DEVICE_KEY").Length == 2 && template.Split("ASSIGNED_ADDRESS").Length == 2);
@@ -187,7 +187,8 @@ internal sealed class FriendsAwg(string address,string config)
     {
         if(!IPAddress.TryParse(address,out var ip)||ip.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork||ip.ToString()!=address)throw new FormatException("Friends address");
         var b=ip.GetAddressBytes();
-        if(b[0]!=10||b[1] is not (83 or 84)||(b[2]==0&&b[3]<=1)||(b[2]==255&&b[3]==255))throw new FormatException("Friends address");
+        // The two built-in servers assign from 10.83.0.0/16; a server of the signed list from its own 10.X.0.0/16.
+        if(b[0]!=10||b[1] is 0 or 255||(b[2]==0&&b[3]<=1)||(b[2]==255&&b[3]==255))throw new FormatException("Friends address");
     }
     internal string Config(string adapter,string uplink)
     {
