@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Said once to a person whose earlier version had the server Russia saved. -->
+    <string name="gateway_russia_moved">The server Russia is closed. %1$s is chosen instead.</string>
+</resources>

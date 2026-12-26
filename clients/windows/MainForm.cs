@@ -63,7 +63,7 @@ internal sealed partial class MainForm:Form
     {
         saves=!smoke&&!layoutTest;
         mode.Items.AddRange(new object[]{"TCP REALITY","AWG 3.1"});mode.SelectedIndex=1;
-        country.Items.AddRange(new object[]{"nl","ru","nl-amsterdam-1","nl-amsterdam-2"});country.SelectedIndex=0;
+        country.Items.AddRange(new object[]{"nl","nl-amsterdam-1","nl-amsterdam-2"});country.SelectedIndex=0;
         if(saves)Recall();
         // A transport that is not listed yet (HTTP/2, HTTP/3 and MESH appear with the first status) stays the saved choice.
         country.SelectedIndexChanged+=(_,_)=>SaveSelection();mode.SelectedIndexChanged+=(_,_)=>{if(syncing)return;preferred=Selected;SaveSelection();};
@@ -88,11 +88,15 @@ internal sealed partial class MainForm:Form
         try{
             using var key=Registry.CurrentUser.OpenSubKey(kept);string? Read(string name)=>key?.GetValue(name) as string;
             language=Read("Language") is {} saved&&saved is "ru" or "en"?saved:"system";ru=language=="system"?SystemRu:language=="ru";
-            country.SelectedIndex=Read("Gateway") switch{"nl-amsterdam-1"=>2,"nl-amsterdam-2"=>3,_=>Read("Country")=="ru"?1:0};
+            bool moved=Read("Country")=="ru";
+            country.SelectedIndex=Math.Max(0,Read("Gateway") is string gateway?country.Items.IndexOf(gateway):-1);
             if(Read("Transport") is string chosen&&TransportChoice.Known(chosen))preferred=chosen;
             mode.SelectedIndex=preferred=="tcp"?0:1;
             simple=Read("View")=="simple";motion=Read("Motion")!="off";placed=Read("Place")=="on";
             if(Read("Window")?.Split(',') is [var x,var y]&&int.TryParse(x,out int left)&&int.TryParse(y,out int top))remembered=new(left,top);
+            // «Россия» was offered until 0.2.18. Nobody can connect to it any more: a saved choice of it becomes Amsterdam, and the window says so once.
+            // It is said last, and as something that stays until the next action: a status without news does not wipe it.
+            if(moved){Keep("Country","nl");detail=T("Сервер «Россия» закрыт. Вместо него выбран ","The server Russia is closed. Chosen instead: ")+Bare(Target,ru)+".";actionFailed=true;}
         }catch(Exception e) when(e is System.Security.SecurityException or UnauthorizedAccessException or IOException){}
     }
     /// <summary>Writes a setting down; without a value it is as if it had never been chosen.</summary>

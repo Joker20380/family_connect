@@ -72,7 +72,10 @@ public final class ConnectionService extends Service {
         android.content.SharedPreferences saved=getSharedPreferences("connection-request",MODE_PRIVATE);
         String transport=saved.getString("transport",null);
         if(!ConnectionResume.allowed(saved.getBoolean("requested",false),VpnService.prepare(this)==null,transport)){forgetRequest(this);return null;}
-        return new Intent(this,ConnectionService.class).setAction("connect").putExtra("transport",transport).putExtra("country",saved.getString("country",null)).putExtra("resume-app-policy",true);
+        // A connection that Android brings back by itself may have been asked of «Россия» by an earlier version: it goes to Amsterdam, as in the window.
+        String country=saved.getString("country",null);
+        if(GatewayPicker.retired(country))country=GatewayPicker.target(country,getSharedPreferences(FriendsActivity.class.getName(),MODE_PRIVATE).getString("gateway_id",""),transport);
+        return new Intent(this,ConnectionService.class).setAction("connect").putExtra("transport",transport).putExtra("country",country).putExtra("resume-app-policy",true);
     }
     @Override public int onStartCommand(Intent incomingIntent,int flags,int startId){
         final Intent intent=incomingIntent==null?resumeRequest():incomingIntent;

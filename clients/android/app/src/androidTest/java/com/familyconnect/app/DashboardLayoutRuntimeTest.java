@@ -44,7 +44,10 @@ public class DashboardLayoutRuntimeTest {
         }catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
     }
     private Object part(Object owner,String name)throws ReflectiveOperationException{java.lang.reflect.Field field=owner.getClass().getDeclaredField(name);field.setAccessible(true);return field.get(owner);}
-    private void assertGatewayPicker(FriendsActivity activity,String target,String... expected){
+    /** Where a server stands in the list; the list itself may grow. */
+    private static int at(String server){int index=java.util.Arrays.asList(GatewayPicker.targets("auto")).indexOf(server);assertTrue(server,index>=0);return index;}
+    private void assertGatewayPicker(FriendsActivity activity,String target){
+        String[] expected=GatewayPicker.targets("auto");assertFalse(java.util.Arrays.asList(expected).contains("ru"));
         android.widget.Spinner servers=picker(activity,"countries");
         assertEquals(expected.length,servers.getCount());
         for(int index=0;index<expected.length;index++)assertEquals(expected[index],servers.getItemAtPosition(index));
@@ -65,7 +68,7 @@ public class DashboardLayoutRuntimeTest {
                 instrument.waitForIdleSync();scenario.onActivity(this::withAccess);instrument.waitForIdleSync();
                 scenario.onActivity(activity->{
                     assertSame(preferences,activity.getPreferences(0));
-                    assertGatewayPicker(activity,"nl-amsterdam-2","ru","nl-amsterdam-1","nl-amsterdam-2");
+                    assertGatewayPicker(activity,"nl-amsterdam-2");
                     assertEquals("nl",preferences.getString("country",""));assertEquals("tcp",preferences.getString("transport",""));
                     assertEquals("nl-amsterdam-2",preferences.getString("gateway_id",""));
                 });
@@ -73,36 +76,26 @@ public class DashboardLayoutRuntimeTest {
                     scenario.onActivity(activity->picker(activity,"transports").setSelection(transportIndex));
                     instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
                     scenario.onActivity(activity->{
-                        assertGatewayPicker(activity,"nl-amsterdam-2","ru","nl-amsterdam-1","nl-amsterdam-2");
+                        assertGatewayPicker(activity,"nl-amsterdam-2");
                         assertEquals("nl-amsterdam-2",preferences.getString("gateway_id",""));
                     });
                 }
-                scenario.onActivity(activity->picker(activity,"countries").setSelection(0));
+                // A choice of «Россия» saved by an earlier version becomes Amsterdam, and the window says so.
+                assertTrue(preferences.edit().putString("country","ru").commit());
+                scenario.recreate();instrument.waitForIdleSync();scenario.onActivity(this::withAccess);instrument.waitForIdleSync();
+                scenario.onActivity(activity->{
+                    assertGatewayPicker(activity,"nl-amsterdam-2");
+                    assertEquals("nl",preferences.getString("country",""));assertEquals("nl-amsterdam-2",preferences.getString("gateway_id",""));
+                    assertTrue(containsText(activity.getWindow().getDecorView(),activity.getString(R.string.gateway_russia_moved,activity.getString(R.string.gateway_amsterdam_2))));
+                    assertEquals(previousSession,ConnectionService.sessionId);
+                    picker(activity,"countries").setSelection(at("nl-amsterdam-1"));
+                });
+                instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
+                scenario.onActivity(activity->{assertGatewayPicker(activity,"nl-amsterdam-1");picker(activity,"transports").setSelection(2);});
                 instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
                 scenario.recreate();instrument.waitForIdleSync();scenario.onActivity(this::withAccess);instrument.waitForIdleSync();
                 scenario.onActivity(activity->{
-                    assertGatewayPicker(activity,"ru","ru","nl-amsterdam-1","nl-amsterdam-2");
-                    assertEquals("ru",preferences.getString("country",""));assertEquals("nl-amsterdam-2",preferences.getString("gateway_id",""));
-                    picker(activity,"transports").setSelection(3);
-                });
-                instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
-                scenario.onActivity(activity->{
-                    assertGatewayPicker(activity,"ru","ru","nl-amsterdam-1","nl-amsterdam-2");
-                    try{
-                        java.lang.reflect.Method connect=FriendsActivity.class.getDeclaredMethod("prepareConnect");connect.setAccessible(true);connect.invoke(activity);
-                        assertTrue(containsText(activity.getWindow().getDecorView(),activity.getString(R.string.gateway_mesh_unavailable)));
-                    }catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
-                    assertEquals(previousSession,ConnectionService.sessionId);assertEquals("off",ConnectionService.status);
-                    picker(activity,"transports").setSelection(0);
-                });
-                instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
-                scenario.onActivity(activity->{assertGatewayPicker(activity,"ru","ru","nl-amsterdam-1","nl-amsterdam-2");picker(activity,"countries").setSelection(1);});
-                instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
-                scenario.onActivity(activity->{assertGatewayPicker(activity,"nl-amsterdam-1","ru","nl-amsterdam-1","nl-amsterdam-2");picker(activity,"transports").setSelection(2);});
-                instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
-                scenario.recreate();instrument.waitForIdleSync();scenario.onActivity(this::withAccess);instrument.waitForIdleSync();
-                scenario.onActivity(activity->{
-                    assertGatewayPicker(activity,"nl-amsterdam-1","ru","nl-amsterdam-1","nl-amsterdam-2");
+                    assertGatewayPicker(activity,"nl-amsterdam-1");
                     assertEquals("nl-amsterdam-1",preferences.getString("gateway_id",""));
                     assertEquals(previousSession,ConnectionService.sessionId);
                     picker(activity,"transports").setSelection(3);
@@ -110,13 +103,13 @@ public class DashboardLayoutRuntimeTest {
                 instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
                 scenario.recreate();instrument.waitForIdleSync();scenario.onActivity(this::withAccess);instrument.waitForIdleSync();
                 scenario.onActivity(activity->{
-                    assertGatewayPicker(activity,"nl-amsterdam-1","ru","nl-amsterdam-1","nl-amsterdam-2");
-                    picker(activity,"countries").setSelection(2);
+                    assertGatewayPicker(activity,"nl-amsterdam-1");
+                    picker(activity,"countries").setSelection(at("nl-amsterdam-2"));
                 });
                 instrument.waitForIdleSync();SystemClock.sleep(200);instrument.waitForIdleSync();
                 scenario.recreate();instrument.waitForIdleSync();scenario.onActivity(this::withAccess);instrument.waitForIdleSync();
                 scenario.onActivity(activity->{
-                    assertGatewayPicker(activity,"nl-amsterdam-2","ru","nl-amsterdam-1","nl-amsterdam-2");
+                    assertGatewayPicker(activity,"nl-amsterdam-2");
                     assertEquals("telemost",preferences.getString("transport",""));
                     assertEquals("nl",preferences.getString("country",""));
                     assertEquals("nl-amsterdam-2",preferences.getString("gateway_id",""));

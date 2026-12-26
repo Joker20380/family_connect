@@ -40,7 +40,7 @@ public final class FriendsActivity extends LocalizedActivity {
     private String[] gatewayTargets;
     private int targetIndex(){int index=java.util.Arrays.asList(gatewayTargets).indexOf(country);return index<0?0:index;}
     private int methodIndex(){int index=java.util.Arrays.asList(TRANSPORTS).indexOf(transport);return index<0?3:index;}
-    private void saveRoute(){getPreferences(MODE_PRIVATE).edit().putString("country",country.equals("ru")?"ru":"nl").putString("gateway_id",lastManualGateway).putString("transport",transport).apply();}
+    private void saveRoute(){getPreferences(MODE_PRIVATE).edit().putString("country","nl").putString("gateway_id",lastManualGateway).putString("transport",transport).apply();}
     private void prewarmReadiness(){
         for(String gateway:GatewayPicker.readinessTargets(country,transport))FriendsRestricted.prewarm(this,gateway);
     }
@@ -67,7 +67,7 @@ public final class FriendsActivity extends LocalizedActivity {
         super.onCreate(state);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);transport=getPreferences(MODE_PRIVATE).getString("transport","auto");country=getPreferences(MODE_PRIVATE).getString("country","nl");
         TechnicalMetadataUpload.start(this);
         String selectedGateway=getPreferences(MODE_PRIVATE).getString("gateway_id","");lastManualGateway=ControlFriendsCatalog.explicit(selectedGateway)?selectedGateway:"nl-amsterdam-1";
-        country=GatewayPicker.target(country,lastManualGateway,transport);gatewayTargets=GatewayPicker.targets(transport);
+        boolean moved=GatewayPicker.retired(country);country=GatewayPicker.target(country,lastManualGateway,transport);gatewayTargets=GatewayPicker.targets(transport);
         motion=getPreferences(MODE_PRIVATE).getBoolean("motion",true);activeCountry=getPreferences(MODE_PRIVATE).getString("session_country",country);
         simple=getPreferences(MODE_PRIVATE).getBoolean("simple_view",false);access=getPreferences(MODE_PRIVATE).getBoolean("activated",false);
         countries=new Picker(this,this::openServers);countries.setContentDescription(getString(R.string.pick_server));
@@ -86,7 +86,7 @@ public final class FriendsActivity extends LocalizedActivity {
         vpnTerminal=new ConnectionTerminalView(this,ConnectionTerminal.VPN,false,this::disconnect,true);vpnTerminal.retry(this::chooseMode);vpnTerminal.opener(this::openSteps);
         place=new RouteLocation(this,found->{mapOrigin=found;if(dashboardMap!=null)dashboardMap.locate(found);if(route!=null)route.map.locate(found);},text->{placeState=text;if(route!=null)route.place(text);});
         placeState=place.permitted()?R.string.route_location_wait:R.string.route_location_permission;
-        appUpdate=new AppUpdateUi(this);settings=new SettingsUi(this);buildDashboard();initializing=false;if(state!=null)restore(state);handleTabIntent();
+        appUpdate=new AppUpdateUi(this);settings=new SettingsUi(this);buildDashboard();initializing=false;if(moved){saveRoute();detail.setText(getString(R.string.gateway_russia_moved,targetLabel(country)));}if(state!=null)restore(state);handleTabIntent();
         handleInvitation();
     }
     /** After a turn of the phone or a new language the person stays on the same page. */
