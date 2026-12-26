@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**LINUX-TACT-OWNER-20261226 — owner-selected; the application on the owner's laptop, `0.2.12~l03.2.17` INSTALLED.**
+Gate: AWG connects and disconnects: MET with l03.2.16. TCP on both servers, MESH, a message each way: NOT MET. Next: merge PR 137, build and
+install l03.2.18, repeat MESH with Tailscale stopped and away from a certificate renewal. Follow-up: the spare login address in the
+next Android version. Owner decisions: MESH beside Tailscale, another place for the OWNER route than this laptop.
+[Record](releases/2026-12-26-linux-tact-owner-install.md).
+
 **MAC-LOOK-20261226 — employee-requested; the approved look of the application for Mac in a small window of one size, step 5 of 5 of the look for all platforms; SOURCE only, in `main` (PR 135).**
 Dependency: IPHONE-LOOK-20261226 is in `main`; the pages are the same files. Gate of this step: the isolated checks in both halves
 of the binary, the real window pressed and carried with events of a mouse and keys, every page drawn and compared with the
