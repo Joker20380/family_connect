@@ -218,7 +218,7 @@ func Invitation(input string) (code, token string) {
 	if len(value) > 256 {
 		return "", ""
 	}
-	if index := strings.LastIndex(value, "#"); index >= 0 && strings.HasPrefix(value, friendsOrigin+"/invite/") {
+	if index := strings.LastIndex(value, "#"); index >= 0 && (strings.HasPrefix(value, friendsOrigin+"/invite/") || strings.HasPrefix(value, friendsOrigin+"/i/")) {
 		value = value[index+1:]
 	}
 	if lowered := strings.ToLower(value); invitationToken.MatchString(lowered) {
@@ -354,6 +354,10 @@ func (friends *Friends) Referral(ctx context.Context, material []byte) (link str
 	limit, limitErr := number(reply["pool_limit"])
 	left, leftErr := number(reply["remaining"])
 	token, ours := strings.CutPrefix(link, friendsOrigin+"/invite/#")
+	if !ours {
+		// The service has given out links in this shorter form too.
+		token, ours = strings.CutPrefix(link, friendsOrigin+"/i/#")
+	}
 	if linkErr != nil || limitErr != nil || leftErr != nil || !ours || !invitationToken.MatchString(token) || limit != referralPool || left > limit {
 		return "", 0, FriendsInvalid
 	}
