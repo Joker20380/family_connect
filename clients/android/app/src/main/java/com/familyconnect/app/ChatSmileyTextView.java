@@ -20,9 +20,11 @@ import java.util.List;
 
 /** Local animated display. Pass original plain text to Store/transport, not this View.
  * Built-in verified assets only; no GIF attachments, remote URLs or writable packs.
+ * A picture makes three rounds and then stands on its first frame; a tap on the message starts it again.
  */
 @SuppressWarnings("deprecation") // Movie supports minSdk26; render animated spans on a software layer.
 public final class ChatSmileyTextView extends TextView {
+    private static final int ROUNDS=3;
     private final List<Gif> images=new ArrayList<>();
     private final Rect visible=new Rect();
     private boolean foreground,queued;
@@ -83,19 +85,24 @@ public final class ChatSmileyTextView extends TextView {
     }
     /** Explicit release for a recycled/offscreen message. */
     public void clearMessage(){stopFrames();images.clear();time=0;setLayerType(LAYER_TYPE_NONE,null);setText("");setContentDescription(null);}
+    /** All pictures have made their rounds. */
+    private boolean rested(){for(Gif gif:images)if(gif.moves())return false;return true;}
+    /** A tap, also one of a screen reader: the pictures move again, from their first frame on. */
+    @Override public boolean performClick(){time=0;previous=0;invalidate();return super.performClick();}
     private boolean eligible() {
         return foreground&&!images.isEmpty()&&isAttachedToWindow()&&hasWindowFocus()
             &&getWindowVisibility()==VISIBLE&&isShown()&&getGlobalVisibleRect(visible);
     }
     private void stopFrames(){removeCallbacks(frame);queued=false;previous=0;}
     @Override protected void onDraw(Canvas canvas) {
-        boolean animate=eligible();
+        boolean animate=eligible()&&!rested();
         if(animate) {
             long now=SystemClock.uptimeMillis();
             if(previous!=0)time+=Math.min(100,Math.max(0,now-previous));
             previous=now;
         } else previous=0;
         super.onDraw(canvas);
+        animate=animate&&!rested();
         if(animate&&!queued){queued=true;postDelayed(frame,40);}
         else if(!animate)stopFrames();
     }
@@ -126,8 +133,10 @@ public final class ChatSmileyTextView extends TextView {
         final int[] pixels;final boolean[] edge;
         boolean decoded;
         Gif(Movie movie){this.movie=movie;bitmap=android.graphics.Bitmap.createBitmap(movie.width(),movie.height(),android.graphics.Bitmap.Config.ARGB_8888);frameCanvas=new Canvas(bitmap);pixels=new int[movie.width()*movie.height()];edge=new boolean[pixels.length];}
+        private int length(){return Math.max(1,movie.duration());}
+        boolean moves(){return time<(long)ROUNDS*length();}
         @Override public void draw(Canvas canvas) {
-            boolean changed=movie.setTime((int)(time%Math.max(1,movie.duration())));
+            boolean changed=movie.setTime(moves()?(int)(time%length()):0);
             if(changed||!decoded){
                 bitmap.eraseColor(android.graphics.Color.TRANSPARENT);movie.draw(frameCanvas,0,0);
                 bitmap.getPixels(pixels,0,movie.width(),0,0,movie.width(),movie.height());
