@@ -50,6 +50,8 @@ def build():
     for wrong in ('NL-amsterdam-1', 'nl-amsterdam-0', 'nl-amsterdam-100', 'nl-a-1', 'nl_amsterdam_1', '../nl-amsterdam-1', 'nl-amsterdam-1 '):
         damaged('id ' + repr(wrong), lambda value, wrong=wrong: value['servers'][0].update(id=wrong))
     raw = json.dumps(listed, ensure_ascii=False, separators=(',', ':')).encode()
+    lists.append(dict(name='place-with-an-exponent', valid=False, floor=0,
+                      envelope=sign(raw.replace(b'[52.37,4.9]', b'[5.237e1,4.9]', 1), LIST_DOMAIN)))
     lists.append(dict(name='a-key-twice', valid=False, floor=0,
                       envelope=sign(raw[:-1] + b',"schema":1}', LIST_DOMAIN)))
     lists.append(dict(name='changed-after-signing', valid=False, floor=0,

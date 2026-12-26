@@ -46,7 +46,13 @@ def unique(pairs):
 
 
 def parse(raw):
-    return json.loads(raw, object_pairs_hook=unique, parse_constant=lambda _: require(False))
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=lambda _: require(False), parse_float=_decimal)
+
+
+def _decimal(token):
+    # Plain decimal notation with at most six places, so that every program reads the same number.
+    require(re.fullmatch(r'-?(0|[1-9][0-9]{0,2})(\.[0-9]{1,6})?', token) is not None)
+    return float(token)
 
 
 def fields(value, names):

@@ -544,6 +544,15 @@
   },
   {
    "envelope": {
+    "payload": "eyJzY2hlbWEiOjEsInNlcXVlbmNlIjozLCJzZXJ2ZXJzIjpbeyJpZCI6Im5sLWFtc3RlcmRhbS0xIiwiY291bnRyeSI6Im5sIiwibmFtZSI6eyJydSI6ItCQ0LzRgdGC0LXRgNC00LDQvCAxIiwiZW4iOiJBbXN0ZXJkYW0gMSJ9LCJwbGFjZSI6WzUuMjM3ZTEsNC45XX0seyJpZCI6Im5sLWFtc3RlcmRhbS0yIiwiY291bnRyeSI6Im5sIiwibmFtZSI6eyJydSI6ItCQ0LzRgdGC0LXRgNC00LDQvCAyIiwiZW4iOiJBbXN0ZXJkYW0gMiJ9LCJwbGFjZSI6WzUyLjM3LDQuOV19LHsiaWQiOiJkZS1mcmFua2Z1cnQtMSIsImNvdW50cnkiOiJkZSIsIm5hbWUiOnsicnUiOiLQpNGA0LDQvdC60YTRg9GA0YIiLCJlbiI6IkZyYW5rZnVydCJ9LCJwbGFjZSI6WzUwLjExLDguNjhdfV19",
+    "signature": "tMuO3Qoi0B2wGXliVDwwdlmgJx5uphcOW4GUlSDvvu4kyV8KdMV+pUd/vjqpkDdVm1c6oZCzWOQ7wkLFc7NSCw=="
+   },
+   "floor": 0,
+   "name": "place-with-an-exponent",
+   "valid": false
+  },
+  {
+   "envelope": {
     "payload": "eyJzY2hlbWEiOjEsInNlcXVlbmNlIjozLCJzZXJ2ZXJzIjpbeyJpZCI6Im5sLWFtc3RlcmRhbS0xIiwiY291bnRyeSI6Im5sIiwibmFtZSI6eyJydSI6ItCQ0LzRgdGC0LXRgNC00LDQvCAxIiwiZW4iOiJBbXN0ZXJkYW0gMSJ9LCJwbGFjZSI6WzUyLjM3LDQuOV19LHsiaWQiOiJubC1hbXN0ZXJkYW0tMiIsImNvdW50cnkiOiJubCIsIm5hbWUiOnsicnUiOiLQkNC80YHRgtC10YDQtNCw0LwgMiIsImVuIjoiQW1zdGVyZGFtIDIifSwicGxhY2UiOls1Mi4zNyw0LjldfSx7ImlkIjoiZGUtZnJhbmtmdXJ0LTEiLCJjb3VudHJ5IjoiZGUiLCJuYW1lIjp7InJ1Ijoi0KTRgNCw0L3QutGE0YPRgNGCIiwiZW4iOiJGcmFua2Z1cnQifSwicGxhY2UiOls1MC4xMSw4LjY4XX1dLCJzY2hlbWEiOjF9",
     "signature": "xIa+R2H3A4b6oqhMVOT5fRvHf+9uXTnd7gw4k9aOcSyMdKiwIBW3BuqBgphDpkzA7Xd+cpzH7hMMErfPgE1GCg=="
    },
