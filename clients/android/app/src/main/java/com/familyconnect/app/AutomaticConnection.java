@@ -46,9 +46,12 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     /** While MESH is only being opened, an answer of TCP ends that. Later the return has a time of its own. */
     private volatile boolean meshOpening;
     private Knock knock;
-    /** A MESH session begins with a question to this service. That it answers shows that the network itself is alive. */
-    static final String MESH_SERVICE="cloud-api.yandex.ru";
-    private Knock serviceKnock;
+    /**
+     * A MESH session begins with a question to the first of these services or, if the phone knows a meeting where its server
+     * waits, to the second one. That either of them answers shows that the network itself is alive.
+     */
+    static final String MESH_SERVICE="cloud-api.yandex.ru",MEETING_SERVICE="gw.mts-link.ru";
+    private List<Knock> serviceKnocks=List.of();
     /** A changed network was no good for AWG and TCP earlier, so the first silence is enough now. */
     private boolean doubtful;
     private volatile ConnectionAttempts.Actor diagnosticActor=ConnectionAttempts.Actor.UNKNOWN;
@@ -215,8 +218,8 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
     }
     public long ask(String id) {
         if(ConnectivityOrchestrator.RESTRICTED.equals(id)) {
-            if(serviceKnock==null)serviceKnock=serviceKnock();
-            return serviceKnock==null?-1:serviceKnock.elapsed();
+            if(serviceKnocks.isEmpty())serviceKnocks=serviceKnocks();
+            return serviceKnocks.isEmpty()?-1:serviceKnocks.get(0).elapsed();
         }
         if(!Transport.TCP.id.equals(id))return -1;
         // The empty connection that began with the first of AWG and TCP speaks for this question as well.
@@ -224,15 +227,22 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
         return knock==null?-1:knock.elapsed();
     }
     public long answered(String id) {
-        Knock asked=ConnectivityOrchestrator.RESTRICTED.equals(id)?serviceKnock:Transport.TCP.id.equals(id)?knock:null;
-        return asked==null?-1:asked.took();
+        if(ConnectivityOrchestrator.RESTRICTED.equals(id))return Knock.took(serviceKnocks);
+        return !Transport.TCP.id.equals(id)||knock==null?-1:knock.took();
     }
-    public void askNoMore() { Knock last=serviceKnock;serviceKnock=null;if(last!=null)last.close(); }
+    public void askNoMore() { List<Knock> last=serviceKnocks;serviceKnocks=List.of();for(Knock each:last)each.close(); }
+    /** MESH works where one of its services lets the phone in. */
+    private List<Knock> serviceKnocks() {
+        boolean meetings=MeshMeetings.of(context,meshServer()).known().length>0;
+        List<Knock> asked=new ArrayList<>();
+        for(String name:meetings?List.of(MEETING_SERVICE,MESH_SERVICE):List.of(MESH_SERVICE)) { Knock next=serviceKnock(name);if(next!=null)asked.add(next); }
+        return asked;
+    }
     /**
-     * An empty connection to the service of MESH, outside the VPN. It sends nothing and joins no conference. Null where
+     * An empty connection to a service of MESH, outside the VPN. It sends nothing and joins no conference. Null where
      * the phone has no network to ask in.
      */
-    private Knock serviceKnock() {
+    private Knock serviceKnock(String name) {
         try {
             TcpVpnService service=owner.service();
             android.net.Network outside=UnderlayAndroid.select(context.getSystemService(android.net.ConnectivityManager.class));
@@ -241,7 +251,7 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
                 private volatile boolean ended;
                 public void open(int timeoutMs) throws java.io.IOException {
                     // The name is asked in the network of the phone: in the VPN nothing answers yet.
-                    java.net.InetAddress address=outside.getAllByName(MESH_SERVICE)[0];
+                    java.net.InetAddress address=outside.getAllByName(name)[0];
                     try(java.net.Socket socket=new java.net.Socket()) {
                         current=socket;
                         if(ended)throw new java.io.IOException("Knock ended");
@@ -278,9 +288,10 @@ final class AutomaticConnection implements TunnelEngine,ConnectivityOrchestrator
             },this::now,TcpBeside.EXECUTOR);
         } catch(Exception unusable) { return null; }
     }
+    private String meshServer() { return country!=null&&ControlFriendsCatalog.explicit(country)?country:RestrictedGateway.PRIMARY; }
     private MeshServers meshServers() {
         if(mesh!=null)return mesh;
-        String chosen=country!=null&&ControlFriendsCatalog.explicit(country)?country:RestrictedGateway.PRIMARY;
+        String chosen=meshServer();
         // Only the product has the settings of both servers, a diagnostic build has those of one.
         boolean both=context.getPackageName().equals("com.familyconnect.app.friends");
         return mesh=new MeshServers(new MeshServers.Host(){

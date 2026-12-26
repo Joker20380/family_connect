@@ -2,6 +2,19 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-MTS-FIRST-20261226 — employee-requested; МТС Линк is the first way of MESH and Telemost the reserve; SOURCE only.**
+Dependencies met: a gateway that waits in a meeting (MESH-STANDING-MEETING-20261224) and an application that keeps the
+links (ANDROID-STANDING-MEETING-20261224). Gate: Go tests with a whole gateway and imitated services, the connection code of
+the Android application against both imitations, JVM and contract tests: MET in the development environment; complete
+`Client builds`: CI of the pull request. Remaining with the release owner, in this order: an account of its own with a
+permanent meeting; `mesh-speed -mts` for five minutes on a Dutch server; a gateway built from `main` on both servers; the
+file `mesh-meetings` with `"first": true` for one phone; a build after 132 and the check of
+[step 4](operators/mesh-rollout.ru.md#шаг-4-мтс-линк-первым-путём); then the file for everybody. Open until measured on the
+real service: whether it lets guests in from Dutch addresses, whether it ends a permanent meeting, how many meetings one
+licence holds at once, what several phones in one meeting get. Next step in source: the links on iPhone, Mac, Windows and
+Linux. Rollback: `"first": false` or `OFF` in the file, or one revert.
+[Record](releases/2026-12-26-mesh-mts-first.ru.md).
+
 **ANDROID-MESSENGER-IDLE-20261225 — owner-requested; what the Android messenger costs at rest and the corrections of the messenger report; DOCUMENT and a measurement tool, no application code.**
 The messenger part of the owner's task on a faster MESH. Dependency: none, ANDROID-MESSENGER-VOICE-20261225 is in
 `main`. Gate of this step: the three corrections of the messenger report made; the traffic of the kept connection
@@ -244,8 +257,8 @@ Dependencies met: a gateway that waits in a meeting (MESH-STANDING-MEETING-20261
 settings (MESH-LIMITED-NETWORKS-20261224). Gate: JVM tests, the key store on the emulators, Go and contract tests, complete
 `Client builds` PASS. Remaining with the release owner, in this order: the measurement of MESH-MTS-LINK-20261224, the meeting
 on one gateway for one device, a build after 132 with library and application from the same commit, one check on a phone
-with `cloud-api.yandex.ru` closed on the home router. Next step in source: the links on iPhone, Windows and Linux. Rollback
-is one revert.
+with `cloud-api.yandex.ru` closed on the home router. Since 26 December the meeting comes first: MESH-MTS-FIRST-20261226.
+Rollback is one revert.
 [Record](releases/2026-12-24-android-standing-meeting.ru.md).
 
 **MESH-STANDING-MEETING-20261224 — employee-requested; a gateway waits in a meeting of МТС Линк for devices that Telemost does not let through; SOURCE only, switched off.**

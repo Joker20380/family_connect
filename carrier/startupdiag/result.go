@@ -20,6 +20,10 @@ type Result struct {
 	// KNOWN (it was not needed so far), TRIED (the device looked for its gateway
 	// there) or USED (it found it there).
 	Meeting string `json:"meeting,omitempty"`
+	// MeetingFailure is why the device has not got to its gateway there the last
+	// time that it looked, as meeting.Reason names it. It is also there if a
+	// later look or Telemost has led to the gateway.
+	MeetingFailure string `json:"meeting_failure,omitempty"`
 }
 
 const BootstrapExchangeLimit = 4

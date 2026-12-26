@@ -1,6 +1,9 @@
 package meeting
 
 import (
+	"context"
+	"errors"
+	"net/http"
 	"testing"
 	"time"
 
@@ -51,5 +54,57 @@ func TestMeetingOfMTSLink(test *testing.T) {
 			one.check(ctx, 15*time.Second, first, second)
 			other.check(ctx, 15*time.Second, third)
 		})
+	}
+}
+
+// A device tells why it has not got to its gateway, and nothing about where.
+func TestReasonsOfADevice(test *testing.T) {
+	const hangs = 0
+	for _, value := range []struct {
+		call   string
+		status int
+		reason string
+	}{
+		{"GET /api/event/9002", http.StatusNotAcceptable, "MEETING_406"},
+		{"GET /api/event/9002", hangs, "MEETING_TIMEOUT"},
+		{"POST /api/eventsessions/80030004/guestlogin", http.StatusForbidden, "LOGIN_403"},
+		{"POST /api/eventsessions/80030004/guestlogin", http.StatusOK, "LOGIN_200"}, // without an answer that makes sense
+		{"POST /rtc/room/80030004/join", hangs, "JOIN_TIMEOUT"},
+		{"", 0, "SILENT"},
+	} {
+		test.Run(value.reason, func(test *testing.T) {
+			test.Parallel()
+			service := mtslinktest.New(test, mtslinktest.Network{})
+			service.Answer = func(writer http.ResponseWriter, request *http.Request) bool {
+				if request.Method+" "+request.URL.Path != value.call {
+					return false
+				}
+				if value.status == hangs {
+					<-request.Context().Done()
+					return true
+				}
+				writer.WriteHeader(value.status)
+				return true
+			}
+			ready, cancel := context.WithTimeout(test.Context(), 2*time.Second)
+			defer cancel()
+			join := Door(mtslink.Config{HTTPClient: service.Client(), Media: mtslink.Media{Stream: true}}, "family", "gateway", false)
+			visit, err := NewSearch(roombroker.Meetings{Links: []string{mtslinktest.Link}}, join).Round(test.Context(), ready)
+			if visit != nil || Reason(err) != value.reason {
+				test.Fatal(Reason(err), ": ", err)
+			}
+		})
+	}
+	for want, err := range map[string]error{
+		"BUSY":         errNowhere,
+		"UNKNOWN":      errors.New("https://my.mts-link.ru/j/100/1"),
+		"MEDIA_FAILED": &mtslink.Failure{Step: "MEDIA"},
+	} {
+		if got := Reason(err); got != want {
+			test.Error(got, " instead of ", want)
+		}
+	}
+	if got := Reason(roombroker.Code("exchange_closed")); got != "BUSY" {
+		test.Error(got)
 	}
 }

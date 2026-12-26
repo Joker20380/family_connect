@@ -3,6 +3,7 @@ package com.familyconnect.app;
 import java.io.Closeable;
 import java.io.IOException;
 import java.net.SocketTimeoutException;
+import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.LongSupplier;
@@ -11,7 +12,7 @@ import java.util.function.LongSupplier;
  * An empty connection to the address of the TCP mode, opened while the first mode is being tried. A network that closes the
  * way to a server drops everything without a word. How soon the server takes this connection tells whether a mode that
  * stays silent is worth waiting for: in a slow network it is, in a fast or a closed one it is not. The same question
- * goes to the service of MESH when the modes before it say nothing: its answer shows that the network itself is alive.
+ * goes to the services of MESH when the modes before it say nothing: an answer shows that the network itself is alive.
  */
 final class Knock implements AutoCloseable {
     /** Until then AWG has sent its handshake twice, and a connection has been tried four times. */
@@ -53,6 +54,12 @@ final class Knock implements AutoCloseable {
     boolean recent() { return elapsed()<RECENT_MS; }
     /** How long the server needed to take the connection: less than zero while it has not, without a limit where nothing is known. */
     long took() { return answered; }
+    /** The same for whichever of them was answered first. */
+    static long took(List<Knock> asked) {
+        long first=-1;
+        for(Knock each:asked) { long took=each.took();if(took>=0&&(first<0||took<first))first=took; }
+        return first;
+    }
     /** How long a mode may give no sign of life before the next one has its turn. Without a limit it keeps all its time. */
     long patience(boolean tcp) {
         long answer=answered;

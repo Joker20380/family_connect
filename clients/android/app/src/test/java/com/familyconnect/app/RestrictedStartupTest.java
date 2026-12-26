@@ -39,12 +39,18 @@ public class RestrictedStartupTest {
         assertFalse(RestrictedStartup.project(failed).has("seed_room"));
         assertFalse(RestrictedStartup.project(result(4,100,true)).has("seed_room"));
     }
-    @Test public void theRecordTellsWhatTheSecondCallServiceHasDone(){
+    @Test public void theRecordTellsWhatTheMeetingsHaveDone(){
         JsonObject source=result(4,100,true);assertFalse(RestrictedStartup.project(source).has("meeting"));
         for(String state:new String[]{"KNOWN","TRIED","USED"}){
             source.addProperty("meeting",state);assertEquals(state,RestrictedStartup.project(source).get("meeting").getAsString());
         }
         source.addProperty("meeting","private-room-url");assertFalse(RestrictedStartup.project(source).has("meeting"));
+        for(String reason:new String[]{"SILENT","BUSY","UNKNOWN","MEETING_406","LOGIN_FAILED","JOIN_400","MEDIA_TIMEOUT"}){
+            source.addProperty("meeting_failure",reason);assertEquals(reason,RestrictedStartup.project(source).get("meeting_failure").getAsString());
+        }
+        for(String other:new String[]{"","private-room-url","LOGIN","LOGIN_4030","LOGIN_403 private","GUEST_403"}){
+            source.addProperty("meeting_failure",other);assertFalse(other,RestrictedStartup.project(source).has("meeting_failure"));
+        }
     }
     @Test public void ringRejectsOldProcessAttemptAndCleanupOverwrite(){
         DiagnosticRing ring=new DiagnosticRing("support","research",80,31);
