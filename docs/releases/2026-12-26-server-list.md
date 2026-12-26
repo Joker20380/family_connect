@@ -1,6 +1,6 @@
 # SERVER-LIST-20261226: the programs learn the servers from a signed list, not from their own code
 
-**State: checkpoint, SOURCE only, 26 December 2026. Not finished; no program offers a server of the list yet.**
+**State: checkpoint, SOURCE only, 26 December 2026. Not finished; Android offers the servers of the list in its source, no program is built or published with it.**
 
 Owner decision: «это важно чтобы клиент даже если не обновился мог видеть новые сервера». Today every program
 accepts exactly the two servers named in its code. Two signed documents replace that: the public list
@@ -41,9 +41,47 @@ commit `2ca5cf37` and `clients/linux/auto_configuration.py` is pinned by SHA in 
 Until a new pin, «Авто» on a server of the list is not possible on Linux and Windows; AWG and TCP through the Python
 and C# paths do not need the engine. This is reported in the pull request as a step of its own; nothing pinned is changed here.
 
+## Step B, Android — checkpoint
+
+The phone keeps the public list and offers its servers. Everything is in `clients/android/app/src/main/java/com/familyconnect/app`:
+
+- **Fetching and keeping the list.** New `ServerListStore`: `GET https://185.251.89.19:8443/status/servers.json` (the server of the
+  load, 5 s, at most 16384 bytes), `ServerList.verify` with the anchor key against the saved floor, the raw list in
+  `server-list.json` of the no-backup directory, the sequence and the digest in the preferences `server-list`. An older list,
+  a different list of the same sequence, another key, a failure of the network or of the storage: the list of before stays and
+  nothing is shown. `FriendsActivity` loads the saved list in `onCreate`, asks for a fresh one in `onResume` at most once in
+  15 minutes, and redraws the servers when the list changed; `ConnectionService` loads the saved list before it judges a saved
+  choice. Without a list the two built-in servers are offered, as before.
+- **The list, the names and the map come from the list.** `GatewayPicker.targets` are the identifiers of the current list;
+  `GatewayPicker.name` gives the name of the list in the language of the phone (Russian for `ru`, else English), the two
+  built-in servers keep their resource names; `GatewayPicker.place` gives the country by its code. `Globe.server` puts a
+  server of the list at its longitude and latitude. `ServerList.offer` is the one place where the current list changes.
+- **Load of every server.** `ServerLoad.parseAll` takes every node whose name has the form of an identifier; the country is
+  the first two letters of the identifier, a node under another country is not taken.
+- **The new request and a separate journal.** `FriendsAccessAndroid.Kind` names the three kinds of settings: `COUNTRY`
+  (`/friends/configuration/`, schema 2), `GATEWAY` (`/friends/gateway-configuration/`, schema 3, the two built-in servers by
+  name) and `SERVER` (`/friends/server-configuration/<id>`, schema 4, proof purpose `server:<id>`). A built-in server is a
+  `GATEWAY` whatever the list says, so its proven way is untouched. The replies of the servers of the list are kept in their
+  own journal `friends-server-configuration.enc` under their own key alias, 256 KiB at most (a schema-4 reply is about 11 KiB
+  and the list holds up to 16 servers); the floor of the catalogue is shared by all of them and raised with every verified
+  reply. Entries are judged by the form of the identifier, so the journal stays readable when a server is taken out.
+- **Diagnostics and technical data.** `TechnicalMetadataSnapshot.gateway` and `ConnectionAttempts.gateway` accept any
+  identifier of the form; the two built-in names stay.
+- **A choice that is gone.** `GatewayPicker.retired` is true for «Россия» and for an identifier that is not in the current
+  list; `FriendsActivity` and `ConnectionService` move such a choice to the first server of the list, the window says once
+  «Выбранный раньше сервер больше не предлагается. Вместо него выбран %1$s.» (`gateway_moved`), the pattern of PR 148.
+- **MESH.** `GatewayPicker.meshSupported` stays true for the two built-in servers only; on a server of the list MESH is shown
+  unavailable («недоступен на этом сервере»), «Авто» chooses between AWG and TCP, as the task decided.
+
+Tests added: `GatewayPickerTest` (a list offered: targets, names, the move of a vanished choice, MESH unavailable),
+`GlobeTest` (Frankfurt of the vectors at 8.68, 50.11), `ServerLoadTest` (a node of the list, a node under another country, a
+node with a name not of the form), `TechnicalMetadataTest` and `ConnectionAttemptsTest` (an identifier of the form),
+`ServerListTest` (the list offered and the built-in one). Not covered by a unit test: `ServerListStore` and the `SERVER` branch
+of `FriendsAccessAndroid` need the keystore and the network of a phone; they are checked on the stand (step F).
+
 ## Not done yet
 
-Steps B (Android), C (Windows), D (Linux), E (server sources), F (the stand with a third server), G (iPhone and Mac) of the task.
+Steps C (Windows), D (Linux), E (server sources), F (the stand with a third server), G (iPhone and Mac) of the task.
 
 ## Checked
 
@@ -52,10 +90,15 @@ Steps B (Android), C (Windows), D (Linux), E (server sources), F (the stand with
 - `clients/windows/Tests`: built with .NET 10.0.116 on Linux; `ServerListChecks.Run()` passed (the DPAPI checks of the same
   program run only on Windows, in CI).
 - `ServerListTest` and `ServerCatalogTest` with `javac`/JUnit 4.13.2 on Java 17: 6 tests pass.
+- Step B: the whole Android application (with the generated AWG sources, a generated `R` and stubs of the Chaquopy classes)
+  and all its unit tests compiled with `javac` against `android.jar` of API 35; all 756 unit tests passed with JUnit 4.13.2
+  from `clients/android/app`.
 
 ## Not checked
 
-The Gradle build and the Android unit tests through Gradle; the Windows checks on Windows; the Go tests on Windows. All three
-are the CI of the pull request. No program fetches a list yet, so nothing was checked against a server.
+The Gradle build, lint and the Android unit tests through Gradle (the Chaquopy plugin is not reachable from the development
+machine); the Windows checks on Windows; the Go tests on Windows. All are the CI of the pull request. The fetch of the list and
+the schema-4 request were not made against a server: the settings server publishes no `servers.json` yet (step E) and there is
+no third server (step F).
 
 Rollback: one revert; nothing is installed or published.
