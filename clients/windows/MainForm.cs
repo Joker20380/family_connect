@@ -88,6 +88,7 @@ internal sealed partial class MainForm:Form
         try{
             using var key=Registry.CurrentUser.OpenSubKey(kept);string? Read(string name)=>key?.GetValue(name) as string;
             language=Read("Language") is {} saved&&saved is "ru" or "en"?saved:"system";ru=language=="system"?SystemRu:language=="ru";
+            bool moved=Read("Country")=="ru";
             country.SelectedIndex=Read("Gateway") switch{"nl-amsterdam-1"=>1,"nl-amsterdam-2"=>2,_=>0};
             if(Read("Transport") is string chosen&&TransportChoice.Known(chosen))preferred=chosen;
             mode.SelectedIndex=preferred=="tcp"?0:1;
@@ -95,7 +96,7 @@ internal sealed partial class MainForm:Form
             if(Read("Window")?.Split(',') is [var x,var y]&&int.TryParse(x,out int left)&&int.TryParse(y,out int top))remembered=new(left,top);
             // «Россия» was offered until 0.2.18. Nobody can connect to it any more: a saved choice of it becomes Amsterdam, and the window says so once.
             // It is said last, and as something that stays until the next action: a status without news does not wipe it.
-            if(Read("Country")=="ru"){Keep("Country","nl");detail=T("Сервер «Россия» закрыт. Вместо него выбран ","The server Russia is closed. Chosen instead: ")+Bare(Target,ru)+".";actionFailed=true;}
+            if(moved){Keep("Country","nl");detail=T("Сервер «Россия» закрыт. Вместо него выбран ","The server Russia is closed. Chosen instead: ")+Bare(Target,ru)+".";actionFailed=true;}
         }catch(Exception e) when(e is System.Security.SecurityException or UnauthorizedAccessException or IOException){}
     }
     /// <summary>Writes a setting down; without a value it is as if it had never been chosen.</summary>
