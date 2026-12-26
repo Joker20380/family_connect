@@ -265,8 +265,9 @@ Upgrade должен завершать старую chat unit после про
 bundle для отката. Этот handoff и переход шестифайлового updater ещё не реализованы.
 Не удалять `~/.local/share/family-connect/chat` или Secret Service при откате.
 
-Полный bundle также содержит `provisioning/chat_admin.py` и
-`clients/desktop/chat_announcements.py`; исходный manifest
+Полный bundle также содержит `provisioning/chat_admin.py`,
+`clients/desktop/chat_announcements.py` и `clients/desktop/messenger_look.py`
+(части и цвета чатов, с 26.12.2026); исходный manifest
 `clients/shared/android106-announcements.json` фиксирует принятую семантику.
 Операции идут через существующую D-Bus chat-службу и proof компьютера, а не
 root-helper; установщик не выдаёт операторскую роль и не публикует объявления.

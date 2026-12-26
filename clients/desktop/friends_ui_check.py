@@ -75,11 +75,13 @@ for ru in (True,False):
  dialog.complete(future,'referral');assert dialog.closed and done==[True]
 print('GTK invitation activation/referral/configuration/TCP and busy-close checks passed; no HTTP or VPN mutations.')
 
-# Parent integration: startup recovery precedes profile discovery and modal close
-# refreshes the active profile; no installed identity or privileged helper is used.
+# Parent integration: startup recovery precedes profile discovery, and the page with the
+# invitation leaves the profile alone; no installed identity or privileged helper is used.
 import app as frontend
 from layout_check import pump as settle
-calls=[]
+from provisioning.friends import FriendsError
+import threading
+calls=[];answers=[];gate=threading.Event();gate.set()
 class Driver:
  def profiles(self):calls.append('profiles');return [('active','Active'),('inactive','Inactive')]
  def active(self,ident):return ident=='active'
@@ -87,29 +89,55 @@ class ParentOwner:
  def __init__(self,*args):pass
  def recover(self,driver):calls.append('recover')
  def register(self,token=''):calls.append('register');return {'status':'active'}
+ def referral(self):
+  calls.append('referral');assert gate.wait(5)
+  answer=answers.pop(0) if answers else Owner().referral()
+  if isinstance(answer,Exception):raise answer
+  return answer
 parent=frontend.App(smoke=True);parent.friends_owner_class=ParentOwner
 original=frontend.backend;frontend.backend=Driver
 try:
  driver,items,active=parent.initialize()
  assert calls==['recover','register','profiles'] and items[-1][0]=='active' and active
- parent.driver=driver;parent.present();settle()
- parent.initialize=lambda:(driver,items,active)
- parent.open_friends();settle();assert parent.busy
- assert parent.friends_window.content.is_ancestor(parent.scroll)
+ started=concurrent.futures.Future();started.set_result((driver,items,active));parent.complete('initialized',started,parent.revision,None)
+ parent.present();settle();assert parent.driver is driver and parent.active is True and parent.selected_id=='active'
+ parent.initialize=lambda:calls.append('initialize') or (driver,items,active)
+ # The page asks for the link by itself, once. Meanwhile neither the window nor the VPN is held up.
+ calls.clear();gate.clear();parent.open_friends();settle();page=parent.friends_window
+ assert parent.page=='invite' and page.busy and calls==['referral'] and not parent.busy
+ assert page.content.is_ancestor(parent.scroll) and page.status.get_mapped() and page.status.get_text() in ('Готовим ссылку…','Preparing the link…')
+ assert not page.picture.get_visible() and not page.copy.get_visible() and not page.share.get_visible()
  assert all(button.get_mapped() for button in parent.nav.values())
- settle(.5)
+ gate.set();settle(.5)
+ assert calls==['referral'] and not page.busy and page.picture.get_mapped() and page.copy.get_mapped() and not page.share.get_visible()
+ assert '499' in page.remaining.get_text() and page.matrix is not None
+ text=[];page.copy.emit('clicked')
+ parent.window.get_clipboard().read_text_async(None,lambda board,result:text.append(board.read_text_finish(result)));settle(.2)
+ assert text==[Owner().referral()['url']] and page.copy.get_label() in ('Скопировано','Copied')
  if len(sys.argv)>1:
   paintable=Gtk.WidgetPaintable.new(parent.window.get_content());snapshot=Gtk.Snapshot()
   paintable.snapshot(snapshot,parent.window.get_width(),parent.window.get_height())
   renderer=Gsk.Renderer.new_for_surface(parent.window.get_surface())
   try:renderer.render_texture(snapshot.to_node(),None).save_to_png(sys.argv[1]+'.parent.png')
   finally:renderer.unrealize()
- parent.select_page('stats');settle();assert parent.page=='stats' and parent.friends_window is None
+ # Leaving the page forgets the link; the active profile is still the same and was not asked about again.
+ parent.select_page('route');settle();assert parent.page=='route' and parent.friends_window is None
+ assert page.closed and not page.url and page.matrix is None and page.content.get_parent() is None
  assert parent.body.is_ancestor(parent.scroll)
- assert not parent.busy and parent.selected_id=='active'
- # Closing the app from the embedded screen refreshes state, then exits normally.
- parent.initialize=lambda:(driver,items,False)
- parent.open_friends();settle();parent.on_close();settle(.5);assert parent.closed
+ assert not parent.busy and parent.selected_id=='active' and parent.active is True and calls==['referral']
+ # A refused link names the reason and can be asked for again.
+ for code,words in (('access_rejected',('Сначала нужен доступ','You need access')),('service_unavailable',('не отвечает','does not answer')),('cancelled',('не выполнено','Could not'))):
+  answers.append(FriendsError(code));parent.open_friends();settle(.3);page=parent.friends_window
+  assert any(word in page.status.get_text() for word in words) and page.share.get_mapped() and not page.copy.get_visible() and not page.picture.get_visible()
+  page.share.emit('clicked');settle(.3);assert page.copy.get_mapped() and page.picture.get_mapped() and not page.share.get_visible()
+  assert parent.key_pressed(None,Gdk.KEY_Escape,0,0) and parent.page=='settings';settle();assert page.closed and parent.friends_window is None
+ # An answer that comes after the page was left changes nothing.
+ gate.clear();parent.open_friends();settle();page=parent.friends_window;parent.select_page('status');gate.set();settle(.3)
+ assert page.closed and not page.url and parent.friends_window is None and not parent.busy
+ # Closing the app from this page: a running VPN is asked about first, then the app exits normally.
+ parent.open_friends();settle(.3);parent.on_close();settle();assert parent.confirmation is not None and not parent.closed
+ assert parent.key_pressed(None,Gdk.KEY_Escape,0,0) and parent.confirmation is None and parent.page=='invite'
+ page=parent.friends_window;parent.active=False;parent.on_close();settle(.5);assert parent.closed and page.closed
 finally:
- frontend.backend=original;parent.busy=False;parent.close(True)
-print('GTK parent startup recovery, active selection and modal ownership passed.')
+ gate.set();frontend.backend=original;parent.busy=False;parent.close(True)
+print('GTK parent startup recovery, invitation page, active selection and closing passed.')

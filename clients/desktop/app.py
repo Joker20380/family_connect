@@ -41,7 +41,7 @@ import gi
 gi.require_version('Gtk','4.0')
 gi.require_version('Adw','1')
 gi.require_version('PangoCairo','1.0')
-from gi.repository import Gtk, Adw, Gdk, Gio, GLib, GObject, Graphene, Pango, PangoCairo
+from gi.repository import Gtk, Adw, Gdk, Gio, GLib, GObject, Pango, PangoCairo
 from backend import backend, BackendError, AuthorizationError, RecoveryRequired, RecoveryPolicy, ConnectionBusy, StaleConnection, ConnectionSnapshot, mesh_presentation, auto_presentation, DesktopDiagnostics
 
 
@@ -1382,6 +1382,7 @@ CSS = '''
 .fc-bare:hover, .fc-bare:active { background: $chosen; }
 .fc-bare.shut:hover, .fc-bare.shut:active { background: $shut; }
 .fc-bare:disabled { opacity: .45; }
+.fc-bare.high { min-width: 48px; min-height: 48px; margin: -8px 0; }
 .fc-option { padding: 0 13px; border: 0 solid $frame; border-left-width: 1hr; border-right-width: 1hr; font-size: 14px; }
 .fc-option:hover, .fc-option:active { background: $chosen; }
 .fc-option:disabled > label { opacity: .45; }
@@ -2018,6 +2019,14 @@ class GlobeView(Ground, Gtk.Box):
         keys = Gtk.EventControllerKey()
         keys.connect('key-pressed', self.key)
         self.add_controller(keys)
+
+    def do_focus(self, _):
+        # A box of GTK passes the keyboard on to what lies in it; here it is the globe itself that answers the keys.
+        return not self.is_focus() and self.grab_focus()
+
+    def do_grab_focus(self):
+        Gtk.Root.set_focus(self.get_root(), self)       # The method of the window would ask this one again.
+        return True
 
     def begin(self, gesture, x, y):
         k = zoom()
@@ -2747,7 +2756,7 @@ class Pages(State):
 
     def build(self):
         """Makes the window anew and gives the keyboard back to the part that had it."""
-        focus = next((name for name, part in self.spots.items() if part.is_focus()), '') if self.built else 'dial'
+        focus, held = next((name for name, part in self.spots.items() if part.is_focus()), '') if self.built else 'dial', self.window.get_focus()
         for part in (self.chat_pane, self.confirmation, self.small):
             detach(part)
         if self.friends_window is not None:
@@ -2783,8 +2792,12 @@ class Pages(State):
         self.window.set_content(self.whole)
         self.fill_sheet()
         self.render_pages()
-        if focus in self.spots and not self.sheet:
+        if self.sheet:
+            return
+        if focus in self.spots:
             self.window.set_focus(self.spots[focus])
+        elif held is not None and self.chat_pane is not None and held.is_ancestor(self.chat_pane):
+            self.window.set_focus(held)     # The chats are not made anew: whoever writes goes on writing.
 
     def spot(self, name, widget):
         """A part that the keyboard finds again after the window has been made anew."""
@@ -2792,10 +2805,12 @@ class Pages(State):
         return widget
 
     def render_pages(self):
-        changes = sum(show(widget, name == self.page) for name, widgets in self.pages.items() for widget in widgets)
-        if self.shown_page != self.page:
+        changes, turned = sum(show(widget, name == self.page) for name, widgets in self.pages.items() for widget in widgets), self.shown_page != self.page
+        if turned:
             self.turn_page()
         self.widget_changes += changes + sum(follow() for follow in [*self.live, *self.sheet_live])
+        if turned:      # Only a part that is already seen keeps the keyboard, so this comes last.
+            self.pass_keyboard()
 
     # ---------- the header and the menu ----------
 
@@ -2883,15 +2898,19 @@ class Pages(State):
         return self.workspace
 
     def turn_page(self):
-        """Shows another page from its beginning. The keyboard goes to the way back, and on the way back to the line it came from."""
-        self.shown_page, left = self.page, self.from_page
+        """Shows another page from its beginning."""
+        self.shown_page = self.page
         self.workspace.set_visible_child_name('messenger' if self.page == 'messenger' and self.chat_pane is not None else 'dashboard')
         self.scroll.get_vadjustment().set_value(0)
         if self.page == 'invite':
             self.invite_friend()
         elif self.friends_window is not None:
             self.friends_window.request_close()
-        if self.window.get_focus() not in self.nav.values():        # A section chosen in the menu leaves the keyboard there.
+
+    def pass_keyboard(self):
+        """After a turn: to the way back, and on the way back to the line that led there. A section chosen in the menu leaves it in the menu."""
+        chosen, left = self.nav.get(self.page), self.from_page
+        if chosen is None or self.window.get_focus() is not chosen:
             spot = 'back' if self.page in INNER else 'open-' + left if left in INNER else 'dial' if self.page == 'status' else 'nav-' + self.page
             if spot in self.spots:
                 self.window.set_focus(self.spots[spot])
@@ -3593,7 +3612,7 @@ class Pages(State):
         page, say = self.page_box(), self.say
         code, line = label('', 'fc-code', False, hexpand=True), padded(Gtk.Box())
         self.support_refresh = self.spot('renew-code', Bare('refresh', say('Обновить код поддержки', 'Refresh the support code'), self.refresh_support, ink='mint', lit='mint'))
-        self.support_refresh.set_size_request(px(48), px(32))
+        self.support_refresh.add_css_class('high')
         line.set_margin_end(px(4))
         line.append(code)
         line.append(self.support_refresh)
@@ -3837,7 +3856,7 @@ class App(Pages):
         self.country.connect('notify::selected',self.route_changed);self.protocol.connect('notify::selected',self.route_changed)
         self.mesh_profile.connect('notify::selected',self.route_changed)
         # The round button is the single connection control. This object keeps the action and whether it is allowed.
-        self.toggle=Gtk.Button();self.toggle.connect('clicked',lambda *_:self.toggle_vpn())
+        self.toggle=Gtk.Button(visible=False);self.toggle.connect('clicked',lambda *_:self.toggle_vpn())
         self.chat_pane=None;self.chat_closed=False;self.chat_smoke=smoke
         try:
             from messenger_window import MessengerPane

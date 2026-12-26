@@ -13,6 +13,7 @@ from gi.repository import Gio, GLib
 from app import App, Adw, Gtk, Gdk
 from chat_notifications import Notifications, NAME, PATH
 from chat_ui_check import MemoryKeyring, carry, settled, click
+from layout_check import parts, settled_size, whole_text
 from mesh_ui_check import capture, pump, Driver, done
 from device_identity.friends import load_friends_identity
 from messenger.v2.local import LocalChat
@@ -182,6 +183,7 @@ def main(destination, scale):
     pane.activate(True, True)
     settled(pane)
     click(pane, pane.t('chat_create'))
+    size = settled_size(app.window)
     alice = pane.owner.invoke('profile')
     bob = LocalChat(destination / 'bob', os.urandom(32), create=True, platform='android', version=118)
     try:
@@ -267,17 +269,19 @@ def main(destination, scale):
         daemon.action(pane.notifications.items['service'])
         wait(lambda: pane.screen == 'service' and not pane.busy)
         wait(lambda: pane.owner.invoke('service_events')[0]['read'])
+        # A long notice is there as a whole, in a window that has kept its size.
+        body = [label for label in parts(pane.content, Gtk.Label) if label.get_text() == event['body']]
         try:
-            wait(lambda: app.window.get_height() > 500)
+            assert (app.window.get_width(), app.window.get_height()) == size and size[1] > 500
+            assert len(body) == 1 and whole_text(body[0])
         except AssertionError:
             capture(app, destination / 'failed-service-layout.png')
             (destination / 'failed-service-layout.json').write_text(json.dumps(dict(
-                window_width=app.window.get_width(), window_height=app.window.get_height(),
+                window_width=app.window.get_width(), window_height=app.window.get_height(), wanted=size,
                 default_size=list(app.window.get_default_size()),
-                fitted_height=app.fitted_height, fit_pending=bool(app.fit_source),
                 content_measure=list(app.window.get_content().measure(Gtk.Orientation.VERTICAL, app.window.get_width())),
                 pane_measure=list(pane.measure(Gtk.Orientation.VERTICAL, app.window.get_width())),
-                pane_mapped=pane.get_mapped(), page=app.page, screen=pane.screen), indent=2) + '\n')
+                pane_mapped=pane.get_mapped(), page=app.page, screen=pane.screen, bodies=len(body)), indent=2) + '\n')
             raise
         capture(app, destination / 'en-service-notices.png')
         app.ru = True

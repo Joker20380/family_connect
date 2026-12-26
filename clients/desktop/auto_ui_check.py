@@ -6,7 +6,7 @@ import threading
 
 from app import App, Adw, Gtk, Gdk, STATE_LABELS
 from layout_check import pump, settled_size
-from mesh_ui_check import capture, done, state as mesh_state
+from mesh_ui_check import capture, done, long_message, state as mesh_state
 
 
 def state(name='DISCONNECTED', selected='restricted'):
@@ -118,9 +118,11 @@ def main(output,scale):
                 cases.append(dict(language='ru' if ru else 'en',state=name,width=app.window.get_width(),height=app.window.get_height()))
             for selected,label in (('awg','AWG 3.1'),('tcp','TCP REALITY'),('restricted','MESH')):
                 inject(app,driver,state('CONNECTED',selected))
-                assert 'Auto → '+label in app.selectors.state.get_text()
-                assert (app.dashboard_map.region is None)==(selected=='restricted')
-                assert app.selectors.mesh_route.get_visible()==(selected=='restricted')
+                # «Авто» is what was chosen; beside it stands what works now.
+                assert app.transport_id()=='auto' and app.note.get_text().endswith(label)
+                assert app.facts['mode'].note.get_text()==label+(', выбран автоматически' if ru else ', chosen automatically')
+                assert (app.dashboard_map.server is None)==(app.globe.server is None)==(selected=='restricted')
+                assert (app.server_name==('Шлюз MESH' if ru else 'MESH gateway'))==(selected=='restricted')
                 assert ('RS16/32 · LEGACY64' in app.mesh_profile_details.get_text())==(selected=='restricted')
                 assert app.diagnostics.current['selected_transport']=='auto'
                 assert app.diagnostics.current['actual_transport']==selected
@@ -129,11 +131,11 @@ def main(output,scale):
             for page in ('settings','route'):
                 app.select_page(page);settled_size(app.window);pump(.15)
                 capture(app,output/f'{"ru" if ru else "en"}-{page}.png')
-        app.select_page('status');app.window.set_default_size(780,800)
+        size=(app.window.get_width(),app.window.get_height())
+        app.select_page('status')
         app.set_detail(('Длинная ошибка. Long error message. ')*12);pump(.3)
-        assert app.body.get_width()<=560 and app.scroll.get_vadjustment().get_value()==0
-        assert app.detail.get_height()>=app.detail.get_layout().get_pixel_size()[1]
-        capture(app,output/'wide-long-error.png')
+        long_message(app,size)
+        capture(app,output/'long-error.png')
         app.accept_auto_state(state());driver.enabled=False;app.configure_transports()
         assert not any(key=='auto' for key,_ in app.transports)
         print(json.dumps(dict(result='PASS',scale=scale,device_scale=device_scale,font_dpi=font_dpi,cases=cases,

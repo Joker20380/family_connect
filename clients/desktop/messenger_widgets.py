@@ -280,6 +280,8 @@ class Bubble(Gtk.Box):
         return self.words is not None and self.words.get_selection_bounds()[0]
 
     def pressed(self, gesture, count, x, y):
+        if self.words is not None:
+            self.words.start()      # A press lets the smileys of the message move again.
         self.selected = self.marked()
         part = self.pick(x, y, Gtk.PickFlags.DEFAULT)
         while part is not None and part is not self:

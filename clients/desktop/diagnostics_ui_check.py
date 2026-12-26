@@ -55,7 +55,7 @@ def main(destination, scale):
     driver.current['native']['native']['startup'] = reference['startup']
     app.accept_mesh_state(driver.current)
     app.present()
-    app.select_page('settings')
+    app.select_page('help')
     pump(.3)
     try:
         app.support_refresh.emit('clicked')
@@ -70,14 +70,14 @@ def main(destination, scale):
             app.ru = language == 'ru'
             app.paint()
             pump(.2)
-            assert app.detail_text == ('Support ID скопирован' if app.ru else 'Support ID copied')
+            assert app.support_copy.get_label() == ('Скопировано' if app.ru else 'Copied')
             app.support_refresh.grab_focus()
             adjustment = app.scroll.get_vadjustment()
             adjustment.set_value(adjustment.get_upper())
             pump(.2)
             assert app.support_refresh.has_focus()
             assert app.window.child_focus(Gtk.DirectionType.TAB_FORWARD)
-            capture(app, destination / (language + '-settings.png'))
+            capture(app, destination / (language + '-help.png'))
             app.diagnostic_button.emit('clicked')
             pump(.1)
             assert app.confirmation is not None
@@ -92,7 +92,7 @@ def main(destination, scale):
             assert app.key_pressed(None, Gdk.KEY_Escape, 0, 0)
             assert not (consent_path/SupportConsent.NAME).exists() and not sent
         app.support_online.emit('state-set', True)
-        app.confirmation.get_last_child().emit('clicked')
+        app.confirmation.accept_button.emit('clicked')
         wait_for(lambda: not app.support_consent_busy and app.support_upload.status()['state'] == 'STORED')
         app.paint_support_upload()
         assert app.support_online.get_active() and len(sent) == 1
@@ -100,7 +100,7 @@ def main(destination, scale):
         assert (consent_path/SupportConsent.NAME).stat().st_mode & 0o777 == 0o600
         assert SupportConsent(consent_path, 'a'*32).enabled()
         capture(app, destination/'en-online-enabled.png')
-        app.window.set_default_size(390, 600)
+        app.scroll.get_vadjustment().set_value(0)
         pump(.3)
         app.support_online.grab_focus()
         pump(.2)
@@ -118,7 +118,7 @@ def main(destination, scale):
         assert not app.support_online.get_active() and not (consent_path/SupportConsent.NAME).exists()
         assert len(sent) == 1 and app.support_upload.status()['state'] == 'OFF'
         app.diagnostic_button.emit('clicked')
-        app.confirmation.get_last_child().emit('clicked')
+        app.confirmation.accept_button.emit('clicked')
         pump(.3)
         assert app.file_chooser.get_action() == Gtk.FileChooserAction.SAVE
         target = destination / 'diagnostics.json'

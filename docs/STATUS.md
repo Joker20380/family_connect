@@ -1,6 +1,22 @@
 # Текущее состояние / Current state
 
-**26 December 06:55 UTC — WINDOWS-LOOK-20261226: the approved look in the application for Windows, in a small window of one size; SOURCE only.**
+**26 December 10:20 UTC — LINUX-LOOK-20261226: the approved look in the application for Linux, in a small window of one size; SOURCE only.**
+Third of five steps, after Android and Windows; iPhone and Mac follow as changes of their own. The window is 380 × 660 at the
+usual text size, grows as a whole with the text size of the system, cannot be stretched and has no title bar. It has the four
+sections of Android, the simple mode, the wheel with the load on its ring, the flat map, the globe on «Маршрут», the settings
+by sections, and all chats in the new look; every window of the program now opens inside it. New for Linux: the simple mode,
+another server or protocol without disconnecting first, the language of the system, the approximate place of the computer
+through GeoClue after a press and only in the memory of the window. The letters and the maps lie inside `app.py`, because the
+update archive holds exactly six files. The system part, protocols, «Авто», keys, activation, updates, the chat service, saved
+choices and the version (0.2.11) are not touched. «Россия» stays in the list until the owner decides. The support code is on
+the page «Помощь» now; the greeting of the bot and the quick answer of the console name both the new and the earlier place and
+change with the next update of the server. Checked without a network on a virtual display: 416 combinations of language, mode,
+state, message, page and text size; 26 tests with a real pointer and keyboard; the earlier checks of the window and the chats;
+35 deliberately broken copies are all found; the window opens from the DEB, the update archive and the control preview.
+**Not checked: a real computer, Wayland, Orca aloud, touch, a real permission for the place, a real Wi-Fi signal and battery,
+GTK 4.8, an update of a published version.** [Record](releases/2026-12-26-linux-look.ru.md).
+
+**26 December 06:55 UTC — WINDOWS-LOOK-20261226: the approved look in the application for Windows, in a small window of one size; SOURCE only, in `main` since 07:40 UTC (PR 125).**
 Second of five steps, after Android; Linux, iPhone and Mac follow as changes of their own. The window is 380 × 660, cannot
 be stretched and has no title bar: it is carried by its header, where «Свернуть» and «Закрыть» stand. It has the four
 sections of Android: the main screen with the wheel, the load on its ring, the readings, server, protocol and the flat map;

@@ -87,7 +87,7 @@ class FriendsWindow:
         def words(text, css, **options):
             return Gtk.Label(label=text, wrap=True, css_classes=css.split(), **options)
         add(words(self.t('Покажите код другу: откроется страница, где можно скачать приложение.', 'Show this code to a friend: it opens the page where they can download the app.'), 'fc-text', xalign=0), 14, 16)
-        self.matrix, self.url, self.copied = None, '', False
+        self.matrix, self.url = None, ''
         self.picture = add(Gtk.DrawingArea(halign=Gtk.Align.CENTER, visible=False, accessible_role=Gtk.AccessibleRole.IMG), 0, 16)
         self.picture.set_content_width(px(232))
         self.picture.set_content_height(px(232))

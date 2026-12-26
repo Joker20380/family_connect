@@ -88,7 +88,7 @@ def main(root):
         def window():
             result=App(smoke=True);driver=Driver()
             result.complete('initialized',done((driver,driver.profiles(),False)),result.revision,None)
-            result.support_upload=proxy();result.ru=True;result.present();result.select_page('settings')
+            result.support_upload=proxy();result.ru=True;result.present();result.select_page('help')
             result.support_upload.tick()
             wait(lambda:result.support_upload.status()['available'])
             result.paint_support_upload()
@@ -97,7 +97,7 @@ def main(root):
         assert not app.support_online.get_active() and not reports()
         app.support_online.emit('state-set',True)
         assert app.confirmation is not None and not reports()
-        app.confirmation.get_last_child().emit('clicked')
+        app.confirmation.accept_button.emit('clicked')
         wait(lambda:not app.support_consent_busy and app.support_upload.status()['enabled'])
         wait(lambda:len(reports())==1)
         first_report=reports()[0]

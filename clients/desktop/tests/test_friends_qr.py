@@ -13,12 +13,10 @@ def test_invalid_link_rejected(link):
     with pytest.raises(ValueError):invitation_matrix(link)
 
 
-def test_phone_decoder_recovers_exact_referral():
+def decoded(pixels, width, height):
+    """What an independent reader finds in a picture of grey points, one byte each."""
     if not ctypes.util.find_library('qrencode') or not ctypes.util.find_library('zbar'):
         pytest.skip('system QR encoder/independent decoder unavailable')
-    url='https://185.251.89.19:8443/invite/#'+'0123456789abcdef'*4
-    matrix=invitation_matrix(url);n=len(matrix);scale=5;size=(n+8)*scale
-    pixels=bytes(0 if 4<=y//scale<n+4 and 4<=x//scale<n+4 and matrix[y//scale-4][x//scale-4] else 255 for y in range(size) for x in range(size))
     z=c.CDLL(ctypes.util.find_library('zbar'))
     signatures={
         'zbar_image_scanner_create':([],c.c_void_p),
@@ -37,9 +35,18 @@ def test_phone_decoder_recovers_exact_referral():
     buffer=c.create_string_buffer(pixels)
     try:
         z.zbar_image_set_format(image,int.from_bytes(b'Y800','little'))
-        z.zbar_image_set_size(image,size,size)
+        z.zbar_image_set_size(image,width,height)
         z.zbar_image_set_data(image,buffer,len(pixels),None)
         assert z.zbar_scan_image(scanner,image)==1
-        assert z.zbar_symbol_get_data(z.zbar_image_first_symbol(image)).decode()==url
+        return z.zbar_symbol_get_data(z.zbar_image_first_symbol(image)).decode()
     finally:
         z.zbar_image_destroy(image);z.zbar_image_scanner_destroy(scanner)
+
+
+def test_phone_decoder_recovers_exact_referral():
+    url='https://185.251.89.19:8443/invite/#'+'0123456789abcdef'*4
+    if not ctypes.util.find_library('qrencode'):
+        pytest.skip('system QR encoder/independent decoder unavailable')
+    matrix=invitation_matrix(url);n=len(matrix);scale=5;size=(n+8)*scale
+    pixels=bytes(0 if 4<=y//scale<n+4 and 4<=x//scale<n+4 and matrix[y//scale-4][x//scale-4] else 255 for y in range(size) for x in range(size))
+    assert decoded(pixels,size,size)==url

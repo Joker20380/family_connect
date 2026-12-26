@@ -71,6 +71,14 @@ def capture(app, path):
         renderer.unrealize()
 
 
+def long_message(app, size):
+    """A long message neither stretches the window nor moves the page; all of it can be read."""
+    assert (app.window.get_width(),app.window.get_height())==size, (app.window.get_width(),app.window.get_height(),size)
+    assert app.body.get_width()<=size[0] and app.scroll.get_vadjustment().get_value()==0, (app.body.get_width(),app.scroll.get_vadjustment().get_value())
+    assert app.detail.get_mapped() and app.detail.get_height()>=app.detail.get_layout().get_pixel_size()[1] and not app.detail.get_layout().is_ellipsized()
+    assert app.gauge.get_mapped() and all(button.get_mapped() for button in app.nav.values())
+
+
 def main(output, scale):
     from gi.repository import PangoCairo
     Adw.init()
@@ -91,7 +99,7 @@ def main(output, scale):
     cases=[]
     try:
         assert app.transport_id()=='mesh' and app.selected()=='fcmesh0'
-        assert app.dashboard_map.region is None
+        assert app.dashboard_map.server is None and app.globe.server is None
         app.friends_registered=False;app.mesh_identity_available=True;app.paint();pump()
         assert app.toggle.get_sensitive()
         app.gauge.grab_focus();pump();assert app.gauge.has_focus()
@@ -149,11 +157,11 @@ def main(output, scale):
                 app.select_page(page);pump(.15)
                 capture(app,output/f'{language}-{page}.png')
             assert 'RS16/32 · LEGACY64' in app.mesh_profile_details.get_text()
-        app.select_page('status');app.window.set_default_size(780,800)
+        size=(app.window.get_width(),app.window.get_height())
+        app.select_page('status')
         app.set_detail(('Длинное сообщение об ошибке. Long error message. ')*12);pump(.3)
-        assert app.body.get_width()<=560 and app.scroll.get_vadjustment().get_value()==0, (app.body.get_width(),app.scroll.get_vadjustment().get_value())
-        assert app.detail.get_height()>=app.detail.get_layout().get_pixel_size()[1]
-        capture(app,output/'wide-long-error.png')
+        long_message(app,size)
+        capture(app,output/'long-error.png')
         print(json.dumps(dict(result='PASS',scale=scale,device_scale=device_scale,font_dpi=font_dpi,
             scope='GTK synthetic service; fractional cases are font-DPI, not compositor fractional scaling',cases=cases)))
     finally:

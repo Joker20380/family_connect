@@ -74,7 +74,7 @@ class MessengerPane(ChatPane):
         self.status_busy = False
         self.sidebar_snapshot = None
         self.loaded_contacts = 50
-        self.displayed_address = None
+        self.displayed_address = self.compose = None
         self.rows, self.dialog_rows = [], []
         self.depth, self.older = 0, None
         self.revision_seen = None
@@ -571,6 +571,8 @@ class MessengerPane(ChatPane):
 
     def build_composer(self, address):
         """The writing row: smileys, the text, the key that sends it, the microphone."""
+        writes = self.compose is not None and self.compose.is_focus()
+        cursor = self.compose.get_buffer().get_property('cursor-position') if writes else 0
         if self.voice.get_parent() is not None:
             self.voice.get_parent().remove(self.voice)
         while self.composer_box.get_first_child() is not None:
@@ -611,6 +613,10 @@ class MessengerPane(ChatPane):
         self.composer_box.append(row)
         self.voice.render()
         changed(self.compose.get_text())
+        if writes:      # In letters of another size or in another language: whoever writes goes on writing.
+            buffer = self.compose.get_buffer()
+            buffer.place_cursor(buffer.get_iter_at_offset(cursor))
+            self.compose.grab_focus()
 
     def writing_changed(self):
         """While something is recorded, the recording takes the whole row."""
