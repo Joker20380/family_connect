@@ -66,7 +66,8 @@ def checks(device, output):
 
 def pages(device, prefix, names, folder):
     """The real pages over fixtures, as pictures in the size of this device."""
-    _, documents, result = launch(device, 'preview.json', 240, '--preview', names)
+    # A fresh iPad of a busy machine has needed almost four minutes for its first page.
+    _, documents, result = launch(device, 'preview.json', 600, '--preview', names)
     drawn = result.get('pictures', {})
     if result.get('passed') is not True or not drawn or names != 'all' and set(drawn) != set(names.split(',')):
         raise RuntimeError('The pages were not drawn: '+json.dumps(result, ensure_ascii=False))

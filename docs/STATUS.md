@@ -1,11 +1,27 @@
 # Текущее состояние / Current state
 
+**26 December 12:45 UTC — IPHONE-LOOK-20261226: the approved look in the application for iPhone; SOURCE only.**
+Fourth of five steps, after Android, Windows and Linux; the Mac follows as a change of its own. The design is the one of Android,
+as the employee asked: the four sections, the simple mode with one large button, the wheel with the load of the server on its
+ring, the flat map, the globe on «Маршрут», the settings by sections, Russian and English, text up to 200 %, a phone that lies on
+its side, the small iPhone SE and an iPad, where the application stands in the width of a large phone. The ground of the flat map
+is dark, as in the earlier applications: the employee asked for it on 26 December for the programs that were still in work, so
+Android and Windows keep theirs. New for the iPhone: the simple mode, the QR code of an invitation, another protocol without
+disconnecting first, the approximate place of the phone after a press and only in the memory, the reason of the last failure and
+the steps of a connection in words. The packet tunnel, protocols, keys, activation, the Keychain, saved choices, identifiers and
+the version (0.2.0, build 4) are not touched. What the system or the application does not know is a dash or is left out: the
+signal, the server of an activation file, the date until which the access lasts. The support is told a device number, as before.
+Checked in CI without a network: both applications built with the real library, seventeen groups of isolated checks in the
+simulator, 83 pictures of the real pages on three devices, compared with the mock-up. **Not checked: a real iPhone or iPad, the
+real VPN, the load over the real address, the question of the system about the place, VoiceOver aloud, smoothness and battery.**
+[Record](releases/2026-12-26-iphone-look.ru.md).
+
 **26 December 11:00 UTC — LINUX-TACT-OWNER-20261226: VPN on the owner's laptop could not be started; the cause is REPAIRED, connection not yet tested.**
 A state folder of the application had been a symbolic link since 4 December and the program refuses links there. It is a real
 folder again, «Подключить» is active. The new MESH gateway on NL2 passed its first scheduled renewal at 10:55 UTC.
 [Cause and repair](releases/2026-12-26-linux-tact-owner-install.md).
 
-**26 December 10:20 UTC — LINUX-LOOK-20261226: the approved look in the application for Linux, in a small window of one size; SOURCE only.**
+**26 December 10:20 UTC — LINUX-LOOK-20261226: the approved look in the application for Linux, in a small window of one size; SOURCE only, in `main` since 10:52 UTC (PR 126).**
 Third of five steps, after Android and Windows; iPhone and Mac follow as changes of their own. The window is 380 × 660 at the
 usual text size, grows as a whole with the text size of the system, cannot be stretched and has no title bar. It has the four
 sections of Android, the simple mode, the wheel with the load on its ring, the flat map, the globe on «Маршрут», the settings

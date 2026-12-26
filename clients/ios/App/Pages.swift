@@ -593,7 +593,9 @@ enum Code {
         ink.inputImage = code.outputImage
         ink.color0 = CIColor(red: Look.background.red, green: Look.background.green, blue: Look.background.blue)
         ink.color1 = CIColor(red: Look.text.red, green: Look.text.green, blue: Look.text.blue)
-        return ink.outputImage.flatMap { CIContext().createCGImage($0, from: $0.extent) }
+        // Sixteen dots for a square of the code: its edges stay sharp whatever smooths the picture on its way to the screen.
+        guard let large = ink.outputImage?.samplingNearest().transformed(by: CGAffineTransform(scaleX: 16, y: 16)) else { return nil }
+        return CIContext().createCGImage(large, from: large.extent)
     }
 }
 
