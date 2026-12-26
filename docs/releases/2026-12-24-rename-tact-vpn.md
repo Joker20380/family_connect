@@ -28,6 +28,8 @@ word of the employee; the rest is SOURCE only: nothing is built or installed.
   of the application, instead of `#FFAF43`. The drawing, the mint colour and the background are the same. Changed at once
   on Android, in the icons for Windows, Linux and Mac, in the headers of both computer applications, on the website, in the
   panel and on the invitation page; a comparison of the icons before and after shows a difference inside that beat only.
+- Another drawing, in the evening of 26 December, by the word of the employee: a hexagon that lies on its side, its upper side is
+  a yellow letter T. It replaces the mark described above everywhere ([record](2026-12-26-logo-hexagon.ru.md)).
 
 ## Kept on purpose
 

@@ -194,6 +194,9 @@ jobs:
             target: google_apis
             script: bash -o pipefail -c 'python3 -u pilot/android-app-vpn/run.py --serial emulator-5554 --out "$RUNNER_TEMP/app-vpn-api31" 2>&1 | tee "$RUNNER_TEMP/app-vpn-api31-harness.log"'
     steps:
+      - name: Keep the ports of the test servers free
+        # They lie in the range that Linux gives to outgoing connections, and such a connection stops the test.
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=51820-51821,51900-51906
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:

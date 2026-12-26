@@ -688,6 +688,14 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/values/exit_theme.xml': 'dc08176d9981a4ca2f32f44ab82838a1dfe5e945812fc8db6afed01d6911f45a',
         'clients/android/app/src/main/res/values/strings.xml': '8aaf026e604756ce649036b284bdf97112b06709234e40f53cabda2eedfaa801',
     }
+    # The new mark: a hexagon of six sides, the upper one is a yellow letter T, on the ground of its drawing.
+    reviewed_hexagon_resources_20261226 = {
+        'clients/android/app/src/main/res/drawable/ic_brand.xml': '80b856dee1db989a170540204f9edd5ecc88b4bc47e88910ee55ab29d20c44c3',
+        'clients/android/app/src/main/res/drawable/ic_launcher_foreground.xml': '7f64b4d007e67ff1c5fee710acfc878030e426211fe25468ec261e34fff39eb6',
+        'clients/android/app/src/main/res/drawable/ic_launcher_monochrome.xml': '905dd9a5c6ec9e8ad099ba18e3dcc9081c35c8ae973e44282af11975c0eaf591',
+        'clients/android/app/src/main/res/drawable/ic_shield.xml': 'f486ea51fcefab79246da06c52c9e395d06c535aedb2165d8f5396f3c8661e6b',
+        'clients/android/app/src/main/res/values/colors.xml': 'a38593f288c675249a7c21851fb0ca7ea24c8eeb219df263baa84e29e595372c',
+    }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,
                           **reviewed_support_resources_beta124, **reviewed_mesh_second_server_resources_20261224,
@@ -697,7 +705,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                           **reviewed_home_resources_20261225,
                           **reviewed_settings_resources_20261225,
                           **reviewed_logo_resources_20261225,
-                          **reviewed_look_resources_20261226}
+                          **reviewed_look_resources_20261226,
+                          **reviewed_hexagon_resources_20261226}
     changes = {'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ChatAudio.java'}
