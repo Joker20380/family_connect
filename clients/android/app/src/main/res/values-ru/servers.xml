@@ -2,4 +2,6 @@
 <resources>
     <!-- Said once to a person whose earlier version had the server Russia saved. -->
     <string name="gateway_russia_moved">Сервер «Россия» закрыт. Вместо него выбран %1$s.</string>
+    <!-- Said once when the server chosen before has been taken out of the signed list. -->
+    <string name="gateway_moved">Выбранный раньше сервер больше не предлагается. Вместо него выбран %1$s.</string>
 </resources>

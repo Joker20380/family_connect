@@ -39,4 +39,19 @@ public class ServerListTest {
         for(String target:ServerList.BUILT_IN.idents())assertTrue(ServerList.ident(target));
         for(String wrong:new String[]{"ru","nl",null,"","nl-amsterdam-0","NL-amsterdam-1","nl-amsterdam-1 ","../nl-amsterdam-1"})assertFalse(String.valueOf(wrong),ServerList.ident(wrong));
     }
+
+    /** The three-server list of the shared vectors: the two built-in servers and Frankfurt. */
+    static ServerList threeServers()throws Exception{
+        try(var input=ServerListTest.class.getResourceAsStream("/server-list-v1.json")){
+            var fixture=ControlJson.parse(input.readAllBytes()).getAsJsonObject();
+            byte[] anchor=java.util.Base64.getDecoder().decode(fixture.get("anchor").getAsString());
+            return ServerList.verify(fixture.getAsJsonArray("lists").get(0).getAsJsonObject().getAsJsonObject("envelope").toString().getBytes(java.nio.charset.StandardCharsets.UTF_8),anchor,0,null);
+        }
+    }
+    @Test public void theListOfferedIsTheBuiltInOneUntilAnotherIsOffered()throws Exception{
+        assertSame(ServerList.BUILT_IN,ServerList.current());
+        try{ServerList.offer(threeServers());assertArrayEquals(new String[]{"nl-amsterdam-1","nl-amsterdam-2","de-frankfurt-1"},ServerList.current().idents());}
+        finally{ServerList.offer(null);}
+        assertSame(ServerList.BUILT_IN,ServerList.current());
+    }
 }

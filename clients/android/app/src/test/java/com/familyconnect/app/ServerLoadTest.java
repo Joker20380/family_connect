@@ -35,6 +35,20 @@ public class ServerLoadTest {
         assertFalse(ServerLoad.busier(sample(1000,20,95.0),sample(1000,10,null),1010));
         assertFalse("nothing was shown yet",ServerLoad.busier("nl-amsterdam-1","nl-amsterdam-2",1010));
     }
+    @Test public void aServerOfTheListHasItsOwnLoadByItsCountry(){
+        com.google.gson.JsonObject root=com.google.gson.JsonParser.parseString(nodes()).getAsJsonObject();
+        com.google.gson.JsonObject frankfurt=root.getAsJsonObject("nodes").getAsJsonObject("nl-amsterdam-1").deepCopy();
+        frankfurt.addProperty("gateway_id","de-frankfurt-1");frankfurt.addProperty("country","de");frankfurt.addProperty("cpu_percent",60);
+        root.getAsJsonObject("nodes").add("de-frankfurt-1",frankfurt);
+        com.google.gson.JsonObject berlin=frankfurt.deepCopy();berlin.addProperty("gateway_id","de-berlin-1");berlin.addProperty("country","nl");
+        root.getAsJsonObject("nodes").add("de-berlin-1",berlin);
+        root.getAsJsonObject("nodes").add("DE-berlin-2",frankfurt.deepCopy());
+        java.util.Map<String,ServerLoad> result=ServerLoad.parseAll(root.toString(),1010);
+        ServerLoad load=result.get("de-frankfurt-1");assertEquals(60,load.percent,0);assertEquals("de-frankfurt-1",load.country);
+        assertFalse("the country must be the one of the identifier",result.containsKey("de-berlin-1"));
+        assertFalse("not the form of an identifier",result.containsKey("DE-berlin-2"));
+        assertTrue(result.containsKey("nl-amsterdam-1")&&result.containsKey("nl-amsterdam-2"));
+    }
     @Test public void countryAggregateNeverSubstitutesForMissingNode(){
         assertFalse(ServerLoad.parseAll(JSON,1010).containsKey("nl-amsterdam-1"));
         assertFalse(ServerLoad.parseAll(JSON,1010).containsKey("nl-amsterdam-2"));

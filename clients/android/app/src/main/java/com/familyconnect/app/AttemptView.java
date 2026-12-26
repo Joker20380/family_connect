@@ -67,7 +67,7 @@ final class AttemptView {
     /** The first lines about an attempt: the server, the method and, when it has not worked, the reason with its code. */
     private static void summary(Sheet sheet,LinearLayout lines,Activity activity,JsonObject attempt,String gateway,ConnectionAttempts.Code code){
         String mode=attempt.get("mode").getAsString();
-        if(!"UNKNOWN".equals(gateway))sheet.line(lines,R.string.pick_server,activity.getString(GatewayPicker.label(gateway)));
+        if(!"UNKNOWN".equals(gateway))sheet.line(lines,R.string.pick_server,GatewayPicker.name(activity,gateway));
         sheet.line(lines,R.string.pick_method,"auto".equals(mode)?activity.getString(R.string.method_auto):TransportPresentation.label(mode));
         if(code!=ConnectionAttempts.Code.NONE){sheet.line(lines,R.string.fail_reason,activity.getString(message(code)));sheet.line(lines,R.string.fail_code,code.name());}
     }
@@ -108,7 +108,7 @@ final class AttemptView {
             JsonObject event=events.get(index).getAsJsonObject();String name=event.get("stage").getAsString();ConnectionAttempts.Result result=ConnectionAttempts.Result.valueOf(event.get("result").getAsString());
             // The beginning of a stage says nothing any more once its end is known.
             if(result==ConnectionAttempts.Result.STARTED&&follows(events,index,name))continue;
-            if(!server.equals(event.get("gateway").getAsString())){server=event.get("gateway").getAsString();if(!"UNKNOWN".equals(server))sheet.line(rows,R.string.pick_server,activity.getString(GatewayPicker.label(server)));}
+            if(!server.equals(event.get("gateway").getAsString())){server=event.get("gateway").getAsString();if(!"UNKNOWN".equals(server))sheet.line(rows,R.string.pick_server,GatewayPicker.name(activity,server));}
             long took=event.get("duration_ms").getAsLong();ConnectionAttempts.Code code=ConnectionAttempts.Code.valueOf(event.get("code").getAsString());
             StringBuilder more=new StringBuilder(android.text.format.DateFormat.getTimeFormat(activity).format(new java.util.Date(event.get("at_ms").getAsLong())));
             String transport=event.get("transport").getAsString();if(!"none".equals(transport))more.append(", ").append("auto".equals(transport)?activity.getString(R.string.method_auto):TransportPresentation.label(transport));

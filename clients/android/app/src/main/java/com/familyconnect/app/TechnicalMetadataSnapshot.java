@@ -43,7 +43,7 @@ final class TechnicalMetadataSnapshot {
     static String gateway(String raw){
         if("ru".equals(raw)||"gateway-ru".equals(raw))return "gateway-ru";
         if("nl".equals(raw)||"nl-amsterdam-1".equals(raw))return "nl-amsterdam-1";
-        if("nl-amsterdam-2".equals(raw))return raw;
+        if("nl-amsterdam-2".equals(raw)||ServerList.ident(raw))return raw;
         return "UNKNOWN";
     }
     static JsonObject session(String preference,String attempt,String active,String gateway,String state){

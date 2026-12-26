@@ -27,6 +27,11 @@ final class ServerList {
     static final ServerList BUILT_IN=new ServerList(0,"",List.of(
         new Server("nl-amsterdam-1","Амстердам 1","Amsterdam 1",52.37,4.9),new Server("nl-amsterdam-2","Амстердам 2","Amsterdam 2",52.37,4.9)));
 
+    private static volatile ServerList current=BUILT_IN;
+    /** The list the application offers now: the last one verified, or the built-in one. */
+    static ServerList current(){return current;}
+    static void offer(ServerList list){current=list==null?BUILT_IN:list;}
+
     final long sequence;
     final String digest;
     final List<Server> servers;
