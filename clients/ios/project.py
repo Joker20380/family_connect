@@ -17,7 +17,7 @@ MAC_ARCHITECTURES = ('arm64', 'x86_64')
 SHARED = ('PacketBridge.swift', 'SecureStore.swift', 'ProviderLifecycle.swift')
 APPLICATION = ('AppModel.swift', 'Control.swift', 'Texts.swift', 'Look.swift', 'Parts.swift', 'Wheel.swift', 'Earth.swift', 'Globe.swift',
                'Signals.swift', 'Shell.swift', 'Home.swift', 'Pages.swift', 'Sheets.swift', 'Scenes.swift',
-               'SelfTests.swift', 'DevelopmentTests.swift', 'ProductTests.swift')
+               'SelfTests.swift', 'DevelopmentTests.swift', 'ProductTests.swift', 'LookTests.swift')
 # What the look needs besides the code, in clients/assets: the letters and the maps, the same files as in the other applications.
 LETTERS = ('Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Light.ttf', 'FCMatrix-Regular.ttf', 'FCMatrixSolid-Regular.ttf')
 MAPS = ('coast.bin', 'land-dots.bin')

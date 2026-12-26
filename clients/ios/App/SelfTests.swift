@@ -211,6 +211,8 @@ enum SelfTests {
 
     static func run() -> [String: Any] {
         var completed: [String] = []
+        // The checks compare Russian sentences, whatever language the machine speaks.
+        Words.russian = true
         do {
             try nativeBoundary(); completed.append("Swift-C-Go-copy-family-queue-cancel-recreate")
             try packetFlowBoundary(); completed.append("async-flow-real-gvisor-wholedevice-DNS")
@@ -224,6 +226,11 @@ enum SelfTests {
             try ProductTests.request(); completed.append("mode-only-preferences-session-request")
             try ProductTests.native(); completed.append("control-and-product-start-Swift-C-Go-offline")
             try ProductTests.model(); completed.append("activation-VPN-preferences-status-model")
+            try LookTests.words(); completed.append("words-in-two-languages")
+            try LookTests.wheel(); completed.append("three-rounds-and-the-sections-of-the-wheel")
+            try LookTests.sizes(); completed.append("pages-in-windows-of-many-sizes")
+            try LookTests.maps(); completed.append("globe-and-flat-map")
+            try LookTests.load(); completed.append("load-of-the-server")
             try require(fc_ios_handles() == 0, "handle-release")
             return ["passed": true, "checks": completed, "handles": fc_ios_handles(), "scope": "isolated-not-system-TUN-or-Telemost"]
         } catch {

@@ -110,7 +110,11 @@ struct ServerLoad: Equatable {
     private func forget() { down = nil; up = 0; history = [] }
     func pretend(down: Double, up: Double) {
         self.down = down; self.up = up
-        history = (0..<Flow.past).map { (down + up) * (0.16 + 0.84 * abs(sin(Double($0) * 0.47) * 0.62 + 0.38 * sin(Double($0) * 1.7))) }
+        let all = down + up
+        history = (0..<Flow.past).map { second in
+            let at = Double(second), wave: Double = 0.62 * sin(at * 0.47) + 0.38 * sin(at * 1.7)
+            return all * (0.16 + 0.84 * abs(wave))
+        }
     }
 }
 

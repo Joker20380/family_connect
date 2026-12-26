@@ -56,6 +56,52 @@ def typecheck():
     return fine
 
 
+CHECKS = r'''
+import Foundation
+@main struct Checks {
+    static func main() {
+        DispatchQueue.global().async {
+            Words.russian = true
+            let all: [(String, () throws -> Void)] = [("model", ProductTests.model), ("words", LookTests.words), ("wheel", LookTests.wheel), ("sizes", LookTests.sizes), ("maps", LookTests.maps), ("load", LookTests.load)]
+            for (name, test) in all { do { try test(); print("check", name, "ok") } catch { print("check", name, "FAILED", error) } }
+            exit(0)
+        }
+        dispatchMain()
+    }
+}
+'''
+ADDRESS = r'''
+import Foundation
+let done = DispatchSemaphore(value: 0)
+for address in ["https://1.1.1.1/", "https://1.1.1.1:443/dns-query"] {
+    URLSession(configuration: .ephemeral).dataTask(with: URL(string: address)!) { _, answer, error in
+        print("address", address, (answer as? HTTPURLResponse)?.statusCode ?? 0, error.map { ($0 as NSError).code } ?? 0); done.signal()
+    }.resume()
+    _ = done.wait(timeout: .now() + 20)
+}
+'''
+
+
+def checks(work):
+    """The checks that need no Go library, as a program for this Mac."""
+    folder = work / 'checks'
+    folder.mkdir()
+    (folder / 'Checks.swift').write_text(CHECKS)
+    for name in ('coast.bin', 'land-dots.bin'):
+        shutil.copy2(ROOT / 'clients/assets/maps' / name, folder / name)
+    shared, application, _ = swift_sources(IOS, 'macos')
+    print(run('xcrun', '--sdk', 'macosx', 'clang', '-target', 'arm64-apple-macos13.0', '-c', work / 'stub.c', '-o', folder / 'stub.o').stdout)
+    start = time.time()
+    done = run('xcrun', '--sdk', 'macosx', 'swiftc', '-swift-version', '5', '-parse-as-library', '-target', 'arm64-apple-macos13.0', '-module-name', 'FamilyConnect',
+               '-import-objc-header', IOS / 'Shared/Bridge.h', '-o', folder / 'checks', *shared, *application[1:], folder / 'Checks.swift', folder / 'stub.o')
+    show(f'checks built {done.returncode} in {time.time()-start:.0f} s', done.stdout[-6000:])
+    if done.returncode == 0:
+        try:
+            show('checks', run(folder / 'checks', timeout=120).stdout)
+        except subprocess.TimeoutExpired as error:
+            show('checks did not end', str(error.stdout))
+
+
 def simulator(app, kind, names, folder):
     runtime = 'com.apple.CoreSimulator.SimRuntime.iOS-18-5'
     device = run('xcrun', 'simctl', 'create', 'FC-look', 'com.apple.CoreSimulator.SimDeviceType.'+kind, runtime).stdout.strip()
@@ -68,6 +114,12 @@ def simulator(app, kind, names, folder):
         deadline = time.monotonic()+240
         while not (documents / 'preview.json').exists() and time.monotonic() < deadline:
             time.sleep(1)
+        if kind == 'iPhone-16':
+            # Whether the system lets an application read an https address that is a number: a public one, not a server of the product.
+            probe = Path(tempfile.mkdtemp())
+            (probe / 'main.swift').write_text(ADDRESS)
+            print(run('xcrun', '--sdk', 'iphonesimulator', 'swiftc', '-target', 'arm64-apple-ios17.0-simulator', probe / 'main.swift', '-o', probe / 'probe').stdout[-2000:])
+            print(run('xcrun', 'simctl', 'spawn', device, probe / 'probe').stdout[-2000:], flush=True)
         print('receipt', (documents / 'preview.json').read_text() if (documents / 'preview.json').exists() else 'NONE', f'{time.time()-start:.0f} s', flush=True)
         if not (documents / 'preview.json').exists():
             print(run('xcrun', 'simctl', 'spawn', device, 'log', 'show', '--last', '4m', '--predicate', 'process == "FamilyConnect"', '--style', 'compact').stdout[-9000:], flush=True)
@@ -91,6 +143,9 @@ def main(what):
         (work / 'stub.c').write_text(STUB)
         (work / 'native').mkdir(); (work / 'notices').mkdir(); (work / 'project').mkdir()
         (work / 'notices/README').write_text('empty\n')
+        checks(work)
+        if what == 'checks':
+            return
         sdk = run('xcrun', '--sdk', 'iphonesimulator', '--show-sdk-path').stdout.strip()
         print(run('xcrun', 'clang', '-target', 'arm64-apple-ios16.0-simulator', '-isysroot', sdk, '-c', work / 'stub.c', '-o', work / 'stub.o').stdout)
         print(run('xcrun', 'libtool', '-static', '-o', work / 'native/libFamilyMesh.a', work / 'stub.o').stdout)
