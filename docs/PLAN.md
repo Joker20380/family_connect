@@ -9,6 +9,10 @@ environment; complete `Client builds`: CI of the pull request. Nothing to switch
 with the gateway and the builds of the steps of MESH-MTS-FIRST. Open until a real phone: `seed_room.requests` in its
 diagnostics before and after, one means that the first request was answered. Rollback: the previous binary or one revert.
 [Record](releases/2026-12-26-mesh-telemost-first-answer.ru.md).
+**LINUX-TACT-OWNER-20261226 — owner-selected; Tact VPN 0.2.12~l03.2.15 on the owner's laptop; INSTALLED, VPN NOT TESTED.**
+Next, at a time agreed with the owner because it moves the laptop's whole traffic: AWG and TCP connect, traffic and
+Disconnect, Amsterdam 1 and 2, one message each way. Public Linux stays 0.2.11.
+[Record](releases/2026-12-26-linux-tact-owner-install.md).
 
 **MESH-MTS-COMPUTERS-20261226 — employee-requested; МТС Линк first and Telemost in reserve on iPhone, Mac, Windows and Linux; SOURCE only.**
 Dependency met: MESH-MTS-FIRST-20261226 in `main`. Gate: Go tests of the core and the worker, the tests of the Linux and
