@@ -8,6 +8,10 @@ and of the main screen on Android 8.1, 14 and 15 (MET), CI of the pull request, 
 release: that of the looks, real devices. Rollback: Windows and Android are separate commits.
 [Report](releases/2026-12-26-map-windows-android.ru.md).
 
+**RETIRED-ADDRESS-20261226 — the retired Amsterdam address is out of Android and Windows; SOURCE only.** Gate: CI of the pull request. Gate of a release: the spare way
+on a phone with the server in Russia closed: NOT MET. Next: the Android version after 132 and the Windows version after 0.2.18 carry it.
+Rollback is one revert. [Record](releases/2026-12-26-retired-address.md).
+
 **LINUX-TACT-OWNER-20261226 — owner-selected; the application on the owner's laptop, `0.2.12~l03.2.17` INSTALLED.**
 Gate: AWG connects and disconnects: MET with l03.2.16. TCP on both servers, MESH, a message each way: NOT MET. Next: merge PR 137, build and
 install l03.2.18, repeat MESH with Tailscale stopped and away from a certificate renewal. Follow-up: the spare login address in the

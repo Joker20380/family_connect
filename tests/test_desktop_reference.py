@@ -52,11 +52,12 @@ def test_readiness_semantic_port_uses_exact_accepted_sources():
 
 
 def test_supported_shared_sources_match_accepted_inventory(tmp_path):
-    from scripts.stage_linux_native import inventory_digest, reference, stage, verify as verify_native
+    from scripts.stage_linux_native import inventory_digest, load_helper, reference, stage, verify as verify_native
     accepted = tmp_path / 'accepted-native'
     stage(accepted)
     assert inventory_digest(verify_native(accepted)) == reference()['native_source_digest']
-    assert verify(accepted)['result'] == 'PASS'
+    # The pinned sources carry their own verifier, the one the build uses.
+    assert load_helper(accepted, 'verify_desktop_reference').verify(accepted)['result'] == 'PASS'
 
 
 def test_restricted_chat_contract_has_exact_services_and_bounds():
