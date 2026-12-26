@@ -133,9 +133,53 @@ def simulator(app, kind, names, folder):
         run('xcrun', 'simctl', 'delete', device)
 
 
+def old(work):
+    """The screens of the earlier application, for the pictures «before»."""
+    import importlib.util
+    tree = work / 'old'
+    print(run('git', 'fetch', '--depth=1', 'origin', 'fd51b804e4e5b8552ce17a37073260a97e109b48', cwd=ROOT).stdout[-300:])
+    print(run('git', 'worktree', 'add', '--detach', tree, 'fd51b804e4e5b8552ce17a37073260a97e109b48', cwd=ROOT).stdout[-300:])
+    entry = tree / 'clients/ios/App/FamilyConnectApp.swift'
+    text = entry.read_text()
+    assert text.count('            } else {\n                RootView(model: model)') == 1
+    entry.write_text(text.replace('            } else {\n                RootView(model: model)', '            } else if let name = OldGallery.name {\n                OldGallery(name: name)\n            } else {\n                RootView(model: model)')
+                     + (IOS / 'old-gallery.txt').read_text())
+    spec = importlib.util.spec_from_file_location('old_project', tree / 'clients/ios/project.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    (work / 'oldproject').mkdir()
+    project = module.generate(tree / 'clients/ios', work / 'oldproject', work / 'native', work / 'notices')
+    done = run('xcodebuild', '-project', project, '-target', 'FamilyConnect', '-configuration', 'Release', '-sdk', 'iphonesimulator', '-arch', 'arm64',
+               'CODE_SIGNING_ALLOWED=NO', 'SYMROOT='+str(work / 'oldproducts'), 'build')
+    show(f'old xcodebuild {done.returncode}', done.stdout[-5000:] if done.returncode else '')
+    if done.returncode:
+        return
+    app = work / 'oldproducts/Release-iphonesimulator/FamilyConnect.app'
+    for part in (app / 'PlugIns/MeshPacketTunnel.appex', app):
+        run('codesign', '--force', '--sign', '-', part)
+    device = run('xcrun', 'simctl', 'create', 'FC-old', 'com.apple.CoreSimulator.SimDeviceType.iPhone-16', 'com.apple.CoreSimulator.SimRuntime.iOS-18-5').stdout.strip()
+    try:
+        run('xcrun', 'simctl', 'boot', device); run('xcrun', 'simctl', 'bootstatus', device, '-b')
+        run('xcrun', 'simctl', 'status_bar', device, 'override', '--time', '9:41', '--batteryState', 'charged', '--batteryLevel', '100')
+        run('xcrun', 'simctl', 'install', device, app)
+        for name in ('new', 'off', 'on', 'fail'):
+            run('xcrun', 'simctl', 'launch', '--terminate-running-process', device, 'org.familyconnect.mesh.lab', '--old', name, '-AppleLanguages', '(ru)')
+            time.sleep(4)
+            picture = work / f'old-{name}.png'
+            run('xcrun', 'simctl', 'io', device, 'screenshot', picture)
+            run('sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '85', picture, '--out', work / f'old-{name}.jpg')
+            print('picture old-'+name)
+            data = base64.b64encode((work / f'old-{name}.jpg').read_bytes()).decode()
+            for at in range(0, len(data), 3000):
+                print(data[at:at+3000])
+    finally:
+        run('xcrun', 'simctl', 'shutdown', device)
+        run('xcrun', 'simctl', 'delete', device)
+
+
 def main(what):
     print(run('xcodebuild', '-version').stdout, flush=True)
-    fine = typecheck()
+    fine = typecheck() if what != 'old' else {'iPhone': True}
     if not fine['iPhone'] or what == 'types':
         return
     with tempfile.TemporaryDirectory(prefix='fc-quick-') as directory:
@@ -143,12 +187,16 @@ def main(what):
         (work / 'stub.c').write_text(STUB)
         (work / 'native').mkdir(); (work / 'notices').mkdir(); (work / 'project').mkdir()
         (work / 'notices/README').write_text('empty\n')
-        checks(work)
+        if what != 'old':
+            checks(work)
         if what == 'checks':
             return
         sdk = run('xcrun', '--sdk', 'iphonesimulator', '--show-sdk-path').stdout.strip()
         print(run('xcrun', 'clang', '-target', 'arm64-apple-ios16.0-simulator', '-isysroot', sdk, '-c', work / 'stub.c', '-o', work / 'stub.o').stdout)
         print(run('xcrun', 'libtool', '-static', '-o', work / 'native/libFamilyMesh.a', work / 'stub.o').stdout)
+        if what == 'old':
+            old(work)
+            return
         project = generate(IOS, work / 'project', work / 'native', work / 'notices')
         start = time.time()
         done = run('xcodebuild', '-project', project, '-target', 'FamilyConnect', '-configuration', 'Release', '-sdk', 'iphonesimulator', '-arch', 'arm64',
