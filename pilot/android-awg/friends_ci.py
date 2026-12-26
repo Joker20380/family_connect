@@ -2,6 +2,7 @@
 import argparse
 import os
 from pathlib import Path
+import re
 import subprocess
 import time
 
@@ -22,6 +23,37 @@ def ready_emulator():
                 return serial
         time.sleep(2)
     raise SystemExit("Disposable emulator did not become ready within 90 seconds")
+
+def free_screen(serial):
+    """Close what the system itself has put over the screen while the phone was starting.
+
+    A slow start leaves the lock screen or a window such as "System UI isn't responding". It keeps the focus until
+    somebody answers it, and a page under test would wait for the focus in vain. Only windows of the system are closed.
+    """
+    def shell(*command):
+        return subprocess.run(["adb", "-s", serial, "shell", *command], capture_output=True, text=True,
+                              errors="replace", timeout=60).stdout
+    deadline = time.monotonic() + 60
+    while True:
+        focus = "; ".join(line.strip() for line in shell("dumpsys", "window").splitlines()
+                          if "mCurrentFocus=" in line or "mFocusedApp=" in line)
+        print("Focus of the phone: " + focus, flush=True)
+        shell("wm", "dismiss-keyguard")
+        if not re.search(r"Application (?:Not Responding|Error): ", focus):
+            return focus
+        if time.monotonic() > deadline:
+            raise SystemExit("A window of the system does not close: " + focus)
+        shell("uiautomator", "dump", "/data/local/tmp/fc-window.xml")
+        window = shell("cat", "/data/local/tmp/fc-window.xml")
+        for button in ("wait", "close"):
+            place = re.search('resource-id="android:id/aerr_' + button + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', window)
+            if place:
+                left, top, right, bottom = map(int, place.groups())
+                shell("input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+                break
+        else:
+            shell("am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS")
+        time.sleep(2)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -45,6 +77,7 @@ def main():
     classes = ["AppLanguageRuntimeTest", "AppUpdateRuntimeTest", "DashboardLayoutRuntimeTest", "HomeViewsRuntimeTest",
                "SettingsRuntimeTest", "DialRuntimeTest", "RouteMapRuntimeTest", "ChatNotificationRuntimeTest",
                "ChatMenuRuntimeTest", "ChatScrollRuntimeTest", "VoiceBubbleRuntimeTest", "VoiceHoldRuntimeTest", "VoiceRuntimeTest", "InvitationRuntimeTest", "AndroidCompatibilityRuntimeTest", "TechnicalMetadataRuntimeTest", "ConnectionAttemptsRuntimeTest"]
+    free_screen(serial)
     try:
         subprocess.run(gradle + [":app:connectedFriendsAndroidTest",
             "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true",

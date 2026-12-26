@@ -225,6 +225,63 @@ def test_ui_runner_offline_wait_is_bounded(monkeypatch):
         helper.ready_emulator()
 
 
+def screen_of_the_emulator(monkeypatch, windows, tree=''):
+    """The helper with a phone whose focused window changes after every press; returns the helper and what was sent to the phone."""
+    import subprocess
+    module_spec = importlib.util.spec_from_file_location('friends_ci', ROOT / 'pilot/android-awg/friends_ci.py')
+    helper = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(helper)
+    sent = []
+    def run(command, **kwargs):
+        assert command[:4] == ['adb', '-s', 'emulator-5554', 'shell']
+        shell = command[4:]
+        sent.append(shell)
+        output = {'dumpsys': f'  mCurrentFocus={windows[0]}\n  mFocusedApp=null\n', 'cat': tree}.get(shell[0], '')
+        if shell[:2] in (['input', 'tap'], ['am', 'broadcast']) and len(windows) > 1:
+            windows.pop(0)
+        return subprocess.CompletedProcess(command, 0, output, '')
+    monkeypatch.setattr(helper.subprocess, 'run', run)
+    monkeypatch.setattr(helper.time, 'sleep', lambda seconds: None)
+    return helper, sent
+
+
+HOME = 'Window{1a2b3c u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity}'
+SILENT = "Window{4d5e6f u0 Application Not Responding: com.android.systemui}"
+
+
+def test_ui_runner_presses_wait_when_the_system_reports_a_silent_program(monkeypatch):
+    tree = ('<node text="Close app" resource-id="android:id/aerr_close" bounds="[10,100][110,140]" />'
+            '<node text="Wait" resource-id="android:id/aerr_wait" bounds="[10,150][110,190]" />')
+    helper, sent = screen_of_the_emulator(monkeypatch, [SILENT, HOME], tree)
+    assert HOME in helper.free_screen('emulator-5554')
+    assert [shell for shell in sent if shell[0] in ('input', 'am')] == [['input', 'tap', '60', '170']]
+    assert ['wm', 'dismiss-keyguard'] in sent
+
+
+def test_ui_runner_closes_a_system_window_without_buttons_and_leaves_a_free_screen_alone(monkeypatch):
+    helper, sent = screen_of_the_emulator(monkeypatch, [SILENT, HOME])
+    helper.free_screen('emulator-5554')
+    assert [shell for shell in sent if shell[0] in ('input', 'am')] == [['am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS']]
+    helper, sent = screen_of_the_emulator(monkeypatch, [HOME])
+    helper.free_screen('emulator-5554')
+    assert not [shell for shell in sent if shell[0] in ('input', 'am', 'uiautomator')]
+
+
+def test_ui_runner_does_not_wait_forever_for_a_system_window(monkeypatch):
+    helper, sent = screen_of_the_emulator(monkeypatch, [SILENT])
+    ticks = iter([0, 0, 61])
+    monkeypatch.setattr(helper.time, 'monotonic', lambda: next(ticks))
+    with pytest.raises(SystemExit, match='does not close: .*com.android.systemui'):
+        helper.free_screen('emulator-5554')
+
+
+def test_the_page_under_test_must_still_get_the_focus_itself():
+    runner = (ROOT / 'pilot/android-awg/consolidated_ci.py').read_text()
+    assert runner.index("if method == 'verifyUpgradeAndSubscriptionScreen':\n            free_screen(serial)") < runner.index("'am', 'instrument'")
+    page = (ROOT / 'tests/android-consolidated/java/com/familyconnect/app/ConsolidatedStorageRuntimeTest.java').read_text()
+    assert 'assertNotNull("Actual foreground subscription page",page);' in page and 'assertTrue(page.hasWindowFocus());' in page
+
+
 def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     patch = ROOT / 'tests/fixtures/device_technical_metadata/beta125-to126.patch'
     assert hashlib.sha256(patch.read_bytes()).hexdigest() == 'd465e822bf098ac678f36ed4c964299d50f91634302d14b643ff6286f6df2d5e'

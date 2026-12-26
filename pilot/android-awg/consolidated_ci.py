@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import time
 
-from friends_ci import ready_emulator
+from friends_ci import free_screen, ready_emulator
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = 'com.familyconnect.app.friends'
@@ -55,6 +55,8 @@ def main():
         if sdk >= 33:
             run(adb+['shell', 'pm', 'grant', PACKAGE, 'android.permission.POST_NOTIFICATIONS'])
     def instrument(method, version):
+        if method == 'verifyUpgradeAndSubscriptionScreen':
+            free_screen(serial)  # The page must get the focus by itself; a window of the system would keep it.
         result = run(adb+['shell', 'am', 'instrument', '-w', '-e', 'fc_disposable', 'true',
                     '-e', 'sourceVersion', str(version), '-e', 'class',
                     'com.familyconnect.app.ConsolidatedStorageRuntimeTest#'+method,
@@ -63,6 +65,7 @@ def main():
         if method == 'verifyUpgradeAndSubscriptionScreen':
             subprocess.run(adb+['pull', '/sdcard/Android/data/'+PACKAGE+'/files/ui-acceptance/consolidated-subscription-'+str(version)+'.png', str(output)], timeout=30, check=False)
         if 'OK (1 test)' not in result.stdout:
+            free_screen(serial)  # Says in the log which window had the focus.
             raise RuntimeError('Storage fixture instrumentation failed')
     try:
         offline()
