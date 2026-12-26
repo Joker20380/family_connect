@@ -4,53 +4,61 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public final class WheelTest {
-    private static final float[] PLACES={160,180,200,236,264,284,300,326,344,360,376,380};
-    private interface Check{void look(String name,float place,boolean simple,boolean large,Wheel wheel);}
+    private static final float[] PLACES={160,180,200,220,236,264,286,300,326,344,360,376,380};
+    private interface Check{void look(String name,float place,boolean simple,boolean large,boolean phrase,Wheel wheel);}
     private static void every(Check check){
-        for(float place:PLACES)for(boolean simple:new boolean[]{false,true})for(boolean large:new boolean[]{false,true})
-            check.look(place+(simple?" simple":" full")+(large?" large":""),place,simple,large,new Wheel(place,simple,large));
+        for(float place:PLACES)for(int kind=0;kind<8;kind++){
+            boolean simple=(kind&1)>0,large=(kind&2)>0,phrase=(kind&4)>0;
+            check.look(place+(simple?" simple":" full")+(large?" large":"")+(phrase?" phrase":""),place,simple,large,phrase,new Wheel(Wheel.fitting(place),simple,large,phrase));
+        }
     }
-    @Test public void theRingsLieInsideEachOtherAndInsideThePlace(){
-        every((name,place,simple,large,wheel)->{
-            assertTrue(name,wheel.outer+1<place/2);
-            assertTrue(name,wheel.outer>wheel.inner&&wheel.inner>wheel.sections&&wheel.sections>wheel.scale&&wheel.scale>wheel.edge);
-            assertTrue(name,wheel.edge>wheel.middle&&wheel.middle>24);
+    @Test public void theOutermostLinesLieInsideThePlace(){
+        every((name,place,simple,large,phrase,wheel)->{
+            assertTrue(name,wheel.radius*Wheel.REACH+1<place/2);
+            // The words have the innermost ring to themselves: the ticks, the arc and the sections lie farther out.
+            assertTrue(name,wheel.inner()<.72f*wheel.radius&&wheel.inner()>35);
+        });
+        assertTrue("Even a very small place gives a wheel",Wheel.fitting(0)>0);
+    }
+    @Test public void theFullRingIsTheWholeLoad(){
+        assertEquals(360,Wheel.SECTIONS*Wheel.STEP,0);assertTrue("The sections stay apart",Wheel.STEP-Wheel.WIDE>1);
+        // The runner lights a part of the ring only, and it stands on the sections, not between them.
+        assertTrue(Wheel.RUNNER>0&&Wheel.RUNNER*3<Wheel.SECTIONS);assertEquals(0,Wheel.REST%Wheel.STEP,0);
+    }
+    @Test public void theSignAndTheWordsStayInsideTheInnermostRing(){
+        every((name,place,simple,large,phrase,wheel)->{
+            float inner=wheel.inner(),bottom=wheel.top+1.15f*wheel.half;
+            assertTrue(name+": the shackle",-(wheel.top-1.15f*wheel.half)<inner);
+            for(float y:new float[]{wheel.top,bottom})assertTrue(name+": the lock",Math.hypot(wheel.half,y)<inner);
+            assertTrue(name+": the first word touches the lock",wheel.firstLine-.7f*wheel.first>bottom);assertTrue(name,wheel.firstLine<inner&&wheel.chord(wheel.firstLine)>wheel.first);
+            if(wheel.second==0){assertTrue(name,simple&&!phrase);return;}
+            assertTrue(name+": the words touch each other",wheel.secondLine-.7f*wheel.second>wheel.firstLine);assertTrue(name,wheel.secondLine<inner&&wheel.chord(wheel.secondLine)>wheel.second);
         });
     }
-    @Test public void aLargerWheelHasMoreSectionsNotThickerOnes(){
-        every((name,place,simple,large,wheel)->{
-            assertEquals(name,0,wheel.count%24);assertEquals(name,360,wheel.count*wheel.step,.01f);
-            float wide=2*(float)Math.PI*wheel.sections/wheel.count;assertTrue(name+": "+wide,wide>4&&wide<6.2f);
+    @Test public void twoWordsOfOneActionHaveOneSize(){
+        every((name,place,simple,large,phrase,wheel)->{
+            if(phrase)assertEquals(name,wheel.first,wheel.second,0);else if(!simple)assertTrue(name,wheel.first>wheel.second);
         });
-        assertTrue(new Wheel(360,false,false).count>new Wheel(236,false,false).count);
     }
-    @Test public void theGearsOfTheFullViewStayBesideTheWords(){
+    @Test public void theOneWordOfTheSimpleModeIsLargerThanTheActionOfTheFullOne(){
         for(float place:PLACES)for(boolean large:new boolean[]{false,true}){
-            Wheel wheel=new Wheel(place,false,large);if(wheel.unit==0)continue;
-            assertTrue(place+"",wheel.axes-63*wheel.unit>wheel.middle);assertTrue(place+"",wheel.axes+105*wheel.unit<wheel.edge);
-        }
-        // An ordinary phone shows them, on every width.
-        for(float place:new float[]{264,300,326,344,376})assertTrue(place+"",new Wheel(place,false,false).unit>.14f);
-    }
-    @Test public void theMiddleCircleOfTheSimpleViewIsLargerAndCoversAPartOfTheGears(){
-        for(float place:new float[]{180,236,300,344,380}){
-            Wheel full=new Wheel(place,false,false),simple=new Wheel(place,true,false);
-            assertTrue(place+"",simple.middle>full.middle);assertTrue(place+"",simple.middle>simple.axes-63*simple.unit);
-            assertEquals(full.sections,simple.sections,0);assertEquals(full.count,simple.count);
+            Wheel full=new Wheel(Wheel.fitting(place),false,large,false),simple=new Wheel(Wheel.fitting(place),true,large,false);
+            assertTrue(place+"",simple.first>full.second);assertTrue(place+"",simple.half>full.half);assertEquals(full.radius,simple.radius,0);
         }
     }
-    @Test public void theGearsAndTheForkTouchTheirNeighbours(){
-        Wheel wheel=new Wheel(344,false,false);float radius=wheel.axes/wheel.unit;
-        assertEquals(120,apart(radius,wheel.far,wheel.escape),.2f);assertEquals(153.5f,apart(radius,wheel.side,wheel.far),.2f);assertEquals(162,apart(radius,wheel.escape,wheel.balance),.2f);
-        float x=wheel.forkX-radius*Wheel.cos(wheel.escape),y=wheel.forkY-radius*Wheel.sin(wheel.escape);
-        assertEquals(74,Math.hypot(x,y),.2f);
-        double toBalance=Math.hypot(wheel.forkX-radius*Wheel.cos(wheel.balance),wheel.forkY-radius*Wheel.sin(wheel.balance));
-        assertTrue(""+toBalance,toBalance>76&&toBalance<100);
+    @Test public void aLongWordGetsSmallerInsteadOfBeingCut(){
+        every((name,place,simple,large,phrase,wheel)->{
+            for(float[] word:new float[][]{{wheel.first,wheel.firstLine},{wheel.second,wheel.secondLine}})if(word[0]>0)for(float letters=1;letters<20;letters++){
+                float width=letters*.6f*word[0],fit=wheel.fit(word[0],word[1],width),shown=width*fit/word[0];
+                assertTrue(name,fit>0&&fit<=word[0]);
+                assertTrue(name+", "+letters+" letters",shown<=wheel.chord(word[1])&&shown<=wheel.chord(word[1]-.7f*word[0]));
+                if(shown<.8f*wheel.chord(Math.max(Math.abs(word[1]),Math.abs(word[1]-.7f*word[0]))))assertEquals("A short word keeps its size",word[0],fit,0);
+            }
+        });
     }
-    private static double apart(float radius,float first,float second){return Math.hypot(radius*(Wheel.cos(first)-Wheel.cos(second)),radius*(Wheel.sin(first)-Wheel.sin(second)));}
     @Test public void theRoomForAWordEndsAtTheCircle(){
-        Wheel wheel=new Wheel(344,false,false);
-        assertEquals(2*wheel.middle,wheel.chord(0),.001f);assertEquals(0,wheel.chord(wheel.middle),0);assertEquals(0,wheel.chord(wheel.middle+5),0);
+        Wheel wheel=new Wheel(Wheel.fitting(344),false,false,false);float inner=wheel.inner();
+        assertEquals(2*inner,wheel.chord(0),.001f);assertEquals(0,wheel.chord(inner),0);assertEquals(0,wheel.chord(inner+5),0);
         assertTrue(wheel.chord(20)>wheel.chord(30));assertEquals(wheel.chord(20),wheel.chord(-20),0);
     }
 }

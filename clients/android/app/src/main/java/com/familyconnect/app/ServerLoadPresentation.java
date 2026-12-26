@@ -4,16 +4,17 @@ import java.util.Locale;
 
 final class ServerLoadPresentation {
     final Double percent;
-    final String title,value,details;
+    /** name: one word for the main screen; title: the same in full, for TalkBack. */
+    final String name,title,value,details;
 
-    private ServerLoadPresentation(Double percent,String title,String value,String details){
-        this.percent=percent;this.title=title;this.value=value;this.details=details;
+    private ServerLoadPresentation(Double percent,String name,String title,String value,String details){
+        this.percent=percent;this.name=name;this.title=title;this.value=value;this.details=details;
     }
 
     static ServerLoadPresentation from(ServerLoad sample,String country,double now,boolean ru){
         if(sample==null||!sample.country.equals(country)||!sample.fresh(now)){
             String missing=ru?"Нет данных":"No data";
-            return new ServerLoadPresentation(null,ru?"Нагрузка сервера":"Server load",missing,missing);
+            return new ServerLoadPresentation(null,ru?"Нагрузка":"Load",ru?"Нагрузка сервера":"Server load",missing,missing);
         }
         boolean cpuOnly=sample.percent==null;
         double percent=cpuOnly?sample.cpu:sample.percent;
@@ -22,7 +23,7 @@ final class ServerLoadPresentation {
         String details=String.format(Locale.ROOT,"CPU %.0f%% · ↓ %.1f / ↑ %.1f Mbps",sample.cpu,sample.rx,sample.tx);
         if(cpuOnly)details+=ru?" · загрузка канала неизвестна":" · channel utilization unknown";
         else if(sample.estimated)details+=ru?" · оценка загрузки канала":" · estimated channel utilization";
-        return new ServerLoadPresentation(percent,title,value,details);
+        return new ServerLoadPresentation(percent,cpuOnly?"CPU":ru?"Нагрузка":"Load",title,value,details);
     }
 
     String label(){return title+" · "+figure();}

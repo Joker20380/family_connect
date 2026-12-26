@@ -1,47 +1,47 @@
 package com.familyconnect.app;
 
 /**
- * Sizes of the round button in dp, measured from its middle. Only the wheel grows with the screen: its sections, ticks and
- * rings stay as thin as they are. Everything here is plain arithmetic, the drawing is in {@link WheelArt}.
+ * Sizes of the round button in dp, measured from its middle. Everything follows from one radius, that of the ring of sections;
+ * the lines stay thin whatever the size is. Plain arithmetic only, the drawing is in {@link WheelArt}.
  */
 final class Wheel {
-    /** The wheel leaves this part of the place free, so that the texts around it have air. */
-    static final float SHARE=.837f;
-    /** Turn of the whole clockwork: the balance stands at the lower left. */
-    static final float CLOCKWORK=94;
+    /** Parts of the ring and the turn from one to the next in degrees; the rest of the turn is the gap between two of them. */
+    static final int SECTIONS=64;
+    static final float STEP=360f/SECTIONS,WIDE=4.3f;
+    /** The runner of a connection: how many sections it lights and where it stands before the first tap, clockwise from the top. */
+    static final int RUNNER=19;static final float REST=202.5f;
+    /** How far the outermost lines reach, in radii. */
+    static final float REACH=1.25f;
     private static final float DEGREE=(float)(Math.PI/180);
-    /** Radius of the sections, of the four thin rings and of the middle circle with the words. */
-    final float sections,outer,inner,scale,edge,middle;
-    /** How many sections there are, and the turn from one to the next. */
-    final int count;final float step;
-    /** Size of one unit of the gears and the distance of their axes from the middle of the wheel. */
-    final float unit,axes;
-    /** Places of the gears: angles in degrees around the middle of the wheel. */
-    final float side,far,escape,balance;
-    /** The pallet fork stands between the escape wheel and the balance, in units of the gears, and looks at the balance. */
-    final float forkX,forkY,forkTurn;
 
-    /** place: side of the square the button gets; simple: the view with one button; large: the phone shows text at 150 % or more. */
-    Wheel(float place,boolean simple,boolean large){
-        sections=SHARE*Math.max(20,place/2-15);
-        outer=sections+SHARE*10.8f;inner=sections+SHARE*4.8f;scale=sections-SHARE*16.8f;edge=sections-SHARE*19.8f;
-        count=Math.max(2,Math.round(2*(float)Math.PI*sections/SHARE/5.95f/24))*24;step=360f/count;
-        // The gears of the full view stay visible in full around the words; in the simple view the words cover a part of them.
-        float free=simple?edge*.5f:large?Math.min(74,edge*.75f):Math.max(Math.min(52,edge*.7f),Math.min(66,edge*.5f));
-        middle=simple?Math.max(edge*(large?.92f:.83f),Math.min(edge-5.5f,64)):free;
-        unit=Math.max(0,(edge-free-4.3f)/168);axes=free+.4f+63*unit;
-        float radius=unit>0?axes/unit:1;
-        float toFar=turn(120,radius),toSide=turn(153.5f,radius),toBalance=turn(162,radius);
-        escape=-3.65f+(toFar+toSide-toBalance)/2;far=escape-toFar;side=far-toSide;balance=escape+toBalance;
-        float ex=radius*cos(escape),ey=radius*sin(escape),lean=(float)Math.atan2(radius*sin(balance)-ey,radius*cos(balance)-ex)/DEGREE,hook=lean-125.4f;
-        forkX=ex-42.9f*cos(hook)-60.3f*sin(hook);forkY=ey-42.9f*sin(hook)+60.3f*cos(hook);forkTurn=lean;
+    final float radius;
+    /** The sign stands above the words: half of its width and the top of the body of the lock. */
+    final float half,top;
+    /** Size and line of the first and of the second word. */
+    final float first,firstLine,second,secondLine;
+
+    /**
+     * simple: the simple mode, with one word; large: the phone shows text at 150 % or more; phrase: both words are one action, so they are of one size.
+     */
+    Wheel(float radius,boolean simple,boolean large,boolean phrase){
+        this.radius=radius;boolean high=phrase&&(simple||large);
+        half=radius*(simple&&!phrase?.23f:.19f);top=radius*(high?-.36f:large&&!simple?-.35f:-.30f);
+        if(phrase){first=second=radius*(high?.2f:.15f);firstLine=radius*(high?.1f:.15f);secondLine=radius*.34f;}
+        else if(simple){first=radius*1.18f/6;firstLine=radius*.245f;second=secondLine=0;}
+        else if(large){first=radius*.27f;firstLine=radius*.13f;second=radius*1.1f/6;secondLine=radius*.37f;}
+        else{first=radius*.29f;firstLine=radius*.2f;second=Math.max(.13f*radius,Math.min(14,radius*1.06f/6));secondLine=radius*.405f;}
     }
-    /** The angle between two axes on one circle that stand this far apart. */
-    private static float turn(float apart,float radius){return 2*(float)Math.asin(Math.min(1,apart/2/radius))/DEGREE;}
+    /** The radius for a square of this side when nothing else is asked for. */
+    static float fitting(float side){return Math.max(8,side*.3348f);}
     static float cos(float degrees){return (float)Math.cos(degrees*DEGREE);}
     static float sin(float degrees){return (float)Math.sin(degrees*DEGREE);}
-    /** Radius of the ring that turns with the gears around the words, in units of the gears. */
-    float ring(){return unit>0?axes/unit-21:0;}
-    /** The widest line of words that stays inside the middle circle at this height. */
-    float chord(float y){return middle<=Math.abs(y)?0:2*(float)Math.sqrt(middle*middle-y*y);}
+    /** The innermost ring: the words stay inside it. */
+    float inner(){return .67f*radius;}
+    /** The widest line of words that stays inside the innermost ring at this height. */
+    float chord(float y){float edge=inner();return edge<=Math.abs(y)?0:2*(float)Math.sqrt(edge*edge-y*y);}
+    /** The size of a word that has its place between two heights: a long one gets smaller instead of being cut. */
+    float fit(float size,float line,float width){
+        float room=chord(Math.max(Math.abs(line),Math.abs(line-size*.7f)))-.05f*radius;
+        return width>room&&room>0?size*room/width:size;
+    }
 }

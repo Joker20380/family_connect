@@ -225,9 +225,9 @@ public class SettingsRuntimeTest {
                 List<View> views=new ArrayList<>();HomeViewsRuntimeTest.choices(tagged(page,"app_view"),views);views.get(0).performClick();
                 assertTrue(saved.getBoolean("simple_view",false));assertNotNull("The simple view opens at once",part(activity,"easy"));assertEquals(0,part(activity,"currentTab"));
             });settle();
-            scenario.onActivity(activity->{
-                ((HomeSimple)part(activity,"easy")).head.flip().performClick();assertFalse(saved.getBoolean("simple_view",true));assertNotNull(part(activity,"full"));
-            });
+            // The switch slides first, then the other view opens.
+            scenario.onActivity(activity->assertTrue(((HomeSimple)part(activity,"easy")).mode.performClick()));SystemClock.sleep(700);settle();
+            scenario.onActivity(activity->{assertFalse(saved.getBoolean("simple_view",true));assertNotNull(part(activity,"full"));assertNull(part(activity,"easy"));});
         }finally{
             SharedPreferences.Editor restore=saved.edit().putBoolean("motion",motion);if(had)restore.putBoolean("simple_view",view);else restore.remove("simple_view");assertTrue(restore.commit());
         }

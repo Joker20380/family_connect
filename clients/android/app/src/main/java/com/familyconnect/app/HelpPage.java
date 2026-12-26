@@ -16,12 +16,12 @@ final class HelpPage implements SettingsUi.Part {
     private String support;private JsonObject failed;private boolean renewing;
     HelpPage(FriendsActivity activity,SettingsPage page){
         this.activity=activity;
-        LinearLayout write=Rows.pad(Rows.frame(page.column),12,12);Rows.button(write,R.string.help_write,TerminalUi.AMBER,true,()->SettingsUi.support(activity)).setTag("help_write");SettingsUi.where(Rows.line(write,12,TerminalUi.MUTED,8));
+        LinearLayout write=Rows.pad(Rows.frame(page.column),12,12);Rows.button(write,R.string.help_write,TerminalUi.MINT,true,()->SettingsUi.support(activity)).setTag("help_write");SettingsUi.where(Rows.line(write,12,TerminalUi.MUTED,8));
 
         LinearLayout own=Rows.pad(Rows.frame(page.column),12,14);Rows.title(own,R.string.help_code);own.setClipToPadding(false);
         LinearLayout line=new LinearLayout(activity);line.setGravity(Gravity.CENTER_VERTICAL);LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(-1,-2);place.rightMargin=-dp(10);own.addView(line,place);
         code=Rows.hero(activity,22);code.setTag("help_code");code.setMaxLines(1);code.setLetterSpacing(.02f);code.setFontFeatureSettings("tnum");line.addView(code,new LinearLayout.LayoutParams(0,-2,1));
-        renew=new ImageButton(activity);renew.setTag("help_renew");renew.setImageResource(R.drawable.ic_renew);renew.setColorFilter(TerminalUi.AMBER);renew.setBackground(TerminalUi.ripple(null));renew.setContentDescription(activity.getString(R.string.help_code_renew));renew.setOnClickListener(view->renew());
+        renew=new ImageButton(activity);renew.setTag("help_renew");renew.setImageResource(R.drawable.ic_renew);renew.setColorFilter(TerminalUi.MINT);renew.setBackground(TerminalUi.ripple(null));renew.setContentDescription(activity.getString(R.string.help_code_renew));renew.setOnClickListener(view->renew());
         place=new LinearLayout.LayoutParams(dp(48),dp(48));place.leftMargin=dp(8);line.addView(renew,place);
         codeNote=Rows.line(own,12,TerminalUi.MUTED,2);codeNote.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         copy=Rows.copy(own,R.string.help_copy,false,"Tact VPN Support ID",()->support);copy.setTag("help_copy");((LinearLayout.LayoutParams)copy.getLayoutParams()).topMargin=dp(12);

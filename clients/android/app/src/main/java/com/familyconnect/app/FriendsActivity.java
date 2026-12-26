@@ -22,8 +22,8 @@ public final class FriendsActivity extends LocalizedActivity {
     private static final int[] METHOD_NOTES={R.string.method_auto_note,R.string.method_awg_note,R.string.method_tcp_note,R.string.method_mesh_note};
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
-    private TextView status,detail,loadLabel,loadValue;private LoadTicks loadBar;private Button connect;private Spinner countries,transports;
-    private boolean busy,reconnect,initializing=true;
+    private TextView status,detail;private LoadLine loadLine;private Button connect;private Spinner countries,transports;
+    private boolean busy,reconnect,offline,initializing=true;
     /** The person has access: the saved answer of the service. */
     private boolean access;
     private ConnectionTerminalView vpnTerminal;
@@ -139,18 +139,19 @@ public final class FriendsActivity extends LocalizedActivity {
         if(next.equals(country))return;
         country=next;if(ControlFriendsCatalog.explicit(country))lastManualGateway=country;saveRoute();AutomaticConnection.serverChosen(FriendsActivity.this);detail.setText("");
         if(countries.getSelectedItemPosition()!=targetIndex())countries.setSelection(targetIndex());
-        if(!initializing&&!ConnectionService.status.equals("off")){reconnect=true;disconnect();}else dial.wind();
-        showServers();render();
+        if(!initializing&&!ConnectionService.status.equals("off")){reconnect=true;disconnect();}
+        dial.wind();showServers();render();
     }
     private void chooseTransport(String next){
         if(next.equals(transport))return;
         transport=next;configureGatewayPicker();saveRoute();detail.setText("");
         if(transports.getSelectedItemPosition()!=methodIndex())transports.setSelection(methodIndex());
-        if(!initializing&&!ConnectionService.status.equals("off")){reconnect=true;disconnect();}else dial.wind();
-        showServers();render();
+        if(!initializing&&!ConnectionService.status.equals("off")){reconnect=true;disconnect();}
+        dial.wind();showServers();render();
     }
     /** A window stays open while the VPN works on: a choice that has become impossible is not taken. */
     private void pickServer(String next){if(Ui60Presentation.canSelectRoute(ConnectionService.status,busy))chooseServer(next);}
+    private void pickMethod(String next){if(Ui60Presentation.canSelectRoute(ConnectionService.status,busy))chooseTransport(next);}
     private Sheet openSheet(Sheet next){
         if(isFinishing()||isDestroyed())return null;
         if(sheet!=null)sheet.dismiss();
@@ -166,7 +167,7 @@ public final class FriendsActivity extends LocalizedActivity {
         LinearLayout rows=window.rows();
         for(int index=0;index<TRANSPORTS.length;index++){
             String method=TRANSPORTS[index];boolean chosen=method.equals(transport);LinearLayout row=Rows.row(this,60);Rows.lamp(row,chosen,20,13);
-            LinearLayout words=Rows.words(row);Rows.name(words,methodLabel(method),chosen?TerminalUi.AMBER:TerminalUi.TEXT);Rows.note(words,getString(METHOD_NOTES[index]),TerminalUi.MUTED);
+            LinearLayout words=Rows.words(row);Rows.name(words,methodLabel(method),TerminalUi.TEXT);Rows.note(words,getString(METHOD_NOTES[index]),TerminalUi.MUTED);
             if(index==0){TextView advice=TerminalUi.text(this,12,TerminalUi.MINT);advice.setText(R.string.method_advice);LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(-2,-2);place.leftMargin=TerminalUi.dp(this,10);row.addView(advice,place);}
             Rows.choice(row,chosen,()->{window.dismiss();if(!Ui60Presentation.canSelectRoute(ConnectionService.status,busy))return;chooseTransport(method);if(connect&&"off".equals(ConnectionService.status))prepareConnect();render();});rows.addView(row);
         }
@@ -181,29 +182,29 @@ public final class FriendsActivity extends LocalizedActivity {
     private void press(){if(busy)return;if(access)toggle();else register(true);}
     private void changeView(){
         simple=!simple;getPreferences(MODE_PRIVATE).edit().putBoolean("simple_view",simple).apply();buildDashboard();
-        View change=simple?easy.head.flip():full.head.flip();change.post(()->change.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null));
+        View change=simple?easy.mode:full.mode;change.post(()->change.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null));
         follow();
     }
     private void buildDashboard(){
         rebuild=false;CharSequence message=detail==null?"":detail.getText();
         dial=new TerminalUi.Dial(this,simple);dial.setMotion(motion);dial.setOnClickListener(view->press());
         if(simple){
-            easy=new HomeSimple(this,dial,this::changeView);full=null;telemetry=null;dashboardMap=null;loadLabel=loadValue=null;loadBar=null;status=easy.title;detail=easy.detail;
+            easy=new HomeSimple(this,dial,this::changeView);full=null;telemetry=null;dashboardMap=null;status=easy.title;detail=easy.detail;loadLine=easy.load;
         }else{
             telemetry=new LiveNetworkPanel(this,readings);telemetry.selectors(countries,transports);
             dashboardMap=new RouteMapView(this);dashboardMap.setOnClickListener(view->navigate(2));if(mapOrigin!=null)dashboardMap.locate(mapOrigin);
-            easy=null;full=new HomeFull(this,dial,telemetry,dashboardMap,this::changeView);status=full.state.title;detail=full.state.detail;loadLabel=full.state.loadLabel;loadValue=full.state.loadValue;loadBar=full.state.loadBar;
+            easy=null;full=new HomeFull(this,dial,telemetry,dashboardMap,this::changeView);status=full.state.title;detail=full.state.detail;loadLine=full.load;
         }
         // The view with one button leads nowhere by accident: the course of the connection opens from the full view only.
         if(!simple){status.setOnClickListener(view->vpnTerminal.showHistory());status.setTooltipText(getString(R.string.connection_terminal_vpn));}
         detail.setText(message);
-        TerminalUi.ScreenLayout root=TerminalUi.show(this,simple?easy:full);if(simple)root.setBackgroundColor(HomeSimple.NIGHT);else TerminalUi.tabs(full,this,0);dashboardRoot=root;
+        dashboardRoot=TerminalUi.show(this,simple?easy:full);if(!simple)TerminalUi.tabs(full,this,0);
         showServers();showHome();
     }
     private void showHome(){
         if(rebuild){buildDashboard();return;}
         if(findViewById(android.R.id.content)!=dashboardRoot.getParent())setContentView(dashboardRoot);
-        int night=simple?HomeSimple.NIGHT:TerminalUi.BACKGROUND;getWindow().setStatusBarColor(night);getWindow().setNavigationBarColor(night);render();
+        render();
     }
     void navigate(int tab){
         // The chats are a screen of their own; this one stays as it is behind them.
@@ -214,7 +215,7 @@ public final class FriendsActivity extends LocalizedActivity {
     }
     /** The approximate place is asked for only while there is a map on the screen to show it. */
     private void follow(){if(loadResumed&&place.permitted()&&(route!=null||!simple&&dashboardRoot.getParent()!=null))place.start();else place.stop();}
-    @Override public void onBackPressed(){if(settings.back())return;if(currentTab!=0){navigate(0);return;}if(easy!=null&&easy.open()){easy.open(false);return;}super.onBackPressed();}
+    @Override public void onBackPressed(){if(settings.back())return;if(currentTab!=0){navigate(0);return;}if(easy!=null&&easy.open()){easy.close();return;}super.onBackPressed();}
     private void handleTabIntent(){
         if(getIntent().getBooleanExtra("subscription_access",false)){
             getIntent().removeExtra("subscription_access");getIntent().removeExtra("tab");
@@ -245,9 +246,9 @@ public final class FriendsActivity extends LocalizedActivity {
         long attempt=ConnectionTerminal.VPN.snapshot().attempt;if(attempt!=telemetryAttempt||telemetrySession!=ConnectionService.sessionId){readings.forget();telemetryAttempt=attempt;telemetrySession=ConnectionService.sessionId;}
         boolean fresh=readings.sample(this,on),choice=Ui60Presentation.canSelectRoute(value,busy);
         countries.setEnabled(Ui60Presentation.canSelectRoute(value,busy));transports.setEnabled(Ui60Presentation.canSelectRoute(value,busy));countries.setAlpha(choice?1:.55f);transports.setAlpha(choice?1:.55f);
-        dial.show(value,home);dial.setEnabled(!busy);
+        offline=home==HomeState.OFFLINE;dial.show(value,home);dial.setEnabled(!busy);
         String reason=home.broken()||home==HomeState.SILENT&&ConnectionService.failed?getString(AttemptView.brief(ConnectionService.failureMessage)):"";
-        if(easy!=null)easy.show(home,server,!choice);
+        if(easy!=null)easy.show(home,server,methodLabel(transport),!choice);
         if(full!=null){
             full.show(home);methodAdapter.advise(home.advice());if(fresh)telemetry.show();dashboardMap.update(server,targetLabel(server),home.route,motion);
             if(!reason.isEmpty())full.state.note(reason,R.string.what_happened,this::openFailure);
@@ -354,12 +355,12 @@ public final class FriendsActivity extends LocalizedActivity {
         String substitute=ConnectionService.substituteGateway;return substitute==null?activeCountry:substitute;
     }
     private void renderLoad(){
-        if(loadLabel==null)return;
+        if(loadLine==null)return;
         boolean ru=getResources().getConfiguration().getLocales().get(0).getLanguage().equals("ru");
         ServerLoadPresentation load=ServerLoadPresentation.from(serverLoads.get(loadTarget()),loadTarget(),System.currentTimeMillis()/1000.0,ru);
-        String text=load.label();Double percent=load.percent;
-        text(loadLabel,load.title);text(loadValue,load.figure());loadBar.setContentDescription(text);loadBar.setProgress(percent==null?0:(int)Math.round(percent*10));loadBar.ink(ServerLoadMeter.color(load));
-        loadLabel.setTooltipText(load.details);
+        // Without a network the last number says nothing about the server now.
+        if(offline)load=ServerLoadPresentation.from(null,loadTarget(),0,ru);
+        loadLine.show(load);dial.load(load);
     }
     private void refreshServerLoads(){if(!loadResumed||isDestroyed()||loadPending)return;loadNext=0;refreshLoad();}
     private void refreshLoad(){
@@ -371,7 +372,12 @@ public final class FriendsActivity extends LocalizedActivity {
     }
     /** The rows in the open window and on the Route screen follow the choice and the load. */
     private void showServers(){
-        if(easy!=null)easy.servers(gatewayTargets,country,this::pickServer);
+        if(easy!=null){
+            String[] names=new String[gatewayTargets.length],places=new String[names.length],methods=new String[TRANSPORTS.length],notes=new String[methods.length];
+            for(int index=0;index<names.length;index++){names[index]=targetLabel(gatewayTargets[index]);places[index]=getString(GatewayPicker.country(gatewayTargets[index]));}
+            for(int index=0;index<methods.length;index++){methods[index]=methodLabel(TRANSPORTS[index]);notes[index]=getString(METHOD_NOTES[index]);}
+            easy.server.fill(names,places,targetIndex(),at->pickServer(gatewayTargets[at]));easy.method.fill(methods,notes,methodIndex(),at->pickMethod(TRANSPORTS[at]));
+        }
         for(LinearLayout list:new LinearLayout[]{sheetServers,route==null?null:route.servers}){
             if(list==null)continue;
             for(int index=0;index<gatewayTargets.length;index++){

@@ -25,9 +25,9 @@ final class SettingsPage extends LinearLayout {
         if(back==null)top=TerminalUi.titleHeader(page,title);
         else{
             top=new LinearLayout(context);top.setGravity(Gravity.CENTER_VERTICAL);top.setMinimumHeight(TerminalUi.dp(context,52));top.setPadding(TerminalUi.dp(context,1),0,TerminalUi.dp(context,12),0);top.setBackground(TerminalUi.frame(context,TerminalUi.BACKGROUND,TerminalUi.FRAME));
-            ImageButton arrow=new ImageButton(context);arrow.setTag("settings_back");arrow.setImageResource(R.drawable.ic_back);arrow.setColorFilter(TerminalUi.AMBER);arrow.setBackground(TerminalUi.ripple(null));arrow.setContentDescription(context.getString(R.string.route_back));arrow.setOnClickListener(view->back.run());
+            ImageButton arrow=new ImageButton(context);arrow.setTag("settings_back");arrow.setImageResource(R.drawable.ic_back);arrow.setColorFilter(TerminalUi.MINT);arrow.setBackground(TerminalUi.ripple(null));arrow.setContentDescription(context.getString(R.string.route_back));arrow.setOnClickListener(view->back.run());
             top.addView(arrow,new LayoutParams(TerminalUi.dp(context,48),TerminalUi.dp(context,50)));
-            TextView name=TerminalUi.dotted(context,19,TerminalUi.TEXT);name.setText(title);name.setPadding(0,TerminalUi.dp(context,8),0,TerminalUi.dp(context,8));if(android.os.Build.VERSION.SDK_INT>=28)name.setAccessibilityHeading(true);
+            TextView name=TerminalUi.dotted(context,19,TerminalUi.AMBER);name.setText(title);name.setPadding(0,TerminalUi.dp(context,8),0,TerminalUi.dp(context,8));if(android.os.Build.VERSION.SDK_INT>=28)name.setAccessibilityHeading(true);
             top.addView(name,new LayoutParams(0,-2,1));page.addView(top,new LayoutParams(-1,-2));
         }
         ((LayoutParams)top.getLayoutParams()).bottomMargin=TerminalUi.dp(context,8);return top;

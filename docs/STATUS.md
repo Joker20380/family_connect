@@ -46,6 +46,20 @@ owner: the account and the measurement, a gateway from `main`, the file for one 
 [What changed, the operator's file, limits](releases/2026-12-26-mesh-mts-first.ru.md) ·
 [order of the steps](operators/mesh-rollout.ru.md).
 
+**26 December 04:15 UTC — ANDROID-LOOK-20261226: the approved look of the Android application, with the colours, the wheel and the flat map of the earlier one; SOURCE only.**
+First of five steps: the employee asked for the [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA) approved on
+25 December in the applications of every platform; Windows, Linux, iPhone and Mac follow as changes of their own. The
+functions and the places of 25 December stay. One palette for all screens; one wheel of 64 sections in both modes, which
+shows the load of the server by the share of sections that are lit; one row under the header in both modes, with the load
+at the left and the switch «Простой режим» at the right; the flat map of the world on the main screen and the globe only
+in «Маршрут»; a second list, «Протокол», in the simple mode; «Протокол» instead of «Способ» everywhere; «Опции» instead of
+three dots in the chats. Nothing moves by itself: three rounds after a tap that connects, then the wheel stands. The logic
+of the VPN, the order of the protocols in «Авто», keys, activation, subscriptions, updates, permissions, saved settings and
+the version (0.1.18-beta132) are not touched; «Россия» stays in the lists until the owner agrees to remove it. Checked
+without a network or an emulator on Robolectric with the classes of Android 15, 14 and 8.1, by unit tests, Python
+contracts and lint. **Not checked: a real phone, TalkBack, battery, an update over an installed version.**
+[Record](releases/2026-12-26-android-look.ru.md).
+
 **25 December 19:58 UTC — LOGO-YELLOW-20261225: one beat of the Tact VPN mark is `#DBB674`, the yellow of the application, instead of `#FFAF43`; SOURCE only.**
 By the word of the employee, everywhere the mark is drawn: Android, the icons and the headers of the computer applications,
 the website, the panel, the invitation page. The drawing is the same. The website is published by its own workflow after the

@@ -32,6 +32,18 @@ real service: whether it lets guests in from Dutch addresses, whether it ends a 
 licence holds at once, what several phones in one meeting get. iPhone, Mac, Windows and Linux: the entry above. Rollback: `"first": false` or `OFF` in the file, or one revert.
 [Record](releases/2026-12-26-mesh-mts-first.ru.md).
 
+**ANDROID-LOOK-20261226 — employee-requested; the approved look of the Android application in the colours of the earlier one, step 1 of 5 of the look for all platforms; SOURCE only.**
+Dependency: the three steps of 25 December (globe, main screen, settings) are in `main`. Gate of this step: every screen
+drawn and compared with the approved mock-up, every state of both modes checked on seven sizes and three font sizes, no
+earlier function lost, no earlier test removed: MET. Gate of a release: NOT MET; it needs a build signed by the owner, a
+real phone with Android 8.1 and one with Android 15 (smoothness, battery, TalkBack), and an update over an installed
+version. Next, in this order and each a pull request of its own: Windows, Linux, iPhone, Mac by their
+[mock-up](https://claude.ai/artifact/KLzYKwqNthrnDXv7n2bTE3). Owner decisions, listed on the page «Для Владимира» of the
+mock-ups: whether «Россия» leaves the choice of servers and the people who saved it move to Amsterdam once; who prolongs an
+expired access; where the computer programs learn the date until which the access lasts; when chats appear in them; the
+choice of the server on iPhone and Mac. Rollback is one revert: no setting, file or key changes.
+[Report](releases/2026-12-26-android-look.ru.md).
+
 **ANDROID-MESSENGER-IDLE-20261225 — owner-requested; what the Android messenger costs at rest and the corrections of the messenger report; DOCUMENT and a measurement tool, no application code.**
 The messenger part of the owner's task on a faster MESH. Dependency: none, ANDROID-MESSENGER-VOICE-20261225 is in
 `main`. Gate of this step: the three corrections of the messenger report made; the traffic of the kept connection

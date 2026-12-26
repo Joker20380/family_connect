@@ -45,5 +45,9 @@ public final class HomeStateTest {
         }
         assertEquals(EnumSet.of(HomeState.FAILED,HomeState.STUCK),EnumSet.copyOf(java.util.Arrays.stream(HomeState.values()).filter(HomeState::broken).collect(java.util.stream.Collectors.toList())));
     }
+    @Test public void aTapThatEndsSomethingIsKnownFromOneThatStartsIt(){
+        assertEquals(EnumSet.of(HomeState.OFF,HomeState.FAILED,HomeState.OFFLINE,HomeState.CLOSED,HomeState.ASKING),EnumSet.copyOf(java.util.Arrays.stream(HomeState.values()).filter(state->!state.ends()).collect(java.util.stream.Collectors.toList())));
+        for(HomeState state:HomeState.values())if(state.act==R.string.wheel_disconnect||state.on()||state.busy())assertTrue(state.name(),state.ends());
+    }
     @Test public void withoutAccessNoServerIsShown(){for(HomeState state:HomeState.values())assertEquals(state!=HomeState.CLOSED&&state!=HomeState.ASKING,state.open());}
 }

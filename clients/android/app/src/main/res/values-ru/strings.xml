@@ -198,7 +198,7 @@
     <string name="chat_smileys">Смайлики</string>
     <string name="chat_send">Отправить</string>
     <string name="chat_dialogs">Чаты</string>
-    <string name="chat_menu">Меню чата</string>
+    <string name="chat_menu">Опции</string>
     <string name="chat_enable_delivery">Включить обмен сообщениями</string>
     <string name="chat_empty_simple">Пока нет чатов. Добавьте контакт, чтобы начать переписку.</string>
     <string name="update_hint">Проверьте, доступна ли новая версия приложения.</string>
