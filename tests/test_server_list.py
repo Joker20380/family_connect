@@ -66,3 +66,35 @@ def test_configurations(sample):
 def test_the_built_in_servers_have_the_form_of_a_server():
     assert all(server_list.IDENT.fullmatch(target) for target in server_list.BUILT_IN)
     assert not server_list.IDENT.fullmatch('ru') and not server_list.IDENT.fullmatch('nl')
+
+
+def test_the_signing_script_signs_what_the_programs_accept(tmp_path):
+    import os
+    import subprocess
+    import sys
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    seed = bytes(range(1, 33))
+    key = tmp_path / 'key'
+    key.write_bytes(seed)
+    key.chmod(0o600)
+    anchor = Ed25519PrivateKey.from_private_bytes(seed).public_key().public_bytes_raw()
+    payload = base64.b64decode(VECTORS['lists'][0]['envelope']['payload'])
+    source = tmp_path / 'list.json'
+    source.write_bytes(payload)
+
+    def sign(output, *more):
+        return subprocess.run([sys.executable, str(ROOT / 'scripts/sign_server_list.py'), '--key', str(key), '--input', str(source),
+                               '--output', str(output), *more], capture_output=True, text=True, cwd=ROOT,
+                              env=dict(os.environ, PYTHONPATH=str(ROOT)))
+    done = sign(tmp_path / 'signed.json')
+    assert done.returncode == 0 and 'de-frankfurt-1' in done.stdout, done.stderr
+    assert (tmp_path / 'signed.json').stat().st_mode & 0o777 == 0o600
+    listed = server_list.verify_list(json.loads((tmp_path / 'signed.json').read_bytes()), anchor)
+    assert listed.sequence == 3 and len(listed.servers) == 3
+    assert sign(tmp_path / 'signed.json').returncode != 0, 'a signed list is never written over'
+    assert sign(tmp_path / 'again.json', '--previous', str(tmp_path / 'signed.json')).returncode != 0, 'the same sequence is not signed twice'
+    assert not (tmp_path / 'again.json').exists()
+    source.write_bytes(payload.replace(b'"sequence":3', b'"sequence":4'))
+    assert sign(tmp_path / 'next.json', '--previous', str(tmp_path / 'signed.json')).returncode == 0
+    source.write_bytes(payload.replace(b'de-frankfurt-1', b'DE-frankfurt-1'))
+    assert sign(tmp_path / 'wrong.json').returncode != 0 and not (tmp_path / 'wrong.json').exists()
