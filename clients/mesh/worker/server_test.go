@@ -263,3 +263,11 @@ func TestMeetingsGoWithEveryReplyToAServiceThatKeepsThem(test *testing.T) {
 		server.Close()
 	}
 }
+
+func TestFailedDialHasNoConnection(t *testing.T) {
+	server := New(context.Background(), &fakePlatform{})
+	core, _, err := server.dial(context.Background(), desktopmesh.Config{}, func(int) bool { return true }, func(string) {})
+	if err == nil || core != nil {
+		t.Fatalf("a failed dial returned a connection: %v %v", core == nil, err)
+	}
+}

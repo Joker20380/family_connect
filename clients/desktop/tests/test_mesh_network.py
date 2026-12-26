@@ -29,12 +29,13 @@ def test_network_guard_is_exact_and_reversible():
     assert ("resolvectl", "revert", "fcmesh0") in network.packet_cleanup()
 
 
-def test_answers_get_only_the_mark_of_a_service_connection():
+def test_only_answers_and_questions_of_the_router_get_the_mark_of_the_service():
     (program, added), = network.reply_commands("add")
     (_, removed), = network.reply_commands("del")
     assert program == "nft" and added.startswith(removed + "; ") and "flush" not in added
-    assert added.count("add rule") == 2 and "ct direction reply ct mark 64640 meta mark set ct mark" in added
-    assert all(part.split()[2:4] == ["ip", "family_connect_mesh"] for part in added.split("; ") if part.startswith(("add", "delete")))
+    assert added.count("add rule") == 3 and "ct direction reply ct mark 64640 meta mark set ct mark" in added
+    assert "add rule arp family_connect_mesh input meta mark set 64640" in added
+    assert all(part.split()[2] in ("ip", "arp") and part.split()[3] == "family_connect_mesh" for part in added.split("; ") if part.startswith(("add", "delete")))
     with pytest.raises(ValueError):
         network.reply_commands("flush")
 

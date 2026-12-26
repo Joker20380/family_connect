@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+**LINUX-TACT-OWNER-20261226 — owner-selected; the application on the owner's laptop, `0.2.12~l03.2.18` INSTALLED.**
+Gate: AWG connects and disconnects: MET with l03.2.16. TCP on both servers, a message each way: NOT MET. MESH: connects from a container with the fix of
+26 December 17:00 UTC; NOT MET in the window on a real computer. **Do not connect MESH on the owner's laptop (owner decision): it cuts the certificate
+renewal route and the panel's collection.** Next: a build with the fix; MESH on another real computer before a public Linux release. Follow-up: a new
+engine pin for Linux and Windows (the engine crashes instead of giving its reason); the spare login address in the next Android version. Owner decisions:
+MESH beside Tailscale, another place for the OWNER route and the panel's collection than this laptop.
+[Record](releases/2026-12-26-linux-tact-owner-install.md).
+
 **MAP-WINDOWS-ANDROID-20261226 — employee-requested; the dark map of the main screen in Windows and Android, with the whole world and a window of 380 × 715 in Windows; SOURCE only.**
 Dependency: the looks of the five programs are in `main`. Gate: the checks of the map, of the window at ten heights of the screen
 and of the main screen on Android 8.1, 14 and 15 (MET), CI of the pull request, the word of the employee for the merge. Gate of a
