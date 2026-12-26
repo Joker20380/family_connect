@@ -130,7 +130,7 @@ struct Fitting<Content: View>: View {
     var full = false
     @ViewBuilder let content: Content
     @State private var high: CGFloat?
-    private struct High: PreferenceKey { static let defaultValue: CGFloat = 0; static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) } }
+    private struct High: PreferenceKey { static var defaultValue: CGFloat { 0 }; static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) } }
     var body: some View {
         let column = ScrollView(showsIndicators: false) {
             content.background { GeometryReader { box in Color.clear.preference(key: High.self, value: box.size.height) } }
@@ -263,7 +263,7 @@ struct TactView: View {
 /// Everything the window works with. The real one asks the system and the service; a preview gives it fixtures.
 @MainActor final class Tact: ObservableObject {
     let model: AppModel, shell: Shell, signals = Signals(), flow = Flow(), locator = Locator()
-    init(model: AppModel = AppModel(), shell: Shell = Shell()) { self.model = model; self.shell = shell }
+    init(model: AppModel? = nil, shell: Shell? = nil) { self.model = model ?? AppModel(); self.shell = shell ?? Shell() }
 }
 
 /// The window of a real application: it starts everything once and asks again while it is on screen.
