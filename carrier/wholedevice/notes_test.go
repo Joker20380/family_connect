@@ -35,6 +35,34 @@ func TestNotesLeadTheNextProcessToTheMeetings(test *testing.T) {
 	}
 }
 
+// The application takes the notes as soon as it sees that the session is over,
+// which may be before the end has been looked at.
+func TestNotesOfASessionThatIsOverTellOfItsEnd(test *testing.T) {
+	synctest.Test(test, func(test *testing.T) {
+		forget()
+		defer forget()
+		session := Attach(test.Context(), shortPlane{over: make(chan struct{})}, nil)
+		session.watched = make(chan struct{})
+		session.MeetingNotes()
+		session.Close()
+		taken := make(chan []byte, 1)
+		go func() { taken <- session.MeetingNotes() }()
+		synctest.Wait()
+		if len(taken) != 0 {
+			test.Fatal("the notes are taken before the end is remembered")
+		}
+		lately.Lock()
+		lately.Broken = time.Now()
+		lately.Unlock()
+		close(session.watched)
+		raw := <-taken
+		forget()
+		if remember(raw); !lately.Broken.Equal(time.Now()) {
+			test.Fatalf("the end is not in %s", raw)
+		}
+	})
+}
+
 func TestNotesThatCannotBeReadAreAsGoodAsNone(test *testing.T) {
 	link := `"links":["` + place + `"]`
 	for name, raw := range map[string]string{

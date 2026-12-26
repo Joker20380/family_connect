@@ -307,6 +307,24 @@ def test_next_session_begins_with_what_the_last_one_has_told_of_the_meetings():
         assert supervisor.stop()
 
 
+@pytest.mark.parametrize('meetings', [{'links': ['told']}, [], 'told', None])
+def test_worker_tells_of_the_meetings_in_an_object(monkeypatch, meetings):
+    answer = json.dumps(dict(schema=1, id=1, ok=True, state='CONNECTED', meetings=meetings)).encode()
+    program = f'import sys; sys.stdout.buffer.write({struct.pack(">I", len(answer)) + answer!r}); sys.stdout.flush(); sys.stdin.read()'
+    popen = service.subprocess.Popen
+    monkeypatch.setattr(service.subprocess, 'Popen', lambda *args, **kwargs: popen([sys.executable, '-c', program], **kwargs))
+    worker = service.NativeWorker()
+    try:
+        if isinstance(meetings, dict):
+            assert worker.call('status')['meetings'] == meetings
+        else:
+            with pytest.raises(ipc.ProtocolError):
+                worker.call('status')
+    finally:
+        worker.process.kill()
+        worker.close()
+
+
 def test_worker_of_an_older_engine_is_started_without_the_meetings():
     network = FakeNetwork()
     given = []

@@ -90,7 +90,7 @@ func DialWithOwner(parent context.Context, config Config, protect func(int) bool
 	}
 	ctx, cancel := context.WithCancelCause(parent)
 	ctx = sessiontrace.Watch(startupdiag.Start(sessionprofile.With(ctx, profile), config.Attempt))
-	connection := &Connection{ctx: ctx, cancel: cancel, selected: config.Profile, cleanupDone: make(chan struct{}), keeps: config.Meetings != nil}
+	connection := &Connection{ctx: ctx, cancel: cancel, selected: config.Profile, cleanupDone: make(chan struct{})}
 	timer := time.AfterFunc(config.Budget, func() {
 		startupdiag.Stop(ctx, "STARTUP_BUDGET")
 		cancel(context.DeadlineExceeded)
@@ -125,12 +125,7 @@ func DialWithOwner(parent context.Context, config Config, protect func(int) bool
 	if err != nil {
 		return fail("STARTUP", err)
 	}
-	if connection.keeps {
-		connection.session, err = wholedevice.OpenProvisionedWithNotes(ctx, material, directory, config.Meetings, connection.network, event)
-	} else {
-		connection.session, err = wholedevice.OpenProvisioned(ctx, material, directory, connection.network, event)
-	}
-	if err != nil {
+	if err = connection.open(material, directory, config.Meetings, event); err != nil {
 		return fail("STARTUP", err)
 	}
 	if !timer.Stop() || ctx.Err() != nil {
@@ -141,6 +136,16 @@ func DialWithOwner(parent context.Context, config Config, protect func(int) bool
 	}
 	startupdiag.Complete(ctx, nil)
 	return connection, startupdiag.Snapshot(ctx), nil
+}
+
+func (connection *Connection) open(material, directory, meetings []byte, event func(string)) (err error) {
+	connection.keeps = meetings != nil
+	if connection.keeps {
+		connection.session, err = wholedevice.OpenProvisionedWithNotes(connection.ctx, material, directory, meetings, connection.network, event)
+	} else {
+		connection.session, err = wholedevice.OpenProvisioned(connection.ctx, material, directory, connection.network, event)
+	}
+	return err
 }
 
 func (connection *Connection) Activate(attach func(context.Context, *wholedevice.Session) (io.Closer, error)) error {

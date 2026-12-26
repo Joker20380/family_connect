@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/restrictedchat"
+	"github.com/Joker20380/family_connect/carrier/startupdiag"
 	"github.com/Joker20380/family_connect/carrier/wholedevice"
 )
 
@@ -121,6 +122,38 @@ func (packet *testPacket) Close() error { packet.closed.Add(1); return nil }
 func testConnection() *Connection {
 	ctx, cancel := context.WithCancelCause(context.Background())
 	return &Connection{ctx: ctx, cancel: cancel, session: wholedevice.Attach(ctx, &testPlane{done: make(chan struct{})}, nil), cleanupDone: make(chan struct{}), selected: "P1"}
+}
+
+func TestOnlyAnApplicationThatKeepsMeetingsIsToldOfThem(test *testing.T) {
+	for _, given := range [][]byte{nil, []byte("{}")} {
+		connection := testConnection()
+		session := connection.session
+		if err := connection.open(nil, nil, given, func(string) {}); err == nil {
+			test.Fatal("a session without material")
+		}
+		connection.session = session
+		if told := connection.Meetings(); (told == nil) != (given == nil) {
+			test.Fatalf("given %q, told %q", given, told)
+		}
+		connection.Close()
+	}
+	config := Config{Readiness: []byte("{}"), Identity: make([]byte, 64), Anchor: make([]byte, 32), Profile: "P0", Budget: time.Second, Attempt: 1,
+		Meetings: make([]byte, wholedevice.MaxMeetingNotes+1)}
+	if connection, startup, err := Dial(test.Context(), config, func(int) bool { return false }, func(string) {}); connection != nil || startup != nil || err != ErrConfiguration {
+		test.Fatal("more meetings than an application keeps", err)
+	}
+}
+
+func TestDiagnosticsNameTheServiceOfTheSession(test *testing.T) {
+	for state, expected := range map[string]string{"": "telemost", "KNOWN": "telemost", "TRIED": "telemost", "USED": "mts-link"} {
+		connection := testConnection()
+		connection.ctx = startupdiag.Start(connection.ctx, 1)
+		startupdiag.Meeting(connection.ctx, state)
+		if transport := connection.Snapshot()["selected_transport"]; transport != expected {
+			test.Error("meeting ", state, ": ", transport)
+		}
+		connection.Close()
+	}
 }
 
 func TestTransportReadyIsNotConnectedWithoutPlatformPath(test *testing.T) {
