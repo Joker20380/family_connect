@@ -37,16 +37,23 @@ def guard_commands(action):
 
 def reply_commands(action):
     """The kernel looks for the way back of every answer from the network. An answer has no service mark, so that search ends in the guard
-    and the answer is dropped before the service sees it. The table gives the mark of a service connection back to its answers and nothing else."""
+    and the answer is dropped before the service sees it. The table gives the mark of a service connection back to its answers and nothing else.
+
+    The router asks now and then whether this computer is still there (ARP). The kernel searches the way back for that question too, and
+    without the mark it stays silent: some ten seconds later the router stops sending anything. ARP carries no traffic of any program."""
     if action not in ("add", "del"):
         raise ValueError("invalid reply operation")
-    rules = f"add table ip {REPLIES}; delete table ip {REPLIES}"     # Exact and repeatable, whether or not the table is there.
+    # Exact and repeatable, whether or not the tables are there.
+    rules = "; ".join(f"add table {family} {REPLIES}; delete table {family} {REPLIES}" for family in ("ip", "arp"))
     if action == "add":
         rules += (f"; add table ip {REPLIES}"
                   f"; add chain ip {REPLIES} output {{ type filter hook output priority mangle; policy accept; }}"
                   f"; add chain ip {REPLIES} prerouting {{ type filter hook prerouting priority mangle; policy accept; }}"
                   f"; add rule ip {REPLIES} output meta mark {MARK} ct mark set meta mark"
-                  f"; add rule ip {REPLIES} prerouting ct direction reply ct mark {MARK} meta mark set ct mark")
+                  f"; add rule ip {REPLIES} prerouting ct direction reply ct mark {MARK} meta mark set ct mark"
+                  f"; add table arp {REPLIES}"
+                  f"; add chain arp {REPLIES} input {{ type filter hook input priority filter; policy accept; }}"
+                  f"; add rule arp {REPLIES} input meta mark set {MARK}")
     return [("nft", rules)]
 
 
