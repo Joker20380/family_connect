@@ -18,11 +18,21 @@ engine pin for Linux and Windows (the engine crashes instead of giving its reaso
 MESH beside Tailscale, another place for the OWNER route and the panel's collection than this laptop.
 [Record](releases/2026-12-26-linux-tact-owner-install.md).
 
-**MAP-WINDOWS-ANDROID-20261226 — employee-requested; the dark map of the main screen in Windows and Android, with the whole world and a window of 380 × 715 in Windows; SOURCE only.**
+**LOGO-HEXAGON-20261226 — employee-requested; the new mark of Tact VPN in the five programs, their icons, the panel and the invitation page; SOURCE only.**
+Dependencies: none; the website follows in the branch `claude/site-app-look`. Gate: every copy equals the given drawing
+(`tests/test_tact_mark.py`, MET), the programs drawn with it (Android, Windows in Wine, Linux: MET), CI of the pull request with the
+builds for iPhone and Mac. Remaining, with the next releases: builds, the panel and the invitation page put in place, the picture
+of the support bot in BotFather (owner). Rollback is one revert. [Report](releases/2026-12-26-logo-hexagon.ru.md).
+
+**MAP-WINDOWS-ANDROID-20261226 — employee-requested; the dark map of the main screen in Windows and Android, with the whole world and a window of 380 × 715 in Windows; SOURCE only, in `main` (PR 139).**
 Dependency: the looks of the five programs are in `main`. Gate: the checks of the map, of the window at ten heights of the screen
-and of the main screen on Android 8.1, 14 and 15 (MET), CI of the pull request, the word of the employee for the merge. Gate of a
+and of the main screen on Android 8.1, 14 and 15, CI of the pull request, the word of the employee for the merge: MET. Gate of a
 release: that of the looks, real devices. Rollback: Windows and Android are separate commits.
 [Report](releases/2026-12-26-map-windows-android.ru.md).
+
+**RETIRED-ADDRESS-20261226 — the retired Amsterdam address is out of Android and Windows; SOURCE only.** Gate: CI of the pull request. Gate of a release: the spare way
+on a phone with the server in Russia closed: NOT MET. Next: the Android version after 132 and the Windows version after 0.2.18 carry it.
+Rollback is one revert. [Record](releases/2026-12-26-retired-address.md).
 
 **MAC-LOOK-20261226 — employee-requested; the approved look of the application for Mac in a small window of one size, step 5 of 5 of the look for all platforms; SOURCE only, in `main` (PR 135).**
 Dependency: IPHONE-LOOK-20261226 is in `main`; the pages are the same files. Gate of this step: the isolated checks in both halves
@@ -334,7 +344,8 @@ and on its limits for files; a pair of phones; a pair of Meshtastic devices. Rol
 [Report](releases/2026-12-24-messenger-core2.ru.md).
 
 **RENAME-TACT-VPN-20261224 — employee-requested; the product is called Tact VPN and has a new mark; SOURCE only.**
-On 25 December one beat of the mark became `#DBB674`, the yellow of the application (LOGO-YELLOW-20261225).
+On 25 December one beat of the mark became `#DBB674`, the yellow of the application (LOGO-YELLOW-20261225); on 26 December
+another drawing took its place (LOGO-HEXAGON-20261226).
 Panel: installed. Remaining: invitation page and bot put in place, new builds of the applications; LICENSE and guides.
 Rollback is one revert. [Record](releases/2026-12-24-rename-tact-vpn.md).
 
