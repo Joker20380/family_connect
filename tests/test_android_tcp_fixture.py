@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import sys
@@ -227,6 +228,20 @@ def test_occupied_fixed_endpoint_never_kills_foreign_listener(fixture_module, tm
         assert not any(event['event'] in ('spawned', 'instrumentation_start') for event in events)
     assert not readiness.listening_inodes('self', 51900)
     assert not readiness.listening_inodes('self', 51902)
+
+
+def test_ci_keeps_the_fixed_ports_away_from_outgoing_connections():
+    """Such a connection may get any port from 32768 to 60999, and the fixture then cannot listen on it."""
+    fixed = set()
+    for source in ('pilot/android-tcp/fixture.py', 'pilot/android-app-vpn/fixture.py', 'pilot/android-awg/run.py'):
+        fixed |= {int(port) for port in re.findall(r'\b(51[89]\d\d)\b', (ROOT / source).read_text())}
+    assert {51820, 51821, 51900, 51902, 51904, 51905, 51906} <= fixed
+    for name, job in (('clients.yml', '    name: ${{ matrix.phone }}\n'), ('android-diagnostic.yml', '  android:\n')):
+        steps = (ROOT / '.github/workflows' / name).read_text().split(job, 1)[1].split('    steps:\n', 1)[1]
+        first = steps.split('      - uses: actions/checkout', 1)[0]
+        ranges = re.search(r'sysctl -w net\.ipv4\.ip_local_reserved_ports=(\S+)', first)[1].split(',')
+        reserved = {port for start, end in (entry.split('-') for entry in ranges) for port in range(int(start), int(end) + 1)}
+        assert fixed <= reserved, name
 
 
 def test_small_diagnostics_and_runtime_barrier_remain_required():
