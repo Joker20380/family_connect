@@ -4,9 +4,10 @@ namespace FamilyConnect;
 /// <summary>What stands on the pages and in the sheets, at the places of the approved look. All numbers are units of 1/96 inch.</summary>
 internal sealed partial class MainForm
 {
-    const string MintPart="M91.569 28.133 91.569 71.867 82.331 66.533 82.332 33.467ZM89.722 75.067 51.847 96.933 51.847 86.267 80.484 69.733ZM48.152 96.933 10.278 75.066 19.516 69.733 48.152 86.267Z"+
-        "M8.431 71.867 8.431 28.133 17.669 33.467 17.668 66.533ZM10.278 24.933 48.153 3.067 48.153 13.733 19.516 30.267ZM31.525 31.525 68.475 31.525 68.475 40.762 54.619 40.762 54.619 68.475 45.381 68.475 45.381 40.762 31.525 40.762Z",
-        AmberPart="M51.848 3.067 89.722 24.934 80.484 30.267 51.848 13.733Z",SmallCodeFrame="M-5 14V-5H14M76-5H95V14M95 76V95H76M14 95H-5V76",
+    // The logo of Tact VPN, exactly as its drawing gives it: a hexagon whose upper side is the letter T.
+    const string MintPart="M75.467 10.971 96.533 47.460 81.067 47.460 67.733 24.366ZM96.533 52.540 75.467 89.029 67.733 75.634 81.067 52.540ZM71.067 91.569 28.933 91.569 36.667 78.175 63.333 78.175Z"+
+        "M24.533 89.029 3.467 52.540 18.933 52.540 32.267 75.634ZM3.467 47.460 24.533 10.971 32.267 24.366 18.933 47.460Z",
+        LetterPart="M28.933 8.431 71.067 8.431 63.333 21.825 56.697 21.825 56.697 57.390 43.303 57.390 43.303 21.825 36.667 21.825Z",SmallCodeFrame="M-5 14V-5H14M76-5H95V14M95 76V95H76M14 95H-5V76",
         SmallCode="M36 0h6v6h-6zM36 6h6v6h-6zM36 12h6v6h-6zM42 18h6v6h-6zM48 18h6v6h-6zM36 24h6v6h-6zM36 30h6v6h-6zM12 36h6v6h-6zM18 36h6v6h-6zM30 36h6v6h-6zM36 36h6v6h-6zM42 36h6v6h-6zM48 36h6v6h-6z"+
         "M54 36h6v6h-6zM60 36h6v6h-6zM6 42h6v6h-6zM12 42h6v6h-6zM42 42h6v6h-6zM48 42h6v6h-6zM54 42h6v6h-6zM60 42h6v6h-6zM72 42h6v6h-6zM84 42h6v6h-6zM12 48h6v6h-6zM18 48h6v6h-6zM30 48h6v6h-6zM42 48h6v6h-6z"+
         "M48 48h6v6h-6zM66 48h6v6h-6zM72 48h6v6h-6zM78 48h6v6h-6zM42 54h6v6h-6zM48 54h6v6h-6zM54 54h6v6h-6zM60 54h6v6h-6zM72 54h6v6h-6zM84 54h6v6h-6zM36 60h6v6h-6zM48 60h6v6h-6zM60 60h6v6h-6zM66 60h6v6h-6z"+
@@ -121,7 +122,7 @@ internal sealed partial class MainForm
             float block=box.Width>4?6:4,step=box.Width>4?10:7;for(int i=0;i<3;i++)board.Fill(Look.Amber,new(box.X,box.Y+i*step,box.Width,block));
         });
         if(name){
-            lay.Part("",simple?new(40,26,40,40):new(33,22,28,28),(board,box,_)=>{board.Solid(MintPart,Look.LogoMint,box.X,box.Y,box.Width,100);board.Solid(AmberPart,Look.Amber,box.X,box.Y,box.Width,100);});
+            lay.Part("",simple?new(40,26,40,40):new(33,22,28,28),(board,box,_)=>{board.Solid(MintPart,Look.LogoMint,box.X,box.Y,box.Width,100);board.Solid(LetterPart,Look.LogoLetter,box.X,box.Y,box.Width,100);});
             lay.Words("head","Tact VPN",Face.Solid,simple?26:18,Look.Text,simple?92:71,simple?46:36);return;
         }
         string title=page switch{"chats"=>T("Чаты","Chats"),"route"=>T("Маршрут","Route"),"settings"=>T("Настройки","Settings"),_=>Section(page)};
@@ -453,7 +454,7 @@ internal sealed partial class MainForm
         lay.Close();
     }
     void About(Lay lay){
-        lay.Open();float y=lay.Y;lay.Part("",new(Lay.Inner,y+16,66,66),(board,box,_)=>{board.Solid(MintPart,Look.LogoMint,box.X,box.Y,box.Width,100);board.Solid(AmberPart,Look.Amber,box.X,box.Y,box.Width,100);});
+        lay.Open();float y=lay.Y;lay.Part("",new(Lay.Inner,y+16,66,66),(board,box,_)=>{board.Solid(MintPart,Look.LogoMint,box.X,box.Y,box.Width,100);board.Solid(LetterPart,Look.LogoLetter,box.X,box.Y,box.Width,100);});
         lay.Words("",  "Tact VPN",Face.Solid,25,Look.Text,107,y+40.4f);lay.Words("",T("Связь на высоких скоростях","Connectivity at high speed"),Plain,12,Look.Muted,107,y+64.7f,room:248);lay.Y=y+98;lay.Close();
         lay.Open();lay.Row(new(){Key="version",Title=T("Версия","Version"),Note=Version,Role=Role.Text});lay.Close();
         var update=availableUpdate;string number=update?.Version??"";

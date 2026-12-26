@@ -11,7 +11,7 @@ ANDROID = '{http://schemas.android.com/apk/res/android}'
 source = ROOT/'clients/assets/linux-door.xml'
 image = Image.new('RGBA', (1024, 1024))
 draw = ImageDraw.Draw(image)
-draw.rounded_rectangle((0, 0, 1023, 1023), radius=224, fill='#041812')
+draw.rounded_rectangle((0, 0, 1023, 1023), radius=224, fill='#04130F')
 # Reuse the Android vector paths rather than maintaining a second logo geometry.
 for path in ET.parse(source).getroot().iter('path'):
     data = path.attrib[ANDROID+'pathData']
@@ -22,7 +22,7 @@ for path in ET.parse(source).getroot().iter('path'):
         points = [tuple(map(float, pair)) for pair in re.findall(r'(-?[\d.]+),(-?[\d.]+)', polygon)]
         assert len(points) >= 3
         draw.polygon([(512+(x-50)*8.66, 512+(y-50)*8.66) for x,y in points],
-                     fill='#041812' if i and path.attrib.get(ANDROID+'fillType')=='evenOdd' else fill)
+                     fill='#04130F' if i and path.attrib.get(ANDROID+'fillType')=='evenOdd' else fill)
 image = image.resize((256,256), Image.Resampling.LANCZOS)
 output = ROOT/'clients/assets/linux-door.png'
 image.save(output)

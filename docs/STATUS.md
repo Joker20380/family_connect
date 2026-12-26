@@ -1,5 +1,14 @@
 # Текущее состояние / Current state
 
+**26 December 17:01 UTC — LOGO-HEXAGON-20261226: a new mark of Tact VPN, a hexagon whose upper side is a yellow letter T; SOURCE only.**
+By the word of the employee, who gave the drawing, everywhere the mark stands: the headers and «О приложении» of the five programs,
+the icons of Android, Windows, Linux and Mac, the sign of Android notifications, the operator panel and the invitation page. The
+website changes in a branch of its own. The drawing is kept as given in `clients/assets/tact-mark.svg`; a new test compares every
+copy with it. Sizes and places of the mark, texts, versions and everything else in the programs are not touched. The installed
+programs, the panel and the invitation page show it after their next update; the picture of the support bot is changed by the
+owner. **Not checked: a real phone and a real computer, an update over an installed version.**
+[Record](releases/2026-12-26-logo-hexagon.ru.md).
+
 **26 December 16:01 UTC — MAP-WINDOWS-ANDROID-20261226: the dark map on the main screen of Windows and Android, as in the other three programs; SOURCE only.**
 The employee asked for a separate branch for it, `claude/map-windows-android`. The ground of the flat map is that of the window,
 and the land is as bright as on the map of the earlier programs, however sharp the screen is. In Windows the whole world is seen

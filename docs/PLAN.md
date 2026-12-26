@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**LOGO-HEXAGON-20261226 — employee-requested; the new mark of Tact VPN in the five programs, their icons, the panel and the invitation page; SOURCE only.**
+Dependencies: none; the website follows in the branch `claude/site-app-look`. Gate: every copy equals the given drawing
+(`tests/test_tact_mark.py`, MET), the programs drawn with it (Android, Windows in Wine, Linux: MET), CI of the pull request with the
+builds for iPhone and Mac. Remaining, with the next releases: builds, the panel and the invitation page put in place, the picture
+of the support bot in BotFather (owner). Rollback is one revert. [Report](releases/2026-12-26-logo-hexagon.ru.md).
+
 **MAP-WINDOWS-ANDROID-20261226 — employee-requested; the dark map of the main screen in Windows and Android, with the whole world and a window of 380 × 715 in Windows; SOURCE only.**
 Dependency: the looks of the five programs are in `main`. Gate: the checks of the map, of the window at ten heights of the screen
 and of the main screen on Android 8.1, 14 and 15 (MET), CI of the pull request, the word of the employee for the merge. Gate of a
@@ -324,7 +330,8 @@ and on its limits for files; a pair of phones; a pair of Meshtastic devices. Rol
 [Report](releases/2026-12-24-messenger-core2.ru.md).
 
 **RENAME-TACT-VPN-20261224 — employee-requested; the product is called Tact VPN and has a new mark; SOURCE only.**
-On 25 December one beat of the mark became `#DBB674`, the yellow of the application (LOGO-YELLOW-20261225).
+On 25 December one beat of the mark became `#DBB674`, the yellow of the application (LOGO-YELLOW-20261225); on 26 December
+another drawing took its place (LOGO-HEXAGON-20261226).
 Panel: installed. Remaining: invitation page and bot put in place, new builds of the applications; LICENSE and guides.
 Rollback is one revert. [Record](releases/2026-12-24-rename-tact-vpn.md).
 
