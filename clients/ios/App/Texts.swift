@@ -1,7 +1,18 @@
 import Foundation
 import NetworkExtension
 
-/// Every sentence the owner reads. Codes come from the shared Go code and from the
+/// The language of the application. What is chosen by the owner wins over the language of the system.
+enum Tongue: String, CaseIterable {
+    case system, ru, en
+    /// Russian where the system is Russian, English everywhere else.
+    var russian: Bool { self == .ru || self == .system && Tongue.first(Locale.preferredLanguages) }
+    static func first(_ languages: [String]) -> Bool { languages.first?.lowercased().hasPrefix("ru") == true }
+}
+enum Words { static var russian = true }
+/// The same words in both languages, side by side.
+func T(_ russian: String, _ english: String) -> String { Words.russian ? russian : english }
+
+/// Every sentence that explains a code. Codes come from the shared Go code and from the
 /// system; the wording lives here.
 enum Texts {
     static func modeName(_ mode: String) -> String {
@@ -15,85 +26,154 @@ enum Texts {
 
     static func headline(_ status: NEVPNStatus) -> String {
         switch status {
-        case .connecting: return "Подключаемся…"
-        case .connected: return "Подключено"
-        case .reasserting: return "Восстанавливаем подключение…"
-        case .disconnecting: return "Отключаемся…"
-        default: return "Отключено"
+        case .connecting: return T("Подключаемся…", "Connecting…")
+        case .connected: return T("Подключено", "Connected")
+        case .reasserting: return T("Восстанавливаем подключение…", "Reconnecting…")
+        case .disconnecting: return T("Отключаемся…", "Disconnecting…")
+        default: return T("Отключено", "Disconnected")
+        }
+    }
+
+    static func action(_ status: NEVPNStatus) -> String {
+        switch status {
+        case .connected, .reasserting: return T("Отключить", "Disconnect")
+        case .connecting: return T("Отменить подключение", "Cancel connection")
+        case .disconnecting: return T("Отключаемся…", "Disconnecting…")
+        default: return T("Подключить", "Connect")
+        }
+    }
+
+    /// The steps of a connection in their order. Only MESH has to ask for access first.
+    static let stages = ["access", "gateway", "check", "routes", "on"]
+    static func steps(_ mode: String) -> [String] { mode == "mesh" ? stages : Array(stages.dropFirst()) }
+    static func step(_ stage: String) -> String {
+        switch stage {
+        case "access": return T("Получение доступа", "Getting access")
+        case "gateway": return T("Соединение со шлюзом", "Connecting to the gateway")
+        case "check": return T("Проверка соединения", "Checking the connection")
+        case "routes": return T("Маршруты и DNS", "Routes and DNS")
+        default: return T("Завершение", "Finishing")
         }
     }
 
     static func stage(_ info: SessionInfo, mode: String) -> String {
         let name = modeName(info.transport.isEmpty ? mode : info.transport)
         switch info.stage {
-        case "access": return "Получаем доступ к \(name)…"
-        case "gateway": return "Соединяемся со шлюзом \(name)…"
-        case "check": return "Проверяем соединение…"
-        case "routes": return "Настраиваем маршруты и DNS…"
+        case "access": return T("Получаем доступ к \(name)…", "Getting access to \(name)…")
+        case "gateway": return T("Соединяемся со шлюзом \(name)…", "Connecting to the \(name) gateway…")
+        case "check": return T("Проверяем соединение…", "Checking the connection…")
+        case "routes": return T("Настраиваем маршруты и DNS…", "Setting up routes and DNS…")
         case "on":
-            return info.fallback ? "HTTP/3 не подключился в этой сети. Работаем через HTTP/2." : "Работаем через \(name)."
+            return info.fallback ? T("HTTP/3 не подключился в этой сети. Работаем через HTTP/2.", "HTTP/3 did not connect on this network. Running over HTTP/2.")
+                : T("Работаем через \(name).", "Running over \(name).")
         default: return ""
         }
     }
 
     static func failure(code: Int, mode: String) -> String {
-        let name = modeName(mode)
+        let name = modeName(mode), mesh = mode == "mesh"
         switch code {
-        case -5: return "Подключение \(name) заняло слишком много времени."
-        case -6: return "Не удалось включить \(name)."
-        case -7: return "\(name) прервался. Подключитесь снова."
-        case -8: return "Сеть изменилась или пропала, подключение завершено. Подключитесь снова."
+        case -5: return T("Подключение \(name) заняло слишком много времени.", "The \(name) connection took too long.")
+        case -6: return T("Не удалось включить \(name).", "Could not start \(name).")
+        case -7: return T("\(name) прервался. Подключитесь снова.", "\(name) was interrupted. Connect again.")
+        case -8: return T("Сеть изменилась или пропала, подключение завершено. Подключитесь снова.", "The network has changed or is gone, the connection has ended. Connect again.")
         case -10:
-            return mode == "mesh" ? "Этому устройству не выдан доступ к MESH. Обратитесь к тому, кто вас пригласил."
-                : "Шлюз \(name) не принял это устройство. Нужен новый файл активации."
-        case -11: return "Не удалось получить данные доступа к MESH: сервис Tact VPN не ответил из этой сети. Попробуйте позже или из другой сети."
+            return mesh ? T("Этому устройству не выдан доступ к MESH. Обратитесь к тому, кто вас пригласил.", "This device has not been given MESH access. Ask the person who invited you.")
+                : T("Шлюз \(name) не принял это устройство. Нужен новый файл активации.", "The \(name) gateway did not accept this device. A new activation file is needed.")
+        case -11: return T("Не удалось получить данные доступа к MESH: сервис Tact VPN не ответил из этой сети. Попробуйте позже или из другой сети.",
+                           "Could not get the MESH access data: the Tact VPN service did not answer on this network. Try later or on another network.")
         case -12:
-            return mode == "mesh" ? "Устройство не активировано. Введите код приглашения заново."
-                : "Для режима \(name) нужен файл активации."
-        case -13: return "Шлюз \(name) не ответил вовремя. Попробуйте ещё раз."
-        case -14: return "Сеть прервала подключение \(name). Попробуйте ещё раз."
-        case -15: return "Соединение \(name) установлено, но данные не проходят. Попробуйте ещё раз или выберите другой режим."
-        case -16: return "Данные доступа не подходят по времени. Проверьте дату и время на устройстве."
-        case -17: return "Не удалось проверить защищённое соединение. Возможно, эта сеть его подменяет."
-        default: return "Не удалось включить \(name) (код \(code))."
+            return mesh ? T("Устройство не активировано. Введите код приглашения заново.", "The device is not activated. Enter the invitation code again.")
+                : T("Для протокола \(name) нужен файл активации.", "The \(name) protocol needs an activation file.")
+        case -13: return T("Шлюз \(name) не ответил вовремя. Попробуйте ещё раз.", "The \(name) gateway did not answer in time. Try again.")
+        case -14: return T("Сеть прервала подключение \(name). Попробуйте ещё раз.", "The network cut off the \(name) connection. Try again.")
+        case -15: return T("Соединение \(name) установлено, но данные не проходят. Попробуйте ещё раз или выберите другой протокол.",
+                           "The \(name) connection is up, but no data comes through. Try again or choose another protocol.")
+        case -16: return T("Данные доступа не подходят по времени. Проверьте дату и время на устройстве.", "The access data do not fit the time. Check the date and time on the device.")
+        case -17: return T("Не удалось проверить защищённое соединение. Возможно, эта сеть его подменяет.", "Could not verify the secure connection. This network may be replacing it.")
+        default: return T("Не удалось включить \(name) (код \(code)).", "Could not start \(name) (code \(code)).")
+        }
+    }
+
+    /// Why it did not connect, in one short sentence. The whole text is one press away.
+    static func brief(_ failure: Failure) -> String {
+        guard case .session(let code) = failure.kind else {
+            return failure.kind == .permission ? T("Нужно ваше разрешение.", "Your permission is needed.") : T("VPN не включился.", "The VPN did not start.")
+        }
+        switch code {
+        case -5: return T("Ответ не пришёл вовремя.", "No answer in time.")
+        case -7, -14: return T("Соединение прервано.", "The connection was interrupted.")
+        case -8: return T("Сеть изменилась.", "The network has changed.")
+        case -10: return T("Доступ закрыт.", "Access is closed.")
+        case -11: return T("Сервис Tact VPN не ответил.", "The Tact VPN service did not answer.")
+        case -12: return failure.mode == "mesh" ? T("Устройство не активировано.", "The device is not activated.") : T("Нужен файл активации.", "An activation file is needed.")
+        case -13: return T("Сервер не отвечает.", "The server does not answer.")
+        case -15: return T("Данные не идут.", "No data comes through.")
+        case -16: return T("Проверьте дату и время.", "Check the date and time.")
+        case -17: return T("Нет защищённого соединения.", "No secure connection.")
+        default: return T("VPN не включился.", "The VPN did not start.")
         }
     }
 
     /// The reason the system kept for the last disconnect.
     static func failure(_ error: Error, mode: String) -> String {
-        if let error = error as? SafeFailure { return error.message }
         let system = error as NSError
-        if system.domain == SafeFailure.errorDomain { return system.localizedDescription }
+        if error is SafeFailure || system.domain == SafeFailure.errorDomain { return plain(error) }
         if system.domain == BridgeFailure.errorDomain {
             return system.code == -2 ? "" : failure(code: system.code, mode: mode)
         }
-        return "Система завершила подключение (код \(system.code)). Если это повторяется, сообщите код тому, кто вас пригласил."
+        return T("Система завершила подключение (код \(system.code)). Если это повторяется, сообщите код тому, кто вас пригласил.",
+                 "The system ended the connection (code \(system.code)). If it happens again, tell this code to the person who invited you.")
     }
+
+    /// Sentences of the code that the tunnel uses too are written in Russian there.
+    static func plain(_ error: Error) -> String {
+        let text = safeMessage(error)
+        if Words.russian { return text }
+        for (russian, english) in shared where text.hasPrefix(russian) { return english + text.dropFirst(russian.count) }
+        return text
+    }
+    private static let shared = [
+        ("Системная ошибка (код ", "System error (code "), ("Ошибка хранилища ключей (код ", "Key store error (code "),
+        ("Предыдущее подключение ещё завершается. Повторите через несколько секунд.", "The previous connection is still ending. Try again in a few seconds."),
+        ("Общее хранилище ключей не настроено в этой сборке.", "The shared key store is not set up in this build."),
+        ("В сборке нет настроек хранилища ключей.", "This build has no settings for the key store."),
+        ("Хранилище ключей недоступно. Разблокируйте устройство после перезагрузки и повторите.", "The key store is not available. Unlock the device after a restart and try again."),
+        ("Нет доступа к общему хранилищу ключей: проверьте подпись и профиль сборки.", "No access to the shared key store: check the signature and the profile of the build."),
+        ("Запись в хранилище ключей повреждена.", "A record in the key store is damaged."),
+        ("Данные не подходят для хранилища ключей.", "The data do not fit the key store."),
+        ("В хранилище ключей уже есть такая запись.", "The key store already has such a record."),
+        ("Неизвестный режим подключения.", "Unknown protocol."),
+        ("Конфигурация VPN создана другой версией приложения. Откройте Tact VPN и подключитесь заново.", "Another version of the app made this VPN configuration. Open Tact VPN and connect again."),
+    ]
 
     static func friends(_ code: String) -> String {
         switch code {
-        case "access_rejected": return "Приглашение не подошло: код неверный, уже использован или отозван."
-        case "invalid_invitation": return "Это не похоже на код или ссылку приглашения. Код выглядит так: FC-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX."
-        case "rate_limited": return "Слишком много попыток. Подождите пару минут и повторите."
-        case "service_unavailable": return "Сервис Tact VPN сейчас недоступен. Повторите позже."
-        case "invalid_response": return "Сервис ответил непонятно. Обновите приложение или повторите позже."
-        case "clock_mismatch": return "Проверьте дату и время на устройстве и повторите."
-        case "request_timeout": return "Сервис не ответил вовремя. Проверьте интернет и повторите."
-        case "tls_failed": return "Не удалось проверить защищённое соединение с сервисом. Попробуйте другую сеть."
-        case "network_unavailable": return "Нет связи с сервисом Tact VPN. Проверьте интернет."
-        case "cancelled": return "Операция отменена."
-        case "identity_rejected", "identity_unavailable": return "Ключ устройства повреждён или не создан."
-        case "activation_rejected": return "Файл активации не подошёл: он повреждён, выдан другому устройству или устарел."
-        case "activation_expired": return "Срок действия файла активации истёк. Попросите новый."
-        case "activation_rollback": return "Этот файл активации старее уже загруженного."
-        case "activation_unsupported": return "Этот файл активации выдан для режима, которого нет в приложении для \(product)."
-        default: return "Не удалось выполнить запрос (\(code))."
+        case "access_rejected": return T("Приглашение не подошло: код неверный, уже использован или отозван.", "The invitation did not work: the code is wrong, already used or revoked.")
+        case "invalid_invitation": return T("Это не похоже на код или ссылку приглашения. Код выглядит так: FC-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX.",
+                                            "This does not look like an invitation code or link. A code looks like this: FC-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX.")
+        case "rate_limited": return T("Слишком много попыток. Подождите пару минут и повторите.", "Too many attempts. Wait a couple of minutes and try again.")
+        case "service_unavailable": return T("Сервис Tact VPN сейчас недоступен. Повторите позже.", "The Tact VPN service is unavailable now. Try again later.")
+        case "invalid_response": return T("Сервис ответил непонятно. Обновите приложение или повторите позже.", "The service gave an unclear answer. Update the app or try again later.")
+        case "clock_mismatch": return T("Проверьте дату и время на устройстве и повторите.", "Check the date and time on the device and try again.")
+        case "request_timeout": return T("Сервис не ответил вовремя. Проверьте интернет и повторите.", "The service did not answer in time. Check the internet and try again.")
+        case "tls_failed": return T("Не удалось проверить защищённое соединение с сервисом. Попробуйте другую сеть.", "Could not verify the secure connection to the service. Try another network.")
+        case "network_unavailable": return T("Нет связи с сервисом Tact VPN. Проверьте интернет.", "No connection to the Tact VPN service. Check the internet.")
+        case "cancelled": return T("Операция отменена.", "Cancelled.")
+        case "identity_rejected", "identity_unavailable": return T("Ключ устройства повреждён или не создан.", "The device key is damaged or was not created.")
+        case "activation_rejected": return T("Файл активации не подошёл: он повреждён, выдан другому устройству или устарел.", "The activation file did not work: it is damaged, issued for another device or out of date.")
+        case "activation_expired": return T("Срок действия файла активации истёк. Попросите новый.", "The activation file has expired. Ask for a new one.")
+        case "activation_rollback": return T("Этот файл активации старее уже загруженного.", "This activation file is older than the one already loaded.")
+        case "activation_unsupported": return T("Этот файл активации выдан для протокола, которого нет в приложении для \(product).", "This activation file is for a protocol that the app for \(product) does not have.")
+        default: return T("Не удалось выполнить запрос (\(code)).", "The request failed (\(code)).")
         }
     }
 
     static func modeNotReady(_ mode: String) -> String {
-        "Для режима \(modeName(mode)) нужен файл активации. Передайте код устройства тому, кто вас пригласил, и загрузите полученный файл."
+        T("Для протокола \(modeName(mode)) нужен файл активации. Передайте код устройства тому, кто вас пригласил, и загрузите полученный файл.",
+          "The \(modeName(mode)) protocol needs an activation file. Give the device code to the person who invited you and load the file they send.")
     }
+    static func fileStored(_ mode: String) -> String { T("Файл активации \(modeName(mode)) загружен.", "The \(modeName(mode)) activation file is loaded.") }
 
     static func httpState(_ ready: Set<String>) -> String {
         let second = ready.contains("http2") ? "загружен" : "не загружен"
@@ -101,26 +181,70 @@ enum Texts {
         return "Файл активации HTTP/2: \(second). HTTP/3: \(third)."
     }
 
-    static func permission(_ error: Error) -> String {
+    /// The owner did not allow the VPN configuration.
+    static func unpermitted(_ error: Error) -> Bool {
         let system = error as NSError
-        if system.domain == NEVPNErrorDomain && system.code == NEVPNError.configurationReadWriteFailed.rawValue {
-            return "Без разрешения на добавление конфигурации VPN подключение невозможно. Нажмите «Подключить» ещё раз и выберите «Разрешить»."
+        return system.domain == NEVPNErrorDomain && system.code == NEVPNError.configurationReadWriteFailed.rawValue
+    }
+    static func permission(_ error: Error) -> String {
+        if unpermitted(error) {
+            return T("Без разрешения на добавление конфигурации VPN подключение невозможно. Нажмите «Подключить» ещё раз и выберите «Разрешить».",
+                     "The VPN cannot connect without your permission to add a VPN configuration. Press “Connect” again and choose “Allow”.")
         }
-        return "Система не сохранила конфигурацию VPN (код \(system.code))."
+        return T("Система не сохранила конфигурацию VPN (код \((error as NSError).code)).", "The system did not save the VPN configuration (code \((error as NSError).code)).")
     }
 
-    static let accessActive = "Доступ устройства действует."
-    static let accessRevoked = "Доступ этого устройства отозван. Нужно новое приглашение."
-    static let accessUnknown = "Сервис не знает это устройство. Введите код приглашения."
-    static let alreadyActive = "Подключение уже выполняется."
-    static let startRefused = "Система не запустила подключение. Попробуйте ещё раз."
-    static let configurationMismatch = "Система сохранила другую конфигурацию VPN. Попробуйте ещё раз."
-    static let fileRejected = "Не удалось прочитать файл. Нужен файл активации размером до 8 КБ."
+    static var accessActive: String { T("Доступ устройства действует.", "The access of this device is active.") }
+    static var accessRevoked: String { T("Доступ этого устройства отозван. Нужно новое приглашение.", "The access of this device was revoked. A new invitation is needed.") }
+    static var accessUnknown: String { T("Сервис не знает это устройство. Введите код приглашения.", "The service does not know this device. Enter the invitation code.") }
+    static var alreadyActive: String { T("Подключение уже выполняется.", "The connection is already running.") }
+    static var startRefused: String { T("Система не запустила подключение. Попробуйте ещё раз.", "The system did not start the connection. Try again.") }
+    static var configurationMismatch: String { T("Система сохранила другую конфигурацию VPN. Попробуйте ещё раз.", "The system saved another VPN configuration. Try again.") }
+    static var fileRejected: String { T("Не удалось прочитать файл. Нужен файл активации размером до 8 КБ.", "Could not read the file. An activation file of up to 8 KB is needed.") }
     #if os(macOS)
     static let product = "Mac"
-    static let limits = "Через подключение идут TCP и DNS; остальной UDP и IPv6 не передаются. При смене сети, например с Wi-Fi на кабель, и когда Mac засыпает, подключение завершается: подключитесь снова. Блокировки трафика на время без подключения нет. Подключение продолжает работать, когда это окно закрыто; отключить его можно здесь или в системных настройках, в разделе VPN."
+    static var limits: [String] {
+        [T("Через VPN идут обычные соединения (TCP) и DNS. Остальной UDP и IPv6 не передаются.", "Ordinary connections (TCP) and DNS go through the VPN. Other UDP and IPv6 are not carried."),
+         T("Если сеть меняется или Mac засыпает, VPN отключается. Подключитесь снова.", "If the network changes or the Mac sleeps, the VPN turns off. Connect again."),
+         T("Пока VPN выключен, приложения выходят в сеть напрямую, без блокировки.", "While the VPN is off, apps go online directly, nothing is blocked."),
+         T("VPN работает и тогда, когда это окно закрыто. Отключить его можно и в системных настройках, в разделе VPN.", "The VPN keeps working when this window is closed. It can also be turned off in System Settings, VPN.")]
+    }
+    static var device: String { T("Компьютер", "Computer") }
+    static var everything: (title: String, name: String, note: String, only: String, short: String) {
+        (T("Что идёт через VPN", "What goes through the VPN"), T("Весь компьютер", "The whole computer"), T("Все приложения работают через VPN", "All apps work through the VPN"),
+         T("Выбирать отдельные приложения macOS не разрешает.", "macOS does not let an app choose single apps."), T("весь компьютер", "the whole computer"))
+    }
+    static var limited: String { T("Ограничения на Mac", "Limitations on Mac") }
+    static var files: String { T("Выбрать файл на этом Mac", "Choose a file on this Mac") }
+    static var key: String { T("Личный ключ хранится на компьютере. При обычном обновлении доступ сохраняется.", "Your personal key stays on this computer. Updates preserve access.") }
+    static var sameLanguage: String { T("Как в системе", "Same as the system") }
+    static var globe: String {
+        T("Глобус можно вращать мышью, двойной щелчок вернёт к серверу. Линия не показывает настоящий путь данных, точка сервера стоит в центре города.",
+          "Turn the globe with the mouse, a double click returns to the server. The line does not show the real path of your data, the server mark stands in the city centre.")
+    }
     #else
     static let product = "iPhone"
-    static let limits = "Через подключение идут TCP и DNS; остальной UDP и IPv6 не передаются. При смене сети, например с Wi-Fi на мобильную, подключение завершается: подключитесь снова. Блокировки трафика на время без подключения нет."
+    static var limits: [String] {
+        [T("Через VPN идут обычные соединения (TCP) и DNS. Остальной UDP и IPv6 не передаются.", "Ordinary connections (TCP) and DNS go through the VPN. Other UDP and IPv6 are not carried."),
+         T("Если сеть меняется, например Wi-Fi на мобильную, VPN отключается. Подключитесь снова.", "If the network changes, for example from Wi-Fi to mobile data, the VPN turns off. Connect again."),
+         T("Пока VPN выключен, приложения выходят в сеть напрямую, без блокировки.", "While the VPN is off, apps go online directly, nothing is blocked.")]
+    }
+    static var device: String { T("Телефон", "Phone") }
+    static var everything: (title: String, name: String, note: String, only: String, short: String) {
+        (T("Какие приложения через VPN", "Which apps use the VPN"), T("Все приложения", "All apps"), T("Весь телефон работает через VPN", "The whole phone works through the VPN"),
+         T("Выбирать отдельные приложения система iPhone не разрешает.", "iPhone does not let an app choose single apps."), T("все приложения", "all apps"))
+    }
+    static var limited: String { T("Ограничения iPhone", "iPhone limitations") }
+    static var files: String { T("Из приложения «Файлы»", "From the Files app") }
+    static var key: String { T("Личный ключ хранится на устройстве. При обычном обновлении доступ сохраняется.", "Your personal key stays on this device. Updates preserve access.") }
+    static var sameLanguage: String { T("Как в телефоне", "Same as the phone") }
+    static var globe: String {
+        T("Глобус можно вращать, двойное касание вернёт к серверу. Линия не показывает настоящий путь данных, точка сервера стоит в центре города.",
+          "Turn the globe with a finger, a double tap returns to the server. The line does not show the real path of your data, the server mark stands in the city centre.")
+    }
     #endif
+
+    static var telegram: String { T("Откроется Telegram, бот @connectfamily_bot", "Opens Telegram, @connectfamily_bot") }
+    static var enter: String { T("Введите код приглашения или вставьте ссылку из приглашения.", "Enter the invitation code or paste the link from the invitation.") }
+    static var chats: String { T("Переписка работает в приложениях для Android и Linux. В приложении для \(product) её пока нет.", "Messages work in the Android and Linux apps. The app for \(product) does not have them yet.") }
 }

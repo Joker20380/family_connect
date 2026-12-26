@@ -15,7 +15,15 @@ MAC_MINIMUM = '13.0'
 MAC_ARCHITECTURES = ('arm64', 'x86_64')
 
 SHARED = ('PacketBridge.swift', 'SecureStore.swift', 'ProviderLifecycle.swift')
-APPLICATION = ('AppModel.swift', 'Control.swift', 'Texts.swift', 'SelfTests.swift', 'DevelopmentTests.swift', 'ProductTests.swift')
+APPLICATION = ('AppModel.swift', 'Control.swift', 'Texts.swift', 'Look.swift', 'Parts.swift', 'Wheel.swift', 'Earth.swift', 'Globe.swift',
+               'Signals.swift', 'Shell.swift', 'Home.swift', 'Pages.swift', 'Sheets.swift', 'Scenes.swift',
+               'SelfTests.swift', 'DevelopmentTests.swift', 'ProductTests.swift')
+# What the look needs besides the code, in clients/assets: the letters and the maps, the same files as in the other applications.
+LETTERS = ('Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Light.ttf', 'FCMatrix-Regular.ttf', 'FCMatrixSolid-Regular.ttf')
+MAPS = ('coast.bin', 'land-dots.bin')
+# Why the application asks for the place, in the languages it speaks. The system shows these words in its own question.
+PLACE = {'ru': 'Приблизительное место нужно только для точки на карте. Оно не сохраняется и никуда не отправляется.',
+         'en': 'The approximate place is only for a dot on the map. It is never saved and never sent.'}
 
 
 def swift_sources(root: Path, platform='ios'):
@@ -70,10 +78,20 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
     extension_files = [reference(path) for path in extension_paths]
     resource = reference(notices, 'folder')
     picture = reference(icon, 'image.icns') if icon is not None else None
+    assets = root.parent / 'assets'
+    look = [reference(assets / 'fonts' / name, 'file') for name in LETTERS] + [reference(assets / 'maps' / name, 'file') for name in MAPS]
+    words = []
+    for language, sentence in PLACE.items():
+        folder = output / (language+'.lproj')
+        folder.mkdir(exist_ok=True)
+        (folder / 'InfoPlist.strings').write_text('"NSLocationWhenInUseUsageDescription" = '+json.dumps(sentence, ensure_ascii=False)+';\n', encoding='utf-8')
+        words.append(add('words'+language, 'PBXFileReference', path=str(folder / 'InfoPlist.strings'), sourceTree='<absolute>',
+                         lastKnownFileType='text.plist.strings', name=language))
+    look.append(add('words', 'PBXVariantGroup', name='InfoPlist.strings', children=words, sourceTree='<group>'))
     products = [reference('FamilyConnect.app', 'wrapper.application', 'BUILT_PRODUCTS_DIR'),
                 reference('MeshPacketTunnel.appex', 'wrapper.app-extension', 'BUILT_PRODUCTS_DIR')]
     product_group = add('products', 'PBXGroup', children=products, sourceTree='<group>', name='Products')
-    group = add('root', 'PBXGroup', children=shared+app_files+extension_files+[resource]+([picture] if picture else [])+[product_group],
+    group = add('root', 'PBXGroup', children=shared+app_files+extension_files+look+[resource]+([picture] if picture else [])+[product_group],
                 sourceTree='<group>')
     targets = []
     for index, name in enumerate(('MeshPacketTunnel', 'FamilyConnect')):
@@ -81,7 +99,10 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
         files = extension_files if is_extension else app_files
         sources = add(name+'sources', 'PBXSourcesBuildPhase', buildActionMask=2147483647,
                       files=[buildfile(name+item, item) for item in shared+files], runOnlyForDeploymentPostprocessing=0)
+        # The packet tunnel draws nothing: it gets neither the icon nor what the look needs.
         pictures = [buildfile(name+'icon', picture)] if picture and not is_extension else []
+        if not is_extension:
+            pictures += [buildfile(name+item, item) for item in look]
         resources = add(name+'resources', 'PBXResourcesBuildPhase', buildActionMask=2147483647,
                         files=[buildfile(name+'notices', resource)]+pictures, runOnlyForDeploymentPostprocessing=0)
         info = dict(CFBundleIdentifier='$(PRODUCT_BUNDLE_IDENTIFIER)', CFBundleName=name,
@@ -96,11 +117,17 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
                                       NSExtensionPrincipalClass='$(PRODUCT_MODULE_NAME).PacketTunnelProvider')
         elif mac:
             info.update(CFBundleDisplayName='Tact VPN', NSPrincipalClass='NSApplication', NSHighResolutionCapable=True,
-                        LSApplicationCategoryType='public.app-category.utilities')
-            if pictures:
+                        LSApplicationCategoryType='public.app-category.utilities', ATSApplicationFontsPath='.')
+            if picture:
                 info['CFBundleIconFile'] = Path(icon).stem
         else:
-            info.update(UILaunchScreen={}, LSRequiresIPhoneOS=True, CFBundleDisplayName='Tact VPN')
+            sides = ['UIInterfaceOrientation'+side for side in ('Portrait', 'LandscapeLeft', 'LandscapeRight')]
+            info.update(UILaunchScreen={}, LSRequiresIPhoneOS=True, CFBundleDisplayName='Tact VPN', UIAppFonts=list(LETTERS),
+                        UIUserInterfaceStyle='Dark', UISupportedInterfaceOrientations=sides,
+                        **{'UISupportedInterfaceOrientations~ipad': sides+['UIInterfaceOrientationPortraitUpsideDown']},
+                        NSLocationWhenInUseUsageDescription=PLACE['ru'], NSLocationDefaultAccuracyReduced=True)
+        if not is_extension:
+            info['CFBundleLocalizations'] = list(PLACE)
         plist = output / (name+'.plist')
         plist.write_bytes(plistlib.dumps(info))
         entitlements = output / (name+'.entitlements')
@@ -153,7 +180,7 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
     config = add('projectrelease', 'XCBuildConfiguration', name='Release', buildSettings={})
     configs = add('projectconfigs', 'XCConfigurationList', buildConfigurations=[config], defaultConfigurationName='Release', defaultConfigurationIsVisible=0)
     project = add('project', 'PBXProject', buildConfigurationList=configs, compatibilityVersion='Xcode 14.0',
-                  developmentRegion='en', hasScannedForEncodings=0, knownRegions=['en', 'Base'],
+                  developmentRegion='ru', hasScannedForEncodings=0, knownRegions=['ru', 'en', 'Base'],
                   mainGroup=group, productRefGroup=product_group, projectDirPath='', projectRoot='', targets=targets)
 
     def encode(value):

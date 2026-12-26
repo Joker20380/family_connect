@@ -41,6 +41,8 @@ type ControlReply struct {
 	Access     string `json:"access,omitempty"`
 	Kind       string `json:"kind,omitempty"`
 	Record     []byte `json:"record,omitempty"`
+	Link       string `json:"link,omitempty"`
+	Left       *int   `json:"left,omitempty"`
 }
 
 type controlEnvironment struct {
@@ -131,6 +133,15 @@ func dispatch(ctx context.Context, request *ControlRequest, environment controlE
 			return refused(err)
 		}
 		described.Registered, described.Revoked, described.Active = status.Registered, status.Revoked, status.Active
+		return described
+	case "refer":
+		timed, cancel := context.WithTimeout(ctx, 45*time.Second)
+		defer cancel()
+		link, left, err := environment.friends.Referral(timed, request.Identity)
+		if err != nil {
+			return refused(err)
+		}
+		described.Link, described.Left = link, &left
 		return described
 	case "http-import":
 		// Offline: is this file signed for this device, and may it replace what is kept?
