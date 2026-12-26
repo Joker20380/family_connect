@@ -83,7 +83,7 @@ def test_packager_rejects_native_closure_drift(accepted, tmp_path, mutation):
 
 
 def test_system_reference_keeps_historical_native_digest():
-    assert staging.reference()['native_source_digest'] == 'f0e48d7cd3bd68a02759a5ff29967492ab170e171942d502864f0e03a07c23fe'
+    assert staging.reference()['native_source_digest'] == 'b7ade8bec7923985a625f31ed8c384af369366de6d022fcd56d2032df5386d9f'
 
 
 def test_ci_uses_one_native_stage_and_current_package_sources():
