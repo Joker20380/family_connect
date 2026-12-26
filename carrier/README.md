@@ -205,8 +205,10 @@ Partial assemblies expire after 10 s and are pruned even when no data arrives.
 No TCP reliability layer; loss can fail a probe, which is reported, not retried.
 
 VP8 interframe prefix + fragment is packetized as VP8/RTP; periodic keyframes
-keep the track active. The prefix is not encryption, steganography or a proof of
-arbitrary-video decoder conformance. RTP reorder window 256: a missing packet
+keep the track active. An SFU shows a participant a track from its next keyframe
+on, so one also goes before the first message, and before the next one after
+somebody new has been heard. The prefix is not encryption, steganography or a
+proof of arbitrary-video decoder conformance. RTP reorder window 256: a missing packet
 holds back only the message it belongs to and is given up after 750 ms or when
 the window is full. Frames that are complete behind it are handed over at once,
 so **messages can arrive in another order than they were sent**. ReliableStream

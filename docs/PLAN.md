@@ -2,6 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-TELEMOST-FIRST-ANSWER-20261226 — found on the stand of the two entries below; no wait for a key frame at the start through Telemost; SOURCE only.**
+Dependency: none. Gate: Go tests of the carrier with the race detector, the model of the service, the real gateway and the
+real program of Linux with a copy of Telemost in all four pairs of an earlier and this version: MET in the development
+environment; complete `Client builds`: CI of the pull request. Nothing to switch on and no order of installation: it comes
+with the gateway and the builds of the steps of MESH-MTS-FIRST. Open until a real phone: `seed_room.requests` in its
+diagnostics before and after, one means that the first request was answered. Rollback: the previous binary or one revert.
+[Record](releases/2026-12-26-mesh-telemost-first-answer.ru.md).
+
 **MESH-MTS-COMPUTERS-20261226 — employee-requested; МТС Линк first and Telemost in reserve on iPhone, Mac, Windows and Linux; SOURCE only.**
 Dependency met: MESH-MTS-FIRST-20261226 in `main`. Gate: Go tests of the core and the worker, the tests of the Linux and
 Windows services, the real Linux programs against copies of both services: MET in the development environment; the Windows

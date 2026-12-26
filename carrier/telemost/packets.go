@@ -94,8 +94,9 @@ func (media PacketMedia) register(engine *webrtc.MediaEngine, registry *intercep
 // of it fits into one RTP packet, so the loss of one costs nothing but itself.
 type packetVideo struct {
 	*webrtc.TrackLocalStaticRTP
-	media PacketMedia
-	veil  *veil.Veil
+	media  PacketMedia
+	veil   *veil.Veil
+	others *newcomers
 
 	mu      sync.Mutex
 	packet  rtp.Packet
@@ -109,13 +110,13 @@ type packetVideo struct {
 	drained time.Time // when the service has passed on what it got
 }
 
-func newPacketVideo(media PacketMedia, cover *veil.Veil) (*packetVideo, error) {
+func newPacketVideo(media PacketMedia, cover *veil.Veil, others *newcomers) (*packetVideo, error) {
 	track, err := webrtc.NewTrackLocalStaticRTP(webrtc.RTPCodecCapability{MimeType: webrtc.MimeTypeVP8, ClockRate: 90000}, newUUID(), newUUID())
 	if err != nil {
 		return nil, err
 	}
 	now := time.Now()
-	return &packetVideo{TrackLocalStaticRTP: track, media: media, veil: cover, payload: make([]byte, 0, rtpPayload),
+	return &packetVideo{TrackLocalStaticRTP: track, media: media, veil: cover, others: others, payload: make([]byte, 0, rtpPayload),
 		packet:  rtp.Packet{Header: rtp.Header{Version: 2, Marker: true, SequenceNumber: uint16(rand.Uint32())}},
 		picture: uint16(rand.Uint32()), started: now, first: rand.Uint32(), keyed: now}, nil
 }
@@ -142,7 +143,8 @@ func (video *packetVideo) frame(picture, packet []byte, now time.Time) error {
 }
 
 // send publishes one packet. The service passes a frame on when the next one
-// arrives, so an empty one follows unless there is more to send.
+// arrives, so an empty one follows unless there is more to send. A key frame goes
+// first for whoever is not shown the video yet.
 func (video *packetVideo) send(packet []byte, more bool) error {
 	picture := vp8Interframe
 	if video.media.KeyFrames {
@@ -151,6 +153,11 @@ func (video *packetVideo) send(packet []byte, more bool) error {
 	video.mu.Lock()
 	defer video.mu.Unlock()
 	now := time.Now()
+	if !video.media.KeyFrames && video.others.need(now) {
+		if err := video.frame(vp8Keepalive, nil, now); err != nil {
+			return err
+		}
+	}
 	if err := video.frame(picture, packet, now); err != nil || more {
 		return err
 	}
@@ -251,7 +258,7 @@ func (s *Session) readPackets(track vp8PacketReader) {
 	var packet rtp.Packet
 	var descriptor codecs.VP8Packet
 	var last uint16
-	started := false
+	started, heard := false, false
 	for {
 		count, _, err := track.Read(buffer)
 		if err != nil {
@@ -290,6 +297,10 @@ func (s *Session) readPackets(track vp8PacketReader) {
 		s.statsMu.Unlock()
 		if message == nil {
 			continue
+		}
+		if !heard {
+			heard = true
+			s.newcomers.heard(number)
 		}
 		select {
 		case s.arrived <- message:

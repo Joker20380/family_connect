@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/sessionprofile"
+	"github.com/Joker20380/family_connect/carrier/veil"
 	"github.com/pion/interceptor"
 	"github.com/pion/interceptor/pkg/intervalpli"
 	"github.com/pion/rtp"
@@ -60,6 +61,13 @@ func recordWriter(test *testing.T) (*Session, func() []writtenFrame) {
 	}
 }
 
+// acquaint makes the session one that is in the room for a while: it has heard
+// another participant and shown it a key frame.
+func acquaint(session *Session) {
+	session.newcomers.heard(1 << 20)
+	session.newcomers.need(time.Now())
+}
+
 func framesOf(frames []writtenFrame, kind string) (times []time.Duration) {
 	for _, frame := range frames {
 		if frame.kind == kind {
@@ -91,6 +99,7 @@ func TestIdleWriterSendsOnlyKeyframes(test *testing.T) {
 func TestEmptyInterframeFollowsEveryBurst(test *testing.T) {
 	synctest.Test(test, func(test *testing.T) {
 		session, stop := recordWriter(test)
+		acquaint(session)
 		for _, size := range []int{20_000, 1} { // three fragments, then one
 			if err := session.SendContext(test.Context(), make([]byte, size)); err != nil {
 				test.Fatal(err)
@@ -106,6 +115,7 @@ func TestEmptyInterframeFollowsEveryBurst(test *testing.T) {
 func TestKeyframeWaitsUntilDataHasDrained(test *testing.T) {
 	synctest.Test(test, func(test *testing.T) {
 		session, stop := recordWriter(test)
+		acquaint(session)
 		sendSteadily(test, session, 16<<10, 100*time.Millisecond, 5*time.Second)
 		time.Sleep(time.Second)
 		frames := stop()
@@ -119,6 +129,7 @@ func TestKeyframeWaitsUntilDataHasDrained(test *testing.T) {
 func TestSmallMessagesKeepKeyframeCadence(test *testing.T) {
 	synctest.Test(test, func(test *testing.T) {
 		session, stop := recordWriter(test)
+		acquaint(session)
 		sendSteadily(test, session, 100, 20*time.Millisecond, 9*time.Second)
 		keys := framesOf(stop(), "key")
 		if len(keys) != 4 {
@@ -135,6 +146,7 @@ func TestSmallMessagesKeepKeyframeCadence(test *testing.T) {
 func TestSteadyDataPausesForKeyframe(test *testing.T) {
 	synctest.Test(test, func(test *testing.T) {
 		session, stop := recordWriter(test)
+		acquaint(session)
 		sendSteadily(test, session, 16<<10, 50*time.Millisecond, 35*time.Second)
 		frames := stop()
 		keys := framesOf(frames, "key")
@@ -159,6 +171,7 @@ func TestSteadyDataPausesForKeyframe(test *testing.T) {
 func TestRequestedKeyframeDoesNotWait(test *testing.T) {
 	synctest.Test(test, func(test *testing.T) {
 		session, stop := recordWriter(test)
+		acquaint(session)
 		go func() {
 			time.Sleep(time.Second)
 			for range 100 { // the first request, then a storm of them
@@ -186,6 +199,240 @@ func TestRequestedKeyframeDoesNotWait(test *testing.T) {
 			test.Fatalf("idle session answered %s, want %s", got, want)
 		}
 	})
+}
+
+// TestKeyframeGoesBeforeWhatANewcomerWouldMiss: the service shows a video from
+// its next key frame on.
+func TestKeyframeGoesBeforeWhatANewcomerWouldMiss(test *testing.T) {
+	synctest.Test(test, func(test *testing.T) {
+		session, stop := recordWriter(test)
+		say := func(after time.Duration) {
+			time.Sleep(after)
+			if err := session.SendContext(test.Context(), []byte{1}); err != nil {
+				test.Fatal(err)
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+		say(0)
+		say(90 * time.Millisecond)  // too soon for another key frame
+		say(290 * time.Millisecond) // nobody has answered yet
+		session.newcomers.heard(7)
+		say(190 * time.Millisecond) // still too soon
+		say(190 * time.Millisecond) // and now for the one who has answered
+		session.newcomers.heard(7)
+		say(490 * time.Millisecond)
+		session.newcomers.heard(8)
+		time.Sleep(500 * time.Millisecond) // there is nothing to say to the new one
+		say(0)
+		time.Sleep(2 * time.Second) // the next regular key frame counts from there
+		want := "[key 0s data 2ms empty 4ms data 100ms empty 102ms key 400ms data 402ms empty 404ms data 600ms empty 602ms " +
+			"key 800ms data 802ms empty 804ms data 1.3s empty 1.302s key 1.81s data 1.812s empty 1.814s key 3.81s]"
+		if got := fmt.Sprint(stop()); got != want {
+			test.Fatalf("writer sent %s, want %s", got, want)
+		}
+	})
+}
+
+// TestOneKeyframeServesARequestAndANewcomer: the service has just had one on
+// request, so its next requests wait.
+func TestOneKeyframeServesARequestAndANewcomer(test *testing.T) {
+	for again, last := range map[bool]string{false: "key 3.2s", true: "key 3.2s empty 3.202s"} {
+		synctest.Test(test, func(test *testing.T) {
+			session, stop := recordWriter(test)
+			acquaint(session)
+			for range 2 {
+				time.Sleep(500 * time.Millisecond)
+				session.keyframeRequests <- struct{}{}
+			}
+			time.Sleep(200 * time.Millisecond)
+			session.newcomers.heard(2)
+			if err := session.SendContext(test.Context(), []byte{1}); err != nil {
+				test.Fatal(err)
+			}
+			time.Sleep(500 * time.Millisecond)
+			if again {
+				session.keyframeRequests <- struct{}{}
+			}
+			time.Sleep(1600 * time.Millisecond)
+			if got, want := fmt.Sprint(stop()), "[key 500ms empty 502ms key 1.2s data 1.202s empty 1.204s "+last+"]"; got != want {
+				test.Fatalf("writer sent %s, want %s", got, want)
+			}
+		})
+	}
+}
+
+// TestNewcomerWaitsForWhatTheOthersWouldLose: a key frame discards what the
+// service still holds for those who listen already.
+func TestNewcomerWaitsForWhatTheOthersWouldLose(test *testing.T) {
+	synctest.Test(test, func(test *testing.T) {
+		session, stop := recordWriter(test)
+		acquaint(session)
+		go func() {
+			time.Sleep(3*time.Second + 25*time.Millisecond) // between two messages
+			session.newcomers.heard(2)
+			time.Sleep(4 * time.Second)
+			session.newcomers.heard(3)
+			time.Sleep(100 * time.Millisecond) // the writer pauses for the key frame
+			started := time.Now()
+			session.Close()
+			if took := time.Since(started); took > 0 {
+				test.Errorf("the session closed after %v", took)
+			}
+		}()
+		for session.SendContext(test.Context(), make([]byte, 16<<10)) == nil {
+			time.Sleep(50 * time.Millisecond)
+		}
+		frames := stop()
+		keys := framesOf(frames, "key")
+		if len(keys) != 1 || keys[0].Round(10*time.Millisecond) != 3*time.Second+vp8DrainLimit {
+			test.Fatalf("key frames at %v", keys)
+		}
+		for _, frame := range frames {
+			if frame.kind == "data" && frame.at < keys[0] && keys[0]-frame.at < vp8DrainLimit {
+				test.Fatalf("data at %v right before the key frame at %v", frame.at, keys[0])
+			}
+		}
+	})
+}
+
+// TestNewcomersAreFewAndForgotten: the memory is bounded, and whoever speaks all
+// the time stays in it.
+func TestNewcomersAreFewAndForgotten(test *testing.T) {
+	var others newcomers
+	now := time.Now()
+	asked := func(number uint32) bool {
+		others.heard(number)
+		now = now.Add(vp8KeyframeSpacing)
+		return others.need(now)
+	}
+	for number := uint32(1); number <= uint32(len(others.known)); number++ {
+		if !asked(number) || asked(number) || asked(1) {
+			test.Fatalf("participant %d", number)
+		}
+	}
+	if !asked(100) || !asked(1) || asked(3) {
+		test.Fatal("the first one is not forgotten for the last")
+	}
+}
+
+// TestOnlyOthersAreHeard: neither the own echo nor a damaged fragment is somebody.
+func TestOnlyOthersAreHeard(test *testing.T) {
+	session, err := New(test.Context(), Config{RoomURL: "local-test"})
+	if err != nil {
+		test.Fatal(err)
+	}
+	defer session.Close()
+	for _, item := range []struct {
+		name   string
+		sender uint32
+		cut    int
+		heard  bool
+	}{{"echo", session.senderID, 0, false}, {"damaged", session.senderID + 1, 1, false}, {"another", session.senderID + 1, 0, true}} {
+		fragments, err := encodeFragments(item.sender, 1, []byte("a word"))
+		if err != nil {
+			test.Fatal(err)
+		}
+		session.reassembler.ingest(fragments[0][:len(fragments[0])-item.cut])
+		if session.newcomers.met != item.heard {
+			test.Errorf("%s: heard %v", item.name, session.newcomers.met)
+		}
+	}
+}
+
+// TestServiceShowsNothingBeforeAKeyframe holds the model to that rule.
+func TestServiceShowsNothingBeforeAKeyframe(test *testing.T) {
+	synctest.Test(test, func(test *testing.T) {
+		ctx, cancel := context.WithCancel(test.Context())
+		defer cancel()
+		left, right, _, _ := mediaPair(test, ctx, steadyPath, 0)
+		acquaint(left) // it takes its video for shown
+		for _, message := range []string{"missed", "seen"} {
+			if err := left.SendContext(ctx, []byte(message)); err != nil {
+				test.Fatal(err)
+			}
+			time.Sleep(vp8KeepaliveInterval + 100*time.Millisecond)
+		}
+		if message, err := right.Recv(ctx); err != nil || string(message) != "seen" {
+			test.Fatalf("%s: %v", message, err)
+		}
+	})
+}
+
+// TestNewcomerIsAnsweredAtOnce lets a device come into the room of a gateway that
+// talks to a neighbour, through the model of the service.
+func TestNewcomerIsAnsweredAtOnce(test *testing.T) {
+	secret := veil.Secret("seed", "family", "gateway")
+	sealed, both := Config{Secret: secret}, Config{Secret: secret, Bilingual: true}
+	say := func(ctx context.Context, session *Session, message []byte, open bool) error {
+		if packets := session.Packets(); packets != nil {
+			return packets.Send(0, message, false)
+		}
+		return session.SendAs(ctx, message, open)
+	}
+	hear := func(ctx context.Context, session *Session) ([]byte, bool, error) {
+		if packets := session.Packets(); packets != nil {
+			message, err := packets.Recv(ctx)
+			return message, false, err
+		}
+		return session.RecvAs(ctx)
+	}
+	for name, scenario := range map[string]struct {
+		configs [2]Config
+		busy    bool          // the neighbour downloads
+		limit   time.Duration // the way there and back takes 152 ms
+	}{
+		"open":             {limit: 200 * time.Millisecond},
+		"sealed":           {configs: [2]Config{sealed, sealed}, limit: 200 * time.Millisecond},
+		"without the veil": {configs: [2]Config{both, {}}, limit: 200 * time.Millisecond},
+		"packets":          {configs: [2]Config{packetRoom, packetRoom}, limit: 200 * time.Millisecond},
+		"busy":             {busy: true, limit: 200*time.Millisecond + vp8DrainLimit},
+	} {
+		test.Run(name, func(test *testing.T) {
+			synctest.Test(test, func(test *testing.T) {
+				ctx, cancel := context.WithTimeout(test.Context(), time.Minute)
+				defer func() { cancel(); time.Sleep(time.Second) }()
+				sessions, _, enter := mediaRoom(test, ctx, steadyPath, scenario.configs, [2]func(*rtp.Packet){})
+				gateway, device := sessions[0], sessions[1]
+				enter(0)
+				acquaint(gateway)
+				go func() {
+					for scenario.busy && gateway.SendContext(ctx, make([]byte, 16<<10)) == nil {
+						time.Sleep(50 * time.Millisecond)
+					}
+				}()
+				go func() {
+					for {
+						question, open, err := hear(ctx, gateway)
+						if err != nil || say(ctx, gateway, question, open) != nil {
+							return
+						}
+					}
+				}()
+				time.Sleep(5 * time.Second)
+				if err := say(ctx, gateway, []byte("to the neighbour"), false); err != nil {
+					test.Fatal(err)
+				}
+				time.Sleep(300 * time.Millisecond)
+				enter(1)
+				started := time.Now()
+				if err := say(ctx, device, []byte("question"), false); err != nil {
+					test.Fatal(err)
+				}
+				for {
+					message, _, err := hear(ctx, device)
+					if err != nil {
+						test.Fatal(err)
+					}
+					if string(message) == "question" {
+						break
+					}
+				}
+				if elapsed := time.Since(started); elapsed > scenario.limit {
+					test.Fatalf("answered after %v", elapsed)
+				}
+			})
+		})
+	}
 }
 
 func TestRequestsKeyframe(test *testing.T) {
@@ -304,6 +551,12 @@ func TestSteadyTransferSurvivesKeyframes(test *testing.T) {
 		ctx, cancel := context.WithCancel(test.Context())
 		defer cancel()
 		left, right, server, _ := mediaPair(test, ctx, slowPath, 700*time.Millisecond)
+		if err := right.SendContext(ctx, []byte("ready")); err != nil {
+			test.Fatal(err)
+		}
+		if _, err := left.Recv(ctx); err != nil {
+			test.Fatal(err)
+		}
 		received := 0
 		go func() {
 			for {

@@ -1,5 +1,18 @@
 # Текущее состояние / Current state
 
+**26 December 05:35 UTC — MESH-TELEMOST-FIRST-ANSWER-20261226: the first answer through Telemost no longer waits for a key frame, GATEWAY AND DEVICE CORE SOURCE only.**
+A finding of the stand of the two entries below. A service that passes video on shows a participant a track from its next
+key frame, and ours went every two seconds, under load every ten. So the first request of a device and the first answer to
+it were lost in every room of the way, and Telemost is the reserve of MESH and the first way of a device that knows no
+meeting yet. A session now sends a key frame before its first message, and before the next message after it has heard
+somebody new; what the neighbours still wait for is let through first, for half a second at most. The format, the receiving
+side, encryption and timeouts are the same, and it helps with an earlier version at the other end. The real gateway and the
+real program of Linux with a copy of Telemost connect in 1.9 to 2.1 seconds instead of 6.1 to 6.2. In the model of the
+service a device that comes into a room where the gateway sends to a neighbour is answered after 0.6 seconds instead of 7.2,
+11.2 at worst. **Not measured on the real Telemost, which may ask for such a frame itself; then less is gained.** Nothing is
+installed, no version is changed. It comes with the next gateway from `main` and the next builds.
+[What changed, results, how to see it on a phone](releases/2026-12-26-mesh-telemost-first-answer.ru.md).
+
 **26 December 04:35 UTC — MESH-MTS-COMPUTERS-20261226: MESH begins in the meeting of МТС Линк on iPhone, Mac, Windows and Linux too, SOURCE only.**
 The second half of the employee's word of the same day. On these systems a session has a process of its own, so what a
 device knows of the two ways would be gone with it. The core now hands its application one small text, where the gateway
