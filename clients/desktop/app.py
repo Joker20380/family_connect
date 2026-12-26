@@ -5,6 +5,18 @@ GATEWAY_TARGETS=('nl-amsterdam-1','ru','nl-amsterdam-2')
 EXPLICIT_GATEWAYS=('nl-amsterdam-1','nl-amsterdam-2')
 LOAD_TARGETS=('nl','ru',*EXPLICIT_GATEWAYS)
 # The same words as in the Android application (res/values*/home.xml and strings.xml).
+def mesh_wait(started, now):
+    """What to say while MESH connects: Russian and English. It takes much longer than AWG and TCP, and an early press cancels it."""
+    if started is None:
+        return 'Подтвердите запуск паролем компьютера', 'Confirm the start with the password of the computer'
+    passed = int(max(0, now - started)) // 5 * 5
+    if passed >= 60:
+        return (f'Дольше обычного: прошло {passed} с. Программа продолжает попытки',
+                f'Longer than usual: {passed} s. The app keeps trying')
+    count = (f'. Прошло {passed} с', f'. {passed} s so far') if passed else ('', '')
+    return 'MESH подключается до минуты, не прерывайте' + count[0], 'MESH takes up to a minute, let it finish' + count[1]
+
+
 STATE_LABELS={'DISCONNECTED':('VPN выключен','VPN is off'),'CONNECTING':('Подключение','Connecting'),
     'CONNECTED':('VPN включён','VPN is on'),'RESTORING':('Восстановление связи','Restoring'),
     'STOPPING':('Отключение','Disconnecting'),'FAILED':('Не подключилось','Not connected')}
@@ -2312,7 +2324,10 @@ SHORT_REASONS = {'service_unavailable': ('Сервер регистрации н
                  'invalid_response': ('Ответ сервера не прошёл проверку.', 'The answer of the server failed the check.'),
                  'rate_limited': ('Слишком часто. Подождите минуту.', 'Too often. Wait a minute.'),
                  'authorization': ('Система не дала разрешения.', 'The system did not give permission.'),
-                 'SERVICE_UNAVAILABLE': ('Служба VPN не отвечает.', 'The VPN service does not answer.')}
+                 'SERVICE_UNAVAILABLE': ('Служба VPN не отвечает.', 'The VPN service does not answer.'),
+                 # Mostly another VPN: MESH does not start beside a foreign tunnel or foreign routing rules.
+                 'NETWORK_SETUP_FAILED': ('MESH не настроил сеть. Выключите другой VPN, например Tailscale.',
+                                          'MESH could not set up the network. Turn off any other VPN, such as Tailscale.')}
 # The registration server could not be asked: nothing is known about the access then.
 UNREACHED = ('service_unavailable', 'timeout', 'rate_limited')
 CITIES = {'ru': ('Россия', 'Russia'), 'nl-amsterdam-1': ('Амстердам 1', 'Amsterdam 1'), 'nl-amsterdam-2': ('Амстердам 2', 'Amsterdam 2')}
@@ -2375,6 +2390,13 @@ class State:
         if mesh['owned']:can_toggle=not self.busy or self.service_starting
         if self.service_cancel_requested or mesh['state']=='STOPPING':can_toggle=False
         return can_toggle
+
+    @property
+    def mesh_waits(self):
+        """MESH is on its way: from the press to the connection, and again when the connection is lost."""
+        if self.service_cancel_requested or self.switching or self.managed_transport() != 'mesh':
+            return False
+        return self.service_starting or self.managed_view()['state'] in ('CONNECTING', 'RESTORING')
 
     @property
     def cancellable(self):
@@ -2443,6 +2465,8 @@ class State:
     def message(self):
         """A title, one sentence and, when there is something to read or to do, a word that can be pressed."""
         say, stand = self.say, self.stand
+        if stand == 'busy' and self.mesh_waits:
+            return self.changing, self.word(mesh_wait(self.mesh_since, time.monotonic())), ''
         if stand == 'busy':
             return self.changing, say('Чтобы отменить, нажмите ещё раз', 'Click again to cancel') if self.cancellable else say('Подождите несколько секунд', 'Wait a few seconds'), ''
         if stand == 'on':
@@ -2476,7 +2500,7 @@ class State:
             note = say('Всё работает. Можно открывать другие приложения', 'Everything works. You can open other apps')
         elif stand == 'busy':
             title = say('Подключаем VPN', 'Connecting') if title == self.word(STATE_LABELS['CONNECTING']) else title
-            note = say('Подождите несколько секунд', 'Wait a few seconds')
+            note = note if self.mesh_waits else say('Подождите несколько секунд', 'Wait a few seconds')
         elif stand == 'failed':
             title = say('Не получилось', 'It did not work')
             note = say('Нажмите на круг ещё раз. Если не поможет, позвоните тому, кто вас пригласил', 'Click the circle again. If it does not help, call the person who invited you')
@@ -3803,7 +3827,7 @@ class App(Pages):
         self.driver=None;self.items=[];self.selected_id=None;self.active=None;self.busy=False;self.initializing=False
         self.closed=False;self.revision=0;self.polling=False;self.poll_error=False;self.connection_future=None
         self.recovery=RecoveryPolicy();self.operation_generation=None
-        self.mesh_state=None;self.auto_state=None;self.service_starting=False;self.service_cancel_requested=False
+        self.mesh_state=None;self.mesh_since=None;self.auto_state=None;self.service_starting=False;self.service_cancel_requested=False
         self.mesh_identity_available=False
         self.transports=TRANSPORTS;self.route_options={};self.last_manual_gateway=EXPLICIT_GATEWAYS[0]
         self.all_loads={};self.load_sample=None;self.load_ident=None;self.load_pending=False;self.load_next=0
@@ -4214,6 +4238,8 @@ class App(Pages):
         finally:self.rendering=False
     def accept_mesh_state(self,state):
         self.mesh_state=state;mesh=self.mesh_view();self.recovery.stop()
+        if mesh['state'] not in ('CONNECTING','RESTORING'):self.mesh_since=None
+        elif self.mesh_since is None:self.mesh_since=time.monotonic()
         if mesh['owned']:
             self.selected_id='fcmesh0'
             self.rendering=True
@@ -4552,7 +4578,7 @@ class App(Pages):
             profile='P1' if self.mesh_profile.get_selected()==1 else 'P0'
             owner=self.friends_owner_class(Path.home()/'.local/share/family-connect/friends-identity',Path(__file__).with_name('update.pub'))
             self.service_starting=True;self.service_cancel_requested=False
-            self.mesh_state={'state':'CONNECTING','desired_connected':True}
+            self.mesh_state={'state':'CONNECTING','desired_connected':True};self.mesh_since=None
             def start():
                 owner.connect_mesh(driver,profile);return driver.mesh_status()
             self.submit(start,'mesh-started');return
