@@ -13,10 +13,14 @@ import android.widget.*;
 
 /** The common look of all screens: colours, letters, thin frames, the top and the bottom of a screen, and the round button. */
 final class TerminalUi {
-    static final int BACKGROUND=0xff04100d,SURFACE=0xff0a1f19,FRAME=0xff3b685c,LINE=0xff1d3b33;
-    static final int TEXT=0xffdcefe7,MUTED=0xff97b7ab,MINT=0xff84e6c8,AMBER=0xfff0b05c,CORAL=0xfff2917d;
+    static final int BACKGROUND=0xff071211,SURFACE=0xff102321,FRAME=0xff416861,LINE=0xff2b4944;
+    static final int TEXT=0xffe2eee8,MUTED=0xffa4bab2,MINT=0xffa8dfce,AMBER=0xffdbb674,CORAL=0xffe78c80;
+    /** The load of a server, and the same when there is little left of it. */
+    static final int LOAD=0xff59d69d,HOT=0xffffa34d;
+    /** What is chosen in a list, the main button of a window, and what cannot be pressed or is not lit. */
+    static final int CHOSEN=0xff183b33,FILL=0xff102e24,FAINT=0xff66867a,UNLIT=0xff355751;
     static final int SWITCH_ON=MINT,SWITCH_OFF=AMBER;
-    private static final int PRESS=0x4484e6c8,FAINT=0xff66867a;
+    private static final int PRESS=0x44a8dfce;
     static final float STROKE_FINE=.5f,STROKE_DETAIL=.65f,STROKE_FRAME=1f;
     /** From this font size of the phone on, texts stand below each other instead of side by side. */
     static final float LARGE=1.5f;
@@ -166,7 +170,7 @@ final class TerminalUi {
     static View marks(Context context,int width,int height,float mark){
         View marks=new View(context){
             private final Paint paint=new Paint();
-            @Override protected void onDraw(Canvas canvas){paint.setColor(0xffffaf43);float d=getResources().getDisplayMetrics().density;for(float y=0;y<getHeight();y+=mark*1.7f*d)canvas.drawRect(0,y,getWidth(),y+mark*d,paint);}
+            @Override protected void onDraw(Canvas canvas){paint.setColor(AMBER);float d=getResources().getDisplayMetrics().density;for(float y=0;y<getHeight();y+=mark*1.7f*d)canvas.drawRect(0,y,getWidth(),y+mark*d,paint);}
         };
         marks.setLayoutParams(new LinearLayout.LayoutParams(dp(context,width),dp(context,height)));return marks;
     }
@@ -200,7 +204,7 @@ final class TerminalUi {
             for(int index=0;index<4;index++){
                 Button button=new Button(context);textStyle(button,10.5f,index==selected?AMBER:MUTED);button.setText(names[index]);button.setSelected(index==selected);button.setAllCaps(false);
                 button.setMaxLines(1);button.setMinWidth(0);button.setMinimumWidth(0);button.setMinHeight(0);button.setMinimumHeight(dp(context,56));button.setIncludeFontPadding(false);button.setStateListAnimator(null);
-                Drawable icon=context.getDrawable(icons[index]);icon.setTint(index==selected?AMBER:0xff8fcfbd);button.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);button.setCompoundDrawablePadding(dp(context,4));
+                Drawable icon=context.getDrawable(icons[index]);icon.setTint(index==selected?AMBER:MINT);button.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);button.setCompoundDrawablePadding(dp(context,4));
                 button.setBackground(ripple(index==selected?new ColorDrawable(SURFACE):null));button.setPadding(dp(context,2),dp(context,9),dp(context,2),dp(context,6));
                 Runnable action=actions[index];button.setOnClickListener(view->action.run());
                 addView(button,getOrientation()==VERTICAL?new LayoutParams(-1,0,1):new LayoutParams(0,-2,1));
@@ -260,7 +264,7 @@ final class TerminalUi {
         panel.setBackground(frame(context, SURFACE, FRAME));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2); params.bottomMargin = dp(context, 8);
         parent.addView(panel, params);
-        if (title != null) label(panel, title, 12, MUTED);
+        if (title != null) label(panel, title, 12, AMBER);
         return panel;
     }
     static TextView compactLabel(LinearLayout root,String value,float size,int color) {
@@ -312,7 +316,7 @@ final class TerminalUi {
     /** A scale of thin marks. */
     static void ticks(Canvas canvas,Paint paint,float width,float height,int count,int lit,int ink){
         float step=width/count;paint.setStyle(Paint.Style.FILL);
-        for(int index=0;index<count;index++){paint.setColor(index<lit?ink:0xff2b5146);float x=Math.round(index*step);canvas.drawRect(x,0,x+Math.max(1,Math.round(step*.25f)),height,paint);}
+        for(int index=0;index<count;index++){paint.setColor(index<lit?ink:UNLIT);float x=Math.round(index*step);canvas.drawRect(x,0,x+Math.max(1,Math.round(step*.25f)),height,paint);}
     }
     static Drawable frame(Context context, int fill, int stroke) { return new TerminalFrame(context,fill,stroke); }
     static Drawable backdrop(Context context){return new ColorDrawable(BACKGROUND);}
@@ -332,29 +336,38 @@ final class TerminalUi {
 
     /* ---------- the round button ---------- */
 
-    /** Turns the VPN on and off. Its wheel moves only after a tap and stops by itself; at rest nothing is drawn again. */
+    /** Turns the VPN on and off. Its marks move only after a tap and stop by themselves; at rest nothing is drawn again. */
     static final class Dial extends View {
-        /** Seconds in which the arc comes to its new place; the colours are faster. */
-        private static final float TURN=1.4f,FADE=.6f;
+        /** Seconds in which the colours of a new state come. */
+        private static final float FADE=.6f;
         private final WheelArt art;private final WheelMotion clock=new WheelMotion();private final TimeAnimator timer=new TimeAnimator();
         private final boolean simple;
         private boolean motion=true;
         private String state="off",first="",second="";private HomeState look=HomeState.OFF;
         /** What is drawn now and what it was when the state has changed. */
-        private int ink,glyph,oldInk,oldGlyph;private float light,arc,oldLight,oldArc,changed=TURN;
+        private int ink,oldInk;private float[] light=new float[WheelArt.LIGHTS],oldLight=light;private float changed=FADE,radius;
+        private int lit;private boolean hot;
         Dial(Context context){this(context,false);}
-        /** simple: the wheel of the view with one button; its middle circle is larger. */
+        /** simple: the wheel of the simple mode; its word is larger, because it is alone. */
         Dial(Context context,boolean simple){
             super(context);this.simple=simple;art=new WheelArt(simple,solid(context));setClickable(true);setFocusable(true);
             setDefaultFocusHighlightEnabled(false);
-            timer.setTimeListener((animator,total,step)->{clock.advance(step/1000f);changed=Math.min(TURN,changed+step/1000f);blend();if(!clock.moving()&&changed>=TURN)timer.cancel();});
-            describe();changed=TURN;blend();
+            timer.setTimeListener((animator,total,step)->{clock.advance(step/1000f);changed=Math.min(FADE,changed+step/1000f);blend();if(!clock.moving()&&changed>=FADE)timer.cancel();});
+            describe();blend();
         }
+        /** The radius of the ring of sections in dp. Without it the wheel fills its place. */
+        void radius(float dp){if(radius!=dp){radius=dp;invalidate();}}
+        /** The load of the server lies on the sections: the whole circle is 100 %. */
+        void load(ServerLoadPresentation load){
+            int filled=load.filled(Wheel.SECTIONS);if(lit==filled&&hot==load.warning())return;
+            lit=filled;hot=load.warning();invalidate();
+        }
+        int lit(){return lit;}
         @Override public CharSequence getAccessibilityClassName(){return Button.class.getName();}
         private void describe(){
             java.util.Locale locale=getResources().getConfiguration().getLocales().get(0);
             first=(simple?getContext().getString(look.easyAct):getContext().getString(look.word)).toUpperCase(locale);
-            // The words «get access» take two lines in both views.
+            // The words «get access» take two lines in both modes.
             second=(simple?look==HomeState.CLOSED?getContext().getString(R.string.wheel_access):"":getContext().getString(look.act)).toUpperCase(locale);
             // Without access the button does not connect, and TalkBack says so.
             setContentDescription(look==HomeState.CLOSED?getContext().getString(R.string.friends_activate):getContext().getString(Ui60Presentation.action(state)));
@@ -364,30 +377,20 @@ final class TerminalUi {
         void update(String state,String health){show(state,HomeState.of(state,health,false,true,true,false));}
         void show(String state,HomeState next){
             if(this.state.equals(state)&&look==next)return;
-            if(next.busy()&&!look.busy())clock.connecting();else if(next==HomeState.CONNECTED)clock.ready();
-            oldInk=ink;oldGlyph=glyph;oldLight=light;oldArc=arc;changed=0;this.state=state;look=next;describe();run();
+            oldInk=ink;oldLight=light;changed=0;this.state=state;look=next;describe();run();
         }
-        /** A tap has started something: three full swings of the balance. */
-        void wind(){clock.tap();run();}
+        /** Something has been chosen that starts a connection or changes the next one: three rounds. */
+        void wind(){clock.start();run();}
         private void run(){
             if(!motion||!isAttachedToWindow()||getWindowVisibility()!=VISIBLE||!isShown()||!ValueAnimator.areAnimatorsEnabled())settle();
             else if(!timer.isStarted())timer.start();
         }
         /** Everything stands where it was going. */
-        private void settle(){timer.cancel();clock.end();changed=TURN;blend();}
-        private static int inkOf(HomeState look,boolean simple){
-            if(!simple)return ink(look.route);
-            switch(look.route){case CONNECTED:return 0xff7dffd8;case FAILED:case UNFINISHED:return 0xffffa694;case OFFLINE:return 0xffcfe6dc;default:return 0xffffbe5c;}
-        }
-        /** Colour of the words of the state in the simple view. */
-        static int bright(HomeState look){return inkOf(look,true);}
-        private static int glyphOf(HomeState look){
-            switch(look.route){case CONNECTED:return 0xffa6f8de;case FAILED:case UNFINISHED:return 0xffffae9d;case OFFLINE:return 0xffdcebe4;default:return 0xffffc671;}
-        }
+        private void settle(){timer.cancel();clock.end();changed=FADE;blend();}
         private void blend(){
-            float colour=Math.min(1,changed/FADE),part=changed/TURN,smooth=part*part*(3-2*part);
-            ink=mix(oldInk,inkOf(look,simple),colour);glyph=mix(oldGlyph,simple?inkOf(look,true):glyphOf(look),colour);
-            light=oldLight+((look==HomeState.CONNECTED||look==HomeState.SILENT?.9f:look.busy()?.16f:.27f)-oldLight)*colour;arc=oldArc+((look.on()?266:look.busy()?120:0)-oldArc)*smooth;invalidate();
+            float part=changed/FADE;float[] to=WheelArt.lights(look),now=new float[to.length];
+            for(int index=0;index<now.length;index++)now[index]=oldLight[index]+(to[index]-oldLight[index])*part;
+            light=now;ink=mix(oldInk,ink(look.route),part);invalidate();
         }
         private static int mix(int from,int to,float part){
             if(part>=1)return to;
@@ -403,12 +406,13 @@ final class TerminalUi {
             if(event.getActionMasked()==MotionEvent.ACTION_DOWN&&Math.hypot(event.getX()-getWidth()/2f,event.getY()-getHeight()/2f)>Math.min(getWidth(),getHeight())*.47f)return false;
             return super.onTouchEvent(event);
         }
-        @Override public boolean performClick(){wind();return super.performClick();}
+        /** A tap that starts something gives three rounds; one that ends the connection lets the round finish. */
+        @Override public boolean performClick(){if(look.ends())clock.finish();else clock.start();run();return super.performClick();}
         @Override protected void onDraw(Canvas canvas){
-            float d=getResources().getDisplayMetrics().density;art.size(Math.min(getWidth(),getHeight())/d,large(getContext()));
+            float d=getResources().getDisplayMetrics().density;art.size(radius>0?radius:Wheel.fitting(Math.min(getWidth(),getHeight())/d),large(getContext()));
             canvas.save();canvas.translate(getWidth()/2f,getHeight()/2f);canvas.scale(d,d);
-            art.draw(canvas,clock,ink,light,arc,look.busy(),look==HomeState.OFFLINE,look==HomeState.CONNECTED,isPressed()||isFocused());
-            art.words(canvas,look.sign,first,second,look==HomeState.CLOSED,glyph,1);canvas.restore();
+            art.draw(canvas,clock,ink,light,look.open()&&look!=HomeState.OFFLINE?lit:0,hot?HOT:LOAD,isPressed()||isFocused());
+            art.words(canvas,look.sign,first,second,look==HomeState.CLOSED,ink);canvas.restore();
         }
     }
 }

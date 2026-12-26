@@ -71,7 +71,7 @@ final class SettingsUi {
     private final class First implements Part {
         private final EnumMap<Section,TextView> values=new EnumMap<>(Section.class);private final boolean access=activity.access();
         First(SettingsPage page){
-            LinearLayout gift=Rows.frame(page.column,0xff141a11,TerminalUi.AMBER);
+            LinearLayout gift=Rows.frame(page.column,TerminalUi.SURFACE,TerminalUi.AMBER);
             TextView note=Rows.way(gift,access?R.string.set_invite:R.string.friends_activate,()->{if(access)activity.startActivity(new Intent(activity,ReferralActivity.class));else activity.activate();});
             note.setText(access?R.string.set_invite_note:R.string.set_access_note);Rows.nameOf(note).setTextColor(TerminalUi.AMBER);
             LinearLayout first=Rows.rowOf(note);first.setTag("settings_invite");first.setMinimumHeight(TerminalUi.dp(activity,64));Rows.lead(first,R.drawable.ic_qr,TerminalUi.AMBER,40,14);
@@ -81,7 +81,7 @@ final class SettingsUi {
                 // On a phone on its side the rows stand in two columns, so that all of them are seen at once.
                 if(two&&(pair==null||pair.getChildCount()==2)){pair=new LinearLayout(activity);list.addView(pair,new LinearLayout.LayoutParams(-1,-2));}
                 TextView value=Rows.way(two?pair:list,way.title,()->show(way));LinearLayout row=Rows.rowOf(value);if(two)row.setLayoutParams(new LinearLayout.LayoutParams(0,-1,1));
-                row.setTag("settings_"+way.name().toLowerCase(java.util.Locale.ROOT));row.setMinimumHeight(TerminalUi.dp(activity,aside||window.screenHeightDp<700?56:62));Rows.lead(row,way.icon,0xff7fc9ba,22,13);values.put(way,value);
+                row.setTag("settings_"+way.name().toLowerCase(java.util.Locale.ROOT));row.setMinimumHeight(TerminalUi.dp(activity,aside||window.screenHeightDp<700?56:62));Rows.lead(row,way.icon,TerminalUi.MINT,22,13);values.put(way,value);
             }
         }
         /** The row that leads to a section. */

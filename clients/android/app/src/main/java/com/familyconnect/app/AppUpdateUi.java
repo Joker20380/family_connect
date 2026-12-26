@@ -16,7 +16,7 @@ final class AppUpdateUi {
     private final Activity activity;private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private volatile boolean closed,cancelled;private boolean busy;private AppUpdate candidate;private File ready;
-    private TextView title,note;private Button action,cancel;private LoadTicks progress;private int message=R.string.update_hint,percent;
+    private LinearLayout frame;private TextView title,note;private Button action,cancel;private LoadTicks progress;private int message=R.string.update_hint,percent;
     /** When the last answer about a new version came, in milliseconds since 1970. */
     private long checked;private Boolean plain;private Sheet notice;
     private boolean foreground;private Runnable openSettings;
@@ -29,7 +29,7 @@ final class AppUpdateUi {
     /** The name of a newer version, or null when none is known. */
     String found(){return candidate==null?null:name(activity,candidate.version,candidate.code);}
     void attach(LinearLayout column){
-        LinearLayout card=Rows.pad(Rows.frame(column),12,12);((android.view.View)card.getParent()).setTag("update_card");plain=null;
+        frame=Rows.frame(column);frame.setTag("update_card");LinearLayout card=Rows.pad(frame,12,12);plain=null;
         title=Rows.line(card,14.5f,TerminalUi.TEXT,0);title.setTag("update_title");title.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);note=Rows.line(card,13,TerminalUi.MUTED,4);note.setTag("update_note");
         progress=new LoadTicks(activity,60);LinearLayout.LayoutParams line=new LinearLayout.LayoutParams(-1,TerminalUi.dp(activity,9));line.topMargin=TerminalUi.dp(activity,11);card.addView(progress,line);progress.ink(TerminalUi.AMBER);
         action=Rows.button(card,R.string.update_check,TerminalUi.TEXT,false,this::act);cancel=Rows.button(card,R.string.update_cancel,TerminalUi.AMBER,false,()->{cancelled=true;});
@@ -51,7 +51,7 @@ final class AppUpdateUi {
         if(!told.contentEquals(title.getText())||title.getCurrentTextColor()!=ink){title.setText(told);if(sign==null){title.setTextColor(ink);title.setCompoundDrawables(null,null,null,null);}else Sign.before(title,sign,ink);}
         Rows.set(note,words);note.setVisibility(words.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
         // Looking for a version is a quiet thing; a new version is the main thing on the page.
-        boolean quiet=candidate==null&&ready==null;if(plain==null||plain!=quiet){plain=quiet;TerminalUi.outline(action,quiet?TerminalUi.TEXT:TerminalUi.AMBER,quiet?android.graphics.Color.TRANSPARENT:0xff1a1d12);}
+        boolean quiet=candidate==null&&ready==null;if(plain==null||plain!=quiet){plain=quiet;TerminalUi.outline(action,quiet?TerminalUi.TEXT:TerminalUi.MINT,quiet?android.graphics.Color.TRANSPARENT:TerminalUi.FILL);Rows.edge(frame,!quiet);}
         action.setText(ready!=null?R.string.update_install:candidate!=null?R.string.update_download:R.string.update_check);action.setVisibility(busy?android.view.View.GONE:android.view.View.VISIBLE);cancel.setVisibility(busy?android.view.View.VISIBLE:android.view.View.GONE);
         progress.setVisibility(busy&&message==R.string.update_downloading?android.view.View.VISIBLE:android.view.View.GONE);progress.setProgress(percent*10);progress.setContentDescription(percent+"%");
     }

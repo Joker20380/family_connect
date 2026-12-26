@@ -114,7 +114,13 @@ def test_server_load_ui_uses_one_fresh_country_bound_presentation():
     source = (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java').read_text()
     assert 'ServerLoadPresentation.from(serverLoads.get(loadTarget()),loadTarget(),' in source
     assert 'ServerLoadPresentation.from(serverLoads.get(code),code,' in source
-    assert 'loadBar.setContentDescription(text)' in source
+    # The words under the header and the sections of the wheel get the same answer; without one the number is a dash and nothing is lit.
+    assert 'if(offline)load=ServerLoadPresentation.from(null,loadTarget(),0,ru);' in source
+    assert source.count('loadLine.show(') == 1 and source.count('dial.load(') == 1 and 'loadLine.show(load);dial.load(load);' in source
+    line = (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app/LoadLine.java').read_text()
+    assert 'Rows.set(value,load.percent==null?"—":load.figure(),ServerLoadMeter.color(load));setContentDescription(load.label());' in line
+    wheel = (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app/TerminalUi.java').read_text().split('static final class Dial', 1)[1]
+    assert 'int filled=load.filled(Wheel.SECTIONS);' in wheel and 'look.open()&&look!=HomeState.OFFLINE?lit:0' in wheel
     # The rows of the lists get the same answer and say nothing when there is none.
     assert 'ServerRow.show(parent,recycled,form,targetLabel(code),chosen,reachable,presentation)' in source
     row = (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app/ServerRow.java').read_text()
@@ -123,6 +129,7 @@ def test_server_load_ui_uses_one_fresh_country_bound_presentation():
     model = (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app/ServerLoadPresentation.java').read_text()
     assert '!sample.country.equals(country)||!sample.fresh(now)' in model
     assert 'cpuOnly?sample.cpu:sample.percent' in model
+    assert 'int filled(int marks){return percent==null?0:' in model
     assert 'channel utilization unknown' in model
 
 
@@ -130,7 +137,7 @@ def test_load_screenshots_export_only_from_disposable_emulator():
     helper = (ROOT / 'pilot/android-awg/friends_ci.py').read_text()
     assert 'os.environ.get("GITHUB_ACTIONS") != "true"' in helper
     assert 'if not serial.startswith("emulator-"):' in helper
-    assert 'for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "dashboard-mesh-substitute.png", "dashboard-mesh-substitute-320x512.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png", "route-native.png", "route-globe.png", "route-near.png", "dashboard-no-access.png", "home-simple.png", "home-simple-list.png", "window-countries.png", "window-transports.png",' in helper
+    assert 'for name in ("dashboard-cpu-load.png", "server-row-cpu-load.png", "dashboard-failed-controls.png", "dashboard-mesh-substitute.png", "dashboard-mesh-substitute-320x512.png", "server-netherlands-1.png", "server-netherlands-2.png", "server-list.png", "server-list-en.png", "server-list-ru.png", "server-list-en-large.png", "server-list-ru-large.png", "android-compatibility-voice.png", "route-native.png", "route-globe.png", "route-flat.png", "dashboard-no-access.png", "home-simple.png", "home-simple-list.png", "home-simple-protocol.png", "window-countries.png", "window-transports.png",' in helper
     assert '"settings-all.png", "settings-subscription.png", "settings-messages.png", "settings-look.png", "settings-help.png", "settings-about.png", "settings-expert.png", "settings-apps.png", "settings-apps-chosen.png", "settings-offer.png"):' in helper
     assert '["adb", "-s", serial, "pull"' in helper
     assert '"-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"' in helper
@@ -466,6 +473,17 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'AutomaticConnection.java': '8c6c80f9f6666fb0240ac864632bce4f2255f48bef357aa197f4fb077aca1a5c',
         'ConnectivityOrchestrator.java': 'e0176e1b1f8ae02d06ad4b840f774d9f979844a055a5047aa0f012b9710c9822',
     }
+    # The approved look: the colours, the wheel and the flat map of the earlier application, the load of the server on
+    # the ring, the row under the header, «Options» of the chats. What the screens do stays as it was; source only.
+    reviewed_look_source_only_20261226 = {
+        'AppUpdateUi.java': 'ed592f1b005ee06e78c1c1d173f02c001528bd582c23f5fac7c267953b03baa9',
+        'ChatActivity.java': 'edc2d7eaab734fbbdcc00a7570d4fa11ad408ee9b08b9e7850b3570bb88a544a',
+        'LiveNetworkPanel.java': 'e8957bb2a4953bbbaf9ab3f395562b04ef605c61baf51d7df75411851bc256f4',
+        'RadioSettings.java': '33135fd4fa385e7da1fa8fb51854aaab6139a9c23c5749ffee8a4eedf34474ef',
+        'ReferralActivity.java': '03f1ee4fd0af9fd815bdf18f606fe32fcb34b8ca0fd33b981c174d6bab49c338',
+        'RouteMapView.java': '359fbe0a6e08f09215169292c071867b173a886ba5c0a8ad4bea8afb397ab0b5',
+        'TerminalUi.java': '304388e7b7200375f49e7ec513a5d417a3a306803675860dd27dda7fb905f276',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
@@ -510,7 +528,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_home_source_only_20261225,
                          **reviewed_settings_source_only_20261225,
                          **reviewed_messenger_screen_source_only_20261225,
-                         **reviewed_messenger_voice_source_only_20261225}
+                         **reviewed_messenger_voice_source_only_20261225,
+                         **reviewed_look_source_only_20261226}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',
@@ -584,6 +603,12 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/drawable/ic_brand.xml': '37a3fc2129d9f17d770878036afceb10bafd0ea0924077b3bcc9318c6622da1b',
         'clients/android/app/src/main/res/drawable/ic_launcher_foreground.xml': 'd520e6c1651fb3f60ec84818ee435119b36c8ea8d189b7f0add4312fb4a1c851',
     }
+    # «Protocol» instead of «method», the word of the menu of the chats and the frame of the questions of the system.
+    reviewed_look_resources_20261226 = {
+        'clients/android/app/src/main/res/values-ru/strings.xml': '589d1e2ea941576d01d25b74765628887b57a974be43ae4007186e6a6f925c44',
+        'clients/android/app/src/main/res/values/exit_theme.xml': 'dc08176d9981a4ca2f32f44ab82838a1dfe5e945812fc8db6afed01d6911f45a',
+        'clients/android/app/src/main/res/values/strings.xml': '8aaf026e604756ce649036b284bdf97112b06709234e40f53cabda2eedfaa801',
+    }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,
                           **reviewed_support_resources_beta124, **reviewed_mesh_second_server_resources_20261224,
@@ -592,7 +617,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                           **reviewed_globe_resources_20261225,
                           **reviewed_home_resources_20261225,
                           **reviewed_settings_resources_20261225,
-                          **reviewed_logo_resources_20261225}
+                          **reviewed_logo_resources_20261225,
+                          **reviewed_look_resources_20261226}
     changes = {'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ChatAudio.java'}
@@ -604,7 +630,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
 
 def test_route_globe_is_drawn_offline_and_keeps_no_place_of_the_phone():
     code = {name: (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app' / name).read_text()
-            for name in ('Globe.java', 'RouteSign.java', 'RouteMapView.java', 'RouteLocation.java')}
+            for name in ('Globe.java', 'WorldMap.java', 'RouteSign.java', 'RouteMapView.java', 'RouteLocation.java')}
     for name, source in code.items():
         for forbidden in ('WebView', 'java.net', 'HttpURLConnection', 'SharedPreferences', 'getPreferences', 'FileOutputStream',
                           'openFileOutput', 'android.util.Log', 'System.out', 'Diagnostic', 'setRepeatCount', 'Choreographer'):
@@ -623,7 +649,7 @@ def test_route_globe_is_drawn_offline_and_keeps_no_place_of_the_phone():
 def test_home_screen_needs_no_new_permission_and_keeps_only_the_chosen_view():
     app = ROOT / 'clients/android/app/src/main'
     names = ('Wheel', 'WheelMotion', 'WheelArt', 'HomeState', 'HomeSizes', 'HomeHead', 'HomeFull', 'HomeSimple', 'StateBlock',
-             'NetworkReadings', 'LiveNetworkPanel', 'LoadTicks', 'Rows', 'Sheet', 'ServerRow', 'RoutePage')
+             'NetworkReadings', 'LiveNetworkPanel', 'LoadTicks', 'LoadLine', 'ModeSwitch', 'WorldMap', 'Rows', 'Sheet', 'ServerRow', 'RoutePage')
     for name in names:
         source = (app / 'java/com/familyconnect/app' / (name + '.java')).read_text()
         for forbidden in ('WebView', 'java.net', 'HttpURLConnection', 'SharedPreferences', 'getPreferences', 'FileOutputStream',

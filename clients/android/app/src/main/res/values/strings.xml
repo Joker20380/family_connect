@@ -173,7 +173,7 @@
     <string name="live_network">Network</string>
     <string name="live_battery">Battery</string>
     <string name="live_traffic">App traffic</string>
-    <string name="live_offline">No network</string>
+    <string name="live_offline">None</string>
     <string name="live_unavailable">not reported</string>
     <string name="route_note">Turn the globe with a finger, a double tap returns to the server. The line does not show the real path of your data, the server mark stands in the city centre.</string>
     <string name="route_device">Phone</string>
@@ -198,7 +198,7 @@
     <string name="chat_smileys">Smileys</string>
     <string name="chat_send">Send</string>
     <string name="chat_dialogs">Chats</string>
-    <string name="chat_menu">Chat menu</string>
+    <string name="chat_menu">Options</string>
     <string name="chat_enable_delivery">Enable messaging</string>
     <string name="chat_empty_simple">No chats yet. Add a contact to start a conversation.</string>
     <string name="update_hint">Check for a newer version of the app.</string>

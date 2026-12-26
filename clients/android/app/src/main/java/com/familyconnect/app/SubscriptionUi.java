@@ -54,7 +54,7 @@ final class SubscriptionUi {
         tag=Rows.line(inside,13,TerminalUi.MUTED,0);tag.setTag("subscription_state");until=Rows.hero(activity,25);inside.addView(until,place(4));
         scale=new LoadTicks(activity,60);scale.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);LinearLayout.LayoutParams line=place(11);line.height=TerminalUi.dp(activity,9);inside.addView(scale,line);
         note=Rows.line(inside,13,TerminalUi.MUTED,10);
-        write=Rows.button(inside,R.string.help_write,TerminalUi.AMBER,true,()->SettingsUi.support(activity));write.setLayoutParams(place(14));
+        write=Rows.button(inside,R.string.help_write,TerminalUi.MINT,true,()->SettingsUi.support(activity));write.setLayoutParams(place(14));
         check=Rows.button(inside,R.string.sub_check,TerminalUi.TEXT,false,this::refresh);check.setTag("subscription_check");check.setLayoutParams(place(14));
         outcome=Rows.line(inside,12,TerminalUi.TEXT,10);outcome.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         LinearLayout ended=Rows.frame(page.column),words=Rows.pad(ended,12,12);Rows.title(words,R.string.sub_ended_title);Rows.line(words,13,TerminalUi.TEXT,6).setText(R.string.sub_ended_how);
@@ -122,7 +122,7 @@ final class SubscriptionUi {
         if(state.confirmed>0)words+="\n"+Moments.checked(activity,state.confirmed*1000);
         tag.setText(name);Sign.before(tag,sign,ink);until.setText(day);until.setVisibility(day.isEmpty()?View.GONE:View.VISIBLE);note.setText(words);
         scale.setVisibility(state.left<0?View.GONE:View.VISIBLE);scale.ink(ink);scale.setProgress((int)Math.round(state.left*1000));
-        card.setBackground(TerminalUi.frame(activity,TerminalUi.SURFACE,ink==TerminalUi.AMBER||ink==TerminalUi.CORAL?TerminalUi.AMBER:TerminalUi.FRAME));write.setVisibility(state.asks()?View.VISIBLE:View.GONE);
+        Rows.edge(card,ink==TerminalUi.AMBER||ink==TerminalUi.CORAL);write.setVisibility(state.asks()?View.VISIBLE:View.GONE);
         // «Проверено сегодня в 22:10» says enough about a check that has succeeded.
         boolean fresh=!saved.has("refresh_status")||saved.get("refresh_status").getAsString().equals("current");
         outcome.setVisibility(fresh?View.GONE:View.VISIBLE);if(!fresh)outcome.setText(SubscriptionPresentation.availability(saved,true,text(activity)));

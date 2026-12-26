@@ -169,20 +169,17 @@ public class DashboardLayoutRuntimeTest {
         java.util.Map<String,ServerLoad> samples=(java.util.Map<String,ServerLoad>)samplesField.get(activity);
         java.util.Map<String,ServerLoad> previous=new java.util.HashMap<>(samples);
         java.lang.reflect.Method refresh=FriendsActivity.class.getDeclaredMethod("renderLoad");refresh.setAccessible(true);
-        java.lang.reflect.Field labelField=FriendsActivity.class.getDeclaredField("loadLabel");labelField.setAccessible(true);
-        java.lang.reflect.Field valueField=FriendsActivity.class.getDeclaredField("loadValue");valueField.setAccessible(true);
-        java.lang.reflect.Field barField=FriendsActivity.class.getDeclaredField("loadBar");barField.setAccessible(true);
-        android.widget.TextView label=(android.widget.TextView)labelField.get(activity);
-        android.widget.TextView value=(android.widget.TextView)valueField.get(activity);
-        android.widget.ProgressBar bar=(android.widget.ProgressBar)barField.get(activity);
+        // The words under the header and the sections of the wheel are the scale of the server in use.
+        LoadLine line=(LoadLine)part(activity,"loadLine");TerminalUi.Dial dial=(TerminalUi.Dial)part(activity,"dial");
+        android.widget.TextView label=line.name,value=line.value;
         try{
             double now=System.currentTimeMillis()/1000.0;
             for(String country:new String[]{"ru","nl","nl-amsterdam-1","nl-amsterdam-2"})samples.put(country,new ServerLoad(country,now,13.8,12.5,7.3,null,false));
             refresh.invoke(activity);
             assertTrue("Unknown channel capacity must show measured CPU",label.getText().toString().contains("CPU"));
-            assertEquals("14%",value.getText().toString());assertEquals(138,bar.getProgress());
-            assertTrue("The load must stay on the screen",label.isShown()&&value.isShown()&&bar.isShown());
-            assertEquals(label.getText()+" · "+value.getText(),bar.getContentDescription().toString());
+            assertEquals("14%",value.getText().toString());assertEquals("13.8 % of the circle",9,dial.lit());
+            assertTrue("The load must stay on the screen",label.isShown()&&value.isShown()&&dial.isShown());
+            String said=line.getContentDescription().toString();assertTrue("The load is spoken in full: "+said,said.contains("CPU")&&said.endsWith(" · "+value.getText()));
             java.lang.reflect.Method rowMethod=FriendsActivity.class.getDeclaredMethod("serverRow",String.class,View.class,ViewGroup.class,boolean.class);rowMethod.setAccessible(true);
             android.widget.LinearLayout parent=new android.widget.LinearLayout(activity);
             View row=(View)rowMethod.invoke(activity,"nl",null,parent,false);
@@ -212,6 +209,8 @@ public class DashboardLayoutRuntimeTest {
                 ServerLoadPresentation presentation=ServerLoadPresentation.from(samples.get(gateway),gateway,now,false);
                 assertEquals(index==1?ServerLoadMeter.GREEN:ServerLoadMeter.ORANGE,ServerLoadMeter.color(presentation));
                 assertTrue(containsText(gatewayRow,(int)percent+"%"));
+                line.show(presentation);dial.load(presentation);assertEquals((int)percent+"%",value.getText().toString());assertEquals(index==1?54:55,dial.lit());
+                assertEquals("The number has the colour of the load",ServerLoadMeter.color(presentation),value.getCurrentTextColor());
                 render(activity,gatewayRow,TerminalUi.dp(activity,312),TerminalUi.dp(activity,64),"server-netherlands-"+index+".png");
                 View meter=gatewayRow.findViewWithTag("server_load_meter");
                 assertTrue(meter.getWidth()>=TerminalUi.dp(activity,76));assertTrue(meter.getHeight()>=TerminalUi.dp(activity,6));
@@ -224,8 +223,8 @@ public class DashboardLayoutRuntimeTest {
             render(activity,list,TerminalUi.dp(activity,312),TerminalUi.dp(activity,192),"server-list.png");
             for(String country:new String[]{"ru","nl","nl-amsterdam-1","nl-amsterdam-2"})samples.put(country,new ServerLoad(country,now-60,13.8,12.5,7.3,null,false));
             refresh.invoke(activity);
-            assertFalse("Stale CPU must not remain visible",label.getText().toString().contains("CPU")||value.getText().toString().contains("14%"));assertEquals(0,bar.getProgress());
-            assertFalse(bar.getContentDescription().toString().contains("14%"));
+            assertFalse("Stale CPU must not remain visible",label.getText().toString().contains("CPU")||value.getText().toString().contains("14%"));assertEquals(0,dial.lit());
+            assertFalse(line.getContentDescription().toString().contains("14%"));assertEquals("Unknown load is not zero","—",value.getText().toString());
             assertEquals(TerminalUi.MUTED,ServerLoadMeter.color(ServerLoadPresentation.from(samples.get("nl-amsterdam-2"),"nl-amsterdam-2",now,false)));
             View unknown=(View)rowMethod.invoke(activity,"nl-amsterdam-2",null,parent,false);
             assertTrue("Unknown load is not zero",containsText(unknown,"—"));

@@ -27,7 +27,7 @@ public final class ReferralActivity extends LocalizedActivity {
         SettingsPage page=new SettingsPage(this,R.string.set_invite,this::finish);content=Rows.pad(Rows.frame(page.column),14,16);
         Rows.line(content,13,TerminalUi.TEXT,0).setText(R.string.invite_how);
         status=Rows.line(content,13,TerminalUi.MUTED,12);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        load=Rows.button(content,R.string.referral_load,TerminalUi.AMBER,true,this::load);above(load,14);
+        load=Rows.button(content,R.string.referral_load,TerminalUi.MINT,true,this::load);above(load,14);
         TerminalUi.show(this,page);
         // The managed technical launcher has no Friends activity in its manifest.
         if(getPackageName().endsWith(".friends"))TerminalUi.tabs(page,this,3);

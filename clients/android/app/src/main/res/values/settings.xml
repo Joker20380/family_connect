@@ -89,7 +89,7 @@
     <string name="delivery_more">Contacts, profile, background work</string>
     <string name="delivery_more_note">The menu in “Chats”</string>
     <!-- The look. -->
-    <string name="look_view">App view</string>
+    <string name="look_view">App mode</string>
     <string name="look_simple">Simple</string>
     <string name="look_simple_note">One large button and large words</string>
     <string name="look_full">Full</string>
@@ -99,8 +99,8 @@
     <string name="look_motion_name">Movement after a tap</string>
     <string name="look_motion_note">Three rounds, then everything stops</string>
     <string name="look_offer">Make it larger?</string>
-    <string name="look_offer_text">Your phone uses a large font. The app has a simple view: one large button and large words. The switch at the top of the screen brings everything back.</string>
-    <string name="look_offer_yes">Turn on the simple view</string>
+    <string name="look_offer_text">Your phone uses a large font. The app has a simple mode: one large button and large words. The switch at the top of the screen brings everything back.</string>
+    <string name="look_offer_yes">Turn on the simple mode</string>
     <string name="look_offer_no">Leave it as it is</string>
     <!-- Help. -->
     <string name="help_write">Write to support</string>
