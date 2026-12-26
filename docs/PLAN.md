@@ -2,6 +2,17 @@
 
 ## Current engineering priority / Текущий critical path
 
+**WINDOWS-LOOK-20261226 — employee-requested; the approved look of the application for Windows in a small window of one size, step 2 of 5 of the look for all platforms; SOURCE only.**
+Dependency: ANDROID-LOOK-20261226 is in `main`; the letters and the maps of Android are shared through `clients/assets`. Gate
+of this step: every page compared with the approved mock-up, the check of the window passes in both languages for every
+state, protocol and message, every earlier function has its place (the table is in the report), no earlier check is lost:
+MET. Gate of a release: NOT MET; it needs a build signed by the owner and a real computer (colours, two screens of different
+scale, Narrator, touch, the permission for the place, a Wi-Fi signal, an update over an installed version), and the names of
+the buttons in `docs/clients.*.md` change with it. Next: Linux, then iPhone and Mac, each a pull request of its own. Owner
+decisions: «Россия» in the list, «Авто» in the list, where the program learns the date until which the access lasts, when
+chats appear. Rollback is one revert: the settings of the earlier version are read and written as before.
+[Report](releases/2026-12-26-windows-look.ru.md).
+
 **MESH-TELEMOST-FIRST-ANSWER-20261226 — found on the stand of the two entries below; no wait for a key frame at the start through Telemost; SOURCE only.**
 Dependency: none. Gate: Go tests of the carrier with the race detector, the model of the service, the real gateway and the
 real program of Linux with a copy of Telemost in all four pairs of an earlier and this version: MET in the development

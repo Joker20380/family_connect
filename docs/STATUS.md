@@ -1,5 +1,19 @@
 # Текущее состояние / Current state
 
+**26 December 06:55 UTC — WINDOWS-LOOK-20261226: the approved look in the application for Windows, in a small window of one size; SOURCE only.**
+Second of five steps, after Android; Linux, iPhone and Mac follow as changes of their own. The window is 380 × 660, cannot
+be stretched and has no title bar: it is carried by its header, where «Свернуть» and «Закрыть» stand. It has the four
+sections of Android: the main screen with the wheel, the load on its ring, the readings, server, protocol and the flat map;
+«Чаты» with the same explanation as before; «Маршрут» with the globe; the settings by sections. New for Windows: the simple
+mode, the QR code of an invitation, a question before the window closes over a running VPN, another server or protocol
+without disconnecting first, the approximate place of the computer after a press and only in the memory of the window. The
+window asks the service for the same things as before; the service, protocols, keys, activation, updates, saved choices and
+the version (0.2.18) are not touched. «Россия» stays in the list and «Авто» stays out of it until the owner decides. Checked
+in Wine without a network: the check of the window itself in both languages, every state and message; twelve deliberately
+broken copies are all found; a real pointer and keyboard. CI installs, upgrades and draws it on Windows. **Not checked: a
+real computer, Narrator aloud, touch, a real permission for the place, a real Wi-Fi signal, an update of a published
+version.** [Record](releases/2026-12-26-windows-look.ru.md).
+
 **26 December 05:35 UTC — MESH-TELEMOST-FIRST-ANSWER-20261226: the first answer through Telemost no longer waits for a key frame, GATEWAY AND DEVICE CORE SOURCE only.**
 A finding of the stand of the two entries below. A service that passes video on shows a participant a track from its next
 key frame, and ours went every two seconds, under load every ten. So the first request of a device and the first answer to
