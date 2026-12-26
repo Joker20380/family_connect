@@ -25,6 +25,11 @@ PATCHES = [('endpoint_patch_sha256', SOURCE / 'xray-endpoint-only.patch', 'Xray-
 # GPL-3.0-or-later; REALITY is not used by any mode of this client, and its server
 # library brings juju/ratelimit, which is LGPL-3.0 with a linking exception.
 EXCLUDED = ('sagernet/sing', 'xtls/reality', 'juju/ratelimit')
+# The letters and the maps of the look, shared with the other applications, and the
+# licences they are distributed under: the name among the notices and the file.
+LOOK = ('clients/assets/fonts', 'clients/assets/maps')
+LOOK_NOTICES = (('Roboto-LICENSE.txt', ROOT / 'clients/assets/fonts/roboto-LICENSE.txt'),
+                ('Natural-Earth-NOTICE.txt', ROOT / 'clients/assets/maps/NOTICE.txt'))
 
 
 def run(*args, cwd=SOURCE, env=None):
@@ -73,7 +78,7 @@ def linked(go, module, environment, goos='ios', goarch='arm64'):
     return packages, modules
 
 
-def closure(go, module, environment, output, goos='ios', goarch='arm64', family=('clients/ios',)):
+def closure(go, module, environment, output, goos='ios', goarch='arm64', family=('clients/ios', *LOOK)):
     packages, modules = linked(go, module, environment, goos, goarch)
     records = []
     notices = output / 'notices'
@@ -104,6 +109,8 @@ def closure(go, module, environment, output, goos='ios', goarch='arm64', family=
         shutil.copy2(patch, notices / notice)
     shutil.copy2(Path(capture(go, 'env', 'GOROOT')) / 'LICENSE', notices / 'Go-LICENSE')
     shutil.copytree(ROOT / 'carrier/licenses', notices / 'carrier', dirs_exist_ok=True)
+    for notice, path in LOOK_NOTICES:
+        shutil.copy2(path, notices / notice)
     (output / 'closure.json').write_text(json.dumps(dict(packages=packages, modules=records), indent=2)+'\n')
     run('git', 'archive', '--format=tar.gz', '-o', output / 'family-sources.tar.gz', 'HEAD',
         *family, 'carrier', 'pilot/android-restricted', 'LICENSE', cwd=ROOT)
@@ -117,7 +124,7 @@ def build(args):
     version = capture(go, 'version')
     if 'go1.26.1 ' not in version:
         raise RuntimeError('Go 1.26.1 required')
-    run('git', 'diff', '--exit-code', 'HEAD', '--', 'clients/ios', 'carrier', 'pilot/android-restricted', cwd=ROOT)
+    run('git', 'diff', '--exit-code', 'HEAD', '--', 'clients/ios', *LOOK, 'carrier', 'pilot/android-restricted', cwd=ROOT)
     environment = {key: value for key, value in os.environ.items() if key not in ('GOFLAGS', 'FC_TELEMOST_ROOM', 'YANDEX_TELEMOST_OAUTH_TOKEN')}
     environment.update(GOTOOLCHAIN='local', GOWORK='off')
     manifest = dict(source_sha=capture('git', 'rev-parse', 'HEAD', cwd=ROOT), go=version, xray=XRAY,

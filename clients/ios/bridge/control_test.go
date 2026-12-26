@@ -43,6 +43,9 @@ func TestControlIdentityActivateStatus(test *testing.T) {
 	if status := ask(test, friends, ControlRequest{Action: "status", Identity: created.Identity}); !status.OK || status.Registered || status.Active {
 		test.Fatalf("status before activation %+v", status)
 	}
+	if link := ask(test, friends, ControlRequest{Action: "refer", Identity: created.Identity}); link.OK || link.Error != "access_rejected" || link.Link != "" || link.Left != nil {
+		test.Fatalf("link before activation %+v", link)
+	}
 	if rejected := ask(test, friends, ControlRequest{Action: "activate", Identity: created.Identity, Invitation: "FC-FFFF-FFFF-FFFF-FFFF-FFFF-FFFF-FFFF-FFFF"}); rejected.OK || rejected.Error != "access_rejected" {
 		test.Fatalf("unknown invitation %+v", rejected)
 	}
@@ -55,6 +58,10 @@ func TestControlIdentityActivateStatus(test *testing.T) {
 	}
 	if status := ask(test, friends, ControlRequest{Action: "status", Identity: created.Identity}); !status.OK || !status.Registered || !status.Active || status.Revoked {
 		test.Fatalf("status after activation %+v", status)
+	}
+	if link := ask(test, friends, ControlRequest{Action: "refer", Identity: created.Identity}); !link.OK || link.Link != friendsOrigin+"/invite/#"+strings.Repeat("ab", 32) ||
+		link.Left == nil || *link.Left != 487 || link.Device != created.Device {
+		test.Fatalf("link after activation %+v", link)
 	}
 	if imported := ask(test, friends, ControlRequest{Action: "http-import", Identity: created.Identity, Activation: "{}"}); imported.OK || imported.Error != "activation_rejected" {
 		test.Fatalf("an unsigned activation file: %+v", imported)

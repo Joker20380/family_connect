@@ -19,6 +19,9 @@ import (
 
 const friendsOrigin = "https://185.251.89.19:8443"
 
+// referralPool is how many invitations for friends the service gives to all devices together.
+const referralPool = 500
+
 // FriendsError is a stable code the application turns into a sentence for the owner.
 type FriendsError string
 
@@ -128,6 +131,14 @@ func flag(raw json.RawMessage) (bool, error) {
 		return false, nil
 	}
 	return false, FriendsInvalid
+}
+
+func number(raw json.RawMessage) (int, error) {
+	var value int
+	if len(raw) == 0 || raw[0] < '0' || raw[0] > '9' || json.Unmarshal(raw, &value) != nil {
+		return 0, FriendsInvalid
+	}
+	return value, nil
 }
 
 func (friends *Friends) post(ctx context.Context, path string, body []byte) ([]byte, error) {
@@ -315,4 +326,36 @@ func (friends *Friends) Status(ctx context.Context, material []byte) (DeviceStat
 		return DeviceStatus{}, FriendsInvalid
 	}
 	return DeviceStatus{Registered: registered, Revoked: revoked, Active: active}, nil
+}
+
+// Referral asks for a link with which a friend gets access, and for how many of them
+// are left in the pool of all devices. The service gives it to an active device only.
+func (friends *Friends) Referral(ctx context.Context, material []byte) (link string, left int, err error) {
+	device, err := openIdentity(material)
+	if err != nil {
+		return "", 0, FriendsInvalid
+	}
+	defer device.close()
+	signed, err := friends.proof(ctx, device, "refer", "")
+	if err != nil {
+		return "", 0, err
+	}
+	defer clear(signed)
+	raw, err := friends.post(ctx, "/friends/referral/issue", signed)
+	if err != nil {
+		return "", 0, err
+	}
+	defer clear(raw)
+	reply, err := object(raw, 16384, "url pool_limit remaining")
+	if err != nil {
+		return "", 0, err
+	}
+	link, linkErr := text(reply["url"])
+	limit, limitErr := number(reply["pool_limit"])
+	left, leftErr := number(reply["remaining"])
+	token, ours := strings.CutPrefix(link, friendsOrigin+"/invite/#")
+	if linkErr != nil || limitErr != nil || leftErr != nil || !ours || !invitationToken.MatchString(token) || limit != referralPool || left > limit {
+		return "", 0, FriendsInvalid
+	}
+	return link, left, nil
 }

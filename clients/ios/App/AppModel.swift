@@ -120,13 +120,48 @@ final class Once<Value>: @unchecked Sendable {
     func make() -> VPNEntry { SystemVPNEntry(NETunnelProviderManager()) }
 }
 
+/// A connection that did not come up or broke: what can be told about it afterwards. It is kept in memory only.
+struct Failure {
+    /// The code of the session, a permission that was not given, or a refusal of the system with its code.
+    enum Kind: Equatable { case session(Int), permission, system(Int?) }
+    let kind: Kind, mode: String, at: Date
+    /// The last step the session had reached.
+    let stage: String
+    /// The whole sentence, in the language that is chosen now.
+    let words: () -> String
+}
+
+/// A link with which a friend gets access, and how many of them are left for everybody.
+struct Invitation: Equatable { let link: String, left: Int }
+
 /// The state of the application and everything the owner can ask it to do.
 @MainActor final class AppModel: ObservableObject {
     enum Screen: Equatable { case loading, activation, main }
+    /// What a message is about: every page shows only its own.
+    enum Topic { case access, files, link, connection }
 
     @Published private(set) var screen: Screen = .loading
     @Published private(set) var busy = false
-    @Published private(set) var message = ""
+    /// Kept as words that are said anew, so a message follows the language of the application.
+    @Published private var words: () -> String = { "" }
+    var message: String { words() }
+    @Published private(set) var topic = Topic.connection
+    /// The message tells that something has worked.
+    @Published private(set) var good = false
+    /// The last connection that failed since the application was opened.
+    @Published private(set) var failure: Failure?
+    /// The last attempt failed, and nothing has been tried since.
+    @Published private(set) var failed = false
+    /// The configuration is being prepared: the owner has pressed the button, the system has not been asked yet.
+    @Published private(set) var preparing = false
+    /// The last step of the present or the previous attempt.
+    @Published private(set) var reached = ""
+    /// The protocol of that attempt.
+    var tried: String { activeMode }
+    /// When the service last said that the access is open.
+    @Published private(set) var checked: Date?
+    @Published private(set) var invitation: Invitation?
+    @Published private(set) var inviting = false
     @Published private(set) var device = ""
     @Published private(set) var deviceCode = ""
     @Published private(set) var status: NEVPNStatus = .invalid
@@ -172,14 +207,24 @@ final class Once<Value>: @unchecked Sendable {
     }
     var headline: String { Texts.headline(shown) }
     var stageLine: String { resting ? "" : Texts.stage(session, mode: activeMode) }
-    var actionTitle: String {
+    var actionTitle: String { Texts.action(shown) }
+    /// What the window shows about the VPN. `offline`: the device has no network at all.
+    func stand(offline: Bool) -> Stand {
+        switch screen {
+        case .loading: return .asking
+        case .activation: return busy ? .asking : .closed
+        case .main: break
+        }
         switch shown {
-        case .connected, .reasserting: return "Отключить"
-        case .connecting: return "Отменить подключение"
-        case .disconnecting: return "Отключаемся…"
-        default: return "Подключить"
+        case .connected: return .connected
+        case .connecting: return .connecting
+        case .reasserting: return .restoring
+        case .disconnecting: return .disconnecting
+        default: return preparing ? .connecting : offline ? .offline : failed ? .failed : .off
         }
     }
+    /// The protocol that carries the session now, or the one that will.
+    var running: String { resting || session.transport.isEmpty ? (resting ? mode : activeMode) : session.transport }
     var version: String {
         let (version, build) = SessionRequest.bundleVersion()
         return "\(version) (\(build))"
@@ -187,11 +232,23 @@ final class Once<Value>: @unchecked Sendable {
     /// One technical line for the person who helps the owner. No addresses or keys.
     var diagnostics: String {
         guard !resting, !session.stage.isEmpty else { return "" }
-        var parts = ["этап \(session.stage)"]
+        var parts = [T("этап \(session.stage)", "stage \(session.stage)")]
         if let detail = session.detail, !detail.isEmpty { parts.append(detail) }
-        if let source = session.source, !source.isEmpty { parts.append(source == "FRESH" ? "доступ получен сейчас" : "доступ из сохранённых данных") }
-        if session.received > 0 || session.sent > 0 { parts.append("получено \(session.received / 1024) КБ, отправлено \(session.sent / 1024) КБ") }
+        if let source = session.source, !source.isEmpty {
+            parts.append(source == "FRESH" ? T("доступ получен сейчас", "access received now") : T("доступ из сохранённых данных", "access from stored data"))
+        }
+        if session.received > 0 || session.sent > 0 {
+            parts.append(T("получено \(session.received / 1024) КБ, отправлено \(session.sent / 1024) КБ", "received \(session.received / 1024) KB, sent \(session.sent / 1024) KB"))
+        }
         return parts.joined(separator: " · ")
+    }
+
+    private func tell(_ topic: Topic, good: Bool = false, _ words: @escaping () -> String) { self.topic = topic; self.good = good; self.words = words }
+    private func hush() { words = { "" }; good = false }
+    private func fail(_ kind: Failure.Kind, mode: String, _ words: @escaping () -> String) {
+        tell(.connection, words)
+        failure = Failure(kind: kind, mode: mode, at: Date(), stage: reached, words: words)
+        failed = true
     }
 
     private func ask(_ question: ControlQuestion) async -> ControlAnswer {
@@ -236,7 +293,7 @@ final class Once<Value>: @unchecked Sendable {
                 screen = .activation
             }
         } catch {
-            message = safeMessage(error)
+            tell(.access) { Texts.plain(error) }
             screen = .activation
         }
         await refreshTunnel()
@@ -245,7 +302,7 @@ final class Once<Value>: @unchecked Sendable {
     func activate(_ invitation: String) async {
         guard !busy else { return }
         busy = true; defer { busy = false }
-        message = ""
+        hush()
         do {
             let vault = try store()
             var identity = try vault.read(.identity)
@@ -260,39 +317,54 @@ final class Once<Value>: @unchecked Sendable {
             guard let material = identity else { throw SafeFailure(message: Texts.friends("identity_unavailable")) }
             let answer = await ask(ControlQuestion(action: "activate", identity: material, invitation: invitation))
             guard answer.ok, let reference = answer.device, let code = answer.code else {
-                message = Texts.friends(answer.error ?? "service_unavailable")
+                tell(.access) { Texts.friends(answer.error ?? "service_unavailable") }
                 return
             }
             device = reference; deviceCode = code
             settings.set(reference, for: "activated")
             refreshModes(vault)
+            checked = Date()
             screen = .main
-        } catch { message = safeMessage(error) }
+        } catch { tell(.access) { Texts.plain(error) } }
     }
 
     func checkAccess() async {
         guard !busy else { return }
         busy = true; defer { busy = false }
-        message = ""
+        hush()
         do {
             guard let identity = try store().read(.identity) else { screen = .activation; return }
             let answer = await ask(ControlQuestion(action: "status", identity: identity))
-            guard answer.ok else { message = Texts.friends(answer.error ?? "service_unavailable"); return }
+            guard answer.ok else { tell(.access) { Texts.friends(answer.error ?? "service_unavailable") }; return }
             if answer.active == true {
-                message = Texts.accessActive
+                checked = Date()
+                tell(.access, good: true) { Texts.accessActive }
             } else {
                 settings.set(nil, for: "activated")
-                message = answer.revoked == true ? Texts.accessRevoked : Texts.accessUnknown
+                tell(.access) { answer.revoked == true ? Texts.accessRevoked : Texts.accessUnknown }
                 screen = .activation
             }
-        } catch { message = safeMessage(error) }
+        } catch { tell(.access) { Texts.plain(error) } }
+    }
+
+    /// Asks the service for a link for a friend. It is asked for once and is not stored anywhere.
+    func invite() async {
+        guard !inviting, invitation == nil else { return }
+        inviting = true; defer { inviting = false }
+        if topic == .link { hush() }
+        do {
+            guard let identity = try store().read(.identity) else { screen = .activation; return }
+            let answer = await ask(ControlQuestion(action: "refer", identity: identity))
+            guard answer.ok, let link = answer.link, let left = answer.left else { tell(.link) { Texts.friends(answer.error ?? "service_unavailable") }; return }
+            invitation = Invitation(link: link, left: left)
+        } catch { tell(.link) { Texts.plain(error) } }
     }
 
     /// Checks an activation file for HTTP/2 or HTTP/3 and stores what it grants.
     func importActivation(_ text: String) async {
         guard !busy, offersHTTP else { return }
         busy = true; defer { busy = false }
-        message = ""
+        hush()
         do {
             let vault = try store()
             guard let identity = try vault.read(.identity) else { screen = .activation; return }
@@ -301,27 +373,27 @@ final class Once<Value>: @unchecked Sendable {
             question.http3 = try vault.read(.http3)
             let answer = await ask(question)
             guard answer.ok, let kind = answer.kind, let record = answer.record, kind == "http2" || kind == "http3", offered.contains(kind) else {
-                message = Texts.friends(answer.error ?? "activation_rejected")
+                tell(.files) { Texts.friends(answer.error ?? "activation_rejected") }
                 return
             }
             try vault.write(kind == "http3" ? .http3 : .http2, record)
             refreshModes(vault)
-            message = "Файл активации \(Texts.modeName(kind)) загружен."
-        } catch { message = safeMessage(error) }
+            tell(.files, good: true) { Texts.fileStored(kind) }
+        } catch { tell(.files) { Texts.plain(error) } }
     }
 
     func importFile(_ url: URL) async {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let file = try? FileHandle(forReadingFrom: url) else { message = Texts.fileRejected; return }
+        guard let file = try? FileHandle(forReadingFrom: url) else { tell(.files) { Texts.fileRejected }; return }
         defer { try? file.close() }
         guard let data = try? file.read(upToCount: StoredItem.http2.limit + 1), !data.isEmpty, data.count <= StoredItem.http2.limit,
-              let text = String(data: data, encoding: .utf8) else { message = Texts.fileRejected; return }
+              let text = String(data: data, encoding: .utf8) else { tell(.files) { Texts.fileRejected }; return }
         await importActivation(text)
     }
 
     private func owned() async throws -> VPNEntry? {
-        guard !provider.isEmpty else { throw SafeFailure(message: "В сборке не указан идентификатор туннеля.") }
+        guard !provider.isEmpty else { throw SafeFailure(message: T("В сборке не указан идентификатор туннеля.", "This build does not name its tunnel.")) }
         return try await preferences.load().first { $0.provider == provider }
     }
 
@@ -337,7 +409,8 @@ final class Once<Value>: @unchecked Sendable {
         let previous = status
         status = found.status
         guard resting else {
-            starting = false
+            starting = false; failed = false
+            if previous == .disconnected || previous == .invalid { reached = "" }
             // Ask at once what the session is doing, so the headline is not guessed.
             Task { @MainActor [weak self] in await self?.poll() }
             return
@@ -349,18 +422,20 @@ final class Once<Value>: @unchecked Sendable {
         // The owner's stop explains one ending; a later session speaks for itself.
         let byOwner = stoppedByOwner
         stoppedByOwner = false
-        if !byOwner { explain(found, fallback: "") }
+        if !byOwner { explain(found) { "" } }
     }
 
     /// Shows why the last session ended, if the system kept a reason.
-    private func explain(_ found: VPNEntry, fallback: String) {
+    private func explain(_ found: VPNEntry, fallback: @escaping () -> String) {
         let token = generation
         Task { @MainActor [weak self, weak found] in
             guard let self = self, let found = found else { return }
             let error = await found.lastError()
             guard self.entry === found, self.generation == token, self.resting, !self.starting else { return }
-            let text = error.map { Texts.failure($0, mode: self.activeMode) } ?? fallback
-            if !text.isEmpty { self.message = text }
+            let mode = self.activeMode, words = { error.map { Texts.failure($0, mode: mode) } ?? fallback() }
+            guard !words().isEmpty else { return }
+            let system = error as NSError?, own = system?.domain == BridgeFailure.errorDomain
+            self.fail(own ? .session(system?.code ?? 0) : .system(system?.domain == SafeFailure.errorDomain ? nil : system?.code), mode: mode, words)
         }
     }
 
@@ -374,16 +449,19 @@ final class Once<Value>: @unchecked Sendable {
             } else {
                 entry = nil; status = .invalid; starting = false
             }
-        } catch { message = safeMessage(error) }
+        } catch { tell(.connection) { Texts.plain(error) } }
     }
 
     func connect() async {
         guard !busy, idle, screen == .main else { return }
-        guard ready.contains(mode) else { message = Texts.modeNotReady(mode); return }
+        let mode = self.mode
+        reached = ""
+        guard ready.contains(mode) else { fail(.session(-12), mode: mode) { Texts.modeNotReady(mode) }; return }
         generation += 1
         let token = generation
-        busy = true; defer { busy = false }
-        message = ""
+        busy = true; preparing = true; defer { busy = false; preparing = false }
+        hush(); failed = false
+        var refusal = Failure.Kind.system(nil)
         do {
             let plan = try TunnelPlan(mode: mode)
             guard try store().read(.identity) != nil else { screen = .activation; return }
@@ -391,9 +469,12 @@ final class Once<Value>: @unchecked Sendable {
             guard token == generation else { return }
             let found = existing ?? preferences.make()
             attach(found)
-            guard resting else { message = Texts.alreadyActive; return }
+            guard resting else { tell(.connection) { Texts.alreadyActive }; return }
             found.configure(plan, provider: provider)
-            do { try await found.save() } catch { throw SafeFailure(message: Texts.permission(error)) }
+            do { try await found.save() } catch {
+                if Texts.unpermitted(error) { refusal = .permission }
+                throw SafeFailure(message: Texts.permission(error))
+            }
             guard token == generation else { return }
             try await found.reload()
             guard token == generation else { return }
@@ -407,7 +488,21 @@ final class Once<Value>: @unchecked Sendable {
             status = found.status
             starting = resting
             if starting { watchStart(found, token: token) }
-        } catch { message = safeMessage(error) }
+        } catch { fail(refusal, mode: mode) { Texts.plain(error) } }
+    }
+
+    /// Takes another protocol. A session that runs is ended first and starts again with the new one.
+    func choose(_ next: String) async {
+        guard next != mode, offered.contains(next), ready.contains(next), !busy else { return }
+        let running = !idle
+        mode = next
+        guard running else { return }
+        disconnect()
+        let token = generation
+        for _ in 0..<100 where !resting { try? await Task.sleep(nanoseconds: 100_000_000) }
+        // Whatever the owner has pressed in the meantime counts more.
+        guard token == generation, resting else { return }
+        await connect()
     }
 
     /// The system normally reports "connecting" at once. If it reports nothing, the
@@ -418,14 +513,14 @@ final class Once<Value>: @unchecked Sendable {
             try? await Task.sleep(nanoseconds: patience)
             guard let self = self, let found = found, self.generation == token, self.starting, self.resting else { return }
             self.starting = false
-            self.explain(found, fallback: Texts.startRefused)
+            self.explain(found) { Texts.startRefused }
         }
     }
 
     func disconnect() {
         generation += 1
         stoppedByOwner = true
-        starting = false
+        starting = false; failed = false
         entry?.stop()
         status = entry?.status ?? .invalid
         if resting { session = .none }
@@ -440,5 +535,6 @@ final class Once<Value>: @unchecked Sendable {
         }
         guard let data = await found.info(), let info = SessionInfo(data), !resting else { return }
         if info != session { session = info }
+        if Texts.stages.contains(info.stage), info.stage != reached { reached = info.stage }
     }
 }

@@ -269,14 +269,14 @@ enum ProductTests {
             forged.stop()
         }
         try SelfTests.require(fc_ios_handles() == 0, "http-sessions-released")
-        try SelfTests.require(Texts.failure(BridgeFailure(code: -12) as NSError, mode: "http3") == "Для режима HTTP/3 нужен файл активации.", "http-refusal-maps-to-sentence")
+        try SelfTests.require(Texts.failure(BridgeFailure(code: -12) as NSError, mode: "http3") == "Для протокола HTTP/3 нужен файл активации.", "http-refusal-maps-to-sentence")
     }
 
     static func model() throws {
         let done = DispatchSemaphore(value: 0)
         var failure: Error?
         Task { @MainActor in
-            do { try await access(); try await tunnel(); try await profiles() } catch { failure = error }
+            do { try await access(); try await tunnel(); try await profiles(); try await friend(); try LookTests.flow(); try await LookTests.pages() } catch { failure = error }
             done.signal()
         }
         try SelfTests.require(done.wait(timeout: .now() + 30) == .success, "model-bounded")
@@ -300,6 +300,10 @@ enum ProductTests {
         control.script("activate") { _ in .refused("access_rejected") }
         await first.activate("FC-0000")
         try SelfTests.require(first.screen == .activation && first.message == Texts.friends("access_rejected") && !first.busy, "refused-invitation-is-explained")
+        try SelfTests.require(first.topic == .access && !first.good && first.stand(offline: false) == .closed, "refusal-belongs-to-the-page-of-the-access")
+        Words.russian = false
+        try SelfTests.require(first.message == "The invitation did not work: the code is wrong, already used or revoked.", "message-follows-the-language")
+        Words.russian = true
         guard let key = driver.entries[StoredItem.identity.rawValue] else { throw NSError(domain: "isolated.key-created-once", code: 1) }
         try SelfTests.require(settings.values["activated"] == nil, "refusal-does-not-activate")
         control.script("activate", FixtureControl.known)
@@ -330,7 +334,7 @@ enum ProductTests {
         try SelfTests.require(third.message == Texts.friends("network_unavailable") && third.screen == .main, "status-failure-keeps-access")
         control.script("status", FixtureControl.known)
         await third.checkAccess()
-        try SelfTests.require(third.message == Texts.accessActive, "status-active")
+        try SelfTests.require(third.message == Texts.accessActive && third.good && third.topic == .access && third.checked != nil, "status-active")
         control.script("status") { var answer = FixtureControl.known($0); answer.active = false; answer.revoked = true; return answer }
         await third.checkAccess()
         try SelfTests.require(third.screen == .activation && third.message == Texts.accessRevoked && settings.values["activated"] == nil, "revoked-device-returns-to-invitation")
@@ -367,29 +371,35 @@ enum ProductTests {
         try SelfTests.require(entry.provider == tunnel && (try? TunnelPlan(configuration: entry.configuration))?.mode == "mesh", "configuration-holds-mode")
         try SelfTests.require(entry.saves == 1 && entry.reloads == 1 && entry.starts == 1 && model.message.isEmpty, "save-reload-start")
         try SelfTests.require(model.starting && !model.idle && model.headline == "Подключаемся…" && model.actionTitle == "Отменить подключение", "start-shown-before-system-reports")
+        try SelfTests.require(model.stand(offline: false) == .connecting && !model.failed && model.failure == nil && model.reached.isEmpty, "a-start-is-shown-as-connecting")
         await model.connect()
         try SelfTests.require(entry.starts == 1, "second-press-does-not-start-twice")
         entry.report(.connecting)
         try SelfTests.require(!model.starting && model.status == .connecting, "system-status-notification")
         entry.information = record("gateway"); await model.poll()
         try SelfTests.require(model.stageLine == "Соединяемся со шлюзом MESH…" && model.diagnostics.contains("gateway"), "stage-is-shown")
+        try SelfTests.require(model.reached == "gateway" && model.tried == "mesh", "steps-are-counted")
         // The system calls the tunnel connected after a minute at most; MESH may need longer.
         entry.report(.connected); await model.poll()
         try SelfTests.require(model.headline == "Подключаемся…" && model.actionTitle == "Отменить подключение" && model.stageLine == "Соединяемся со шлюзом MESH…", "slow-start-is-not-called-connected")
         entry.information = record("on"); await model.poll()
         try SelfTests.require(model.headline == "Подключено" && model.stageLine == "Работаем через MESH." && model.actionTitle == "Отключить", "connected-screen")
         try SelfTests.require(model.diagnostics.contains("получено 4 КБ"), "counters-are-shown")
+        try SelfTests.require(model.stand(offline: false) == .connected && model.stand(offline: true) == .connected && model.running == "mesh" && model.reached == "on", "connected-on-every-page")
 
         entry.reason = BridgeFailure(code: -10) as NSError
         entry.report(.disconnected)
         try await settle("failure-reason-shown") { model.message == Texts.failure(code: -10, mode: "mesh") }
         try SelfTests.require(model.idle && model.session == .none && model.stageLine.isEmpty, "failure-returns-to-rest")
+        try SelfTests.require(model.failed && model.failure?.kind == .session(-10) && model.failure?.mode == "mesh" && model.failure?.stage == "on" && model.topic == .connection, "failure-is-remembered")
+        try SelfTests.require(model.stand(offline: false) == .failed && model.stand(offline: true) == .offline && model.failure?.words() == model.message, "failure-is-shown")
 
         await model.connect()
         try SelfTests.require(entry.starts == 2 && model.message.isEmpty && preferences.entries.count == 1, "reconnect-reuses-configuration")
+        try SelfTests.require(!model.failed && model.failure != nil && model.reached.isEmpty, "a-new-attempt-keeps-the-last-failure-to-read")
         entry.report(.connecting); entry.report(.connected)
         model.disconnect()
-        try SelfTests.require(entry.stops == 1 && model.idle, "owner-stop")
+        try SelfTests.require(entry.stops == 1 && model.idle && model.stand(offline: false) == .off, "owner-stop")
         try? await Task.sleep(nanoseconds: 60_000_000)
         try SelfTests.require(model.message.isEmpty, "owner-stop-shows-no-error")
 
@@ -404,6 +414,7 @@ enum ProductTests {
         let starts = entry.starts
         entry.failure = "save"; await model.connect()
         try SelfTests.require(entry.starts == starts && !model.busy && model.message.contains("Разрешить"), "permission-refusal-explained")
+        try SelfTests.require(model.failure?.kind == .permission && model.failure.map(Texts.brief) == "Нужно ваше разрешение." && !model.preparing, "permission-refusal-in-short")
         entry.failure = "reload"; await model.connect()
         try SelfTests.require(entry.starts == starts && model.message == "reload rejected", "reload-failure-no-start")
         entry.failure = "start"; await model.connect()
@@ -475,7 +486,19 @@ enum ProductTests {
         try SelfTests.require(preferences.entries.count == 1 && (try? TunnelPlan(configuration: preferences.entries[0].configuration))?.mode == "http3", "http3-configuration")
         preferences.entries[0].report(.connecting)
         try SelfTests.require(!model.idle, "picker-locked-while-connecting")
+        let entry = preferences.entries[0]
+        entry.information = record("on", transport: "http2", fallback: true); entry.report(.connected); await model.poll()
+        try SelfTests.require(model.running == "http2" && model.mode == "http3", "the-spare-protocol-carries-the-session")
+
+        // Another protocol while the VPN is on: this session ends, and the next one starts with it.
+        let starts = entry.starts, stops = entry.stops
+        await model.choose("awg"); await model.choose("http3")
+        try SelfTests.require(entry.starts == starts && entry.stops == stops && model.mode == "http3", "nothing-to-choose-changes-nothing")
+        await model.choose("http2")
+        try SelfTests.require(entry.stops == stops + 1 && entry.starts == starts + 1 && (try? TunnelPlan(configuration: entry.configuration))?.mode == "http2" && !model.failed, "chosen-protocol-starts-at-once")
         model.disconnect()
+        await model.choose("http3")
+        try SelfTests.require(entry.starts == starts + 1 && settings.values["mode"] == "http3", "choosing-does-not-switch-the-VPN-on")
 
         let again = try await active(driver, settings, control, preferences)
         try SelfTests.require(again.mode == "http3" && again.ready == ["mesh", "http2", "http3"], "mode-and-profiles-survive-relaunch")
@@ -486,5 +509,21 @@ enum ProductTests {
         let before = control.count("http-import")
         await narrow.importActivation("signed-file")
         try SelfTests.require(control.count("http-import") == before, "unoffered-import-is-not-attempted")
+    }
+
+    /// The link for a friend: only the service gives it, once for a launch, and it is kept nowhere.
+    @MainActor private static func friend() async throws {
+        let driver = FixtureKeychain(), settings = FixtureSettings(), control = FixtureControl(), preferences = FixturePreferences()
+        let model = try await active(driver, settings, control, preferences), link = "https://185.251.89.19:8443/invite/#" + String(repeating: "0a", count: 32)
+        await model.invite()
+        try SelfTests.require(model.invitation == nil && !model.inviting && model.topic == .link && model.message == Texts.friends("network_unavailable"), "no-link-without-the-service")
+        control.script("refer") { question in question.identity == driver.entries[StoredItem.identity.rawValue] ? ControlAnswer(ok: true, link: link, left: 12) : .refused("identity_rejected") }
+        await model.invite()
+        try SelfTests.require(model.invitation == Invitation(link: link, left: 12) && model.message.isEmpty, "link-for-a-friend")
+        let asked = control.count("refer"), kept = driver.entries, saved = settings.values
+        await model.invite()
+        try SelfTests.require(control.count("refer") == asked && driver.entries == kept && settings.values == saved && !saved.values.contains(link), "link-is-asked-for-once-and-not-stored")
+        let again = try await active(driver, settings, control, preferences)
+        try SelfTests.require(again.invitation == nil, "link-does-not-outlive-the-application")
     }
 }

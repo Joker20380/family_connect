@@ -258,9 +258,11 @@ def test_source_archive_names_the_sources_of_each_system(monkeypatch, tmp_path):
     monkeypatch.setattr(build.ios, 'capture', capture)
     monkeypatch.setattr(build.ios, 'run', lambda *args, **kwargs: commands.append((tuple(map(str, args)), kwargs)))
     own = ('carrier', 'pilot/android-restricted', 'LICENSE')
-    for name, extra, family in (('phone', {}, ('clients/ios',)),
-                                ('mac', dict(family=('clients/ios', 'clients/macos', 'clients/assets/macos-door.png')),
-                                 ('clients/ios', 'clients/macos', 'clients/assets/macos-door.png'))):
+    look = ('clients/assets/fonts', 'clients/assets/maps')
+    assert build.ios.LOOK == look
+    for name, extra, family in (('phone', {}, ('clients/ios', *look)),
+                                ('mac', dict(family=('clients/ios', 'clients/macos', 'clients/assets/macos-door.png', *look)),
+                                 ('clients/ios', 'clients/macos', 'clients/assets/macos-door.png', *look))):
         output = tmp_path / name
         output.mkdir()
         commands.clear()
@@ -270,10 +272,11 @@ def test_source_archive_names_the_sources_of_each_system(monkeypatch, tmp_path):
         assert options == dict(cwd=ROOT) and all((ROOT / path).exists() for path in family + own)
         assert (notices / 'example.org_dependency/LICENSE').read_text() == 'licence of the dependency\n'
         assert (notices / 'Go-LICENSE').exists() and (notices / 'Xray-modifications.patch').exists()
+        assert 'SIL OPEN FONT LICENSE' in (notices / 'Roboto-LICENSE.txt').read_text() and 'Natural Earth' in (notices / 'Natural-Earth-NOTICE.txt').read_text()
         with build.ios.tarfile.open(output / 'dependency-sources.tar.gz') as bundle:
             assert 'example.org/dependency/inner/code.go' in bundle.getnames()
     # What the Mac build asks for is what this test asked for.
-    assert "family=('clients/ios', 'clients/macos', 'clients/assets/macos-door.png'))" in (MAC / 'build.py').read_text()
+    assert "family=('clients/ios', 'clients/macos', 'clients/assets/macos-door.png', *ios.LOOK))" in (MAC / 'build.py').read_text()
 
 
 def test_mac_icon_is_a_picture_of_the_door_mark_for_the_build():
@@ -289,7 +292,8 @@ def test_mac_icon_is_a_picture_of_the_door_mark_for_the_build():
 
 def test_mac_workflow_builds_what_the_sources_change():
     workflow = (ROOT / '.github/workflows/macos-app.yml').read_text()
-    for path in ("'clients/macos/**'", "'clients/ios/**'", "'carrier/**'", "'tests/test_macos_project.py'", "'clients/assets/macos-door.png'"):
+    for path in ("'clients/macos/**'", "'clients/ios/**'", "'carrier/**'", "'tests/test_macos_project.py'", "'clients/assets/macos-door.png'",
+                 "'clients/assets/fonts/**'", "'clients/assets/maps/**'"):
         assert workflow.count(path) == 2
     assert 'runs-on: macos-15' in workflow and 'Xcode_16.4.app' in workflow and "go-version: '1.26.1'" in workflow
     assert 'python3 -u clients/macos/build.py --out' in workflow and 'scripts/check_public_sources.py' in workflow

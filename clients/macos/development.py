@@ -70,8 +70,8 @@ def main(args):
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     if manifest['source_sha'] != head:
         raise ValueError('Unsigned artifact source must equal this checkout HEAD')
-    subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--', 'clients/macos', 'clients/ios', 'clients/assets/macos-door.png'],
-                   cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--', 'clients/macos', 'clients/ios', 'clients/assets/macos-door.png',
+                    'clients/assets/fonts', 'clients/assets/maps'], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     profiles = []
     for path in (args.app_profile, args.tunnel_profile):
         if path.resolve().is_relative_to(ROOT):
