@@ -249,15 +249,19 @@ def main(what):
     if draft.exists():
         shutil.copy2(draft, IOS.parent / 'macos/App/FamilyConnectMac.swift')
     fine = typecheck() if what not in ('old', 'macold') else {'iPhone': True}
-    if what == 'types' or not fine['Mac' if what == 'mac' else 'iPhone']:
+    if what == 'types' or not fine['Mac' if what in ('mac', 'macs') else 'iPhone']:
         return
     with tempfile.TemporaryDirectory(prefix='fc-quick-') as directory:
         work = Path(directory)
         (work / 'stub.c').write_text(STUB)
         (work / 'native').mkdir(); (work / 'notices').mkdir(); (work / 'project').mkdir()
         (work / 'notices/README').write_text('empty\n')
-        if what in ('mac', 'macold'):
-            (mac if what == 'mac' else macold)(work)
+        if what in ('mac', 'macold', 'macs'):
+            for one, act in (('mac', mac), ('macold', macold)):
+                if what in (one, 'macs'):
+                    (work / one).mkdir()
+                    shutil.copy2(work / 'stub.c', work / one / 'stub.c'); shutil.copytree(work / 'notices', work / one / 'notices')
+                    act(work / one)
             return
         if what != 'old':
             checks(work)
