@@ -77,7 +77,7 @@ internal sealed class Broker:ServiceBase
                 else if(request.Activation==session.Transport)loadTarget=tcp.LoadCountry(sid);
                 if(loadTarget is null&&state=="off"){
                     string? endpoint=request.Activation switch{"tcp"=>Store.Tcp(sid)?.Server,"awg"=>Store.Awg(sid)?.Server,"http2" or "http3"=>Store.Http(sid,request.Activation)?.Server,_=>null};
-                    loadTarget=endpoint switch{"185.251.89.19"=>"ru","186.246.45.246"=>"nl",_=>null};
+                    loadTarget=ServerLoad.Country(endpoint);
                 }
                 return new(true,state,Code:loadTarget);
 
