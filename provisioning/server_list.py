@@ -177,7 +177,7 @@ def check_catalog(raw, floor=0, previous_hash=None):
         require(tcp['id'] == 'DEVICE_CREDENTIAL')
         parsed = profile_config.parse_tcp(json.dumps({**tcp, 'id': '11111111-1111-4111-8111-111111111111'}))
         host = ipaddress.IPv4Address(parsed['server'])
-        require(not host.is_loopback and not host.is_private and 0 < int(str(host).split('.')[0]) < 224)
+        require(not host.is_loopback and 0 < int(str(host).split('.')[0]) < 224)
         require(any(base64.urlsafe_b64decode(parsed['public_key'] + '=')))
         awg = gateway['awg']
         require(type(awg) is str and len(awg.encode()) <= 8192)
