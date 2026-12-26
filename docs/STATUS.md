@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+**26 December 06:40 UTC — MESH-GATEWAY-20261226: the employee's MESH code is reviewed and the next gateway is built, NOT INSTALLED.**
+PR 118, 120 and 121 read, no blocking error found; source `13bddab3`, program `b5a54183…`, two equal builds. Both NLs still run
+`ecd2654e…`. NL2 is first, NL1 after a day. **The OWNER route was extended by the fifth successor: it ends on 27 December at
+05:39:59 UTC.** [Review, build, order](releases/2026-12-26-gateway-review.md).
+
 **26 December 05:35 UTC — MESH-TELEMOST-FIRST-ANSWER-20261226: the first answer through Telemost no longer waits for a key frame, GATEWAY AND DEVICE CORE SOURCE only.**
 A finding of the stand of the two entries below. A service that passes video on shows a participant a track from its next
 key frame, and ours went every two seconds, under load every ten. So the first request of a device and the first answer to
