@@ -4,37 +4,47 @@ Version **0.1.0 (build 1)**, task MACOS-APP-20261224: the application of the iPh
 with activation by invitation and three modes: MESH, HTTP/2 and HTTP/3. It is a **source
 candidate**: built unsigned by CI, never installed on a Mac, never run through a system VPN, a
 real gateway or Telemost.
-Report in Russian: [0.1.0, what it is and what an installation needs](../../docs/releases/2026-12-24-macos-app.ru.md).
+Reports in Russian: [0.1.0, what it is and what an installation needs](../../docs/releases/2026-12-24-macos-app.ru.md),
+[the look of 26 December 2026](../../docs/releases/2026-12-26-mac-look.ru.md).
 
 ## One application for two systems
 
-The packet tunnel, the Go library, activation, storage, the reasons of a failure and the
+The packet tunnel, the Go library, activation, storage, the reasons of a failure, the pages and the
 isolated checks are the sources of the iPhone application in [`clients/ios`](../ios/README.md);
-that guide describes how a session is made, the modes, the ABI and the dependency closure, and
-all of it holds here. This folder adds what only a Mac has:
+that guide describes how a session is made, the modes, the ABI, the pages and the dependency
+closure, and all of it holds here. This folder adds what only a Mac has:
 
 | File | What it is |
 | --- | --- |
-| `App/FamilyConnectMac.swift` | The entry point and the two screens, written for a window instead of a phone. |
+| `App/FamilyConnectMac.swift` | The entry point, the only window with its round buttons, the menu, and the runs a build makes: the window under a mouse and a keyboard, and the gallery of pages. |
 | `build.py` | The unsigned build for both kinds of Mac and its checks. |
 | `development.py` | Signing for the owner's own registered Macs. |
 
 `clients/ios/project.py` generates the Xcode project of either system (`platform='macos'`);
-the version is `MAC_VERSION`/`MAC_BUILD` there. The shared sources say `#if os(macOS)` in the
-five places where the systems differ.
+the version is `MAC_VERSION`/`MAC_BUILD` there. The shared sources say `#if os(macOS)` where the
+systems differ.
 
 ## What the owner sees
 
-One window, in Russian, with the wording of `clients/ios/App/Texts.swift`.
+One small window in the look the other applications have
+([design](../../docs/design/desktop-terminal.ru.md)): «Главная», «Чаты», «Маршрут», «Настройки» and the
+simple mode, in Russian or English. The pages are those of the [iPhone](../ios/README.md#what-the-owner-sees);
+what the window adds:
 
-| Screen | Content |
-| --- | --- |
-| Invitation | A field for the code `FC-XXXX-…` or the link from the invitation page, «Вставить из буфера обмена» and «Активировать». A refusal is explained in words. |
-| Main | State, the mode (MESH, HTTP/2, HTTP/3; locked while connected), the current stage, one button, the reason of the last failure; «HTTP/2 и HTTP/3» with the device code `FC1-…`, «Загрузить файл активации…» and «Вставить активацию из буфера обмена»; the device number, the version and «Проверить доступ устройства». |
-
-The connection is the system's VPN: it goes on when the window is closed or the application
-quit, and can also be switched off in System Settings, VPN. The saved configuration is named
-Tact VPN.
+- **One size, no edges to drag:** 380 × 725 points, which show the whole world on the main page; 380 × 660
+  where the screen has no room for that, and lower still on a screen that is lower, with pages that
+  scroll. Full screen is off.
+- **No title bar of its own:** the header of a page carries the window, and the round buttons of the
+  system stand in it, on the left. The window opens in the middle of the screen the first time and
+  then where it was left.
+- **Closing over a running VPN is a question,** «Закрыть окно?»: the connection is the system's VPN and
+  goes on when the window is closed or the application quit. It can also be switched off in System
+  Settings, VPN. The saved configuration is named Tact VPN.
+- **Keys:** Esc closes a list or a sheet, or goes back to the settings; Page Up, Page Down, Home and End
+  scroll; ⌘W, ⌘M, ⌘H and ⌘Q do what they do everywhere; the menu has copying and pasting.
+- **«Сигнал»** shows the strength of Wi-Fi in dBm, which macOS tells an application; «Батарея» is in the
+  details of «Маршрут» on a portable Mac.
+- **«Сохранить диагностику»** writes a text file where the owner says; nothing is sent.
 
 ## What differs from the iPhone
 
@@ -46,7 +56,7 @@ Tact VPN.
 | HTTP streams of a session | 64 | 256 | A computer keeps more connections open than a phone, and the 65th would wait ten seconds and fail. |
 | Guard of the memory, soft Go memory limit | 20 / 28 MiB, 36 MiB | none | macOS imposes no memory limit on a packet tunnel ([Apple DTS](https://developer.apple.com/forums/thread/800887)). What one stream holds is bounded as on the phone, so 256 stalled streams hold about 180 MiB at most. |
 | Version told to the MESH access service | `0.2.0-ios` | `0.1.0-macos` | |
-| Sandbox | the system's | App Sandbox entitlements on both bundles | On a Mac the App Sandbox is mandatory for a Network Extension application extension ([Apple DTS](https://developer.apple.com/forums/thread/784800)). The application may connect out and read the file the owner picks; the tunnel may connect out and accept. |
+| Sandbox | the system's | App Sandbox entitlements on both bundles | On a Mac the App Sandbox is mandatory for a Network Extension application extension ([Apple DTS](https://developer.apple.com/forums/thread/784800)). The application may connect out, read and write the files the owner picks (an activation file, the saved diagnostics) and ask for the place; the tunnel may connect out and accept. |
 | Binary | arm64 | arm64 and x86_64 in one | Apple silicon and Intel. |
 
 The packet tunnel asks the library for the session of a computer with start mode 6 of
@@ -108,21 +118,27 @@ What the build checks, in this order:
   say the version, the identifiers and the extension point the project declared; the icon is in
   place.
 - **The isolated checks run in the built binary itself**: `FamilyConnect --self-test <file>`,
-  without a window. They are the twelve groups the iPhone application runs in the simulator:
+  without a window. They are the seventeen groups the iPhone application runs in the simulator:
   packet copy and queue, cancellation, the slow start behind a configured tunnel, provider
   lifecycle, the Keychain store with a fixture driver, the start request, the control call, the
   application model with fixture VPN preferences, an activation file nobody signed, a session
-  on a stored record that does not open; on a Mac also that the store asks for the data
-  protection keychain and that the cable counts as a network. They cross Swift, C and Go for
-  real and touch no VPN configuration, no Keychain and no network; zero native handles must
-  remain. They run natively and, where the build machine can translate Intel code, in the
-  Intel half too; the manifest says which.
-- **The screens are drawn**: `FamilyConnect --preview <folder>` shows the real screens over the
-  fixtures of the checks and writes three pictures: invitation, disconnected, connected. They
-  show how the application looks; nothing in them is a connection. A picture as small as one
-  of an empty window fails the build.
+  on a stored record that does not open, and the five about the look; on a Mac also that the
+  store asks for the data protection keychain and that the cable counts as a network. They cross
+  Swift, C and Go for real and touch no VPN configuration, no Keychain and no network; zero
+  native handles must remain. They run natively and, where the build machine can translate Intel
+  code, in the Intel half too; the manifest says which.
+- **The window answers**: `FamilyConnect --window-test <file>` shows the real window over the
+  fixtures of the checks and sends it events of a mouse and a keyboard: its size, the round
+  buttons in the header, the menu, a row, the way back, Esc, the lists of the simple mode, the
+  question before it closes over a running VPN. On a GitHub machine `--pointer` is added: the
+  window is also carried by its header with the real pointer. Elsewhere the build says that this
+  was not checked, because it would take the mouse out of the hand of a person.
+- **The pages are drawn**: `FamilyConnect --preview <folder>` shows every page and sheet over the same
+  fixtures, in both languages, in the tall and in the low window. Nothing in them is a connection.
+  A page that is missing, empty or has another size fails the build. The main ones are also in the
+  log, each as base64 after a line `picture <name>`.
 
-A Mac starts only signed code, so the two runs use a copy signed for the build machine alone
+A Mac starts only signed code, so these runs use a copy signed for the build machine alone
 (ad hoc, without entitlements, so outside the sandbox); what is delivered stays unsigned.
 
 `tests/test_macos_project.py` (Linux): the project lists every source once and shares all but
@@ -179,12 +195,16 @@ The same items as on the iPhone, in the Keychain group `$(AppIdentifierPrefix)<b
 of the data protection keychain of the owner's login: the device key, the MESH access state, the
 meetings of the gateway and the signed activation file of each HTTP mode; the saved VPN
 configuration holds `version` and `mode`; the application defaults, in its sandbox container,
-hold the chosen mode and the number of the activated device. An unsigned build has no Keychain group and says so on the invitation
-screen.
+hold the chosen protocol, the number of the activated device, how the window looks (`view`, `motion`,
+`language`, and `place`, which says only that the owner wants to see it) and where the window stood.
+The place itself lives in memory only. An unsigned build has no Keychain group and says so when an
+invitation is entered.
 
 ## Not checked anywhere
 
-A signed build, a Mac, the system VPN and its permission prompt, routes and DNS on a Mac, the
-physical resolver, sleep and wake, a change of network, the sandbox of both bundles (the runs in
+A signed build, a Mac of a person, the system VPN and its permission prompt, routes and DNS on a Mac,
+the physical resolver, sleep and wake, a change of network, the sandbox of both bundles (the runs in
 CI are outside it), the Keychain group, a gateway of the family, Telemost, an activation file
-from the real key, memory and battery over hours.
+from the real key, memory and battery over hours; of the window: a Retina screen and moving between
+two screens, VoiceOver, the question about the place, the strength of a real Wi-Fi, saving a file from
+inside the sandbox.

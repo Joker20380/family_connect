@@ -32,7 +32,7 @@ project = sys.modules.get('project') or load('project', IOS / 'project.py')
 
 # What the code signature of each bundle must claim besides its identity.
 SANDBOX = {'FamilyConnect': ('com.apple.security.app-sandbox', 'com.apple.security.network.client',
-                             'com.apple.security.files.user-selected.read-only'),
+                             'com.apple.security.files.user-selected.read-write', 'com.apple.security.personal-information.location'),
            'MeshPacketTunnel': ('com.apple.security.app-sandbox', 'com.apple.security.network.client',
                                 'com.apple.security.network.server')}
 

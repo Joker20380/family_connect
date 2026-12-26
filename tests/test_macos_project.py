@@ -1,6 +1,7 @@
 import copy
 import datetime
 import importlib.util
+import json
 from pathlib import Path
 import plistlib
 import re
@@ -53,7 +54,7 @@ def test_mac_project_is_a_sandboxed_application_with_a_packet_tunnel(tmp_path):
     tunnel = plistlib.loads((tmp_path / 'MeshPacketTunnel.entitlements').read_bytes())
     # Nothing is granted that the code does not use.
     assert set(application) == {'com.apple.security.app-sandbox', 'com.apple.security.network.client',
-                                'com.apple.security.files.user-selected.read-only',
+                                'com.apple.security.files.user-selected.read-write', 'com.apple.security.personal-information.location',
                                 'com.apple.developer.networking.networkextension', 'keychain-access-groups'}
     assert set(tunnel) == {'com.apple.security.app-sandbox', 'com.apple.security.network.client', 'com.apple.security.network.server',
                            'com.apple.developer.networking.networkextension', 'keychain-access-groups'}
@@ -61,6 +62,12 @@ def test_mac_project_is_a_sandboxed_application_with_a_packet_tunnel(tmp_path):
     assert info['NSExtension']['NSExtensionPointIdentifier'] == 'com.apple.networkextension.packet-tunnel'
     info = plistlib.loads((tmp_path / 'FamilyConnect.plist').read_bytes())
     assert info['CFBundleDisplayName'] == 'Tact VPN' and info['NSPrincipalClass'] == 'NSApplication'
+    # The question about the place says what it is for, under the name an older and a newer system reads, in both languages.
+    names = ('NSLocationUsageDescription', 'NSLocationWhenInUseUsageDescription')
+    assert [info[name] for name in names] == [PROJECT.PLACE['ru']] * 2 and 'NSLocationDefaultAccuracyReduced' not in info
+    for language, sentence in PROJECT.PLACE.items():
+        words = (tmp_path / (language + '.lproj') / 'InfoPlist.strings').read_text(encoding='utf-8')
+        assert re.findall(r'^"(\w+)" = "(.+)";$', words, re.M) == [(name, sentence) for name in names]
     assert 'CFBundleIconFile' not in info
     assert re.fullmatch(r'[0-9]{1,4}(\.[0-9]{1,4}){1,3}', PROJECT.MAC_VERSION) and int(PROJECT.MAC_BUILD) > 0
 
@@ -277,6 +284,18 @@ def test_source_archive_names_the_sources_of_each_system(monkeypatch, tmp_path):
             assert 'example.org/dependency/inner/code.go' in bundle.getnames()
     # What the Mac build asks for is what this test asked for.
     assert "family=('clients/ios', 'clients/macos', 'clients/assets/macos-door.png', *ios.LOOK))" in (MAC / 'build.py').read_text()
+
+
+def test_the_build_asks_the_window_what_the_window_answers(monkeypatch):
+    build = load_build(monkeypatch)
+    window = (MAC / 'App/FamilyConnectMac.swift').read_text(encoding='utf-8')
+    assert tuple(re.findall(r'try check\("([a-z ]+)"', window)) == build.WINDOW
+    # The gallery of the iPhone without its lying and its large pages, four pages again in the low window, and the two sheets of a Mac.
+    shots = re.findall(r'Shot\(name: "([a-z-]+)"([^\n]*?)\)(?=[,\n])', (ROOT / 'clients/ios/App/Scenes.swift').read_text(encoding='utf-8'))
+    pages = {name for name, rest in shots if 'lying: true' not in rest and 'large: true' not in rest}
+    low = re.search(r'Shot\.all\.filter \{ (\[[^\]]+\])\.contains', window)[1]
+    drawn = pages | {'low-'+name for name in json.loads(low)} | set(re.findall(r'Shot\(name: "(sheet-[a-z]+)"', window))
+    assert len(pages) > 40 and set(build.PRINTED) <= set(build.SCREENS) <= drawn
 
 
 def test_mac_icon_is_a_picture_of_the_door_mark_for_the_build():
