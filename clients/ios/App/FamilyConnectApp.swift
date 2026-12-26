@@ -105,7 +105,7 @@ struct GalleryView: View {
     private func turned(_ lying: Bool) async throws -> UIWindow {
         for step in 0..<100 {
             if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first, let window = scene.windows.first {
-                if window.bounds.width > window.bounds.height == lying { return window }
+                if (window.bounds.width > window.bounds.height) == lying { return window }
                 if step % 20 == 0 { scene.requestGeometryUpdate(.iOS(interfaceOrientations: lying ? .landscapeRight : .portrait)) { print("FC_IOS_TURN \($0.localizedDescription)") } }
             }
             try await Task.sleep(nanoseconds: 100_000_000)
