@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "commit": "530ee0e585e7bbbb2eb27e7cad3941f5b7718062",
+  "commit": "2ca5cf3752b6797fe9ea1b792379efbd0bff47be",
   "paths": [
     "carrier",
     "clients/mesh",
@@ -12,6 +12,6 @@
     "clients/android/app/src/main/assets/rns-relay.json",
     "clients/rns/fc_rns_transport.py"
   ],
-  "closure_sha256": "c79d8a6380e06f33b8f6a634a4833c0bc66ec7e755e17ce1cb2c373c0957b31d",
-  "native_source_digest": "dd5b332860f1b3a224c0364a295445bdd31b12912752ce05e915b39f3c1ccb09"
+  "closure_sha256": "9e47b9e7a3aa1db421c229d13aaa14e1788054da53e4478fc4618ef02875e9ff",
+  "native_source_digest": "b7ade8bec7923985a625f31ed8c384af369366de6d022fcd56d2032df5386d9f"
 }

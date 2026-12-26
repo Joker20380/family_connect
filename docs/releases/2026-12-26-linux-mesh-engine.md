@@ -6,8 +6,8 @@ The worker of the application for Linux (`fc-mesh`) was built from sources of 2 
 and the speed, did not know the meetings of МТС Линк, and crashed after a failed connection without saying why.
 
 It is now built from `2ca5cf3752b6797fe9ea1b792379efbd0bff47be` on the branch `native/linux-20261226`: the carrier and `clients/mesh` of `main` with PR 140,
-and the renewed sums in `clients/shared/android106-reference.json`. **Do not delete that branch, the engine is built from it.** Windows keeps its own pin of
-24 December; it lacks the correction of the crash.
+and the renewed sums in `clients/shared/android106-reference.json`. **Do not delete that branch, the engine is built from it.** Windows takes the same
+commit by a change of its own, see below.
 
 ## Measured
 
@@ -28,6 +28,13 @@ address refused it. The gateway chosen for this device was Amsterdam 1, which st
 - The official build script with its tests under the race detector: PASS; the source digest agrees with the pin. Built locally with Go 1.26.1.
 - 153 tests of the service, the login data, Auto and the chats with this very worker: PASS, 7 skipped.
 
+## Windows
+
+`packaging/windows/native-reference.json` names the same commit instead of `530ee0e5` of 24 December. The published 0.2.18 is not touched: it stays with its
+engine until a next version is built. Built for Windows on Linux: PASS. The tests of the engine on Windows and the installation are checks of the pull request.
+**This engine has not connected to a gateway from Windows.** The pin of 24 December took only what Android 132 had released; this one takes also what is
+checked only on stands and from a container on Linux. Keep the branch `native/windows-0218`: 0.2.18 is built from it.
+
 ## Not checked
 
 - The window of the application, a real computer, a long session, a change of network, sleep.
@@ -36,7 +43,6 @@ address refused it. The gateway chosen for this device was Amsterdam 1, which st
 
 ## Next
 
-The next Linux candidate takes it. Before a public release: MESH from the window on a real computer that is not the owner's laptop. The same pin for the next
-Windows version, a task of its own.
+The next Linux candidate takes it. Before a public release: MESH from the window on a real computer that is not the owner's laptop.
 
 Rollback: one revert returns the pin of 2 November; the service starts both engines, and notes kept about meetings do no harm.
