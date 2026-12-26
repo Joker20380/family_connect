@@ -444,9 +444,13 @@ internal sealed partial class MainForm
         // While a connection is being made nothing can be chosen.
         Must(form.scene["pick-server"] is {Enabled:false}&&form.scene["pick-mode"] is {Enabled:false}&&!form.mode.Enabled,"A choice in the middle of a connection");
         form.Cover("server");Must(form.scene["server-ru"] is {Enabled:false},"A choice in the middle of a connection");form.Uncover();
-        // The service refuses to end it: nothing new is begun.
+        // The service refuses to end it: nothing new is begun, the choice goes back to what is connected, and the window says so.
         form.state="on";form.PaintState();asked.Clear();form.call=request=>{asked.Add(request.Action);return Task.FromResult(new Reply(false,"on",Error:"busy"));};
+        string way=form.preferred,kept=form.Target;
         form.Press("pick-mode");form.Press("mode-tcp");Until(()=>!form.switching,"A refusal is waited for");Must(string.Join(' ',asked)=="disconnect"&&form.state=="on","A refusal is not respected");
+        Must(way!="tcp"&&form.preferred==way&&form.Selected==way&&form.detail.StartsWith("VPN не отключился",StringComparison.Ordinal)&&form.Words("note")==form.detail,"The protocol of a refused change stays chosen");
+        asked.Clear();form.Press("pick-server");form.Press("server-ru");Until(()=>!form.switching,"A refusal is waited for");
+        Must(string.Join(' ',asked)=="disconnect"&&kept=="nl-amsterdam-2"&&form.Target==kept&&form.Now==Stand.On&&form.detail.EndsWith(form.ErrorText("busy"),StringComparison.Ordinal),"The server of a refused change stays chosen");
     }
     static void CheckFailure()
     {

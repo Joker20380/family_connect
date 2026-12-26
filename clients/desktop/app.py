@@ -803,6 +803,13 @@ class FlatMap:
         height = (width - 10) * 145 / 360
         return 5, 5 - 5 / 145 * height, width - 10, height
 
+    @staticmethod
+    def dot(one):
+        """A dot of the land is one unit wide. Its side in whole pixels, and how much light it gets instead of what is rounded away,
+        so that the land is equally bright on every screen. one: the pixels of a unit."""
+        side = max(1, math.floor(one + .5))
+        return side, (one / side) ** 2
+
     @classmethod
     def spot(cls, width, place):
         left, top, wide, high = cls.frame(width)
@@ -833,11 +840,11 @@ class FlatMap:
         return dots
 
     def draw_ground(self, board, dark):
-        """The sea, its net and the land. A dot takes whole pixels, so all dots are equally bright and none is blurred."""
+        """The dark sea, its net and the land, as bright as on the map of the earlier windows. A dot takes whole pixels, so none is blurred."""
         one = board.one
         picture = canvas(board.width, board.height, one)
         cr = cairo.Context(picture)
-        cr.set_source_rgb(*INK['surface'])
+        cr.set_source_rgb(*INK['background'])
         cr.paint()
         left, top, width, height = self.frame(board.width)
         for x in range(0, math.ceil(width), 16):
@@ -849,12 +856,11 @@ class FlatMap:
         cr.set_source_rgba(*INK['frame'], .18)
         cr.set_line_width(.5)
         cr.stroke()
-        side = .474 * one     # The side of a square as large as the round dot of the design.
-        size = max(1, math.ceil(side))
+        size, light = self.dot(one)
         shift = size // 2
         for x, y in self.land(width, height, board.height - top + 2):
             cr.rectangle((math.floor((left + x) * one) - shift) / one, (math.floor((top + y) * one) - shift) / one, size / one, size / one)
-        cr.set_source_rgba(*INK['mint'], (.28 if dark else .47) * max(.32, (side / size) ** 2))
+        cr.set_source_rgba(*INK['logo'], (.28 if dark else .47) * .785 * light)     # A round dot covers so much of its square.
         cr.fill()
         return picture
 
@@ -908,7 +914,7 @@ class FlatMap:
                 next_ += 10
             gone, last = gone + step, at
         if broken:
-            paint_cross(board, *on(.5), 8, 3, 1.4, INK['surface'])
+            paint_cross(board, *on(.5), 8, 3, 1.4, INK['background'])
 
 
 def paint_cross(board, x, y, size, arm, width, under):
@@ -1310,7 +1316,8 @@ def boxes_meet(a, b):
 # ---------- the parts of the window ----------
 
 # The window always has this size. A lower screen makes it lower; then its pages scroll.
-WIDE, TALL, ROOM = 380, 660, 330
+WIDE, TALL, ROOM = 380, 715, 330
+LOW, WORLD = 660, 700     # A window lower than WORLD has no room for the whole world on its main page: it is LOW, and the map is a strip.
 
 
 def px(value):
@@ -2769,10 +2776,11 @@ class Pages(State):
 
     @property
     def high(self):
-        """The height of the window in units of the look: it fits the lowest monitor."""
+        """The height of the window in units of the look: it fits the lowest monitor, and it shows the whole world where that is possible."""
         monitors = self.window.get_display().get_monitors()
         lowest = min((monitors.get_item(index).get_geometry().height for index in range(monitors.get_n_items())), default=1080)
-        return max(360, min(TALL, int((lowest - 60) / zoom())))
+        free = int((lowest - 60) / zoom())
+        return min(TALL, free) if free >= WORLD else max(360, min(LOW, free))
 
     @property
     def wanted(self):
@@ -3034,14 +3042,15 @@ class Pages(State):
             count += own
             closed = self.stand == 'closed'
             low = max(620, self.high) + 18 * max(0, count - 4)
+            grown = 55 if self.high >= WORLD else 0     # The whole world is so much higher than a strip of it.
             # The words stand at the lower edge of the frame, the wheel takes the room above them.
-            bottom, deep = low - 171 - (0 if closed else 114), 18 * (max(count, 2) if closed else count)
+            bottom, deep = low - 171 - grown - (0 if closed else 114), 18 * (max(count, 2) if closed else count)
             first, edge = bottom - deep - 1, bottom - 36 - deep
             size, middle = min(276, edge - 76), (76 + edge) / 2
             self.gauge.radius = (size - 10) / 2.5
             changes += (plane.lay(self.card, 10, 0, 360, bottom - 62) + plane.lay(self.gauge, 190 - size / 2, middle - size / 2 - 62, size, size) +
                         plane.lay(self.status, 25, first - 101.7, ROOM, 36) + show(why, more) + show(tiles, not closed) +
-                        plane.lay(tiles, 10, bottom - 54, 360, 106) + plane.lay(self.dashboard_map, 10, low - 225, 360, 97))
+                        plane.lay(tiles, 10, bottom - 54, 360, 106) + plane.lay(self.dashboard_map, 10, low - 225 - grown, 360, 97 + grown))
             if more and not own:
                 start = 190 - (tail + 6 + wide) / 2
                 changes += plane.lay(seen, start - 2, first - 71, tail + 4, 18) + plane.lay(why, start + tail + 6, first - 85.2, wide, 48)
