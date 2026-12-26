@@ -155,6 +155,7 @@ func fc_ios_start(config unsafe.Pointer, size C.int32_t, mode C.int32_t) C.uint6
 	switch mode {
 	case 1:
 		open = bridge.NewFixture().Attach
+		report.Keep(nil, func() []byte { return []byte(`{"fixture":true}`) })
 	case 2:
 		open = func(ctx context.Context) (*wholedevice.Session, error) { <-ctx.Done(); return nil, ctx.Err() }
 	case 4:
@@ -195,12 +196,9 @@ func fc_ios_info(handle C.uint64_t, output unsafe.Pointer, capacity C.int32_t) C
 	return C.int32_t(len(raw))
 }
 
-// fc_ios_take_cache hands over, once, the access state the application must store in
-// place of the saved one. Zero means there is nothing to store; a value above the
-// capacity is the size needed and leaves the state pending.
-//
-//export fc_ios_take_cache
-func fc_ios_take_cache(handle C.uint64_t, output unsafe.Pointer, capacity C.int32_t) C.int32_t {
+// handOver copies what the application must store into its buffer. Zero means there is
+// nothing to store; a value above the capacity is the size needed and leaves it pending.
+func handOver(handle C.uint64_t, output unsafe.Pointer, capacity C.int32_t, take func(*bridge.Report, int) ([]byte, int)) C.int32_t {
 	owned := lookup(handle)
 	if owned == nil {
 		return bridge.Closed
@@ -208,12 +206,27 @@ func fc_ios_take_cache(handle C.uint64_t, output unsafe.Pointer, capacity C.int3
 	if output == nil || capacity <= 0 {
 		return bridge.Invalid
 	}
-	state, size := owned.Report().TakeCache(int(capacity))
+	state, size := take(owned.Report(), int(capacity))
 	if state != nil {
 		copy(unsafe.Slice((*byte)(output), int(capacity)), state)
 		clear(state)
 	}
 	return C.int32_t(size)
+}
+
+// fc_ios_take_cache hands over, once, the access state that replaces the saved one.
+//
+//export fc_ios_take_cache
+func fc_ios_take_cache(handle C.uint64_t, output unsafe.Pointer, capacity C.int32_t) C.int32_t {
+	return handOver(handle, output, capacity, (*bridge.Report).TakeCache)
+}
+
+// fc_ios_take_meetings hands over what the session knows of the meetings of its gateway,
+// once after every change.
+//
+//export fc_ios_take_meetings
+func fc_ios_take_meetings(handle C.uint64_t, output unsafe.Pointer, capacity C.int32_t) C.int32_t {
+	return handOver(handle, output, capacity, (*bridge.Report).TakeMeetings)
 }
 
 // fc_ios_control answers one application request (JSON in, JSON out) and returns the

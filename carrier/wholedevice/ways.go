@@ -157,14 +157,23 @@ func alone(ctx context.Context, way way, event func(string)) (*Session, error) {
 	return answer.open()
 }
 
-// lately is what a device has seen of its two ways.
+// memory is what a device has seen of its two ways.
+type memory struct {
+	Meeting bool      `json:"meeting,omitempty"` // whether that one has led to the gateway the last time
+	At      time.Time `json:"at,omitzero"`
+	Waited  time.Time `json:"waited,omitzero"` // when the meetings have used up their head start for nothing
+	Broken  time.Time `json:"broken,omitzero"` // when a session in a meeting fell silent
+	Pause   time.Time `json:"pause,omitzero"`  // the end of that of the meetings
+}
+
+// possible tells a memory from one that a clock has made which was set back since.
+func (memory memory) possible(now time.Time) bool {
+	return !memory.At.After(now) && !memory.Waited.After(now) && !memory.Broken.After(now) && !memory.Pause.After(now.Add(meetingPause))
+}
+
 var lately struct {
 	sync.Mutex
-	meeting bool // whether that one has led to the gateway the last time
-	at      time.Time
-	waited  time.Time // when the meetings have used up their head start for nothing
-	broken  time.Time // when a session in a meeting fell silent
-	pause   time.Time // the end of that of the meetings
+	memory
 }
 
 // race opens a session on one of the two ways to the gateway. The first of them
@@ -181,10 +190,10 @@ func race(ctx context.Context, usual, second way, secondFirst bool, event func(s
 	contest.meeting.leave() // Where and why a start fails is told of the usual way.
 	startupdiag.Meeting(ctx, "KNOWN")
 	lately.Lock()
-	remembered := time.Since(lately.at) < memoryTime
-	if meeting := remembered && lately.meeting; secondFirst && !time.Now().Before(lately.pause) {
+	remembered := time.Since(lately.At) < memoryTime
+	if meeting := remembered && lately.Meeting; secondFirst && !time.Now().Before(lately.Pause) {
 		contest.first, contest.second = contest.meeting, contest.usual
-		contest.together, contest.patient = remembered && !meeting, time.Since(lately.waited) >= memoryTime
+		contest.together, contest.patient = remembered && !meeting, time.Since(lately.Waited) >= memoryTime
 	} else {
 		contest.first, contest.second = contest.usual, contest.meeting
 		contest.together = meeting
@@ -194,14 +203,14 @@ func race(ctx context.Context, usual, second way, secondFirst bool, event func(s
 	if err == nil {
 		meeting := contest.winner == contest.meeting
 		lately.Lock()
-		lately.meeting, lately.at = meeting, time.Now()
+		lately.Meeting, lately.At = meeting, time.Now()
 		if meeting {
-			lately.waited = time.Time{}
+			lately.Waited = time.Time{}
 		} else if contest.waited {
-			lately.waited = lately.at
+			lately.Waited = lately.At
 		}
 		lately.Unlock()
-		watch(ctx, session, meeting)
+		watch(session, meeting)
 	}
 	return session, err
 }
@@ -209,23 +218,25 @@ func race(ctx context.Context, usual, second way, secondFirst bool, event func(s
 // watch remembers when a session has fallen silent, which is how it ends if the
 // service passes nothing on. Without a network at all Telemost does no better,
 // and then the meetings have their turn again.
-func watch(ctx context.Context, session *Session, meeting bool) {
+func watch(session *Session, meeting bool) {
 	began := time.Now()
+	session.watched = make(chan struct{})
 	context.AfterFunc(session.ctx, func() {
-		if ctx.Err() != nil || !session.cutOff() {
+		defer close(session.watched)
+		if !session.cutOff() {
 			return
 		}
 		lately.Lock()
 		defer lately.Unlock()
 		if !meeting {
-			lately.pause = time.Time{}
+			lately.Pause = time.Time{}
 			return
 		}
 		now := time.Now()
-		if now.Sub(began) < trialTime || now.Sub(lately.broken) < breakTime {
-			lately.pause, lately.at = now.Add(meetingPause), time.Time{}
+		if now.Sub(began) < trialTime || now.Sub(lately.Broken) < breakTime {
+			lately.Pause, lately.At = now.Add(meetingPause), time.Time{}
 		}
-		lately.broken = now
+		lately.Broken = now
 	})
 }
 

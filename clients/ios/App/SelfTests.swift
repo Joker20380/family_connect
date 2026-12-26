@@ -64,7 +64,10 @@ enum SelfTests {
         for _ in 0..<8 {
             let native = try NativeSession(mode: 1)
             defer { native.stop() }
+            var stored: [Data] = []
+            native.meetingsSink = { stored.append($0) }
             try ready(native)
+            native.drain(); native.drain()
             var data = packet()
             try require(native.write(data, family: AF_INET) == 0, "write")
             data.resetBytes(in: 0..<data.count)
@@ -78,6 +81,7 @@ enum SelfTests {
             do { _ = try native.read(); throw NSError(domain: "read-not-cancelled", code: 1) }
             catch let error as BridgeFailure { try require(error.code == -2, "cancelled-read") }
             native.stop()
+            try require(stored == [Data(#"{"fixture":true}"#.utf8)], "meetings-handed-over-once")
         }
     }
 

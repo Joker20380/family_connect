@@ -8,6 +8,7 @@ import struct
 import sys
 import threading
 import time
+import types
 
 import pytest
 
@@ -266,6 +267,99 @@ def test_no_connected_on_failed_routing_guard_retained_until_disconnect():
         assert supervisor.status()["first_reason"] == "PACKET_OR_IPC_FAILED"
     finally:
         assert supervisor.stop()
+
+
+class MeetingMaterials(FakeMaterials):
+    def __init__(self, notes):
+        self.meetings = types.SimpleNamespace(notes=notes)
+        self.meetings.keep = lambda told: setattr(self.meetings, 'notes', told)
+
+    def resolve(self, *args):
+        return dict(super().resolve(*args), meetings=self.meetings.notes)
+
+
+def test_next_session_begins_with_what_the_last_one_has_told_of_the_meetings():
+    network = FakeNetwork()
+    given = []
+    class Worker(FakeWorker):
+        def call(self, action, start=None):
+            if start is not None:
+                given.append(start['meetings'])
+            elif not self.calls:
+                self.calls.append(action)
+                return {'ok': True, 'state': 'DISCONNECTED', 'meetings': {}}
+            reply = super().call(action, start)
+            if self.state == 'CONNECTED':
+                reply['meetings'] = {'links': ['told'], 'lately': {'meeting': True}}
+                self.state, self.error = 'FAILED', 'NETWORK_ERROR'
+            elif self.state == 'FAILED':
+                reply['meetings'] = {'links': ['told'], 'lately': {'pause': 'later'}}
+            return reply
+    supervisor = service.Supervisor(network, MeetingMaterials({}))
+    supervisor.worker_factory = lambda: Worker(network)
+    supervisor.cancel.wait = lambda timeout=None, wait=supervisor.cancel.wait: wait(min(timeout or 3, .01))
+    assert supervisor.start(materials())
+    try:
+        wait_for(lambda: len(given) > 1)
+        assert given[:2] == [{}, {'links': ['told'], 'lately': {'pause': 'later'}}]
+        assert 'told' not in json.dumps(supervisor.status())
+    finally:
+        assert supervisor.stop()
+
+
+@pytest.mark.parametrize('meetings', [{'links': ['told']}, [], 'told', None])
+def test_worker_tells_of_the_meetings_in_an_object(monkeypatch, meetings):
+    answer = json.dumps(dict(schema=1, id=1, ok=True, state='CONNECTED', meetings=meetings)).encode()
+    program = f'import sys; sys.stdout.buffer.write({struct.pack(">I", len(answer)) + answer!r}); sys.stdout.flush(); sys.stdin.read()'
+    popen = service.subprocess.Popen
+    monkeypatch.setattr(service.subprocess, 'Popen', lambda *args, **kwargs: popen([sys.executable, '-c', program], **kwargs))
+    worker = service.NativeWorker()
+    try:
+        if isinstance(meetings, dict):
+            assert worker.call('status')['meetings'] == meetings
+        else:
+            with pytest.raises(ipc.ProtocolError):
+                worker.call('status')
+    finally:
+        worker.process.kill()
+        worker.close()
+
+
+def test_worker_of_an_older_engine_is_started_without_the_meetings():
+    network = FakeNetwork()
+    given = []
+    class Worker(FakeWorker):
+        def call(self, action, start=None):
+            if start is not None:
+                given.append(set(start))
+            elif not self.calls:
+                self.calls.append(action)
+                return {'ok': True, 'state': 'DISCONNECTED', 'snapshot': {}}
+            return super().call(action, start)
+    worker, kept = Worker(network), MeetingMaterials({'links': ['kept']})
+    supervisor = service.Supervisor(network, kept)
+    supervisor.worker_factory = lambda: worker
+    assert supervisor.start(materials())
+    try:
+        wait_for(lambda: supervisor.state == 'CONNECTED')
+        assert worker.calls[:3] == ['status', 'start', 'routed'] and 'meetings' not in given[0]
+        assert kept.meetings.notes == {'links': ['kept']}
+    finally:
+        assert supervisor.stop()
+
+
+def test_actual_worker_reads_the_start_of_a_service_that_keeps_meetings(monkeypatch):
+    binary = os.environ.get('FC_TEST_MESH_WORKER')
+    if not binary:
+        pytest.skip('Set FC_TEST_MESH_WORKER to the worker that the Linux package gets')
+    monkeypatch.setattr(service, 'WORKER', binary)
+    session = service.PacketSession(FakeNetwork(), MeetingMaterials({'links': []}), threading.Event(), 1)
+    try:
+        session.begin(materials(), 2147483000, time.monotonic() + 60, time.monotonic() + 60)
+        # A command that it cannot read ends the process. Here only the uplink is missing.
+        assert (session.reply['ok'], session.reply['error']) == (False, 'UNDERLAY_UNAVAILABLE')
+    finally:
+        session.close()
 
 
 def test_authorization_failure_never_retries_or_falls_back():

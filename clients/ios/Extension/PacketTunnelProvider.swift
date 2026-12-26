@@ -18,6 +18,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                                                       attempt: max(1, Int64(Date().timeIntervalSince1970)))
                 let native = try NativeSession(config: request, mode: SessionRequest.productMode)
                 native.cacheSink = { state in try? store.write(.meshAccess, state) }
+                native.meetingsSink = { notes in try? store.write(.meshMeetings, notes) }
                 return native
             }, configure: { [weak self] done in
                 guard let self = self else { done(BridgeFailure(code: -2)); return }

@@ -176,10 +176,10 @@ needs the system extension described above.
 ## What is stored
 
 The same items as on the iPhone, in the Keychain group `$(AppIdentifierPrefix)<bundle>.materials`
-of the data protection keychain of the owner's login: the device key, the MESH access state and
-the signed activation file of each HTTP mode; the saved VPN configuration holds `version` and
-`mode`; the application defaults, in its sandbox container, hold the chosen mode and the number
-of the activated device. An unsigned build has no Keychain group and says so on the invitation
+of the data protection keychain of the owner's login: the device key, the MESH access state, the
+meetings of the gateway and the signed activation file of each HTTP mode; the saved VPN
+configuration holds `version` and `mode`; the application defaults, in its sandbox container,
+hold the chosen mode and the number of the activated device. An unsigned build has no Keychain group and says so on the invitation
 screen.
 
 ## Not checked anywhere

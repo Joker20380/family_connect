@@ -113,6 +113,7 @@ internal static class MeshTests
 
         var worker = MeshWire.WorkerReply(Utf8("{\"schema\":1,\"id\":3,\"ok\":true,\"state\":\"PACKET_READY\",\"interface\":\"fcmesh0\",\"mtu\":1280,\"snapshot\":{\"events\":[]}}"), 3);
         Check(worker == new MeshWorkerReply(true, "PACKET_READY", null, "fcmesh0", 1280), "worker reply");
+        Check(MeshWire.WorkerReply(Utf8("{\"schema\":1,\"id\":3,\"ok\":true,\"state\":\"CONNECTED\",\"meetings\":{\"links\":[\"a\"]}}"), 3).Meetings == "{\"links\":[\"a\"]}", "worker reply with meetings");
         var failed = MeshWire.WorkerReply(Utf8("{\"schema\":1,\"id\":9,\"ok\":false,\"state\":\"FAILED\",\"error\":\"NETWORK_TIMEOUT\"}"), 9);
         Check(!failed.Ok && failed.State == "FAILED" && failed.Error == "NETWORK_TIMEOUT" && failed.Mtu is null, "worker failure reply");
         foreach (var invalid in new[]
@@ -120,7 +121,7 @@ internal static class MeshTests
             "{\"schema\":1,\"id\":4,\"ok\":true,\"state\":\"CONNECTED\"}", "{\"schema\":2,\"id\":3,\"ok\":true,\"state\":\"CONNECTED\"}",
             "{\"schema\":1,\"id\":3,\"ok\":1,\"state\":\"CONNECTED\"}", "{\"schema\":1,\"id\":3,\"ok\":true,\"state\":\"CONNECTED\",\"secret\":1}",
             "{\"schema\":1.0,\"id\":3,\"ok\":true,\"state\":\"CONNECTED\"}", "{\"schema\":1,\"id\":\"3\",\"ok\":true,\"state\":\"CONNECTED\"}",
-            "{\"schema\":1,\"ok\":true,\"state\":\"CONNECTED\"}"
+            "{\"schema\":1,\"ok\":true,\"state\":\"CONNECTED\"}", "{\"schema\":1,\"id\":3,\"ok\":true,\"state\":\"CONNECTED\",\"meetings\":[]}"
         }) Rejects<MeshProtocolException>(() => MeshWire.WorkerReply(Utf8(invalid), 3), "worker reply " + invalid);
 
         var cache = Utf8("{\"denied\":false,\"response\":{\"version\":1}}");
@@ -190,13 +191,15 @@ internal static class MeshTests
         Check(Same(Names(acknowledge), "schema", "id", "action", "identity", "anchor", "wireguard_public", "receipt", "underlying_index", "budget_ms") &&
             acknowledge.GetProperty("id").GetInt32() == 4 && acknowledge.GetProperty("receipt").GetProperty("result").GetString() == "READY", "acknowledgement command");
         var readiness = Utf8("{\"version\":1,\"nested\":{\"list\":[1,2,3]}}");
-        var start = Body(MeshWire.Start(1, material, readiness, 2, 150000, 7));
+        var start = Body(MeshWire.Start(1, material, readiness, null, 2, 150000, 7));
         var settings = start.GetProperty("start");
         Check(Same(Names(start), "schema", "id", "action", "start") && start.GetProperty("action").GetString() == "start" &&
             Same(Names(settings), "attempt", "budget_ms", "profile", "resolver", "underlying_index", "readiness", "identity", "anchor") &&
             settings.GetProperty("attempt").GetInt64() == 2 && settings.GetProperty("budget_ms").GetInt64() == 150000 && settings.GetProperty("profile").GetString() == "P0" &&
             settings.GetProperty("resolver").GetString() == "1.1.1.1:53" && settings.GetProperty("underlying_index").GetInt32() == 7 &&
             settings.GetProperty("readiness").GetRawText() == Encoding.UTF8.GetString(readiness) && settings.GetProperty("identity").GetBytesFromBase64().SequenceEqual(Private), "start command");
+        settings = Body(MeshWire.Start(1, material, readiness, "{\"links\":[\"a\"]}", 2, 150000, 7)).GetProperty("start");
+        Check(Names(settings).Length == 9 && settings.GetProperty("meetings").GetRawText() == "{\"links\":[\"a\"]}", "start command with meetings");
         foreach (var action in new[] { "status", "routed", "stop" })
         {
             var command = Body(MeshWire.Command(5, action));
@@ -349,16 +352,23 @@ internal static class MeshTests
         internal Exception? Fault, CloseFault;
         internal long Attempt, Budget;
         internal int Underlying;
+        internal string? Meetings, Knows = "{}";
+        bool started;
         internal Worker(List<string> calls) { Calls = calls; }
         MeshWorkerReply Next() => Fault is not null && Replies.Count == 0 ? throw Fault : Replies.Count > 0 ? Last = Replies.Dequeue() : Last;
-        public Task<MeshWorkerReply> Start(MeshIdentity materials, byte[] readiness, long attempt, long budget, int underlying)
+        public Task<MeshWorkerReply> Start(MeshIdentity materials, byte[] readiness, string? meetings, long attempt, long budget, int underlying)
         {
             Calls.Add("start");
-            Attempt = attempt; Budget = budget; Underlying = underlying;
+            started = true;
+            Attempt = attempt; Budget = budget; Underlying = underlying; Meetings = meetings;
             if (Encoding.UTF8.GetString(readiness) != "{\"version\":1,\"token\":\"t\"}") throw new Exception("readiness was not passed to the worker");
             return Task.FromResult(Next());
         }
-        public Task<MeshWorkerReply> Call(string action) { Calls.Add(action); return Task.FromResult(Next()); }
+        public Task<MeshWorkerReply> Call(string action)
+        {
+            Calls.Add(action);
+            return Task.FromResult(started ? Next() : new(true, "DISCONNECTED", null, null, null, Knows));
+        }
         public Task Close() { Calls.Add("close"); return CloseFault is null ? Task.CompletedTask : Task.FromException(CloseFault); }
     }
 
@@ -406,6 +416,50 @@ internal static class MeshTests
         var platform = new Platform();
         var (native, _, _, owner) = Owner();
         return (platform, native, new MeshSupervisor(platform, new MeshMaterials(native.Exchange, new Memory(), new Memory(), () => platform.Clock, "windows-0.2.18", 2018)));
+    }
+
+    // What a worker tells of the meetings goes to the next one, also after the service has been
+    // started anew, and no trouble with its storage reaches a session.
+    static async Task Meetings()
+    {
+        const string first = "{\"links\":[\"a\"]}", ended = "{\"links\":[\"a\"],\"lately\":{\"broken\":\"now\"}}";
+        using var material = Material();
+        var stored = new Memory();
+        string? knows = "{}";
+        async Task<string?[]> Run(IMeshStore? store, params MeshWorkerReply[][] scripts)
+        {
+            var platform = new Platform();
+            var (native, _, _, _) = Owner();
+            var supervisor = new MeshSupervisor(platform, new MeshMaterials(native.Exchange, new Memory(), new Memory(), () => platform.Clock, "windows-0.2.18", 2018,
+                store is null ? null : new MeshMeetings(store)));
+            foreach (var script in scripts) platform.Scripts.Enqueue(worker => { worker.Knows = knows; foreach (var reply in script) worker.Replies.Enqueue(reply); });
+            await supervisor.Run(material, default);
+            Check(platform.Calls.Take(4).SequenceEqual(store is null ? ["prepare", "launch", "start", "status"] : ["prepare", "launch", "status", "start"]),
+                "only a service that keeps meetings asks the worker for them: " + string.Join(",", platform.Calls));
+            Check(supervisor.Status.Detail == "RELIABLE_PROTOCOL", "meetings change nothing else in a session: " + supervisor.Status);
+            return platform.Workers.Select(worker => worker.Meetings).ToArray();
+        }
+        MeshWorkerReply Lost(string? told) => Failed("NETWORK_TIMEOUT") with { Meetings = told };
+        MeshWorkerReply Over(string? told) => Failed("RELIABLE_PROTOCOL") with { Meetings = told };
+
+        var given = await Run(null, [Connecting, Over(null)]);
+        Check(given.SequenceEqual([null]), "a service that keeps nothing gives no meetings");
+        given = await Run(stored, [Connecting, Transport with { Meetings = first }, Lost(ended)], [Connecting, Over(null)]);
+        Check(given.SequenceEqual(["{}", ended]) && stored.Writes == 2 && Encoding.UTF8.GetString(stored.Value!) == ended, "the next worker is given what the last one has told at its end: " + string.Join(" ", given));
+        given = await Run(stored, [Connecting, Over(ended)]);
+        Check(given.SequenceEqual([ended]) && stored.Writes == 2, "a new service process goes on with it and writes only what is new");
+        knows = null;
+        given = await Run(stored, [Connecting, Over(null)]);
+        Check(given.SequenceEqual([null]) && stored.Writes == 2, "a worker of an older engine, which refuses unknown fields, gets no meetings and leaves them stored");
+        knows = "{}";
+        foreach (var damaged in new[] { "", "[]", "{", "{\"a\":1,\"a\":2}", "{\"links\":[\"" + new string('a', MeshWire.MaxMeetings) + "\"]}" })
+        {
+            var store = new Memory { Value = Utf8(damaged) };
+            given = await Run(store, [Connecting, Lost(first)], [Connecting, Over(first)]);
+            Check(given.SequenceEqual(["{}", first]) && Encoding.UTF8.GetString(store.Value) == first, "damaged meetings are as good as none and are replaced");
+        }
+        given = await Run(new Memory { Broken = true }, [Connecting, Lost(first)], [Connecting, Over(ended)]);
+        Check(given.SequenceEqual(["{}", first]), "a service whose storage fails still knows what it was told");
     }
 
     static async Task Supervisor()
@@ -789,10 +843,11 @@ internal static class MeshTests
         using (var worker = new MeshProcess(Launch("--stdio")))
         {
             var status = await worker.Call("status");
-            Check(status.Ok && status.State == "DISCONNECTED" && status.Interface is null, "idle worker is disconnected");
+            Check(status.Ok && status.State == "DISCONNECTED" && status.Interface is null && status.Meetings is null or "{}", "idle worker is disconnected");
+            Console.WriteLine("MESH worker keeps meetings: " + (status.Meetings is null ? "no, its engine is older" : "yes"));
             var routed = await worker.Call("routed");
             Check(!routed.Ok && routed.Error == "ROUTE_ACK_REJECTED" && routed.State == "DISCONNECTED", "routes cannot be asserted before the packet path exists");
-            var start = await worker.Start(material, readiness, 1, 5000, absent);
+            var start = await worker.Start(material, readiness, status.Meetings, 1, 5000, absent);
             Check(!start.Ok && start.Error == "UNDERLAY_UNAVAILABLE" && start.State == "DISCONNECTED", "worker accepts the start command and refuses a missing uplink");
             await worker.Close();
         }
@@ -804,7 +859,7 @@ internal static class MeshTests
         if (underlying > 0)
         {
             using var worker = new MeshProcess(Launch("--stdio"));
-            var start = await worker.Start(material, readiness, 1, 5000, underlying);
+            var start = await worker.Start(material, readiness, null, 1, 5000, underlying);
             Check(start.Ok && start.State is "CONNECTING" or "FAILED", "worker starts an attempt on a real uplink: " + start.State + "/" + start.Error);
             MeshWorkerReply status = start;
             bool exited = false;
@@ -827,7 +882,7 @@ internal static class MeshTests
             {
                 Check(status.Ok && status.State == "FAILED" && MeshWire.IsCode(status.Error) && status.Interface is null, "readiness that is not signed for this device ends the attempt before any adapter exists: " + status.State + "/" + status.Error);
                 Console.WriteLine("MESH worker refused unsigned readiness: " + status.Error);
-                var second = await worker.Start(material, readiness, 2, 5000, underlying);
+                var second = await worker.Start(material, readiness, null, 2, 5000, underlying);
                 Check(!second.Ok && second.Error == "START_REJECTED", "one process serves one attempt");
             }
             await worker.Close();
@@ -861,8 +916,8 @@ internal static class MeshTests
 
         sealed class Watched(IMeshWorker worker, StandInPlatform owner) : IMeshWorker
         {
-            public Task<MeshWorkerReply> Start(MeshIdentity materials, byte[] readiness, long attempt, long budget, int underlying) =>
-                worker.Start(materials, readiness, attempt, budget, underlying);
+            public Task<MeshWorkerReply> Start(MeshIdentity materials, byte[] readiness, string? meetings, long attempt, long budget, int underlying) =>
+                worker.Start(materials, readiness, meetings, attempt, budget, underlying);
             public Task<MeshWorkerReply> Call(string action) => worker.Call(action);
             public async Task Close()
             {
@@ -1030,8 +1085,8 @@ internal static class MeshTests
             var clock = Stopwatch.StartNew();
             Task<byte[]> Exchange(byte[] frame, TimeSpan budget, CancellationToken token) =>
                 MeshProcess.Exchange(Process.Start(MeshProcess.StartInfo(executable, "--materials-stdio")) ?? throw new IOException("stand-in start"), null, frame, budget, token);
-            Memory cache = new(), receipts = new();
-            MeshMaterials Owner() => new(Exchange, cache, receipts, () => clock.Elapsed, "windows-0.2.18", 2018);
+            Memory cache = new(), receipts = new(), meetings = new();
+            MeshMaterials Owner() => new(Exchange, cache, receipts, () => clock.Elapsed, "windows-0.2.18", 2018, new MeshMeetings(meetings));
             TimeSpan Limit() => clock.Elapsed + TimeSpan.FromSeconds(30);
             string Nonce(byte[] readiness) { using var document = JsonDocument.Parse(readiness); return document.RootElement.GetProperty("stand_in_readiness").GetString()!; }
 
@@ -1087,7 +1142,8 @@ internal static class MeshTests
             Check(starts.Count == 3 && starts.Select(entry => entry.GetProperty("attempt").GetInt64()).SequenceEqual(new long[] { 1, 2, 3 }) &&
                 starts.All(entry => entry.GetProperty("nonce").GetString() == Nonce(first) && entry.GetProperty("readiness_owner").GetBoolean() &&
                     entry.GetProperty("profile").GetString() == "P0" && entry.GetProperty("underlying_index").GetInt32() == 1 &&
-                    entry.GetProperty("identity_bytes").GetInt32() == 64 && entry.GetProperty("anchor_bytes").GetInt32() == 32),
+                    entry.GetProperty("identity_bytes").GetInt32() == 64 && entry.GetProperty("anchor_bytes").GetInt32() == 32 && entry.GetProperty("meetings").GetInt32() == 0) &&
+                meetings.Value is null,
                 "every attempt starts a fresh process with the stored readiness and this device's material");
             Check(Events("stop").Count == 2 && Events("exit").Count == 1 && Events("rejected").Count == 0, "a failed attempt is closed by a stop command; an ended process needs none");
 
@@ -1130,6 +1186,7 @@ internal static class MeshTests
                 var established = clock.Elapsed - asked;
                 Check(reached.State == "on" && Adapter() && Events("packet-ready").Count == 1 && Events("routed").Count == 1 && Events("connected").Count == 1,
                     "the stand-in's engine creates the adapter and the session is established: " + reached.State + "/" + reached.Error + "/" + reached.Detail);
+                Check(meetings.Value is byte[] told && Encoding.UTF8.GetString(told) == "{\"stand_in_count\":1}", "what the stand-in tells of its meetings is stored");
                 string during = Own();
                 asked = clock.Elapsed;
                 cancel.Cancel();
@@ -1181,6 +1238,7 @@ internal static class MeshTests
         await Materials();
         int materials = checks - wire;
         await Supervisor();
+        await Meetings();
         Console.WriteLine($"MESH: {wire} wire, {materials} access-material and {checks - wire - materials} session checks passed.");
         var executable = Environment.GetEnvironmentVariable("FC_MESH_WORKER");
         if (!string.IsNullOrEmpty(executable)) await Conformance(executable);

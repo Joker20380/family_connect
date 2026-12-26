@@ -246,6 +246,15 @@ written there. A failed/torn transaction poisons its current storage owner.
 Windows must implement the same transaction using its existing DPAPI broker vault;
 the Linux cache is not a Windows storage substitute.
 
+The meetings of the gateway and how the last connections went are a third root-owned0600
+file, `<uid>.meetings.json` (maximum8192B), written by the same fsync/replace/readback;
+Windows keeps them in `.mesh-meetings.dpapi`. The worker hands them over in its replies,
+the service gives them to the next worker that knows the field (an older engine refuses it),
+and neither GUI nor diagnostics sees them. They
+hold no key, but a link lets anybody into the meeting. A damaged file or a failed write
+stops nothing; without a usable file the session goes through Telemost.
+[Why](releases/2026-12-26-mesh-mts-computers.ru.md).
+
 The service-owned materials IPC also has offline `receipt` and protected-underlay
 `ack` operations. Receipt JSON has exactly the accepted17 typed fields. The native
 code generates/signs/verifies protocol data but never reports storage durability.

@@ -11,7 +11,8 @@ What runs for real, on Windows, as LocalSystem:
 
 - the verified launch of the worker in a job, with the fixed environment and folder;
 - the framed pipes in both modes (`--materials-stdio`, `--stdio`);
-- the access-material owner and its protected storage (DPAPI) across service restarts;
+- the access-material owner and its protected storage (DPAPI) across service restarts,
+  with what each worker tells of the meetings for the next one;
 - `MeshNetwork.ps1` on a Wintun adapter named `fcmesh0`: addresses, MTU, routes, DNS
   rule, and their removal;
 - the session supervisor: stages, retries, reconnection, refusals, cancellation;

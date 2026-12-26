@@ -6,7 +6,7 @@
 
 [Сайт Family Connect · одна страница в `site/`, опубликована на https://joker20380.github.io/family_connect/: как посмотреть, как обновлять ссылки на загрузку, как опубликовать изменение](../site/README.md).
 
-[MESH и «Авто» · что установить на шлюзы и в приложение, в каком порядке, как проверить и как вернуть](operators/mesh-rollout.ru.md) · [МТС Линк первым путём MESH, Телемост запасной, в исходниках](releases/2026-12-26-mesh-mts-first.ru.md).
+[MESH и «Авто» · что установить на шлюзы и в приложение, в каком порядке, как проверить и как вернуть](operators/mesh-rollout.ru.md) · [МТС Линк первым путём MESH, Телемост запасной, в исходниках](releases/2026-12-26-mesh-mts-first.ru.md) · [то же на iPhone, Mac, Windows и Linux](releases/2026-12-26-mesh-mts-computers.ru.md).
 
 [Mac 0.1.0 · кандидат в исходниках, не выпущен: приложение iPhone как системный VPN для Mac, с MESH, HTTP/2 и HTTP/3; собрано и проверено на macOS в CI, на Mac не ставилось, для установки нужна платная учётная запись Apple Developer](releases/2026-12-24-macos-app.ru.md) · [сборка, подпись и отличия от iPhone](../clients/macos/README.md).
 

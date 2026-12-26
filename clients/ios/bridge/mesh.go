@@ -44,10 +44,11 @@ var startVersion = regexp.MustCompile(`^[0-9]{1,4}(?:\.[0-9]{1,4}){1,3}$`)
 
 // Start is what the packet tunnel passes for a product session. Identity is the
 // 96-byte device key from the Keychain; Cached is the readiness state saved by an
-// earlier session, if any. Profile and Spare belong to the HTTP transports. The
-// resolver is never taken from the request: the native layer reads it from the system.
-// Desktop is not taken from it either: the native layer sets it for a session on a
-// computer, which the packet tunnel asks for with its own start mode.
+// earlier session, if any, and Meetings what that one knew of the meetings of the
+// gateway. Profile and Spare belong to the HTTP transports. The resolver is never taken
+// from the request: the native layer reads it from the system. Desktop is not taken from
+// it either: the native layer sets it for a session on a computer, which the packet
+// tunnel asks for with its own start mode.
 type Start struct {
 	Transport string `json:"transport"`
 	Interface string `json:"interface"`
@@ -55,6 +56,7 @@ type Start struct {
 	Desktop   bool   `json:"-"`
 	Identity  []byte `json:"identity"`
 	Cached    []byte `json:"cached"`
+	Meetings  []byte `json:"meetings"`
 	Profile   []byte `json:"profile"`
 	Spare     []byte `json:"spare"`
 	Version   string `json:"version"`
@@ -74,6 +76,7 @@ func (start *Start) appVersion() string {
 func (start *Start) Erase() {
 	clear(start.Identity)
 	clear(start.Cached)
+	clear(start.Meetings)
 	clear(start.Profile)
 	clear(start.Spare)
 }
@@ -94,6 +97,7 @@ func Resolver(candidates string) string {
 
 type meshConnection interface {
 	Activate(func(context.Context, *wholedevice.Session) (io.Closer, error)) error
+	Meetings() []byte
 	Close() error
 }
 
@@ -233,7 +237,33 @@ func startupCode(result *startupdiag.Result, err error) (string, string) {
 	if result.SeedRoom != nil && result.SeedRoom.State != "" && result.SeedRoom.State != "ANSWERED" {
 		detail += " ROOM_" + result.SeedRoom.State
 	}
+	if note := meetingNote(result); note != "" {
+		detail += " " + note
+	}
 	return code, detail
+}
+
+// meetingNote tells whether a start has gone through a meeting of the gateway in
+// МТС Линк and, if not, why. It is empty if the device knows none.
+func meetingNote(result *startupdiag.Result) string {
+	switch {
+	case result == nil:
+		return ""
+	case result.Meeting == "USED":
+		return "MTS_USED"
+	case result.MeetingFailure != "":
+		return "MTS_" + result.MeetingFailure
+	}
+	return ""
+}
+
+// meetingNotes is what the carrier is given of the meetings. Notes that cannot be right
+// must not stop a session, which finds its gateway without them.
+func meetingNotes(stored []byte) []byte {
+	if len(stored) == 0 || len(stored) > wholedevice.MaxMeetingNotes {
+		return []byte("{}")
+	}
+	return stored
 }
 
 // Mesh is the product MESH opener: it obtains or reuses the access data of this
@@ -339,7 +369,7 @@ func meshOpener(start Start, report *Report, environment meshEnvironment) Opener
 			return nil, failed(ReasonGatewayTimeout, "STARTUP/STARTUP_BUDGET")
 		}
 		config := desktopmesh.Config{Readiness: readiness, Identity: public, Anchor: anchor, Resolver: resolver,
-			Profile: "P0", Budget: budget, Attempt: start.Attempt}
+			Profile: "P0", Budget: budget, Attempt: start.Attempt, Meetings: meetingNotes(start.Meetings)}
 		connection, startup, err := environment.dial(ctx, config, protect, func(name string) { report.note(name) })
 		clear(readiness)
 		if err != nil {
@@ -357,7 +387,8 @@ func meshOpener(start Start, report *Report, environment meshEnvironment) Opener
 		}); err != nil || session == nil {
 			return nil, failed(ReasonNetwork, "ACTIVATE/"+sessiondiag.Reason(err))
 		}
-		report.note("")
+		report.note(meetingNote(startup))
+		report.Keep(start.Meetings, connection.Meetings)
 		report.counters(func() (uint64, uint64) {
 			diagnostic, ok := session.Snapshot()["diagnostic"].(sessiondiag.Report)
 			if !ok {

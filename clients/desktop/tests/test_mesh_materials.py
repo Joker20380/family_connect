@@ -116,6 +116,58 @@ def test_cache_directory_sync_failure_never_claims_durable(storage, monkeypatch)
     assert storage.failed
 
 
+def notes(directory):
+    return materials.MeetingNotes(directory, 1000, expected_owner=os.getuid())
+
+
+def test_meetings_outlive_the_service(storage, tmp_path):
+    told = {"links": ["https://my.mts-link.ru/j/1/2"], "lately": {"meeting": True}}
+    kept, path = notes(tmp_path), tmp_path / "1000.meetings.json"
+    assert kept.load() == {} and not path.exists()
+    kept.keep(told)
+    assert path.stat().st_mode & 0o777 == 0o600 and kept.load() == told
+    later = notes(tmp_path)
+    assert later.load() == told
+    before = path.stat()
+    later.keep(json.loads(json.dumps(told)))
+    assert path.stat() == before
+    later.keep(dict(told, lately={}))
+    assert notes(tmp_path).load() == dict(told, lately={})
+    storage.write(packed(CACHE))
+    assert sorted(item.name for item in tmp_path.iterdir()) == ["1000.json", "1000.meetings.json"]
+
+
+@pytest.mark.parametrize("damage", [b"", b"{", b"[]", b'{"links":[],"links":[]}', b'{"links":["' + b"a" * 8192 + b'"]}'])
+def test_damaged_meetings_are_as_good_as_none(storage, tmp_path, damage):
+    path = tmp_path / "1000.meetings.json"
+    path.write_bytes(damage)
+    path.chmod(0o600)
+    kept = notes(tmp_path)
+    assert kept.load() == {} and not path.exists()
+    kept.keep({"links": ["new"]})
+    assert notes(tmp_path).load() == {"links": ["new"]}
+
+
+def test_service_goes_on_with_its_meetings_when_the_disk_fails(storage, tmp_path, monkeypatch):
+    kept = notes(tmp_path)
+    kept.keep({"links": ["old"]})
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "replace", lambda *args, **kwargs: (_ for _ in ()).throw(OSError("synthetic disk failure")))
+        kept.keep({"links": ["new"]})
+    kept.keep({"links": ["newer"]})
+    assert kept.load() == {"links": ["newer"]}
+    assert notes(tmp_path).load() == {"links": ["old"]}
+
+
+def test_only_a_service_that_keeps_meetings_asks_for_them(storage, tmp_path):
+    for kept in (None, notes(tmp_path)):
+        owner = materials.MaterialOwner(storage, meetings=kept)
+        owner.native = lambda request, *args: reply(proposal=packed(CACHE)) if request["action"] == "refresh" else reply(identifier=2)
+        start = owner.resolve(inputs(), 2, threading.Event(), time.monotonic() + 200, True)
+        assert start.get("meetings") == (None if kept is None else {})
+        assert "meetings" not in owner.summary
+
+
 def test_prepare_persists_exact_native_bytes_and_revalidates_disk(storage):
     owner = materials.MaterialOwner(storage)
     calls = []

@@ -54,7 +54,11 @@ A change of network, for example from Wi-Fi to mobile data, ends the session.
    new request is made at most once in five minutes; with nothing usable saved it is made at
    once, because the owner asked to connect now.
 6. **Gateway.** `desktopmesh.Dial` and `Connection.Activate`: the code path of the Linux and
-   Windows MESH worker. Speed profile P0.
+   Windows MESH worker. Speed profile P0. The session begins in the meeting of МТС Линк where
+   the gateway waits, and keeps Telemost in reserve
+   ([order](../../docs/releases/2026-12-26-mesh-mts-first.ru.md)). It knows the meeting from
+   the last session: the tunnel keeps what the Go code hands over, in the Keychain, and puts it
+   into the next start request. The first session of a device goes through Telemost.
 7. **Packets.** As before: `NEPacketTunnelFlow` → gVisor channel endpoint → the patched Xray
    packet engine → `wholedevice.Session` (IPv4 TCP and DNS).
 
@@ -81,7 +85,9 @@ Stages of the status record (`fc_ios_info`, read through `handleAppMessage`): `a
 first reason and a technical detail such as `STARTUP/STARTUP_BUDGET`, `PROFILE`,
 `CONNECT/CERTIFICATE_HOSTNAME`, `HTTP_404`, `REFUSED` or `PROBE/NO_ANSWER`, without addresses
 or names. While a session runs the detail `MEMORY` says that connections were ended to keep the
-tunnel within its memory.
+tunnel within its memory. In MESH `MTS_USED` says that the session goes through МТС Линк, and
+`MTS_` with a reason (`MTS_SILENT`, `MTS_MEETING_403`), alone or after the detail of a failure,
+why no meeting led to the gateway.
 
 | Code | Meaning |
 | --- | --- |
@@ -269,10 +275,11 @@ Go or Swift pointer.
 
 | Call | Use |
 | --- | --- |
-| `fc_ios_start(config, size, mode)` | Mode 3: a product session from JSON (`transport` `mesh`, `http2` or `http3`, `interface`, `identity`, `version`, `build`, `attempt`; `cached` for MESH; `profile` and, for HTTP/3, `spare` for the HTTP modes). Unknown fields, unknown transports and mode 0 are refused. Mode 6: the same session on a computer, asked for by the application for Mac: 256 HTTP streams instead of 64, no guard of the memory, no soft memory limit, and `-macos` instead of `-ios` in the version told to the MESH access service. Modes 1, 2, 4 and 5 are fixtures of the isolated checks: synthetic DNS, a start that never ends, a start that takes a second, a refusal after a second. |
+| `fc_ios_start(config, size, mode)` | Mode 3: a product session from JSON (`transport` `mesh`, `http2` or `http3`, `interface`, `identity`, `version`, `build`, `attempt`; `cached` and `meetings` for MESH; `profile` and, for HTTP/3, `spare` for the HTTP modes). Unknown fields, unknown transports and mode 0 are refused. Mode 6: the same session on a computer, asked for by the application for Mac: 256 HTTP streams instead of 64, no guard of the memory, no soft memory limit, and `-macos` instead of `-ios` in the version told to the MESH access service. Modes 1, 2, 4 and 5 are fixtures of the isolated checks: synthetic DNS, a start that never ends, a start that takes a second, a refusal after a second. |
 | `fc_ios_state`, `_write`, `_read`, `_cancel`, `_stop`, `_commit_start`, `_handles` | As before. States 1/2/3/4: starting, packet engine ready, failed, stopped. |
 | `fc_ios_info(handle, out, capacity)` | The status record as JSON. |
 | `fc_ios_take_cache(handle, out, capacity)` | Once, the access state to store. Zero: nothing; more than the capacity: the size needed, still pending. |
+| `fc_ios_take_meetings(handle, out, capacity)` | The same for the meetings of the gateway and how the last connections went, at most 8 KiB, once per change; also after the session has failed, until `fc_ios_stop`. |
 | `fc_ios_control(request, size, out, capacity)` | One question of the application, JSON in and out: `identity`, `describe`, `http-import` (offline), `activate`, `status`. Blocks while it talks to the Friends service; never called on the main thread. |
 | `fc_ios_control_cancel()` | Ends the control requests running now. |
 
@@ -310,7 +317,7 @@ References: [NEPacketTunnelProvider](https://developer.apple.com/documentation/n
 
 | Where | What |
 | --- | --- |
-| Keychain group `$(AppIdentifierPrefix)<bundle>.materials`, shared by the application and the packet tunnel | `device-identity` (96 bytes, created once), `mesh-access` (the signed access state, written by the tunnel), `http2-profile` and `http3-profile` (the signed activation file of each mode, written by the application on import). |
+| Keychain group `$(AppIdentifierPrefix)<bundle>.materials`, shared by the application and the packet tunnel | `device-identity` (96 bytes, created once), `mesh-access` (the signed access state, written by the tunnel), `mesh-meetings` (the links of the meetings and how the last connections went, written by the tunnel), `http2-profile` and `http3-profile` (the signed activation file of each mode, written by the application on import). |
 | Saved VPN configuration | `version` and `mode`. |
 | Application defaults | The chosen mode and the number of the activated device. |
 

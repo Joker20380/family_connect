@@ -26,14 +26,22 @@ func (post postFunc) Post(ctx context.Context, path string, body []byte, probe s
 }
 
 type fixtureConnection struct {
-	ctx     context.Context
-	fixture *Fixture
-	closed  atomic.Int32
+	ctx      context.Context
+	fixture  *Fixture
+	closed   atomic.Int32
+	meetings func() []byte
 }
 
 func (connection *fixtureConnection) Activate(attach func(context.Context, *wholedevice.Session) (io.Closer, error)) error {
 	_, err := attach(connection.ctx, wholedevice.Attach(connection.ctx, connection.fixture, nil))
 	return err
+}
+
+func (connection *fixtureConnection) Meetings() []byte {
+	if connection.meetings == nil {
+		return nil
+	}
+	return connection.meetings()
 }
 
 func (connection *fixtureConnection) Close() error {
@@ -54,6 +62,7 @@ type meshFixture struct {
 	startup     *startupdiag.Result
 	resolve     meshResolve
 	bindError   error
+	meetings    func() []byte
 }
 
 func (fixture *meshFixture) environment() meshEnvironment {
@@ -80,11 +89,12 @@ func (fixture *meshFixture) environment() meshEnvironment {
 			fixture.dialled.Add(1)
 			fixture.config = config
 			fixture.config.Readiness = bytes.Clone(config.Readiness)
+			fixture.config.Meetings = bytes.Clone(config.Meetings)
 			event("bootstrap_cache_loaded")
 			if fixture.dialError != nil {
 				return nil, fixture.startup, fixture.dialError
 			}
-			fixture.connection = &fixtureConnection{ctx: ctx, fixture: NewFixture()}
+			fixture.connection = &fixtureConnection{ctx: ctx, fixture: NewFixture(), meetings: fixture.meetings}
 			return fixture.connection, fixture.startup, nil
 		}}
 }
@@ -200,7 +210,8 @@ func TestMeshSessionReachesPacketsAndCleansUp(test *testing.T) {
 	}
 	config := fixture.config
 	if string(config.Readiness) != `{"synthetic":"readiness"}` || len(config.Identity) != 64 || len(config.Anchor) != 32 ||
-		config.Resolver != "192.0.2.53:53" || config.Profile != "P0" || config.Attempt != 1 || config.Budget <= 0 || config.Budget > meshBudget {
+		config.Resolver != "192.0.2.53:53" || config.Profile != "P0" || config.Attempt != 1 || config.Budget <= 0 || config.Budget > meshBudget ||
+		string(config.Meetings) != "{}" {
 		test.Fatal("gateway session configuration is not what the carrier expects")
 	}
 	if bridge.CommitStart() != OK || report.Snapshot().Stage != "on" {
@@ -230,6 +241,8 @@ func TestMeshGatewayFailureNamesStageAndCause(test *testing.T) {
 	}{
 		"timeout": {&startupdiag.Result{Stage: "SEED_ADMISSION", Cause: "DEADLINE", SeedRoom: &startupdiag.SeedRoom{State: "BUSY"}},
 			context.DeadlineExceeded, ReasonGatewayTimeout, "SEED_ADMISSION/DEADLINE ROOM_BUSY"},
+		"meeting": {&startupdiag.Result{Stage: "SEED_CONNECT", Cause: "NETWORK_ERROR", Meeting: "TRIED", MeetingFailure: "MEETING_404"},
+			io.EOF, ReasonNetwork, "SEED_CONNECT/NETWORK_ERROR MTS_MEETING_404"},
 		"credentials": {&startupdiag.Result{Stage: "FAMILY_AUTH", Cause: "CREDENTIALS_REJECTED"}, errors.New("refused"), ReasonAccessDenied, "FAMILY_AUTH/CREDENTIALS_REJECTED"},
 		"budget": {&startupdiag.Result{Stage: "SEED_CONNECT", Cause: "CANCELLED", LocalStop: &startupdiag.LocalStop{Source: "STARTUP_BUDGET"}},
 			context.DeadlineExceeded, ReasonGatewayTimeout, "SEED_CONNECT/STARTUP_BUDGET"},
@@ -259,6 +272,72 @@ func TestMeshGatewayFailureNamesStageAndCause(test *testing.T) {
 		if fixture.closedPosts.Load() != 1 {
 			test.Fatalf("%s: access network left open", name)
 		}
+	}
+}
+
+// What the session knows of the meetings of its gateway goes to the application when it
+// has come up and once more when it has ended, and from there into the next session.
+func TestMeshMeetingsAreKeptByTheApplication(test *testing.T) {
+	var notes atomic.Value
+	notes.Store(`{"links":["first"]}`)
+	fixture := &meshFixture{resolve: readyResolve(desktopmesh.ReadinessSaved), startup: &startupdiag.Result{Meeting: "USED"},
+		meetings: func() []byte { return []byte(notes.Load().(string)) }}
+	start := productStart()
+	start.Meetings = []byte(`{"links":["old"]}`)
+	report := NewReport("mesh")
+	if stored, size := report.TakeMeetings(wholedevice.MaxMeetingNotes); stored != nil || size != 0 {
+		test.Fatal("notes before there is a session")
+	}
+	bridge := NewReported(meshOpener(start, report, fixture.environment()), report)
+	waitState(test, bridge, Ready)
+	if string(fixture.config.Meetings) != `{"links":["old"]}` || report.Snapshot().Detail != "MTS_USED" {
+		test.Fatalf("the carrier got %s, the owner reads %q", fixture.config.Meetings, report.Snapshot().Detail)
+	}
+	take := func(expected string) {
+		test.Helper()
+		if stored, size := report.TakeMeetings(4); stored != nil || size != len(expected) {
+			test.Fatalf("a small buffer got %s, size %d", stored, size)
+		}
+		if stored, size := report.TakeMeetings(wholedevice.MaxMeetingNotes); string(stored) != expected || size != len(expected) {
+			test.Fatalf("to store: %s, size %d", stored, size)
+		} else {
+			clear(stored) // as the native layer does
+		}
+		if stored, size := report.TakeMeetings(wholedevice.MaxMeetingNotes); stored != nil || size != 0 {
+			test.Fatalf("handed over twice: %s", stored)
+		}
+	}
+	take(`{"links":["first"]}`)
+	notes.Store(`{"links":["first"],"lately":{}}`)
+	bridge.Stop()
+	take(`{"links":["first"],"lately":{}}`)
+}
+
+func TestMeshSessionDoesWithoutItsNotes(test *testing.T) {
+	for name, item := range map[string]struct {
+		stored  int
+		startup *startupdiag.Result
+		detail  string
+	}{
+		"damaged":  {stored: wholedevice.MaxMeetingNotes + 1},
+		"in vain":  {startup: &startupdiag.Result{Meeting: "TRIED", MeetingFailure: "SILENT"}, detail: "MTS_SILENT"},
+		"not used": {startup: &startupdiag.Result{Meeting: "KNOWN"}},
+	} {
+		known := strings.Repeat(" ", item.stored)
+		fixture := &meshFixture{resolve: readyResolve(desktopmesh.ReadinessSaved), startup: item.startup,
+			meetings: func() []byte { return []byte(known) }}
+		start := productStart()
+		start.Meetings = []byte(known)
+		report := NewReport("mesh")
+		bridge := NewReported(meshOpener(start, report, fixture.environment()), report)
+		waitState(test, bridge, Ready)
+		if string(fixture.config.Meetings) != "{}" || report.Snapshot().Detail != item.detail {
+			test.Fatalf("%s: the carrier got %d bytes, the owner reads %q", name, len(fixture.config.Meetings), report.Snapshot().Detail)
+		}
+		if stored, size := report.TakeMeetings(wholedevice.MaxMeetingNotes); stored != nil || size != 0 {
+			test.Fatalf("%s: stored without a change", name)
+		}
+		bridge.Stop()
 	}
 }
 

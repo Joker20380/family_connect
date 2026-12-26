@@ -45,7 +45,7 @@ TARGETS = (('arm64', 'arm64', 'arm64-apple-macos'+project.MAC_MINIMUM), ('amd64'
 # which only a Mac can try for real.
 TESTS = '^(TestHTTPStreamsAreBounded|TestStartNamesItsSystemOnlyThroughTheNativeLayer|TestDarwinSocketBindingReadback)$'
 SYMBOLS = ['_fc_ios_start', '_fc_ios_write', '_fc_ios_read', '_fc_ios_commit_start', '_fc_ios_info', '_fc_ios_take_cache',
-           'wholedevice', 'tcpforward', 'familysession', 'bootstrap', 'telemost', 'desktopmesh', 'xray-core/proxy/tun']
+           '_fc_ios_take_meetings', 'wholedevice', 'tcpforward', 'familysession', 'bootstrap', 'telemost', 'desktopmesh', 'xray-core/proxy/tun']
 EMPTY_PICTURE = 8192
 BINARIES = (('FamilyConnect', 'Contents/MacOS/FamilyConnect'),
             ('MeshPacketTunnel', 'Contents/PlugIns/MeshPacketTunnel.appex/Contents/MacOS/MeshPacketTunnel'))

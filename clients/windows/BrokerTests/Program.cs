@@ -173,5 +173,5 @@ try {
 finally{
  File.WriteAllBytes(anchor,originalAnchor);File.Delete(profile);File.Delete(http2Path);File.Delete(http3Path);File.Delete(friendsPath);File.Delete(friendsMarker);
  // A MESH session of this run never reaches a gateway, so these are normally absent.
- foreach(var suffix in new[]{".mesh.dpapi",".mesh-receipt.dpapi"})File.Delete(Path.Combine(store,Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sid)))+suffix));
+ foreach(var suffix in new[]{".mesh.dpapi",".mesh-receipt.dpapi",".mesh-meetings.dpapi"})File.Delete(Path.Combine(store,Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sid)))+suffix));
 }
