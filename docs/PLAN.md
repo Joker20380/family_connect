@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MAP-WINDOWS-ANDROID-20261226 — employee-requested; the dark map of the main screen in Windows and Android, with the whole world and a window of 380 × 715 in Windows; SOURCE only.**
+Dependency: the looks of the five programs are in `main`. Gate: the checks of the map, of the window at ten heights of the screen
+and of the main screen on Android 8.1, 14 and 15 (MET), CI of the pull request, the word of the employee for the merge. Gate of a
+release: that of the looks, real devices. Rollback: Windows and Android are separate commits.
+[Report](releases/2026-12-26-map-windows-android.ru.md).
+
 **LINUX-TACT-OWNER-20261226 — owner-selected; the application on the owner's laptop, `0.2.12~l03.2.17` INSTALLED.**
 Gate: AWG connects and disconnects: MET with l03.2.16. TCP on both servers, MESH, a message each way: NOT MET. Next: merge PR 137, build and
 install l03.2.18, repeat MESH with Tailscale stopped and away from a certificate renewal. Follow-up: the spare login address in the
