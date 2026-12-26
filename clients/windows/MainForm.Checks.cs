@@ -40,6 +40,10 @@ internal sealed partial class MainForm
         if(field.Visible){using var letters=new Bitmap(field.Width,field.Height);field.DrawToBitmap(letters,new(Point.Empty,field.Size));using var g=Graphics.FromImage(picture);g.DrawImageUnscaled(letters,field.Location);}
         return picture;
     }
+    static int[] Inks(Bitmap picture){
+        var all=new int[picture.Width*picture.Height];var data=picture.LockBits(new(Point.Empty,picture.Size),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
+        System.Runtime.InteropServices.Marshal.Copy(data.Scan0,all,0,all.Length);picture.UnlockBits(data);return all;
+    }
     void Save(string name){using var picture=Picture();picture.Save(Path.Combine(Path.GetTempPath(),"Windows-"+name+".png"),ImageFormat.Png);}
 
     internal void CheckStartupLayout()
@@ -47,16 +51,30 @@ internal sealed partial class MainForm
         Must(Application.HighDpiMode==HighDpiMode.PerMonitorV2,"Production startup changed DPI mode");
         Must(Math.Abs(zoom-DeviceDpi/96f)<.001f&&scene.Zoom==zoom&&scene.Bounds==ClientRectangle,"The window does not follow the scale of the screen");
         CheckSize();state="off";awgReady=friendsReady=heard=ru=true;motion=false;signal.Pretend(Signal.Net.Wifi,-52,214,38,84);
-        foreach(bool easy in new[]{false,true})foreach(float high in new[]{Tall,1000,420,Tall}){
+        foreach(bool easy in new[]{false,true})foreach(float high in new[]{Tall,1000,Low,420,Tall}){
             simple=easy;tall=high==Tall&&High==Tall?null:high;PaintState();Application.DoEvents();Examine("startup");
             if(high==Tall){tall=null;PaintState();Save(easy?"startup-simple":"startup");}
         }
     }
     /// <summary>One small size on every screen; only a screen that is lower makes the window lower.</summary>
     void CheckSize(){
-        var area=Screen.FromControl(this).WorkingArea;var size=new Size((int)MathF.Round(Wide*zoom),Math.Min((int)MathF.Round(Tall*zoom),area.Height));
+        var area=Screen.FromControl(this).WorkingArea;var size=new Size((int)MathF.Round(Wide*zoom),Math.Min((int)MathF.Round((area.Height<World*zoom?Low:Tall)*zoom),area.Height));
         Must(FormBorderStyle==FormBorderStyle.None&&!MaximizeBox&&ClientSize==size&&Size==size,$"The window is {ClientSize} instead of {size}");
         Must(area.Top<=Top&&area.Left<=Left&&Bottom<=area.Bottom,"The window begins outside of the screen");
+    }
+    /// <summary>The usual window shows the whole world, the one of a low screen a strip of it; what stands above the map is the same in both.</summary>
+    static void CheckHeights()
+    {
+        foreach(var (free,high) in new[]{(1032f,715f),(720,715),(715,715),(708,708),(700,700),(699,660),(672,660),(660,660),(640,640),(480,480)})Must(HighOn(free)==high,$"A screen with {free} units has a window of {HighOn(free)}");
+        foreach(bool open in new[]{true,false}){
+            using var form=Ready(one=>{one.friendsReady=one.awgReady=open;one.state=open?"on":"inactive";});
+            (RectangleF[] above,RectangleF map) Parts(float high){
+                form.tall=high;form.PaintState();var parts=form.scene.View.Parts.Where(part=>part.Pane==Pane.Page).ToArray();return (parts.Where(part=>part.Key!="map").Select(part=>part.Box).ToArray(),parts.Single(part=>part.Key=="map").Box);
+            }
+            var (usual,world)=Parts(Tall);var (low,strip)=Parts(Low);
+            Must(usual.SequenceEqual(low)&&world.Location==strip.Location,"The main page of a low window differs above its map: "+open);
+            Must(world.Bottom==Tall-65&&strip.Bottom==Low-65&&usual.All(box=>box.Bottom<=world.Top),"The map does not reach from the readings to the menu: "+open);
+        }
     }
 
     internal static void CheckLayouts()
@@ -67,7 +85,7 @@ internal sealed partial class MainForm
         WindowsFormsSynchronizationContext.AutoInstall=false;SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         void Step(string name,Action check){TraceLayout(name);check();}
         Step("start",ServerLoad.Check);Step("map",CheckMap);Step("movement",CheckMovement);
-        Step("settings repaint",CheckSettingsRepaint);Step("window",CheckWindow);Step("settings kept",CheckKept);Step("access page",CheckAccess);
+        Step("settings repaint",CheckSettingsRepaint);Step("window",CheckWindow);Step("heights",CheckHeights);Step("settings kept",CheckKept);Step("access page",CheckAccess);
         Step("polling",CheckPolling);Step("transports",CheckTransports);Step("another choice",CheckChoice);Step("failure",CheckFailure);Step("place",CheckPlace);
         Step("preview",CheckPreview);Step("pictures",CheckPictures);CheckEveryLayout();TraceLayout("done");
     }
@@ -82,10 +100,31 @@ internal sealed partial class MainForm
         }
         foreach(var (lon,lat) in new[]{(4.9,52.1),(2.35,48.86),(69,41),(37.6,55.75),(-100,40),(20,0),(135,-25),(-42,70),(-60,-10),(100,62),(80,20),(138,36),(179,67.5),(-175,67.5)})Must(Nearest(lon,lat)<2.4f,$"No land at {lon} {lat}");
         foreach(var (lon,lat) in new[]{(-30d,45d),(-140,20),(75,-20),(0,-40),(-160,-30),(170,10),(-5,75)})Must(Nearest(lon,lat)>4,$"Land in the sea at {lon} {lat}");
+        float[] zooms={1,1.25f,1.5f,1.75f,2,2.5f,3};
         // A dot takes whole pixels, so none of them is spread over its neighbours.
-        foreach(int scale in new[]{1,2,3}){
-            var cover=FlatMap.Dots(dots,5,3,scale,360*scale,(int)(height*scale)+6);var seen=cover.Where(value=>value>0).Distinct().ToArray();
-            Must(seen.Length==1&&seen[0]*255>=150,$"Map dots blurred across physical pixels: scale={scale}, covers={string.Join(' ',seen)}");
+        foreach(float scale in zooms){
+            var cover=FlatMap.Dots(dots,5,3,scale,(int)(360*scale),(int)(height*scale)+6);var seen=cover.Where(value=>value>0).Distinct().ToArray();
+            Must(seen.Length==1&&seen[0]==1,$"Map dots blurred across physical pixels: scale={scale}, covers={string.Join(' ',seen)}");
+        }
+        // The whole world, and the strip of it for a low window: a sea as dark as the window, and a land as bright as on the map of the earlier programs, however sharp the screen is.
+        foreach(float high in new[]{151f,96f})foreach(float scale in zooms)foreach(var sign in new[]{RouteSign.Off,RouteSign.Failed}){
+            var frame=new RectangleF(0,0,358,high);var flat=new FlatMap();using var sheet=new Bitmap((int)MathF.Round(frame.Width*scale),(int)MathF.Round(high*scale));string where=$"{sign}, height={high}, scale={scale}";
+            using(var paper=Graphics.FromImage(sheet))flat.Paint(new(paper,scale),frame,sign,Earth.Amsterdam,sign==RouteSign.Off?null:Earth.At(37.6,55.7),Look.Coral,0,-1,false);
+            var all=Inks(sheet);int sea=all.Count(ink=>ink==Look.Background.ToArgb()),side=FlatMap.Dot(scale).side;
+            Must(sea>all.Length/2&&!all.Contains(Look.Surface.ToArgb()),$"The sea of the map is not as dark as the window: {where}, {sea} of {all.Length}");
+            // The lines of the net are much darker than the land. Few of its dots lie over them and differ a little from the others; the marks of the route are small.
+            var land=all.Where(ink=>Color.FromArgb(ink).G>60).GroupBy(ink=>ink).OrderByDescending(group=>group.Count()).Select(group=>(ink:Color.FromArgb(group.Key),count:group.Count())).ToArray();
+            Must(land.Length>0&&land[0].count>land.Sum(one=>one.count)*.7,"Dots of the land are not equally bright: "+where);
+            Must(Math.Abs((land[0].ink.G-Look.Background.G)*side*side/(scale*scale)-84)<3,$"The land is not as bright as on the earlier map: {where}, {land[0].ink}");
+            int Near(double lon,double lat){
+                var spot=FlatMap.Spot(frame,Earth.At(lon,lat));int found=0,reach=(int)(5*scale);
+                for(int y=(int)(spot.Y*scale)-reach;y<=(int)(spot.Y*scale)+reach;y++)for(int x=(int)(spot.X*scale)-reach;x<=(int)(spot.X*scale)+reach;x++)if(y>=0&&y<sheet.Height&&Color.FromArgb(all[y*sheet.Width+x]).G>60)found++;
+                return found;
+            }
+            bool whole=high>140;var south=FlatMap.Spot(frame,Earth.At(-68,-55));Must(Near(12,23)>6&&Near(-150,10)==0,"The land is not at its place: "+where);
+            Must(south.Y<high==whole&&Near(-70,-50)>6==whole,"The whole world is not whole: "+where);
+            // The world stands in the middle of its frame; the strip begins in the north, where Amsterdam is.
+            Must(Math.Abs(whole?FlatMap.Spot(frame,Earth.At(0,85)).Y+FlatMap.Spot(frame,Earth.At(0,-60)).Y-high:FlatMap.Spot(frame,Earth.At(0,80)).Y-5)<.01,"The map does not stand at its place: "+where);
         }
         Must(Earth.Dots.Length==6694*3,"The land of the globe is not whole");
         // One mark for the city and none for a server whose city nobody has confirmed.
@@ -553,7 +592,7 @@ internal sealed partial class MainForm
         string[] states={"inactive","off","pending","recovering","on","failed","offline","other-user","unknown","first"},protocols={"awg","tcp","http2","http3","mesh"};
         string[] errors={"http-profile-required","mesh-engine-missing","mesh-retrying","mesh-reconnecting","mesh-recovery-exhausted","mesh-access-denied","mesh-session-failed","mesh-cleanup-required","activation-invalid","activation-required","other-user","busy",
             "awg-engine-missing","tcp-engine-missing","auto-switching","auto-exhausted","auto-cleanup-required","auto-session-failed","tcp-reconnecting","tcp-recovery-exhausted","tcp-engine-exited","tcp-session-failed","tcp-cleanup-required","something-new"};
-        float[] heights={Tall,620,560,480,420};
+        float[] heights={Tall,Low,620,560,480,420};
         foreach(bool russian in new[]{true,false}){
             using var form=Ready(russian:russian);form.tcpReady=form.http2Ready=form.http3Ready=form.meshAvailable=true;form.SyncModes();form.link=InviteSite+A;
             void Pose(string state,string protocol){
