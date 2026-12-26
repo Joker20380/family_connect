@@ -291,7 +291,7 @@ enum SelfTestRun {
     static func window(_ receipt: URL) {
         run("FC_MACOS_WINDOW_RESULT") {
             var done: [String] = []
-            func check(_ name: String, _ fine: Bool) throws {
+            @MainActor func check(_ name: String, _ fine: Bool) throws {
                 print("window", name, fine ? "ok" : "FAILED")
                 guard fine else { try write(["passed": false, "failed": name, "checks": done], receipt); throw SafeFailure(message: name) }
                 done.append(name)
@@ -299,7 +299,7 @@ enum SelfTestRun {
             let tact = try await Shot(name: "window").tact(), shell = tact.shell, window = TactWindow(tact, high: TactWindow.tall, living: false)
             window.center(); window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true)
             try await pause(1)
-            func press(_ x: CGFloat, _ y: CGFloat, to end: CGPoint? = nil) async throws {
+            @MainActor func press(_ x: CGFloat, _ y: CGFloat, to end: CGPoint? = nil) async throws {
                 let steps: [(NSEvent.EventType, CGPoint)] = [(.leftMouseDown, CGPoint(x: x, y: y))] + (end.map { [(.leftMouseDragged, $0), (.leftMouseDragged, $0)] } ?? []) + [(.leftMouseUp, end ?? CGPoint(x: x, y: y))]
                 for (type, at) in steps {
                     guard let event = NSEvent.mouseEvent(with: type, location: NSPoint(x: at.x, y: window.frame.height - at.y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
@@ -309,7 +309,7 @@ enum SelfTestRun {
                 }
                 try await pause()
             }
-            func strike(_ text: String, _ code: UInt16) async throws {
+            @MainActor func strike(_ text: String, _ code: UInt16) async throws {
                 for type in [NSEvent.EventType.keyDown, .keyUp] {
                     guard let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
                                                        characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code) else { throw SafeFailure(message: "no event") }
@@ -318,7 +318,7 @@ enum SelfTestRun {
                 try await pause()
             }
             /// The three buttons of the system, seen from the upper left corner of the window.
-            func standing() -> Bool {
+            @MainActor func standing() -> Bool {
                 let first = window.first
                 return window.buttons.count == 3 && window.buttons.enumerated().allSatisfy { index, button in
                     let at = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)

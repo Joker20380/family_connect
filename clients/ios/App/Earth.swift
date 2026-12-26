@@ -206,7 +206,7 @@ struct FlatGround: View, Equatable {
                 land.addRect(CGRect(x: x - side / 2, y: y - side / 2, width: side, height: side))
             }
             // A round dot covers less than its square.
-            board.fill(land, with: .color(Look.mint.thin((dark ? 0.28 : 0.47) * (pixels == 1 ? 0.62 : pixels == 2 ? 0.785 : 0.86)).color))
+            board.fill(land, with: .color(Look.mint.thin((dark ? 0.28 : 0.47) * (pixels < 3 ? 0.785 : 0.86)).color))
         }
     }
 }
