@@ -6,11 +6,20 @@ engine connects from a container 3 times of 3, without it 0 of 6. The engine als
 **The owner does not want MESH connected on this laptop: it cuts the certificate renewal route and the panel's collection.** No build with the fix yet.
 [Record](releases/2026-12-26-linux-tact-owner-install.md).
 
+**26 December 16:01 UTC — MAP-WINDOWS-ANDROID-20261226: the dark map on the main screen of Windows and Android, as in the other three programs; SOURCE only.**
+The employee asked for a separate branch for it, `claude/map-windows-android`. The ground of the flat map is that of the window,
+and the land is as bright as on the map of the earlier programs, however sharp the screen is. In Windows the whole world is seen
+instead of a strip of it, so the window is 55 points higher, 380 × 715, as in Linux; where less than 700 points are free it stays
+380 × 660 with the strip. In Android only the picture of the map differs. The globe of the route page, the VPN, access, saved
+settings, versions and texts are not touched. Checked without a network: the window at ten heights of the screen and the whole
+`/layout-test` on Windows, the map and the main screen on Android 8.1, 14 and 15. **Not checked: a real phone and a real computer.**
+[Record](releases/2026-12-26-map-windows-android.ru.md).
+
 **26 December 14:45 UTC — INVITE-LINK-20261226: the server gives out invitation links in the form that every program reads; INSTALLED on RU.**
 Before, Windows, iPhone and Mac refused the short `/i/` link of the service. The programs take both forms in SOURCE only. A real link from a
 released program is not checked yet. [Record](releases/2026-12-26-invitation-links.md).
 
-**26 December 14:09 UTC — ANDROID-SMILEYS-20261226: the smileys of the Android chats rest after three rounds; SOURCE only.**
+**26 December 14:09 UTC — ANDROID-SMILEYS-20261226: the smileys of the Android chats rest after three rounds; SOURCE only, in `main` since 14:46 UTC (PR 136).**
 The employee has asked that nothing in the applications moves for ever: three rounds, and a new cycle only after a press. The
 smileys of the Android chats were the last thing that did not keep to it. A picture now makes its three rounds and stands on its
 first frame until the message is touched, as in the window for Linux. The pictures, their list, the text of a message and what is

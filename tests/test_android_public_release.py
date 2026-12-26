@@ -553,6 +553,12 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'RouteMapView.java': '359fbe0a6e08f09215169292c071867b173a886ba5c0a8ad4bea8afb397ab0b5',
         'TerminalUi.java': '304388e7b7200375f49e7ec513a5d417a3a306803675860dd27dda7fb905f276',
     }
+    # The flat map of the main screen as in the other programs: a sea as dark as the window, a land as light on every
+    # screen as on the map of the earlier ones; source only.
+    reviewed_map_source_only_20261226 = {
+        'RouteMapView.java': 'dbb87144122325ae6e79dd1dc6762589f1123deac1965eaf3cae01106e4f9edb',
+        'TerminalUi.java': 'd44ccd873ba6b14bf0679b1f3f555e6bbc6e983c4365dffde75fc3d7a9033e1b',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
@@ -601,7 +607,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_messenger_screen_source_only_20261225,
                          **reviewed_messenger_voice_source_only_20261225,
                          **reviewed_look_source_only_20261226,
-                         **reviewed_smiley_source_only_20261226}
+                         **reviewed_smiley_source_only_20261226,
+                         **reviewed_map_source_only_20261226}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',

@@ -175,8 +175,8 @@ internal sealed partial class MainForm
         var lay=new Lay(view,Pane.Page,0);bool closed=Now==Stand.Closed;var (title,note,more,act)=Message();
         var lines=Look.Wrap(note,Plain,12,Lay.Room);float word=more.Length>0?Look.Width(more,Plain,12)+6:0,tail=Look.Width(lines[^1],Plain,12);
         if(tail+word>Lay.Room){lines.Add("");tail=0;}
-        // The words stand at the lower edge of the frame, the wheel takes the room above them.
-        float bottom=low-171-(closed?0:114),words=bottom-36-18*lines.Count,size=Math.Min(276,words-76),first=bottom-18*lines.Count-1;
+        // The whole world is so much higher than a strip of it. The words stand at the lower edge of the frame, the wheel takes the room above them.
+        float grown=High<World?0:55,bottom=low-171-grown-(closed?0:114),words=bottom-36-18*lines.Count,size=Math.Min(276,words-76),first=bottom-18*lines.Count-1;
         lay.Part("",new(10,61,360,bottom-61),(board,box,_)=>{board.Fill(Look.Surface,box);board.Edge(Look.Frame,box);});
         Dial(lay,(76+words)/2,size,(size-10)/2.5f);Title(lay,title,22,first-22.7f);
         float start=190-(tail+word)/2;
@@ -184,7 +184,7 @@ internal sealed partial class MainForm
             for(int i=0;i<lines.Count;i++)board.Text(lines[i],Plain,12,Look.Muted,i==lines.Count-1?start:190,box.Y+18*i+9,i==lines.Count-1?0:1);
         },note+more,Role.Text,note);text.Need=lines.Max(line=>Look.Width(line,Plain,12));text.Has=Lay.Room;
         if(act is not null)lay.Link("why",more,12,start+tail+(tail>0?6:3),first+18*(lines.Count-1),act);
-        Corner(lay,80);if(!closed)Tiles(lay,bottom+8);Map(lay,low-163);
+        Corner(lay,80);if(!closed)Tiles(lay,bottom+8);Map(lay,low-163-grown,98+grown);
         view.Page=new(0,61,Wide,High-65-61);view.PageHeight=low-65-61;
     }
     void Title(Lay lay,string title,float size,float middle){
@@ -260,8 +260,8 @@ internal sealed partial class MainForm
         float left=box.Right-(past.Length-1)*step;if(past.Length<Signal.Past)board.Graphics.DrawLine(line,box.X*board.Zoom,floor*board.Zoom,left*board.Zoom,floor*board.Zoom);
         board.Graphics.DrawLines(line,past.Select((value,i)=>new PointF((left+i*step)*board.Zoom,(floor-value/most*(box.Height-3))*board.Zoom)).ToArray());
     }
-    void Map(Lay lay,float y){
-        var sign=Way;var city=City;var part=lay.Part("map",new(10,y,360,98),(board,box,touch)=>{
+    void Map(Lay lay,float y,float high){
+        var sign=Way;var city=City;var part=lay.Part("map",new(10,y,360,high),(board,box,touch)=>{
             map.Paint(board,new(box.X+1,box.Y+1,box.Width-2,box.Height-2),sign,city,here,Ink,MarchNow,WaveNow,touch.Over||touch.Down);board.Edge(Look.Frame,box);if(touch.Focus)Lay.Focus(board,box);
         },string.Join('|',sign,city is null,here is null,inkTo.ToArgb()),Role.Button,T("Карта. ","Map. ")+Sight,()=>Open("route"));part.Hint=T("Открыть «Маршрут»","Open Route");
     }

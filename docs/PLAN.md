@@ -10,6 +10,12 @@ engine pin for Linux and Windows (the engine crashes instead of giving its reaso
 MESH beside Tailscale, another place for the OWNER route and the panel's collection than this laptop.
 [Record](releases/2026-12-26-linux-tact-owner-install.md).
 
+**MAP-WINDOWS-ANDROID-20261226 — employee-requested; the dark map of the main screen in Windows and Android, with the whole world and a window of 380 × 715 in Windows; SOURCE only.**
+Dependency: the looks of the five programs are in `main`. Gate: the checks of the map, of the window at ten heights of the screen
+and of the main screen on Android 8.1, 14 and 15 (MET), CI of the pull request, the word of the employee for the merge. Gate of a
+release: that of the looks, real devices. Rollback: Windows and Android are separate commits.
+[Report](releases/2026-12-26-map-windows-android.ru.md).
+
 **MAC-LOOK-20261226 — employee-requested; the approved look of the application for Mac in a small window of one size, step 5 of 5 of the look for all platforms; SOURCE only, in `main` (PR 135).**
 Dependency: IPHONE-LOOK-20261226 is in `main`; the pages are the same files. Gate of this step: the isolated checks in both halves
 of the binary, the real window pressed and carried with events of a mouse and keys, every page drawn and compared with the

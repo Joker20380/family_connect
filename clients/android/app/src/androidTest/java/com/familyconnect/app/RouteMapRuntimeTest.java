@@ -128,6 +128,24 @@ public class RouteMapRuntimeTest {
             }
         });
     }
+    /** The sea of the flat map is as dark as the window. Its land is as light as on the map of the earlier programs, on every screen, and no dot is blurred. */
+    @Test public void landOfTheFlatMapIsEquallyLightOnEveryScreen(){
+        onScreen(()->{
+            for(int dpi:new int[]{160,240,320,420,480,560,640})for(RouteSign sign:new RouteSign[]{RouteSign.OFF,RouteSign.FAILED,RouteSign.OFFLINE}){
+                RouteMapView view=view(dpi,true,sign,1,PHONE);Bitmap image=render(view);String where=sign+", "+dpi+" dpi";float d=dpi/160f;int edge=MARGIN+(int)Math.ceil(2*d),width=image.getWidth(),height=image.getHeight(),sea=0,all=0,land=0,most=0,ink=0;
+                java.util.Map<Integer,Integer> found=new java.util.HashMap<>();
+                // The southern half has no marks and no line, and the lines of the grid are much darker than the land.
+                for(int y=edge;y<height-edge;y++)for(int x=edge;x<width-edge;x++){
+                    int pixel=image.getPixel(x,y);all++;if(pixel==TerminalUi.BACKGROUND)sea++;assertNotEquals("The lighter ground of the frames: "+where,TerminalUi.SURFACE,pixel);
+                    if(y>height/2&&Color.green(pixel)>40){land++;int count=found.merge(pixel,1,Integer::sum);if(count>most){most=count;ink=pixel;}}
+                }
+                image.recycle();int side=Math.max(1,Math.round(d));
+                assertTrue("The sea is not as dark as the window: "+where,sea>all/2);
+                assertTrue("Dots of the land are not equally light: "+where+", "+most+" of "+land,most>land*.7f);
+                assertEquals("The light of the land: "+where,sign==RouteSign.OFFLINE?50:84,(Color.green(ink)-Color.green(TerminalUi.BACKGROUND))*side*side/(d*d),3);
+            }
+        });
+    }
     @Test public void amsterdamOneAndTwoDifferByNameAtOnePlace(){
         onScreen(()->{
             String one=context().getString(R.string.gateway_amsterdam_1),two=context().getString(R.string.gateway_amsterdam_2);assertNotEquals(one,two);

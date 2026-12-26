@@ -1,4 +1,4 @@
-> 26.12.2026: у Windows и Linux одно окно 380×660, которое нельзя растянуть, с новым видом: [описание](design/desktop-terminal.ru.md), отчёты [Windows](releases/2026-12-26-windows-look.ru.md) и [Linux](releases/2026-12-26-linux-look.ru.md). Всё сказанное ниже о размерах окон и о числе проверенных сочетаний — история.
+> 26.12.2026: у Windows и Linux одно окно 380×715 (на невысоком экране 380×660), которое нельзя растянуть, с новым видом: [описание](design/desktop-terminal.ru.md), отчёты [Windows](releases/2026-12-26-windows-look.ru.md) и [Linux](releases/2026-12-26-linux-look.ru.md). Всё сказанное ниже о размерах окон и о числе проверенных сочетаний — история.
 
 > Linux UI: GTK 4/libadwaita from 0.2.7. See [native UI report](releases/0.2.7.ru.md) and [STATUS](STATUS.md). The Tk layout notes below are historical.
 

@@ -17,6 +17,8 @@ import java.util.Arrays;
 final class RouteMapView extends View {
     private static final int NIGHT=TerminalUi.BACKGROUND,INK=TerminalUi.TEXT,AMBER=TerminalUi.AMBER,MINT=TerminalUi.MINT,CORAL=TerminalUi.CORAL;
     private static final int LINES=0xff6b9489;
+    /** The land of the flat map has the mint of the logo. */
+    private static final int LAND=0xff98f5d9;
     /** The ball of the drawing; every other size of the globe is given for this radius. */
     private static final float BALL=265;
     private static final int ARC=48;
@@ -251,20 +253,21 @@ final class RouteMapView extends View {
         float top=Math.min(py,y)-getHeight()*.16f;route.rewind();route.moveTo(px,py);route.cubicTo(px,top,x,top,x,y);
         measure.setPath(route,false);fill(ink,1);
         for(float at=march*d;at<=measure.getLength();at+=10*d){measure.getPosTan(at,spot,null);c.drawCircle(spot[0],spot[1],1.6f*d,fill);}
-        if(sign.line==RouteSign.Line.BROKEN)drawCross(c,(px+x)/2,(py+6*top+y)/8,8,3,1.4f,TerminalUi.SURFACE);
+        if(sign.line==RouteSign.Line.BROKEN)drawCross(c,(px+x)/2,(py+6*top+y)/8,8,3,1.4f,NIGHT);
     }
-    /** The map without the route is drawn once: it changes only with the size of the screen. */
+    /** The map without the route is drawn once: it changes only with the size of the screen. Its sea is as dark as the window. */
     private void drawGround(){
-        float w=mapWidth(),h=(float)WorldMap.height(w),line=TerminalUi.stroke(getContext(),TerminalUi.STROKE_DETAIL);
-        ground=Bitmap.createBitmap(Math.max(1,getWidth()),Math.max(1,getHeight()),Bitmap.Config.ARGB_8888);Canvas c=new Canvas(ground);c.drawColor(TerminalUi.SURFACE);c.translate((getWidth()-w)/2,(getHeight()-h)/2);
+        float w=mapWidth(),h=(float)WorldMap.height(w);
+        ground=Bitmap.createBitmap(Math.max(1,getWidth()),Math.max(1,getHeight()),Bitmap.Config.ARGB_8888);Canvas c=new Canvas(ground);c.drawColor(NIGHT);c.translate((getWidth()-w)/2,(getHeight()-h)/2);
         pen(TerminalUi.FRAME,.18f,TerminalUi.stroke(getContext(),TerminalUi.STROKE_FINE));
         for(float x=0;x<w;x+=16*d)c.drawLine(x,0,x,h,pen);
         for(float y=0;y<h;y+=16*d)c.drawLine(0,y,w,y,pen);
         if(shores==null)shores=Globe.outline(read("maps/coast.bin"));
-        // Dots in the middle of whole pixels are all equally bright.
-        float[] land=WorldMap.dots(shores,w,h,2.3f*d);float half=(Math.max(1,Math.round(line))&1)==1?.5f:0,left=(getWidth()-w)/2,above=(getHeight()-h)/2;
+        // A dot is one dp wide. It takes whole pixels, so all dots are equally bright; what is rounded away is made up for by the colour, so the land is the same on every screen.
+        int side=Math.max(1,Math.round(d));float light=d*d/(side*side),half=(side&1)==1?.5f:0,left=(getWidth()-w)/2,above=(getHeight()-h)/2;float[] land=WorldMap.dots(shores,w,h,2.3f*d);
         for(int i=0;i<land.length;i+=2){land[i]=Math.round(land[i]+left-half)+half-left;land[i+1]=Math.round(land[i+1]+above-half)+half-above;}
-        pen(MINT,sign==RouteSign.OFFLINE?.28f:.47f,line).setStrokeCap(Paint.Cap.ROUND);c.drawPoints(land,pen);
+        // A round dot covers .785 of its square.
+        pen(LAND,(sign==RouteSign.OFFLINE?.28f:.47f)*.785f*light,side);c.drawPoints(land,pen);
     }
 
     private void drawCross(Canvas c,float x,float y,float size,float arm,float width,int under){

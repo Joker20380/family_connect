@@ -341,9 +341,12 @@ public class AppVpnRuntimeTest {
                 settings.save(policy(mode));AppVpnAndroid snapshot=new AppVpnAndroid(context,settings.read());
                 AutomaticConnection automatic=new AutomaticConnection(context,null,false,event->{},snapshot);
                 try{
+                    // Auto gives the turn of a mode that is silent for half a second to TCP, whose server answers here at once.
+                    // A slow emulator needs longer for the handshake of AWG, so TCP is denied until AWG has to be lost.
+                    assertTrue(diagnostic.edit().putBoolean("deny_tcp",true).commit());
                     automatic.up("awg");assertTrue("Auto must connect",automatic.connected());pair(mode,"VPN_AWG");
                     settings.save(new AppVpnPolicy(AppVpnPolicy.Mode.INCLUDE,Set.of(BETA),Set.of(ALPHA)));
-                    assertTrue(diagnostic.edit().putBoolean("fail_active",true).putBoolean("deny_awg",true).commit());
+                    assertTrue(diagnostic.edit().remove("deny_tcp").putBoolean("fail_active",true).putBoolean("deny_awg",true).commit());
                     automatic.poll();assertTrue("Auto handoff must connect",automatic.connected());pair(mode,"VPN_TCP");
                 }finally{automatic.down();diagnostic.edit().clear().commit();helper.clean();}
             }

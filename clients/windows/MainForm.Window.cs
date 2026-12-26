@@ -5,8 +5,13 @@ namespace FamilyConnect;
 /// <summary>The window itself: one size on every computer, no title bar of Windows, movement only after a press.</summary>
 internal sealed partial class MainForm
 {
-    /// <summary>The size of the window in units of 1/96 inch. A screen that is lower than that makes it lower; then its pages scroll.</summary>
-    internal const float Wide=380,Tall=660;
+    /// <summary>
+    /// The size of the window in units of 1/96 inch. A screen lower than World has no room for the whole world on the main page: there the window is Low,
+    /// and its map is a strip. A screen that is lower still makes the window lower; then its pages scroll.
+    /// </summary>
+    internal const float Wide=380,Tall=715,Low=660,World=700;
+    /// <summary>How high the window is on a screen with so much free room.</summary>
+    static float HighOn(float free)=>Math.Min(free,free<World?Low:Tall);
     float zoom=1;Point? remembered;bool confirmed;
     float High=>tall??ClientSize.Height/zoom;
     /// <summary>A height that the screen of the check does not have.</summary>
@@ -53,7 +58,7 @@ internal sealed partial class MainForm
     }
     void Fit(){
         var area=(remembered is Point place?Screen.FromPoint(place):Screen.PrimaryScreen??Screen.AllScreens[0]).WorkingArea;
-        var size=new Size((int)MathF.Round(Wide*zoom),Math.Min((int)MathF.Round(Tall*zoom),area.Height));
+        var size=new Size((int)MathF.Round(Wide*zoom),(int)MathF.Round(HighOn(area.Height/zoom)*zoom));
         var at=remembered??new(area.X+(area.Width-size.Width)/2,area.Y+(area.Height-size.Height)/2);
         at=new(Math.Clamp(at.X,area.X,Math.Max(area.X,area.Right-size.Width)),Math.Clamp(at.Y,area.Y,Math.Max(area.Y,area.Bottom-size.Height)));
         if(Bounds!=new Rectangle(at,size))Bounds=new(at,size);
