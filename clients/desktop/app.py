@@ -2324,7 +2324,10 @@ SHORT_REASONS = {'service_unavailable': ('Сервер регистрации н
                  'invalid_response': ('Ответ сервера не прошёл проверку.', 'The answer of the server failed the check.'),
                  'rate_limited': ('Слишком часто. Подождите минуту.', 'Too often. Wait a minute.'),
                  'authorization': ('Система не дала разрешения.', 'The system did not give permission.'),
-                 'SERVICE_UNAVAILABLE': ('Служба VPN не отвечает.', 'The VPN service does not answer.')}
+                 'SERVICE_UNAVAILABLE': ('Служба VPN не отвечает.', 'The VPN service does not answer.'),
+                 # Mostly another VPN: MESH does not start beside a foreign tunnel or foreign routing rules.
+                 'NETWORK_SETUP_FAILED': ('MESH не настроил сеть. Выключите другой VPN, например Tailscale.',
+                                          'MESH could not set up the network. Turn off any other VPN, such as Tailscale.')}
 # The registration server could not be asked: nothing is known about the access then.
 UNREACHED = ('service_unavailable', 'timeout', 'rate_limited')
 CITIES = {'ru': ('Россия', 'Russia'), 'nl-amsterdam-1': ('Амстердам 1', 'Amsterdam 1'), 'nl-amsterdam-2': ('Амстердам 2', 'Amsterdam 2')}

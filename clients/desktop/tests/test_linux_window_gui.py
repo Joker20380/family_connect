@@ -194,6 +194,9 @@ def test_the_window_says_how_long_mesh_takes(start):
     assert 'прошло 90 с' in app.message()[1] and 'прошло 90 с' in app.easier()[1]
     app.accept_mesh_state({'state': 'CONNECTED', 'desired_connected': True})
     assert app.mesh_since is None and app.stand == 'on'
+    app.accept_mesh_state({'state': 'FAILED', 'desired_connected': True, 'reason': 'NETWORK_SETUP_FAILED'})
+    app.watch()
+    assert app.stand == 'failed' and 'Tailscale' in app.message()[1]
     app.accept_mesh_state({'state': 'DISCONNECTED', 'desired_connected': False})
     app.paint()
 
