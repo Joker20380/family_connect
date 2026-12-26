@@ -26,7 +26,7 @@ PACKAGING = ROOT / 'packaging' / 'linux'
 
 DESKTOP_RUNTIME = (
     'app.py', 'backend.py', 'profile_config.py', 'updates.py', 'update.pub',
-    'friends_qr.py', 'friends_ui.py', 'chat_ui.py', 'messenger_window.py', 'messenger_widgets.py', 'messenger_radio.py', 'smiley_catalog.py', 'smiley_catalog.json', 'smiley_widgets.py', 'chat_strings.py', 'chat_voice.py', 'chat_notifications.py', 'chat_daemon.py', 'chat_announcements.py', 'support_daemon.py',
+    'friends_qr.py', 'friends_ui.py', 'chat_ui.py', 'messenger_window.py', 'messenger_look.py', 'messenger_widgets.py', 'messenger_radio.py', 'smiley_catalog.py', 'smiley_catalog.json', 'smiley_widgets.py', 'chat_strings.py', 'chat_voice.py', 'chat_notifications.py', 'chat_daemon.py', 'chat_announcements.py', 'support_daemon.py',
 )
 DEVICE_IDENTITY = ('__init__.py', 'device.py', 'friends.py')
 PROVISIONING = (
@@ -109,6 +109,9 @@ def assemble_bundle(destination):
         safe_copy(ROOT / 'clients/android/app/src/main/assets/control-licenses' / (name + '.txt'),
                   destination / 'licenses' / (name + '.txt'))
     safe_copy(PACKAGING / 'audio-runtime-notices.txt', destination / 'licenses/audio-runtime-notices.txt')
+    # The letters and the maps lie inside app.py.
+    safe_copy(ROOT / 'clients/assets/fonts/roboto-LICENSE.txt', destination / 'licenses/Roboto.txt')
+    safe_copy(ROOT / 'clients/assets/maps/NOTICE.txt', destination / 'licenses/maps-NOTICE.txt')
     safe_copy(PACKAGING / 'launcher.py', destination / 'launcher.py')
 
 

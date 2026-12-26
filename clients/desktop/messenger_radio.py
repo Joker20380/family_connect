@@ -93,26 +93,26 @@ class RadioScreen:
         def display(result):
             pane.clear('radio', pane.words('Рация Meshtastic', 'Meshtastic radio'))
             self.view, self.shown = pane.view_revision, None
+            place = pane.section()
             self.status = pane.label('', True)      # A command in it can be copied.
             self.chosen = pane.label('')
             self.chosen.add_css_class('fc-caption')
-            self.ports = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-            pane.content.append(self.ports)
-            hint = pane.words('Адрес рации в сети, например 192.168.1.20', 'Address of the radio on the network, e.g. 192.168.1.20')
-            self.address = pane.entry(maximum=255)
-            self.address.set_placeholder_text(hint)
-            self.address.update_property([Gtk.AccessibleProperty.LABEL], [hint])
+            self.ports = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            place.append(self.ports)
+            self.off = pane.button(pane.words('Отключить рацию', 'Disconnect the radio'), lambda: self.choose(None))
+            self.address = pane.entry(maximum=255, css='address', hint=pane.words(
+                'Адрес рации в сети, например 192.168.1.20', 'Address of the radio on the network, e.g. 192.168.1.20'))
             self.address.connect('activate', lambda *_: self.network())
             pane.button(pane.words('Подключить по сети', 'Connect over the network'), self.network)
-            self.off = pane.button(pane.words('Отключить рацию', 'Disconnect the radio'), lambda: self.choose(None))
-            pane.label(pane.words(
+            about = pane.label(pane.words(
                 'Рация Meshtastic доставляет короткие сообщения без интернета: текст, голос «рации» до 22 секунд '
                 'в режиме 700 бит/с и файлы до 2 КБ. По радио они идут, когда сервер недоступен или сообщение '
                 'десять минут не подтверждается, и только тем, у кого рация тоже подключена к приложению.',
                 'A Meshtastic radio delivers short messages without the internet: text, radio voice up to 22 seconds '
                 'at 700 bit/s and files up to 2 KB. They go on the air when the server is out of reach or a message '
-                'stays unconfirmed for ten minutes, and only to contacts whose application has a radio connected too.'
-            )).add_css_class('fc-caption')
+                'stays unconfirmed for ten minutes, and only to contacts whose application has a radio connected too.'))
+            for name in ('fc-caption', 'chat-more'):
+                about.add_css_class(name)
             pane.button(pane.t('chat_contacts'), pane.contacts)
             device = result.get('device')
             if device and device['kind'] == 'tcp':
@@ -159,20 +159,12 @@ class RadioScreen:
         while self.ports.get_first_child() is not None:
             self.ports.remove(self.ports.get_first_child())
         for port in offered:
-            button = pane.button_class(label=pane.words('Подключить по USB: %s', 'Connect by USB: %s') % port_title(port))
-            button.add_css_class('fc-action')
-            button.add_css_class('fc-secondary')
-            child = button.get_child()
-            if isinstance(child, Gtk.Label):
-                child.set_wrap(True)
-            button.connect('clicked', lambda *_, path=port['path']: self.choose(dict(kind='serial', path=path)))
-            self.ports.append(button)
+            self.ports.append(pane.look.key(pane.words('Подключить по USB: %s', 'Connect by USB: %s') % port_title(port),
+                                            lambda path=port['path']: self.choose(dict(kind='serial', path=path))))
         if not result['ports']:
-            note = Gtk.Label(xalign=0, wrap=True, label=pane.words(
+            self.ports.append(pane.look.label(pane.words(
                 'Рация на USB не найдена. Подключите её кабелем, который передаёт данные.',
-                'No radio is found on USB. Plug it in with a cable that carries data.'))
-            note.add_css_class('fc-caption')
-            self.ports.append(note)
+                'No radio is found on USB. Plug it in with a cable that carries data.'), 'chat-text fc-caption'))
         pane.layout_changed()
 
     def network(self):

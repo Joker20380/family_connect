@@ -5,6 +5,21 @@ import sys
 from scripts.package_linux import assemble_bundle, audit, LEGACY_TAR, ROOT
 
 
+def test_every_module_of_the_window_is_in_the_package(tmp_path):
+    """A module that is left out takes the chats away without an error: the window simply opens without them."""
+    bundle, desktop = tmp_path / 'bundle', ROOT / 'clients/desktop'
+    assemble_bundle(bundle)
+    packed = {path.stem for path in (bundle / 'clients/desktop').glob('*.py')}
+    ours = {path.stem for path in desktop.glob('*.py')}
+    for name in packed:
+        for node in ast.walk(ast.parse((desktop / (name + '.py')).read_text())):
+            wanted = [item.name for item in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) else []
+            assert set(wanted) & ours <= packed, (name, wanted)
+    assert 'messenger_look' in packed and not {name for name in packed if name.endswith('_check')}
+    for name, source in (('Roboto.txt', 'fonts/roboto-LICENSE.txt'), ('maps-NOTICE.txt', 'maps/NOTICE.txt')):
+        assert (bundle / 'licenses' / name).read_bytes() == (ROOT / 'clients/assets' / source).read_bytes()
+
+
 def test_new_chat_runtime_closure_and_legacy_shape(tmp_path):
     bundle = tmp_path / 'bundle'
     assemble_bundle(bundle)
@@ -21,6 +36,7 @@ def test_new_chat_runtime_closure_and_legacy_shape(tmp_path):
     assert (bundle / 'clients/desktop/chat_daemon.py').is_file()
     assert (bundle / 'clients/desktop/messenger_window.py').is_file()
     assert (bundle / 'clients/desktop/messenger_widgets.py').is_file()
+    assert (bundle / 'clients/desktop/messenger_look.py').is_file()
     # The Meshtastic device: its connection in the service and its screen in the window.
     assert (bundle / 'provisioning/chat_radio.py').is_file()
     assert (bundle / 'clients/desktop/messenger_radio.py').is_file()

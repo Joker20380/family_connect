@@ -1,6 +1,5 @@
 """GTK-only presentation helpers; message text is never normalized."""
 from datetime import datetime
-import hashlib
 
 from gi.repository import Gdk, GObject, Gtk, Pango
 
@@ -15,16 +14,13 @@ def accessible(widget, label):
     return widget
 
 
-def icon_button(icon, label, action):
-    button = accessible(Gtk.Button(icon_name=icon), label)
-    button.connect('clicked', lambda *_: action())
-    return button
-
-
-def initials(card):
-    name = card.get('name', '').strip()
-    words = name.split()
-    return ''.join(word[0] for word in words[:2]).upper() if words else card['address'][:2].upper()
+def title_of(card, words):
+    """The name of a contact: the one given here, or its number while there is none."""
+    if card.get('official_support'):
+        return words('✓ Поддержка Tact VPN', '✓ Tact VPN support')
+    if card.get('support_unavailable'):
+        return words('Поддержка · подтверждение недоступно', 'Support · verification unavailable')
+    return card.get('name', '').strip() or words('Собеседник ', 'Contact ') + card['address'][:8]
 
 
 def preview(message, ru=True):
@@ -41,7 +37,8 @@ def preview(message, ru=True):
 def file_size(size, ru=True):
     if size < 1024:
         return f'{size} ' + ('Б' if ru else 'B')
-    return f'{size / 1024:.0f} ' + ('КБ' if ru else 'KB')
+    number = f'{size / 1024:.1f}'
+    return (number.replace('.', ',') + ' КБ') if ru else number + ' KB'
 
 
 def reconcile(old, new, remove, insert):
@@ -70,23 +67,38 @@ def reconcile(old, new, remove, insert):
     return old[:start] + built + old[len(old) - end:]
 
 
-def stamp(timestamp, pattern='%H:%M'):
+def moment(timestamp):
     try:
-        return datetime.fromtimestamp(timestamp).strftime(pattern)
+        return datetime.fromtimestamp(timestamp)
     except (TypeError, ValueError, OverflowError, OSError):
+        return None
+
+
+def stamp(timestamp, ru=True):
+    """The time of a message. The half of the day is written here, because a Russian system has no words for it."""
+    when = moment(timestamp)
+    if when is None:
         return '—'
+    return f'{when:%H:%M}' if ru else f'{when.hour % 12 or 12}:{when:%M} ' + ('PM' if when.hour >= 12 else 'AM')
+
+
+def date_and_time(timestamp, ru=True):
+    when = moment(timestamp)
+    if when is None:
+        return '—'
+    return (f'{when:%d.%m.%Y}' if ru else f'{when.month}/{when.day}/{when:%y}') + ', ' + stamp(timestamp, ru)
+
+
+def length(milliseconds):
+    seconds = int(milliseconds) // 1000
+    return f'{seconds // 60}:{seconds % 60:02}'
 
 
 class Composer(Gtk.TextView):
     __gsignals__ = {'activate': (GObject.SignalFlags.RUN_LAST, None, ())}
 
     def __init__(self, text='', *, changed=lambda text: None, rejected=lambda: None):
-        super().__init__(wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False)
-        self.add_css_class('messenger-input')
-        self.set_top_margin(10)
-        self.set_bottom_margin(10)
-        self.set_left_margin(10)
-        self.set_right_margin(10)
+        super().__init__(wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False, hexpand=True, css_classes=['chat-writing'])
         self.rejected = rejected
         buffer = self.get_buffer()
         buffer.connect('insert-text', self.inserting)
@@ -145,104 +157,154 @@ class Composer(Gtk.TextView):
 
 
 class DialogRow(Gtk.ListBoxRow):
-    def __init__(self, card, message, unread, ru):
-        super().__init__()
+    """A conversation in the list: the number of the contact, its name, the last message and when it was."""
+
+    def __init__(self, pane, card):
+        super().__init__(css_classes=['chat-row'])
+        look, message, unread = pane.look, card.get('last'), card.get('unread', 0)
         self.card = card
-        name = card.get('name') or card['address'][:12]
+        name = title_of(card, pane.words)
         self.search_name = name.casefold()
-        row = Gtk.Box(spacing=10)
-        row.add_css_class('messenger-dialog')
-        avatar = Gtk.Label(label=initials(card))
-        avatar.add_css_class('messenger-avatar')
-        avatar.add_css_class('avatar-' + str(hashlib.sha256(card['address'].encode()).digest()[0] % 4))
-        row.append(avatar)
-        labels = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
-        title = Gtk.Label(label=name, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=18)
-        title.add_css_class('heading')
-        self.preview = Gtk.Label(label=preview(message, ru), xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=22)
-        self.preview.add_css_class('dim-label')
+        self.code = look.label(card['address'][:2].upper(), 'chat-code', False, valign=Gtk.Align.CENTER,
+                               accessible_role=Gtk.AccessibleRole.PRESENTATION)
+        title = Gtk.Box()
+        title.append(look.label(name, 'chat-name', False, ellipsize=Pango.EllipsizeMode.END))
+        dot = look.label(' · ', 'chat-name', False, visible=bool(unread))
+        self.badge = look.label(str(unread), 'chat-name', False, visible=bool(unread))
+        title.append(dot)
+        title.append(self.badge)
+        text = Gtk.Box()
+        if message and message.get('kind') == 'file':
+            text.append(look.sign('clip', css='little'))
+        self.preview = look.label(preview(message, pane.ru), 'chat-preview', False, ellipsize=Pango.EllipsizeMode.END)
+        text.append(self.preview)
+        labels = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
         labels.append(title)
-        labels.append(self.preview)
+        labels.append(text)
+        self.stamp = look.label('', 'chat-stamp', False, visible=message is not None)
+        if message is not None:
+            self.stamp.set_text(stamp(message['timestamp'], pane.ru) +
+                                (' · ' + pane.delivery_label(message['status']) if message.get('outgoing') else ''))
+        labels.append(self.stamp)
+        row = Gtk.Box()
+        row.append(self.code)
         row.append(labels)
-        trailing = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        timestamp = Gtk.Label(label=stamp(message['timestamp']) if message else '')
-        timestamp.add_css_class('caption')
-        trailing.append(timestamp)
-        self.badge = Gtk.Label(label=str(unread), halign=Gtk.Align.END, visible=bool(unread))
-        self.badge.add_css_class('messenger-unread')
-        trailing.append(self.badge)
-        row.append(trailing)
         self.set_child(row)
-        accessible(self, name + (f' · {unread} ' + ('непрочитанных' if ru else 'unread') if unread else ''))
+        self.update_property([Gtk.AccessibleProperty.LABEL], [
+            name + (f' · {unread} ' + pane.words('непрочитанных', 'unread') if unread else '') + ' · ' + self.preview.get_text()])
 
 
 class Bubble(Gtk.Box):
-    def __init__(self, pane, message, grouped=False):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        self.message = message
-        self.set_halign(Gtk.Align.END if message['outgoing'] else Gtk.Align.START)
-        self.set_margin_top(2 if grouped else 10)
-        self.add_css_class('messenger-bubble')
-        self.add_css_class('outgoing' if message['outgoing'] else 'incoming')
-        if grouped:
-            self.add_css_class('grouped')
-        kind = message.get('kind', 'text')
+    """A message. A press, Enter or the Menu key opens what can be done with it; selecting its text does not."""
+
+    def __init__(self, pane, message):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL,
+                         css_classes=['chat-bubble', 'outgoing' if message['outgoing'] else 'incoming'],
+                         halign=Gtk.Align.END if message['outgoing'] else Gtk.Align.START)
+        self.pane, self.message = pane, message
+        look, words, kind = pane.look, pane.words, message.get('kind', 'text')
+        self.words = SmileyLabel(message['text'], pane.animation_clock) if message.get('text') else None
         if kind == 'audio':
-            duration = message.get('duration_ms', 0) // 1000
-            label = pane.words('Голосовое сообщение', 'Voice message') + f' · {duration // 60}:{duration % 60:02}'
-            self.play = icon_button('media-playback-start-symbolic', label, lambda: pane.play_voice(message['id']))
-            audio = Gtk.Box(spacing=8)
-            audio.append(self.play)
-            audio.append(Gtk.Label(label=label, wrap=True, max_width_chars=24))
-            self.append(audio)
+            self.build_sound(message)
         elif kind == 'file':
             # The name is what the sender wrote: it is shown, never opened or run from here.
-            name, size = message.get('name', ''), file_size(message.get('size', 0), pane.ru)
-            attachment = Gtk.Box(spacing=8)
-            attachment.append(Gtk.Image(icon_name='mail-attachment-symbolic'))
-            titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            titles.append(Gtk.Label(label=name, xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=28))
-            titles.append(Gtk.Label(label=size, xalign=0, css_classes=['caption', 'dim-label']))
-            attachment.append(titles)
-            self.save = icon_button('document-save-symbolic',
-                                    pane.words('Сохранить файл', 'Save file') + ' · ' + name + ' · ' + size,
-                                    lambda: pane.save_file(message))
-            attachment.append(self.save)
-            self.append(attachment)
-            if message['text']:
-                self.append(SmileyLabel(message['text'], pane.animation_clock))
-        else:
-            text = SmileyLabel(message['text'], pane.animation_clock)
-            self.append(text)
+            name = message.get('name', '') + ' · ' + file_size(message.get('size', 0), pane.ru)
+            line = Gtk.Box(css_classes=['chat-line'])
+            line.append(look.sign('clip'))
+            line.append(look.label(name, '', max_width_chars=1, hexpand=True))
+            self.save = Gtk.Button(css_classes=['chat-file'], child=line)
+            look.say(self.save, words('Сохранить файл', 'Save the file') + ' · ' + name)
+            self.save.connect('clicked', lambda *_: pane.save_file(message))
+            self.append(self.save)
+        if self.words is not None:
+            self.append(self.words)
         if message.get('hold') == 'contact_update':
-            self.append(Gtk.Label(label=pane.words('Отправится, когда собеседник обновит приложение.',
-                                                   'Will be sent once your contact updates the app.'),
-                                  xalign=0, wrap=True, max_width_chars=32, css_classes=['caption', 'dim-label']))
-        footer = Gtk.Box(spacing=8, halign=Gtk.Align.END)
-        timestamp = stamp(message['timestamp'])
+            self.append(look.label(words('Отправится, когда собеседник обновит приложение.',
+                                         'Will be sent once your contact updates the app.'), 'chat-meta', max_width_chars=1))
+        when = date_and_time(message['timestamp'], pane.ru)
         if message.get('revision', 0) > 0:
-            timestamp += ' · ' + pane.words('изменено', 'edited')
+            when += ' · ' + words('Изменено', 'Edited')
         if message.get('via') == 'radio':
-            timestamp += ' · ' + pane.words('по радио', 'by radio')
-        footer.append(Gtk.Label(label=timestamp, css_classes=['caption', 'dim-label']))
+            when += ' · ' + words('по радио', 'by radio')
         if message['outgoing']:
-            label = pane.delivery_label(message['status'])
-            symbols = {'queued': '◷', 'sending': '↑', 'relayed': '↥', 'recipient_stored': '✓', 'delivered': '✓', 'failed': '!', 'expired': '!'}
-            footer.append(accessible(Gtk.Label(label=symbols.get(message['status'], '·')), label))
-        self.menu = accessible(Gtk.MenuButton(icon_name='view-more-symbolic'), pane.words('Действия с сообщением', 'Message actions'))
-        self.menu.add_css_class('flat')
-        popover = Gtk.Popover()
-        choices = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            when += ' · ' + pane.delivery_label(message['status'])
+        self.meta = look.label(when, 'chat-meta', xalign=1, justify=Gtk.Justification.RIGHT)
+        self.append(self.meta)
         self.actions = {}
+        if kind == 'file':
+            self.actions['save'] = (words('Сохранить файл', 'Save the file'), lambda: pane.save_file(message))
+        if message.get('text'):
+            self.actions['copy'] = (words('Копировать текст', 'Copy the text'), lambda: pane.copy_text(message))
         if message['outgoing'] and kind == 'text':
-            self.actions['edit'] = (pane.words('Изменить', 'Edit'), pane.edit)
-        self.actions['delete'] = (pane.words('Удалить у себя', 'Delete for me'), pane.delete_message)
-        for name, (label, action) in self.actions.items():
-            button = Gtk.Button(label=label)
-            button.connect('clicked', lambda *_, action=action: (popover.popdown(), action(message)))
-            choices.append(button)
-            self.actions[name] = button
-        popover.set_child(choices)
-        self.menu.set_popover(popover)
-        footer.append(self.menu)
-        self.append(footer)
+            self.actions['edit'] = (words('Редактировать сообщение', 'Edit message'), lambda: pane.edit(message))
+        self.actions['delete'] = (words('Удалить на этом устройстве', 'Delete on this device'), lambda: pane.delete_message(message))
+        self.selected = False
+        click = Gtk.GestureClick(button=0)
+        click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        click.connect('pressed', self.pressed)
+        click.connect('released', self.released)
+        self.add_controller(click)
+        keys = Gtk.EventControllerKey()
+        keys.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        keys.connect('key-pressed', self.key_pressed)
+        self.add_controller(keys)
+
+    def build_sound(self, message):
+        """A voice message: the key, the line with the place in the recording, the time under it."""
+        look, pane, ident = self.pane.look, self.pane, message['id']
+        self.duration = message.get('duration_ms', 0)
+        self.play = look.bit(look.sign('play'), pane.t('chat_voice_play'), lambda: pane.play_voice(ident), 'chat-play')
+        self.track = look.track(pane.t('chat_voice_progress'), pane.voice.seek)
+        self.clock = look.label(length(self.duration), 'chat-clock', False)
+        grow = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        grow.append(self.track)
+        grow.append(self.clock)
+        sound = Gtk.Box(css_classes=['chat-sound'])
+        sound.append(self.play)
+        sound.append(grow)
+        self.append(sound)
+
+    def sound(self, position=None, duration=0, playing=False):
+        """Where the recording is. Without a position it is not loaded: only its length is shown."""
+        look, loaded = self.pane.look, position is not None
+        self.play.sign.turn('on' if playing else '')
+        look.say(self.play, self.pane.t('chat_voice_pause' if playing else 'chat_voice_play'))
+        self.track.move(position, duration)
+        (self.track.add_css_class if loaded else self.track.remove_css_class)('on')
+        text = length(position) + ' / ' + length(max(duration, self.duration)) if loaded else length(self.duration)
+        if self.clock.get_text() != text:
+            self.clock.set_text(text)
+
+    def marked(self):
+        """Whether a part of the text is selected."""
+        return self.words is not None and self.words.get_selection_bounds()[0]
+
+    def pressed(self, gesture, count, x, y):
+        if self.words is not None:
+            self.words.start()      # A press lets the smileys of the message move again.
+        self.selected = self.marked()
+        part = self.pick(x, y, Gtk.PickFlags.DEFAULT)
+        while part is not None and part is not self:
+            if isinstance(part, (Gtk.Button, Gtk.Scale)) and gesture.get_current_button() != Gdk.BUTTON_SECONDARY:
+                gesture.set_state(Gtk.EventSequenceState.DENIED)
+                return
+            part = part.get_parent()
+        if gesture.get_current_button() == Gdk.BUTTON_SECONDARY and not self.selected:
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            self.open_menu()
+
+    def released(self, gesture, count, x, y):
+        # The first press after a selection only takes the selection away.
+        if gesture.get_current_button() == Gdk.BUTTON_PRIMARY and not self.selected and not self.marked():
+            self.open_menu()
+
+    def key_pressed(self, controller, value, code, modifiers):
+        menu = value == Gdk.KEY_Menu or value == Gdk.KEY_F10 and modifiers & Gdk.ModifierType.SHIFT_MASK
+        enter = value in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_space) and self.words is not None and self.words.is_focus()
+        if menu or enter:
+            self.open_menu()
+        return bool(menu or enter)
+
+    def open_menu(self):
+        self.pane.menu(self.pane.words('Действия с сообщением', 'Message actions'),
+                       [(key, text, action) for key, (text, action) in self.actions.items()])

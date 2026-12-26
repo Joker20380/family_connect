@@ -59,12 +59,14 @@ class Announcements:
             pane.button(pane.t('notice_new'), self.new)
             pane.label(pane.t('notice_published_list')).add_css_class('fc-chat-notice-section')
             if not page['events']:
-                pane.label(pane.t('service_events_empty'))
+                pane.label(pane.t('service_events_empty')).add_css_class('chat-quiet')
             for event in page['events']:
+                pane.section()
                 pane.button(event['title'], lambda event=event: self.edit(event))
                 pane.label(event['author'] + ' · ' + pane.event_date(event['created'])).add_css_class('fc-chat-key-caption')
                 if event['expires'] <= time.time():
                     pane.label(pane.t('notice_expired')).add_css_class('fc-chat-key-caption')
+            pane.place = pane.content
             if offset:
                 pane.button(pane.t('notice_recent'), self.listing)
             if page['next_offset'] is not None:
@@ -95,37 +97,23 @@ class Announcements:
         self.body = limited_text(self.body, 4000)
         if self.original is not None:
             pane.label(pane.t('notice_revision').replace('%1$d', str(self.original['revision']))).add_css_class('fc-chat-key-caption')
-        self.title_input = pane.entry(self.title, maximum=160)
-        self.title_input.set_placeholder_text(pane.t('notice_title'))
-        self.title_input.set_tooltip_text(pane.t('notice_title'))
-        self.title_input.update_property([Gtk.AccessibleProperty.LABEL], [pane.t('notice_title')])
+        self.title_input = pane.entry(self.title, maximum=160, hint=pane.t('notice_title'))
         self.title_input.connect('changed', self.title_changed)
-        self.body_input = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR)
-        self.body_input.set_accepts_tab(False)
-        self.body_input.set_tooltip_text(pane.t('notice_body'))
-        self.body_input.update_property([Gtk.AccessibleProperty.LABEL], [pane.t('notice_body')])
-        self.body_input.add_css_class('fc-chat-editor')
+        self.body_input = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False, css_classes=['chat-writing'])
+        pane.look.say(self.body_input, pane.t('notice_body'))
         self.buffer = self.body_input.get_buffer()
         self.buffer.set_text(self.body)
         self.buffer.connect('changed', self.body_changed)
         self.buffer.connect('insert-text', self.body_inserting)
-        scroll = Gtk.ScrolledWindow()
-        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scroll.set_propagate_natural_height(True)
-        scroll.set_child(self.body_input)
-        overlay = Gtk.Overlay()
-        overlay.set_child(scroll)
-        self.placeholder = Gtk.Label(label=pane.t('notice_body'), halign=Gtk.Align.START, valign=Gtk.Align.START)
-        self.placeholder.set_margin_start(10)
-        self.placeholder.set_margin_top(10)
-        self.placeholder.set_can_target(False)
-        self.placeholder.add_css_class('fc-chat-placeholder')
-        self.placeholder.set_visible(not self.body)
+        # From three lines to six; a longer text scrolls inside, the place of the keys stays.
+        px = pane.look.parts.px
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vscrollbar_policy=Gtk.PolicyType.EXTERNAL,
+                                    max_content_height=px(114), propagate_natural_height=True,
+                                    hexpand=True, child=self.body_input)
+        overlay = Gtk.Overlay(child=scroll)
+        self.placeholder = pane.look.label(pane.t('notice_body'), 'chat-hint', valign=Gtk.Align.START, can_target=False, visible=not self.body)
         overlay.add_overlay(self.placeholder)
-        pane.content.append(overlay)
-        line_height = self.body_input.create_pango_layout('M').get_pixel_size()[1]
-        scroll.set_min_content_height(line_height * 3 + 16)
-        scroll.set_max_content_height(line_height * 6 + 16)
+        pane.under(overlay, 'many')
         pane.label(pane.t('notice_audience' if self.original is None else 'notice_edit_hint')).add_css_class('fc-chat-notice-hint')
         pane.button(pane.t('notice_preview'), self.preview)
         self.title_input.grab_focus()
@@ -183,8 +171,10 @@ class Announcements:
         pane.clear('notice-preview', pane.t('notice_preview'))
         pane.toolbar(back=self.compose)
         pane.notice.set_text(pane.delivery_text())
+        pane.section()
         pane.label(self.title).add_css_class('fc-chat-notice-title')
         pane.label(self.body)
+        pane.place = pane.content
         hint = pane.label(pane.t('notice_audience' if self.original is None else 'notice_edit_hint'))
         hint.add_css_class('fc-chat-notice-hint')
         hint.add_css_class('fc-chat-amber')
@@ -209,11 +199,3 @@ class Announcements:
             self.compose()
         elif self.pane.screen == 'notice-preview':
             self.preview()
-
-    def back(self):
-        if self.pane.screen == 'notice-admin':
-            self.pane.service_events()
-        elif self.pane.screen == 'notice-preview':
-            self.compose()
-        else:
-            self.listing()

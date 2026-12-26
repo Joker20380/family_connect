@@ -6,16 +6,21 @@ import time
 from gi.repository import Gtk, GLib, Graphene
 
 from messenger.v2.model import LEGACY_RADIO
+from messenger_widgets import length
 from provisioning.chat_audio import COMMON, OPUS, RADIO, Recorder, Player, _wipe
 
-# The voice modes in the order of the chooser, and the bits a second of every Codec2 one.
+# The voice modes, and the bits a second of every Codec2 one.
 MODES = (OPUS, *RADIO)
 RATES = {3: 700, 4: 1200, 7: 1600, 8: 2400, 9: 3200}
+SHORTEST = .4       # Seconds: a shorter hold is a slip of the hand, not a message.
 
 
 class VoiceControls(Gtk.Box):
+    """The microphone at the end of the writing row. While something is recorded it takes the whole row:
+    the cross, the key to listen, what is happening, and the microphone itself, which then stops or sends."""
+
     def __init__(self, pane, *, source_factory=None, sink_factory=None):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        super().__init__(valign=Gtk.Align.END)
         self.pane = pane
         self.source_factory, self.sink_factory = source_factory, sink_factory
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='fc-chat-voice')
@@ -24,19 +29,30 @@ class VoiceControls(Gtk.Box):
         self.busy = self.closed = False
         self.state = 'idle'
         self.recorder = self.player = self.draft = None
+        self.playing = None         # The message whose recording is loaded; None for the draft.
+        self.sounding = None        # Its bubble.
         self.mode = 16
-        self.settings = {'mode': 16, 'confirmed': []}
+        self.settings, self.known = {'mode': 16, 'confirmed': []}, False
         self.started = 0
+        self.recorded = 0           # Milliseconds.
         self.press_timer = 0
         self.pointer = False
         self.press_origin = None
         self.mouse_activation = False
-        self.labels_language = None
-        self.status = Gtk.Label(xalign=0, wrap=True)
-        self.append(self.status)
-        self.record = pane.button_class()
-        self.record.connect('clicked', lambda *_: self.keyboard())
-        self.append(self.record)
+        self.confirm = None
+        look = pane.look
+        self.cancel_button = look.bit('×', '', self.cancel, 'chat-bit tall')
+        self.preview = look.bit(look.sign('hear'), '', self.play_draft, 'chat-bit tall')
+        self.status = look.label(css='chat-recording')
+        self.progress = look.track('', self.seek, 'draft')
+        middle = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
+        middle.append(self.status)
+        middle.append(self.progress)
+        self.record = look.bit(look.sign('mic'), '', self.keyboard, 'chat-mic')
+        self.send = look.bit(look.sign('mic', 'ready'), '', self.send_draft, 'chat-mic')
+        self.middle = middle
+        for part in (self.cancel_button, self.preview, middle, self.record, self.send):
+            self.append(part)
         gesture = Gtk.GestureDrag()
         gesture.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         gesture.connect('drag-update', self.move)
@@ -49,53 +65,29 @@ class VoiceControls(Gtk.Box):
         click.connect('released', self.release)
         self.add_controller(click)
         click.group(gesture)
-        self.preview = pane.button_class()
-        self.preview.connect('clicked', lambda *_: self.play_draft())
-        self.append(self.preview)
-        self.send = pane.button_class()
-        self.send.connect('clicked', lambda *_: self.send_draft())
-        self.append(self.send)
-        self.cancel_button = pane.button_class()
-        self.cancel_button.connect('clicked', lambda *_: self.cancel())
-        self.append(self.cancel_button)
-        self.profile = Gtk.MenuButton()
-        self.profile.add_css_class('fc-voice-profile')
-        popover = Gtk.Popover()
-        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.profile_notice = Gtk.Label(wrap=True, max_width_chars=40)
-        panel.append(self.profile_notice)
-        self.picker = Gtk.DropDown()
-        panel.append(self.picker)
-        self.picker.connect('notify::selected', self.select_mode)
-        popover.set_child(panel)
-        self.profile.set_popover(popover)
-        self.append(self.profile)
-        self.confirm = pane.button_class()
-        self.confirm.connect('clicked', lambda *_: self.confirm_peer())
-        self.append(self.confirm)
-        self.pause = pane.button_class()
-        self.pause.connect('clicked', lambda *_: self.submit(self.toggle_pause, lambda _: None))
-        self.append(self.pause)
-        self.progress = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 1, 1)
-        self.progress.set_draw_value(False)
-        self.progress.connect('change-value', self.seek)
-        self.append(self.progress)
-        for button in (self.record, self.preview, self.send, self.cancel_button, self.confirm, self.pause):
-            button.add_css_class('fc-action')
-            button.add_css_class('fc-secondary')
         self.timer = GLib.timeout_add(200, self.tick)
         self.render()
+
+    @property
+    def idle(self):
+        """Nothing is recorded: the row belongs to the written message."""
+        return self.state in ('idle', 'confirm')
 
     def bind(self, address):
         if self.address == address:
             return
         self.leave()
         self.address = address
+        self.recall()
+
+    def recall(self):
+        """Reads the chosen quality and the contacts that were confirmed for Codec2."""
         self.submit(lambda: self.pane.owner.invoke('voice_settings'), self.loaded)
 
     def loaded(self, settings):
-        self.settings = settings
+        self.settings, self.known = settings, True
         self.render()
+        self.pane.layout_changed()
 
     def submit(self, action, callback):
         if self.busy or self.closed:
@@ -128,60 +120,75 @@ class VoiceControls(Gtk.Box):
         return False
 
     def render(self):
-        text = self.pane.t
-        self.record.set_label(text('voice_stop_preview') if self.state in ('holding', 'locked') else text('chat_voice_hold'))
-        self.record.set_sensitive(self.state in ('idle', 'starting', 'holding', 'locked') and
-                                  (not self.busy or self.state == 'starting'))
-        self.record.set_tooltip_text(self.pane.words('Удерживайте; ↑ закрепить, ← отменить. Enter: начать/остановить.',
-                                                   'Hold; ↑ lock, ← cancel. Enter: start/stop.'))
-        self.preview.set_label(text('voice_preview'))
-        self.preview.set_visible(self.state == 'ready')
+        text, look, state = self.pane.t, self.pane.look, self.state
+        ready, recording = state in ('ready', 'sending'), state in ('holding', 'locked')
+        window = self.get_root()
+        focused = window.get_focus() if window is not None else None
+        self.set_hexpand(not self.idle)
+        self.middle.set_visible(not self.idle)
+        self.cancel_button.set_visible(state in ('locked', 'processing', 'ready'))
+        self.preview.set_visible(state == 'ready')
         self.preview.set_sensitive(not self.busy)
-        self.send.set_label(text('chat_send'))
-        self.send.set_visible(self.state == 'ready')
+        self.record.set_visible(not ready)
+        self.record.sign.turn(state if recording or state == 'starting' else 'locked' if state == 'processing' else '')
+        self.record.set_sensitive(state in ('idle', 'starting', 'holding', 'locked') and (not self.busy or state == 'starting'))
+        self.send.set_visible(ready)
         self.send.set_sensitive(not self.busy)
-        self.cancel_button.set_label(text('chat_voice_cancel'))
-        self.cancel_button.set_visible(self.state != 'idle' or self.player is not None)
-        self.profile.set_label(text('radio_title'))
-        self.profile.set_sensitive(not self.busy and self.state == 'idle')
-        self.profile_notice.set_text(text('radio_notice'))
-        self.updating = True
-        if self.labels_language != self.pane.ru:
-            self.picker.set_model(Gtk.StringList.new([text('radio_normal')] +
-                                                    ['Codec2 · %d bit/s' % RATES[mode] for mode in RADIO]))
-            self.labels_language = self.pane.ru
-        self.picker.set_selected(MODES.index(self.settings['mode']))
-        self.updating = False
-        self.confirm.set_label(text('radio_confirm'))
-        self.confirm.set_visible(self.state == 'confirm')
-        self.confirm.set_sensitive(not self.busy)
-        player = self.player
-        self.pause.set_label(text('chat_voice_play') if player and player.paused else text('chat_voice_pause'))
-        self.pause.set_visible(player is not None)
-        self.pause.set_sensitive(not self.busy)
-        self.progress.set_visible(player is not None)
-        self.progress.set_tooltip_text(text('chat_voice_progress'))
-        if self.state == 'idle':
-            chosen = self.settings['mode']
-            mode = self.plan()[0] if self.address is not None else chosen
-            self.status.set_text(self.replaced_note() if mode != chosen else text('chat_voice_hint') if mode == OPUS
-                                 else self.radio_hint(mode))
-        elif self.state == 'confirm':
-            self.status.set_text(text('radio_confirm_body'))
-        elif self.state == 'ready':
-            self.status.set_text(text('chat_voice_preview'))
-        elif self.busy:
-            self.status.set_text(self.pane.words('Обработка записи…', 'Processing recording…'))
-        for button in (self.record, self.preview, self.send, self.cancel_button, self.confirm, self.pause):
-            child = button.get_child()
-            if isinstance(child, Gtk.Label):
-                child.set_wrap(True)
+        look.say(self.cancel_button, text('chat_voice_cancel'))
+        look.say(self.send, text('chat_send'))
+        look.say(self.progress, text('chat_voice_progress'))
+        chosen = self.settings['mode']
+        mode = self.plan()[0] if self.address is not None else chosen
+        hint = self.replaced_note() if mode != chosen else text('chat_voice_hint') if mode == OPUS else self.radio_hint(mode)
+        look.say(self.record, text('voice_stop_preview') if recording else text('chat_voice_hold') + '\n' + self.pane.words(
+            '↑ закрепить, ← отменить. Enter: начать и остановить.', '↑ lock, ← cancel. Enter: start and stop.') + '\n' + hint)
+        self.status.set_text(hint if self.idle else self.telling())
+        self.follow()
+        self.pane.writing_changed()
+        if focused is not None and focused.is_ancestor(self) and not (focused.get_visible() and focused.get_sensitive()):
+            (self.send if ready else self.record).grab_focus()      # The key that was pressed has gone.
 
-    def select_mode(self, *_):
-        if self.updating or self.busy or self.state != 'idle' or not self.address:
-            return
-        mode = MODES[self.picker.get_selected()]
-        self.submit(lambda: self.pane.owner.invoke('voice_mode', mode=mode), self.loaded)
+    def telling(self):
+        """What is happening to the recording."""
+        clock = '%s' + ' ' * 3
+        if self.state in ('starting', 'holding'):
+            text = '● ' + clock + self.pane.words('↑ Закрепить\n← Отмена', '↑ Lock\n← Cancel')
+        elif self.state == 'locked':
+            text = '● ' + clock + self.pane.words('Запись закреплена\nНажмите ➤ для отправки', 'Locked\nPress send when finished')
+        elif self.state == 'processing':
+            text = clock + self.pane.words('Обработка записи…', 'Processing recording…')
+        elif self.state == 'sending':
+            return self.pane.t('chat_voice_sending').replace('%1$s', length(self.recorded))
+        else:
+            text = clock + self.pane.words('Можно отправить', 'Ready to send')
+            if self.mode != OPUS:
+                text += '\n' + self.pane.words('Codec2, %d бит/с', 'Codec2, %d bit/s') % RATES[self.mode]
+        return text.replace('%s', length(self.recorded))
+
+    def follow(self):
+        """The recording that is loaded shows where it is; every other voice message shows only its length."""
+        position = playing = None
+        duration = 0
+        if self.player is not None and not self.busy:
+            position, playing = self.player.position()
+            duration, playing = self.player.duration_ms, playing and not self.player.paused
+        bubble = self.pane.sound(self.playing) if self.player is not None and self.playing else None
+        if self.sounding is not None and self.sounding is not bubble:
+            self.sounding.sound()
+        self.sounding = bubble
+        if bubble is not None and position is not None:
+            bubble.sound(position, duration, playing)
+        draft = self.state == 'ready' and position is not None
+        self.progress.set_visible(self.state == 'ready' and self.player is not None)
+        if draft:
+            self.progress.move(position, duration)
+        self.preview.sign.turn('on' if draft and playing else '')
+        self.pane.look.say(self.preview, self.pane.t('chat_voice_pause' if draft and playing else 'voice_preview'))
+
+    def choose(self, mode):
+        """Another quality for every recording; the chats remember it."""
+        if not self.busy and self.state == 'idle' and mode != self.settings['mode']:
+            self.submit(lambda: self.pane.owner.invoke('voice_mode', mode=mode), self.loaded)
 
     def plan(self):
         """How a recording for the open contact is made: (mode, whether the user confirms Codec2 first).
@@ -207,23 +214,30 @@ class VoiceControls(Gtk.Box):
             'Приложение собеседника пока не воспроизводит выбранный режим. Запись будет сделана в Codec2 1600 бит/с, до 60 секунд.',
             'This contact’s application does not play the chosen mode yet. The recording will be made in Codec2 1600 bit/s, up to 60 seconds.')
 
-    def confirm_peer(self):
-        address = self.address
-        def confirmed(settings):
-            self.settings = settings
-            self.state = 'idle'
-        self.submit(lambda: self.pane.owner.invoke('voice_confirm', address=address), confirmed)
+    def ask_peer(self):
+        """An application that has not said what it plays: the person confirms Codec2 once for this contact."""
+        address, text = self.address, self.pane.t
+        def confirm():
+            self.submit(lambda: self.pane.owner.invoke('voice_confirm', address=address), self.loaded)
+        def closed():
+            if self.state == 'confirm':
+                self.state = 'idle'
+                self.render()
+        self.state = 'confirm'
+        panel = self.pane.ask(text('radio_confirm_body'), self.pane.words('ОК', 'OK'), confirm, text('radio_confirm'))
+        panel.closed = closed
+        self.confirm = panel.accept_button
+        self.render()
 
     def start(self, locked=False):
         if self.busy or self.closed or not self.address or not self.pane.active or self.state != 'idle':
             return
         self.mode, ask = self.plan()
         if ask:
-            self.state = 'confirm'
-            self.render()
+            self.ask_peer()
             return
         mode = self.mode
-        self.state = 'starting'
+        self.state, self.recorded = 'starting', 0
         def begin():
             self.cleanup()
             self.recorder = Recorder(mode, source_factory=self.source_factory)
@@ -231,8 +245,16 @@ class VoiceControls(Gtk.Box):
             self.started = time.monotonic()
             self.state = 'locked' if locked else 'holding'
             if not locked and not self.pointer:
-                self.finish()
+                self.let_go()
         self.submit(begin, ready)
+
+    def let_go(self):
+        """The microphone is held no more: the recording is ready, unless it was only touched."""
+        if time.monotonic() - self.started < SHORTEST:
+            self.cancel()
+            self.pane.notice.set_text(self.pane.t('chat_voice_hold'))
+        else:
+            self.finish()
 
     def keyboard(self):
         if self.pointer or self.mouse_activation:
@@ -244,7 +266,7 @@ class VoiceControls(Gtk.Box):
 
     def press(self, gesture, start_x, start_y):
         success, bounds = self.record.compute_bounds(self)
-        if not success or not (bounds.get_x() <= start_x <= bounds.get_x() + bounds.get_width() and
+        if not self.record.get_visible() or not success or not (bounds.get_x() <= start_x <= bounds.get_x() + bounds.get_width() and
                                bounds.get_y() <= start_y <= bounds.get_y() + bounds.get_height()):
             gesture.set_state(Gtk.EventSequenceState.DENIED)
             return
@@ -288,8 +310,9 @@ class VoiceControls(Gtk.Box):
         if self.press_timer:
             GLib.source_remove(self.press_timer)
             self.press_timer = 0
+            self.pane.notice.set_text(self.pane.t('chat_voice_hold'))
         if self.state == 'holding':
-            self.finish()
+            self.let_go()
 
     def clear_mouse_activation(self):
         self.mouse_activation = False
@@ -306,6 +329,7 @@ class VoiceControls(Gtk.Box):
         if self.busy or self.state not in ('holding', 'locked'):
             return
         self.state = 'processing'
+        self.recorded = self.elapsed()
         def finish():
             try:
                 self.draft = self.recorder.finish()
@@ -314,12 +338,19 @@ class VoiceControls(Gtk.Box):
         self.submit(finish, lambda _: setattr(self, 'state', 'ready'))
 
     def play_draft(self):
-        if self.state == 'ready':
-            self.submit(lambda: self.load_player(self.draft, self.mode), lambda _: None)
+        """Plays the recording that waits, or lets it pause and go on."""
+        if self.state != 'ready':
+            return
+        if self.player is not None:
+            self.submit(self.toggle_pause, lambda _: None)
+            return
+        self.playing = None
+        self.submit(lambda: self.load_player(self.draft, self.mode), lambda _: None)
 
     def play_message(self, message_id):
-        if self.state != 'idle':
+        if self.state != 'idle' or self.busy:
             return
+        self.playing = message_id
         def load():
             result = self.pane.owner.invoke('audio', message_id=message_id)
             self.load_player(base64.b64decode(result['audio'], validate=True), result['mode'])
@@ -362,32 +393,36 @@ class VoiceControls(Gtk.Box):
             self.pane.refresh()
         self.submit(send, sent)
 
+    def elapsed(self):
+        return min(60000, int((time.monotonic() - self.started) * 1000))
+
     def tick(self):
         if self.closed:
             return False
         if self.state in ('holding', 'locked'):
-            elapsed = min(60, int(time.monotonic() - self.started))
-            self.status.set_text(self.pane.t('chat_voice_recording').replace('%1$d', str(elapsed)))
+            self.recorded = self.elapsed()
+            self.status.set_text(self.telling())
             if self.recorder is not None and self.recorder.finished.is_set():
                 self.finish()
         if self.player is not None and not self.busy:
             try:
-                position, playing = self.player.position()
-                self.progress.set_range(0, max(1, self.player.duration_ms))
-                self.progress.set_value(position)
-                self.pause.set_label(self.pane.t('chat_voice_pause' if playing and not self.player.paused else 'chat_voice_play'))
+                self.follow()
             except Exception:
                 self.cancel()
                 self.pane.notice.set_text(self.pane.t('chat_voice_failed'))
+        elif not self.known and self.pane.opened and not self.busy:
+            self.recall()       # The page with the quality of recordings is true before a conversation is opened.
         return True
 
-    def cleanup(self):
+    def cleanup(self, player=None):
+        """Lets go of everything that was recorded or loaded; ``player`` was taken from the page already."""
         if self.recorder is not None:
             self.recorder.finish(cancel=True)
             self.recorder = None
-        if self.player is not None:
-            self.player.close()
-            self.player = None
+        for loaded in (player, self.player):
+            if loaded is not None:
+                loaded.close()
+        self.player = None
         if self.draft is not None:
             _wipe(self.draft)
             self.draft = None
@@ -401,8 +436,9 @@ class VoiceControls(Gtk.Box):
         if self.press_timer:
             GLib.source_remove(self.press_timer)
             self.press_timer = 0
+        player, self.player = self.player, None
         if not self.closed:
-            self.pool.submit(self.cleanup)
+            self.pool.submit(self.cleanup, player)
         self.render()
 
     def leave(self):

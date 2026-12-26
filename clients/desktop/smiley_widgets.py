@@ -2,6 +2,7 @@
 from functools import lru_cache
 import hashlib
 from pathlib import Path
+import re
 import time
 import weakref
 
@@ -9,13 +10,22 @@ import gi
 gi.require_version('GdkPixbuf', '2.0')
 from gi.repository import Gdk, GdkPixbuf, GLib, Graphene, Gtk, Pango, PangoCairo
 
+from messenger_look import Small
 from smiley_catalog import FACES, find
 
 ASSETS = Path(__file__).resolve().parent / 'assets/chat/icq-classic'
+ROUNDS = 3      # A picture moves this many times, then it rests until it is touched.
+
+
+def moving_time(raw):
+    """How long the rounds of a GIF take, in milliseconds. A frame without a time of its own is shown for 100."""
+    delays = (int.from_bytes(delay, 'little') * 10 for delay in re.findall(rb'\x21\xf9\x04.(..).\x00', raw, re.DOTALL))
+    return ROUNDS * sum(max(20, delay or 100) for delay in delays)
 
 
 @lru_cache(maxsize=49)
 def animation(index):
+    """The picture of a smiley and how long it moves, or None when the bundled file is not the known one."""
     try:
         face = FACES[index]
         path = ASSETS / face['asset']
@@ -29,7 +39,7 @@ def animation(index):
         loader.close()
         image = loader.get_animation()
         if image and 1 <= image.get_width() <= 64 and 1 <= image.get_height() <= 64:
-            return image
+            return image, moving_time(raw)
     except (OSError, ValueError, GLib.Error):
         return None
 
@@ -66,8 +76,11 @@ def texture(pixbuf):
 
 
 class AnimationClock:
-    def __init__(self):
+    """Moves the smileys that can be seen. It stands still as soon as none of them has a round left."""
+
+    def __init__(self, moves=lambda: True):
         self.widgets = weakref.WeakSet()
+        self.moves = moves
         self.active = False
         self.source = 0
         self.closed = False
@@ -89,8 +102,8 @@ class AnimationClock:
         else:
             self.stop()
 
-    def schedule(self):
-        if self.active and self.widgets and not self.closed and not self.source:
+    def schedule(self, *_):
+        if self.active and self.widgets and not self.closed and not self.source and self.moves():
             self.source = GLib.timeout_add(40, self.tick)
 
     def stop(self):
@@ -101,12 +114,15 @@ class AnimationClock:
             widget.previous = None
 
     def tick(self):
-        now = time.monotonic() * 1000
+        now, moves, seen = time.monotonic() * 1000, self.moves(), False
         for widget in tuple(self.widgets):
-            if widget.eligible():
+            if moves and widget.eligible():
+                seen = True
                 widget.advance(now)
             else:
                 widget.previous = None
+        if not seen:
+            self.stop()     # A page that scrolls or a press asks again.
         return GLib.SOURCE_CONTINUE
 
     def close(self):
@@ -117,7 +133,8 @@ class AnimationClock:
 
 class SmileyLabel(Gtk.Label):
     def __init__(self, original, clock, *, selectable=True, preview=False):
-        super().__init__(label=original, xalign=0, wrap=True, selectable=selectable, max_width_chars=48)
+        super().__init__(label=original, xalign=0, yalign=0, wrap=True, selectable=selectable, max_width_chars=48,
+                         css_classes=[] if preview else ['chat-words'])
         self.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
         self.update_property([Gtk.AccessibleProperty.LABEL], [original])
         self.clock = clock
@@ -135,9 +152,10 @@ class SmileyLabel(Gtk.Label):
         for start, end, index in find(original):
             if len(self.images) == 8:
                 break
-            image = animation(index)
-            if image is None:
+            known = animation(index)
+            if known is None:
                 continue
+            image, duration = known
             width = max(1, height * image.get_width() // image.get_height())
             first = len(original[:start].encode('utf-8'))
             last = len(original[:end].encode('utf-8'))
@@ -154,12 +172,21 @@ class SmileyLabel(Gtk.Label):
             breaks = Pango.attr_allow_breaks_new(False)
             breaks.start_index, breaks.end_index = first, last
             attributes.insert(breaks)
-            iterator = image.get_iter(frame_time(0))
-            self.images.append(dict(index=first, width=width, height=height, iterator=iterator,
-                                    texture=texture(iterator.get_pixbuf())))
+            still = texture(image.get_iter(frame_time(0)).get_pixbuf())
+            self.images.append(dict(index=first, width=width, height=height, image=image, duration=duration, still=still, texture=still))
         self.set_attributes(attributes)
-        self.connect('map', lambda widget: clock.add(widget) if self.images else None)
+        self.start()
+        self.connect('map', self.start)
         self.connect('unmap', lambda widget: clock.remove(widget))
+
+    def start(self, *_):
+        """The pictures make their rounds, from the first one on."""
+        self.elapsed = 0
+        self.previous = None
+        for image in self.images:
+            image['iterator'] = image['image'].get_iter(frame_time(0))
+        if self.images and self.get_mapped():
+            self.clock.add(self)
 
     def eligible(self):
         if not self.get_mapped() or not self.clock.active:
@@ -179,11 +206,16 @@ class SmileyLabel(Gtk.Label):
         self.previous = now
         changed = False
         for image in self.images:
-            if image['iterator'].advance(frame_time(self.elapsed)):
-                image['texture'] = texture(image['iterator'].get_pixbuf())
-                changed = True
+            if image['iterator'] is None:
+                continue
+            if self.elapsed >= image['duration']:
+                image['iterator'], image['texture'], changed = None, image['still'], True
+            elif image['iterator'].advance(frame_time(self.elapsed)):
+                image['texture'], changed = texture(image['iterator'].get_pixbuf()), True
         if changed:
             self.queue_draw()
+        if all(image['iterator'] is None for image in self.images):
+            self.clock.remove(self)
 
     def do_snapshot(self, snapshot):
         Gtk.Label.do_snapshot(self, snapshot)
@@ -202,30 +234,34 @@ class SmileyLabel(Gtk.Label):
             snapshot.append_texture(image['texture'], bounds)
 
 
-class SmileyPicker(Gtk.Popover):
-    def __init__(self, composer, clock):
-        super().__init__(position=Gtk.PositionType.TOP)
+class SmileyPicker(Small):
+    """All smileys in a small window. A press puts one into the message and gives the keyboard back to it."""
+
+    def __init__(self, look, name, cancel, composer, clock):
+        super().__init__(Gtk.AccessibleRole.DIALOG, name, 'faces', 310)
         self.composer = composer
         self.buttons = []
-        grid = Gtk.Grid(column_spacing=4, row_spacing=4)
-        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, min_content_height=220,
-                                   max_content_height=280, propagate_natural_height=True)
-        scroll.set_child(grid)
-        self.set_child(scroll)
+        grid = Gtk.Grid(css_classes=['chat-faces'])
         for index, face in enumerate(FACES):
-            button = Gtk.Button(width_request=44, height_request=44, tooltip_text=face['label'])
-            button.update_property([Gtk.AccessibleProperty.LABEL], [face['label']])
             label = SmileyLabel(face['token'], clock, selectable=False, preview=True)
             label.set_max_width_chars(4)
-            button.set_child(label)
-            button.connect('clicked', lambda _, token=face['token']: self.pick(token))
+            label.set_halign(Gtk.Align.CENTER)
+            label.set_valign(Gtk.Align.CENTER)
+            button = Gtk.Button(css_classes=['chat-face'], child=label)
+            look.say(button, face['label'])
+            button.connect('clicked', lambda _, token=face['token']: self.pick_smiley(token))
             keys = Gtk.EventControllerKey()
             keys.connect('key-pressed', self.key_pressed, index)
             button.add_controller(keys)
             grid.attach(button, index % 5, index // 5, 1, 1)
             self.buttons.append(button)
+        whole, page = look.parts.scrolled(grid)
+        page.set_propagate_natural_height(True)
+        page.get_vadjustment().connect('value-changed', clock.schedule)
+        self.append(whole)
+        self.add('cancel', Gtk.Button(label=cancel, css_classes=['chat-foot']), lambda: None, self.feet())
         self.focus_source = 0
-        self.connect('closed', self.restore_focus)
+        self.closed = self.restore_focus
 
     def restore_focus(self, *_):
         if not self.focus_source:
@@ -237,14 +273,14 @@ class SmileyPicker(Gtk.Popover):
             self.composer.grab_focus()
         return GLib.SOURCE_REMOVE
 
-    def pick(self, token):
+    def pick_smiley(self, token):
         self.composer.insert_smiley(token)
-        self.popdown()
+        self.close()
         self.composer.grab_focus()
 
     def key_pressed(self, controller, keyval, keycode, modifiers, index):
         if keyval == Gdk.KEY_Escape:
-            self.popdown()
+            self.close()
             return True
         delta = {Gdk.KEY_Left: -1, Gdk.KEY_Right: 1, Gdk.KEY_Up: -5, Gdk.KEY_Down: 5}.get(keyval)
         if delta is not None:

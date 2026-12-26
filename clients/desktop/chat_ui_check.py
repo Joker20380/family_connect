@@ -8,9 +8,11 @@ import time
 from types import SimpleNamespace
 
 from app import App, Adw, Gtk, Gdk
+from layout_check import parts
 from mesh_ui_check import capture, pump, Driver, done
 from device_identity.friends import load_friends_identity
 from messenger.v2.local import LocalChat
+from messenger_widgets import Bubble
 from provisioning.chat_owner import ChatOwner
 
 
@@ -50,39 +52,28 @@ def settled(pane):
     raise AssertionError('chat owner did not finish')
 
 
+def small(pane):
+    """The small window that lies over the page now: a menu or a question."""
+    return pane.show_small.__self__.small
+
+
+def words(button):
+    child = button.get_child()
+    return child.get_text() if isinstance(child, Gtk.Label) else button.get_label()
+
+
 def click(pane, text):
-    if text == pane.t('chat_add') and hasattr(pane, 'add_button'):
-        pane.add_button.emit('clicked')
-        settled(pane)
-        return
-    if text == pane.t('chat_create') and hasattr(pane, 'status_action'):
-        pane.status_action.emit('clicked')
-        settled(pane)
-        return
-    if text == pane.t('chat_rename') and hasattr(pane, 'split'):
+    """Presses the only key with these words that can be seen, on the page or in the menu where it stands."""
+    if text in (pane.t('chat_profile'), pane.t('chat_background')):
+        pane.list_menu()
+    elif text == pane.t('chat_rename'):
         pane.header_menu.emit('clicked')
-        pump(.1)
-        pane.conversation_actions['rename'].emit('clicked')
-        settled(pane)
-        return
-    if text in (pane.t('chat_profile'), pane.t('chat_background')) and hasattr(pane, 'options'):
-        pane.options.popup()
-        widget = pane.options.get_popover().get_child().get_first_child()
-        while widget is not None:
-            if widget.get_label() == text:
-                widget.emit('clicked')
-                settled(pane)
-                return
-            widget = widget.get_next_sibling()
-    widget = pane.content.get_first_child()
-    while widget is not None:
-        if isinstance(widget, Gtk.Button) and widget.get_label() == text:
-            assert widget.get_sensitive()
-            widget.emit('clicked')
-            settled(pane)
-            return
-        widget = widget.get_next_sibling()
-    raise AssertionError('missing control: ' + text)
+    pump(.1)
+    found = [button for button in parts(small(pane) or pane, Gtk.Button) if words(button) == text]
+    assert len(found) == 1, ('missing control: ' + text, len(found))
+    assert found[0].is_sensitive()
+    found[0].emit('clicked')
+    settled(pane)
 
 
 def main(destination, scale):
@@ -189,21 +180,17 @@ def main(destination, scale):
         assert [item['text'] for item in history['messages']] == ['Привет / Hello ' + language + ' 👩🏽‍💻🙂🇧🇪 е\u0301' for language in ('ru', 'en')]
         assert all(item['status'] == 'queued' for item in history['messages'])
         click(pane, pane.t('chat_rename'))
-        pane.content.get_first_child().set_text('Contact / Контакт')
-        click(pane, 'Save')
+        name, = parts(pane.content, Gtk.Entry)
+        name.set_text('Contact / Контакт')
+        click(pane, 'Save name')
         assert pane.peer['name'] == 'Contact / Контакт'
-        row = pane.content.get_first_child()
-        while row is not None and not hasattr(row, 'menu'):
-            row = row.get_next_sibling()
-        assert row is not None
-        menu = row.menu
-        assert isinstance(menu, Gtk.MenuButton)
-        menu.popup()
+        next(parts(pane.content, Bubble)).open_menu()
         pump(.1)
-        row.actions['edit'].emit('clicked')
-        assert pane.screen == 'edit'
-        pane.content.get_first_child().set_text('Edited / Изменено')
-        click(pane, 'Save')
+        assert set(small(pane).keys) == {'copy', 'edit', 'delete'}
+        small(pane).keys['edit'].emit('clicked')
+        assert pane.screen == 'edit' and small(pane) is None
+        pane.edited.set_text('Edited / Изменено')
+        click(pane, 'Save changes')
         history = pane.owner.invoke('history', address=card['address'], offset=0, limit=50)
         assert history['messages'][0]['text'] == 'Edited / Изменено'
         assert history['messages'][0]['edited']

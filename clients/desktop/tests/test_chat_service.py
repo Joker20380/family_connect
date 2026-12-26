@@ -106,41 +106,34 @@ def test_notification_activation_launches_separate_fixed_gui_unit(monkeypatch):
     assert options['start_new_session'] and not options.get('shell')
 
 
-def test_fit_waits_for_frame_and_preserves_outer_window_geometry():
-    from app import App
-    calls = []
-    callbacks = []
-    class Clock:
-        def connect(self, signal, callback):
-            assert signal == 'after-paint'
-            callbacks.append(callback)
-            return 21
-
-        def request_phase(self, phase):
-            calls.append(('phase', phase))
-
-        def disconnect(self, ident):
-            calls.append(('disconnect', ident))
-    clock = Clock()
-    def measure(orientation, width):
-        assert width == 360
-        return (247, 756, -1, -1)
-    window = SimpleNamespace(get_frame_clock=lambda: clock, get_default_size=lambda: (360, 286),
-        measure=measure, set_default_size=lambda width, height: calls.append(('size', width, height)))
-    app = SimpleNamespace(window=window, closed=False, fit_source=0, fit_clock=None, fitted_height=None, page='status')
-    app.fit_height = lambda: App.fit_height(app)
-    App.request_fit(app)
-    App.request_fit(app)
-    assert len(callbacks) == 1 and not any(call[0] == 'size' for call in calls)
-    callbacks[0](clock)
-    assert calls[-2:] == [('disconnect', 21), ('size', 360, 756)]
-    assert app.fit_clock is None and app.fit_source == 0 and app.fitted_height == 756
-    calls.clear()
-    app.page = 'messenger'
-    App.fit_height(app)
-    app.page = 'route'
-    App.fit_height(app)
-    assert not calls
+def test_the_window_has_one_size_that_only_a_low_monitor_lessens(monkeypatch):
+    import app
+    asked = []
+    def window(*heights):
+        """Knows its monitors only: another question, about the page, a chat or a message, is an error."""
+        def monitor(index):
+            asked.append(index)
+            return SimpleNamespace(get_geometry=lambda: SimpleNamespace(height=heights[index]))
+        monitors = SimpleNamespace(get_n_items=lambda: len(heights), get_item=monitor)
+        return SimpleNamespace(window=SimpleNamespace(get_display=lambda: SimpleNamespace(get_monitors=lambda: monitors)))
+    high = app.App.high.fget
+    monkeypatch.setattr(app, 'zoom', lambda: 1.0)
+    assert (app.WIDE, app.TALL) == (380, 660)
+    assert [high(window(*heights)) for heights in ((1080,), (720,), (719,), (480,), (300,), ())] == [660, 660, 659, 420, 360, 660]
+    asked.clear()
+    assert high(window(1080, 600, 1440)) == 540 and asked == [0, 1, 2]
+    for scale, monitor, expected in ((1.25, 1080, 660), (1.5, 1080, 660), (2, 1080, 510), (2, 1440, 660), (2.5, 2160, 660)):
+        monkeypatch.setattr(app, 'zoom', lambda: scale)
+        assert high(window(monitor)) == expected
+        assert expected == app.TALL or expected * scale <= monitor - 60
+    # Nothing in the program resizes the window: it has no edges to drag, and no part of it asks for another size.
+    folder = Path(app.__file__).parent
+    source = (folder / 'app.py').read_text()
+    assert source.count('Adw.ApplicationWindow(') == source.count("title='Tact VPN',resizable=False)") == 1
+    assert source.count('size.set_size_request(px(WIDE), px(self.high))') == 1
+    for path in [folder / 'app.py', *folder.glob('chat_*.py'), *folder.glob('messenger_*.py')]:
+        if not path.name.endswith('_check.py'):
+            assert not any(word in path.read_text() for word in ('set_default_size', 'set_resizable', 'maximize(', 'fullscreen(')), path.name
 
 
 def announcing_service(clients, revision=41):

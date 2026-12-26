@@ -2,13 +2,24 @@
 
 ## Current engineering priority / Текущий critical path
 
-**WINDOWS-LOOK-20261226 — employee-requested; the approved look of the application for Windows in a small window of one size, step 2 of 5 of the look for all platforms; SOURCE only.**
+**LINUX-LOOK-20261226 — employee-requested; the approved look of the application for Linux in a small window of one size, step 3 of 5 of the look for all platforms; SOURCE only.**
+Dependency: WINDOWS-LOOK-20261226 is in `main`; the letters and the maps are shared through `clients/assets` and packed into
+`app.py`. Gate of this step: every page and every chat screen compared with the approved mock-up, the checks of the window pass
+in both languages for every state and message at four text sizes, every earlier function has its place (the table is in the
+report), no earlier check is lost: MET. Gate of a release: NOT MET; it needs a build signed by the owner and a real computer
+(colours, Wayland, two screens of different scale, Orca, touch, the permission for the place, a Wi-Fi signal and a battery, an
+older GTK, an update over an installed version), and the names of the buttons in `docs/clients.*.md` change with it. Next:
+iPhone, then Mac, each a pull request of its own. Owner decisions: «Россия» in the list, where the program learns the date until
+which the access lasts. Rollback is one revert: the settings of the earlier version are read and written as before.
+[Report](releases/2026-12-26-linux-look.ru.md).
+
+**WINDOWS-LOOK-20261226 — employee-requested; the approved look of the application for Windows in a small window of one size, step 2 of 5 of the look for all platforms; SOURCE only, in `main` (PR 125).**
 Dependency: ANDROID-LOOK-20261226 is in `main`; the letters and the maps of Android are shared through `clients/assets`. Gate
 of this step: every page compared with the approved mock-up, the check of the window passes in both languages for every
 state, protocol and message, every earlier function has its place (the table is in the report), no earlier check is lost:
 MET. Gate of a release: NOT MET; it needs a build signed by the owner and a real computer (colours, two screens of different
 scale, Narrator, touch, the permission for the place, a Wi-Fi signal, an update over an installed version), and the names of
-the buttons in `docs/clients.*.md` change with it. Next: Linux, then iPhone and Mac, each a pull request of its own. Owner
+the buttons in `docs/clients.*.md` change with it. Next: LINUX-LOOK-20261226 above. Owner
 decisions: «Россия» in the list, «Авто» in the list, where the program learns the date until which the access lasts, when
 chats appear. Rollback is one revert: the settings of the earlier version are read and written as before.
 [Report](releases/2026-12-26-windows-look.ru.md).

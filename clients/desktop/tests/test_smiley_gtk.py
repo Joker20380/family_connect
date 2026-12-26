@@ -25,6 +25,15 @@ def bundled_assets(tmp_path, monkeypatch):
     smiley_widgets.animation.cache_clear()
 
 
+@pytest.fixture
+def moving(window):
+    """The other tests keep the animations of the system off."""
+    settings = Gtk.Settings.get_default()
+    settings.set_property('gtk-enable-animations', True)
+    yield window
+    settings.set_property('gtk-enable-animations', False)
+
+
 def test_picker_order_selection_spaces_focus_no_send(window):
     pane, owner = window[0].pane, window[1]
     pane.compose.set_text('Привет мир')
@@ -41,13 +50,14 @@ def test_picker_order_selection_spaces_focus_no_send(window):
     assert [button.get_tooltip_text() for button in pane.smileys.buttons] == [face['label'] for face in FACES]
     assert [button.get_child().get_text() for button in pane.smileys.buttons] == [face['token'] for face in FACES]
     assert not any(operation == 'queue' for operation, _ in owner.calls)
-    pane.emoji_button.popup()
+    pane.emoji_button.emit('clicked')
     pump()
+    assert pane.smileys.get_mapped() and window[0].app.small is pane.smileys
     assert pane.smileys.key_pressed(None, Gdk.KEY_Right, 0, 0, 0)
     assert window[0].get_focus() == pane.smileys.buttons[1]
     assert pane.smileys.key_pressed(None, Gdk.KEY_Escape, 0, 0, 1)
     pump()
-    assert not pane.smileys.get_visible()
+    assert not pane.smileys.get_mapped() and window[0].app.small is None
     assert window[0].get_focus() == pane.compose
 
 
@@ -111,7 +121,8 @@ def test_decoder_failure_keeps_literal(bundled_assets, monkeypatch):
     clock.close()
 
 
-def test_alias_frames_and_single_clock_pause_recycle(window):
+def test_alias_frames_and_single_clock_pause_recycle(moving):
+    window = moving
     pane = window[0].pane
     clock = pane.animation_clock
     labels = [SmileyLabel(token, clock) for token in (':)', ':-)', '=)', '*DANCE*')]
@@ -164,8 +175,9 @@ def test_actual_gif_frame_changes():
     clock.close()
 
 
-def test_offscreen_and_inactive_window_pause(window, monkeypatch):
+def test_offscreen_and_inactive_window_pause(moving, monkeypatch):
     from types import SimpleNamespace
+    window = moving
     pane = window[0].pane
     pane.content.append(Gtk.Box(height_request=1800))
     label = SmileyLabel('*DANCE*', pane.animation_clock)
@@ -183,3 +195,90 @@ def test_offscreen_and_inactive_window_pause(window, monkeypatch):
     monkeypatch.setattr(pane, 'get_root', lambda: SimpleNamespace(is_active=lambda: False))
     pane.animation_active()
     assert not pane.animation_clock.active and not pane.animation_clock.source
+
+
+def frames(index, moments):
+    """What a picture of the catalogue shows at these moments, in milliseconds."""
+    iterator, shown, before = smiley_widgets.animation(index)[0].get_iter(smiley_widgets.frame_time(0)), [], 0
+    for moment in moments:
+        # The library goes on from frame to frame, so it is asked at small steps like the clock does.
+        while before < moment:
+            before = min(moment, before + 40)
+            iterator.advance(smiley_widgets.frame_time(before))
+        shown.append(bytes(iterator.get_pixbuf().get_pixels()))
+    return shown
+
+
+def test_three_rounds_of_every_picture_end_where_they_began():
+    for index in range(len(FACES)):
+        raw = (smiley_widgets.ASSETS / FACES[index]['asset']).read_bytes()
+        whole = smiley_widgets.moving_time(raw)
+        assert whole == smiley_widgets.animation(index)[1] and whole % 3 == 0 and 60 <= whole <= 90000, FACES[index]['asset']
+        # One round later the same frames come again.
+        turn = whole // 3
+        moments = [turn * part // 7 + 5 for part in range(7)]
+        assert frames(index, moments) == frames(index, [moment + turn for moment in moments]), FACES[index]['asset']
+
+
+def test_a_smiley_rests_after_three_rounds():
+    clock = AnimationClock()
+    label = SmileyLabel(':P *DANCE*', clock)
+    whole = [image['duration'] for image in label.images]
+    assert len(whole) == 2 and whole[0] != whole[1]
+    clock.widgets.add(label)
+    label.advance(0)
+    shown = [set(), set()]
+    for now in range(40, max(whole) + 80, 40):
+        assert label in clock.widgets
+        label.advance(now)
+        for index, image in enumerate(label.images):
+            # Each picture stops after its own three rounds, on its first frame.
+            assert (image['iterator'] is None) == (now >= whole[index])
+            if now >= whole[index]:
+                assert image['texture'] is image['still']
+            shown[index].add(image['texture'])
+        if now >= max(whole):
+            break
+    assert all(len(textures) > 2 for textures in shown)
+    assert label not in clock.widgets, 'A label at rest is still asked for its next frame'
+    clock.close()
+
+
+def test_the_clock_stops_by_itself_and_a_press_on_the_message_starts_it_again(moving):
+    pane, owner = moving[0].pane, moving[1]
+    owner.messages.append(dict(id='0b' * 32, peer=owner.cards[0]['address'], text='Ура *DANCE*', timestamp=1793095400,
+                               outgoing=False, status='received'))
+    pane.last_snapshot = None
+    pane.refresh()
+    settle(pane)
+    pump(.2)
+    clock, bubble = pane.animation_clock, pane.rows[-1][1]
+    clock.set_active(True)
+    pump(.2)
+    assert clock.source and bubble.words in clock.widgets and bubble.words.elapsed > 0
+    # Almost at the end of the third round.
+    for image in bubble.words.images:
+        image['duration'] = bubble.words.elapsed + 120
+    pump(.6)
+    assert not clock.source and not clock.widgets
+    assert all(image['iterator'] is None and image['texture'] is image['still'] for image in bubble.words.images)
+    resting = bubble.words.elapsed
+    pump(.2)
+    assert bubble.words.elapsed == resting
+    for image in bubble.words.images:
+        image['duration'] = 5000
+    from mouse import click
+    click(bubble, 8, 8)
+    pump(.3)
+    assert moving[0].app.small is not None, 'The press opens what can be done with the message'
+    assert clock.source and 0 < bubble.words.elapsed < resting + 5000 and all(image['iterator'] for image in bubble.words.images)
+    moving[0].app.uncover()
+
+
+def test_nothing_moves_when_the_animations_are_off(window):
+    pane = window[0].pane
+    label = SmileyLabel('*DANCE*', pane.animation_clock)
+    pane.content.append(label)
+    pane.animation_clock.set_active(True)
+    pump(.3)
+    assert label in pane.animation_clock.widgets and not pane.animation_clock.source and label.elapsed == 0

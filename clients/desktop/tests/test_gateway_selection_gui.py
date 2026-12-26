@@ -8,6 +8,7 @@ pytest.importorskip('gi')
 pytestmark = pytest.mark.skipif(not os.environ.get('DISPLAY'), reason='Real GTK display required')
 
 import app as module
+from layout_check import parts
 
 
 def pump():
@@ -55,9 +56,20 @@ def test_real_picker_has_two_nodes_with_distinct_metrics_and_exact_connection(mo
             assert application.load_key() == 'gateway:'+target
             application.load_ident=application.load_key()
             application.load_sample=application.all_loads[target]
-            application.refresh_country_labels();application.render_server_load()
+            application.render_server_load()
             assert ('23%' if target.endswith('1') else '7%') in application.load_label.get_text()
             assert '5000' in application.load_label.get_tooltip_text()
+            # The list shows every server with a load of its own and marks the chosen one.
+            application.cover('server')
+            pump()
+            rows = {row.get_label(): row for row in parts(application.holder, module.Line)}
+            names = [('Амстердам ' if ru else 'Amsterdam ') + number for number in '12']
+            assert [name for name in rows if name in names] == names
+            shares = [[word for text in parts(rows[name], module.Gtk.Label) for word in text.get_text().split() if '%' in word] for name in names]
+            assert shares == [['≈23%'], ['≈7%']]
+            assert [name for name in rows if rows[name].has_css_class('chosen')] == [names[int(target[-1]) - 1]]
+            application.uncover()
+            pump()
             application.toggle_vpn()
             callbacks.pop()()
             assert connections[-1] == (target, 'awg')

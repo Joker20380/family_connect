@@ -1,10 +1,14 @@
 """Letters and maps that the applications for computers share with the Android application and the website."""
+import ast
+import base64
 import re
 import struct
+import zlib
 from pathlib import Path
 
 import pytest
 
+from scripts import generate_linux_look
 from scripts.client_ci_scope import platforms
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,6 +77,42 @@ def test_every_letter_of_the_windows_application_has_its_glyph(name):
     used = {one for one in used if one.isprintable() or one == '\u00a0'}
     assert set('яёZ«…≈') <= used, 'the texts were not read'
     assert not used - characters(ASSETS / 'fonts' / f'{name}.ttf')
+
+
+def packed(name):
+    """A name of the packed part of the Linux window, read without starting it."""
+    tree = ast.parse((ROOT / 'clients/desktop/app.py').read_text(encoding='utf-8'))
+    found = [item.value for item in tree.body if isinstance(item, ast.Assign) and [getattr(one, 'id', '') for one in item.targets] == [name]]
+    assert len(found) == 1, name
+    return ast.literal_eval(found[0])
+
+
+def test_the_linux_window_carries_the_same_letters_and_maps():
+    # The updater of Linux installs six files, so the letters and the maps lie inside the window itself.
+    for name, folder, files in (('LETTERS', 'fonts', generate_linux_look.LETTERS), ('MAPS', 'maps', generate_linux_look.MAPS)):
+        inside = packed(name)
+        assert tuple(inside) == files and set(files) == {path.name for path in (ASSETS / folder).iterdir() if path.suffix in ('.ttf', '.bin')}
+        for file, data in inside.items():
+            assert zlib.decompress(base64.b64decode(data, validate=True)) == (ASSETS / folder / file).read_bytes(), file
+    assert packed('LETTERS_LICENSE') == (ASSETS / 'fonts/roboto-LICENSE.txt').read_text(encoding='utf-8')
+    assert packed('MAPS_NOTICE') == (ASSETS / 'maps/NOTICE.txt').read_text(encoding='utf-8')
+
+
+@pytest.mark.parametrize('name', ['Roboto-Light', 'Roboto-Regular', 'Roboto-Medium'])
+def test_every_letter_of_the_linux_application_has_its_glyph(name):
+    used = {}
+    for path in (ROOT / 'clients/desktop').glob('*.py'):
+        if path.name.endswith('_check.py'):
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                for one in node.value:
+                    if one.isprintable() or one == '\u00a0':
+                        used.setdefault(one, set()).add(path.name)
+    assert set('яёЗ«…≈') <= used.keys(), 'the texts were not read'
+    # These signs of the messages come from the letters of the system; every word beside them is in Roboto.
+    signs = {**dict.fromkeys('●←↑➤', {'chat_voice.py'}), '▶': {'chat_strings.py'}, '✓': {'messenger_widgets.py'}}
+    assert {one: files for one, files in used.items() if one not in characters(ASSETS / 'fonts' / f'{name}.ttf')} == signs
 
 
 @pytest.mark.parametrize('name', ['FCMatrix-Regular', 'FCMatrixSolid-Regular'])

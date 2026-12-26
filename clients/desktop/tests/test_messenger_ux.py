@@ -8,7 +8,7 @@ pytestmark = pytest.mark.skipif(not os.environ.get('DISPLAY'), reason='Real GTK 
 
 from app import Adw, Gdk, GLib, Gtk
 from app import App
-from messenger_widgets import Bubble, Composer, DialogRow, initials, preview
+from messenger_widgets import Bubble, preview
 from messenger_fixture import ChatFixture
 
 
@@ -45,7 +45,6 @@ def window():
     window.pane.owner_factory = factory
     app.select_page('messenger')
     app.present()
-    window.set_default_size(900, 680)
     window.pane.activate(True, True)
     settle(window.pane)
     window.pane.conversation(fixture.cards[0])
@@ -188,25 +187,55 @@ def test_pagination_keeps_composer_and_local_search(window):
     assert pane.compose is composer and composer.get_text() == 'Черновик'
     earlier = [child for child in children(pane.content) if isinstance(child, Bubble)]
     assert [bubble.message['text'] for bubble in earlier] == [f'Сообщение {index}' for index in range(65)]
-    # What was on the screen stays as it is and the earlier page is put above it. Only the bubble that
-    # was the first one is made again: it now follows a message of the same minute.
-    assert earlier[16:] == bubbles[1:] and earlier[15] is not bubbles[0]
-    assert earlier[15].has_css_class('grouped') and not bubbles[0].has_css_class('grouped')
+    # What was on the screen stays as it is, every bubble of it, and the earlier page is put above it.
+    assert earlier[15:] == bubbles
+    # The search is opened from the menu of the list, looks at the names on the screen only, and Escape ends it.
+    pane.header_back.emit('clicked')
+    settle(pane)
+    calls = len(fixture.calls)
+    choose(window[0].app, pane.list_menu, 'find')
+    assert pane.search.get_mapped() and pane.search_row.get_visible()
     pane.search.set_text('МИХАИЛ')
     pump(.3)
     assert not pane.dialogs.get_row_at_index(0).get_child_visible()
     assert pane.dialogs.get_row_at_index(1).get_child_visible()
+    assert not pane.nobody.get_visible()
+    pane.search.set_text('Никого такого')
+    pump(.3)
+    assert not any(pane.dialogs.get_row_at_index(index).get_child_visible() for index in range(2))
+    assert pane.nobody.get_mapped()
+    assert pane.key_pressed(None, Gdk.KEY_Escape, 0, 0)
+    pump(.3)
+    assert not pane.search_row.get_visible() and pane.search.get_text() == '' and not pane.nobody.get_visible()
+    assert all(pane.dialogs.get_row_at_index(index).get_child_visible() for index in range(2))
+    assert not any(operation not in ('view', 'visible_read') for operation, _ in fixture.calls[calls:])
 
 
 def test_last_bubble_is_above_fixed_composer_after_allocation(window):
     messenger = window[0]
-    pane = messenger.pane
-    for width in (900, 360):
-        messenger.set_default_size(width, 680)
+    pane, tall, size = messenger.pane, [], (messenger.get_width(), messenger.get_height())
+    # A long text makes the writing row higher, not the window; the newest message stays above it.
+    for text in ('', 'строка\n' * 3 + 'строка', 'строка\n' * 40, 'я' * 1700):
+        pane.compose.set_text(text)
         pump(.3)
         last = pane.content.get_last_child().compute_bounds(messenger)[1]
         composer = pane.composer_box.compute_bounds(messenger)[1]
         assert last.get_y() + last.get_height() <= composer.get_y()
+        assert composer.get_y() + composer.get_height() <= messenger.get_height()
+        assert (messenger.get_width(), messenger.get_height()) == size
+        tall.append(composer.get_height())
+    assert tall[0] < tall[1] <= tall[2] and tall[2] < size[1] / 3
+
+
+def choose(app, opened, key):
+    """Opens a menu and presses one of its actions."""
+    opened()
+    pump()
+    menu = app.small
+    assert menu is not None and menu.get_mapped() and menu.keys[key].get_mapped()
+    menu.keys[key].emit('clicked')
+    pump()
+    assert app.small is not menu
 
 
 def children(widget):
@@ -222,27 +251,30 @@ def test_bubbles_delivery_preview_edit_voice_and_badge(window):
     assert len(bubbles) == 5
     assert bubbles[0].get_halign() == Gtk.Align.START
     assert bubbles[2].get_halign() == Gtk.Align.END
-    assert bubbles[1].has_css_class('grouped')
-    assert not bubbles[3].has_css_class('grouped')
-    assert bubbles[0].get_first_child().get_selectable()
-    assert 'изменено' in bubbles[2].get_last_child().get_first_child().get_text()
+    assert bubbles[0].words.get_selectable() and bubbles[0].words.get_text() == window[1].messages[0]['text']
+    # Every bubble tells its own day and time; one's own message also says how far it has got.
+    assert [bubble.meta.get_text().split(' · ')[0] for bubble in bubbles] == [
+        time.strftime('%d.%m.%Y, %H:%M', time.localtime(message['timestamp'])) for message in window[1].messages]
+    assert [bubble.meta.get_text().split(' · ')[1:] for bubble in bubbles] == [
+        [], [], ['Изменено', 'Сохранено получателем'], [], ['В очереди']]
     assert pane.dialogs.get_row_at_index(1).badge.get_text() == '1'
     assert pane.dialogs.get_row_at_index(1).badge.get_visible()
     assert pane.dialogs.get_selected_row().card['address'] == window[1].cards[0]['address']
     assert pane.dialogs.get_row_at_index(0).preview.get_text() == 'До завтра! ✨'
     assert preview(window[1].messages[3]) == 'Голосовое сообщение'
-    assert initials(window[1].cards[0]) == 'АЛ'
+    assert [pane.dialogs.get_row_at_index(index).code.get_text() for index in range(2)] == ['A1', 'B2']
     played = []
     pane.voice.play_message = played.append
     bubbles[3].play.emit('clicked')
     assert played == [window[1].messages[3]['id']]
     assert pane.voice.get_visible()
-    assert set(bubbles[0].actions) == {'delete'} and set(bubbles[3].actions) == {'delete'}
-    bubbles[2].actions['edit'].emit('clicked')
-    assert pane.screen == 'edit'
-    pane.content.get_first_child().set_text('Изменено 🙂')
-    list(children(pane.content))[1].emit('clicked')
-    settle(pane)
+    assert set(bubbles[0].actions) == {'copy', 'delete'} and set(bubbles[3].actions) == {'delete'}
+    assert set(bubbles[2].actions) == {'copy', 'edit', 'delete'}
+    choose(window[0].app, bubbles[2].open_menu, 'edit')
+    assert pane.screen == 'edit' and pane.edited.get_text() == window[1].messages[2]['text']
+    assert window[0].get_focus() == pane.edited
+    pane.edited.set_text('Изменено 🙂')
+    press(pane, 'Сохранить изменения')
     assert window[1].messages[2]['text'] == 'Изменено 🙂'
     assert window[1].messages[2]['revision'] == 2
 
@@ -411,26 +443,27 @@ def test_only_messages_not_seen_yet_are_reported_as_read(window, monkeypatch):
 
 def test_a_message_and_a_conversation_are_deleted_after_one_confirmation(window):
     pane, fixture = window[0].pane, window[1]
-    first = bubbles_of(pane)[0]
-    first.actions['delete'].emit('clicked')
-    assert pane.screen == 'delete' and 'только с этого устройства' in pane.content.get_first_child().get_text()
-    list(children(pane.content))[2].emit('clicked')         # Cancel.
-    settle(pane)
-    assert pane.screen == 'conversation' and len(bubbles_of(pane)) == 5
+    app = window[0].app
+    for refuse in (lambda: app.small.cancel_button.emit('clicked'), lambda: app.key_pressed(None, Gdk.KEY_Escape, 0, 0)):
+        choose(app, bubbles_of(pane)[0].open_menu, 'delete')
+        assert app.small.get_mapped() and 'только на этом устройстве' in app.small.text.get_text()
+        refuse()
+        settle(pane)
+        assert app.small is None and pane.screen == 'conversation' and len(bubbles_of(pane)) == 5
     assert not any(operation.startswith('delete') for operation, _ in fixture.calls)
-    unsent = bubbles_of(pane)[4]
-    unsent.actions['delete'].emit('clicked')
-    assert 'перестанет его отправлять' in pane.content.get_first_child().get_text()
-    list(children(pane.content))[1].emit('clicked')         # Delete.
+    choose(app, bubbles_of(pane)[4].open_menu, 'delete')
+    assert 'перестанет его отправлять' in app.small.text.get_text()
+    app.small.accept_button.emit('clicked')
     settle(pane)
     assert ('delete_message', dict(message_id='05' * 32)) in fixture.calls
     assert [bubble.message['id'] for bubble in bubbles_of(pane)] == ['01' * 32, '02' * 32, '03' * 32, '04' * 32]
     pane.header_menu.emit('clicked')
     pump()
-    assert set(pane.conversation_actions) == {'rename', 'clear'}
-    pane.conversation_actions['clear'].emit('clicked')
-    assert pane.screen == 'delete'
-    list(children(pane.content))[1].emit('clicked')
+    assert set(app.small.keys) == {'print', 'refresh', 'rename', 'clear'}
+    app.small.keys['clear'].emit('clicked')
+    pump()
+    assert 'только на этом устройстве' in app.small.text.get_text() and len(bubbles_of(pane)) == 4
+    app.small.accept_button.emit('clicked')
     settle(pane)
     assert ('delete_conversation', dict(address=fixture.cards[0]['address'])) in fixture.calls
     assert pane.screen == 'conversation' and not bubbles_of(pane) and pane.composer_box.get_visible()
@@ -506,17 +539,24 @@ def record_and_send(pane):
 
 
 def test_the_voice_chooser_offers_the_light_modes_and_keeps_the_choice(window):
-    pane, fixture = window[0].pane, window[1]
+    pane, fixture, app = window[0].pane, window[1], window[0].app
     voice = pane.voice
-    labels = voice.picker.get_model()
-    assert [labels.get_string(index) for index in range(labels.get_n_items())] == [
-        'Обычный · Opus', 'Codec2 · 700 bit/s', 'Codec2 · 1200 bit/s', 'Codec2 · 1600 bit/s', 'Codec2 · 2400 bit/s',
-        'Codec2 · 3200 bit/s']
-    for index, mode in ((1, 3), (2, 4), (3, 7), (5, 9), (0, 16)):
-        voice.picker.set_selected(index)
+    # The choice is made on the page of the settings, one row for each mode.
+    app.ru = True
+    app.select_page('voice')
+    settle(pane)
+    rows = {mode: app.spots[f'voice-{mode}'] for mode in (16, 9, 8, 7, 4, 3)}
+    places = {mode: row.compute_bounds(app.body)[1].get_y() for mode, row in rows.items()}
+    assert sorted(places, key=places.get) == [16, 9, 8, 7, 4, 3]
+    assert [rows[mode].get_label() for mode in rows] == [
+        'Обычное', 'Экономное, 3200 бит/с', 'Экономное, 2400 бит/с', 'Экономное, 1600 бит/с', 'Экономное, 1200 бит/с', 'Экономное, 700 бит/с']
+    assert [mode for mode, row in rows.items() if row.has_css_class('chosen')] == [16]
+    for mode in (3, 4, 7, 9, 16):
+        rows[mode].emit('clicked')
         settle(pane)
-        assert fixture.calls[-1] == ('voice_mode', dict(mode=mode))
-        assert voice.settings['mode'] == mode and voice.picker.get_selected() == index
+        assert [call for call in fixture.calls if call[0] == 'voice_mode'][-1] == ('voice_mode', dict(mode=mode))
+        assert voice.settings['mode'] == pane.voice_mode() == mode
+        assert [other for other, row in rows.items() if row.has_css_class('chosen')] == [mode]
 
 
 def test_a_light_mode_is_recorded_only_for_a_contact_whose_application_plays_it(window, monkeypatch):
@@ -525,7 +565,7 @@ def test_a_light_mode_is_recorded_only_for_a_contact_whose_application_plays_it(
     voice, address = pane.voice, fixture.cards[0]['address']
     monkeypatch.setattr(chat_voice, 'Recorder', Recording)
     Recording.made = []
-    voice.picker.set_selected(1)        # Codec2 700C.
+    pane.choose_voice(3)        # Codec2 700C.
     settle(pane)
     # This contact's application has the second core and has not named the light modes: nothing is asked,
     # and the recording is made in the lightest mode that every application plays, so it goes at once.
@@ -556,7 +596,7 @@ def test_codec2_is_confirmed_by_the_person_only_for_an_application_that_says_not
     monkeypatch.setattr(chat_voice, 'Recorder', Recording)
     Recording.made = []
     fixture.abilities[address] = dict(files=False)      # An application of the first core.
-    voice.picker.set_selected(2)        # Codec2 1200.
+    pane.choose_voice(4)        # Codec2 1200.
     settle(pane)
     pane.last_snapshot = None
     pane.refresh()
@@ -564,8 +604,15 @@ def test_codec2_is_confirmed_by_the_person_only_for_an_application_that_says_not
     assert voice.plan() == (7, True)
     voice.record.emit('clicked')
     settle(pane)
+    app = window[0].app
     assert voice.state == 'confirm' and Recording.made == []
-    assert voice.confirm.get_visible() and voice.status.get_text() == pane.t('radio_confirm_body')
+    assert voice.confirm.get_mapped() and app.small.text.get_text() == pane.t('radio_confirm_body')
+    # Without an answer nothing is noted and nothing is recorded.
+    assert app.key_pressed(None, Gdk.KEY_Escape, 0, 0)
+    settle(pane)
+    assert voice.state == 'idle' and fixture.voice['confirmed'] == [] and Recording.made == []
+    voice.record.emit('clicked')
+    settle(pane)
     voice.confirm.emit('clicked')
     settle(pane)
     assert voice.state == 'idle' and fixture.voice['confirmed'] == [address]
@@ -573,7 +620,7 @@ def test_codec2_is_confirmed_by_the_person_only_for_an_application_that_says_not
     record_and_send(pane)
     assert Recording.made == [7]
     # Opus needs no question for anyone.
-    voice.picker.set_selected(0)
+    pane.choose_voice(16)
     settle(pane)
     assert voice.status.get_text() == pane.t('chat_voice_hint')
     fixture.voice['confirmed'].clear()
@@ -587,7 +634,7 @@ def test_the_window_draws_the_messenger_without_the_network_libraries():
     from pathlib import Path
     desktop = Path(__file__).resolve().parents[1]
     script = ('import sys\n'
-              'import app, chat_ui, chat_voice, chat_announcements, messenger_window, messenger_widgets\n'
+              'import app, chat_ui, chat_voice, chat_announcements, messenger_look, messenger_window, messenger_widgets\n'
               'from provisioning import chat_audio, chat_client, support_client\n'
               'from messenger.v2.errors import LocalError\n'
               'from messenger.v2 import model\n'
@@ -631,18 +678,19 @@ def test_onboarding_one_explicit_action(window, error, component, prepared, open
 def test_keyboard_labels_and_narrow_navigation(window):
     messenger, fixture, _ = window
     pane = messenger.pane
-    for button in (pane.emoji_button, pane.voice_button, pane.send_button, pane.add_button, pane.header_menu):
+    # A key with a sign tells its name, a key with words is named by them.
+    for button in (pane.emoji_button, pane.voice_button, pane.send_button, pane.attach_button, pane.header_menu, pane.header_back):
         assert button.get_tooltip_text()
+    assert pane.add_button.get_label() and pane.events_button.get_label()
     pane.compose.grab_focus()
     assert messenger.child_focus(Gtk.DirectionType.TAB_FORWARD)
-    messenger.set_default_size(360, 680)
-    pump(.3)
-    assert pane.split.get_folded()
+    # The list and a conversation are never on the screen together.
+    assert pane.split.get_visible_child() == pane.detail and not pane.sidebar.get_mapped()
     assert pane.header_back.get_visible()
     assert pane.composer_box.get_mapped()
     pane.header_back.emit('clicked')
     settle(pane)
-    assert pane.split.get_visible_child() == pane.sidebar
+    assert pane.split.get_visible_child() == pane.sidebar and not pane.detail.get_mapped()
     pane.dialogs.emit('row-activated', pane.dialogs.get_row_at_index(0))
     settle(pane)
     assert pane.split.get_visible_child() == pane.detail
@@ -669,9 +717,13 @@ def press(pane, label):
 
 def test_a_radio_is_chosen_from_the_ports_found_and_its_state_is_followed(window):
     pane, fixture = window[0].pane, window[1]
-    actions = [button.get_label() for button in children(pane.options.get_popover().get_child())]
-    assert actions[-1] == 'Рация Meshtastic'
-    pane.radio_settings()
+    pane.contacts()
+    settle(pane)
+    pane.list_menu()
+    pump()
+    assert list(window[0].app.small.keys) == ['add', 'card', 'background', 'find', 'radio']
+    assert window[0].app.small.keys['radio'].get_child().get_text() == 'Рация Meshtastic'
+    window[0].app.small.keys['radio'].emit('clicked')
     settle(pane)
     assert pane.screen == 'radio' and pane.title.get_text() == 'Рация Meshtastic'
     assert radio_texts(pane) == ('Рация не подключена.', None)

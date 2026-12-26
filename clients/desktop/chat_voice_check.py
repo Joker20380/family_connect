@@ -10,8 +10,9 @@ import time
 import threading
 from types import SimpleNamespace
 
-from app import App, Adw, Gtk, Gdk, Graphene
-from chat_ui_check import MemoryKeyring, carry, settled, click
+from app import App, Adw, Gtk, Gdk
+from gi.repository import Graphene
+from chat_ui_check import MemoryKeyring, carry, settled, click, small
 from chat_voice import MODES
 from mesh_ui_check import capture, pump, Driver, done
 from device_identity.friends import load_friends_identity
@@ -182,12 +183,13 @@ def main(destination, scale):
             pane.conversation(card)
             settled(pane)
             wait_for(lambda: not voice.busy)
-            voice.picker.set_selected(MODES.index(mode))
+            pane.choose_voice(mode)
             wait_for(lambda: not voice.busy)
             voice.record.emit('clicked')
             if mode == 7:
                 assert voice.state == 'confirm' and voice.recorder is None
                 pump(.2)
+                assert voice.confirm.get_mapped() and small(pane).text.get_text() == pane.t('radio_confirm_body')
                 capture(app, destination / 'en-radio-confirm.png')
                 voice.confirm.emit('clicked')
                 wait_for(lambda: not voice.busy)
@@ -204,7 +206,7 @@ def main(destination, scale):
             voice.preview.emit('clicked')
             wait_for(lambda: not voice.busy)
             assert voice.player is not None
-            voice.pause.emit('clicked')
+            voice.preview.emit('clicked')       # The same key lets it pause.
             wait_for(lambda: not voice.busy)
             assert voice.player.paused
             voice.seek(voice.progress, None, 250)
@@ -253,7 +255,7 @@ def main(destination, scale):
         app.paint()
         pane.activate(True, True)
         settled(pane)
-        voice.picker.set_selected(MODES.index(3))
+        pane.choose_voice(3)
         wait_for(lambda: not voice.busy and voice.settings['mode'] == 3)
         assert voice.plan() == (7, False) and voice.status.get_text() == voice.replaced_note()
         pane.show_voice()
@@ -267,7 +269,7 @@ def main(destination, scale):
         wait_for(lambda: voice.status.get_text() == voice.radio_hint(3))
         light = []
         for mode, size in ((3, 4), (4, 6)):
-            voice.picker.set_selected(MODES.index(mode))
+            pane.choose_voice(mode)
             wait_for(lambda: not voice.busy and voice.settings['mode'] == mode)
             message, frames = record(mode)
             assert len(frames) == message['duration_ms'] // 40 * size
@@ -277,7 +279,7 @@ def main(destination, scale):
             assert pane.key_pressed(None, Gdk.KEY_Escape, 0, 0)
             wait_for(lambda: voice.player is None)
             light.append(dict(mode=mode, duration_ms=message['duration_ms'], bytes=len(frames)))
-        voice.picker.set_selected(MODES.index(9))
+        pane.choose_voice(9)
         wait_for(lambda: not voice.busy and voice.settings['mode'] == 9)
         sent = len(modes) + 3
         entered, release, drained = threading.Event(), threading.Event(), threading.Event()

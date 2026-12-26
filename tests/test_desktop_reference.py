@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from xml.etree import ElementTree
 import zipfile
 import pytest
 
@@ -16,16 +17,21 @@ def test_gtk_connection_state_labels_are_exact_reference_text():
     assignment=next(item for item in tree.body if isinstance(item,ast.Assign) and
                     any(isinstance(target,ast.Name) and target.id=='STATE_LABELS' for target in item.targets))
     labels=ast.literal_eval(assignment.value)
-    contract=json.loads((root/'clients/shared/android106-ui.json').read_text())
-    for state,key in {'DISCONNECTED':'off','CONNECTING':'connecting','CONNECTED':'on',
-                      'RESTORING':'restoring','STOPPING':'ui_disconnecting','FAILED':'unable_connect'}.items():
-        assert labels[state]==tuple(contract['strings'][language][key] for language in ('ru','en'))
+    # The look of 26 December 2026 has its own words in the Android app: the window of Linux says exactly the same.
+    words={}
+    for language,folder in (('ru','values-ru'),('en','values')):
+        for name in ('home','strings'):
+            for item in ElementTree.parse(root/'clients/android/app/src/main/res'/folder/(name+'.xml')).getroot():
+                words[language,item.attrib['name']]=''.join(item.itertext())
+    states={'DISCONNECTED':'home_off','CONNECTING':'home_connecting','CONNECTED':'home_on',
+            'RESTORING':'home_restoring','STOPPING':'home_disconnecting','FAILED':'home_failed'}
+    assert labels=={state:tuple(words[language,key] for language in ('ru','en')) for state,key in states.items()}
     assignment=next(item for item in tree.body if isinstance(item,ast.Assign) and
                     any(isinstance(target,ast.Name) and target.id=='NAV_LABELS' for target in item.targets))
     labels=ast.literal_eval(assignment.value)
-    for page,key in {'status':'dashboard_status','messenger':'dashboard_chats',
-                     'route':'dashboard_route_short','settings':'dashboard_settings_short'}.items():
-        assert labels[page]==tuple(contract['strings'][language][key] for language in ('ru','en'))
+    pages={'status':'dashboard_status','messenger':'dashboard_chats',
+           'route':'dashboard_route_short','settings':'dashboard_settings_short'}
+    assert labels=={page:tuple(words[language,key] for language in ('ru','en')) for page,key in pages.items()}
 
 
 def test_readiness_semantic_port_uses_exact_accepted_sources():

@@ -1,12 +1,13 @@
-"""Adaptive embedded messenger page in the existing GTK application/chat session."""
+"""The messenger in the window: the list of conversations or one page of it, always one of them at a time."""
 import base64
 import os
 from pathlib import Path
 
-from gi.repository import Adw, Gio, GLib, Gtk
+from gi.repository import Gdk, Gio, GLib, Gtk
 
+from chat_strings import STRINGS
 from chat_ui import ChatPane, ERRORS
-from messenger_widgets import Bubble, Composer, DialogRow, accessible, icon_button, reconcile, stamp
+from messenger_widgets import Bubble, Composer, DialogRow, accessible, file_size, reconcile, title_of
 from smiley_widgets import AnimationClock, SmileyPicker
 from messenger.v2.model import MAX_FILE, MAX_TEXT, safe_name
 
@@ -15,44 +16,26 @@ PAGE = 50
 MAX_DEPTH = 40
 
 
-CSS = '''
-.messenger { background: #101d1d; color: #e2eee8; font-family: sans-serif; }
-.messenger .fc-chat { font-size: 1em; }
-.messenger-detail { background: #101d1d; }
-.messenger .fc-chat-title { font-size: 1.25em; font-weight: bold; }
-.messenger-sidebar { background: #142323; border-right: 1px solid #2c4140; }
-.messenger-header { padding: 12px; }
-.messenger-dialog { padding: 12px 10px; }
-.messenger list { background: transparent; }
-.messenger row:selected { background: #294541; }
-.messenger button { border-radius: 10px; min-height: 28px; }
-.messenger-avatar { min-width: 40px; min-height: 40px; border-radius: 20px; background: #375b56; font-weight: bold; }
-.messenger .avatar-1 { background: #4f4866; }
-.messenger .avatar-2 { background: #615243; }
-.messenger .avatar-3 { background: #345267; }
-.messenger-unread { background: #8bcbb5; color: #102321; border-radius: 10px; padding: 1px 6px; font-size: .85em; }
-.messenger-bubble { border-radius: 16px; padding: 10px 12px 6px; }
-.messenger-bubble.incoming { background: #243534; margin-right: 32px; }
-.messenger-bubble.outgoing { background: #294c44; margin-left: 32px; }
-.messenger-bubble.grouped { border-top-left-radius: 9px; border-top-right-radius: 9px; }
-.messenger-bubble button { padding: 2px; min-height: 24px; min-width: 24px; }
-.messenger .caption { font-size: .8em; }
-.messenger-composer { padding: 10px 12px; border-top: 1px solid #2c4140; background: #142323; }
-.messenger-input, .messenger-input text { background: #203432; color: #e2eee8; border-radius: 12px; }
-.messenger-status { margin: 8px 12px; padding: 12px; background: #243534; border-radius: 12px; }
-.messenger .fc-action { font-family: sans-serif; font-size: 1em; border-radius: 10px; }
-.messenger .fc-chat-toolbar button { background: #243534; color: #e2eee8; padding: 4px; border: none; }
-.messenger .suggested-action { background: #8bcbb5; color: #102321; }
-.messenger .fc-caption { font-family: sans-serif; font-size: .85em; }
-'''
+def attachment(selected):
+    """The name and the size of a file that the person chose to send. It is not opened for that."""
+    try:
+        info = selected.query_info('standard::type,standard::display-name,standard::size', Gio.FileQueryInfoFlags.NONE, None)
+    except GLib.Error:
+        raise RuntimeError('file_unreadable') from None
+    if info.get_file_type() != Gio.FileType.REGULAR:
+        raise RuntimeError('file_unreadable')
+    size = info.get_size()
+    if size > MAX_FILE:
+        raise RuntimeError('file_too_large')
+    if not size:
+        raise RuntimeError('file_empty')
+    return safe_name(info.get_display_name()), size
 
 
 def read_attachment(selected):
     """The name and the bytes of a file that the person chose to send. Never more than the core takes."""
+    name, _ = attachment(selected)
     try:
-        info = selected.query_info('standard::type,standard::display-name', Gio.FileQueryInfoFlags.NONE, None)
-        if info.get_file_type() != Gio.FileType.REGULAR:
-            raise RuntimeError('file_unreadable')
         stream = selected.read(None)
         try:
             parts, size = [], 0
@@ -70,7 +53,7 @@ def read_attachment(selected):
         raise RuntimeError('file_too_large')
     if not size:
         raise RuntimeError('file_empty')
-    return safe_name(info.get_display_name()), b''.join(parts)
+    return name, b''.join(parts)
 
 
 def preparation_status():
@@ -82,8 +65,8 @@ def preparation_status():
 
 
 class MessengerPane(ChatPane):
-    def __init__(self, **options):
-        self.animation_clock = AnimationClock()
+    def __init__(self, *, moves=lambda: False, **options):
+        self.animation_clock = AnimationClock(moves)
         self.animation_root = None
         self.animation_signal = 0
         self.component, self.prepared = 'UNKNOWN', False
@@ -91,7 +74,7 @@ class MessengerPane(ChatPane):
         self.status_busy = False
         self.sidebar_snapshot = None
         self.loaded_contacts = 50
-        self.displayed_address = None
+        self.displayed_address = self.compose = None
         self.rows, self.dialog_rows = [], []
         self.depth, self.older = 0, None
         self.revision_seen = None
@@ -100,145 +83,146 @@ class MessengerPane(ChatPane):
         self.keep_distance = None
         self.file_chooser = None
         self.cards = {}
+        self.unread_events = 0
         self.radio_screen = None
         self.offline = False
-        super().__init__(**options)
-        for child in (self.heading, self.content, self.notice):
-            self.remove(child)
-        self.set_spacing(0)
-        self.add_css_class('messenger')
-        self.provider = Gtk.CssProvider()
-        self.provider.load_from_data(CSS.encode())
-        Gtk.StyleContext.add_provider_for_display(self.get_display(), self.provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+        self.writing = ()       # The parts of the writing row that give way to a recording.
+        super().__init__(moves=moves, **options)
+        look, parts = self.look, self.look.parts
         self.connect('map', self.animation_mapped)
         self.connect('unmap', lambda *_: self.animation_clock.set_active(False))
-        self.split = Adw.Leaflet(can_unfold=True, can_navigate_back=True, can_navigate_forward=False)
-        self.split.set_transition_type(Adw.LeafletTransitionType.SLIDE)
-        self.split.set_vexpand(True)
+        self.split = Gtk.Stack(vexpand=True, hhomogeneous=False, vhomogeneous=False)
         self.append(self.split)
         self.sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        self.sidebar.set_size_request(280, -1)
-        self.sidebar.set_hexpand(False)
-        self.sidebar.add_css_class('messenger-sidebar')
-        self.split.append(self.sidebar).set_name('dialogs')
-        self.detail = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        self.detail.set_size_request(320, -1)
-        self.detail.add_css_class('messenger-detail')
-        self.split.append(self.detail).set_name('conversation')
-        self.sidebar_header = Gtk.Box(spacing=8)
-        self.sidebar_header.add_css_class('messenger-header')
-        self.sidebar_title = Gtk.Label(xalign=0, hexpand=True, css_classes=['title-3'])
-        self.sidebar_header.append(self.sidebar_title)
-        self.add_button = icon_button('list-add-symbolic', '', self.add_contact)
-        self.sidebar_header.append(self.add_button)
-        self.options = Gtk.MenuButton(icon_name='open-menu-symbolic')
-        self.sidebar_header.append(self.options)
-        self.sidebar.append(self.sidebar_header)
-        self.search = Gtk.SearchEntry(placeholder_text='Поиск')
-        self.search.set_margin_start(12)
-        self.search.set_margin_end(12)
-        self.search.connect('search-changed', lambda *_: self.dialogs.invalidate_filter())
-        self.sidebar.append(self.search)
-        self.dialogs = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
-        self.dialogs.set_filter_func(lambda row: self.search.get_text().casefold() in row.search_name)
-        self.dialogs.connect('row-activated', lambda box, row: self.service_events() if row.card['address'] == 'service' else self.conversation(row.card))
-        self.sidebar_scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
-        self.sidebar_scroll.set_child(self.dialogs)
-        self.sidebar.append(self.sidebar_scroll)
-        self.more_contacts = Gtk.Button(label='Ещё контакты')
-        self.more_contacts.connect('clicked', self.load_contacts)
-        self.sidebar.append(self.more_contacts)
-        self.heading.add_css_class('messenger-header')
-        self.header_back.set_size_request(32, 32)
-        self.header_menu.set_size_request(32, 32)
-        self.detail.append(self.heading)
-        self.status_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.status_card.add_css_class('messenger-status')
-        self.status_label = Gtk.Label(xalign=0, wrap=True)
-        self.status_action = Gtk.Button()
-        self.status_action.connect('clicked', lambda *_: self.onboarding_action())
+        self.split.add_named(self.sidebar, 'dialogs')
+        self.detail = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.split.add_named(self.detail, 'conversation')
+        # The list: the search when it is wanted, the two keys, the conversations.
+        self.search = Gtk.Entry(css_classes=['chat-find'], hexpand=True)
+        self.search.connect('changed', self.searched)
+        self.search_close = look.bit('×', '', self.close_search)
+        self.search_row = Gtk.Box(css_classes=['chat-search'], visible=False)
+        self.search_row.append(self.search)
+        self.search_row.append(self.search_close)
+        self.add_button = look.key('', self.add_contact)
+        self.events_button = look.key('', self.service_events)
+        self.nobody = look.label(css='chat-text chat-quiet', visible=False)
+        self.empty = look.label(css='chat-text chat-quiet', visible=False)
+        self.dialogs = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, css_classes=['chat-list'])
+        self.dialogs.set_filter_func(lambda row: self.search.get_text().strip().casefold() in row.search_name)
+        self.dialogs.connect('row-activated', lambda box, row: self.conversation(row.card))
+        self.more_contacts = look.key('', self.load_contacts)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=['chat-page'])
+        for part in (self.search_row, self.add_button, self.events_button, self.nobody, self.empty, self.dialogs, self.more_contacts):
+            page.append(part)
+        whole, self.sidebar_scroll = parts.scrolled(page)
+        self.sidebar.append(self.notice.labels[0])
+        self.sidebar.append(whole)
+        # What is still missing before messages can go: over the list, or on the page inside while that one is open.
+        self.status_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=['chat-card'], visible=False)
+        self.status_label = look.label()
+        self.status_action = look.key('', self.onboarding_action)
         self.status_card.append(self.status_label)
         self.status_card.append(self.status_action)
-        self.detail.append(self.status_card)
-        self.notice.set_margin_start(12)
-        self.notice.set_margin_end(12)
-        self.notice.set_lines(3)
-        self.detail.append(self.notice)
-        self.messages_scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        # A page inside: a conversation with its writing row, a card, a form, the notices, the radio.
+        self.attach_button = look.bit(look.sign('clip'), '', self.attach)
+        self.heading.insert_child_after(self.attach_button, self.title)
+        whole, self.messages_scroll = parts.scrolled(self.content)
         self.follow_bottom = True
         self.messages_scroll.get_vadjustment().connect('changed', self.history_layout)
-        for edge in ('start', 'end', 'top', 'bottom'):
-            getattr(self.content, 'set_margin_' + edge)(12)
-        self.messages_scroll.set_child(self.content)
-        self.detail.append(self.messages_scroll)
-        self.composer_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, visible=False)
-        self.composer_box.add_css_class('messenger-composer')
-        self.detail.append(self.composer_box)
-        self.split.connect('notify::folded', lambda *_: self.navigation())
-        self.split.connect('notify::visible-child', self.navigation_changed)
+        self.messages_scroll.get_vadjustment().connect('value-changed', self.animation_clock.schedule)
+        self.composer_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=['chat-write'], visible=False)
+        for part in (self.heading, self.notice.labels[1], whole, self.composer_box):
+            self.detail.append(part)
         self.localize()
         self.welcome()
 
+    @property
+    def listed(self):
+        """Whether the list of conversations is shown and not a page inside."""
+        return self.split.get_visible_child() == self.sidebar
+
     def localize(self):
-        self.sidebar_title.set_text(self.t('chat_dialogs'))
-        accessible(self.add_button, self.t('chat_add'))
-        accessible(self.options, self.t('chat_menu'))
-        accessible(self.search, self.words('Поиск в загруженных контактах', 'Search loaded contacts'))
-        self.search.set_placeholder_text(self.words('Поиск', 'Search'))
+        self.add_button.set_label(self.t('chat_add'))
         self.more_contacts.set_label(self.words('Ещё контакты', 'More contacts'))
-        popover = Gtk.Popover()
-        actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        for label, action in ((self.t('chat_profile'), self.profile), (self.t('chat_background'), self.notification_settings),
-                              (self.words('Рация Meshtastic', 'Meshtastic radio'), self.radio_settings)):
-            button = Gtk.Button(label=label)
-            button.connect('clicked', lambda *_, action=action: (popover.popdown(), action()))
-            actions.append(button)
-        popover.set_child(actions)
-        self.options.set_popover(popover)
+        self.nobody.set_text(self.words('Никого не нашлось. Проверьте имя.', 'Nobody found. Check the name.'))
+        self.empty.set_text(self.t('chat_empty_simple'))
+        self.search.set_placeholder_text(self.words('Найти контакт', 'Find a contact'))
+        self.look.say(self.search, self.words('Найти контакт', 'Find a contact'))
+        self.look.say(self.search_close, self.words('Закрыть поиск', 'Close the search'))
+        self.look.say(self.attach_button, self.words('Отправить файл до 120 КБ', 'Send a file up to 120 KB'))
+        self.count_events()
+
+    def count_events(self):
+        text = self.t('service_events') + (f' · {self.unread_events}' if self.unread_events else '')
+        if self.events_button.get_label() != text:
+            self.events_button.set_label(text)
+
+    # ---------- menus ----------
+
+    def menu(self, name, items):
+        self.show_small(self.look.menu(name, items))
+
+    def list_menu(self):
+        self.menu(self.t('chat_menu'), [
+            ('add', self.t('chat_add'), self.add_contact), ('card', self.t('chat_profile'), self.profile),
+            ('background', self.t('chat_background'), self.notification_settings),
+            ('find', self.words('Найти контакт', 'Find a contact'), self.find),
+            ('radio', self.words('Рация Meshtastic', 'Meshtastic radio'), self.radio_settings)])
+
+    def conversation_menu(self):
+        self.menu(self.words('Действия с разговором', 'Conversation actions'), [
+            ('print', self.t('chat_verify'), self.show_fingerprint),
+            ('refresh', self.words('Обновить историю', 'Refresh history'), self.renew),
+            ('rename', self.t('chat_rename'), self.rename),
+            ('clear', self.words('Очистить переписку', 'Clear the conversation'), self.clear_conversation)])
+
+    def show_fingerprint(self):
+        if self.peer is not None:
+            self.ask(self.fingerprint(self.peer), self.words('ОК', 'OK'), lambda: None, self.t('chat_fingerprint'), '')
+
+    def renew(self):
+        """Asks for the messages and for the state of the delivery again."""
+        self.last_snapshot = self.older = None
+        self.poll()
+        self.refresh()
+
+    def find(self):
+        self.search_row.set_visible(True)
+        self.search.grab_focus()
+
+    def close_search(self):
+        self.search.set_text('')
+        self.add_button.grab_focus()
+        self.search_row.set_visible(False)
+
+    def searched(self, *_):
+        self.dialogs.invalidate_filter()
+        wanted = self.search.get_text().strip().casefold()
+        self.nobody.set_visible(bool(wanted and self.dialog_rows) and not any(wanted in row.search_name for _, row in self.dialog_rows))
+
+    # ---------- pages ----------
 
     def clear(self, screen, title):
         super().clear(screen, title)
         self.rows = []
-        if hasattr(self, 'split'):
-            if screen != 'conversation':
-                self.displayed_address = None
-                self.composer_box.set_visible(False)
-            self.split.set_visible_child(self.detail)
-            self.navigation()
-
-    def navigation(self):
-        menu = self.conversation_menu if self.screen == 'conversation' else self.announcements.listing if self.screen == 'service' else self.menu_action
-        back = self.contacts if self.screen in ('contacts', 'conversation') else self.back_action or self.contacts
-        self.toolbar(back=back if self.split.get_folded() or self.screen not in ('contacts', 'conversation') else None, menu=menu)
-        if self.screen == 'conversation':
-            accessible(self.header_menu, self.words('Действия с разговором', 'Conversation actions'))
-
-    def conversation_menu(self):
-        """Renaming the contact and clearing the conversation, behind the one button of the header."""
-        popover = Gtk.Popover()
-        actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        self.conversation_actions = {}
-        for name, label, action in (('rename', self.t('chat_rename'), self.rename),
-                                    ('clear', self.words('Очистить переписку', 'Clear conversation'), self.clear_conversation)):
-            button = Gtk.Button(label=label)
-            button.connect('clicked', lambda *_, action=action: (popover.popdown(), action()))
-            actions.append(button)
-            self.conversation_actions[name] = button
-        popover.set_child(actions)
-        popover.set_parent(self.header_menu)
-        popover.connect('closed', lambda closed: GLib.idle_add(lambda: closed.unparent() and False))
-        popover.popup()
-
-    def navigation_changed(self, *_):
-        if self.split.get_visible_child() == self.sidebar and self.screen == 'conversation':
-            self.voice.leave()
-            self.view_revision += 1
-            self.screen = 'contacts'
-            self.peer = None
-            self.displayed_address = None
+        if screen != 'conversation':
+            self.displayed_address = self.keep_distance = None
+            self.follow_bottom = False      # Every page but a conversation begins at its top.
             self.composer_box.set_visible(False)
-            self.last_snapshot = None
-        self.navigation()
+        self.show_side(screen)
+
+    def show_side(self, screen):
+        """The list, or the page inside with its title and its keys."""
+        talk = screen == 'conversation'
+        self.split.set_visible_child(self.sidebar if screen == 'contacts' and self.opened else self.detail)
+        (self.content.add_css_class if talk else self.content.remove_css_class)('talk')
+        self.attach_button.set_visible(talk)
+        self.toolbar(back=self.contacts if self.opened and screen != 'contacts' else None, menu=self.conversation_menu if talk else None)
+        if talk:
+            self.look.say(self.header_menu, self.words('Действия с разговором', 'Conversation actions'))
+        self.onboarding()
+        self.layout_changed()
 
     def activate(self, active, ru):
         changed = self.ru != ru
@@ -255,6 +239,10 @@ class MessengerPane(ChatPane):
                 self.radio_settings()
         if active:
             self.check_preparation()
+
+    def resized(self):
+        self.displayed_address = self.last_snapshot = None
+        self.refresh()
 
     def animation_mapped(self, *_):
         root = self.get_root()
@@ -279,7 +267,6 @@ class MessengerPane(ChatPane):
         if self.animation_signal:
             self.animation_root.disconnect(self.animation_signal)
             self.animation_signal = 0
-        Gtk.StyleContext.remove_provider_for_display(self.get_display(), self.provider)
         super().request_close(callback)
 
     def check_preparation(self):
@@ -303,8 +290,6 @@ class MessengerPane(ChatPane):
         future.add_done_callback(lambda result: GLib.idle_add(finished, result))
 
     def onboarding(self):
-        if not hasattr(self, 'status_card'):
-            return
         self.onboarding_kind = ('activation' if self.open_error == 'identity_unavailable' else
                                 'keyring' if self.open_error == 'keyring_unavailable' else
                                 'system' if self.component != 'READY' else
@@ -316,18 +301,24 @@ class MessengerPane(ChatPane):
             'system': ('Для сообщений нужны системные компоненты.', 'Messaging needs system components.', 'Установить компоненты сообщений', 'Install messaging components'),
             'prepare': ('Остался один шаг перед доставкой сообщений.', 'One more step before messages can be delivered.', 'Включить защищённые сообщения', 'Enable secure messaging'),
             'keyring': ('Разблокируйте системное хранилище ключей. История и ключи сохранены.', 'Unlock the system keyring. History and keys are preserved.', 'Повторить', 'Retry'),
-            'create': ('Личные разговоры, всегда под рукой.', 'Your private conversations, close at hand.', 'Начать общение', 'Start messaging'),
+            'create': (*STRINGS['chat_welcome'], *STRINGS['chat_create']),
             'retry': ('Сообщения пока недоступны. Сохранённые данные не изменены.', 'Messages are unavailable. Saved data is unchanged.', 'Повторить', 'Retry'),
         }
         self.status_card.set_visible(self.onboarding_kind != 'ready')
-        self.add_button.set_sensitive(self.opened and not self.busy)
-        self.options.set_sensitive(self.opened and not self.busy)
+        for key in (self.add_button, self.events_button):
+            key.set_sensitive(self.ready)
         if self.onboarding_kind in labels:
             ru, en, action_ru, action_en = labels[self.onboarding_kind]
             self.status_label.set_text(self.words(ru, en))
             self.status_action.set_label(self.words(action_ru, action_en))
-            accessible(self.status_action, self.words(action_ru, action_en))
             self.status_action.set_sensitive(not self.busy)
+        side, line = (self.sidebar, self.notice.labels[0]) if self.listed else (self.detail, self.notice.labels[1])
+        if self.status_card.get_parent() != side:
+            if self.status_card.get_parent() is not None:
+                self.status_card.get_parent().remove(self.status_card)
+            side.insert_child_after(self.status_card, line)
+        for name in ('chat-form', 'hot'):
+            (self.status_card.add_css_class if self.opened else self.status_card.remove_css_class)(name)
 
     def onboarding_action(self):
         if self.busy or self.closing:
@@ -348,29 +339,35 @@ class MessengerPane(ChatPane):
         self.submit(setup_candidate_system, lambda _: self.check_preparation())
 
     def welcome(self):
-        if not hasattr(self, 'split'):
-            return super().welcome()
+        """The page before the first start: what is needed is told by the status card."""
         self.clear('welcome', self.t('chat_title'))
         self.notice.set_text('')
-        self.label(self.words('Ваши разговоры появятся здесь.', 'Your conversations will appear here.'))
-        self.onboarding()
+        self.notice.rest(self.usual())
 
     def contacts(self):
+        self.clear('contacts', self.t('chat_dialogs'))
         super().contacts()
-        self.clear('contacts', self.t('chat_title'))
-        self.label(self.words('Выберите разговор или добавьте контакт.', 'Choose a conversation or add a contact.'))
-        self.split.set_visible_child(self.sidebar if self.opened else self.detail)
-        self.composer_box.set_visible(False)
 
     def conversation(self, card):
         if self.peer is None or self.peer['address'] != card['address']:
             self.depth, self.older, self.keep_distance = 0, None, None
         super().conversation(card)
 
-    def load_contacts(self, *_):
+    def load_contacts(self):
         self.loaded_contacts += 50
         self.last_snapshot = None
         self.refresh()
+
+    def usual(self):
+        """The state of the messenger while there is nothing else to tell."""
+        state = self.delivery_state
+        if not self.opened:
+            return self.t('chat_local_notice')
+        if self.offline:
+            return self.words('Ожидание сети. Сообщения в очереди сохранены.', 'Waiting for network. Queued messages are saved.')
+        if state.get('attached') and state.get('online'):
+            return self.words('На связи · Сообщения обновляются автоматически', 'Connected · Messages update automatically')
+        return self.words('Проверяем связь…', 'Checking the connection…')
 
     def abilities(self, address):
         return self.cards.get(address)
@@ -384,6 +381,7 @@ class MessengerPane(ChatPane):
 
     def network(self, online, visible):
         self.offline = not online
+        self.notice.rest(self.usual())
         super().network(online, visible)
 
     def changed(self, revision):
@@ -471,54 +469,39 @@ class MessengerPane(ChatPane):
         self.cards = {card['address']: card for card in result['conversations']}
         if self.voice.address and self.voice.plan() != planned:
             self.voice.render()     # What is recorded for the open contact follows what its application said.
-        rows = [(('dialog', card, self.ru), lambda card=card: DialogRow(card, card.get('last'), card.get('unread', 0), self.ru))
+        rows = [(('dialog', card, self.ru), lambda card=card: DialogRow(self, card))
                 for card in result['conversations'][:self.loaded_contacts]]
-        unread = result['events']['unread']
-        def service():
-            row = DialogRow({'address': 'service', 'name': self.words('События', 'Events')}, None, unread, self.ru)
-            row.preview.set_text(self.words('Новости и уведомления', 'News and notifications'))
-            return row
-        rows.append((('service', unread, self.ru), service))
         self.dialog_rows = reconcile(self.dialog_rows, rows, self.dialogs.remove,
                                      lambda row, position, previous: self.dialogs.insert(row, position))
+        self.unread_events = result['events']['unread']
+        self.count_events()
+        self.empty.set_visible(not rows)
         self.more_contacts.set_visible(len(result['conversations']) > self.loaded_contacts)
+        self.searched()
         self.onboarding()
-
-    def row_caption(self, text):
-        caption = Gtk.Label(label=text, xalign=0, wrap=True, halign=Gtk.Align.CENTER, css_classes=['caption', 'dim-label'])
-        return caption
-
-    def row_button(self, text, action):
-        button = self.button_class(label=text)
-        button.add_css_class('fc-action')
-        button.add_css_class('fc-secondary')
-        button.connect('clicked', lambda *_: action())
-        return button
 
     def message_rows(self, page):
         """What the conversation shows, top to bottom, as (key, build): a row is built again only when its key changed."""
         rows = []
         if page['before'] is not None:
             if self.depth < MAX_DEPTH:
-                rows.append((('earlier', self.ru), lambda: self.row_button(self.words('Раньше', 'Earlier'), self.earlier)))
+                rows.append((('earlier', self.ru), lambda: self.look.key(self.words('Раньше', 'Earlier'), self.earlier)))
             else:
-                rows.append((('limit', self.ru), lambda: self.row_caption(self.words(
-                    'Более ранние сообщения здесь не показаны.', 'Earlier messages are not shown here.'))))
-        previous = None
+                rows.append((('limit', self.ru), lambda: self.look.label(self.words(
+                    'Более ранние сообщения здесь не показаны.', 'Earlier messages are not shown here.'), 'chat-text chat-quiet little')))
+        elif not page['messages']:
+            rows.append((('none', self.ru), lambda: self.look.label(self.words('Сообщений пока нет.', 'No messages yet.'), 'chat-text chat-quiet little')))
         for message in page['messages']:
-            date = stamp(message['timestamp'], '%d %B %Y')
-            same_date = previous is not None and date == stamp(previous['timestamp'], '%d %B %Y')
-            if not same_date:
-                rows.append((('date', date), lambda date=date: self.row_caption(date)))
-            grouped = same_date and previous['outgoing'] == message['outgoing'] and abs(message['timestamp'] - previous['timestamp']) < 300
-            rows.append((('message', message, grouped, self.ru),
-                         lambda message=message, grouped=grouped: Bubble(self, message, grouped)))
-            previous = message
+            rows.append((('message', message, self.ru), lambda message=message: Bubble(self, message)))
         return rows
+
+    def sound(self, message_id):
+        """The bubble of a voice message in the open conversation, or None."""
+        return next((row for key, row in self.rows if key[0] == 'message' and row.message['id'] == message_id), None)
 
     def select_dialog(self):
         row = self.dialogs.get_first_child()
-        selected = self.peer['address'] if self.peer else 'service' if self.screen == 'service' else None
+        selected = self.peer['address'] if self.peer else None
         self.dialogs.unselect_all()
         while row is not None:
             if row.card['address'] == selected:
@@ -542,11 +525,6 @@ class MessengerPane(ChatPane):
             self.display_events(result['page'])
             return
         if self.peer is None:
-            if not result['sidebar']['conversations']:
-                self.clear('contacts', self.t('chat_title'))
-                self.label(self.words('Начните с близких', 'Start with someone close'))
-                self.label(self.words('Добавьте проверенный контакт, чтобы начать защищённый разговор.', 'Add a verified contact to start a secure conversation.'))
-                self.button(self.t('chat_add'), self.add_contact)
             return
         page = result['page']
         address = self.peer['address']
@@ -559,8 +537,8 @@ class MessengerPane(ChatPane):
             while self.content.get_first_child() is not None:
                 self.content.remove(self.content.get_first_child())
             self.rows = []
-        self.title.set_text(self.peer.get('name') or address[:12])
-        self.navigation()
+            self.show_side('conversation')
+        self.title.set_text(title_of(self.peer, self.words))
         # Only the rows that differ are touched: a new message adds one bubble and nothing else moves.
         self.rows = reconcile(self.rows, self.message_rows(page), self.content.remove,
                               lambda row, position, previous: self.content.insert_child_after(row, previous))
@@ -569,7 +547,6 @@ class MessengerPane(ChatPane):
             self.displayed_address = address
         self.composer_box.set_visible(True)
         self.voice.bind(address)
-        self.split.set_visible_child(self.detail)
         if distance is not None:
             self.keep_distance = distance
             def release():
@@ -593,56 +570,60 @@ class MessengerPane(ChatPane):
             self.submit(lambda: self.owner.invoke('visible_read', peer=address, receipts=receipts), lambda _: self.refresh(), interactive=False)
 
     def build_composer(self, address):
+        """The writing row: smileys, the text, the key that sends it, the microphone."""
+        writes = self.compose is not None and self.compose.is_focus()
+        cursor = self.compose.get_buffer().get_property('cursor-position') if writes else 0
         if self.voice.get_parent() is not None:
             self.voice.get_parent().remove(self.voice)
         while self.composer_box.get_first_child() is not None:
             self.composer_box.remove(self.composer_box.get_first_child())
-        self.byte_count = Gtk.Label(xalign=1, visible=False, css_classes=['caption'])
-        hint = Gtk.Label(label=self.words('Сообщение…', 'Message…'), halign=Gtk.Align.START, valign=Gtk.Align.START,
-                         margin_start=10, margin_top=10, css_classes=['dim-label'], can_target=False)
+        look = self.look
+        self.byte_count = look.label(css='chat-bytes', xalign=1, visible=False)
+        hint = look.label(self.t('chat_message_hint'), 'chat-hint', False, valign=Gtk.Align.START, can_target=False)
         def changed(text):
             self.drafts[address] = text
             hint.set_visible(not text)
             size = len(text.encode('utf-8'))
             self.byte_count.set_text(f'{size} / {MAX_TEXT} ' + self.words('байт', 'bytes'))
             self.byte_count.set_visible(size >= 3500)
+            (self.send_button.remove_css_class if text.strip() else self.send_button.add_css_class)('dim')
+            self.send_button.sign.turn('' if text.strip() else 'dim')
         def rejected():
             self.notice.set_text(self.words('Не больше 4096 байт. Текст не отправлен.', 'Maximum 4096 bytes. Text was not sent.'))
+        self.send_button = look.bit(look.sign('send', 'dim'), self.t('chat_send'), self.send, 'chat-bit wide dim')
         self.compose = accessible(Composer(self.drafts.get(address, ''), changed=changed, rejected=rejected),
                                   self.words('Сообщение. Enter — отправить, Shift+Enter — новая строка.', 'Message. Enter to send, Shift+Enter for a new line.'))
         self.compose.connect('activate', lambda *_: self.send())
-        scroll = Gtk.ScrolledWindow(hexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                   min_content_height=44, max_content_height=120, propagate_natural_height=True)
-        scroll.set_child(self.compose)
-        overlay = Gtk.Overlay()
-        overlay.set_child(scroll)
-        overlay.add_overlay(hint)
-        self.composer_box.append(overlay)
-        controls = Gtk.Box(spacing=8)
-        self.emoji_button = accessible(Gtk.MenuButton(icon_name='face-smile-symbolic'), self.words('Смайлики ICQ-classic', 'ICQ-classic smileys'))
-        self.smileys = SmileyPicker(self.compose, self.animation_clock)
-        self.emoji_button.set_popover(self.smileys)
-        self.emoji_button.set_direction(Gtk.ArrowType.UP)
-        controls.append(self.emoji_button)
-        self.voice_button = icon_button('audio-input-microphone-symbolic', self.words('Голосовое сообщение', 'Voice message'), self.show_voice)
-        controls.append(self.voice_button)
-        self.attach_button = icon_button('mail-attachment-symbolic', self.words('Отправить файл до 120 КБ', 'Send a file up to 120 KB'), self.attach)
-        controls.append(self.attach_button)
-        self.byte_count.set_hexpand(True)
-        controls.append(self.byte_count)
-        spacer = Gtk.Box(hexpand=True)
-        controls.append(spacer)
-        self.send_button = icon_button('mail-send-symbolic', self.t('chat_send'), self.send)
-        self.send_button.add_css_class('suggested-action')
-        controls.append(self.send_button)
-        self.composer_box.append(controls)
-        self.composer_box.append(self.voice)
+        text = Gtk.ScrolledWindow(hexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER, vscrollbar_policy=Gtk.PolicyType.EXTERNAL,
+                                  min_content_height=look.parts.px(19), max_content_height=look.parts.px(76),
+                                  propagate_natural_height=True, child=self.compose)
+        field = Gtk.Overlay(css_classes=['chat-field'], valign=Gtk.Align.END, child=text)
+        field.add_overlay(hint)
+        self.smileys = SmileyPicker(look, self.words('Смайлики', 'Smileys'), self.words('Отмена', 'Cancel'), self.compose, self.animation_clock)
+        self.emoji_button = look.bit(look.sign('face'), self.words('Смайлики ICQ-classic', 'ICQ-classic smileys'),
+                                     lambda: self.show_small(self.smileys), 'chat-bit tall')
+        self.voice_button = self.voice.record
+        self.writing = (self.emoji_button, field, self.send_button)
+        row = Gtk.Box()
+        for part in (*self.writing, self.voice):
+            row.append(part)
+        for part in (self.emoji_button, self.send_button):
+            part.set_valign(Gtk.Align.END)
+        self.composer_box.append(self.byte_count)
+        self.composer_box.append(row)
         self.voice.render()
-        self.voice.set_visible(False)
         changed(self.compose.get_text())
+        if writes:      # In letters of another size or in another language: whoever writes goes on writing.
+            buffer = self.compose.get_buffer()
+            buffer.place_cursor(buffer.get_iter_at_offset(cursor))
+            self.compose.grab_focus()
+
+    def writing_changed(self):
+        """While something is recorded, the recording takes the whole row."""
+        for part in self.writing:
+            part.set_visible(self.voice.idle)
 
     def show_voice(self):
-        self.voice.set_visible(True)
         self.voice.record.grab_focus()
 
     def send(self):
@@ -670,21 +651,34 @@ class MessengerPane(ChatPane):
             return
         address = self.peer['address']
         chooser = Gtk.FileChooserNative(title=self.words('Отправить файл', 'Send a file'), transient_for=self.get_root(),
-                                        action=Gtk.FileChooserAction.OPEN, accept_label=self.words('Отправить', 'Send'),
+                                        action=Gtk.FileChooserAction.OPEN, accept_label=self.words('Выбрать', 'Choose'),
                                         cancel_label=self.words('Отмена', 'Cancel'))
         def response(dialog, result):
             selected = dialog.get_file() if result == Gtk.ResponseType.ACCEPT else None
             dialog.destroy()
             self.file_chooser = None
             if selected is not None and self.peer is not None and self.peer['address'] == address:
-                self.send_file(selected)
+                self.offer_file(selected)
         self.file_chooser = chooser
         chooser.set_modal(True)
         chooser.connect('response', response)
         chooser.show()
 
+    def offer_file(self, selected):
+        """Names the chosen file and its size; it goes only after the answer."""
+        address = self.peer['address']
+        def found(result):
+            if self.peer is None or self.peer['address'] != address:
+                return
+            text = self.words('Отправить файл «%s» (%s)?', 'Send the file “%s” (%s)?') % (result[0], file_size(result[1], self.ru))
+            if self.compose.get_text().strip():
+                text += ' ' + self.words('Набранный текст уйдёт вместе с файлом как подпись.', 'The text you typed goes with it as a caption.')
+            self.ask(text, self.t('chat_send'),
+                     lambda: self.send_file(selected) if self.peer is not None and self.peer['address'] == address else None)
+        self.submit(lambda: attachment(selected), found)
+
     def send_file(self, selected):
-        """Sends the chosen file at once; what is typed in the message field goes with it as its caption."""
+        """Sends the chosen file; what is typed in the message field goes with it as its caption."""
         if self.closing or self.peer is None or (self.busy and not self.background):
             return
         address = self.peer['address']
@@ -738,40 +732,46 @@ class MessengerPane(ChatPane):
                 raise RuntimeError('file_not_saved') from None
         self.submit(work, lambda _: self.notice.set_text(self.words('Файл сохранён.', 'The file is saved.')))
 
+    def copy_text(self, message):
+        self.get_clipboard().set(message['text'])
+        self.notice.set_text(self.words('Текст скопирован.', 'The text is copied.'))
+
     def delete_message(self, message):
         if self.closing or self.peer is None:
             return
         card = self.peer
-        self.clear('delete', self.words('Удалить сообщение', 'Delete message'))
         # Only what the core does is promised: the copy of the contact is never touched, and a message
         # that waits for delivery leaves the queue, whether an earlier attempt reached the node or not.
         waits = message['outgoing'] and message['status'] in ('queued', 'sending')
-        self.label(self.words('Сообщение ещё не доставлено. После удаления приложение перестанет его отправлять.',
-                              'The message has not been delivered yet. Once deleted, the app stops sending it.') if waits else
-                   self.words('Сообщение будет удалено только с этого устройства. У собеседника оно не удалится.',
-                              'The message is removed from this device only. It is not deleted for your contact.'))
-        self.button(self.words('Удалить', 'Delete'), lambda: self.submit(
-            lambda: self.owner.invoke('delete_message', message_id=message['id']), lambda _: self.conversation(card)))
-        self.button(self.words('Отмена', 'Cancel'), lambda: self.conversation(card))
+        def delete():
+            if self.voice.player is not None and self.voice.playing == message['id']:
+                self.voice.cancel()
+            self.submit(lambda: self.owner.invoke('delete_message', message_id=message['id']), lambda _: self.conversation(card))
+        self.ask(self.words('Сообщение ещё не доставлено. После удаления приложение перестанет его отправлять.',
+                            'The message has not been delivered yet. Once deleted, the app stops sending it.') if waits else
+                 self.words('Сообщение будет удалено только на этом устройстве. У собеседника оно останется.',
+                            'The message will be deleted on this device only. Your contact keeps their copy.'),
+                 self.words('Удалить', 'Delete'), delete)
 
     def clear_conversation(self):
         if self.closing or self.peer is None:
             return
         card = self.peer
-        self.clear('delete', self.words('Очистить переписку', 'Clear conversation'))
-        self.label(self.words('Все сообщения этого разговора будут удалены только с этого устройства, контакт останется. '
-                              'У собеседника они не удалятся. Сообщения, которые ещё не доставлены, приложение перестанет отправлять.',
-                              'Every message of this conversation is removed from this device only, and the contact stays. '
-                              'Nothing is deleted for your contact. Messages that have not been delivered yet stop being sent.'))
-        self.button(self.words('Очистить', 'Clear'), lambda: self.submit(
-            lambda: self.owner.invoke('delete_conversation', address=card['address']), lambda _: self.conversation(card)))
-        self.button(self.words('Отмена', 'Cancel'), lambda: self.conversation(card))
+        def clear():
+            if self.voice.player is not None:
+                self.voice.cancel()
+            self.submit(lambda: self.owner.invoke('delete_conversation', address=card['address']), lambda _: self.conversation(card))
+        self.ask(self.words('Все сообщения этого разговора будут удалены только на этом устройстве. Контакт останется. '
+                            'Сообщения, которые ещё не доставлены, приложение перестанет отправлять.',
+                            'Every message of this conversation will be deleted on this device only. The contact stays. '
+                            'Messages that have not been delivered yet stop being sent.'),
+                 self.words('Удалить', 'Delete'), clear)
 
     def complete(self, future, callback):
         try:
             future.result()
         except Exception as failure:
-            self.open_error = str(failure)
+            self.open_error = 'runtime_unavailable' if isinstance(failure, ImportError) else str(failure)
             if not self.opened and not self.closing:
                 self.busy = False
                 self.content.set_sensitive(True)
@@ -784,7 +784,7 @@ class MessengerPane(ChatPane):
         result = super().complete(future, callback)
         if self.notice.get_text() == self.t('chat_local_only'):
             self.notice.set_text('')
-        if hasattr(self, 'composer_box') and not self.closing:
+        if not self.closing:
             self.composer_box.set_sensitive(True)
         self.onboarding()
         if not self.closing and not self.busy:
@@ -797,22 +797,32 @@ class MessengerPane(ChatPane):
         return result
 
     def edit(self, message):
-        self.clear('edit', self.words('Изменить сообщение', 'Edit message'))
-        value = Composer(message['text'], rejected=lambda: self.notice.set_text(self.words('Не больше 4096 байт.', 'Maximum 4096 bytes.')))
-        accessible(value, self.words('Текст сообщения', 'Message text'))
-        self.content.append(value)
         card = self.peer
+        self.clear('edit', self.words('Редактировать сообщение', 'Edit message'))
+        self.toolbar(back=lambda: self.conversation(card))
+        self.edited = accessible(Composer(message['text'], rejected=lambda: self.notice.set_text(self.words('Не больше 4096 байт.', 'Maximum 4096 bytes.'))),
+                                 self.words('Текст сообщения', 'Message text'))
+        self.under(self.edited, 'many')
         def save():
-            text = value.get_text()
+            text = self.edited.get_text()
             if text.strip():
                 self.submit(lambda: self.owner.invoke('edit_message', address=card['address'], message_id=message['id'], text=text),
                             lambda _: self.conversation(card))
-        self.button(self.words('Сохранить', 'Save'), save)
-        self.button(self.words('Отмена', 'Cancel'), lambda: self.conversation(card))
+        self.button(self.words('Сохранить изменения', 'Save changes'), save)
+        self.edited.grab_focus()
 
     def play_voice(self, message_id):
-        self.voice.set_visible(True)
-        self.voice.play_message(message_id)
+        """The key of a voice message: it plays, lets it pause, and goes on where it stopped."""
+        if self.voice.player is not None and self.voice.playing == message_id:
+            self.voice.submit(self.voice.toggle_pause, lambda _: None)
+        else:
+            self.voice.play_message(message_id)
+
+    def key_pressed(self, controller, keyval, keycode, modifiers):
+        if keyval == Gdk.KEY_Escape and self.listed and self.search_row.get_visible():
+            self.close_search()
+            return True
+        return super().key_pressed(controller, keyval, keycode, modifiers)
 
     def delivery_text(self):
         failed = self.delivery_state.get('registration_error') or self.delivery_state.get('error')

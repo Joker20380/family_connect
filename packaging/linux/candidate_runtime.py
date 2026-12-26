@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 REQUIRED = {'launcher.py', 'candidate_setup.py', 'candidate_runtime.py', 'embedded/system.tar.gz',
             'clients/desktop/app.py', 'clients/desktop/backend.py', 'clients/desktop/chat_daemon.py',
             'clients/desktop/chat_ui.py', 'clients/desktop/chat_notifications.py', 'clients/desktop/chat_voice.py',
+            'clients/desktop/messenger_window.py', 'clients/desktop/messenger_look.py',
             'clients/desktop/friends_ui.py', 'clients/desktop/updates.py', 'clients/desktop/update.pub',
             'provisioning/chat_client.py', 'provisioning/chat_rpc.py', 'provisioning/chat_owner.py',
             'provisioning/chat_bridge.py', 'provisioning/chat_direct.py', 'provisioning/chat_events.py',
@@ -116,7 +117,7 @@ def check_imports():
     import gi
     gi.require_version('Gtk', '4.0')
     gi.require_version('Adw', '1')
-    for name in ('backend', 'chat_daemon', 'chat_voice', 'chat_notifications', 'chat_announcements',
+    for name in ('backend', 'chat_daemon', 'chat_voice', 'chat_notifications', 'chat_announcements', 'messenger_window',
                  'support_daemon', 'friends_ui', 'provisioning.chat_client', 'provisioning.chat_direct',
                  'provisioning.chat_bridge', 'provisioning.chat_owner', 'device_identity.device',
                  'messenger.codec', 'RNS', 'LXMF', 'cryptography', 'httpx', 'pydantic'):

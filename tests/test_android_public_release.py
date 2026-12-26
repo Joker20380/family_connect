@@ -764,14 +764,18 @@ def test_settings_give_no_consent_by_themselves_and_tell_everything_in_both_lang
         for words in ('SIM', 'gateway', 'ASN', 'GPS', 'IMEI', 'SSID/BSSID', 'cell ID'):
             assert words in text['tech_text']
         assert '7' in text['tech_text_more'] and 'P0/P1/P2' in text['usb_text'] and 'root' in text['usb_text']
-    # The support names the places of its code as the app does: the new one and the one of earlier versions and of the computer.
-    section = texts[1]['set_help']
+    # The support names the places of its code as the programs do: the one of the phone and of the computer, and the one of earlier versions.
+    section, code_name = texts[1]['set_help'], texts[1]['help_code']
     settings = ET.parse(app / 'res/values-ru/strings.xml').getroot().find("string[@name='dashboard_settings_short']").text
-    desktop = 'О приложении / Диагностика'
-    assert "'" + desktop + "'" in (ROOT / 'clients/desktop/app.py').read_text()
+    desktop = (ROOT / 'clients/desktop/app.py').read_text()
+    for words in (settings, section, code_name):
+        assert f"('{words}', '" in desktop or f"('{words}','" in desktop, words
+    earlier = json.loads((ROOT / 'clients/shared/android106-ui.json').read_text())['strings']['ru']['support_title']
+    assert earlier == 'О приложении / Диагностика'
     for path in ('telegram_worker.py', 'threads.py'):
         source = (ROOT / 'control_plane/apps/console' / path).read_text()
-        assert 'код поддержки (Support ID)' in source and f'{settings}, раздел «{section}»' in source and f'«{desktop}»' in source
+        assert 'код поддержки (Support ID)' in source and f'{settings}, раздел «{section}»' in source
+        assert f'В прежних версиях, на телефоне и на компьютере, это раздел «{earlier}»' in source
 
 
 def test_accepted_jni_startup_observation_helper_is_in_public_source():
