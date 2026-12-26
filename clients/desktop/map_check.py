@@ -40,17 +40,18 @@ def packed_as_in_the_assets():
 
 
 def flat_map():
-    sahara, pacific = place_at(12, 23), place_at(-150, 10)
-    for scale in (1, 2, 3):
-        flat, wide, high = FlatMap(), 358, 96
+    sahara, pacific, patagonia = place_at(12, 23), place_at(-150, 10), place_at(-70, -50)
+    # A strip of the world for a low window, and the whole of it.
+    for scale, high in ((1, 96), (2, 96), (3, 96), (1, 151), (2, 151), (3, 151)):
+        flat, wide = FlatMap(), 358
         drawn(lambda board: flat.paint(board, 'off', None, None, INK['amber']), wide, high, scale)
         rows = pixels(flat.ground)
         left, top, width, height = flat.frame(wide)
         one = scale * client.zoom()
         net_x = {math.floor((left + x + edge) * one) for x in range(0, math.ceil(width), 16) for edge in (-.25, 0, .249)}
         net_y = {math.floor((top + y + edge) * one) for y in range(0, math.ceil(height), 16) for edge in (-.25, 0, .249)}
-        sea = tuple(round(part * 255) for part in reversed(INK['surface']))
-        size = max(1, math.ceil(.474 * one))
+        sea = tuple(round(part * 255) for part in reversed(INK['background']))
+        size, _ = flat.dot(one)
         dots, ink = set(), set()
         for x, y in flat.land(width, height, high - top + 2):
             col, row = (math.floor((start + at) * one) - size // 2 for start, at in ((left, x), (top, y)))
@@ -60,6 +61,7 @@ def flat_map():
                     if 0 <= down < len(rows) and 0 <= right < len(rows[0]) and right not in net_x and down not in net_y:
                         ink.add(rows[down][right])
         assert len(ink) == 1, ('Unequal dots of the land', scale, ink)
+        assert abs((max(next(iter(ink))) - max(sea)) * (size / one) ** 2 - 84) < 3, ('The land is not as bright as in the earlier window', scale, ink)
         assert all(max(abs(a - b) for a, b in zip(rows[row][col], sea)) <= 1 for row in range(len(rows)) for col in range(len(rows[0]))
                    if (col, row) not in dots and col not in net_x and row not in net_y), 'Something is drawn on the sea'
 
@@ -68,6 +70,7 @@ def flat_map():
             return sum((col, row) in dots for row in range(round(y - 5 * one), round(y + 5 * one)) for col in range(round(x - 5 * one), round(x + 5 * one)))
         assert not near(pacific), 'The Pacific ocean contains dots'
         assert near(sahara) > 6, 'The land of the Sahara is missing'
+        assert (top + height < high) == (high > 96) == (0 < flat.spot(wide, patagonia)[1] < high and bool(near(patagonia))), 'The whole world is not whole'
     here = place_at(37.6, 55.75)
 
     def view(sign, server=AMSTERDAM, own=here, march=0, wave=-1):

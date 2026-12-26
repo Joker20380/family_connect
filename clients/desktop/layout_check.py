@@ -10,7 +10,7 @@ import sys
 import threading
 import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from app import App,Adw,Dial,Gdk,Gtk,GLib,INNER,MAIN,TALL,WIDE,px
+from app import App,Adw,Dial,Gdk,Gtk,GLib,INNER,LOW,MAIN,TALL,WIDE,px
 from gi.repository import Graphene
 
 
@@ -83,15 +83,15 @@ def words_apart(app,where):
 
 
 def states(scale):
-    """The main page and the route in every state, with a usual and with the longest message, in both languages and modes."""
+    """The main page and the route in every state, with a usual and with the longest message, in both languages and modes, and the main page of a lower window."""
     Adw.init();count=0
     usual=dict(active=False,failed=False,failure=None,refusal='',service_starting=False,auto_state=None,friends_registered=True,initializing=False)
     failure=dict(at=0,server='nl-amsterdam-1',protocol='tcp',code='timeout',text='-')
     app=App(smoke=True);app.present();settled_size(app.window)
     try:
         for ru in (True,False):
-            for simple in (False,True):
-                app.ru=ru;app.driver=object();app.items=[];app.friends_owner_class=object;app.simple=simple;app.select_page('status')
+            for simple,high in ((False,HIGH),(True,HIGH),(False,property(lambda self:LOW))):
+                App.high=high;app.ru=ru;app.driver=object();app.items=[];app.friends_owner_class=object;app.simple=simple;app.select_page('status')
                 for state,network,values in (('off','wire',{}),('on','wire',dict(active=True)),('failed','wire',dict(failed=True,failure=failure)),('offline','none',{}),
                         ('busy','wifi',dict(service_starting=True,auto_state=dict(state='CONNECTING',desired_connected=True,generation=''))),
                         ('closed','wire',dict(friends_registered=False,refusal='access_rejected')),('silent','wire',dict(friends_registered=False,refusal='timeout')),
@@ -100,14 +100,14 @@ def states(scale):
                     app.meter.kind=network
                     for text in ('',2*app.say('Выбор конкретного Амстердама доступен с AWG или TCP; MESH использует отдельный шлюз. ','Choose AWG or TCP for a specific Amsterdam server; MESH uses a separate gateway. ')):
                         app.detail_text=text
-                        for page in ('status',) if simple else ('status','route'):
-                            app.page=page;app.paint();painted(app.window);where=f'scale={scale} ru={ru} simple={simple} state={state} page={page} message={bool(text)}'
+                        for page in ('status',) if simple or high is not HIGH else ('status','route'):
+                            app.page=page;app.paint();painted(app.window);where=f'scale={scale} ru={ru} simple={simple} high={app.high} state={state} page={page} message={bool(text)}'
                             assert app.stand==state,f'{app.stand}: {where}'
                             assert (app.window.get_width(),app.window.get_height())==(px(WIDE),px(app.high)),f'Another size: {where}'
                             for label in parts(app.window.get_content(),Gtk.Label):assert whole_text(label),f'Clipped label: {label.get_text()!r} {where}'
                             words_apart(app,where);count+=1
                             if text:assert app.detail.get_mapped() and app.detail.get_text()==text,where
-    finally:app.active=False;app.auto_state=None;app.service_starting=False;app.close(True);pump()
+    finally:App.high=HIGH;app.active=False;app.auto_state=None;app.service_starting=False;app.close(True);pump()
     print(json.dumps({'gtk_states_passed':count,'scale':scale}),flush=True)
 
 
@@ -155,18 +155,18 @@ def regressions():
 
 
 def layouts(scale):
-    """Every page in both languages: without a message, with the longest one, on a low screen, and the simple mode."""
-    Adw.init();results=[]
+    """Every page in both languages: without a message, with the longest one, on a screen without room for the whole world, on a low one, and the simple mode."""
+    Adw.init();results=[];lower=dict(strip=LOW,low=480)
     for ru in (True,False):
-        for case in ('usual','message','low','simple'):
-            App.high=property(lambda self:480) if case=='low' else HIGH
+        for case in ('usual','message','strip','low','simple'):
+            App.high=property(lambda self:lower[case]) if case in lower else HIGH
             app=App(smoke=True);app.ru=ru;app.driver=object();app.items=[('demo','Family connection')];app.active=False;app.simple=case=='simple'
             if case in ('message','simple'):app.set_detail(app.t('error')+'\n'+app.t('error'))
             app.paint();app.present();pump(.15)
             try:
-                size=(px(WIDE),px(480 if case=='low' else TALL))
+                size=(px(WIDE),px(lower.get(case,TALL)))
                 assert not app.window.get_resizable() and settled_size(app.window)==size,f'Another size: scale={scale} case={case}'
-                for page in ('status',) if case=='simple' else (*MAIN,*INNER):
+                for page in ('status',) if case in ('simple','strip') else (*MAIN,*INNER):
                     app.select_page(page);pump(.06);where=f'scale={scale} ru={ru} case={case} page={page}'
                     assert (app.window.get_width(),app.window.get_height())==size,f'The page changed the window: {where}'
                     assert len(app.nav)==(0 if case=='simple' else 4) and all(button.get_mapped() for button in app.nav.values()),'Navigation disappeared'
@@ -210,4 +210,4 @@ if __name__=='__main__':
         for scale in (1,1.5,2,2.5):
             env=dict(os.environ,GDK_SCALE=str(1 if scale<2 else 2),GDK_DPI_SCALE=str(scale/(1 if scale<2 else 2)))
             subprocess.run([sys.executable,__file__,'--scale',str(scale)],env=env,check=True,timeout=35)
-        print('GTK: 32 layout cases passed',flush=True)
+        print('GTK: 40 layout cases passed',flush=True)
