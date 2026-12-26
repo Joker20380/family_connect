@@ -923,3 +923,10 @@ def test_language_runtime_waits_for_recreated_activity_not_old_matching_text():
     assert 'Old settings callback cannot undo a newer language selection' in source
     settings = (ROOT / 'clients/android/app/src/main/java/com/familyconnect/app/SettingsUi.java').read_text()
     assert '!selectedLanguage.equals(AppLanguage.selected(activity))' in settings
+
+
+def test_only_the_diagnostic_run_may_go_without_the_mesh_library():
+    workflows = {path.name: path.read_text() for path in (ROOT / '.github/workflows').glob('*.yml')}
+    assert [name for name, text in workflows.items() if 'FC_WITHOUT_MESH_LIBRARY' in text] == ['android-diagnostic.yml']
+    assert 'pilot/android-restricted/build.py' not in workflows['android-diagnostic.yml']
+    assert 'pilot/android-restricted/build.py --abi x86_64' in workflows['clients.yml']
