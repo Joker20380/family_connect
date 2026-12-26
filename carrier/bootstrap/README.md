@@ -136,12 +136,14 @@ room then takes sealed messages only; after an open lease it stays open.
 `features` in the exchange JSON is where a device tells an end under the veil what else it
 can do; one that is not known is ignored. `packets1`: it follows the `packets` of a
 descriptor. `meetings1`: it keeps `meetings`, the standing meetings where the gateway waits
-for its devices, for the case that Telemost does not lead to it. In such a meeting the two
+for its devices, and whether it shall look for the gateway there before it does so in
+Telemost (`first`). In such a meeting the two
 have the same exchange over a `packetstream`, without leases and without a room: the
 descriptor then names the transport `mts-link` and the meeting itself, and the session stays
 there. `Reach` finds the gateway in the shared room, `Contact.Introduce` tells it who asks, so
 that a device can look for it on two ways and be introduced on one.
-[Details](../../docs/releases/2026-12-24-mesh-standing-meeting.ru.md).
+[Details](../../docs/releases/2026-12-24-mesh-standing-meeting.ru.md),
+[which way comes first](../../docs/releases/2026-12-26-mesh-mts-first.ru.md).
 
 An authenticated exchange waiting for an earlier active setup also ends when its
 Family stream closes; it must not retain its place until the120-second deadline

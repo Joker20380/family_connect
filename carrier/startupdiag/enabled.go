@@ -291,6 +291,15 @@ func Meeting(ctx context.Context, state string) {
 	})
 }
 
+// MeetingFailure keeps why they have not done it.
+func MeetingFailure(ctx context.Context, reason string) {
+	with(ctx, func(record *recorder) {
+		if !record.result.Complete {
+			record.result.MeetingFailure = reason
+		}
+	})
+}
+
 func Directory(ctx context.Context, encoded []byte) {
 	digest := sha256.Sum256(encoded)
 	with(ctx, func(record *recorder) {

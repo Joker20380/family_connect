@@ -31,7 +31,7 @@ type stand struct {
 	stop func()
 
 	mu       sync.Mutex
-	order    *roombroker.MeetingOrder
+	order    *roombroker.MeetingOrder // that wants the meetings first
 	failure  error
 	events   []string
 	troubles int
@@ -43,7 +43,7 @@ func (stand *stand) wants(links ...string) {
 	stand.mu.Lock()
 	defer stand.mu.Unlock()
 	plan := roombroker.UsualPackets()
-	stand.order = &roombroker.MeetingOrder{Meetings: roombroker.Meetings{Links: links}, Devices: 2, Packets: &plan}
+	stand.order = &roombroker.MeetingOrder{Meetings: roombroker.Meetings{Links: links, First: true}, Devices: 2, Packets: &plan}
 }
 
 func (stand *stand) seen() []string {
@@ -370,6 +370,104 @@ func TestGatewayFollowsTheOrder(test *testing.T) {
 			test.Fatal("devices are told of meetings that are over")
 		}
 	}, firstLink)
+}
+
+func person(number int) roombroker.Identity {
+	return roombroker.Identity{PublicKey: [32]byte{byte(number), byte(number >> 8)}}
+}
+
+// While there are enough meetings each device has one for itself.
+func TestDevicesSpreadOverTheMeetings(test *testing.T) {
+	links := []string{firstLink, secondLink, "https://my.mts-link.ru/j/100/3"}
+	standsIn(test, func(ctx context.Context, stand *stand) {
+		homes := func(from, to int) (count map[string]int) {
+			test.Helper()
+			count = map[string]int{}
+			for number := from; number < to; number++ {
+				told := stand.Meetings(person(number))
+				if again := stand.Meetings(person(number)); !told.First || !told.Valid() || len(told.Links) != len(links) || !slices.Equal(again.Links, told.Links) {
+					test.Fatal(told.Links, again.Links)
+				}
+				count[told.Links[0]]++
+			}
+			return count
+		}
+		evenly := func(count map[string]int, each int) {
+			test.Helper()
+			for _, link := range links {
+				if count[link] != each {
+					test.Fatal(count)
+				}
+			}
+		}
+		evenly(homes(0, 3), 1)
+		evenly(homes(0, 30), 10)
+		// Those of the first meeting are here day after day, and the others not.
+		// So new ones do not go there.
+		regular := []int{0, 3, 6, 9, 12, 15}
+		for range 3 {
+			time.Sleep(homeTime / 2)
+			for _, number := range regular {
+				if stand.Meetings(person(number)).Links[0] != links[0] {
+					test.Fatal("a device has lost its home")
+				}
+			}
+		}
+		if count := homes(30, 36); count[links[0]] != 0 || count[links[1]] != 3 {
+			test.Fatal(count)
+		}
+		// The operator's order is as it was.
+		if !slices.Equal(stand.order.Links, links) {
+			test.Fatal(stand.order.Links)
+		}
+	}, links...)
+}
+
+// Devices are not sent first to where the gateway does not get in itself.
+func TestDevicesAreToldWhereTheGatewayIs(test *testing.T) {
+	standsIn(test, func(ctx context.Context, stand *stand) {
+		told := func(first bool, links ...string) {
+			test.Helper()
+			for number := range 2 {
+				if meetings := stand.Meetings(person(number)); meetings.First != first || !slices.Equal(meetings.Links, links) {
+					test.Fatal(number, meetings.First, meetings.Links)
+				}
+			}
+		}
+		apart := func() {
+			test.Helper()
+			one, other := stand.Meetings(person(0)), stand.Meetings(person(1))
+			if !one.First || !other.First || one.Links[0] != firstLink || other.Links[0] != secondLink {
+				test.Fatal(one.Links, other.Links)
+			}
+		}
+		shut := func(link string, shut bool) {
+			stand.hall.Shut(link, shut)
+			stand.hall.End(link)
+		}
+		apart()
+		// A moment does not matter.
+		shut(firstLink, true)
+		time.Sleep(outTime / 2)
+		apart()
+		time.Sleep(outTime)
+		told(true, secondLink, firstLink)
+		shut(secondLink, true)
+		time.Sleep(outTime + 2*time.Second)
+		told(false, firstLink, secondLink)
+		shut(firstLink, false)
+		time.Sleep(longestPause)
+		told(true, firstLink, secondLink)
+		// What the order no longer names is new when it is there again.
+		stand.wants(firstLink)
+		time.Sleep(orderTime + time.Second)
+		stand.wants(firstLink, secondLink)
+		time.Sleep(orderTime)
+		stand.device(ctx, firstLink).close()
+		if stand.Meetings(person(2)).Links[0] != secondLink {
+			test.Fatal("the gateway has not forgotten that it was out")
+		}
+	}, firstLink, secondLink)
 }
 
 // Whoever knows the secrets of the meeting may say what it likes there, also

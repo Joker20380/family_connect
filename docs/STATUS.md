@@ -14,6 +14,23 @@ without a network or an emulator on Robolectric with the classes of Android 15, 
 contracts and lint. **Not checked: a real phone, TalkBack, battery, an update over an installed version.**
 [Record](releases/2026-12-26-android-look.ru.md).
 
+**26 December 03:45 UTC — MESH-MTS-FIRST-20261226: MESH begins in the meeting of МТС Линк and keeps Telemost in reserve, GATEWAY, DEVICE CORE AND ANDROID SOURCE only.**
+By the word of the employee («переделать приоритет на МТС Линк, а Телемост сделать запасным вариантом»). A phone that
+knows a meeting of its gateway goes there first and leaves Telemost alone. Telemost starts at once if no meeting leads to
+the gateway, after five seconds if the service is silent, and together with the meeting for an hour after it has helped.
+Sessions that fall silent in meetings make the phone begin with Telemost for half an hour. The gateway gives every phone a
+meeting of its own while there are enough of them, names one that it does not get into itself last, and tells the phone to
+begin with Telemost if that is all of them; the operator's file holds ten links instead of four, and `first` is on unless
+the file says otherwise. «Авто» asks the service of МТС Линк as well before it goes to MESH. The diagnostics of a phone say
+why a meeting did not help (`meeting_failure`), the journal of the gateway counts the sessions there (`meeting_session`).
+On a computer, the connection code of the application with its real library, two whole gateways and copies of both services:
+0.2 to 0.9 seconds through the meeting with no question to Telemost, 1.2 to 1.6 if МТС Линк refuses, 6.3 if it is silent
+and 1.4 for the next hour. **Nothing is installed or switched on: no operator's file exists, no released application keeps
+the links, and we have not measured the real МТС Линк.** Next in source: iPhone, Mac, Windows and Linux. With the release
+owner: the account and the measurement, a gateway from `main`, the file for one phone, a build after 132.
+[What changed, the operator's file, limits](releases/2026-12-26-mesh-mts-first.ru.md) ·
+[order of the steps](operators/mesh-rollout.ru.md).
+
 **25 December 19:58 UTC — LOGO-YELLOW-20261225: one beat of the Tact VPN mark is `#DBB674`, the yellow of the application, instead of `#FFAF43`; SOURCE only.**
 By the word of the employee, everywhere the mark is drawn: Android, the icons and the headers of the computer applications,
 the website, the panel, the invitation page. The drawing is the same. The website is published by its own workflow after the

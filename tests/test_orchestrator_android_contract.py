@@ -466,15 +466,21 @@ def test_auto_asks_the_modes_after_the_one_it_opens_and_never_opens_two():
     askable = host.split('public boolean askable(String id) {', 1)[1].split('public long ask(String id) {', 1)[0]
     assert 'if(!Transport.TCP.id.equals(id))return false;' in askable
     assert 'meshNetworks().freezes(network(),System.currentTimeMillis())' in askable and 'getBoolean("deny_tcp",false)' in askable
-    # MESH is asked where a MESH session begins: an empty connection outside the VPN that sends nothing.
+    # MESH is asked where a MESH session begins: an empty connection outside the VPN that sends nothing. The service of
+    # the meetings is asked only by a phone that knows one, and either answer counts.
     address = (ROOT / 'carrier/telemost/auth.go').read_text().split('DefaultAPIURL = "https://', 1)[1].split('/', 1)[0]
-    assert 'static final String MESH_SERVICE="' + address + '";' in host
-    knock = host.split('private Knock serviceKnock() {', 1)[1].split('private Knock knock() {', 1)[0]
-    assert (knock.index('outside.getAllByName(MESH_SERVICE)') < knock.index('socket.bind(') < knock.index('service.protect(socket)')
+    meetings = (ROOT / 'carrier/mtslink/room.go').read_text().split('gatewayHost = "', 1)[1].split('"', 1)[0]
+    assert 'static final String MESH_SERVICE="' + address + '",MEETING_SERVICE="' + meetings + '";' in host
+    asked = host.split('private List<Knock> serviceKnocks() {', 1)[1].split('private Knock serviceKnock(String name) {', 1)[0]
+    assert (asked.index('boolean meetings=MeshMeetings.of(context,meshServer()).known().length>0;')
+            < asked.index('for(String name:meetings?List.of(MEETING_SERVICE,MESH_SERVICE):List.of(MESH_SERVICE))'))
+    assert 'if(ConnectivityOrchestrator.RESTRICTED.equals(id))return Knock.took(serviceKnocks);' in host
+    knock = host.split('private Knock serviceKnock(String name) {', 1)[1].split('private Knock knock() {', 1)[0]
+    assert (knock.index('outside.getAllByName(name)') < knock.index('socket.bind(') < knock.index('service.protect(socket)')
             < knock.index('outside.bindSocket(socket)') < knock.index('socket.connect(new java.net.InetSocketAddress(address,443),timeoutMs)'))
     for sent in ('getOutputStream', 'getInputStream', 'SSL', 'openConnection', 'write(', 'JoinURL', 'conference'):
         assert sent not in knock
-    assert 'public void askNoMore() { Knock last=serviceKnock;serviceKnock=null;if(last!=null)last.close(); }' in host
+    assert 'public void askNoMore() { List<Knock> last=serviceKnocks;serviceKnocks=List.of();for(Knock each:last)each.close(); }' in host
     assert 'if(last!=null)last.close();askNoMore();beside.end();owner.close();' in host.split('public void release()', 1)[1].split('\n', 1)[0]
     # The wait for the first answer hears of another mode only while the mode itself has said nothing.
     wait = source('NormalReadiness').split('static void await(', 1)[1].split('private static long until', 1)[0]

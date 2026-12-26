@@ -3,6 +3,7 @@ package com.familyconnect.app;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
+import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import org.junit.Test;
@@ -82,5 +83,17 @@ public final class KnockTest {
         assertEquals(-1,knock(NEVER,0,Runnable::run).took());
         // Where nothing is known, nobody may take that for silence.
         assertEquals(ALL,knock(10,0,task->{throw new RejectedExecutionException();}).took());
+    }
+    @Test public void theFirstOfTwoServicesSpeaksForBoth() {
+        assertEquals(-1,Knock.took(List.of()));
+        Knock silent=knock(NEVER,0,later),other=knock(300,0,later);Runnable answer=waiting;
+        assertEquals(-1,Knock.took(List.of(silent,other)));
+        answer.run();
+        assertEquals(300,Knock.took(List.of(silent,other)));assertEquals(300,Knock.took(List.of(other,silent)));
+        Knock quicker=knock(80,0,Runnable::run);
+        assertEquals(80,Knock.took(List.of(other,quicker,silent)));assertEquals(80,Knock.took(List.of(quicker,other)));
+        // Without a free thread nothing is known of one of them, and the other one still answers for both.
+        Knock unknown=knock(10,0,task->{throw new RejectedExecutionException();});
+        assertEquals(ALL,Knock.took(List.of(unknown,silent)));assertEquals(300,Knock.took(List.of(unknown,other)));
     }
 }
