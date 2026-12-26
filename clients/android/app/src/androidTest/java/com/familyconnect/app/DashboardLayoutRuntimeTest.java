@@ -556,6 +556,15 @@ public class DashboardLayoutRuntimeTest {
             firstFrame.get().recycle();assertTrue("GIF pixels must change across frames",different);
             instrument.runOnMainSync(()->animated.get().setForegroundActive(false));long paused=smileyTime(instrument,animated.get());SystemClock.sleep(300);assertEquals("Inactive GIF clock must stop",paused,smileyTime(instrument,animated.get()));
             instrument.runOnMainSync(()->animated.get().setForegroundActive(true));SystemClock.sleep(400);assertTrue("GIF must resume",smileyTime(instrument,animated.get())>paused);
+            // The picture of *DANCE* lasts 1.6 seconds. After its three rounds it stands on its first frame until the message is touched.
+            instrument.runOnMainSync(()->smileyTime(animated.get(),3*1600-1));SystemClock.sleep(600);long rest=smileyTime(instrument,animated.get());
+            assertTrue("The last round must end",rest>=3*1600);SystemClock.sleep(400);assertEquals("A GIF must rest after three rounds",rest,smileyTime(instrument,animated.get()));
+            instrument.runOnMainSync(()->{
+                Bitmap resting=smileyFrame(animated.get());animated.get().setForegroundActive(false);smileyTime(animated.get(),0);
+                Bitmap opening=smileyFrame(animated.get());assertTrue("A resting GIF must show its first frame",resting.sameAs(opening));resting.recycle();opening.recycle();
+                smileyTime(animated.get(),rest);animated.get().setForegroundActive(true);animated.get().performClick();
+            });
+            SystemClock.sleep(400);long again=smileyTime(instrument,animated.get());assertTrue("A tap must start the GIF again",again>0&&again<rest);
         }finally{instrument.runOnMainSync(()->animationDialog.get().dismiss());}
         assertEquals("Opening screens must preserve country",priorCountry,preferences.getString("country","ru"));
         assertEquals("Opening screens must preserve transport",priorTransport,preferences.getString("transport","tcp"));
@@ -563,6 +572,7 @@ public class DashboardLayoutRuntimeTest {
     private long smileyTime(Instrumentation instrument,ChatSmileyTextView view){
         java.util.concurrent.atomic.AtomicLong time=new java.util.concurrent.atomic.AtomicLong();instrument.runOnMainSync(()->{try{java.lang.reflect.Field field=ChatSmileyTextView.class.getDeclaredField("time");field.setAccessible(true);time.set(field.getLong(view));}catch(Exception failure){throw new AssertionError(failure);}});return time.get();
     }
+    private void smileyTime(ChatSmileyTextView view,long time){try{java.lang.reflect.Field field=ChatSmileyTextView.class.getDeclaredField("time");field.setAccessible(true);field.setLong(view,time);}catch(Exception failure){throw new AssertionError(failure);}}
     private Bitmap smileyFrame(ChatSmileyTextView view){Bitmap bitmap=Bitmap.createBitmap(view.getWidth(),view.getHeight(),Bitmap.Config.ARGB_8888);view.draw(new Canvas(bitmap));return bitmap;}
     private int countSmileySpans(View view){
         int count=0;if(view instanceof ChatSmileyTextView&&((ChatSmileyTextView)view).getText() instanceof android.text.Spanned){android.text.Spanned text=(android.text.Spanned)((ChatSmileyTextView)view).getText();count=text.getSpans(0,text.length(),android.text.style.ImageSpan.class).length;}
