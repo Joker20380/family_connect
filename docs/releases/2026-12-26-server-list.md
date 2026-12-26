@@ -1,6 +1,6 @@
 # SERVER-LIST-20261226: the programs learn the servers from a signed list, not from their own code
 
-**State: checkpoint, SOURCE only, 26 December 2026. Not finished; Android offers the servers of the list in its source, no program is built or published with it.**
+**State: checkpoint, SOURCE only, 27 December 2026. Not finished; Android and Windows offer the servers of the list in their source, no program is built or published with it.**
 
 Owner decision: «это важно чтобы клиент даже если не обновился мог видеть новые сервера». Today every program
 accepts exactly the two servers named in its code. Two signed documents replace that: the public list
@@ -79,9 +79,50 @@ node with a name not of the form), `TechnicalMetadataTest` and `ConnectionAttemp
 `ServerListTest` (the list offered and the built-in one). Not covered by a unit test: `ServerListStore` and the `SERVER` branch
 of `FriendsAccessAndroid` need the keystore and the network of a phone; they are checked on the stand (step F).
 
+## Step C, Windows — checkpoint
+
+The window keeps the public list and offers its servers. Everything is in `clients/windows`:
+
+- **Fetching and keeping the list.** New `Core/ServerListStore.cs`: `GET https://185.251.89.19:8443/status/servers.json`
+  (5 s, at most 16384 bytes), `ServerList.Verify` with `update.pub` beside the program against the saved floor, the raw list in
+  `%LOCALAPPDATA%\FamilyConnect\server-list.json`, the sequence and the digest in `server-list.floor`. An older list, a
+  different list of the same sequence, another key, a failure of the network or of the storage: the list of before stays and
+  nothing is shown. `ServerList.Current` is the one list the program offers, `ServerList.Offer` the one place where it changes;
+  without a list it is `ServerList.BuiltIn`. `MainForm` loads the saved list when it starts and asks for a fresh one with the
+  timer of the loads at most once in 15 minutes.
+- **The list, the names and the map come from the list.** The field of the server offers «Назначенный» (`nl`) and then every
+  identifier of the current list; `MainForm.Pages.Bare` gives the name of the list in the language of the window, the two
+  built-in servers keep their texts; `Where` gives the country by its code (`ServerList.Country`, about fifty codes, else the
+  code itself). `Earth.Server` puts a server of the list at its longitude and latitude; Amsterdam stays for the built-in two.
+- **Load of every server.** `ServerLoad.ParseAll` takes `gateways.ru`, `gateways.nl` and every node whose name has the form
+  of an identifier; the country is the first two letters, a node under another country is not taken. `MainForm.LoadOf` is a
+  plain lookup, so the two built-in servers show their node loads too.
+- **The new request and a separate journal.** `FriendsAccessClient.Configuration` sends a server of the list to
+  `/friends/server-configuration/<id>` with the proof purpose `server:<id>` and judges the reply by `ServerCatalog.VerifyConfiguration`
+  (schema 4); a built-in server keeps `/friends/gateway-configuration/` and schema 3 whatever the list says. The replies of the
+  servers of the list go to their own DPAPI journal `…friends-configuration.servers` with its own entropy, at most 16 entries
+  (the oldest leaves when a seventeenth comes), 256 KiB raw; the floor of the catalogue is shared with the earlier journals and
+  raised with every verified reply. Entries are judged by the form of the identifier, so the journal stays readable when a
+  server is taken out. The broker accepts `friends-connect-tcp-<id>` and `friends-connect-awg-<id>` for an identifier of the form.
+- **A choice that is gone.** `MainForm.Recall` and `ListServers` move a saved server that is not in the current list to
+  «Назначенный» and the window says once «Выбранный раньше сервер больше не предлагается. Вместо него выбран …», the pattern of
+  PR 148. The registry keeps the identifier of a listed server under `Gateway` and its two-letter code under `Country`.
+- **MESH.** On Windows the MESH page never takes the choice of a server, so nothing changes there.
+
+Checks added: `Tests/ServerListChecks.Offered` (the current list, the country names), `Tests/ServerListChecks.Kept` (a list
+fetched, saved and read again; eleven refusals leave the list of before: older, same sequence and other list, another key,
+damaged file, damaged floor, oversized body, HTTP 500, no network), `Tests/FriendsConfigurationVaultChecks` (the `.servers`
+journal, the shared floor, the untouched legacy journal, a built-in server with schema 4 refused, another catalogue of the
+same sequence refused, a server not in the catalogue refused, no network leaves the journal; DPAPI, so Windows only),
+`Tests/FriendsAccessChecks` (the request of a listed server: path and purpose; a built-in keeps its path; invalid identifiers
+are `invalid_input`), and in the window itself `MainForm.Checks.CheckServers` and `CheckKept` with the three-servers list of
+the vectors (the field, the names, the countries, the place on the globe, the pick of Frankfurt through the sheet, the action
+`friends-connect-awg-de-frankfurt-1`, the loads, the moved choice, the unchanged list, a saved choice remembered with the list
+and moved without it), run by `/layout-test` in CI.
+
 ## Not done yet
 
-Steps C (Windows), D (Linux), E (server sources), F (the stand with a third server), G (iPhone and Mac) of the task.
+Steps D (Linux), E (server sources), F (the stand with a third server), G (iPhone and Mac) of the task.
 
 ## Checked
 
@@ -93,11 +134,17 @@ Steps C (Windows), D (Linux), E (server sources), F (the stand with a third serv
 - Step B: the whole Android application (with the generated AWG sources, a generated `R` and stubs of the Chaquopy classes)
   and all its unit tests compiled with `javac` against `android.jar` of API 35; all 756 unit tests passed with JUnit 4.13.2
   from `clients/android/app`.
+- Step C: `dotnet build clients/windows/Tests/Tests.csproj -c Release` and `dotnet build clients/windows/FamilyConnect.csproj -c Release`
+  on Linux with .NET 10.0.116; `dotnet run --project clients/windows/Tests/Tests.csproj -c Release` passed: «Server list: 3 accepted
+  and 24 refused», «Server catalogue: 2 accepted and 16 refused», «Server list offered», «Server list kept: fetched, saved, read
+  again; 11 refusals left the list of before», «Windows friends HTTP: activation/referral, the servers of the list and 12 rejection
+  checks passed» (the DPAPI checks of the journals skip on Linux).
 
 ## Not checked
 
 The Gradle build, lint and the Android unit tests through Gradle (the Chaquopy plugin is not reachable from the development
-machine); the Windows checks on Windows; the Go tests on Windows. All are the CI of the pull request. The fetch of the list and
+machine); the Windows checks on Windows (`/layout-test` with `CheckServers` and `CheckKept`, the DPAPI journal checks); the Go
+tests on Windows. All are the CI of the pull request. The fetch of the list and
 the schema-4 request were not made against a server: the settings server publishes no `servers.json` yet (step E) and there is
 no third server (step F).
 

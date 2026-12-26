@@ -2,10 +2,11 @@
 
 ## Current engineering priority / Текущий critical path
 
-**SERVER-LIST-20261226 — owner-requested; the programs learn the servers from a signed list instead of their code; CHECKPOINT, steps A and B done, SOURCE only.**
+**SERVER-LIST-20261226 — owner-requested; the programs learn the servers from a signed list instead of their code; CHECKPOINT, steps A, B and C done, SOURCE only.**
 Dependency: PR 148 (the lists without «Россия»); the branch holds it. Gate of step A: every program judges every vector of `tests/vectors/server-list-v1.json`
 as `provisioning/server_list.py` does: MET locally, CI of PR 149 pending. Gate of step B: Android offers the list, keeps the built-in servers without one, moves a
-vanished choice: MET by 756 unit tests on Java, Gradle in CI. Next: C Windows, D Linux, E server sources, F a stand with a third server, G iPhone and Mac. Gate of a release: the stand of step F. Open: a new engine pin for «Авто» on a server of the list (Linux, Windows). Nothing merges into
+vanished choice: MET by 756 unit tests on Java, Gradle in CI. Gate of step C: Windows does the same: MET by the Tests project on Linux,
+the window checks and DPAPI in the Windows CI. Next: D Linux, E server sources, F a stand with a third server, G iPhone and Mac. Gate of a release: the stand of step F. Open: a new engine pin for «Авто» on a server of the list (Linux, Windows). Nothing merges into
 `main` before the owner's word. Rollback is one revert. [Record](releases/2026-12-26-server-list.md).
 
 **SITE-LOOK-20261226 — employee-requested; the website after the look of the applications, with the new mark; SOURCE only.**
