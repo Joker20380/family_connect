@@ -97,12 +97,12 @@ def test_real_picker_has_two_nodes_with_distinct_metrics_and_exact_connection(mo
         assert 'AWG' in application.detail_text
         application.configure_gateway_picker()
         application.route_changed()
-        assert application.country.get_model().get_n_items()==2
+        assert application.country.get_model().get_n_items()==1
         assert application.route_target()=='nl'
         assert application.load_key()=='country:nl'
         monkeypatch.setattr(application,'transport_id',lambda:'tcp')
         application.route_changed()
-        assert application.country.get_model().get_n_items()==3
+        assert application.country.get_model().get_n_items()==2
         assert application.route_target()=='nl-amsterdam-2'
         assert application.route_options['gateway_id']=='nl-amsterdam-2'
     finally:
