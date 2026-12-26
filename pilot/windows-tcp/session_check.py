@@ -221,7 +221,7 @@ try:
  # engine to 127.0.0.1 whatever the profile says (TCP_SESSION_TEST in TcpSession.cs), which the
  # rounds above have shown by passing traffic through the local server.
  def http_profile(kind,target,sequence):
-  body=dict(version=3,devicePublicKey=device,sequence=sequence,expiresAt=int(time.time())+3600,server={'h3':'185.251.89.19','h2':'186.246.45.246'}[kind],port=target,id=ident,publicKey='',serverName='example.com',shortId='',xhttpPath='/fc_ci_only_path_0001/',xhttpMode='stream-one',http=kind)
+  body=dict(version=3,devicePublicKey=device,sequence=sequence,expiresAt=int(time.time())+3600,server={'h3':'185.251.89.19','h2':'185.10.158.212'}[kind],port=target,id=ident,publicKey='',serverName='example.com',shortId='',xhttpPath='/fc_ci_only_path_0001/',xhttpMode='stream-one',http=kind)
   raw=json.dumps(body,separators=(',',':')).encode()
   return json.dumps(dict(payload=base64.b64encode(raw).decode(),signature=base64.b64encode(key.sign(b'family-connect/windows-tcp-activation/v1\0'+raw)).decode()))
  def wait_idle(timeout=150):

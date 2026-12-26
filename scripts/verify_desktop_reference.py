@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = Path("clients/shared/android106-reference.json")
 READINESS_MANIFEST = Path("clients/shared/desktop-readiness106.json")
 RNS_PUBLIC_SOURCES = {
-    "clients/android/app/src/main/assets/rns-relay.json": "clients/android/app/src/main/assets/rns-relay.json",
+    "clients/android/app/src/main/assets/rns-relay.json": "clients/shared/android106-rns-relay.json",
     "clients/android/app/src/main/python/fc_rns_transport.py": "clients/rns/fc_rns_transport.py",
 }
 

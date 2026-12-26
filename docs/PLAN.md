@@ -21,6 +21,10 @@ and of the main screen on Android 8.1, 14 and 15 (MET), CI of the pull request, 
 release: that of the looks, real devices. Rollback: Windows and Android are separate commits.
 [Report](releases/2026-12-26-map-windows-android.ru.md).
 
+**RETIRED-ADDRESS-20261226 — the retired Amsterdam address is out of Android and Windows; SOURCE only.** Gate: CI of the pull request. Gate of a release: the spare way
+on a phone with the server in Russia closed: NOT MET. Next: the Android version after 132 and the Windows version after 0.2.18 carry it.
+Rollback is one revert. [Record](releases/2026-12-26-retired-address.md).
+
 **MAC-LOOK-20261226 — employee-requested; the approved look of the application for Mac in a small window of one size, step 5 of 5 of the look for all platforms; SOURCE only, in `main` (PR 135).**
 Dependency: IPHONE-LOOK-20261226 is in `main`; the pages are the same files. Gate of this step: the isolated checks in both halves
 of the binary, the real window pressed and carried with events of a mouse and keys, every page drawn and compared with the

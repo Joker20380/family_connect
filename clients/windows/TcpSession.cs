@@ -27,12 +27,11 @@ internal sealed class TcpSession
     public void StartHttp(string sid,TcpGrant grant,TcpGrant? fallback)=>StartCore(sid,grant,null,null,true,null,null,fallback,true);
     public void StartAwg(string sid,AwgGrant grant,string key,bool recover=true)=>StartCore(sid,null,grant,key,recover);
     public void StartFriendsAwg(string sid,FriendsAwg profile,string? country=null)=>StartCore(sid,null,null,null,true,profile,country);
-    static string? Country(string? server)=>server switch{"185.251.89.19"=>"ru","186.246.45.246"=>"nl",_=>null};
     void StartCore(string sid,TcpGrant? grant,AwgGrant? awg,string? key,bool recover,FriendsAwg? friends=null,string? country=null,TcpGrant? fallback=null,bool probe=false)
     {
         lock(gate){
             if(state!="off"||File.Exists(Marker))throw new InvalidOperationException("TCP session busy or needs cleanup");
-            loadCountry=country is "ru" or "nl"?country:Country(grant?.Server??awg?.Server);
+            loadCountry=country is "ru" or "nl"?country:ServerLoad.Country(grant?.Server??awg?.Server);
             owner=sid;error=null;notice=null;transport=awg is null&&friends is null?TcpProfile.Kind(grant!):"awg";state="pending";cancel=new CancellationTokenSource();
             worker=Run(grant,awg,key,cancel.Token,recover,friends,fallback,probe);
         }
@@ -95,7 +94,7 @@ internal sealed class TcpSession
                 // two such attempts in a row, or its last one, because the network may only be returning.
                 if(carried)silent=0;else if(sent)silent++;
                 if(clean&&!token.IsCancellationRequested&&!carried&&sent&&fallback is not null&&(!established||silent>=2||retries==3)){
-                    grant=fallback;loadCountry=Country(grant.Server);fallback=null;transport=TcpProfile.Kind(grant);notice="http3-fallback";state="pending";error=null;
+                    grant=fallback;loadCountry=ServerLoad.Country(grant.Server);fallback=null;transport=TcpProfile.Kind(grant);notice="http3-fallback";state="pending";error=null;
                     continue;
                 }
                 // Never reconnect after user cancellation, failed cleanup, or an initial setup failure.
