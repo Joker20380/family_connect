@@ -21,6 +21,8 @@ Three small things for the employee, none stops the installation:
 - Windows, `Choose`: if the service refuses to disconnect, the window stays connected to the old server while the list
   already shows the new one. The choice should go back, or the window should say so.
 
+The first two are [answered](2026-12-26-mesh-telemost-first-answer.ru.md#ответ-на-замечания-проверки), the third is open.
+
 ## Build and tests
 
 | What | Value |

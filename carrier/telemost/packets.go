@@ -299,6 +299,8 @@ func (s *Session) readPackets(track vp8PacketReader) {
 			continue
 		}
 		if !heard {
+			// Two ends share the secret of such a room and each enters it once, so
+			// a track that has spoken never passes to another end of ours.
 			heard = true
 			s.newcomers.heard(number)
 		}

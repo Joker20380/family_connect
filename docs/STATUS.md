@@ -31,8 +31,9 @@ somebody new; what the neighbours still wait for is let through first, for half 
 side, encryption and timeouts are the same, and it helps with an earlier version at the other end. The real gateway and the
 real program of Linux with a copy of Telemost connect in 1.9 to 2.1 seconds instead of 6.1 to 6.2. In the model of the
 service a device that comes into a room where the gateway sends to a neighbour is answered after 0.6 seconds instead of 7.2,
-11.2 at worst. **Not measured on the real Telemost, which may ask for such a frame itself; then less is gained.** Nothing is
-installed, no version is changed. It comes with the next gateway from `main` and the next builds.
+11.2 at worst. **Not measured on the real Telemost, which may ask for such a frame itself; then less is gained.** The
+gateway of NL2 has it since 26 December, the applications get it with their next builds. Two notes of the review of that
+gateway on the code of MESH are answered in the record: tests and a comment only, nothing to install.
 [What changed, results, how to see it on a phone](releases/2026-12-26-mesh-telemost-first-answer.ru.md).
 **26 December 06:00 UTC — OWNER-SUCCESSOR-20261226: INSTALLED; new deadline 27 December 05:39:59 UTC.**
 Finite successor `recovery-20261226-055043-7289f383`; configuration, AWG, TCP and MESH PASS on both NLs, AWG and TCP not
