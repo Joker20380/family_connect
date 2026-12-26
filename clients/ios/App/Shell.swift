@@ -70,15 +70,17 @@ import AppKit
 
 /// The clipboard of the system.
 enum Clip {
+    #if os(iOS)
     static var text: String? {
-        #if os(iOS)
         get { UIPasteboard.general.string }
         set { UIPasteboard.general.string = newValue }
-        #else
+    }
+    #else
+    static var text: String? {
         get { NSPasteboard.general.string(forType: .string) }
         set { NSPasteboard.general.clearContents(); if let newValue = newValue { NSPasteboard.general.setString(newValue, forType: .string) } }
-        #endif
     }
+    #endif
 }
 
 /// Places outside of the application that it opens after a press.
