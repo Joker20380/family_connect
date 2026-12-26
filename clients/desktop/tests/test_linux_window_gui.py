@@ -178,6 +178,14 @@ def test_nothing_is_pressed_twice_while_it_connects(start, hand):
     assert len(app.wires.calls) == 1 and app.stand == 'on'
 
 
+def test_diagnostics_name_the_installed_version(start, monkeypatch):
+    import backend
+    monkeypatch.setattr(backend, 'CANDIDATE_VERSION', '0.2.12~l03.2.17')
+    app = start()
+    # The service takes three numbers only, so the mark of the internal build is left out.
+    assert app.version == '0.2.12~l03.2.17' and json.loads(app.diagnostics.export(app.diagnostics.environment()))['ring']['app_version'] == '0.2.12'
+
+
 def test_the_window_says_how_long_mesh_takes(start):
     app = start()
     app.service_starting = True

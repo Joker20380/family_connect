@@ -3812,7 +3812,7 @@ class App(Pages):
     def __init__(self,application=None,smoke=False,invitation=""):
         config=Path(os.environ.get('XDG_CONFIG_HOME',str(Path.home()/'.config')))/'family-connect'
         self.pending_invitation=invitation
-        self.diagnostics=DesktopDiagnostics(APP_VERSION,None if smoke else Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'family-connect/diagnostics/snapshot.json')
+        self.diagnostics=DesktopDiagnostics(self.version.split('~')[0],None if smoke else Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'family-connect/diagnostics/snapshot.json')
         self.support_id=None;self.support_busy=False;self.diagnostic_busy=False;self.friends_owner=None
         self.support_upload=None;self.support_consent_busy=False;self.support_syncing=False
         self.connection_action=None;self.file_chooser=None
