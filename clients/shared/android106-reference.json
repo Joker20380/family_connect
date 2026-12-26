@@ -884,24 +884,379 @@
   },
   "desktop_adaptations": {
     "carrier/bootstrap/directory.go": {
-      "sha256": "80da75685a5dd717d2fe3e694a8e420fa6f7498aed3f5dc32fcaef6700530440",
-      "source_commit": "a11eb8f2614ed7dff85522c437c54862daedaf74",
-      "reason": "Reviewed expired-predecessor recovery lock split, on top of the retained Unix/Windows lock separation; no directory trust relaxation or Windows plaintext fallback."
+      "sha256": "fa94cbc6db3286824a8af8d7ead3c1180372dbb66fd9f5ef4ac04393306127ee",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
     },
     "carrier/roombroker/control.go": {
-      "sha256": "0c2c4b7dd38699180ff88ee330586f27ab37452b09b0e9e22f8800778cd62c22",
-      "source_commit": "c309bff9f267bf5250495a3c1ca8e777af52cec8",
-      "reason": "Reviewed canonical profile reader with exact 0640 ownership/path checks; legacy 0600 unchanged."
+      "sha256": "47fc9fe97d9e6b7d3576b9cad3ea942d716f7e7619b2d9a08d6135ac9932e1fe",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
     },
     "carrier/tcpforward/admission.go": {
-      "sha256": "4fd75e573c36d616a529c85ec63e7a53c2383c5daff937613f82e1f816d9875e",
-      "source_commit": "4a7bf20b648e335fbdd9a8099916080f71741552",
-      "reason": "Accepted beta109 completed-stream slot retirement fix; preserve cancellation and admission limits."
+      "sha256": "e7e56635d10e648c83c45ac8bc6bc84d0034f81b3305f5c81edd1310b14b83bc",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
     },
     "carrier/tcpforward/mux.go": {
-      "sha256": "3afd44bdaf673928c5ea6a34d787ffa0668530c71fae1362ae3020d53df13345",
-      "source_commit": "4a7bf20b648e335fbdd9a8099916080f71741552",
-      "reason": "Accepted beta109 completed-stream slot retirement fix; preserve cancellation and admission limits."
+      "sha256": "59bcd35d8c96adb46716c6aa51c80c438cc36c8c9627cb5019498aefcabf78b6",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/bootstrap/auth_test.go": {
+      "sha256": "316f87019047b817f7ab4cf4428f008900685bcc94d53c3893d2014d18b2456d",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/bootstrap/carrier.go": {
+      "sha256": "f145a9e1e232dc312481e7944b301d5ca67e863724d667ab8732f99c135df9fa",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/bootstrap/carrier_test.go": {
+      "sha256": "5154ba88b3c4a43e964ff7c9b2da2921e66a0d088e58de31cf3e88336f622f47",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/bootstrap/diagnostic_test.go": {
+      "sha256": "cabddb9f4747b5258009bc8020ade23113d81c3cbf4ebec55c28633e00668f8f",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/bootstrap/negative_boundary_test.go": {
+      "sha256": "90f4810f3b780cd02e98dbf2aa622afda80e2e5864890d8637e83d6ae9ae8542",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/bootstrap/protocol.go": {
+      "sha256": "52b747eded839602a8b149acfaaf9b2a96fd338f92ac9c22024a6b9a022165b5",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/bootstrap/seed.go": {
+      "sha256": "b28ee23b925e859ed5fa162640af18d5098d26cae5a6fa4d04d59a4f6f497984",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/bootstrap/seed_overlap.go": {
+      "sha256": "fef5701a8b808fc2d3e9960567d96b36a6a0b0de41da592adb179b7e351e8f60",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/familysession/batch.go": {
+      "sha256": "10c6841451fab226713bdf11d4b784460b28b848a7ce1d30982954519938dfef",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/familysession/batch_test.go": {
+      "sha256": "65a7f6de505e67279e8a33921bc1bf80010171f297bbfcbab7be9421fd252f03",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/familysession/mux_profile.go": {
+      "sha256": "4dc3f92a43336c93566aa549671d3fff4b0a4a22d35e1828d5e4fb9797f7d6c1",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/familysession/session.go": {
+      "sha256": "9ce53c7ae3192ff5b3cd2907c611076d417ae15d4c3a274a48f2ed85283bbb95",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/reliablestream/engine.go": {
+      "sha256": "5ff33e71e07a17f8acddac35d185af185f0f753462f0b94aa315c4f78620349f",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/reliablestream/engine_test.go": {
+      "sha256": "9ae5c74c1d44c330dac969d38d71c5411102d517a2487afcb3c07c146386521f",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/reliablestream/forensics_bytes_test.go": {
+      "sha256": "b446072fac771781175f50ab0b20deaccda290c908f02756203cd84b2e026323",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/reliablestream/head_loss_test.go": {
+      "sha256": "81e7894b5064e38dd119202aea38761ed7266748005a17f6045816aa6719f4de",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/reliablestream/local_deadline_test.go": {
+      "sha256": "be94565f881c9b6c224ca1460e870919623405c5e6809dd460972faf95e13f91",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/reliablestream/protocol.go": {
+      "sha256": "3bcfc599cc6c63edb0933a88687949dd5c880caf19f74c502e7e3051f70d3c1b",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/reliablestream/stream.go": {
+      "sha256": "7690915bba54662788b4892d5eaa1e06218f5146a8251907085f74a57d7213bb",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/reliablestream/stream_test.go": {
+      "sha256": "c9b6ba8d32b18fe690b124e9910422d037435f720d09c408016a6f2014d6bda5",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/reliablestream/throughput_comparison_test.go": {
+      "sha256": "f0a9aebb9d8fbbde0f41adeb364e58f58a003fe71b42ef14a67278927c538490",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/reliablestream/trace_test.go": {
+      "sha256": "e136b1783b3e55a133e6ae570b3b2d69f832db01840549c3298719d5a64e6aba",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/roombroker/binding_test.go": {
+      "sha256": "5f61eb8729fe9724e32d0c991ab5904efc7c27226be32ad92ef833d6405e80a1",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/roombroker/broker.go": {
+      "sha256": "b70be26a3514b1cf07f20706ecb17667a0b9e587ebf538cb98664c74b0f08543",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/roombroker/broker_test.go": {
+      "sha256": "4d508faf6e083b963a439d9f10a16a12781b4af3e851e378af8d683c43322ddf",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/roombroker/gateway.go": {
+      "sha256": "771b96ab9d49630e2ee65ea05ddd98f5f3a52dcdbf9761cd23446bf04e656d85",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/roombroker/lease_control.go": {
+      "sha256": "87c53c3f7187f0f0dbdc235fc09cf0d9b23fdb0b9b53ef18faa9e6497b3ce6dd",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/roombroker/lease_mux_test.go": {
+      "sha256": "0e23adeb666425a2baab87ad2dbd4d87456545b2675831287411b64a1ad13460",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/roombroker/mux_policy_linux.go": {
+      "sha256": "eb724793321eb7888e8f737f10ef089483e2e4c7a9bee36a24a0b5f116f023b3",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/roombroker/mux_policy_other.go": {
+      "sha256": "1c049c08268440170a9d18632becb0283423c47dccdb9193363cdf9bdce4c70a",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/roombroker/ownership_test.go": {
+      "sha256": "b2c884f6a1a86a21fffe2e1fee906daf54c0b80986f0ce347bc1ecc183069164",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/roombroker/provider.go": {
+      "sha256": "85d2d857e6a8289d76a8f690c2749c707bac5f3355ad6dd450cafb04b5300589",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/roombroker/provider_test.go": {
+      "sha256": "1f38312086c91ec1af0f32bbbb41085caaea81daf65cd302b90b89a7c2690384",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/sessiondiag/report.go": {
+      "sha256": "db7bf6d9e40f9954c1b4de5f603acb72a1c32012b7260b0db59f474077f70421",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/sessiondiag/report_test.go": {
+      "sha256": "6c2dc9fe51f78c04767dafecaf60fb68bfa58f25bd8a93e5998b11429ec40c7b",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/sessiontrace/schema_default_test.go": {
+      "sha256": "3a4a9ddfa12e2049a292bcf21b79cd1fd47da36577211f04b0bb266fefc1a7de",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/sessiontrace/trace.go": {
+      "sha256": "e25078444bd1fee3b14b7830181961e706d3f5248beff615d0a14af828107543",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/sessiontrace/trace_test.go": {
+      "sha256": "f7e3fad57260c529513e9bf6e76218db150004c5959069744d30c92831f32c4f",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/startupdiag/enabled.go": {
+      "sha256": "e05cf0f20f1ae90a4876c39df5156fa87cf2b044d7e33f9040d39bc2653ce209",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/startupdiag/public_result_test.go": {
+      "sha256": "67b1f17c8dbc2a55d165d8ebe6ade47529e164da6a04265d8475145c96381e98",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/startupdiag/result.go": {
+      "sha256": "9e678806d0c32de31b2fe940c9b8a1450435a02acb812406dec7d138bfc2f923",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/startupdiag/stop.go": {
+      "sha256": "4c2ba44fccf1db03707a2250e11dbf105e873419f7798a472f3e5597c139eb76",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/tcpforward/admission_test.go": {
+      "sha256": "3e0b8c37af26bbf749c4470fedf3a952011a6ad2c781bfbcddddba5286e272ac",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/tcpforward/mux_integration_test.go": {
+      "sha256": "47f39232573d366c51ae7f7bc12ab27d9d250fce35aab2cc87cc5e7bfcf4dd53",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/tcpforward/mux_lifecycle.go": {
+      "sha256": "6b53cec560b4044a2aa4c5205b971b20c0c6f753e2885aea1d97c73e433dea94",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/tcpforward/mux_protocol.go": {
+      "sha256": "620118078936dd08f93773c6bd68d7fb431e3fe46295079f45c1f59bb339f238",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/tcpforward/mux_stream.go": {
+      "sha256": "8f5837f749d932b4eec977a9674fab535c984027905c2e91e8ab87a03442009f",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/auth.go": {
+      "sha256": "1381630832575c80df537ab41af17c9c6b77b6c8438f2ea7879214971f28f8e0",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/boundary.go": {
+      "sha256": "1f4cb490a0c438da28901344da6bd435dc527de4c571f2e479e9c744984d8b64",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/evidence.go": {
+      "sha256": "2c902a8b6aacccac0277ccf705839e51d52ff314cd943aa1f8171c75fdaa4d0b",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/family_replay_live_test.go": {
+      "sha256": "9496f9485b84964ab8861f4977e6f7a0c778d8d05cea2894693dddb3b3935ddd",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/head_loss_test.go": {
+      "sha256": "553a96e87025ebc6a5155c3f1417041dda233984cac1fe9c7f17e2cbeb8396b7",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/live_test.go": {
+      "sha256": "2fcf5885d90c13812d3f9aaac1ed0199948c65342e72bc8eeb279cbe43813bde",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/local_process_test.go": {
+      "sha256": "c6f9cc6fb132280ad5ba676b30a214a738eb4cc09e4262d49bbc223db38019a9",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/messenger_local_test.go": {
+      "sha256": "427010fcaeda8455d8288466697f4515b552d460381aa692f0ce68bf7a409127",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/msg.go": {
+      "sha256": "68af18f02f151118a953c5a3dd90bb3f5f36bad2c183fee1f3bc4ee6658a320d",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/receive_default.go": {
+      "sha256": "34f5440ac9ac79009226d8fdb75360f70768063e6e1fdeeadafd329f7f29ecd5",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/receive_stall_test.go": {
+      "sha256": "082387c449e3e33608562bc5057e0bbc782abbd0963f466a3eb47c98577ddede",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/reliable_framing_test.go": {
+      "sha256": "4ea2b93e21aa6a5812a69df8e6ee15081ea19cdae7acc9c720934017fff58f74",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/reliable_live_test.go": {
+      "sha256": "48a8144a11ff1d65c7b83ba83bfcb6c983193bcb5104287af180fee8661f4998",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/rtp.go": {
+      "sha256": "9ad669a39fce16aab933b24bb2f6aa667a3b80c4659d432d6b378d71b00d257f",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/session.go": {
+      "sha256": "3601d9d6d871cc88f19a8b36c899aca01f48daf7d2a029c7fb37184c6168c86d",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/signaling.go": {
+      "sha256": "249196872314584562ce277866f8d7f272a7263229ea5357c96838212315149a",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/trace.go": {
+      "sha256": "cc1aa8152a0f97a34becb46e97961b8ee11e06ea4e76b73ebc01f462331865e1",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/trace_test.go": {
+      "sha256": "46e4cdabbf481f62f0585d5c5f63ae794b9cd7ab816b01cc3bdaa4f85fff77b4",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/underlay_test.go": {
+      "sha256": "bb152c549e18e529ade449f6052f45384f706c6271610aa9f615092c496304cc",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/telemost/vp8.go": {
+      "sha256": "f13ccc9e21e5cb85d7bf15685f68156ea73cbe9c94bea0bc0a25a0d7881769db",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/underlay/network.go": {
+      "sha256": "a931ae9378254f8c23ad1c34a18b154799198b918b152ecadc82f0392f2838bc",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/underlay/network_test.go": {
+      "sha256": "e90c88f0f8c6049f10f60163dbc1612b760ecdd94c15b55b33effbce6efa07c2",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/wholedevice/session.go": {
+      "sha256": "37dc3277488310f744e8c31c9e5349a5fe64e0b9e2c14697ee78d3c2f81dbeba",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
+    },
+    "carrier/wholedevice/session_test.go": {
+      "sha256": "b95e617fea7de46ae758d87abeb334cd93f5d18f255a78b74085fe07b0dc273b",
+      "source_commit": "6b9a0a785fb45f8deb369aee93b000fc88752257",
+      "reason": "Linux worker of December 2026: the MESH carrier of main; it connected to the working gateway from a container."
     }
   },
   "desktop_test_changes": {
