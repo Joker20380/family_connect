@@ -175,12 +175,6 @@ enum Texts {
     }
     static func fileStored(_ mode: String) -> String { T("Файл активации \(modeName(mode)) загружен.", "The \(modeName(mode)) activation file is loaded.") }
 
-    static func httpState(_ ready: Set<String>) -> String {
-        let second = ready.contains("http2") ? "загружен" : "не загружен"
-        let third = ready.contains("http3") ? "загружен" : "не загружен"
-        return "Файл активации HTTP/2: \(second). HTTP/3: \(third)."
-    }
-
     /// The owner did not allow the VPN configuration.
     static func unpermitted(_ error: Error) -> Bool {
         let system = error as NSError

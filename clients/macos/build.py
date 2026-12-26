@@ -34,6 +34,7 @@ def load(name, path):
 # The build of the iPhone application imports its project generator by this name.
 project = sys.modules.get('project') or load('project', IOS / 'project.py')
 ios = sys.modules.get('ios_build') or load('ios_build', IOS / 'build.py')
+simulator = sys.modules.get('ios_simulator') or load('ios_simulator', IOS / 'simulator.py')
 run, capture = ios.run, ios.capture
 
 XCODE = 'Xcode 16.4\nBuild version 16F6'
@@ -46,7 +47,15 @@ TARGETS = (('arm64', 'arm64', 'arm64-apple-macos'+project.MAC_MINIMUM), ('amd64'
 TESTS = '^(TestHTTPStreamsAreBounded|TestStartNamesItsSystemOnlyThroughTheNativeLayer|TestDarwinSocketBindingReadback)$'
 SYMBOLS = ['_fc_ios_start', '_fc_ios_write', '_fc_ios_read', '_fc_ios_commit_start', '_fc_ios_info', '_fc_ios_take_cache',
            '_fc_ios_take_meetings', 'wholedevice', 'tcpforward', 'familysession', 'bootstrap', 'telemost', 'desktopmesh', 'xray-core/proxy/tun']
-EMPTY_PICTURE = 8192
+# What the window has to answer, in this order; the application prints the same names.
+WINDOW = ('size', 'buttons', 'menu', 'row', 'back', 'escape', 'link', 'home', 'simple', 'list', 'list closed', 'full', 'carried', 'question', 'stay', 'closed')
+# Pages of the gallery that must not be missing: one of each kind, the low window and what only a Mac has.
+SCREENS = ('home', 'home-off', 'home-fail', 'home-new', 'home-en', 'easy', 'easy-server', 'easy-mode', 'route', 'chats', 'settings', 'access', 'connection', 'view',
+           'help', 'about', 'special', 'invite', 'sheet-mode', 'low-home', 'low-easy', 'low-route', 'sheet-save', 'sheet-quit')
+# The pictures that are also printed into the log, for a review where the artifact cannot be downloaded.
+PRINTED = ('home', 'home-fail', 'easy', 'route', 'chats', 'settings', 'access', 'connection', 'help', 'sheet-mode', 'sheet-quit', 'low-home', 'low-route')
+# A picture of an empty window is far below this.
+EMPTY_PICTURE = 12000
 BINARIES = (('FamilyConnect', 'Contents/MacOS/FamilyConnect'),
             ('MeshPacketTunnel', 'Contents/PlugIns/MeshPacketTunnel.appex/Contents/MacOS/MeshPacketTunnel'))
 
@@ -89,23 +98,44 @@ def selftest(binary, architecture, output):
     return result
 
 
-def preview(binary, output):
-    """The real screens over fixtures, as pictures. They need the display session of
-    the build machine; a build that cannot draw them fails."""
-    folder = output / 'screens'
-    done = subprocess.run([str(binary), '--preview', str(folder)], timeout=120, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    (output / 'screens.log').write_text(done.stdout)
+def shown(binary, *arguments, seconds, log):
+    """Runs the application with its window, in the display session of the build machine."""
+    done = subprocess.run([str(binary), *map(str, arguments)], timeout=seconds, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    log.write_text(done.stdout)
     print(done.stdout, flush=True)
-    pictures = sorted(path.name for path in folder.glob('*.png')) if folder.is_dir() else []
-    if done.returncode != 0 or pictures != ['1-invitation.png', '2-disconnected.png', '3-connected.png']:
-        raise RuntimeError('The screens were not drawn: '+done.stdout[-400:])
-    # A picture of an empty window of this size is about 3 KiB; the smallest real one,
-    # the invitation, is 27 KiB.
-    sizes = {name: (folder / name).stat().st_size for name in pictures}
-    print('screens', json.dumps(sizes), flush=True)
-    if min(sizes.values()) < EMPTY_PICTURE:
-        raise RuntimeError('A screen was drawn empty: '+json.dumps(sizes))
-    return pictures
+    return done
+
+
+def window(binary, output):
+    """The real window over fixtures, pressed with events of a mouse and a keyboard: its size, the round
+    buttons of the system in the header, the ways through the pages, the question before it closes."""
+    receipt = output / 'window.json'
+    # Only a build machine carries the window with its real pointer: the owner may be using theirs.
+    pointer = os.environ.get('GITHUB_ACTIONS') == 'true'
+    if not pointer:
+        print('NOT CHECKED here: the window carried by its header with a real pointer', flush=True)
+    done = shown(binary, '--window-test', receipt, *(['--pointer'] if pointer else []), seconds=120, log=output / 'window.log')
+    result = json.loads(receipt.read_text()) if receipt.exists() else {}
+    expected = tuple(name for name in WINDOW if pointer or name != 'carried')
+    if done.returncode != 0 or result.get('passed') is not True or tuple(result.get('checks', ())) != expected:
+        raise RuntimeError('The window does not answer as it should: '+json.dumps(result, ensure_ascii=False)+done.stdout[-400:])
+    return result['checks']
+
+
+def preview(binary, output):
+    """The real window over fixtures, page by page, as pictures. A build that cannot draw them fails."""
+    folder = output / 'screens'
+    done = shown(binary, '--preview', folder, seconds=240, log=output / 'screens.log')
+    receipt = folder / 'preview.json'
+    drawn = json.loads(receipt.read_text()).get('pictures', {}) if receipt.exists() else {}
+    if done.returncode != 0 or not set(SCREENS) <= set(drawn) or set(drawn) != {path.stem for path in folder.glob('*.png')}:
+        raise RuntimeError('The pages were not drawn: '+done.stdout[-400:])
+    print('pages', json.dumps(drawn), flush=True)
+    for name, (wide, high, size) in sorted(drawn.items()):
+        if (wide, high) != (380, 660 if name.startswith('low-') else 725) or size < EMPTY_PICTURE:
+            raise RuntimeError(f'A page was drawn empty or in another size: {name}, {wide} by {high}, {size} bytes')
+    simulator.print_pictures(folder, PRINTED)
+    return sorted(drawn)
 
 
 def build(args):
@@ -216,6 +246,7 @@ def build(args):
             manifest['self_test'][architecture] = {'passed': True, 'checks': len(result['checks'])}
         if manifest['self_test'][native_architecture] == 'NOT_RUN':
             raise RuntimeError('The isolated checks did not run')
+        manifest['window'] = window(binary, output)
         manifest['screens'] = preview(binary, output)
         run('ditto', '-c', '-k', '--keepParent', app, output / 'FamilyConnect-macos-unsigned.zip')
     (output / 'manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')

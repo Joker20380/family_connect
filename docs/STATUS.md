@@ -7,6 +7,22 @@ same retired address. **MESH on that laptop cuts the OWNER route and with it the
 [Record](releases/2026-12-26-linux-tact-owner-install.md).
 
 **26 December 13:14 UTC — LINUX-MAP-20261226: the dark map with the whole world is back in the window for Linux, and the window for Windows says so when the service does not disconnect; SOURCE only.**
+
+**26 December 13:40 UTC — MAC-LOOK-20261226: the approved look in the application for Mac, in a small window of one size; SOURCE only.**
+The last of five steps: the look of Android is now in the sources of all five programs. The Mac draws the same pages as the
+iPhone, from the same files, in a window of 380 × 725 points that cannot be stretched; on a lower screen it is 380 × 660 or lower
+and the pages scroll. The window has no title bar: it is carried by its header, and the round buttons of the system stand in it
+on the left. New for the Mac: the simple mode, the QR code of an invitation, another protocol without disconnecting first, the
+strength of Wi-Fi in numbers, the approximate place after a press and only in the memory, diagnostics saved as a file where the
+owner says, English beside Russian, and a question before the window closes while the VPN is on. Two rights of the sandbox are new
+for that: to write the file the owner has named, and to ask for the place. The packet tunnel, protocols, keys, activation, the
+keychain, saved choices, identifiers and the version (0.1.0, build 1) are not touched. Checked in CI without a network: the
+build with the real library for both kinds of Mac, the isolated checks in both, sixteen checks of the real window with events of
+a mouse and keys (it is also carried by its header with the real pointer), 57 pictures of the real pages compared with the
+mock-up. **Not checked: a real Mac, a signed build inside the sandbox, the real VPN, two screens, VoiceOver aloud.**
+[Record](releases/2026-12-26-mac-look.ru.md).
+
+**26 December 13:14 UTC — LINUX-MAP-20261226: the dark map with the whole world is back in the window for Linux, and the window for Windows says so when the service does not disconnect; SOURCE only, in `main` since 13:40 UTC (PR 134).**
 The employee looked at the pictures of the new windows and asked for the darker ground of the earlier map in the programs that
 were still in work; Android and Windows keep theirs. In Linux the ground is that of the window, the land is as bright as it was,
 and the window is 55 points higher, 380 × 715, so that the whole world is seen; on a screen lower than 760 points it stays

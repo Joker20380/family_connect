@@ -80,11 +80,13 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
     picture = reference(icon, 'image.icns') if icon is not None else None
     assets = root.parent / 'assets'
     look = [reference(assets / 'fonts' / name, 'file') for name in LETTERS] + [reference(assets / 'maps' / name, 'file') for name in MAPS]
+    # A Mac asks with a key of its own; its newer systems read the one of the iPhone as well.
+    question = ('NSLocationUsageDescription', 'NSLocationWhenInUseUsageDescription') if mac else ('NSLocationWhenInUseUsageDescription',)
     words = []
     for language, sentence in PLACE.items():
         folder = output / (language+'.lproj')
         folder.mkdir(exist_ok=True)
-        (folder / 'InfoPlist.strings').write_text('"NSLocationWhenInUseUsageDescription" = '+json.dumps(sentence, ensure_ascii=False)+';\n', encoding='utf-8')
+        (folder / 'InfoPlist.strings').write_text(''.join('"'+key+'" = '+json.dumps(sentence, ensure_ascii=False)+';\n' for key in question), encoding='utf-8')
         words.append(add('words'+language, 'PBXFileReference', path=str(folder / 'InfoPlist.strings'), sourceTree='<absolute>',
                          lastKnownFileType='text.plist.strings', name=language))
     look.append(add('words', 'PBXVariantGroup', name='InfoPlist.strings', children=words, sourceTree='<group>'))
@@ -117,7 +119,8 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
                                       NSExtensionPrincipalClass='$(PRODUCT_MODULE_NAME).PacketTunnelProvider')
         elif mac:
             info.update(CFBundleDisplayName='Tact VPN', NSPrincipalClass='NSApplication', NSHighResolutionCapable=True,
-                        LSApplicationCategoryType='public.app-category.utilities', ATSApplicationFontsPath='.')
+                        LSApplicationCategoryType='public.app-category.utilities', ATSApplicationFontsPath='.',
+                        **dict.fromkeys(question, PLACE['ru']))
             if picture:
                 info['CFBundleIconFile'] = Path(icon).stem
         else:
@@ -125,7 +128,7 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
             info.update(UILaunchScreen={}, LSRequiresIPhoneOS=True, CFBundleDisplayName='Tact VPN', UIAppFonts=list(LETTERS),
                         UIUserInterfaceStyle='Dark', UISupportedInterfaceOrientations=sides,
                         **{'UISupportedInterfaceOrientations~ipad': sides+['UIInterfaceOrientationPortraitUpsideDown']},
-                        NSLocationWhenInUseUsageDescription=PLACE['ru'], NSLocationDefaultAccuracyReduced=True)
+                        NSLocationDefaultAccuracyReduced=True, **dict.fromkeys(question, PLACE['ru']))
         if not is_extension:
             info['CFBundleLocalizations'] = list(PLACE)
         plist = output / (name+'.plist')
@@ -136,12 +139,14 @@ def generate(root: Path, output: Path, native: Path, notices: Path, *,
         if mac:
             # On a Mac an application extension is loaded only when it is sandboxed, and the
             # application shares the Keychain group with it from a sandbox of its own. Both
-            # connect out; the application also reads the activation file the owner picks.
+            # connect out; the application also reads the activation file the owner picks, writes
+            # the diagnostics where the owner says, and may ask for the place for a dot on the map.
             granted.update({'com.apple.security.app-sandbox': True, 'com.apple.security.network.client': True})
             if is_extension:
                 granted['com.apple.security.network.server'] = True
             else:
-                granted['com.apple.security.files.user-selected.read-only'] = True
+                granted.update({'com.apple.security.files.user-selected.read-write': True,
+                                'com.apple.security.personal-information.location': True})
         entitlements.write_bytes(plistlib.dumps(granted))
         settings = dict(PRODUCT_NAME=name, PRODUCT_BUNDLE_IDENTIFIER=bundle+('.tunnel' if is_extension else ''),
                         INFOPLIST_FILE=str(plist), CODE_SIGN_ENTITLEMENTS=str(entitlements), SWIFT_VERSION='5.0',
