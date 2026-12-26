@@ -54,10 +54,11 @@ Paid-watch, AWG and TCP keep their start times of 25 December 16:38–16:39 UTC 
   need the laptop removes this; the online renewal alone does not.
 - A recovery for exactly this state (live OWNER, expired leaf and directory, gateways from `main`) is not packaged:
   the retained tools refuse it by their bindings. The steps above are the working order.
-- The strict three-node proof was not run after the recovery; the readback above is the node inspection of the
-  recovery component. `family-connect-credential-health.service` last failed at 05:33 UTC, before the recovery; its
-  next run was not read.
-- The OWNER route still ends on 26 December 13:09:59 UTC.
+- **Found afterwards:** the settings service on RU stayed stopped from 05:10 to 05:49:55 UTC, left so by the aborted
+  renewal; see the [successor record](2026-12-26-owner-successor-5.md#the-settings-service-on-ru).
+- Closed afterwards: the strict three-node proof passed at 05:47 UTC, `family-connect-credential-health.service`
+  ended with success at 05:43 UTC, the MESH test client passed on both NLs at 06:00 UTC, and the OWNER route was
+  renewed until 27 December 05:39:59 UTC.
 
 Private evidence: `/mnt/data/family-connect-work/mesh-expired-20261226T0510Z/`. Audit on both NLs under the
 directory named above; publisher generations `/var/lib/fc-publisher-recovery/generation-mesh-expired-20261226-0525`.
