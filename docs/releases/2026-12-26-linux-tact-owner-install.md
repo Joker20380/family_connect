@@ -33,6 +33,19 @@ installed.
 - On the real account the move gave the same counts; `history.sqlite` is byte for byte the same as before.
 - The window and the message service run without errors. IPv4 routes did not change, the OWNER route of MESH stayed active.
 
+## Correction of 26 December, 10:14 UTC: VPN could not be started at all
+
+The owner reported that the program does not work. The window said «Статус недоступен», «Подключить» was disabled. The line above that
+the window runs without errors was wrong: its text had not been read after the installation.
+
+- Cause: `~/.local/state/family-connect-operations` had been a symbolic link since 4 December, when the project's data was
+  moved to the second disk. `connection_operation` opens this folder with `O_NOFOLLOW` and refuses a link, on purpose. Not a
+  fault of this build: every build with this check fails the same way on this computer.
+- Repair: a real folder, mode 0700, with the same three files (`pending` was `null`, the lock was free). The old target is
+  untouched, the old link is kept as `family-connect-operations.link-20261204`. Program, keys and profiles did not change.
+- After a restart the window shows «VPN выключен», Amsterdam 1, AWG 3.1 and an active «Подключить».
+- For the source: the window hides the reason of such a refusal, and `--candidate-status` says READY. It should name the folder.
+
 ## Not checked
 
 - Any VPN connection from this build. It moves the laptop's whole traffic, including the OWNER route of MESH, so it

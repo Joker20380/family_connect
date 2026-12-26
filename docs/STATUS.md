@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+**26 December 11:00 UTC — LINUX-TACT-OWNER-20261226: VPN on the owner's laptop could not be started; the cause is REPAIRED, connection not yet tested.**
+A state folder of the application had been a symbolic link since 4 December and the program refuses links there. It is a real
+folder again, «Подключить» is active. The new MESH gateway on NL2 passed its first scheduled renewal at 10:55 UTC.
+[Cause and repair](releases/2026-12-26-linux-tact-owner-install.md).
+
 **26 December 10:20 UTC — LINUX-LOOK-20261226: the approved look in the application for Linux, in a small window of one size; SOURCE only.**
 Third of five steps, after Android and Windows; iPhone and Mac follow as changes of their own. The window is 380 × 660 at the
 usual text size, grows as a whole with the text size of the system, cannot be stretched and has no title bar. It has the four

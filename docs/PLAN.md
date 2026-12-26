@@ -32,11 +32,12 @@ with the gateway and the builds of the steps of MESH-MTS-FIRST. Open until a rea
 diagnostics before and after, one means that the first request was answered. Rollback: the previous binary or one revert.
 [Record](releases/2026-12-26-mesh-telemost-first-answer.ru.md).
 **MESH-GATEWAY-20261226 — owner-selected; the gateway from `main` `13bddab3` for both NLs; INSTALLED on NL2, NL1 WAITS.**
-Gate: NL2 with the client check (MET), a scheduled renewal and a day without an exit by itself (OPEN), then NL1. Rollback: the program
+Gate: NL2 with the client check (MET), a scheduled renewal (MET, 10:55 UTC), a day without an exit by itself (OPEN), then NL1. Rollback: the program
 `ecd2654e…` and four files. МТС Линк waits for an account, a meeting and a measurement.
 [Record](releases/2026-12-26-gateway-review.md).
 
 **LINUX-TACT-OWNER-20261226 — owner-selected; Tact VPN 0.2.12~l03.2.15 on the owner's laptop; INSTALLED, VPN NOT TESTED.**
+VPN could not be started because of a linked state folder; repaired at 10:14 UTC, the connection itself is still not tested.
 Next, at a time agreed with the owner because it moves the laptop's whole traffic: AWG and TCP connect, traffic and
 Disconnect, Amsterdam 1 and 2, one message each way. Public Linux stays 0.2.11.
 [Record](releases/2026-12-26-linux-tact-owner-install.md).
