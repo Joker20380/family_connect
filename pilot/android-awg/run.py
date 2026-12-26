@@ -14,7 +14,9 @@ try:
   peer.stdin.write(json.dumps({'config':config}));peer.stdin.close();q=queue.Queue();threading.Thread(target=lambda:q.put(peer.stdout.readline().strip()),daemon=True).start();assert q.get(timeout=20)=='ready'
  with peers(r) as counts,(r/'android-awg-runtime.log').open('w') as log:
   counts.begin_tests()
-  result=subprocess.run(['gradle','--no-daemon',':app:connectedDebugAndroidTest','-Pandroid.testInstrumentationRunnerArguments.fc_disposable=true'],cwd=r/'clients/android',stdout=log,stderr=subprocess.STDOUT)
+  # Android diagnostic acceptance does not build the MESH library and says so; everywhere else its test must run.
+  without_mesh=['-Pandroid.testInstrumentationRunnerArguments.notClass=com.familyconnect.app.ProvisioningDiagnosticRuntimeTest'] if os.environ.get('FC_WITHOUT_MESH_LIBRARY')=='true' else []
+  result=subprocess.run(['gradle','--no-daemon',':app:connectedDebugAndroidTest','-Pandroid.testInstrumentationRunnerArguments.fc_disposable=true',*without_mesh],cwd=r/'clients/android',stdout=log,stderr=subprocess.STDOUT)
  print((r/'android-awg-runtime.log').read_text(),flush=True)
  result.check_returncode()
  from storage_restart import check as storage_restart

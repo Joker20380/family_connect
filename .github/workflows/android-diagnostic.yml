@@ -50,6 +50,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Real WG AWG TCP and Auto lifecycle on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # This run builds no MESH library; Client builds does and runs its test.
+          FC_WITHOUT_MESH_LIBRARY: 'true'
         with:
           api-level: 35
           arch: x86_64

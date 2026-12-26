@@ -1,5 +1,9 @@
 # Текущее состояние / Current state
 
+**26 December 20:20 UTC — ANDROID-DIAGNOSTIC-CI-20261226: a check of Android that had failed since 24 December is repaired; tests only.** The run "Android diagnostic acceptance"
+builds the application without the MESH library, yet one test demanded it. The run now declares this and leaves the test out; "Client builds" has the
+library and must still pass the test. No application changes.
+
 **26 December 17:55 UTC — RETIRED-ADDRESS-20261226: the spare way of Android to the login data of MESH leads to the working Amsterdam server; SOURCE only.** It named
 the retired server, so it could not work. Windows shows the load for a stored Amsterdam profile again. The address answers; **not checked on a phone.**
 [Record](releases/2026-12-26-retired-address.md).
