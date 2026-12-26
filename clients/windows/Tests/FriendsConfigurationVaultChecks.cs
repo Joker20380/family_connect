@@ -62,6 +62,30 @@ internal static class FriendsConfigurationVaultChecks
                 File.Delete(selectionPath);
                 Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,selectedAnchor,"nl-amsterdam-2",(_,_)=>throw new Exception("Selection cache recreated")));
             }
+            // The servers of the signed list (schema 4) have a journal of their own; the two built-in servers never take schema 4.
+            using(var vectors=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"fixtures","server-list-v1.json")))){
+                var listAnchor=Convert.FromBase64String(vectors.RootElement.GetProperty("anchor").GetString()!);
+                JsonElement Listed(string name){
+                    var sample=vectors.RootElement.GetProperty("configurations").EnumerateArray().Single(v=>v.GetProperty("name").GetString()==name);
+                    var node=JsonNode.Parse(sample.GetProperty("reply").GetRawText())!;node["device"]=identity.Reference;return JsonSerializer.SerializeToElement(node);
+                }
+                var frankfurt=FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(floor,hash)=>{
+                    if(floor!=0||hash is not null)throw new Exception("Unexpected first floor of the list");return Listed("de-frankfurt-1"); });
+                if(frankfurt.GatewayId!="de-frankfurt-1"||frankfurt.Country!="de"||frankfurt.Sequence!=7||frankfurt.Address!="10.91.4.7/32")throw new Exception("Listed server binding lost");
+                FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(floor,hash)=>{
+                    if(floor!=7||hash!=frankfurt.CatalogHash)throw new Exception("Listed floor lost");return Listed("de-frankfurt-1"); });
+                string listedPath=path+".servers";
+                if(!File.Exists(listedPath)||!File.Exists(listedPath+".initialized"))throw new Exception("Journal of the listed servers missing");
+                if(!saved.SequenceEqual(File.ReadAllBytes(path)))throw new Exception("Legacy configuration changed by a listed server");
+                if(System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(listedPath)).Contains("tcp_id"))throw new Exception("Plaintext journal of the list");
+                var listedSaved=File.ReadAllBytes(listedPath);
+                Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"nl-amsterdam-2",(_,_)=>Listed("nl-amsterdam-2")));
+                Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>Listed("same-sequence-other-catalogue")));
+                Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>Listed("server-not-in-the-catalogue")));
+                Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>throw new IOException("network denied")));
+                if(!listedSaved.SequenceEqual(File.ReadAllBytes(listedPath)))throw new Exception("Journal of the list changed by a refusal");
+                if(!saved.SequenceEqual(File.ReadAllBytes(path)))throw new Exception("Legacy configuration changed by a refused listed server");
+            }
             Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,anchor,"nl",(_,_)=>Reply("nl","valid_flags")));
             if(!saved.SequenceEqual(File.ReadAllBytes(path)))throw new Exception("Rejected replacement modified cache");
             Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,anchor,"nl",(_,_)=>throw new IOException("network denied")));
@@ -75,7 +99,7 @@ internal static class FriendsConfigurationVaultChecks
             Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,anchor,"nl",(_,_)=>throw new Exception("Missing cache recreated")));
             File.WriteAllBytes(path,saved);File.Delete(path+".initialized");
             Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,anchor,"nl",(_,_)=>throw new Exception("Missing marker recreated")));
-            Console.WriteLine($"Friends configuration DPAPI: save/resume, parallel/global floor and {checks} refusal checks passed.");
+            Console.WriteLine($"Friends configuration DPAPI: save/resume, parallel/global floor, the journal of the listed servers and {checks} refusal checks passed.");
         }
         finally { Directory.Delete(root,true); }
     }

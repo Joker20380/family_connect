@@ -23,8 +23,8 @@ internal static class Earth
     internal static double Longitude(double[] place)=>Math.Atan2(place[0],place[2])/D;
     internal static double Latitude(double[] place)=>Math.Asin(Math.Clamp(place[1],-1,1))/D;
     static double Dot(double[] a,double[] b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-    /// <summary>Where a server stands; null when nobody has confirmed its city: the window does not guess.</summary>
-    internal static double[]? Server(string? target)=>target is "nl" or "nl-amsterdam-1" or "nl-amsterdam-2"?Amsterdam:null;
+    /// <summary>Where a server stands: the two built-in servers in Amsterdam, a server of the signed list where the list says; null when nobody has confirmed its city: the window does not guess.</summary>
+    internal static double[]? Server(string? target)=>target is "nl" or "nl-amsterdam-1" or "nl-amsterdam-2"?Amsterdam:ServerList.Current.Find(target) is {} listed?At(listed.Longitude,listed.Latitude):null;
 
     /// <summary>Dots of the land: rows 1.35 degrees apart from south to north, one bit for each dot.</summary>
     static float[] Land(byte[] bits){

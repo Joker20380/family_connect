@@ -134,12 +134,17 @@ internal sealed class FriendsAccessClient : IDisposable
     internal async Task<(JsonElement Response, FriendsConfiguration Profile)> Configuration(
         string country, byte[] anchor, long floor = 0, string? previousHash = null, CancellationToken token = default)
     {
-        bool explicitGateway = FriendsCatalog.Explicit(country);
-        if (country is not ("ru" or "nl") && !explicitGateway) throw new FriendsAccessError("invalid_input");
-        var response = await Post((explicitGateway ? "/friends/gateway-configuration/" : "/friends/configuration/") + country,
-            await Proof(explicitGateway ? "gateway:" + country : country, "", token), token);
+        // A country of the first versions, one of the two built-in servers by name, or a server of the signed list: each has its own request.
+        bool explicitGateway = FriendsCatalog.Explicit(country), listed = !explicitGateway && ServerList.Ident(country);
+        if (country is not ("ru" or "nl") && !explicitGateway && !listed) throw new FriendsAccessError("invalid_input");
+        string path = listed ? "/friends/server-configuration/" : explicitGateway ? "/friends/gateway-configuration/" : "/friends/configuration/";
+        var response = await Post(path + country, await Proof(listed ? "server:" + country : explicitGateway ? "gateway:" + country : country, "", token), token);
         var privateKey = identity.WireguardPrivateKey();
-        try { return (response, FriendsCatalog.Verify(response, anchor, identity.Reference, country, privateKey, floor, previousHash)); }
+        try
+        {
+            return (response, listed ? ServerCatalog.VerifyConfiguration(response, anchor, identity.Reference, country, privateKey, floor, previousHash)
+                : FriendsCatalog.Verify(response, anchor, identity.Reference, country, privateKey, floor, previousHash));
+        }
         catch (FormatException) { throw new FriendsAccessError("invalid_response"); }
         finally { System.Security.Cryptography.CryptographicOperations.ZeroMemory(privateKey); }
     }

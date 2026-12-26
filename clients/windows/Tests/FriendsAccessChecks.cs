@@ -98,6 +98,41 @@ internal static class FriendsAccessChecks
             catch(FriendsAccessError e) when(e.Message=="invalid_input") { }
             if(requests!=2)throw new Exception("Invalid input sent to network");
         }
-        Console.WriteLine($"Windows friends HTTP: activation/referral and {rejected} rejection checks passed.");
+        // A server of the signed list is asked by its own request and proof purpose; the two built-in servers keep theirs whatever the list says.
+        using var listVectors = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "fixtures", "server-list-v1.json")));
+        var listAnchor = Convert.FromBase64String(listVectors.RootElement.GetProperty("anchor").GetString()!);
+        var listedReply = System.Text.Json.Nodes.JsonNode.Parse(listVectors.RootElement.GetProperty("configurations").EnumerateArray()
+            .Single(sample => sample.GetProperty("name").GetString() == "de-frankfurt-1").GetProperty("reply").GetRawText())!;
+        listedReply["device"] = identity.Reference;
+        var asked = new List<string>();
+        using (var client = new FriendsAccessClient(identity, new Handler(request => {
+            string path = request.RequestUri!.AbsolutePath;
+            using var body = JsonDocument.Parse(request.Content!.ReadAsStringAsync().GetAwaiter().GetResult());
+            if (path == "/friends/challenge")
+            {
+                asked.Add("purpose " + body.RootElement.GetProperty("purpose").GetString());
+                return Json(new { challenge = nonce, expires_at = 1120, audience = "family-connect/enrollment/v1" });
+            }
+            asked.Add(path);
+            return path == "/friends/server-configuration/de-frankfurt-1" ? Json(listedReply) : new(HttpStatusCode.Forbidden);
+        }), () => 1000))
+        {
+            var listed = await client.Configuration("de-frankfurt-1", listAnchor);
+            if (listed.Profile.GatewayId != "de-frankfurt-1" || listed.Profile.Country != "de" || listed.Profile.Address != "10.91.4.7/32" || listed.Profile.Sequence != 7)
+                throw new Exception("Listed server configuration");
+            try { await client.Configuration("nl-amsterdam-1", listAnchor); throw new Exception("A built-in server was answered by the way of the list"); }
+            catch (FriendsAccessError e) when (e.Message == "access_rejected") { }
+            try { await client.Configuration("de-berlin-1", listAnchor); throw new Exception("An unlisted server was accepted"); }
+            catch (FriendsAccessError e) when (e.Message == "access_rejected") { }
+            if (!asked.SequenceEqual(new[] { "purpose server:de-frankfurt-1", "/friends/server-configuration/de-frankfurt-1", "purpose gateway:nl-amsterdam-1", "/friends/gateway-configuration/nl-amsterdam-1",
+                "purpose server:de-berlin-1", "/friends/server-configuration/de-berlin-1" })) throw new Exception("Requests of the servers: " + string.Join(", ", asked));
+            foreach (var wrong in new[] { "DE-frankfurt-1", "de-frankfurt-0", "de-frankfurt-1/", "../de-frankfurt-1" })
+            {
+                try { await client.Configuration(wrong, listAnchor); throw new Exception("Invalid server accepted: " + wrong); }
+                catch (FriendsAccessError e) when (e.Message == "invalid_input") { }
+            }
+            if (asked.Count != 6) throw new Exception("Invalid server sent to network");
+        }
+        Console.WriteLine($"Windows friends HTTP: activation/referral, the servers of the list and {rejected} rejection checks passed.");
     }
 }

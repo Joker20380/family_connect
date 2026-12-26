@@ -27,6 +27,12 @@ internal sealed class ServerList
         new ServerEntry("nl-amsterdam-1", "nl", "Амстердам 1", "Amsterdam 1", 52.37, 4.9),
         new ServerEntry("nl-amsterdam-2", "nl", "Амстердам 2", "Amsterdam 2", 52.37, 4.9) });
 
+    static volatile ServerList current = BuiltIn;
+    /// <summary>The list that the application offers now: the last one verified and kept, or the built-in servers.</summary>
+    internal static ServerList Current => current;
+    /// <summary>The one place where the offered list changes. Null brings the built-in servers back.</summary>
+    internal static void Offer(ServerList? listed) => current = listed ?? BuiltIn;
+
     internal long Sequence { get; }
     internal string Digest { get; }
     internal IReadOnlyList<ServerEntry> Servers { get; }
@@ -34,6 +40,25 @@ internal sealed class ServerList
 
     internal ServerEntry? Find(string? target) => Servers.FirstOrDefault(server => server.Ident == target);
     internal string[] Idents() => Servers.Select(server => server.Ident).ToArray();
+
+    // The countries where a server may stand, in the two languages of the window. A code that is not here is shown as it is, in capitals.
+    static readonly Dictionary<string, (string Ru, string En)> Countries = new(StringComparer.Ordinal)
+    {
+        ["nl"] = ("Нидерланды", "Netherlands"), ["de"] = ("Германия", "Germany"), ["fr"] = ("Франция", "France"), ["gb"] = ("Великобритания", "United Kingdom"),
+        ["fi"] = ("Финляндия", "Finland"), ["se"] = ("Швеция", "Sweden"), ["no"] = ("Норвегия", "Norway"), ["dk"] = ("Дания", "Denmark"), ["pl"] = ("Польша", "Poland"),
+        ["cz"] = ("Чехия", "Czechia"), ["at"] = ("Австрия", "Austria"), ["ch"] = ("Швейцария", "Switzerland"), ["be"] = ("Бельгия", "Belgium"), ["lu"] = ("Люксембург", "Luxembourg"),
+        ["ie"] = ("Ирландия", "Ireland"), ["es"] = ("Испания", "Spain"), ["pt"] = ("Португалия", "Portugal"), ["it"] = ("Италия", "Italy"), ["gr"] = ("Греция", "Greece"),
+        ["ro"] = ("Румыния", "Romania"), ["bg"] = ("Болгария", "Bulgaria"), ["hu"] = ("Венгрия", "Hungary"), ["sk"] = ("Словакия", "Slovakia"), ["si"] = ("Словения", "Slovenia"),
+        ["hr"] = ("Хорватия", "Croatia"), ["rs"] = ("Сербия", "Serbia"), ["ee"] = ("Эстония", "Estonia"), ["lv"] = ("Латвия", "Latvia"), ["lt"] = ("Литва", "Lithuania"),
+        ["md"] = ("Молдова", "Moldova"), ["ua"] = ("Украина", "Ukraine"), ["ge"] = ("Грузия", "Georgia"), ["am"] = ("Армения", "Armenia"), ["az"] = ("Азербайджан", "Azerbaijan"),
+        ["kz"] = ("Казахстан", "Kazakhstan"), ["uz"] = ("Узбекистан", "Uzbekistan"), ["kg"] = ("Киргизия", "Kyrgyzstan"), ["tr"] = ("Турция", "Türkiye"), ["il"] = ("Израиль", "Israel"),
+        ["ae"] = ("ОАЭ", "United Arab Emirates"), ["us"] = ("США", "United States"), ["ca"] = ("Канада", "Canada"), ["br"] = ("Бразилия", "Brazil"), ["jp"] = ("Япония", "Japan"),
+        ["kr"] = ("Южная Корея", "South Korea"), ["sg"] = ("Сингапур", "Singapore"), ["hk"] = ("Гонконг", "Hong Kong"), ["in"] = ("Индия", "India"), ["au"] = ("Австралия", "Australia"),
+        ["ru"] = ("Россия", "Russia"), ["by"] = ("Беларусь", "Belarus"),
+    };
+    /// <summary>The country of a server by the two letters of its identifier.</summary>
+    internal static string Country(string code, bool russian) =>
+        Countries.TryGetValue(code, out var names) && names.Ru.Length > 0 ? (russian ? names.Ru : names.En) : code.ToUpperInvariant();
 
     static string Name(JsonElement value)
     {

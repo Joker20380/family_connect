@@ -1,6 +1,10 @@
+using System.Net;
+using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using FamilyConnect;
+using Org.BouncyCastle.Crypto.Parameters;
+using Org.BouncyCastle.Crypto.Signers;
 
 /// <summary>The public list of servers and its catalogue (schema 4), judged by the vectors that Python and Android judge.</summary>
 internal static class ServerListChecks
@@ -85,5 +89,90 @@ internal static class ServerListChecks
         try { ServerCatalog.Verify(Bytes(oldReply.GetProperty("catalog")), oldAnchor); } catch (FormatException) { rejected = true; }
         if (!rejected) throw new Exception("Schema 3 taken for schema 4");
         Console.WriteLine($"Server catalogue: {accepted} accepted and {refused} refused shared vectors judged as Python judges them.");
+
+        Offered(fixture, anchor);
+        Kept(fixture, anchor);
+    }
+
+    /// <summary>The list that the programs offer: the built-in servers until a verified list is offered, and the countries of the servers in two languages.</summary>
+    static void Offered(JsonElement fixture, byte[] anchor)
+    {
+        if (!ReferenceEquals(ServerList.Current, ServerList.BuiltIn)) throw new Exception("The list offered at the start is not the built-in one");
+        var three = ServerList.Verify(Bytes(fixture.GetProperty("lists")[0].GetProperty("envelope")), anchor);
+        ServerList.Offer(three);
+        try { if (!ServerList.Current.Idents().SequenceEqual(new[] { "nl-amsterdam-1", "nl-amsterdam-2", "de-frankfurt-1" })) throw new Exception("The offered list is not shown"); }
+        finally { ServerList.Offer(null); }
+        if (!ReferenceEquals(ServerList.Current, ServerList.BuiltIn)) throw new Exception("The built-in servers do not come back");
+        if (ServerList.Country("de", true) != "Германия" || ServerList.Country("de", false) != "Germany" || ServerList.Country("nl", true) != "Нидерланды" || ServerList.Country("zz", true) != "ZZ")
+            throw new Exception("The names of the countries");
+        Console.WriteLine("Server list offered: the built-in servers, a verified list, the built-in servers again.");
+    }
+
+    sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) => Task.FromResult(respond(request));
+    }
+    static HttpClient Serving(Func<HttpResponseMessage> respond) => new(new Handler(_ => respond()));
+    static HttpResponseMessage Body(string text, HttpStatusCode status = HttpStatusCode.OK) => new(status) { Content = new StringContent(text, Encoding.UTF8, "application/json") };
+
+    /// <summary>A list signed with the synthetic seed of the shared vectors (never a release key), for lists the vectors do not hold.</summary>
+    static string Signed(long sequence, params string[] idents)
+    {
+        var payload = JsonSerializer.SerializeToUtf8Bytes(new { schema = 1, sequence, servers = idents.Select(id => new { id, country = id[..2], name = new { ru = "Город", en = "Town" }, place = new[] { 50.11, 8.68 } }) });
+        var signer = new Ed25519Signer(); signer.Init(true, new Ed25519PrivateKeyParameters(Enumerable.Range(0, 32).Select(i => (byte)i).ToArray(), 0));
+        var domain = Encoding.UTF8.GetBytes("family-connect/server-list/v1\0"); signer.BlockUpdate(domain, 0, domain.Length); signer.BlockUpdate(payload, 0, payload.Length);
+        return JsonSerializer.Serialize(new { payload = Convert.ToBase64String(payload), signature = Convert.ToBase64String(signer.GenerateSignature()) });
+    }
+
+    /// <summary>The list kept on the computer: fetched, judged against the floor, saved, read again at the next start; every trouble leaves the list of before.</summary>
+    static void Kept(JsonElement fixture, byte[] anchor)
+    {
+        string root = Path.Combine(Path.GetTempPath(), "fc-server-list-" + Guid.NewGuid().ToString("N"));
+        JsonElement List(string name) => fixture.GetProperty("lists").EnumerateArray().Single(sample => sample.GetProperty("name").GetString() == name).GetProperty("envelope");
+        // The vectors hold the list of sequence 3 and the list of sequence 4; the older list and the other list of sequence 3 are signed here with the seed of the vectors.
+        string three = List("three-servers").GetRawText(), one = List("one-server").GetRawText(), foreign = List("signed-for-the-catalogue").GetRawText(),
+            older = Signed(2, "nl-amsterdam-1", "nl-amsterdam-2"), other = Signed(3, "de-frankfurt-1");
+        if (ServerList.Verify(Encoding.UTF8.GetBytes(older), anchor).Sequence != 2 || ServerList.Verify(Encoding.UTF8.GetBytes(other), anchor).Idents().Single() != "de-frankfurt-1")
+            throw new Exception("The lists signed here are not read");
+        int checks = 0;
+        void Unchanged(Task<bool> refresh, string[] idents, string what)
+        {
+            if (refresh.GetAwaiter().GetResult() || !ServerList.Current.Idents().SequenceEqual(idents)) throw new Exception(what); checks++;
+        }
+        ServerListStore.Forget();
+        try
+        {
+            // Nothing saved: the built-in servers, no error.
+            ServerListStore.Load(root, anchor);
+            if (!ReferenceEquals(ServerList.Current, ServerList.BuiltIn)) throw new Exception("A list from nowhere");
+            Unchanged(ServerListStore.Refresh(root, anchor, Serving(() => throw new HttpRequestException("offline"))), ServerList.BuiltIn.Idents(), "A failed fetch changed the list");
+            Unchanged(ServerListStore.Refresh(root, anchor, Serving(() => Body("", HttpStatusCode.NotFound))), ServerList.BuiltIn.Idents(), "A missing list changed the list");
+            Unchanged(ServerListStore.Refresh(root, anchor, Serving(() => Body(new string('x', 16385)))), ServerList.BuiltIn.Idents(), "A list too large was read");
+            Unchanged(ServerListStore.Refresh(root, anchor, Serving(() => Body(foreign))), ServerList.BuiltIn.Idents(), "A list signed with another key was taken");
+            Unchanged(ServerListStore.Refresh(root, anchor, Serving(() => Body("{\"payload\":1}"))), ServerList.BuiltIn.Idents(), "A broken list was taken");
+            if (Directory.Exists(root) && Directory.EnumerateFiles(root).Any()) throw new Exception("A refused list was written");
+            // The list of the day: offered, saved, the floor raised.
+            if (!ServerListStore.Refresh(root, anchor, Serving(() => Body(three))).GetAwaiter().GetResult()) throw new Exception("A good list is not taken");
+            var idents = new[] { "nl-amsterdam-1", "nl-amsterdam-2", "de-frankfurt-1" };
+            if (!ServerList.Current.Idents().SequenceEqual(idents) || ServerList.Current.Sequence != 3) throw new Exception("The fetched list is not offered");
+            if (!File.Exists(Path.Combine(root, "server-list.json")) || !File.Exists(Path.Combine(root, "server-list.floor"))) throw new Exception("The list is not kept");
+            Unchanged(ServerListStore.Refresh(root, anchor, Serving(() => Body(three))), idents, "The same list once more is news");
+            Unchanged(ServerListStore.Refresh(root, anchor, Serving(() => Body(older))), idents, "An older list was taken");
+            Unchanged(ServerListStore.Refresh(root, anchor, Serving(() => Body(other))), idents, "Another list of the same sequence was taken");
+            Unchanged(ServerListStore.Refresh(root, anchor, Serving(() => throw new HttpRequestException("offline"))), idents, "A failed fetch changed the kept list");
+            // The next start reads what was kept.
+            ServerListStore.Forget(); ServerListStore.Load(root, anchor);
+            if (!ServerList.Current.Idents().SequenceEqual(idents)) throw new Exception("The kept list is not read at the start");
+            // A damaged file: the built-in servers, and the floor keeps an older or a different list out.
+            File.WriteAllText(Path.Combine(root, "server-list.json"), "{}"); ServerListStore.Forget(); ServerListStore.Load(root, anchor);
+            if (!ReferenceEquals(ServerList.Current, ServerList.BuiltIn)) throw new Exception("A damaged list is offered");
+            Unchanged(ServerListStore.Refresh(root, anchor, Serving(() => Body(other))), ServerList.BuiltIn.Idents(), "The floor was lost with the file");
+            if (!ServerListStore.Refresh(root, anchor, Serving(() => Body(three))).GetAwaiter().GetResult() || !ServerList.Current.Idents().SequenceEqual(idents)) throw new Exception("The list of the floor is refused");
+            // A list with a higher sequence replaces it, even with fewer servers.
+            if (!ServerListStore.Refresh(root, anchor, Serving(() => Body(one))).GetAwaiter().GetResult() || !ServerList.Current.Idents().SequenceEqual(new[] { "de-frankfurt-1" })) throw new Exception("A newer list is not taken");
+            Unchanged(ServerListStore.Refresh(root, anchor, Serving(() => Body(three))), new[] { "de-frankfurt-1" }, "The list before the newer one came back");
+            Console.WriteLine($"Server list kept: fetched, saved, read again; {checks} refusals left the list of before.");
+        }
+        finally { ServerListStore.Forget(); if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 }
