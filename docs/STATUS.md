@@ -8,6 +8,8 @@ release and to check MESH in use. [Record](releases/2026-12-26-android133-window
 **26 December 17:45 UTC — WINDOWS-MESH-ENGINE-20261226: the next Windows version takes the same MESH engine as Linux; SOURCE only.** The published 0.2.18 is not
 touched. It builds; **from Windows it has not connected to a gateway yet**, that is a check before the release. [Record](releases/2026-12-26-linux-mesh-engine.md).
 
+**26 December 22:08 UTC — OWNER-SUCCESSOR-6-20261226, read back:** the first scheduled renewal through the new route (21:55 UTC) is `COMMITTED_CLEANED_CURRENT` with `Result=success`; the certificate of the old test device is in the revocation list. The route still ends 27 December 18:59:59 UTC; the seventh successor is due before that. [Record](releases/2026-12-26-owner-successor-6.md).
+
 **26 December 19:31 UTC — OWNER-SUCCESSOR-6-20261226: the MESH route is extended to 27 December 18:59:59 UTC (19:59:59 Brussels); INSTALLED, AWG, TCP and MESH PASS on
 both NLs.** The operator's test device was replaced and the old one revoked. The laptop must stay on and online.
 **Read back after about 21:55 UTC: a renewal through the new route, and the old certificate in the revocation list.** [Record](releases/2026-12-26-owner-successor-6.md).
