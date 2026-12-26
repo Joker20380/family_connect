@@ -24,19 +24,20 @@ decisions: «Россия» in the list, «Авто» in the list, where the pro
 chats appear. Rollback is one revert: the settings of the earlier version are read and written as before.
 [Report](releases/2026-12-26-windows-look.ru.md).
 
-**MESH-TELEMOST-FIRST-ANSWER-20261226 — found on the stand of the two entries below; no wait for a key frame at the start through Telemost; SOURCE only.**
+**MESH-TELEMOST-FIRST-ANSWER-20261226 — found on the stand of the two entries below; no wait for a key frame at the start through Telemost; in the gateway of NL2, no application yet.**
 Dependency: none. Gate: Go tests of the carrier with the race detector, the model of the service, the real gateway and the
 real program of Linux with a copy of Telemost in all four pairs of an earlier and this version: MET in the development
 environment; complete `Client builds`: CI of the pull request. Nothing to switch on and no order of installation: it comes
 with the gateway and the builds of the steps of MESH-MTS-FIRST. Open until a real phone: `seed_room.requests` in its
 diagnostics before and after, one means that the first request was answered. Rollback: the previous binary or one revert.
-[Record](releases/2026-12-26-mesh-telemost-first-answer.ru.md).
+The two notes of the gateway review on the code of MESH are answered in the [record](releases/2026-12-26-mesh-telemost-first-answer.ru.md).
 **MESH-GATEWAY-20261226 — owner-selected; the gateway from `main` `13bddab3` for both NLs; INSTALLED on NL2, NL1 WAITS.**
-Gate: NL2 with the client check (MET), a scheduled renewal and a day without an exit by itself (OPEN), then NL1. Rollback: the program
+Gate: NL2 with the client check (MET), a scheduled renewal (MET, 10:55 UTC), a day without an exit by itself (OPEN), then NL1. Rollback: the program
 `ecd2654e…` and four files. МТС Линк waits for an account, a meeting and a measurement.
 [Record](releases/2026-12-26-gateway-review.md).
 
 **LINUX-TACT-OWNER-20261226 — owner-selected; Tact VPN 0.2.12~l03.2.15 on the owner's laptop; INSTALLED, VPN NOT TESTED.**
+VPN could not be started because of a linked state folder; repaired at 10:14 UTC, the connection itself is still not tested.
 Next, at a time agreed with the owner because it moves the laptop's whole traffic: AWG and TCP connect, traffic and
 Disconnect, Amsterdam 1 and 2, one message each way. Public Linux stays 0.2.11.
 [Record](releases/2026-12-26-linux-tact-owner-install.md).

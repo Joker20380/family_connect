@@ -21,6 +21,8 @@ Three small things for the employee, none stops the installation:
 - Windows, `Choose`: if the service refuses to disconnect, the window stays connected to the old server while the list
   already shows the new one. The choice should go back, or the window should say so.
 
+The first two are [answered](2026-12-26-mesh-telemost-first-answer.ru.md#ответ-на-замечания-проверки), the third is open.
+
 ## Build and tests
 
 | What | Value |
@@ -44,6 +46,7 @@ new program. Tools: `/mnt/data/family-connect-work/mesh-rollout-20261226/ops`.
 | 09:31 | The early reading reproduced with the settings of the real unit and `/bin/sleep`. The check now waits, for 10 s at most, only while the process is `systemd-executor`; any other program is still refused |
 | 09:32:01 | Second attempt under names of its own: installed, loaded program `b5a54183…`, no restart by itself, AWG, TCP and paid-watch unchanged |
 | 09:34 and 09:47 | Strict check of three nodes PASS |
+| 10:55–10:58 | Scheduled renewal `scheduled-1798282472-6ba84b6dfd90a491`: the gateway started again with `b5a54183…`, no restart by itself, strict check of three nodes PASS |
 
 MESH on NL2 was interrupted twice for several seconds. The records of the first attempt are kept on the server and in `ops/attempt1`.
 
