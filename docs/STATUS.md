@@ -1,5 +1,8 @@
 # Текущее состояние / Current state
 
+**26 December 21:40 UTC — ANDROID133-WINDOWS0219-20261226: Android 0.1.18-beta133 and Windows 0.2.19 are being built for publication; NOT PUBLISHED yet.** The owner decided to
+release and to check MESH in use. [Record](releases/2026-12-26-android133-windows0219.md).
+
 **26 December 17:45 UTC — WINDOWS-MESH-ENGINE-20261226: the next Windows version takes the same MESH engine as Linux; SOURCE only.** The published 0.2.18 is not
 touched. It builds; **from Windows it has not connected to a gateway yet**, that is a check before the release. [Record](releases/2026-12-26-linux-mesh-engine.md).
 
