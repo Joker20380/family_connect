@@ -13,7 +13,7 @@ import time
 SCHEMA = 1
 MAX_REQUEST = 32768
 MAX_REPLY = 131072
-HOST = "186.246.45.246"
+HOST = "185.10.158.212"
 PORT = 4242
 PROVIDER = "vKri/FwEyJe/AoepLwYxN/T64cqzwVft+HxMCMDcmV8DcTOoLqnoHVjpThpwhvU2eSO+OoMTEg90lUs3VCOV8A=="
 PATHS = frozenset("/friends/restricted-readiness" + suffix for suffix in ("", "/challenge", "/ack-challenge", "/ack"))

@@ -9,13 +9,33 @@ next Android version. Owner decisions: MESH beside Tailscale, another place for 
 [Record](releases/2026-12-26-linux-tact-owner-install.md).
 
 **LINUX-LOOK-20261226 — employee-requested; the approved look of the application for Linux in a small window of one size, step 3 of 5 of the look for all platforms; SOURCE only.**
+
+**LINUX-MAP-20261226 — employee-requested; the dark ground and the whole world on the map of the window for Linux, together with the answer to the third note of the gateway review in the window for Windows; SOURCE only.**
+Dependency: the looks of Linux and Windows are in `main`. Gate: the checks of the map, of the layout at four sizes of text and of
+the real window with a mouse and keys (MET), `/layout-test` of Windows with a service that refuses (MET in Wine), CI of the pull
+request. Gate of a release: that of the looks, real computers. Rollback: each of the two is one commit.
+[Report](releases/2026-12-26-linux-map.ru.md).
+
+**IPHONE-LOOK-20261226 — employee-requested; the approved look of the application for iPhone, step 4 of 5 of the look for all platforms; SOURCE only, in `main` (PR 131).**
+Dependency: LINUX-LOOK-20261226 is in `main`; the letters and the maps are shared through `clients/assets`. Gate of this step:
+every page compared with the approved mock-up, the isolated checks pass in the simulator with the real library, every page is
+drawn on a usual phone, the smallest one and a tablet, every earlier function has its place (the table is in the report), no
+earlier check is lost: MET. Gate of a release: NOT MET; it needs the paid membership of the owner at Apple, a signed build and a
+real iPhone (the VPN itself, the load over the real address, the question about the place, VoiceOver, smoothness, battery, an
+update over an installed version). Next, each a pull request of its own: the dark ground and the whole world on the map of Linux,
+which the employee asked for on 26 December (Android and Windows keep their map), then the Mac. Owner decisions: where the
+program learns the date until which the access lasts, when chats and notifications appear, whether the service gives both
+addresses so that a server can be chosen, consents for diagnostics, TestFlight. Rollback is one revert: the settings of the
+earlier version are read and written as before. [Report](releases/2026-12-26-iphone-look.ru.md).
+
+**LINUX-LOOK-20261226 — employee-requested; the approved look of the application for Linux in a small window of one size, step 3 of 5 of the look for all platforms; SOURCE only, in `main` (PR 126).**
 Dependency: WINDOWS-LOOK-20261226 is in `main`; the letters and the maps are shared through `clients/assets` and packed into
 `app.py`. Gate of this step: every page and every chat screen compared with the approved mock-up, the checks of the window pass
 in both languages for every state and message at four text sizes, every earlier function has its place (the table is in the
 report), no earlier check is lost: MET. Gate of a release: NOT MET; it needs a build signed by the owner and a real computer
 (colours, Wayland, two screens of different scale, Orca, touch, the permission for the place, a Wi-Fi signal and a battery, an
 older GTK, an update over an installed version), and the names of the buttons in `docs/clients.*.md` change with it. Next:
-iPhone, then Mac, each a pull request of its own. Owner decisions: «Россия» in the list, where the program learns the date until
+IPHONE-LOOK-20261226 above. Owner decisions: «Россия» in the list, where the program learns the date until
 which the access lasts. Rollback is one revert: the settings of the earlier version are read and written as before.
 [Report](releases/2026-12-26-linux-look.ru.md).
 

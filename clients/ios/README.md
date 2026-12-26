@@ -17,14 +17,47 @@ Its receipts stay as history: [bridge](../../docs/releases/2026-11-17-ios-mesh-b
 
 ## What the owner sees
 
-| Screen | Content |
-| --- | --- |
-| Invitation | A field for the code `FC-XXXX-…` or the link from the invitation page, paste and «Активировать». A refusal is explained in words (wrong or used code, no connection, device clock). |
-| Main | State («Отключено», «Подключаемся…», «Подключено»), the mode (MESH, HTTP/2, HTTP/3; locked while connected), the current stage («Получаем доступ к MESH…», «Соединяемся со шлюзом HTTP/3…», «Проверяем соединение…», «Работаем через MESH.»), one button, the reason of the last failure, the device number, the version and «Проверить доступ устройства». |
-| Main, «HTTP/2 и HTTP/3» | Whether an activation file is loaded for each of the two, the device code `FC1-…` the operator needs to issue one, «Скопировать код устройства», «Загрузить файл активации…» and «Вставить активацию из буфера обмена». A mode without a file cannot be started and says what is missing. |
+The look the other applications have, approved on 25 December 2026
+([report in Russian](../../docs/releases/2026-12-26-iphone-look.ru.md),
+[design](../../docs/design/android-terminal.ru.md)): thin frames with everything inside, a menu of
+four sections below, the round button with the load of the server on its ring, the old flat map on
+the main page and the globe on «Маршрут».
 
-All wording is Russian and lives in `App/Texts.swift`. Codes come from the shared Go code and
-from the system; no sentence carries an address, a key or a system dump.
+| Page | Content |
+| --- | --- |
+| Главная | The load of the server and the switch «Простой режим»; the wheel, which connects, disconnects and, without access, opens the invitation; the state and the reason of a failure in one line; network, signal, traffic, server, protocol; the flat map. |
+| Простой режим | One large button, few large words, and two lists below: server and protocol. |
+| Чаты | Says that messages work in the applications for Android and Linux. |
+| Маршрут | The globe, which a finger turns; server and protocol; the approximate place of the phone, only after a press; details of the connection. |
+| Настройки | «Подписка» (whether the access is open, a new invitation), «Подключение» (protocol, activation files for HTTP/2 and HTTP/3, the device code, which apps use the VPN, limitations), «Вид» (mode, language, movement), «Помощь» (support, device number, diagnostics the owner sends by hand, the last failure), «О приложении» with «Для специалистов», «Пригласить друга» with a QR code. |
+
+Sheets over a page: server, protocol, invitation, the last failure, the steps of a connection,
+limitations. The page follows the size of text of the system up to 200 %, turns with the phone and
+stands in the middle of an iPad. VoiceOver labels are set; none of this was tried on a real device.
+
+Every sentence is written in Russian and English side by side, `T("…", "…")`; those about codes live in
+`App/Texts.swift`. Codes come from the shared Go code and from the system; no sentence carries an
+address, a key or a system dump. The language follows the system unless one is chosen in «Вид».
+
+| File | What it holds |
+| --- | --- |
+| `Look.swift`, `Parts.swift` | Colours, letters, icons, the logo; frames, rows, buttons, switches. |
+| `Wheel.swift` | The round button. It moves for three rounds after a press and then stands. |
+| `Earth.swift`, `Globe.swift` | The land, the flat map, the globe. |
+| `Signals.swift` | The kind of the network, the load of the server, traffic of the session, the approximate place. |
+| `Shell.swift` | Which page and sheet is open, how the window looks, and what the pages say about the VPN. |
+| `Home.swift`, `Pages.swift`, `Sheets.swift` | The pages. `Room` in `Home.swift` finds all sizes from the size of the window. |
+| `AppModel.swift`, `Control.swift` | The state of the application and its questions to the Go code. |
+| `Scenes.swift` | States of the pages over fixtures, for the pictures a build takes. |
+
+**The load of the server** comes from the public file the other applications read,
+`https://185.251.89.19:8443/status/server-load.json`, asked for every 15 seconds while «Главная» or
+«Маршрут» is on screen, without cookies, a cache or anything about the device. It exists for MESH only;
+nobody has told where the server of an activation file stands, so the page says «Сервер из файла».
+
+**The approximate place** is asked for after a press of «Показать моё место». The system decides
+itself; the place is rounded to about ten kilometres, lives in memory and is neither saved nor sent.
+Only the wish to see it is remembered.
 
 What the build does **not** do: reconnect by itself, connect on demand, block traffic while
 it is off (`includeAllNetworks` and `enforceRoutes` are refused), carry UDP other than DNS,
@@ -185,12 +218,13 @@ by IPv4 address, IPv6 to the gateway.
 ## Build and checks
 
 `iOS MESH unsigned boundary` (`.github/workflows/ios-mesh.yml`) runs for changes under
-`clients/ios`, `carrier` and the packet engine. No Apple account, device, certificate,
+`clients/ios`, the letters and maps of `clients/assets`, `carrier` and the packet engine. No Apple account, device, certificate,
 signing key or profile is used.
 
 Pins: macos-15 arm64 runner, Xcode **16.4 (16F6)**, both iOS SDKs **18.5**, minimum iOS 16.0,
 Go **1.26.1**. Both native targets are GOOS=ios/GOARCH=arm64 with the clang triples
-`arm64-apple-ios16.0` and `arm64-apple-ios16.0-simulator`. Simulator: iPhone 16, iOS 18.5.
+`arm64-apple-ios16.0` and `arm64-apple-ios16.0-simulator`. Simulators, all with iOS 18.5: iPhone 16,
+iPhone SE and iPad.
 
 On the matching Mac, from a clean committed checkout:
 
@@ -230,17 +264,27 @@ What the workflow checks:
   `FC_XRAY=/path/to/xray`.
 - Both targets build; the linked binaries contain the session, MESH and control symbols; the
   Mach-O platform is right.
-- The application runs in the simulator with `--self-test`: twelve groups of isolated checks
-  that cross Swift, C and Go for real (packet copy and queue, cancellation, the slow start
+- The application runs in the simulator with `--self-test`: seventeen groups of isolated checks.
+  Twelve cross Swift, C and Go for real (packet copy and queue, cancellation, the slow start
   behind a configured tunnel, provider lifecycle, Keychain store with a fixture driver, the
   start request, the control call, the application model with fixture VPN preferences, an
-  activation file nobody signed and a session on a stored record that does not open).
+  activation file nobody signed and a session on a stored record that does not open). Five are
+  about the look (`LookTests.swift`): the words in both languages, three rounds of the wheel and
+  no more, the sizes of the pages in windows of many sizes, the maps, the answer about the load.
   They touch no VPN configuration, no Keychain and no network; zero native handles must remain.
+- The application draws its real pages over fixtures with `--preview all`, or with the names from
+  `Scenes.swift`: every page and sheet, both languages, text twice as large and a phone that lies
+  on iPhone 16, the main ones on iPhone SE and iPad. A page that is not drawn or is empty fails
+  the run. The PNG files are in `screens` of the artifact; the main ones are also in the log, each
+  as base64 after a line `picture <name>`.
 
 `tests/test_ios_project.py` (Linux): the project lists every Swift source once, the header
 matches the Go exports and what Swift calls, both anchors equal the ones of the other clients,
 every patch beside the build is applied in order and shipped, the excluded modules are
-refused, the modes the screens offer are the ones the library starts.
+refused, the modes the screens offer are the ones the library starts. `tests/test_apple_look.py`:
+every sentence has its English, every character has its glyph in the letters that are shipped, letters
+and maps are resources of the application and not of the tunnel, the application itself asks only the
+address of the load, the build draws every page.
 
 Artifacts: unsigned application with the embedded extension, native archives, link maps,
 symbol and platform inventories, package and module closure, source archives, notices,
@@ -280,7 +324,7 @@ Go or Swift pointer.
 | `fc_ios_info(handle, out, capacity)` | The status record as JSON. |
 | `fc_ios_take_cache(handle, out, capacity)` | Once, the access state to store. Zero: nothing; more than the capacity: the size needed, still pending. |
 | `fc_ios_take_meetings(handle, out, capacity)` | The same for the meetings of the gateway and how the last connections went, at most 8 KiB, once per change; also after the session has failed, until `fc_ios_stop`. |
-| `fc_ios_control(request, size, out, capacity)` | One question of the application, JSON in and out: `identity`, `describe`, `http-import` (offline), `activate`, `status`. Blocks while it talks to the Friends service; never called on the main thread. |
+| `fc_ios_control(request, size, out, capacity)` | One question of the application, JSON in and out: `identity`, `describe`, `http-import` (offline), `activate`, `status`, `refer` (a link for a friend and how many are left; the service gives it to an active device only). Blocks while it talks to the Friends service; never called on the main thread. |
 | `fc_ios_control_cancel()` | Ends the control requests running now. |
 
 Limits: MTU 1280, 64 input packets, 64 output packets, 4 handles. A full input queue returns
@@ -319,7 +363,7 @@ References: [NEPacketTunnelProvider](https://developer.apple.com/documentation/n
 | --- | --- |
 | Keychain group `$(AppIdentifierPrefix)<bundle>.materials`, shared by the application and the packet tunnel | `device-identity` (96 bytes, created once), `mesh-access` (the signed access state, written by the tunnel), `mesh-meetings` (the links of the meetings and how the last connections went, written by the tunnel), `http2-profile` and `http3-profile` (the signed activation file of each mode, written by the application on import). |
 | Saved VPN configuration | `version` and `mode`. |
-| Application defaults | The chosen mode and the number of the activated device. |
+| Application defaults | The chosen protocol (`mode`), the number of the activated device, and how the window looks: `view`, `motion`, `language`, and `place`, which says only that the owner wants to see it. |
 
 Keychain items are `AfterFirstUnlockThisDeviceOnly` and not synchronized: the tunnel can start
 in the background after the first unlock, and nothing moves to another device through a

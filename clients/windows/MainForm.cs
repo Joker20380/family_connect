@@ -180,10 +180,11 @@ internal sealed partial class MainForm:Form
         if(!CanTurn)return;
         var action=new Request(ConnectionAction());Wind(action.Action!="disconnect");await Execute(action);
     }
-    /// <summary>Another server or another protocol. A running connection is stopped and started again: the service changes nothing while it runs.</summary>
+    /// <summary>Another server or another protocol. A running connection is stopped and started again: the service changes nothing while it runs.
+    /// When the service does not stop it, the connection is the old one, and so is the choice.</summary>
     async Task Choose(Choice choice,int index){
         Uncover();if(!choice.Enabled||choice.SelectedIndex==index)return;
-        bool again=state=="on";choice.SelectedIndex=index;Wave();
+        bool again=state=="on";int before=choice.SelectedIndex;string way=preferred;choice.SelectedIndex=index;Wave();
         if(!again){PaintState();return;}
         switching=true;Wind(true);
         try{
@@ -191,7 +192,13 @@ internal sealed partial class MainForm:Form
             for(int wait=0;wait<60&&state=="pending"&&!IsDisposed;wait++){await Task.Delay(500);await PollStatus();}
         }finally{switching=false;}
         if(IsDisposed)return;
-        if(Idle&&Available)await Execute(new(ConnectionAction()));else PaintState();
+        if(Idle&&Available){await Execute(new(ConnectionAction()));return;}
+        if(state=="on"){
+            string reason=detail;
+            if(choice==mode){preferred=way;SyncModes();SaveSelection();}else choice.SelectedIndex=before;
+            detail=T("VPN не отключился, поэтому всё осталось по-прежнему. ","The VPN did not turn off, so everything is as it was. ")+reason;
+        }
+        PaintState();
     }
 
     // The code names this device's public key. Whoever issues an HTTP/2 or HTTP/3 profile binds

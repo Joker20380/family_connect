@@ -6,12 +6,37 @@ Sources: PR 129 (faster connection, idle window), 130 (clear words), 132 (spare 
 same retired address. **MESH on that laptop cuts the OWNER route and with it the certificate renewal: short tests only, away from a renewal.**
 [Record](releases/2026-12-26-linux-tact-owner-install.md).
 
+**26 December 13:14 UTC — LINUX-MAP-20261226: the dark map with the whole world is back in the window for Linux, and the window for Windows says so when the service does not disconnect; SOURCE only.**
+The employee looked at the pictures of the new windows and asked for the darker ground of the earlier map in the programs that
+were still in work; Android and Windows keep theirs. In Linux the ground is that of the window, the land is as bright as it was,
+and the window is 55 points higher, 380 × 715, so that the whole world is seen; on a screen lower than 760 points it stays
+380 × 660. The third note of the gateway review is answered in the window for Windows: when the service refuses to disconnect,
+the chosen server or protocol goes back to the one that is connected, and the window says why. Versions, the system parts, saved
+settings and commands to the services are not touched. Checked without a network, on a virtual display and in Wine. **Not
+checked: a real computer.** [Record of Linux](releases/2026-12-26-linux-map.ru.md), [of Windows](releases/2026-12-26-windows-look.ru.md#служба-не-отключила-vpn).
+
+**26 December 12:45 UTC — IPHONE-LOOK-20261226: the approved look in the application for iPhone; SOURCE only, in `main` since 13:11 UTC (PR 131).**
+Fourth of five steps, after Android, Windows and Linux; the Mac follows as a change of its own. The design is the one of Android,
+as the employee asked: the four sections, the simple mode with one large button, the wheel with the load of the server on its
+ring, the flat map, the globe on «Маршрут», the settings by sections, Russian and English, text up to 200 %, a phone that lies on
+its side, the small iPhone SE and an iPad, where the application stands in the width of a large phone. The ground of the flat map
+is dark, as in the earlier applications: the employee asked for it on 26 December for the programs that were still in work, so
+Android and Windows keep theirs. New for the iPhone: the simple mode, the QR code of an invitation, another protocol without
+disconnecting first, the approximate place of the phone after a press and only in the memory, the reason of the last failure and
+the steps of a connection in words. The packet tunnel, protocols, keys, activation, the Keychain, saved choices, identifiers and
+the version (0.2.0, build 4) are not touched. What the system or the application does not know is a dash or is left out: the
+signal, the server of an activation file, the date until which the access lasts. The support is told a device number, as before.
+Checked in CI without a network: both applications built with the real library, seventeen groups of isolated checks in the
+simulator, 83 pictures of the real pages on three devices, compared with the mock-up. **Not checked: a real iPhone or iPad, the
+real VPN, the load over the real address, the question of the system about the place, VoiceOver aloud, smoothness and battery.**
+[Record](releases/2026-12-26-iphone-look.ru.md).
+
 **26 December 11:00 UTC — LINUX-TACT-OWNER-20261226: VPN on the owner's laptop could not be started; the cause is REPAIRED, connection not yet tested.**
 A state folder of the application had been a symbolic link since 4 December and the program refuses links there. It is a real
 folder again, «Подключить» is active. The new MESH gateway on NL2 passed its first scheduled renewal at 10:55 UTC.
 [Cause and repair](releases/2026-12-26-linux-tact-owner-install.md).
 
-**26 December 10:20 UTC — LINUX-LOOK-20261226: the approved look in the application for Linux, in a small window of one size; SOURCE only.**
+**26 December 10:20 UTC — LINUX-LOOK-20261226: the approved look in the application for Linux, in a small window of one size; SOURCE only, in `main` since 10:52 UTC (PR 126).**
 Third of five steps, after Android and Windows; iPhone and Mac follow as changes of their own. The window is 380 × 660 at the
 usual text size, grows as a whole with the text size of the system, cannot be stretched and has no title bar. It has the four
 sections of Android, the simple mode, the wheel with the load on its ring, the flat map, the globe on «Маршрут», the settings

@@ -1115,14 +1115,20 @@ class _AuthorizationSession:
     def __init__(self):
         self.process = None
         self.failed = False
+        self.checked = None
 
     def call(self, kind, action, ident, data):
         request = dict(kind=kind, action=action, ident=ident, data=data)
         _session_request(request)
         if CANDIDATE_GUARD is not None and action != 'down':
-            state = system_component_status()
-            if state != 'READY':
-                raise BackendError('Matching internal candidate system required: ' + state)
+            # In full once for a session, that is for one operation of the user; again if the system part is replaced meanwhile.
+            stamp = _component_stamp()
+            if stamp is None or stamp != self.checked:
+                self.checked = None
+                state = system_component_status()
+                if state != 'READY':
+                    raise BackendError('Matching internal candidate system required: ' + state)
+                self.checked = stamp
         if self.failed:
             raise AuthorizationError('VPN authorization session unavailable; retry explicitly')
         if self.process is None:
@@ -1416,7 +1422,7 @@ class Linux:
             generation=lease.record['generation']
         try:
             items=self.profiles()
-            active_ids=[key for key,_ in items if self.active(key)]
+            active_ids=self.active_among([key for key,_ in items])
             healthy=self.healthy(ident) if health else None
         finally:
             with connection_operation(expected=generation):pass
@@ -1469,7 +1475,20 @@ class Linux:
         if len(matches)>1:raise BackendError('Ambiguous fallback configuration')
         return matches[0] if matches else None
     def _nm_active(self,ident):
-        return ident in run('nmcli','-t','-f','UUID','connection','show','--active',timeout=3).splitlines()
+        seen=getattr(_operation_local,'nm_active',None)
+        if seen is not None:
+            if not seen:seen.append(self._nm_list())
+            return ident in seen[0]
+        return ident in self._nm_list()
+    @staticmethod
+    def _nm_list():
+        return run('nmcli','-t','-f','UUID','connection','show','--active',timeout=3).splitlines()
+    def active_among(self,idents):
+        """Which of the profiles are active, at one moment: NetworkManager is asked once, not once for each profile."""
+        if getattr(_operation_local,'nm_active',None) is not None:return [ident for ident in idents if self.active(ident)]
+        _operation_local.nm_active=[]
+        try:return [ident for ident in idents if self.active(ident)]
+        finally:_operation_local.nm_active=None
     def _probe(self,ident,expected):
         interface=run('nmcli','-g','GENERAL.DEVICES','connection','show',ident,timeout=3)
         if not re.fullmatch(r'[a-zA-Z0-9_.-]{1,15}',interface): raise BackendError('Missing VPN interface')
@@ -1527,7 +1546,7 @@ class Linux:
             return Path('/sys/class/net',ident).exists() or bool(primary and self._nm_active(primary))
         fallback=self._fallback(ident)
         if fallback and Path('/sys/class/net',fallback).exists():return True
-        return ident in run('nmcli','-t','-f','UUID','connection','show','--active',timeout=3).splitlines()
+        return self._nm_active(ident)
     @serialized_connection
     def connect(self,ident):
         records=self._awg_records()
@@ -1837,8 +1856,33 @@ def system_component_status():
         return 'UNSAFE_RUNTIME'
 
 
+_component_seen = None
+
+
+def _component_stamp():
+    """What an installation always replaces: the inventory and the capabilities of the system part."""
+    try:
+        return tuple((info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+                     for info in ((MESH_ROOT / name).lstat() for name in ('installed.json', 'capabilities.json')))
+    except OSError:
+        return None
+
+
 def mesh_component_available():
-    return system_component_status() == 'READY'
+    """For the lists of the window, which asks every three seconds.
+
+    The full check reads and hashes the whole installed runtime, more than half a second of a processor. Its answer
+    is kept while the installed inventory is the same, ten minutes at most. Before a connection the packaged client
+    asks system_component_status itself, in full, and so does the root helper of MESH.
+    """
+    global _component_seen
+    stamp, now = _component_stamp(), time.monotonic()
+    seen = _component_seen
+    if stamp is not None and seen is not None and seen[0] == stamp and now - seen[1] < 600:
+        return seen[2]
+    ready = system_component_status() == 'READY'
+    _component_seen = (stamp, now, ready) if stamp is not None and stamp == _component_stamp() else None
+    return ready
 
 
 def prepare_chat_services():

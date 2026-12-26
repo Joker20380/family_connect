@@ -2,9 +2,9 @@ name: macOS app unsigned boundary
 on:
   push:
     branches: [main]
-    paths: ['clients/macos/**', 'clients/ios/**', 'clients/assets/macos-door.png', 'tests/test_macos_project.py', 'carrier/**', 'pilot/android-restricted/packet/**', 'pilot/android-restricted/go.*', 'pilot/android-restricted/xray-packet-boundary.patch', '.github/workflows/macos-app.yml']
+    paths: ['clients/macos/**', 'clients/ios/**', 'clients/assets/fonts/**', 'clients/assets/maps/**', 'clients/assets/macos-door.png', 'tests/test_macos_project.py', 'carrier/**', 'pilot/android-restricted/packet/**', 'pilot/android-restricted/go.*', 'pilot/android-restricted/xray-packet-boundary.patch', '.github/workflows/macos-app.yml']
   pull_request:
-    paths: ['clients/macos/**', 'clients/ios/**', 'clients/assets/macos-door.png', 'tests/test_macos_project.py', 'carrier/**', 'pilot/android-restricted/packet/**', 'pilot/android-restricted/go.*', 'pilot/android-restricted/xray-packet-boundary.patch', '.github/workflows/macos-app.yml']
+    paths: ['clients/macos/**', 'clients/ios/**', 'clients/assets/fonts/**', 'clients/assets/maps/**', 'clients/assets/macos-door.png', 'tests/test_macos_project.py', 'carrier/**', 'pilot/android-restricted/packet/**', 'pilot/android-restricted/go.*', 'pilot/android-restricted/xray-packet-boundary.patch', '.github/workflows/macos-app.yml']
   workflow_dispatch:
 permissions:
   contents: read

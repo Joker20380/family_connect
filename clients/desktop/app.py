@@ -5,6 +5,18 @@ GATEWAY_TARGETS=('nl-amsterdam-1','ru','nl-amsterdam-2')
 EXPLICIT_GATEWAYS=('nl-amsterdam-1','nl-amsterdam-2')
 LOAD_TARGETS=('nl','ru',*EXPLICIT_GATEWAYS)
 # The same words as in the Android application (res/values*/home.xml and strings.xml).
+def mesh_wait(started, now):
+    """What to say while MESH connects: Russian and English. It takes much longer than AWG and TCP, and an early press cancels it."""
+    if started is None:
+        return 'Подтвердите запуск паролем компьютера', 'Confirm the start with the password of the computer'
+    passed = int(max(0, now - started)) // 5 * 5
+    if passed >= 60:
+        return (f'Дольше обычного: прошло {passed} с. Программа продолжает попытки',
+                f'Longer than usual: {passed} s. The app keeps trying')
+    count = (f'. Прошло {passed} с', f'. {passed} s so far') if passed else ('', '')
+    return 'MESH подключается до минуты, не прерывайте' + count[0], 'MESH takes up to a minute, let it finish' + count[1]
+
+
 STATE_LABELS={'DISCONNECTED':('VPN выключен','VPN is off'),'CONNECTING':('Подключение','Connecting'),
     'CONNECTED':('VPN включён','VPN is on'),'RESTORING':('Восстановление связи','Restoring'),
     'STOPPING':('Отключение','Disconnecting'),'FAILED':('Не подключилось','Not connected')}
@@ -791,6 +803,13 @@ class FlatMap:
         height = (width - 10) * 145 / 360
         return 5, 5 - 5 / 145 * height, width - 10, height
 
+    @staticmethod
+    def dot(one):
+        """A dot of the land is one unit wide. Its side in whole pixels, and how much light it gets instead of what is rounded away,
+        so that the land is equally bright on every screen. one: the pixels of a unit."""
+        side = max(1, math.floor(one + .5))
+        return side, (one / side) ** 2
+
     @classmethod
     def spot(cls, width, place):
         left, top, wide, high = cls.frame(width)
@@ -821,11 +840,11 @@ class FlatMap:
         return dots
 
     def draw_ground(self, board, dark):
-        """The sea, its net and the land. A dot takes whole pixels, so all dots are equally bright and none is blurred."""
+        """The dark sea, its net and the land, as bright as on the map of the earlier windows. A dot takes whole pixels, so none is blurred."""
         one = board.one
         picture = canvas(board.width, board.height, one)
         cr = cairo.Context(picture)
-        cr.set_source_rgb(*INK['surface'])
+        cr.set_source_rgb(*INK['background'])
         cr.paint()
         left, top, width, height = self.frame(board.width)
         for x in range(0, math.ceil(width), 16):
@@ -837,12 +856,11 @@ class FlatMap:
         cr.set_source_rgba(*INK['frame'], .18)
         cr.set_line_width(.5)
         cr.stroke()
-        side = .474 * one     # The side of a square as large as the round dot of the design.
-        size = max(1, math.ceil(side))
+        size, light = self.dot(one)
         shift = size // 2
         for x, y in self.land(width, height, board.height - top + 2):
             cr.rectangle((math.floor((left + x) * one) - shift) / one, (math.floor((top + y) * one) - shift) / one, size / one, size / one)
-        cr.set_source_rgba(*INK['mint'], (.28 if dark else .47) * max(.32, (side / size) ** 2))
+        cr.set_source_rgba(*INK['logo'], (.28 if dark else .47) * .785 * light)     # A round dot covers so much of its square.
         cr.fill()
         return picture
 
@@ -896,7 +914,7 @@ class FlatMap:
                 next_ += 10
             gone, last = gone + step, at
         if broken:
-            paint_cross(board, *on(.5), 8, 3, 1.4, INK['surface'])
+            paint_cross(board, *on(.5), 8, 3, 1.4, INK['background'])
 
 
 def paint_cross(board, x, y, size, arm, width, under):
@@ -1298,7 +1316,8 @@ def boxes_meet(a, b):
 # ---------- the parts of the window ----------
 
 # The window always has this size. A lower screen makes it lower; then its pages scroll.
-WIDE, TALL, ROOM = 380, 660, 330
+WIDE, TALL, ROOM = 380, 715, 330
+LOW, WORLD = 660, 700     # A window lower than WORLD has no room for the whole world on its main page: it is LOW, and the map is a strip.
 
 
 def px(value):
@@ -2312,7 +2331,10 @@ SHORT_REASONS = {'service_unavailable': ('Сервер регистрации н
                  'invalid_response': ('Ответ сервера не прошёл проверку.', 'The answer of the server failed the check.'),
                  'rate_limited': ('Слишком часто. Подождите минуту.', 'Too often. Wait a minute.'),
                  'authorization': ('Система не дала разрешения.', 'The system did not give permission.'),
-                 'SERVICE_UNAVAILABLE': ('Служба VPN не отвечает.', 'The VPN service does not answer.')}
+                 'SERVICE_UNAVAILABLE': ('Служба VPN не отвечает.', 'The VPN service does not answer.'),
+                 # Mostly another VPN: MESH does not start beside a foreign tunnel or foreign routing rules.
+                 'NETWORK_SETUP_FAILED': ('MESH не настроил сеть. Выключите другой VPN, например Tailscale.',
+                                          'MESH could not set up the network. Turn off any other VPN, such as Tailscale.')}
 # The registration server could not be asked: nothing is known about the access then.
 UNREACHED = ('service_unavailable', 'timeout', 'rate_limited')
 CITIES = {'ru': ('Россия', 'Russia'), 'nl-amsterdam-1': ('Амстердам 1', 'Amsterdam 1'), 'nl-amsterdam-2': ('Амстердам 2', 'Amsterdam 2')}
@@ -2375,6 +2397,13 @@ class State:
         if mesh['owned']:can_toggle=not self.busy or self.service_starting
         if self.service_cancel_requested or mesh['state']=='STOPPING':can_toggle=False
         return can_toggle
+
+    @property
+    def mesh_waits(self):
+        """MESH is on its way: from the press to the connection, and again when the connection is lost."""
+        if self.service_cancel_requested or self.switching or self.managed_transport() != 'mesh':
+            return False
+        return self.service_starting or self.managed_view()['state'] in ('CONNECTING', 'RESTORING')
 
     @property
     def cancellable(self):
@@ -2443,6 +2472,8 @@ class State:
     def message(self):
         """A title, one sentence and, when there is something to read or to do, a word that can be pressed."""
         say, stand = self.say, self.stand
+        if stand == 'busy' and self.mesh_waits:
+            return self.changing, self.word(mesh_wait(self.mesh_since, time.monotonic())), ''
         if stand == 'busy':
             return self.changing, say('Чтобы отменить, нажмите ещё раз', 'Click again to cancel') if self.cancellable else say('Подождите несколько секунд', 'Wait a few seconds'), ''
         if stand == 'on':
@@ -2476,7 +2507,7 @@ class State:
             note = say('Всё работает. Можно открывать другие приложения', 'Everything works. You can open other apps')
         elif stand == 'busy':
             title = say('Подключаем VPN', 'Connecting') if title == self.word(STATE_LABELS['CONNECTING']) else title
-            note = say('Подождите несколько секунд', 'Wait a few seconds')
+            note = note if self.mesh_waits else say('Подождите несколько секунд', 'Wait a few seconds')
         elif stand == 'failed':
             title = say('Не получилось', 'It did not work')
             note = say('Нажмите на круг ещё раз. Если не поможет, позвоните тому, кто вас пригласил', 'Click the circle again. If it does not help, call the person who invited you')
@@ -2745,10 +2776,11 @@ class Pages(State):
 
     @property
     def high(self):
-        """The height of the window in units of the look: it fits the lowest monitor."""
+        """The height of the window in units of the look: it fits the lowest monitor, and it shows the whole world where that is possible."""
         monitors = self.window.get_display().get_monitors()
         lowest = min((monitors.get_item(index).get_geometry().height for index in range(monitors.get_n_items())), default=1080)
-        return max(360, min(TALL, int((lowest - 60) / zoom())))
+        free = int((lowest - 60) / zoom())
+        return min(TALL, free) if free >= WORLD else max(360, min(LOW, free))
 
     @property
     def wanted(self):
@@ -3010,14 +3042,15 @@ class Pages(State):
             count += own
             closed = self.stand == 'closed'
             low = max(620, self.high) + 18 * max(0, count - 4)
+            grown = 55 if self.high >= WORLD else 0     # The whole world is so much higher than a strip of it.
             # The words stand at the lower edge of the frame, the wheel takes the room above them.
-            bottom, deep = low - 171 - (0 if closed else 114), 18 * (max(count, 2) if closed else count)
+            bottom, deep = low - 171 - grown - (0 if closed else 114), 18 * (max(count, 2) if closed else count)
             first, edge = bottom - deep - 1, bottom - 36 - deep
             size, middle = min(276, edge - 76), (76 + edge) / 2
             self.gauge.radius = (size - 10) / 2.5
             changes += (plane.lay(self.card, 10, 0, 360, bottom - 62) + plane.lay(self.gauge, 190 - size / 2, middle - size / 2 - 62, size, size) +
                         plane.lay(self.status, 25, first - 101.7, ROOM, 36) + show(why, more) + show(tiles, not closed) +
-                        plane.lay(tiles, 10, bottom - 54, 360, 106) + plane.lay(self.dashboard_map, 10, low - 225, 360, 97))
+                        plane.lay(tiles, 10, bottom - 54, 360, 106) + plane.lay(self.dashboard_map, 10, low - 225 - grown, 360, 97 + grown))
             if more and not own:
                 start = 190 - (tail + 6 + wide) / 2
                 changes += plane.lay(seen, start - 2, first - 71, tail + 4, 18) + plane.lay(why, start + tail + 6, first - 85.2, wide, 48)
@@ -3788,7 +3821,7 @@ class App(Pages):
     def __init__(self,application=None,smoke=False,invitation=""):
         config=Path(os.environ.get('XDG_CONFIG_HOME',str(Path.home()/'.config')))/'family-connect'
         self.pending_invitation=invitation
-        self.diagnostics=DesktopDiagnostics(APP_VERSION,None if smoke else Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'family-connect/diagnostics/snapshot.json')
+        self.diagnostics=DesktopDiagnostics(self.version.split('~')[0],None if smoke else Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'family-connect/diagnostics/snapshot.json')
         self.support_id=None;self.support_busy=False;self.diagnostic_busy=False;self.friends_owner=None
         self.support_upload=None;self.support_consent_busy=False;self.support_syncing=False
         self.connection_action=None;self.file_chooser=None
@@ -3803,7 +3836,7 @@ class App(Pages):
         self.driver=None;self.items=[];self.selected_id=None;self.active=None;self.busy=False;self.initializing=False
         self.closed=False;self.revision=0;self.polling=False;self.poll_error=False;self.connection_future=None
         self.recovery=RecoveryPolicy();self.operation_generation=None
-        self.mesh_state=None;self.auto_state=None;self.service_starting=False;self.service_cancel_requested=False
+        self.mesh_state=None;self.mesh_since=None;self.auto_state=None;self.service_starting=False;self.service_cancel_requested=False
         self.mesh_identity_available=False
         self.transports=TRANSPORTS;self.route_options={};self.last_manual_gateway=EXPLICIT_GATEWAYS[0]
         self.all_loads={};self.load_sample=None;self.load_ident=None;self.load_pending=False;self.load_next=0
@@ -4214,6 +4247,8 @@ class App(Pages):
         finally:self.rendering=False
     def accept_mesh_state(self,state):
         self.mesh_state=state;mesh=self.mesh_view();self.recovery.stop()
+        if mesh['state'] not in ('CONNECTING','RESTORING'):self.mesh_since=None
+        elif self.mesh_since is None:self.mesh_since=time.monotonic()
         if mesh['owned']:
             self.selected_id='fcmesh0'
             self.rendering=True
@@ -4552,7 +4587,7 @@ class App(Pages):
             profile='P1' if self.mesh_profile.get_selected()==1 else 'P0'
             owner=self.friends_owner_class(Path.home()/'.local/share/family-connect/friends-identity',Path(__file__).with_name('update.pub'))
             self.service_starting=True;self.service_cancel_requested=False
-            self.mesh_state={'state':'CONNECTING','desired_connected':True}
+            self.mesh_state={'state':'CONNECTING','desired_connected':True};self.mesh_since=None
             def start():
                 owner.connect_mesh(driver,profile);return driver.mesh_status()
             self.submit(start,'mesh-started');return

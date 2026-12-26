@@ -78,14 +78,15 @@ func (service *friendsService) ServeHTTP(writer http.ResponseWriter, request *ht
 			digest := sha256.Sum256(public)
 			device := hex.EncodeToString(digest[:16])
 			purpose, _ := value["purpose"].(string)
-			if len(value) != 4 || (purpose == "activate" && !service.devices[device] && value["invitation"] != service.invitation) {
+			if len(value) != 4 || (purpose == "activate" && !service.devices[device] && value["invitation"] != service.invitation) ||
+				(purpose == "refer" && !service.devices[device]) {
 				status = http.StatusForbidden
 				break
 			}
 			nonce := base64.StdEncoding.EncodeToString(digest[:])
 			service.challenges[nonce] = purpose
 			reply = map[string]any{"challenge": nonce, "expires_at": time.Now().Unix() + 100, "audience": "family-connect/enrollment/v1"}
-		case "/friends/activate", "/friends/device/status":
+		case "/friends/activate", "/friends/device/status", "/friends/referral/issue":
 			nonce, _ := value["challenge"].(string)
 			purpose := service.challenges[nonce]
 			delete(service.challenges, nonce)
@@ -98,6 +99,8 @@ func (service *friendsService) ServeHTTP(writer http.ResponseWriter, request *ht
 				reply = map[string]any{"device": device, "status": "active"}
 			case request.URL.Path == "/friends/device/status" && purpose == "status":
 				reply = map[string]any{"device": device, "registered": service.devices[device], "revoked": false, "active": service.devices[device]}
+			case request.URL.Path == "/friends/referral/issue" && purpose == "refer" && service.devices[device]:
+				reply = map[string]any{"url": friendsOrigin + "/invite/#" + service.token, "pool_limit": 500, "remaining": 487}
 			default:
 				status = http.StatusForbidden
 			}
@@ -169,6 +172,53 @@ func TestActivateWithCodeLinkAndRepeat(test *testing.T) {
 	}
 	if err := friends.Activate(context.Background(), third, strings.Repeat("cd", 32)); err != FriendsRejected {
 		test.Fatalf("unknown link token: %v", err)
+	}
+}
+
+func TestReferralLinkIsForAnActiveDevice(test *testing.T) {
+	service, _, friends := newFriendsService(test)
+	material := syntheticIdentity()
+	if _, _, err := friends.Referral(context.Background(), material); err != FriendsRejected {
+		test.Fatalf("a device without access got a link: %v", err)
+	}
+	if err := friends.Activate(context.Background(), material, syntheticInvitation); err != nil {
+		test.Fatal(err)
+	}
+	link, left, err := friends.Referral(context.Background(), material)
+	if err != nil || link != friendsOrigin+"/invite/#"+service.token || left != 487 {
+		test.Fatalf("link %q, left %d: %v", link, left, err)
+	}
+	// What the application gives to a friend is what it reads itself.
+	if code, token := Invitation(link); code != "" || token != service.token {
+		test.Fatalf("the link reads as %q %q", code, token)
+	}
+	if _, _, err := friends.Referral(context.Background(), make([]byte, 5)); err != FriendsInvalid {
+		test.Fatalf("a damaged key: %v", err)
+	}
+	for field, values := range map[string][]any{
+		"url": {nil, "", "https://example.org/invite/#" + service.token, friendsOrigin + "/invite/#" + strings.Repeat("A", 64),
+			friendsOrigin + "/invite/#" + service.token + "0", friendsOrigin + "/other/#" + service.token},
+		"pool_limit": {nil, 499, "500", 500.5},
+		"remaining":  {nil, -1, 501, "12", true},
+	} {
+		for _, value := range values {
+			service.change = func(path string, _ *int, reply map[string]any) {
+				if path == "/friends/referral/issue" {
+					reply[field] = value
+				}
+			}
+			if link, left, err := friends.Referral(context.Background(), material); err != FriendsInvalid || link != "" || left != 0 {
+				test.Fatalf("%s %v accepted: %q %d %v", field, value, link, left, err)
+			}
+		}
+	}
+	service.change = func(path string, status *int, _ map[string]any) {
+		if path == "/friends/referral/issue" {
+			*status = 429
+		}
+	}
+	if _, _, err := friends.Referral(context.Background(), material); err != FriendsRateLimited {
+		test.Fatalf("too many links: %v", err)
 	}
 }
 

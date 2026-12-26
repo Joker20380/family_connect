@@ -178,7 +178,7 @@ struct MainView: View {
                 Button("Проверить доступ устройства") { Task { await model.checkAccess() } }.disabled(model.busy)
             }
             Section {
-                Text(Texts.limits).font(.footnote).foregroundColor(.secondary)
+                Text(Texts.limits.joined(separator: "\n")).font(.footnote).foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

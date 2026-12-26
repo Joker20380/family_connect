@@ -24,6 +24,9 @@ struct ControlAnswer: Decodable {
     var access: String?
     var kind: String?
     var record: Data?
+    /// An invitation for a friend and how many of them are left in the common pool.
+    var link: String?
+    var left: Int?
 
     static func refused(_ code: String) -> ControlAnswer { ControlAnswer(ok: false, error: code) }
 }

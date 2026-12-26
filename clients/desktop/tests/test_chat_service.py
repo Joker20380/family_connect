@@ -118,14 +118,16 @@ def test_the_window_has_one_size_that_only_a_low_monitor_lessens(monkeypatch):
         return SimpleNamespace(window=SimpleNamespace(get_display=lambda: SimpleNamespace(get_monitors=lambda: monitors)))
     high = app.App.high.fget
     monkeypatch.setattr(app, 'zoom', lambda: 1.0)
-    assert (app.WIDE, app.TALL) == (380, 660)
-    assert [high(window(*heights)) for heights in ((1080,), (720,), (719,), (480,), (300,), ())] == [660, 660, 659, 420, 360, 660]
+    # The whole world needs 55 units more than a strip of it: a monitor without room for them gets the lower window.
+    assert (app.WIDE, app.TALL, app.LOW, app.WORLD) == (380, 715, 660, 700)
+    assert [high(window(*heights)) for heights in ((1080,), (775,), (768,), (760,), (759,), (720,), (719,), (480,), (300,), ())] == [
+        715, 715, 708, 700, 660, 660, 659, 420, 360, 715]
     asked.clear()
     assert high(window(1080, 600, 1440)) == 540 and asked == [0, 1, 2]
-    for scale, monitor, expected in ((1.25, 1080, 660), (1.5, 1080, 660), (2, 1080, 510), (2, 1440, 660), (2.5, 2160, 660)):
+    for scale, monitor, expected in ((1.25, 1080, 715), (1.5, 1080, 660), (2, 1080, 510), (2, 1440, 660), (2, 1600, 715), (2.5, 2160, 715)):
         monkeypatch.setattr(app, 'zoom', lambda: scale)
         assert high(window(monitor)) == expected
-        assert expected == app.TALL or expected * scale <= monitor - 60
+        assert expected * scale <= monitor - 60
     # Nothing in the program resizes the window: it has no edges to drag, and no part of it asks for another size.
     folder = Path(app.__file__).parent
     source = (folder / 'app.py').read_text()

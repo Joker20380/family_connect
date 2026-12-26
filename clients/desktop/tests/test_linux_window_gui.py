@@ -178,6 +178,37 @@ def test_nothing_is_pressed_twice_while_it_connects(start, hand):
     assert len(app.wires.calls) == 1 and app.stand == 'on'
 
 
+def test_diagnostics_name_the_installed_version(start, monkeypatch):
+    import backend
+    monkeypatch.setattr(backend, 'CANDIDATE_VERSION', '0.2.12~l03.2.17')
+    app = start()
+    # The service takes three numbers only, so the mark of the internal build is left out.
+    assert app.version == '0.2.12~l03.2.17' and json.loads(app.diagnostics.export(app.diagnostics.environment()))['ring']['app_version'] == '0.2.12'
+
+
+def test_the_window_says_how_long_mesh_takes(start):
+    app = start()
+    app.service_starting = True
+    app.mesh_state = {'state': 'CONNECTING', 'desired_connected': True}
+    assert 'паролем' in app.message()[1] and 'паролем' in app.easier()[1]
+    app.service_starting = False
+    app.accept_mesh_state({'state': 'CONNECTING', 'desired_connected': True})
+    since = app.mesh_since
+    assert since is not None and 'до минуты' in app.message()[1] and app.cancellable
+    app.accept_mesh_state({'state': 'RESTORING', 'desired_connected': True})
+    assert app.mesh_since == since      # Another attempt belongs to the same wait.
+    app.mesh_since -= 90
+    app.paint()
+    assert 'прошло 90 с' in app.message()[1] and 'прошло 90 с' in app.easier()[1]
+    app.accept_mesh_state({'state': 'CONNECTED', 'desired_connected': True})
+    assert app.mesh_since is None and app.stand == 'on'
+    app.accept_mesh_state({'state': 'FAILED', 'desired_connected': True, 'reason': 'NETWORK_SETUP_FAILED'})
+    app.watch()
+    assert app.stand == 'failed' and 'Tailscale' in app.message()[1]
+    app.accept_mesh_state({'state': 'DISCONNECTED', 'desired_connected': False})
+    app.paint()
+
+
 @pytest.mark.parametrize('simple', [False, True])
 def test_the_switch_of_the_modes_turns_once(start, hand, simple):
     """By the knob, by its words, and by the keyboard."""
