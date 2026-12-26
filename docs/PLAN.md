@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**SITE-LOOK-20261226 — employee-requested; the website after the look of the applications, with the new mark; SOURCE only.**
+Dependency: the looks of the five programs are in `main`. Gate: `tests/test_site.py`, every control pressed and ten widths of the
+window looked at in Chromium (MET), the word of the employee for the merge and for `Publish website`. The page touches no
+gateway, service or client. Rollback: one revert and another run of `Publish website`.
+[Report](releases/2026-12-26-site-look.ru.md).
+
 **MAP-WINDOWS-ANDROID-20261226 — employee-requested; the dark map of the main screen in Windows and Android, with the whole world and a window of 380 × 715 in Windows; SOURCE only.**
 Dependency: the looks of the five programs are in `main`. Gate: the checks of the map, of the window at ten heights of the screen
 and of the main screen on Android 8.1, 14 and 15 (MET), CI of the pull request, the word of the employee for the merge. Gate of a
