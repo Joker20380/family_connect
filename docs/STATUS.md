@@ -16,6 +16,14 @@ state, message, page and text size; 26 tests with a real pointer and keyboard; t
 **Not checked: a real computer, Wayland, Orca aloud, touch, a real permission for the place, a real Wi-Fi signal and battery,
 GTK 4.8, an update of a published version.** [Record](releases/2026-12-26-linux-look.ru.md).
 
+**26 December 09:50 UTC — MESH-GATEWAY-20261226: the next MESH gateway is INSTALLED on NL2 since 09:32 UTC; NL1 still runs the earlier one.**
+Source `13bddab3`, program `b5a54183…`. The first attempt at 09:29 UTC was refused by a check of the installation tool that read
+the process too early, and the earlier gateway came back by itself; the gateway was not at fault. After the second: strict
+check of three nodes PASS, four client checks of four PASS, AWG and TCP untouched. **No faster start with the present
+applications: it needs their next builds too.** NL1 after a scheduled renewal and a quiet day on NL2. PR 119 and 125 (looks of
+Android and Windows) are read, in `main`, not released. **The OWNER route ends on 27 December at 05:39:59 UTC.**
+[Review, installation, measurements](releases/2026-12-26-gateway-review.md).
+
 **26 December 06:55 UTC — WINDOWS-LOOK-20261226: the approved look in the application for Windows, in a small window of one size; SOURCE only, in `main` since 07:40 UTC (PR 125).**
 Second of five steps, after Android; Linux, iPhone and Mac follow as changes of their own. The window is 380 × 660, cannot
 be stretched and has no title bar: it is carried by its header, where «Свернуть» and «Закрыть» stand. It has the four
@@ -42,6 +50,24 @@ service a device that comes into a room where the gateway sends to a neighbour i
 11.2 at worst. **Not measured on the real Telemost, which may ask for such a frame itself; then less is gained.** Nothing is
 installed, no version is changed. It comes with the next gateway from `main` and the next builds.
 [What changed, results, how to see it on a phone](releases/2026-12-26-mesh-telemost-first-answer.ru.md).
+**26 December 06:00 UTC — OWNER-SUCCESSOR-20261226: INSTALLED; new deadline 27 December 05:39:59 UTC.**
+Finite successor `recovery-20261226-055043-7289f383`; configuration, AWG, TCP and MESH PASS on both NLs, AWG and TCP not
+interrupted. The settings service on RU was found stopped since 05:10 UTC after the aborted renewal of the morning and
+was started at 05:49:55 UTC. Laptop-dependent: another successor or a permanent custody decision is needed before the deadline.
+[Timeline, checks, open work](releases/2026-12-26-owner-successor-5.md).
+
+**26 December 05:42 UTC — MESH-EXPIRED-MATERIAL-20261226: RECOVERED; MESH was down 01:25–05:40 UTC, AWG and TCP not interrupted.**
+The laptop had no network for about five hours at night, OWNER was detached, the renewal of 00:09 UTC did not happen and
+the gateway material expired at 01:24 UTC. Directories were republished with the pinned publisher, the scheduled renewal
+`scheduled-1798262668-03831cc87be8117c` committed (CRL 27679, leaf until 09:24:55 UTC), both gateways were started by
+hand. The strict three-node proof passed at 05:47 UTC and the MESH test client passed on both NLs at 06:00 UTC; no phone
+result. **The cause can repeat any night.**
+[Timeline, departures from the retained procedure, open work](releases/2026-12-26-mesh-expired-material.md).
+**26 December 05:55 UTC — LINUX-TACT-OWNER-20261226: Tact VPN 0.2.12~l03.2.15 is installed on the owner's laptop; not published.**
+Built from `main` `4d369d60`; package check PASS, system part READY. The message account moved to the second core without
+losses (15 messages, 1 contact), the old file is untouched. **AWG, TCP, Disconnect and Amsterdam 1/2 were not tested in
+this build.** The public Linux version stays 0.2.11.
+[Hashes, steps, open checks, rollback](releases/2026-12-26-linux-tact-owner-install.md).
 
 **26 December 04:35 UTC — MESH-MTS-COMPUTERS-20261226: MESH begins in the meeting of МТС Линк on iPhone, Mac, Windows and Linux too, SOURCE only.**
 The second half of the employee's word of the same day. On these systems a session has a process of its own, so what a
