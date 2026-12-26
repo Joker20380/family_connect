@@ -1,5 +1,10 @@
 # Текущее состояние / Current state
 
+**26 December 17:40 UTC — LINUX-MESH-ENGINE-20261226: the application for Linux takes the MESH engine of `main` instead of that of 2 November; SOURCE only.**
+From a container it connected to the working gateway 3 times of 3 and downloaded about 1.6 times faster than the earlier engine, but still only at about half a
+megabit a second. It says why a connection failed instead of crashing. No build yet. **Not checked: the window, a real computer, a long session.**
+[Record](releases/2026-12-26-linux-mesh-engine.md).
+
 **26 December 17:00 UTC — LINUX-TACT-OWNER-20261226: `0.2.12~l03.2.18` is INSTALLED on the owner's laptop; AWG worked in l03.2.16, MESH does NOT connect in it; the whole cause is found and fixed in SOURCE.**
 The guard of MESH also kept the kernel from answering the router's ARP questions, so the router stopped sending after some twelve seconds. With the fix the installed
 engine connects from a container 3 times of 3, without it 0 of 6. The engine also crashed instead of giving its reason: fixed in SOURCE, needs a new engine pin.
