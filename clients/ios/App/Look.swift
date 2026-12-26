@@ -40,7 +40,7 @@ enum Face: String, CaseIterable {
 enum Look {
     static let background = Tint(0x071211), surface = Tint(0x102321), frame = Tint(0x416861), line = Tint(0x2b4944), text = Tint(0xe2eee8),
         muted = Tint(0xa4bab2), mint = Tint(0xa8dfce), amber = Tint(0xdbb674), coral = Tint(0xe78c80), load = Tint(0x59d69d), hot = Tint(0xffa34d),
-        chosen = Tint(0x183b33), fill = Tint(0x102e24), faint = Tint(0x66867a), logo = Tint(0x98f5d9)
+        chosen = Tint(0x183b33), fill = Tint(0x102e24), faint = Tint(0x66867a), logo = Tint(0x98f5d9), letter = Tint(0xddb678)
 
     /// How much larger than usual the owner has asked for text, from 1 to 2.
     static func scale(_ size: DynamicTypeSize) -> CGFloat {
@@ -68,11 +68,11 @@ enum Look {
         view = "M2 12C6 5.5 18 5.5 22 12C18 18.5 6 18.5 2 12ZM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6Z",
         help = "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18ZM9 9.8C9 6.3 15 6.3 15 9.8C15 12 12 11.8 12 14.3M12 16.8V17.8",
         about = "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18ZM12 10.5V17M12 7V8", place = "M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14ZM12 1V6M12 18V23M1 12H6M18 12H23"
-    /// The logo of Tact VPN, exactly as its drawing gives it.
-    static let logoMint = "M91.569 28.133 91.569 71.867 82.331 66.533 82.332 33.467ZM89.722 75.067 51.847 96.933 51.847 86.267 80.484 69.733ZM48.152 96.933 10.278 75.066 "
-        + "19.516 69.733 48.152 86.267ZM8.431 71.867 8.431 28.133 17.669 33.467 17.668 66.533ZM10.278 24.933 48.153 3.067 48.153 13.733 19.516 30.267Z"
-        + "M31.525 31.525 68.475 31.525 68.475 40.762 54.619 40.762 54.619 68.475 45.381 68.475 45.381 40.762 31.525 40.762Z",
-        logoAmber = "M51.848 3.067 89.722 24.934 80.484 30.267 51.848 13.733Z"
+    /// The logo of Tact VPN, exactly as its drawing gives it: a hexagon whose upper side is the letter T.
+    static let logoMint = "M75.467 10.971 96.533 47.460 81.067 47.460 67.733 24.366ZM96.533 52.540 75.467 89.029 67.733 75.634 81.067 52.540Z"
+        + "M71.067 91.569 28.933 91.569 36.667 78.175 63.333 78.175ZM24.533 89.029 3.467 52.540 18.933 52.540 32.267 75.634Z"
+        + "M3.467 47.460 24.533 10.971 32.267 24.366 18.933 47.460Z",
+        logoLetter = "M28.933 8.431 71.067 8.431 63.333 21.825 56.697 21.825 56.697 57.390 43.303 57.390 43.303 21.825 36.667 21.825Z"
 }
 
 private struct TextScale: EnvironmentKey { static let defaultValue: CGFloat = 1 }
@@ -177,7 +177,7 @@ struct Logo: View {
     var body: some View {
         ZStack {
             Sign(code: Look.logoMint, view: 100).fill(Look.logo.color)
-            Sign(code: Look.logoAmber, view: 100).fill(Look.amber.color)
+            Sign(code: Look.logoLetter, view: 100).fill(Look.letter.color)
         }
         .frame(width: size, height: size).accessibilityHidden(true)
     }
