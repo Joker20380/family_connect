@@ -28,9 +28,12 @@ address refused it. The gateway chosen for this device was Amsterdam 1, which st
 - The official build script with its tests under the race detector: PASS; the source digest agrees with the pin. Built locally with Go 1.26.1.
 - 153 tests of the service, the login data, Auto and the chats with this very worker: PASS, 7 skipped.
 
+- One session held from a container for 62 minutes, 18:08-19:10 UTC: 122 checks of the internet of 122. It ended when the scheduled certificate renewal restarted the gateway.
+  The test does not reconnect; the service of the application has a restoration of its own, not checked here. A renewal comes about every 2 h 45 min.
+
 ## Not checked
 
-- The window of the application, a real computer, a long session, a change of network, sleep.
+- The window of the application, a real computer, a session across a renewal, a change of network, sleep.
 - МТС Линк: the gateways offer no meeting yet. МТС Линк needs the account and the measurement first.
 - Chats over MESH on a real server with this engine.
 

@@ -1,5 +1,9 @@
 # Текущее состояние / Current state
 
+**26 December 19:31 UTC — OWNER-SUCCESSOR-6-20261226: the MESH route is extended to 27 December 18:59:59 UTC (19:59:59 Brussels); INSTALLED, AWG, TCP and MESH PASS on
+both NLs.** The operator's test device was replaced and the old one revoked. The laptop must stay on and online.
+**Read back after about 21:55 UTC: a renewal through the new route, and the old certificate in the revocation list.** [Record](releases/2026-12-26-owner-successor-6.md).
+
 **26 December 17:40 UTC — LINUX-MESH-ENGINE-20261226: the application for Linux takes the MESH engine of `main` instead of that of 2 November; SOURCE only.**
 From a container it connected to the working gateway 3 times of 3 and downloaded about 1.6 times faster than the earlier engine, but still only at about half a
 megabit a second. It says why a connection failed instead of crashing. No build yet. **Not checked: the window, a real computer, a long session.**
