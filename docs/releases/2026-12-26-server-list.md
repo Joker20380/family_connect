@@ -1,6 +1,6 @@
 # SERVER-LIST-20261226: the programs learn the servers from a signed list, not from their own code
 
-**State: checkpoint, SOURCE only, 27 December 2026. Not finished; Android and Windows offer the servers of the list in their source, no program is built or published with it.**
+**State: checkpoint, SOURCE only, 27 December 2026. Not finished; Android, Windows and Linux offer the servers of the list in their source, no program is built or published with it.**
 
 Owner decision: «это важно чтобы клиент даже если не обновился мог видеть новые сервера». Today every program
 accepts exactly the two servers named in its code. Two signed documents replace that: the public list
@@ -120,9 +120,63 @@ the vectors (the field, the names, the countries, the place on the globe, the pi
 `friends-connect-awg-de-frankfurt-1`, the loads, the moved choice, the unchanged list, a saved choice remembered with the list
 and moved without it), run by `/layout-test` in CI.
 
+## Step D, Linux — checkpoint
+
+The window keeps the public list and offers its servers. The pinned files (`clients/desktop/backend.py`, `clients/linux/*.py`,
+`clients/rns/worker.py`, `provisioning/friends.py`, `provisioning/friends_catalog.py`) are not touched; everything new stands beside them.
+
+- **Fetching and keeping the list.** New `provisioning/server_list_store.py`: `ServerListStore` fetches
+  `GET https://185.251.89.19:8443/status/servers.json` (5 s, at most 16384 bytes), verifies it with `server_list.verify_list`
+  and the packaged anchor `update.pub` against the saved floor, and keeps the raw envelope in
+  `~/.local/share/family-connect/server-list.json` with the sequence and the digest in `server-list.floor.json` (0600; the list
+  holds no secret, so it lives beside the other files of the person, not in the identity directory). An older list, a different
+  list of the same sequence, another key, a damaged file, a failure of the network or of the storage: the list of before stays
+  and nothing is shown. The same list again rewrites only a damaged file. The window reads the saved list when it starts and
+  asks for a fresh one with the timer of the loads at most once in 15 minutes, off the GUI thread.
+- **The list, the names and the map come from the list.** `app.offer` is the one place where the current list changes;
+  `offered_servers` gives the identifiers the window offers (the two built-in without a list); `city_name` gives the name of
+  the list in the language of the window, the two built-in servers keep their words; `where` gives the country by its code
+  (`COUNTRIES`, about fifty codes, else the code itself) under the name in the sheet; `server_place` puts a server of the list
+  at its longitude and latitude on the globe and the flat map, Amsterdam stays for the built-in two.
+- **Load of every server.** With a list the window asks `ServerListStore.loads` for the load of every server named in the load
+  document (`gateways.ru`, `gateways.nl` and every node whose name has the form of an identifier; a node under another country is
+  left out). Without a list the pinned `backend.server_loads` answers as before. The key of a server of the list is `server:<id>`.
+- **The new request and a separate journal.** `FriendsOwner.configuration` sends a server of the list (`friends_store.listed`:
+  the form of an identifier that is not built-in) to `/friends/server-configuration/<id>` with the proof purpose `server:<id>`
+  through the pinned `FriendsClient._post` and `_proof`, and `FriendsConfigurationStore(server=True)` verifies the reply with
+  `server_list.verify_configuration` (schema 4) and keeps it in `friends.server-configuration.json` of the identity directory
+  (0600, at most 16 entries, the oldest leaves when a seventeenth comes, 256 KiB); the floor of the catalogue is shared by the
+  servers of the list and raised with every verified reply; entries are judged by the form of the identifier. A built-in server
+  keeps `/friends/gateway-configuration/` and schema 3 whatever the list says. `FriendsOwner.connect` applies the two profiles
+  of a listed server through the same `FriendsApplication` as before (`ServerConfiguration.tcp`/`.awg`).
+- **A choice that is gone.** A saved `gateway_id` that the current list does not name moves to the first server, and the window
+  says once «Выбранный раньше сервер больше не предлагается. Вместо него выбран …» (`moved_text`, the words of the phone and of
+  Windows), the pattern of PR 148 (`moved_words`); the same when a fresh list takes the chosen server away while the window is
+  open (`list_changed`). `route.json` keeps the identifier under `gateway_id` and its two-letter code under `country`.
+- **MESH and «Авто».** On a server of the list the window says «Этот сервер доступен с AWG или TCP; MESH и «Авто» используют
+  отдельный шлюз.»; `connect_auto` keeps `ru`/`nl` (the engine pin `2ca5cf37`).
+- `scripts/package_linux.py` packages `provisioning/server_list.py` and `server_list_store.py` with the application.
+
+Tests added: `tests/test_server_list_store.py` (fetched, kept, read again; ten failures that leave the list of before; another
+key; damaged files; the loads of every server), `tests/test_friends_server_store.py` (the journal of the servers of the list:
+its own file, the shared floor, a built-in server and wrong names refused before any fetch, an older or another catalogue of
+the same sequence refused, the newest sixteen kept), `tests/test_friends_owner.py` (the request of a listed server: purpose,
+path, journal, resume, the apply through `FriendsApplication`, denial leaves the journal, wrong names reach no network, a
+built-in keeps its request), `clients/desktop/tests/test_gateway_selection_gui.py` (the servers of the list in the window:
+names, countries, places, the pick in the sheet, the key of the load, the loads of the rows, the connection, the MESH words,
+a list that takes the chosen server away, no list) and `clients/desktop/tests/test_linux_window_gui.py` (a saved server
+without a list moves and is said once, the list arrives while the window is open, the next start reads the saved list and
+keeps the choice, a damaged list offers the built-in servers).
+
+## To know
+
+A gateway of the schema-4 catalogue is about 720 bytes at today's template, and the payload of a signed envelope is at most
+8192 bytes (`server_list._envelope`, the rule of every program), so one catalogue holds about eleven servers, not the sixteen
+the list may name. Step E must either keep the catalogue within that or raise the payload limit in every program at once.
+
 ## Not done yet
 
-Steps D (Linux), E (server sources), F (the stand with a third server), G (iPhone and Mac) of the task.
+Steps E (server sources), F (the stand with a third server), G (iPhone and Mac) of the task.
 
 ## Checked
 
@@ -139,12 +193,18 @@ Steps D (Linux), E (server sources), F (the stand with a third server), G (iPhon
   and 24 refused», «Server catalogue: 2 accepted and 16 refused», «Server list offered», «Server list kept: fetched, saved, read
   again; 11 refusals left the list of before», «Windows friends HTTP: activation/referral, the servers of the list and 12 rejection
   checks passed» (the DPAPI checks of the journals skip on Linux).
+- Step D: `python -m pytest -q tests/test_server_list_store.py tests/test_friends_server_store.py tests/test_friends_owner.py
+  tests/test_friends_store.py tests/test_friends_floor.py tests/test_friends_application.py tests/test_gateway_selection.py
+  tests/test_server_list.py`: all passed on Python 3.13. The window on Python 3.12 with GTK 4.14 under Xvfb:
+  `test_gateway_selection_gui.py` and `test_poll_disconnect_gui.py` (54 passed), `test_linux_window_gui.py` (the new test and
+  25 others passed; `test_the_code_for_a_friend_is_read_by_another_program` fails on the development machine without the
+  list as well, it needs the QR libraries), `map_check.py`, `app.py --smoke`, `layout_check.py`, the desktop pytest without the GUI files.
 
 ## Not checked
 
 The Gradle build, lint and the Android unit tests through Gradle (the Chaquopy plugin is not reachable from the development
 machine); the Windows checks on Windows (`/layout-test` with `CheckServers` and `CheckKept`, the DPAPI journal checks); the Go
-tests on Windows. All are the CI of the pull request. The fetch of the list and
+tests on Windows; the Linux candidate package and the GUI tests on the Python of CI. All are the CI of the pull request. The fetch of the list and
 the schema-4 request were not made against a server: the settings server publishes no `servers.json` yet (step E) and there is
 no third server (step F).
 
