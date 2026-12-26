@@ -1,5 +1,9 @@
 # Текущее состояние / Current state
 
+**26 December 14:45 UTC — INVITE-LINK-20261226: the server gives out invitation links in the form that every program reads; INSTALLED on RU.**
+Before, Windows, iPhone and Mac refused the short `/i/` link of the service. The programs take both forms in SOURCE only. A real link from a
+released program is not checked yet. [Record](releases/2026-12-26-invitation-links.md).
+
 **26 December 13:40 UTC — MAC-LOOK-20261226: the approved look in the application for Mac, in a small window of one size; SOURCE only.**
 The last of five steps: the look of Android is now in the sources of all five programs. The Mac draws the same pages as the
 iPhone, from the same files, in a window of 380 × 725 points that cannot be stretched; on a lower screen it is 380 × 660 or lower
