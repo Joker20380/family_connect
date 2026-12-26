@@ -334,15 +334,23 @@ func TestUnusableConfigurationsAreRefused(test *testing.T) {
 	}
 }
 
+// living counts the goroutines that have not ended. NumGoroutine is no measure here: a goroutine that has just ended
+// is counted until the runtime has put it away, and on a busy machine that takes a while.
+func living() int {
+	synctest.Wait()
+	stacks := make([]byte, 1<<20)
+	return strings.Count("\n"+string(stacks[:runtime.Stack(stacks, true)]), "\ngoroutine ")
+}
+
 // An idle stream wakes the processor now and then only.
 func TestIdleStreamSleeps(test *testing.T) {
 	synctest.Test(test, func(test *testing.T) {
 		client, server, _ := pair(test, context.Background(), 1, 30*time.Millisecond, 0)
 		time.Sleep(10 * time.Second)
-		before := runtime.NumGoroutine()
+		before := living()
 		sent, answers := client.Stats().ACKSent, server.Stats().ACKSent
 		time.Sleep(10 * time.Minute)
-		if grown := runtime.NumGoroutine() - before; grown > 0 {
+		if grown := living() - before; grown > 0 {
 			test.Errorf("%d more goroutines", grown)
 		}
 		if sent, answers = client.Stats().ACKSent-sent, server.Stats().ACKSent-answers; sent > 10 || answers > 10 {

@@ -55,7 +55,7 @@ final class RoutePage extends LinearLayout {
 
     /** What is known about the place of the phone: a text of {@link RouteLocation}. */
     void place(int state){
-        boolean asked=state!=R.string.route_location_permission;placeIcon.setColorFilter(asked?TerminalUi.TEXT:TerminalUi.AMBER);placeName.setText(asked?R.string.route_place:R.string.route_locate);
+        boolean asked=state!=R.string.route_location_permission;placeIcon.setColorFilter(asked?TerminalUi.MINT:TerminalUi.AMBER);placeName.setText(asked?R.string.route_place:R.string.route_locate);
         placeNote.setText(!asked?R.string.route_place_ask:state==R.string.route_location_ready?R.string.route_place_note:state);
     }
     /** way: the method in use or being tried; seen: the answer about the address, empty when it was not asked. */

@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The words of the main screen. -->
-    <string name="view_simple">Simple\nview</string>
-    <string name="view_full">Full\nview</string>
-    <string name="view_full_name">Full view</string>
+    <string name="view_simple">Simple mode</string>
     <!-- What the VPN does now, and one line about it. -->
     <string name="home_off">VPN is off</string>
     <string name="home_connecting">Connecting</string>
@@ -16,15 +14,15 @@
     <string name="home_offline">No internet</string>
     <string name="home_closed">Invitation needed</string>
     <string name="home_asking">Checking access</string>
-    <string name="home_off_note">Apps go online directly.</string>
-    <string name="home_connecting_note">Tap again to cancel.</string>
-    <string name="home_wait_note">Wait a moment.</string>
-    <string name="home_on_note">Connection checked, method %1$s.</string>
-    <string name="home_check_note">Checking the connection through the VPN.</string>
-    <string name="home_silent_note">Try another method or server.</string>
-    <string name="home_unfinished_note">Tap the circle to disconnect.</string>
+    <string name="home_off_note">Apps go online directly</string>
+    <string name="home_connecting_note">Tap again to cancel</string>
+    <string name="home_wait_note">Wait a moment</string>
+    <string name="home_on_note">Connection checked, protocol %1$s</string>
+    <string name="home_check_note">Checking the connection through the VPN</string>
+    <string name="home_silent_note">Try another protocol or server</string>
+    <string name="home_unfinished_note">Tap the circle to disconnect</string>
     <string name="home_offline_note">Check your connection.</string>
-    <string name="home_closed_note">Open the link you were sent and tap “Open app”.</string>
+    <string name="home_closed_note">Open the link you were sent and tap “Open app”</string>
     <string name="what_happened">What happened</string>
     <string name="network_settings">Network settings</string>
     <!-- Inside the round button. -->
@@ -49,18 +47,17 @@
     <string name="easy_silent">No connection</string>
     <string name="easy_failed">It did not work</string>
     <string name="easy_unfinished">Tap once more</string>
-    <string name="easy_off_hint">Tap the circle to connect.</string>
-    <string name="easy_wait_hint">Wait a few seconds.</string>
-    <string name="easy_on_hint">Everything works. You can open other apps.</string>
-    <string name="easy_check_hint">Checking the connection. Wait a few seconds.</string>
-    <string name="easy_silent_hint">The VPN is on, but the server does not answer. Disconnect it and connect again.</string>
-    <string name="easy_failed_hint">Tap the circle again. If it does not help, call the person who invited you.</string>
-    <string name="easy_stuck_hint">Tap the circle to disconnect, then connect again.</string>
-    <string name="easy_unfinished_hint">The last connection did not close.</string>
-    <string name="easy_offline_hint">Turn on Wi-Fi or mobile data.</string>
-    <string name="easy_closed_hint">Open the link you were sent.</string>
-    <string name="easy_country">Country: %1$s</string>
-    <string name="easy_choose">Choose another server</string>
+    <string name="easy_off_hint">Tap the circle to connect</string>
+    <string name="easy_wait_hint">Wait a few seconds</string>
+    <string name="easy_on_hint">Everything works. You can open other apps</string>
+    <string name="easy_check_hint">Checking the connection. Wait a few seconds</string>
+    <string name="easy_silent_hint">The VPN is on, but the server does not answer. Disconnect it and connect again</string>
+    <string name="easy_failed_hint">Tap the circle again. If it does not help, call the person who invited you</string>
+    <string name="easy_stuck_hint">Tap the circle to disconnect, then connect again</string>
+    <string name="easy_unfinished_hint">The last connection did not close</string>
+    <string name="easy_offline_hint">Turn on Wi-Fi or mobile data</string>
+    <string name="easy_closed_hint">Open the link you were sent</string>
+    <string name="easy_choose">Choose another</string>
     <!-- Readings of the phone. -->
     <string name="read_wifi">Wi-Fi</string>
     <string name="read_mobile">Mobile</string>
@@ -69,16 +66,16 @@
     <string name="read_traffic">Traffic</string>
     <string name="read_dbm">%1$d dBm</string>
     <string name="read_rate">%1$s KB/s</string>
-    <!-- Choice of a server and of a method. -->
+    <!-- Choice of a server and of a protocol. -->
     <string name="pick_server">Server</string>
-    <string name="pick_method">Method</string>
+    <string name="pick_method">Protocol</string>
     <string name="pick_method_other">Try another</string>
     <string name="pick_server_lead">If the VPN is on, it reconnects by itself.</string>
     <string name="pick_load">load</string>
-    <string name="method_title">Connection method</string>
+    <string name="method_title">Connection protocol</string>
     <string name="method_lead">“Auto” is usually enough.</string>
     <string name="method_auto">Auto</string>
-    <string name="method_auto_note">The app finds a method that works</string>
+    <string name="method_auto_note">The app finds a protocol that works</string>
     <string name="method_awg_note">Fast, for ordinary networks</string>
     <string name="method_tcp_note">If the network blocks AWG</string>
     <string name="method_mesh_note">Backup path, slower than the rest</string>
@@ -88,7 +85,7 @@
     <string name="fail_title">Last failure</string>
     <string name="fail_reason">Reason</string>
     <string name="fail_code">Error code</string>
-    <string name="fail_other">Try another method</string>
+    <string name="fail_other">Try another protocol</string>
     <string name="fail_steps">All connection steps</string>
     <string name="brief_config_network">The settings server is out of reach.</string>
     <string name="brief_config_service">The settings server is down.</string>
@@ -127,7 +124,7 @@
     <string name="route_ip_wait">Checking through Cloudflare…</string>
     <string name="route_ip_failed">It did not work. Try again.</string>
     <string name="route_ip_seen">Websites see %1$s</string>
-    <string name="route_now">Method in use</string>
+    <string name="route_now">Protocol in use</string>
     <string name="route_now_auto">%1$s, chosen automatically</string>
     <string name="route_now_busy">Trying: %1$s</string>
     <string name="route_network">%1$s, signal %2$s</string>

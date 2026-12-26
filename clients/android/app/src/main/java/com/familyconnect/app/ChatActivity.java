@@ -211,23 +211,49 @@ public final class ChatActivity extends LocalizedActivity {
         ChatRuntime.visiblePeer=null;
         if(thread!=null)thread.setForeground(false);thread=null;threadPeer=null;
         shownChats=null;shownMessages=null;shownNewest=-1;reopenOffered=false;
-        page=TerminalUi.dashboard(this);TerminalUi.titleHeader(page,R.string.dashboard_chats);
+        page=TerminalUi.dashboard(this);LinearLayout header=TerminalUi.titleHeader(page,R.string.dashboard_chats);
         toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);
-        if(back!=null){Button button=ChatThreadView.small(this,"‹",getString(R.string.chat_dialogs));button.setOnClickListener(v->back.run());toolbar.addView(button,new LinearLayout.LayoutParams(TerminalUi.dp(this,48),TerminalUi.dp(this,48)));}
-        TextView heading=new TextView(this);TerminalUi.textStyle(heading,20,TerminalUi.TEXT);heading.setText(title);heading.setSingleLine(true);heading.setEllipsize(android.text.TextUtils.TruncateAt.END);toolbar.addView(heading,new LinearLayout.LayoutParams(0,TerminalUi.dp(this,48),1));heading.setGravity(Gravity.CENTER_VERTICAL);
-        if(menu!=null){Button button=ChatThreadView.small(this,"⋮",getString(R.string.chat_menu));button.setOnClickListener(v->menu.run());toolbar.addView(button,new LinearLayout.LayoutParams(TerminalUi.dp(this,48),TerminalUi.dp(this,48)));}
-        page.addView(toolbar);notice=TerminalUi.label(page,getString(deliveryLabel),11,TerminalUi.MUTED);notice.setMaxLines(2);
+        if(back==null&&menu!=null)options(header,menu);else line(title,back,menu);
+        notice=TerminalUi.label(page,getString(deliveryLabel),11,TerminalUi.MUTED);notice.setMaxLines(2);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);scroll.addView(content);page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         if(getPackageName().endsWith(".friends"))TerminalUi.tabs(page,this,1);
     }
+    /** The list of chats is named by the header itself, so its menu stands there too. This header stays also where the others make room for the content. */
+    private void options(LinearLayout header,Runnable menu){
+        header.setTag(null);header.setPadding(header.getPaddingLeft(),0,0,0);
+        View edge=new View(this);edge.setBackgroundColor(TerminalUi.FRAME);header.addView(edge,new LinearLayout.LayoutParams(TerminalUi.dp(this,1),-1));
+        Button button=options(menu);button.setBackground(TerminalUi.ripple(null));button.setMinimumHeight(TerminalUi.dp(this,50));
+        LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(-2,-1);place.topMargin=place.bottomMargin=place.rightMargin=TerminalUi.dp(this,1);header.addView(button,place);
+    }
+    private Button options(Runnable menu){
+        Button button=ChatThreadView.small(this,getString(R.string.chat_menu),null);button.setMinimumWidth(TerminalUi.dp(this,48));button.setPadding(TerminalUi.dp(this,13),0,TerminalUi.dp(this,13),0);button.setOnClickListener(v->menu.run());return button;
+    }
+    /** What is open now, with a way back and, where there is one, a menu. */
+    private void line(String title,Runnable back,Runnable menu){
+        if(back!=null){Button button=ChatThreadView.small(this,"‹",getString(R.string.chat_dialogs));button.setOnClickListener(v->back.run());toolbar.addView(button,new LinearLayout.LayoutParams(TerminalUi.dp(this,48),TerminalUi.dp(this,48)));}
+        // Large letters may shrink to the usual size, so that the title is read whole; a name that is still too long ends with dots.
+        TextView heading=new TextView(this);TerminalUi.textStyle(heading,20,TerminalUi.TEXT);heading.setText(title);heading.setMaxLines(1);heading.setEllipsize(android.text.TextUtils.TruncateAt.END);heading.setGravity(Gravity.CENTER_VERTICAL);
+        int size=Math.round(heading.getTextSize()),usual=TerminalUi.dp(this,20);if(size>usual)heading.setAutoSizeTextTypeUniformWithConfiguration(usual,size,1,android.util.TypedValue.COMPLEX_UNIT_PX);
+        if(back!=null)heading.setPadding(TerminalUi.dp(this,12),0,TerminalUi.dp(this,6),0);toolbar.addView(heading,new LinearLayout.LayoutParams(0,TerminalUi.dp(this,48),1));
+        if(menu!=null)toolbar.addView(options(menu),new LinearLayout.LayoutParams(-2,TerminalUi.dp(this,48)));
+        page.addView(toolbar);
+    }
+    /** A menu of the chats: thin lines between its names and no spare space around them. */
+    private void choose(String[] names,java.util.function.IntConsumer action){
+        AlertDialog dialog=new AlertDialog.Builder(this).setItems(names,(window,which)->action.accept(which)).show();
+        ListView list=dialog.getListView();list.setPadding(0,0,0,0);list.setDivider(new android.graphics.drawable.ColorDrawable(TerminalUi.LINE));list.setDividerHeight(TerminalUi.dp(this,1));
+    }
     private void chatMenu(){
         if(busy)return;
-        new AlertDialog.Builder(this).setItems(new String[]{getString(R.string.chat_add),getString(R.string.chat_profile),getString(R.string.chat_register),getString(R.string.chat_background)},(d,which)->{if(which==0)addContact();else if(which==1)profile();else if(which==2)registerDelivery();else notificationSettings();}).show();
+        choose(new String[]{getString(R.string.chat_add),getString(R.string.chat_profile),getString(R.string.chat_register),getString(R.string.chat_background)},which->{if(which==0)addContact();else if(which==1)profile();else if(which==2)registerDelivery();else notificationSettings();});
     }
     private void notificationSettings(){
         screen="notifications";ChatRuntime.visiblePeer=null;shell(getString(R.string.chat_notifications),this::contacts,null);
-        TerminalToggle enabled=new TerminalToggle(this);enabled.setText(R.string.chat_background_hint);enabled.setChecked(ChatDeliveryService.enabled(this));
-        content.addView(enabled);enabled.setOnCheckedChangeListener((button,value)->{getSharedPreferences("chat-notifications",MODE_PRIVATE).edit().putBoolean("background",value).apply();if(value)ChatDeliveryService.start(this);else stopService(new android.content.Intent(this,ChatDeliveryService.class));});
+        Knob background=new Knob(this,false);background.put(ChatDeliveryService.enabled(this));
+        Rows.flip(Rows.frame(content),R.string.chat_background_hint,background,()->{
+            boolean value=!background.on();background.set(value);getSharedPreferences("chat-notifications",MODE_PRIVATE).edit().putBoolean("background",value).apply();
+            if(value)ChatDeliveryService.start(this);else stopService(new android.content.Intent(this,ChatDeliveryService.class));
+        }).setVisibility(View.GONE);
         TerminalUi.button(content,R.string.chat_enable_notifications,()->startActivity(new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName())));
     }
     private void registerDelivery(){job(()->{
@@ -336,7 +362,7 @@ public final class ChatActivity extends LocalizedActivity {
             JsonObject card=item.getAsJsonObject(),last=card.get("last").isJsonNull()?null:card.getAsJsonObject("last");
             String address=card.get("address").getAsString();
             LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);int pad=TerminalUi.dp(this,12);row.setPadding(pad,pad,pad,pad);row.setMinimumHeight(TerminalUi.dp(this,80));row.setBackground(TerminalUi.frame(this,TerminalUi.SURFACE,TerminalUi.FRAME));
-            TextView avatar=new TextView(this);TerminalUi.textStyle(avatar,22,TerminalUi.AMBER);avatar.setText(address.substring(0,2).toUpperCase(java.util.Locale.ROOT));row.addView(avatar,new LinearLayout.LayoutParams(TerminalUi.dp(this,48),-2));
+            TextView avatar=TerminalUi.dotted(this,25,TerminalUi.AMBER);avatar.setMaxLines(1);avatar.setPadding(0,0,TerminalUi.dp(this,6),0);avatar.setText(address.substring(0,2));row.addView(avatar,new LinearLayout.LayoutParams(TerminalUi.dp(this,48),-2));
             LinearLayout text=new LinearLayout(this);text.setOrientation(LinearLayout.VERTICAL);row.addView(text,new LinearLayout.LayoutParams(0,-2,1));
             TextView title=TerminalUi.label(text,contactTitle(card)+(card.get("unread").getAsInt()>0?" · "+card.get("unread").getAsInt():""),16,TerminalUi.TEXT);title.setGravity(Gravity.START);
             String words=last==null?getString(R.string.chat_no_messages):last.get("text").getAsString();
@@ -381,7 +407,7 @@ public final class ChatActivity extends LocalizedActivity {
     private void addContact() {
         if(busy)return;
         screen="add";shell(getString(R.string.chat_add),this::contacts,null);
-        LinearLayout panel = TerminalUi.section(content, getString(R.string.chat_add));
+        LinearLayout panel = TerminalUi.section(content, null);
         EditText key = input(panel, R.string.chat_key_hint, false);
         TerminalUi.button(panel, R.string.chat_preview, () -> {
             String value = key.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
@@ -391,7 +417,7 @@ public final class ChatActivity extends LocalizedActivity {
     }
     private void verifyContact(JsonObject card) {
         screen="verify";shell(getString(R.string.chat_verify),this::contacts,null);
-        LinearLayout panel = TerminalUi.section(content, getString(R.string.chat_verify));
+        LinearLayout panel = TerminalUi.section(content, null);
         showCard(panel, card);
         TerminalUi.label(panel, getString(R.string.chat_verify_hint), 14, TerminalUi.AMBER);
         CheckBox checked = new CheckBox(this);
@@ -436,13 +462,13 @@ public final class ChatActivity extends LocalizedActivity {
     }
     private void conversationMenu(){
         if(peer==null)return;
-        new AlertDialog.Builder(this).setItems(new String[]{getString(R.string.chat_verify),getString(R.string.chat_refresh_history),getString(R.string.chat_rename),getString(R.string.chat_clear_conversation)},(d,which)->{
+        choose(new String[]{getString(R.string.chat_verify),getString(R.string.chat_refresh_history),getString(R.string.chat_rename),getString(R.string.chat_clear_conversation)},which->{
             if(peer==null)return;
             if(which==0)new AlertDialog.Builder(this).setTitle(R.string.chat_fingerprint).setMessage(groups(peer.get("fingerprint").getAsString())).setPositiveButton(android.R.string.ok,null).show();
             else if(which==2)renameContact();
             else if(which==3)clearConversation();
             else if(deliveryAttached)job(()->chat.call("request_sync",args()),ignored->conversation());else conversation();
-        }).show();
+        });
     }
     private void showConversation(JsonObject view){
         JsonObject data=view.getAsJsonObject("page");String address=peer.get("address").getAsString();
@@ -493,7 +519,7 @@ public final class ChatActivity extends LocalizedActivity {
             if(audio.selected(id))audio.stopPlayback();
             job(()->chat.call("delete_message",args("message_id",id)),result->conversation());
         }).show());
-        new AlertDialog.Builder(this).setItems(labels.toArray(new String[0]),(dialog,which)->actions.get(which).run()).show();
+        choose(labels.toArray(new String[0]),which->actions.get(which).run());
     }
     private void clearConversation(){
         if(busy||peer==null)return;

@@ -56,7 +56,7 @@ public final class AppVpnActivity extends LocalizedActivity {
         header(header,invalid);finder(header);
         ListView list=new ListView(this);list.setTag("app_vpn_list");list.setVerticalScrollBarEnabled(false);list.setDivider(null);list.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));list.setCacheColorHint(Color.TRANSPARENT);
         list.addHeaderView(header,null,false);apps=new Apps();list.setAdapter(apps);page.addView(list,new LinearLayout.LayoutParams(-1,0,1));
-        bottom=new LinearLayout(this);bottom.setOrientation(LinearLayout.VERTICAL);bottom.setPadding(0,dp(8),0,dp(8));Rows.button(bottom,R.string.apps_save,TerminalUi.AMBER,true,this::save).setTag("app_vpn_save");bottom.setVisibility(View.GONE);page.addView(bottom,new LinearLayout.LayoutParams(-1,-2));
+        bottom=new LinearLayout(this);bottom.setOrientation(LinearLayout.VERTICAL);bottom.setPadding(0,dp(8),0,dp(8));Rows.button(bottom,R.string.apps_save,TerminalUi.MINT,true,this::save).setTag("app_vpn_save");bottom.setVisibility(View.GONE);page.addView(bottom,new LinearLayout.LayoutParams(-1,-2));
         if(state!=null){search.setText(state.getString("search",""));selected.setChecked(state.getBoolean("selected"));system.setChecked(state.getBoolean("system"));}
         choose(mode);TerminalUi.show(this,page);
         // The managed technical launcher has no Friends activity in its manifest.
@@ -78,7 +78,7 @@ public final class AppVpnActivity extends LocalizedActivity {
         LinearLayout which=Rows.frame(header);which.setTag("app_vpn_modes");Rows.heading(which,R.string.apps_title);String[] names=getResources().getStringArray(R.array.apps_modes),notes=getResources().getStringArray(R.array.apps_modes_notes);
         modes=new Rows.Choice(which,index->choose(AppVpnPolicy.Mode.values()[index]));for(int index=0;index<names.length;index++)modes.add(names[index],notes[index]).setTag("app_vpn_mode_"+index);
         LinearLayout end=Rows.pad(Rows.frame(header),11,0);summary=Rows.line(end,12,TerminalUi.MUTED,0);summary.setTag("app_vpn_summary");summary.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);tell(getString(invalid?R.string.app_vpn_invalid:R.string.app_vpn_loading),invalid?TerminalUi.CORAL:TerminalUi.MUTED);
-        TextView limits=TerminalUi.text(this,13,TerminalUi.AMBER);limits.setTag("app_vpn_limits");limits.setText(R.string.app_vpn_details);limits.setPaintFlags(limits.getPaintFlags()|Paint.UNDERLINE_TEXT_FLAG);limits.setGravity(Gravity.CENTER_VERTICAL);limits.setMinHeight(dp(48));
+        TextView limits=TerminalUi.text(this,13,TerminalUi.MINT);limits.setTag("app_vpn_limits");limits.setText(R.string.app_vpn_details);limits.setPaintFlags(limits.getPaintFlags()|Paint.UNDERLINE_TEXT_FLAG);limits.setGravity(Gravity.CENTER_VERTICAL);limits.setMinHeight(dp(48));
         limits.setOnClickListener(view->{Sheet sheet=new Sheet(this,getString(R.string.apps_limits),getString(R.string.apps_limits_lead));for(int words:new int[]{R.string.app_vpn_warning,R.string.apps_limits_profile,R.string.apps_limits_lock})sheet.say(getString(words));sheet.show();});
         end.addView(limits,new LinearLayout.LayoutParams(-2,-2));
     }
@@ -86,7 +86,7 @@ public final class AppVpnActivity extends LocalizedActivity {
     private void finder(LinearLayout header){
         finder=new LinearLayout(this);finder.setOrientation(LinearLayout.VERTICAL);finder.setPadding(dp(12),dp(12),dp(12),dp(12));finderSide=new Side(true);finder.setBackground(finderSide);header.addView(finder,new LinearLayout.LayoutParams(-1,-2));
         search=new EditText(this);search.setTag("app_vpn_search");search.setSingleLine();search.setHint(R.string.apps_find);TerminalUi.textStyle(search,14,TerminalUi.TEXT);search.setHintTextColor(TerminalUi.MUTED);search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);search.setBackground(TerminalUi.frame(this,TerminalUi.BACKGROUND,TerminalUi.FRAME));
-        Drawable glass=getDrawable(R.drawable.ic_search);glass.setTint(0xff7fc9ba);search.setCompoundDrawablesRelativeWithIntrinsicBounds(glass,null,null,null);search.setCompoundDrawablePadding(dp(11));search.setPadding(dp(13),dp(8),dp(13),dp(8));search.setMinimumHeight(dp(48));finder.addView(search,new LinearLayout.LayoutParams(-1,-2));
+        Drawable glass=getDrawable(R.drawable.ic_search);glass.setTint(TerminalUi.MINT);search.setCompoundDrawablesRelativeWithIntrinsicBounds(glass,null,null,null);search.setCompoundDrawablePadding(dp(11));search.setPadding(dp(13),dp(8),dp(13),dp(8));search.setMinimumHeight(dp(48));finder.addView(search,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout chips=new LinearLayout(this);boolean large=TerminalUi.large(this);chips.setOrientation(large?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(-1,-2);place.topMargin=dp(10);finder.addView(chips,place);
         selected=chip("app_vpn_selected",R.string.apps_only_via);system=chip("app_vpn_categories",R.string.apps_system);chips.addView(selected,new LinearLayout.LayoutParams(-2,-2));place=new LinearLayout.LayoutParams(-2,-2);if(large)place.topMargin=dp(8);else place.leftMargin=dp(8);chips.addView(system,place);
         nothing=Rows.line(finder,13,TerminalUi.MUTED,14);nothing.setText(R.string.apps_nothing);nothing.setTag("app_vpn_nothing");nothing.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);nothing.setVisibility(View.GONE);
@@ -98,8 +98,8 @@ public final class AppVpnActivity extends LocalizedActivity {
     }
     private CheckBox chip(String tag,int text){
         CheckBox chip=new CheckBox(this);chip.setTag(tag);TerminalUi.textStyle(chip,13,TerminalUi.MUTED);chip.setText(text);chip.setButtonDrawable((Drawable)null);chip.setGravity(Gravity.CENTER);chip.setPadding(dp(14),dp(8),dp(14),dp(8));chip.setMinHeight(dp(48));chip.setMinimumHeight(dp(48));chip.setMinWidth(dp(48));
-        int[] on={android.R.attr.state_checked},off={};chip.setTextColor(new ColorStateList(new int[][]{on,off},new int[]{TerminalUi.AMBER,TerminalUi.MUTED}));
-        StateListDrawable frames=new StateListDrawable();frames.addState(on,TerminalUi.frame(this,Color.TRANSPARENT,TerminalUi.AMBER));frames.addState(off,TerminalUi.frame(this,Color.TRANSPARENT,TerminalUi.FRAME));chip.setBackground(TerminalUi.ripple(frames));
+        int[] on={android.R.attr.state_checked},off={};chip.setTextColor(new ColorStateList(new int[][]{on,off},new int[]{TerminalUi.MINT,TerminalUi.MUTED}));
+        StateListDrawable frames=new StateListDrawable();frames.addState(on,TerminalUi.frame(this,TerminalUi.CHOSEN,TerminalUi.MINT));frames.addState(off,TerminalUi.frame(this,Color.TRANSPARENT,TerminalUi.FRAME));chip.setBackground(TerminalUi.ripple(frames));
         chip.setOnCheckedChangeListener((button,checked)->filter());return chip;
     }
     private void choose(AppVpnPolicy.Mode next){

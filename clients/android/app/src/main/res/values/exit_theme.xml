@@ -11,5 +11,17 @@
         <item name="android:colorButtonNormal">#102321</item>
         <item name="android:statusBarColor">#071211</item>
         <item name="android:navigationBarColor">#071211</item>
+        <item name="android:alertDialogTheme">@style/ExitDialog</item>
+    </style>
+    <!-- Questions and menus: a thin frame without round corners; the name and the items are lighter than the explanation. -->
+    <style name="ExitDialog" parent="android:style/ThemeOverlay.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog</item>
+        <item name="android:windowTitleStyle">@style/ExitDialogTitle</item>
+        <item name="android:textColorPrimary">#A4BAB2</item>
+        <item name="android:textColorAlertDialogListItem">#E2EEE8</item>
+    </style>
+    <style name="ExitDialogTitle">
+        <item name="android:textAppearance">@android:style/TextAppearance.Material.DialogWindowTitle</item>
+        <item name="android:textColor">#E2EEE8</item>
     </style>
 </resources>

@@ -22,7 +22,7 @@ final class LiveNetworkPanel extends ViewGroup {
     LiveNetworkPanel(Context context,NetworkReadings readings){
         super(context);this.readings=readings;setWillNotDraw(false);setBackground(TerminalUi.frame(context,TerminalUi.SURFACE,TerminalUi.FRAME));
         network=new Reading(context,R.string.live_network,R.string.live_network);signal=new Reading(context,R.string.read_signal,R.string.read_signal);traffic=new Reading(context,R.string.read_traffic,R.string.live_traffic);
-        for(View child:new View[]{network,signal,traffic})addView(child);
+        signal.ink(TerminalUi.MINT);for(View child:new View[]{network,signal,traffic})addView(child);
         show();
     }
     void selectors(Spinner countries,Spinner transports){
@@ -30,7 +30,7 @@ final class LiveNetworkPanel extends ViewGroup {
         for(View child:new View[]{countries,transports}){if(child.getParent()!=null)((ViewGroup)child.getParent()).removeView(child);addView(child);}
     }
     void show(){
-        Context context=getContext();network.value(readings.network(context));network.ink(readings.kind==NetworkReadings.Kind.NONE?TerminalUi.CORAL:TerminalUi.TEXT);
+        Context context=getContext();network.value(readings.network(context));network.ink(readings.kind==NetworkReadings.Kind.NONE?TerminalUi.CORAL:TerminalUi.MINT);
         signal.value(readings.strength(context));traffic.value(readings.traffic(context));invalidate();
     }
     /** After a failure another method is worth trying: its frame says so. */

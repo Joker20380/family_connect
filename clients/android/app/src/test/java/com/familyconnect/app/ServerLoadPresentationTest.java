@@ -60,7 +60,7 @@ public class ServerLoadPresentationTest {
         assertEquals(10,ServerLoadPresentation.from(sample(100,100.0,false),"nl",1010,false).filled(10));
     }
     @Test public void everyMeasuredLoadLightsAtLeastOneMarkOfAnyScale(){
-        for(int marks:new int[]{10,20,44})for(double percent:new double[]{.4,1,14,34,50,99.6,100}){
+        for(int marks:new int[]{10,20,44,Wheel.SECTIONS})for(double percent:new double[]{.4,1,14,34,50,99.6,100}){
             int lit=ServerLoadPresentation.from(sample(percent,percent,false),"nl",1010,false).filled(marks);
             assertTrue(percent+" of "+marks,lit>=1&&lit<=marks);assertTrue(Math.abs(lit-percent*marks/100)<1);
         }
@@ -70,5 +70,12 @@ public class ServerLoadPresentationTest {
         ServerLoadPresentation cpu=ServerLoadPresentation.from(sample(13.8,null,false),"nl",1010,true),channel=ServerLoadPresentation.from(sample(30,75.0,true),"nl",1010,true),missing=ServerLoadPresentation.from(null,"nl",1010,true);
         assertEquals("14%",cpu.figure());assertEquals("CPU сервера",cpu.title);assertEquals("≈ 75%",channel.figure());assertEquals("Нет данных",missing.figure());
         for(ServerLoadPresentation shown:new ServerLoadPresentation[]{cpu,channel,missing})assertEquals(shown.title+" · "+shown.figure(),shown.label());
+        // The main screen has room for one word: it still tells the processor from the whole load.
+        assertEquals("CPU",cpu.name);assertEquals("Нагрузка",channel.name);assertEquals("Нагрузка",missing.name);
+        assertEquals("CPU",ServerLoadPresentation.from(sample(13.8,null,false),"nl",1010,false).name);assertEquals("Load",ServerLoadPresentation.from(sample(30,75.0,true),"nl",1010,false).name);
+    }
+    @Test public void theFullRingIsAHundredPercent(){
+        for(double[] pair:new double[][]{{0,0},{.1,1},{13.8,9},{34,22},{50,32},{84,54},{99,64},{100,64}})
+            assertEquals(pair[0]+"%",(int)pair[1],ServerLoadPresentation.from(sample(30,pair[0],false),"nl",1010,false).filled(Wheel.SECTIONS));
     }
 }

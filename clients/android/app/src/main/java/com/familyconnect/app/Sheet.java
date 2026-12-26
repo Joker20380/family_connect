@@ -35,7 +35,7 @@ final class Sheet extends Dialog {
         LayerDrawable frame=new LayerDrawable(new Drawable[]{TerminalUi.frame(activity,TerminalUi.SURFACE,TerminalUi.FRAME),new ColorDrawable(TerminalUi.AMBER)});
         if(aside){frame.setLayerWidth(1,line);frame.setLayerGravity(1,Gravity.START|Gravity.FILL_VERTICAL);}else{frame.setLayerHeight(1,line);frame.setLayerGravity(1,Gravity.TOP|Gravity.FILL_HORIZONTAL);}
         scroll.setBackground(frame);scroll.setPadding(line,line,line,line);
-        Window window=getWindow();window.addFlags(WindowManager.LayoutParams.FLAG_SECURE|WindowManager.LayoutParams.FLAG_DIM_BEHIND);window.setDimAmount(.78f);window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        Window window=getWindow();window.addFlags(WindowManager.LayoutParams.FLAG_SECURE|WindowManager.LayoutParams.FLAG_DIM_BEHIND);window.setDimAmount(.8f);window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         window.setGravity(aside?Gravity.END|Gravity.CENTER_VERTICAL:Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);if(aside){WindowManager.LayoutParams place=window.getAttributes();place.x=dp(12);window.setAttributes(place);}
         window.setLayout(Math.min(room,dp(aside?440:560)),aside?-1:-2);if(!TerminalUi.moves(activity))window.setWindowAnimations(0);
     }
@@ -80,7 +80,7 @@ final class Sheet extends Dialog {
         }
     }
     Button button(int text,boolean main,Runnable action){
-        Button button=new Button(activity);button.setText(text);TerminalUi.outline(button,main?TerminalUi.AMBER:TerminalUi.TEXT,main?0xff1a1d12:Color.TRANSPARENT);
+        Button button=new Button(activity);button.setText(text);TerminalUi.outline(button,main?TerminalUi.MINT:TerminalUi.TEXT,main?TerminalUi.FILL:Color.TRANSPARENT);
         button.setOnClickListener(view->{dismiss();action.run();});
         LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(-1,-2);place.leftMargin=place.rightMargin=dp(14);place.topMargin=dp(buttons++==0?16:10);body.addView(button,place);return button;
     }

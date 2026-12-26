@@ -263,10 +263,11 @@ def test_failed_route_selection_is_available_but_reconnect_waits_for_cleanup():
         assert 'reconnect=true;disconnect()' in choice
     # The lists open as windows of the app, which stay open while the VPN works on: the same rule holds for a tap in them.
     assert 'private void pickServer(String next){if(Ui60Presentation.canSelectRoute(ConnectionService.status,busy))chooseServer(next);}' in activity
+    assert 'private void pickMethod(String next){if(Ui60Presentation.canSelectRoute(ConnectionService.status,busy))chooseTransport(next);}' in activity
     methods = activity.split('private void openMethods(boolean connect){', 1)[1].split('\n    }', 1)[0]
     assert methods.index('if(!Ui60Presentation.canSelectRoute(ConnectionService.status,busy))return;') < methods.index('chooseTransport(method)')
     assert 'if(connect&&"off".equals(ConnectionService.status))prepareConnect()' in methods
-    assert activity.count('chooseServer(') == 3 and activity.count('chooseTransport(') == 3
+    assert activity.count('chooseServer(') == 3 and activity.count('chooseTransport(') == 4
     toggle = activity.split('private void toggle(){', 1)[1].split('private void ', 1)[0]
     assert '!ConnectionService.status.equals("off")' in toggle
     assert 'reconnect=false;disconnect();return;' in toggle
@@ -286,12 +287,20 @@ def test_failed_connection_controls_match_disconnect_action_without_pending_anim
         assert not {'R.string.wheel_connect', 'R.string.wheel_again', 'R.string.wheel_cancel'} & set(words)
     dial = source('TerminalUi').split('static final class Dial', 1)[1]
     assert 'getString(Ui60Presentation.action(state))' in dial
-    # The wheel is set going by a tap or by a start of the connection, never by a failure, and always comes to rest.
-    assert 'if(next.busy()&&!look.busy())clock.connecting();else if(next==HomeState.CONNECTED)clock.ready();' in dial
+    # The wheel is set going by a tap or by a choice, never by a new state such as a failure, and always comes to rest after three rounds.
+    assert 'if(look.ends())clock.finish();else clock.start();run();return super.performClick();' in dial
+    assert 'void wind(){clock.start();run();}' in dial and dial.count('clock.start()') == 2
+    assert 'clock.' not in dial.split('void show(String state,HomeState next){', 1)[1].split('\n        }', 1)[0]
+    for choose in ('chooseServer', 'chooseTransport'):
+        assert activity.split('private void ' + choose + '(String next){', 1)[1].split('\n    }', 1)[0].count('dial.wind();') == 1
+    assert activity.count('dial.wind();') == 2
     assert 'boolean busy(){return this==CONNECTING||this==RESTORING;}' in states
-    assert 'if(!clock.moving()&&changed>=TURN)timer.cancel();' in dial
-    assert 'boolean moving(){return time<stop*SWING;}' in source('WheelMotion')
-    for name in ('TerminalUi', 'WheelMotion', 'WheelArt', 'Wheel', 'HomeFull', 'HomeSimple', 'HomeHead', 'StateBlock', 'LoadTicks', 'LiveNetworkPanel', 'RoutePage', 'Sheet',
+    assert 'if(!clock.moving()&&changed>=FADE)timer.cancel();' in dial
+    motion = source('WheelMotion')
+    assert 'boolean moving(){return time<stop*ROUND;}' in motion and 'static final int ROUNDS=3;' in motion
+    assert 'void start(){stop=(int)Math.floor(time/ROUND+1e-4f)+ROUNDS;}' in motion and 'void finish(){if(moving())stop=' in motion
+    for name in ('TerminalUi', 'WheelMotion', 'WheelArt', 'Wheel', 'HomeFull', 'HomeSimple', 'HomeHead', 'StateBlock', 'LoadTicks', 'LoadLine', 'ModeSwitch', 'RouteMapView', 'WorldMap',
+                 'LiveNetworkPanel', 'RoutePage', 'Sheet',
                  'Knob', 'SettingsPage', 'SettingsUi', 'HelpPage', 'ExpertPage', 'SubscriptionUi', 'AppVpnActivity', 'ReferralActivity'):
         assert 'setRepeatCount' not in source(name) and 'INFINITE' not in source(name), name
 

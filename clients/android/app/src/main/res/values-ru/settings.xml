@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The sections of the settings and, on the first page, their present values. -->
-    <string name="set_invite">Пригласить близкого</string>
+    <string name="set_invite">Пригласить друга</string>
     <string name="set_invite_note">QR-код и ссылка</string>
     <string name="set_access_note">Нужна ссылка, которую вам прислали</string>
     <string name="set_subscription">Подписка</string>
@@ -89,7 +89,7 @@
     <string name="delivery_more">Контакты, профиль, работа в фоне</string>
     <string name="delivery_more_note">Меню в разделе «Чаты»</string>
     <!-- The look. -->
-    <string name="look_view">Вид приложения</string>
+    <string name="look_view">Режим приложения</string>
     <string name="look_simple">Простой</string>
     <string name="look_simple_note">Одна большая кнопка и крупные слова</string>
     <string name="look_full">Расширенный</string>
@@ -99,8 +99,8 @@
     <string name="look_motion_name">Движение после нажатия</string>
     <string name="look_motion_note">Три круга, потом всё останавливается</string>
     <string name="look_offer">Сделать крупнее?</string>
-    <string name="look_offer_text">В телефоне выбран крупный шрифт. В приложении есть простой вид: одна большая кнопка и крупные слова. Вернуть всё обратно можно переключателем вверху экрана.</string>
-    <string name="look_offer_yes">Включить простой вид</string>
+    <string name="look_offer_text">В телефоне выбран крупный шрифт. В приложении есть простой режим: одна большая кнопка и крупные слова. Вернуть всё обратно можно переключателем вверху экрана.</string>
+    <string name="look_offer_yes">Включить простой режим</string>
     <string name="look_offer_no">Оставить как есть</string>
     <!-- Help. -->
     <string name="help_write">Написать в поддержку</string>
@@ -196,6 +196,6 @@
     <string name="usb_lead">На 1 час</string>
     <string name="usb_text">Только доверенный ADB-компьютер: диагностика, подключение/отключение и P0/P1/P2 для новой сессии. Не root. На 1 час, до перезапуска приложения; повторное нажатие отключает.</string>
     <!-- The invitation. -->
-    <string name="invite_how">Покажите код близкому человеку: откроется страница, где можно скачать приложение.</string>
+    <string name="invite_how">Покажите код другу: откроется страница, где можно скачать приложение.</string>
     <string name="invite_copy">Скопировать ссылку</string>
 </resources>

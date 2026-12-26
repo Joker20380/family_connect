@@ -1,9 +1,26 @@
 # Текущее состояние / Current state
 
-**26 December 06:40 UTC — MESH-GATEWAY-20261226: the employee's MESH code is reviewed and the next gateway is built, NOT INSTALLED.**
-PR 118, 120 and 121 read, no blocking error found; source `13bddab3`, program `b5a54183…`, two equal builds. Both NLs still run
-`ecd2654e…`. NL2 is first, NL1 after a day. **The OWNER route was extended by the fifth successor: it ends on 27 December at
-05:39:59 UTC.** [Review, build, order](releases/2026-12-26-gateway-review.md).
+**26 December 09:50 UTC — MESH-GATEWAY-20261226: the next MESH gateway is INSTALLED on NL2 since 09:32 UTC; NL1 still runs the earlier one.**
+Source `13bddab3`, program `b5a54183…`. The first attempt at 09:29 UTC was refused by a check of the installation tool that read
+the process too early, and the earlier gateway came back by itself; the gateway was not at fault. After the second: strict
+check of three nodes PASS, four client checks of four PASS, AWG and TCP untouched. **No faster start with the present
+applications: it needs their next builds too.** NL1 after a scheduled renewal and a quiet day on NL2. PR 119 and 125 (looks of
+Android and Windows) are read, in `main`, not released. **The OWNER route ends on 27 December at 05:39:59 UTC.**
+[Review, installation, measurements](releases/2026-12-26-gateway-review.md).
+
+**26 December 06:55 UTC — WINDOWS-LOOK-20261226: the approved look in the application for Windows, in a small window of one size; SOURCE only.**
+Second of five steps, after Android; Linux, iPhone and Mac follow as changes of their own. The window is 380 × 660, cannot
+be stretched and has no title bar: it is carried by its header, where «Свернуть» and «Закрыть» stand. It has the four
+sections of Android: the main screen with the wheel, the load on its ring, the readings, server, protocol and the flat map;
+«Чаты» with the same explanation as before; «Маршрут» with the globe; the settings by sections. New for Windows: the simple
+mode, the QR code of an invitation, a question before the window closes over a running VPN, another server or protocol
+without disconnecting first, the approximate place of the computer after a press and only in the memory of the window. The
+window asks the service for the same things as before; the service, protocols, keys, activation, updates, saved choices and
+the version (0.2.18) are not touched. «Россия» stays in the list and «Авто» stays out of it until the owner decides. Checked
+in Wine without a network: the check of the window itself in both languages, every state and message; twelve deliberately
+broken copies are all found; a real pointer and keyboard. CI installs, upgrades and draws it on Windows. **Not checked: a
+real computer, Narrator aloud, touch, a real permission for the place, a real Wi-Fi signal, an update of a published
+version.** [Record](releases/2026-12-26-windows-look.ru.md).
 
 **26 December 05:35 UTC — MESH-TELEMOST-FIRST-ANSWER-20261226: the first answer through Telemost no longer waits for a key frame, GATEWAY AND DEVICE CORE SOURCE only.**
 A finding of the stand of the two entries below. A service that passes video on shows a participant a track from its next
@@ -68,6 +85,20 @@ the links, and we have not measured the real МТС Линк.** Next in source: 
 owner: the account and the measurement, a gateway from `main`, the file for one phone, a build after 132.
 [What changed, the operator's file, limits](releases/2026-12-26-mesh-mts-first.ru.md) ·
 [order of the steps](operators/mesh-rollout.ru.md).
+
+**26 December 04:15 UTC — ANDROID-LOOK-20261226: the approved look of the Android application, with the colours, the wheel and the flat map of the earlier one; SOURCE only.**
+First of five steps: the employee asked for the [mock-up](https://claude.ai/artifact/Hj8f7eWFeJ6PTkKBgAzypA) approved on
+25 December in the applications of every platform; Windows, Linux, iPhone and Mac follow as changes of their own. The
+functions and the places of 25 December stay. One palette for all screens; one wheel of 64 sections in both modes, which
+shows the load of the server by the share of sections that are lit; one row under the header in both modes, with the load
+at the left and the switch «Простой режим» at the right; the flat map of the world on the main screen and the globe only
+in «Маршрут»; a second list, «Протокол», in the simple mode; «Протокол» instead of «Способ» everywhere; «Опции» instead of
+three dots in the chats. Nothing moves by itself: three rounds after a tap that connects, then the wheel stands. The logic
+of the VPN, the order of the protocols in «Авто», keys, activation, subscriptions, updates, permissions, saved settings and
+the version (0.1.18-beta132) are not touched; «Россия» stays in the lists until the owner agrees to remove it. Checked
+without a network or an emulator on Robolectric with the classes of Android 15, 14 and 8.1, by unit tests, Python
+contracts and lint. **Not checked: a real phone, TalkBack, battery, an update over an installed version.**
+[Record](releases/2026-12-26-android-look.ru.md).
 
 **25 December 19:58 UTC — LOGO-YELLOW-20261225: one beat of the Tact VPN mark is `#DBB674`, the yellow of the application, instead of `#FFAF43`; SOURCE only.**
 By the word of the employee, everywhere the mark is drawn: Android, the icons and the headers of the computer applications,

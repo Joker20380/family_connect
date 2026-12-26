@@ -2,19 +2,19 @@
 <resources>
     <string name="attempt_last">Last connection attempt</string>
     <string name="attempt_none">No connection attempts yet.</string>
-    <string name="attempt_other_mode">Try another mode</string>
+    <string name="attempt_other_mode">Try another protocol</string>
     <string name="attempt_config_network">Could not reach the configuration server. Try MESH.</string>
     <string name="attempt_config_service">The configuration service is temporarily unavailable. Try again later.</string>
     <string name="attempt_config_cached">Using saved settings.</string>
     <string name="attempt_access_denied">Access for this device is closed. Contact your administrator.</string>
     <string name="attempt_config_invalid">Settings failed verification. Send diagnostics.</string>
     <string name="attempt_storage_failed">Could not read or save settings on this phone.</string>
-    <string name="attempt_server_no_reply">The server is not responding on this network. Try another mode.</string>
+    <string name="attempt_server_no_reply">The server is not responding on this network. Try another protocol.</string>
     <string name="attempt_connection_reset">The network or server interrupted the connection.</string>
-    <string name="attempt_connection_refused">The server refused the network connection. Try another mode.</string>
+    <string name="attempt_connection_refused">The server refused the network connection. Try another protocol.</string>
     <string name="attempt_tls_failed">Could not establish a secure connection.</string>
     <string name="attempt_dns_failed">The VPN started, but DNS is not responding.</string>
-    <string name="attempt_data_stalled">Data transfer stalled. Try another mode.</string>
+    <string name="attempt_data_stalled">Data transfer stalled. Try another protocol.</string>
     <string name="attempt_network_changed">The network changed. Restoring the connection.</string>
     <string name="attempt_cancelled">Connection stopped.</string>
     <string name="attempt_success">Stage completed.</string>

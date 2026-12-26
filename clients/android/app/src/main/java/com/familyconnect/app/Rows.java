@@ -26,10 +26,12 @@ final class Rows {
         Context context=column.getContext();LinearLayout frame=list(context);frame.setBackground(TerminalUi.frame(context,fill,edge));int line=Math.max(1,TerminalUi.dp(context,1));frame.setPadding(line,line,line,line);
         LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(-1,-2);place.bottomMargin=TerminalUi.dp(context,8);column.addView(frame,place);return frame;
     }
+    /** The line around a frame: amber when something in it asks for attention. */
+    static void edge(View frame,boolean asks){frame.setBackground(TerminalUi.frame(frame.getContext(),TerminalUi.SURFACE,asks?TerminalUi.AMBER:TerminalUi.FRAME));}
     /** What the rows below it are about. */
     static TextView heading(LinearLayout frame,int title){return heading(frame,frame.getContext().getString(title));}
     static TextView heading(LinearLayout frame,CharSequence title){
-        TextView heading=say(frame,title,12,TerminalUi.MUTED,12,8);if(android.os.Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);return heading;
+        TextView heading=say(frame,title,12,TerminalUi.AMBER,12,8);if(android.os.Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);return heading;
     }
     /** A part of a frame that is not a row, with space around it. */
     static LinearLayout pad(LinearLayout frame,float above,float below){
@@ -37,7 +39,7 @@ final class Rows {
         pad.setPadding(side,TerminalUi.dp(context,above),side,TerminalUi.dp(context,below));frame.addView(pad,new LinearLayout.LayoutParams(-1,-2));return pad;
     }
     /** What the words and buttons in such a part are about. */
-    static TextView title(LinearLayout pad,int words){TextView title=line(pad,12,TerminalUi.MUTED,0);title.setText(words);if(android.os.Build.VERSION.SDK_INT>=28)title.setAccessibilityHeading(true);return title;}
+    static TextView title(LinearLayout pad,int words){TextView title=line(pad,12,TerminalUi.AMBER,0);title.setText(words);if(android.os.Build.VERSION.SDK_INT>=28)title.setAccessibilityHeading(true);return title;}
     /** Words in such a part, one text below another. */
     static TextView line(LinearLayout pad,float size,int ink,float above){
         TextView text=TerminalUi.text(pad.getContext(),size,ink);text.setLineSpacing(0,1.2f);LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(-1,-2);place.topMargin=TerminalUi.dp(pad.getContext(),above);pad.addView(text,place);return text;
@@ -53,13 +55,13 @@ final class Rows {
     static TextView say(LinearLayout frame,CharSequence words,float size,int ink,float above,float below){
         Context context=frame.getContext();TextView text=TerminalUi.text(context,size,ink);text.setText(words);text.setLineSpacing(0,1.2f);int side=TerminalUi.dp(context,14);text.setPadding(side,TerminalUi.dp(context,above),side,TerminalUi.dp(context,below));frame.addView(text,new LinearLayout.LayoutParams(-1,-2));return text;
     }
-    /** A button in a frame; the filled amber one is the main thing to do on a page. */
+    /** A button in a frame; the filled one is the main thing to do on a page. */
     static Button button(LinearLayout parent,int text,int ink,boolean filled,Runnable action){
-        Button button=new Button(parent.getContext());button.setText(text);TerminalUi.outline(button,ink,filled?0xff1a1d12:Color.TRANSPARENT);button.setOnClickListener(view->action.run());parent.addView(button,new LinearLayout.LayoutParams(-1,-2));return button;
+        Button button=new Button(parent.getContext());button.setText(text);TerminalUi.outline(button,ink,filled?TerminalUi.FILL:Color.TRANSPARENT);button.setOnClickListener(view->action.run());parent.addView(button,new LinearLayout.LayoutParams(-1,-2));return button;
     }
-    /** An amber button that copies a text; for a moment it says itself that this is done. */
+    /** A button that copies a text; for a moment it says itself that this is done. */
     static Button copy(LinearLayout parent,int text,boolean filled,String label,java.util.function.Supplier<String> value){
-        Context context=parent.getContext();Button button=button(parent,text,TerminalUi.AMBER,filled,()->{});button.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);Runnable back=()->button.setText(text);
+        Context context=parent.getContext();Button button=button(parent,text,TerminalUi.MINT,filled,()->{});button.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);Runnable back=()->button.setText(text);
         button.setOnClickListener(view->{
             String words=value.get();if(words==null)return;
             context.getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText(label,words));
@@ -119,16 +121,16 @@ final class Rows {
         LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(TerminalUi.dp(context,width),TerminalUi.dp(context,width*1.1f));place.rightMargin=TerminalUi.dp(context,gap);row.addView(lamp,place);return lamp;
     }
     private static void light(FrameLayout lamp,boolean chosen){
-        for(int part=0;part<2;part++)((ImageView)lamp.getChildAt(part)).setColorFilter(chosen?TerminalUi.AMBER:TerminalUi.FRAME);
+        for(int part=0;part<2;part++)((ImageView)lamp.getChildAt(part)).setColorFilter(chosen?TerminalUi.MINT:TerminalUi.FRAME);
         lamp.getChildAt(1).setVisibility(chosen?View.VISIBLE:View.INVISIBLE);
     }
-    /** The amber arrow at the end of a row: a tap leads to another screen or opens a window. */
+    /** The arrow at the end of a row: a tap leads to another screen or opens a window. */
     static void next(LinearLayout row){
-        ImageView arrow=icon(row,R.drawable.ic_next,TerminalUi.AMBER,16,0);((LinearLayout.LayoutParams)arrow.getLayoutParams()).leftMargin=TerminalUi.dp(row.getContext(),10);
+        ImageView arrow=icon(row,R.drawable.ic_next,TerminalUi.MINT,16,0);((LinearLayout.LayoutParams)arrow.getLayoutParams()).leftMargin=TerminalUi.dp(row.getContext(),10);
     }
     /** An underlined word at the end of a row: it names what a tap on the row does. The words of the row must be in it already. */
     static TextView link(LinearLayout row,int text){
-        Context context=row.getContext();TextView link=TerminalUi.text(context,13,TerminalUi.AMBER);link.setText(text);link.setPaintFlags(link.getPaintFlags()|Paint.UNDERLINE_TEXT_FLAG);
+        Context context=row.getContext();TextView link=TerminalUi.text(context,13,TerminalUi.MINT);link.setText(text);link.setPaintFlags(link.getPaintFlags()|Paint.UNDERLINE_TEXT_FLAG);
         // Large letters need the whole width of the row for the words, so the link stands under them.
         LinearLayout.LayoutParams place=new LinearLayout.LayoutParams(-2,-2);boolean below=TerminalUi.large(context);if(below)place.topMargin=TerminalUi.dp(context,6);else place.leftMargin=TerminalUi.dp(context,10);
         (below?(LinearLayout)row.getChildAt(row.getChildCount()-1):row).addView(link,place);return link;
@@ -140,10 +142,11 @@ final class Rows {
     static void press(View row,Runnable action){
         row.setBackground(TerminalUi.ripple(null));row.setFocusable(true);row.setOnClickListener(view->action.run());
     }
-    /** TalkBack calls the row one of several and says whether it is the chosen one. */
+    /** The chosen row has a ground of its own. TalkBack calls the row one of several and says whether it is the chosen one. */
     static void choice(View row,boolean chosen,Runnable action){
-        press(row,action);speak(row,RadioButton.class,()->chosen);
+        press(row,action);ground(row,chosen);speak(row,RadioButton.class,()->chosen);
     }
+    private static void ground(View row,boolean chosen){row.setBackground(TerminalUi.ripple(chosen?new android.graphics.drawable.ColorDrawable(TerminalUi.CHOSEN):null));}
     /** TalkBack calls the whole row one switch. */
     static void flip(View row,Knob knob,Runnable action){press(row,action);speak(row,Switch.class,knob::on);}
     private static void speak(View row,Class<?> kind,java.util.function.BooleanSupplier on){
@@ -166,7 +169,7 @@ final class Rows {
         }
         void choose(int index){
             chosen=index;
-            for(int at=0;at<rows.size();at++){LinearLayout row=rows.get(at);light((FrameLayout)row.getChildAt(0),at==index);((TextView)((LinearLayout)row.getChildAt(1)).getChildAt(0)).setTextColor(at==index?TerminalUi.AMBER:TerminalUi.TEXT);}
+            for(int at=0;at<rows.size();at++){LinearLayout row=rows.get(at);light((FrameLayout)row.getChildAt(0),at==index);ground(row,at==index);}
         }
         /** While nothing may be changed, the rows are pale and a tap does nothing. */
         void enable(boolean value){for(int at=0;at<rows.size();at++){View row=rows.get(at);row.setEnabled(value);row.setAlpha(value||at==chosen?1:.55f);}}

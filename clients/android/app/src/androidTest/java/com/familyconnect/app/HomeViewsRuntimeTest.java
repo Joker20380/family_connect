@@ -33,7 +33,7 @@ import static org.junit.Assert.*;
 import static org.junit.Assume.assumeFalse;
 import static org.junit.Assume.assumeTrue;
 
-/** The two views of the main screen on small and large phones, with usual and with very large text. Every state is only shown: nothing connects and nothing is sent. */
+/** Both modes of the main screen on small and large phones, with usual and with very large text. Every state is only shown: nothing connects and nothing is sent. */
 @RunWith(AndroidJUnit4.class)
 public class HomeViewsRuntimeTest {
     static final int[][] WINDOWS={{320,512},{320,640},{360,640},{360,800},{411,731},{640,320},{800,360}};
@@ -85,6 +85,23 @@ public class HomeViewsRuntimeTest {
             a.inset(2,2);b.inset(2,2);assertFalse(name+": "+one.getClass().getSimpleName()+" "+a+" lies on "+two.getClass().getSimpleName()+" "+b,Rect.intersects(a,b));
         }
     }
+    /** Neither the load nor the switch lies on the wheel: its drawing is round and leaves the corners of its square free. */
+    private static void beside(String name,TerminalUi.Dial dial,View page,LoadLine load,ModeSwitch mode){
+        float density=dial.getResources().getDisplayMetrics().density,ring=((Float)part(dial,"radius"))*density;Rect wheel=place(dial,page);
+        // Both captions look the same in both modes and never get smaller than usual text.
+        for(TextView text:new TextView[]{load.name,load.value})assertEquals(name+": letters of one size",mode.caption.getTextSize(),text.getTextSize(),.01f);
+        assertTrue(name+": small letters "+mode.caption.getTextSize(),mode.caption.getTextSize()>=12*density-.5f);
+        assertTrue(name+": the wheel leaves its place",2*ring*Wheel.REACH<=dial.getWidth());
+        List<View> words=new ArrayList<>();if(load.getVisibility()==View.VISIBLE){words.add(load.name);words.add(load.value);}for(int index=0;index<mode.getChildCount();index++)words.add(mode.getChildAt(index));
+        for(View word:words){Rect at=place(word,page);assertTrue(name+": "+at+" lies on the wheel "+wheel,far(wheel,at)>=1.18f*ring);}
+        // A finger beside the switch still reaches the button: only the outer lines may lie under the place for the finger.
+        assertTrue(name+": the switch covers the button",far(wheel,place(mode,page))>=.98f*ring);
+    }
+    /** From the middle of the wheel to the nearest point of a rectangle. */
+    private static double far(Rect wheel,Rect other){return Math.hypot(Math.max(0,Math.max(other.left-wheel.exactCenterX(),wheel.exactCenterX()-other.right)),Math.max(0,Math.max(other.top-wheel.exactCenterY(),wheel.exactCenterY()-other.bottom)));}
+    private static ServerLoadPresentation load(Context phone,double percent){
+        ServerLoad sample=new ServerLoad("nl-amsterdam-1",1000,percent,9,7,percent,true);return ServerLoadPresentation.from(sample,"nl-amsterdam-1",1000,phone.getResources().getConfiguration().getLocales().get(0).getLanguage().equals("ru"));
+    }
     static void show(View view,Context phone,int width,int height){
         float density=phone.getResources().getDisplayMetrics().density;width=Math.round(width*density);height=Math.round(height*density);
         for(int pass=0;pass<2;pass++){view.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));view.layout(0,0,width,height);}
@@ -107,41 +124,46 @@ public class HomeViewsRuntimeTest {
         everyPhone((name,phone,width,height)->{
             NetworkReadings readings=new NetworkReadings();readings.accept(NetworkReadings.Kind.MOBILE,-104,true,1000,0,0);readings.accept(NetworkReadings.Kind.MOBILE,-104,true,2000,1024*1900,1024*88);
             LiveNetworkPanel panel=new LiveNetworkPanel(phone,readings);panel.selectors(choice(phone,R.string.pick_server,R.string.gateway_amsterdam_2),choice(phone,R.string.pick_method_other,R.string.method_auto));
-            HomeFull full=new HomeFull(phone,new TerminalUi.Dial(phone),panel,new RouteMapView(phone),()->{});boolean aside=width>height;int room=0;
+            HomeFull full=new HomeFull(phone,new TerminalUi.Dial(phone),panel,new RouteMapView(phone),()->{});boolean aside=width>height,usual=phone.getResources().getConfiguration().fontScale==1;int room=0;float density=phone.getResources().getDisplayMetrics().density;
+            full.load.show(load(phone,100));full.dial.load(load(phone,100));assertEquals("The full circle is a hundred percent",Wheel.SECTIONS,full.dial.lit());
             for(HomeState state:HomeState.values())for(String message:new String[]{"",phone.getString(R.string.gateway_mesh_unavailable)}){
                 String look=name+" "+state;full.show(state);full.dial.show("off",state);full.state.detail.setText(message);
                 full.state.note(state.broken()?phone.getString(R.string.brief_config_invalid):state==HomeState.CONNECTED?phone.getString(state.note,"TCP REALITY"):phone.getString(state.note),state.broken()?R.string.what_happened:0,state.broken()?()->{}:null);
-                full.state.loadLabel.setText("CPU сервера");full.state.loadValue.setText("100%");full.state.loadBar.setContentDescription("CPU");
-                show(full,phone,width-(aside?112:24),height-(aside?20:76));whole(look,full,full);apart(look,full.head,full.dial,full.state,panel,full.map);
-                assertEquals(look,state.open(),panel.getVisibility()==View.VISIBLE);assertEquals(look,state.open(),full.state.loadBar.getVisibility()==View.VISIBLE);
+                show(full,phone,width-(aside?112:24),height-(aside?20:76));whole(look,full,full);apart(look,full.head,full.dial,full.state,panel,full.map);apart(look,full.load,full.mode);apart(look,full.head,full.load);
+                assertEquals(look,state.open(),panel.getVisibility()==View.VISIBLE);assertEquals(look,state.open(),full.load.getVisibility()==View.VISIBLE);assertEquals(look,View.VISIBLE,full.mode.getVisibility());
+                beside(look,full.dial,(View)full.dial.getParent(),full.load,full.mode);
                 // The wheel does not jump when the state changes.
                 if(state.open()&&message.isEmpty()){if(room==0)room=full.dial.getWidth();assertEquals(look,room,full.dial.getWidth(),1);}
-                assertTrue(look,full.dial.getWidth()>=Math.min(236,Math.min(width,height)-90)*phone.getResources().getDisplayMetrics().density);
+                assertTrue(look,full.dial.getWidth()>=Math.min(220,Math.min(width,height)-90)*density);
+                // An ordinary phone shows the wheel, the readings and the map at once.
+                if(usual&&!aside&&height>=720&&message.isEmpty())assertTrue(look+": the page is higher than the window",full.getChildAt(0).getHeight()<=full.getHeight());
             }
         });
     }
     @Test public void everyStateOfTheSimpleViewIsReadableOnEveryPhone(){
         everyPhone((name,phone,width,height)->{
-            HomeSimple easy=new HomeSimple(phone,new TerminalUi.Dial(phone,true),()->{});easy.servers(GatewayPicker.targets("auto"),"nl-amsterdam-1",server->{});boolean aside=width>height;int room=0;
+            HomeSimple easy=new HomeSimple(phone,new TerminalUi.Dial(phone,true),()->{});boolean aside=width>height;int room=0;float density=phone.getResources().getDisplayMetrics().density;
+            String[] servers={phone.getString(R.string.gateway_russia),phone.getString(R.string.gateway_amsterdam_1),phone.getString(R.string.gateway_amsterdam_2)},places={phone.getString(R.string.gateway_russia),phone.getString(R.string.gateway_netherlands),phone.getString(R.string.gateway_netherlands)};
+            String[] methods={phone.getString(R.string.method_auto),"AWG 3.1","TCP REALITY","MESH"},notes={phone.getString(R.string.method_auto_note),phone.getString(R.string.method_awg_note),phone.getString(R.string.method_tcp_note),phone.getString(R.string.method_mesh_note)};
+            easy.server.fill(servers,places,1,at->{});easy.method.fill(methods,notes,0,at->{});easy.load.show(load(phone,100));easy.dial.load(load(phone,100));
             for(HomeState state:HomeState.values())for(String message:new String[]{"",phone.getString(R.string.friends_invite_hint)}){
-                String look=name+" "+state;easy.show(state,"nl-amsterdam-1",false);easy.dial.show("off",state);easy.detail.setText(message);
-                show(easy,phone,width-24,height-(aside?32:20));whole(look,easy,easy);apart(look,easy.head,easy.dial,easy.title,message.isEmpty()?easy.hint:easy.detail);
-                View field=named(easy,phone.getString(R.string.easy_choose));ScrollView page=(ScrollView)easy.dial.getParent().getParent();
+                String look=name+" "+state;easy.show(state,"nl-amsterdam-1","TCP REALITY",false);easy.dial.show("off",state);easy.detail.setText(message);
+                show(easy,phone,width-24,height-(aside?32:20));whole(look,easy,easy);View words=message.isEmpty()?easy.hint:easy.detail;apart(look,easy.head,easy.dial,easy.title,words);apart(look,easy.load,easy.mode);apart(look,easy.head,easy.load);
+                ScrollView page=(ScrollView)easy.dial.getParent().getParent();View body=page.getChildAt(0);beside(look,easy.dial,body,easy.load,easy.mode);assertEquals(look,View.VISIBLE,easy.mode.getVisibility());
+                for(View part:new View[]{easy.server,easy.method,easy.load})assertEquals(look+": without access there is nothing to choose and nothing to measure",state.open(),part.getVisibility()==View.VISIBLE);
                 if(state.open()){
-                    assertNotNull(look,field);assertTrue(look+": the server stands at the bottom",easy.getHeight()-field.getBottom()<=16*phone.getResources().getDisplayMetrics().density);
-                    View words=message.isEmpty()?easy.hint:easy.detail;int more=page.getChildAt(0).getHeight()-page.getHeight();
-                    assertTrue(look+": the words must not stay behind the server",words.getRight()<=field.getLeft()||words.getBottom()-Math.max(0,more)<=field.getTop()+2);
-                }else assertTrue(look+": without access there is no server",field==null||field.getVisibility()!=View.VISIBLE);
+                    apart(look,easy.server,easy.method);assertTrue(look+": both choices stand at the bottom",easy.getHeight()-easy.method.getBottom()<=16*density&&easy.method.getTop()>=easy.server.getTop()&&easy.method.getTop()<=easy.server.getBottom());
+                    int more=body.getHeight()-page.getHeight();assertTrue(look+": the words must not stay behind the choice",words.getRight()<=easy.server.getLeft()||words.getBottom()-Math.max(0,more)<=easy.server.getTop()+2);
+                }
                 if(state.open()&&message.isEmpty()){if(room==0)room=easy.dial.getWidth();assertEquals(look,room,easy.dial.getWidth(),1);}
                 if(!state.open())continue;
-                easy.open(true);show(easy,phone,width-24,height-(aside?32:20));whole(look+" list",easy,easy);easy.open(false);
+                for(HomeSimple.Field field:new HomeSimple.Field[]{easy.server,easy.method}){
+                    field.performClick();assertTrue(look,field.open());show(easy,phone,width-24,height-(aside?32:20));whole(look+" list",easy,easy);
+                    View list=(View)part(field,"list");assertTrue(look+": the list is not whole: "+list.getTop(),list.getTop()>=0&&list.getBottom()<=field.getTop()+density+1);
+                    assertFalse(look+": one list at a time",easy.server.open()&&easy.method.open());easy.close();assertFalse(easy.open());
+                }
             }
         });
-    }
-    private static View named(View view,String part){
-        if(view.getContentDescription()!=null&&view.getContentDescription().toString().contains(part))return view;
-        if(view instanceof ViewGroup)for(int index=0;index<((ViewGroup)view).getChildCount();index++){View found=named(((ViewGroup)view).getChildAt(index),part);if(found!=null)return found;}
-        return null;
     }
     static Object part(Object owner,String name){
         try{java.lang.reflect.Field field=owner.getClass().getDeclaredField(name);field.setAccessible(true);return field.get(owner);}catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
@@ -154,6 +176,17 @@ public class HomeViewsRuntimeTest {
         }catch(ReflectiveOperationException failure){throw new AssertionError(failure);}
     }
     private void settle(){instrument.waitForIdleSync();SystemClock.sleep(250);instrument.waitForIdleSync();}
+    /** The knob slides first, then the other mode opens. */
+    private void slide(){instrument.waitForIdleSync();SystemClock.sleep(500);instrument.waitForIdleSync();}
+    private static void switched(ModeSwitch mode,boolean on){
+        AccessibilityNodeInfo info=AccessibilityNodeInfo.obtain();mode.onInitializeAccessibilityNodeInfo(info);assertTrue(info.isCheckable());assertEquals("The switch is on in the simple mode only",on,info.isChecked());
+        assertEquals(android.widget.Switch.class.getName(),info.getClassName().toString());assertEquals(mode.getContext().getString(R.string.view_simple),mode.getContentDescription().toString());
+    }
+    private static ViewGroup chosen(HomeSimple.Field field,int count,int at){
+        ViewGroup rows=(ViewGroup)part(field,"rows");assertEquals(count,rows.getChildCount());
+        for(int index=0;index<count;index++){AccessibilityNodeInfo info=AccessibilityNodeInfo.obtain();rows.getChildAt(index).onInitializeAccessibilityNodeInfo(info);assertEquals("TalkBack says which one is chosen",index==at,info.isChecked());}
+        return rows;
+    }
     static void save(Activity activity,View view,String name){
         Bitmap image=Bitmap.createBitmap(view.getWidth(),view.getHeight(),Bitmap.Config.ARGB_8888);view.draw(new Canvas(image));File folder=activity.getExternalFilesDir("ui-acceptance");assertNotNull(folder);
         try(FileOutputStream out=new FileOutputStream(new File(folder,name))){assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,out));}catch(Exception failure){throw new AssertionError("Could not save UI rendering",failure);}finally{image.recycle();}
@@ -169,33 +202,42 @@ public class HomeViewsRuntimeTest {
                 scenario.onActivity(HomeViewsRuntimeTest::withAccess);settle();
                 scenario.onActivity(activity->{
                     HomeFull full=(HomeFull)part(activity,"full");assertNotNull("The view with the readings opens first",full);
-                    AccessibilityNodeInfo info=AccessibilityNodeInfo.obtain();full.head.flip().onInitializeAccessibilityNodeInfo(info);assertTrue(info.isCheckable()&&info.isChecked());assertEquals(android.widget.Switch.class.getName(),info.getClassName().toString());
-                    full.head.flip().performClick();
-                });settle();
+                    switched(full.mode,false);full.mode.performClick();full.mode.performClick();
+                });slide();
                 scenario.onActivity(activity->{
-                    HomeSimple easy=(HomeSimple)part(activity,"easy");assertNotNull(easy);assertNull(part(activity,"full"));assertTrue(preferences.getBoolean("simple_view",false));assertTrue(easy.isShown());
+                    HomeSimple easy=(HomeSimple)part(activity,"easy");assertNotNull(easy);assertNull(part(activity,"full"));assertTrue(preferences.getBoolean("simple_view",false));assertTrue(easy.isShown());switched(easy.mode,true);
                     assertNull("One button and no sections",activity.getWindow().getDecorView().findViewWithTag("exit_navigation"));assertFalse("A tap on the words leads nowhere",easy.title.hasOnClickListeners());
                     save(activity,easy.getRootView(),"home-simple.png");
                 });
                 scenario.recreate();settle();scenario.onActivity(HomeViewsRuntimeTest::withAccess);settle();
                 scenario.onActivity(activity->{
                     HomeSimple easy=(HomeSimple)part(activity,"easy");assertNotNull("The view is remembered",easy);
-                    View field=named(easy,activity.getString(R.string.easy_choose));assertTrue(field.isShown()&&field.isEnabled());assertTrue(field.getContentDescription().toString().contains(activity.getString(R.string.gateway_amsterdam_1)));
-                    field.performClick();assertTrue(easy.open());activity.onBackPressed();assertFalse("Back closes the list and not the app",easy.open()||activity.isFinishing());field.performClick();
+                    assertTrue(easy.server.getContentDescription().toString().contains(activity.getString(R.string.gateway_amsterdam_1)));assertTrue(easy.method.getContentDescription().toString().contains(activity.getString(R.string.method_auto)));
+                    for(HomeSimple.Field field:new HomeSimple.Field[]{easy.server,easy.method}){
+                        assertTrue(field.isShown()&&field.isEnabled());assertTrue(field.getContentDescription().toString().contains(activity.getString(R.string.easy_choose)));
+                        field.performClick();assertTrue(easy.open());activity.onBackPressed();assertFalse("Back closes the list and not the app",easy.open()||activity.isFinishing());
+                    }
+                    easy.server.performClick();
                 });settle();
                 scenario.onActivity(activity->{
                     HomeSimple easy=(HomeSimple)part(activity,"easy");save(activity,easy.getRootView(),"home-simple-list.png");
-                    ViewGroup rows=(ViewGroup)part(easy,"rows");assertEquals(GatewayPicker.targets("auto").length,rows.getChildCount());
-                    for(int index=0;index<rows.getChildCount();index++){AccessibilityNodeInfo info=AccessibilityNodeInfo.obtain();rows.getChildAt(index).onInitializeAccessibilityNodeInfo(info);assertEquals("TalkBack says which one is chosen",index==1,info.isChecked());}
-                    rows.getChildAt(2).performClick();assertFalse(easy.open());
+                    chosen(easy.server,GatewayPicker.targets("auto").length,1).getChildAt(2).performClick();assertFalse(easy.open());
                 });settle();
                 scenario.onActivity(activity->{
                     assertEquals("nl-amsterdam-2",preferences.getString("gateway_id",""));HomeSimple easy=(HomeSimple)part(activity,"easy");
-                    assertNotNull(named(easy,activity.getString(R.string.gateway_amsterdam_2)));easy.head.flip().performClick();
+                    assertTrue(easy.server.getContentDescription().toString().contains(activity.getString(R.string.gateway_amsterdam_2)));easy.method.performClick();
                 });settle();
                 scenario.onActivity(activity->{
+                    HomeSimple easy=(HomeSimple)part(activity,"easy");save(activity,easy.getRootView(),"home-simple-protocol.png");
+                    chosen(easy.method,4,0).getChildAt(2).performClick();assertFalse(easy.open());
+                });settle();
+                scenario.onActivity(activity->{
+                    assertEquals("tcp",preferences.getString("transport",""));HomeSimple easy=(HomeSimple)part(activity,"easy");
+                    assertTrue(easy.method.getContentDescription().toString().contains("TCP REALITY"));easy.mode.performClick();
+                });slide();
+                scenario.onActivity(activity->{
                     assertNotNull(part(activity,"full"));assertNull(part(activity,"easy"));assertFalse(preferences.getBoolean("simple_view",true));assertNotNull(activity.getWindow().getDecorView().findViewWithTag("exit_navigation"));
-                    assertEquals("nl-amsterdam-2",((Spinner)part(activity,"countries")).getSelectedItem());
+                    assertEquals("nl-amsterdam-2",((Spinner)part(activity,"countries")).getSelectedItem());assertEquals("tcp",((Spinner)part(activity,"transports")).getSelectedItem());
                 });
             }
             assertEquals("off",ConnectionService.status);assertEquals("A view never connects",session,ConnectionService.sessionId);
@@ -242,9 +284,9 @@ public class HomeViewsRuntimeTest {
             scenario.onActivity(activity->{
                 TerminalUi.Dial dial=(TerminalUi.Dial)part(activity,"dial");assertFalse("At rest nothing may move",dial.moving());dial.wind();began.set(dial.moving());moves.set(TerminalUi.moves(activity)&&dial.isShown());
             });
-            assertEquals(moves.get(),began.get());SystemClock.sleep(6200);
+            assertEquals(moves.get(),began.get());SystemClock.sleep(1000L*Math.round(WheelMotion.ROUNDS*WheelMotion.ROUND)+1500);
             scenario.onActivity(activity->{
-                TerminalUi.Dial dial=(TerminalUi.Dial)part(activity,"dial");assertFalse("Three swings after a tap and no more",dial.moving());
+                TerminalUi.Dial dial=(TerminalUi.Dial)part(activity,"dial");assertFalse("Three rounds after a tap and no more",dial.moving());
                 dial.wind();dial.setMotion(false);assertFalse("Switched off animations stop at once",dial.moving());dial.wind();assertFalse(dial.moving());
             });
         }

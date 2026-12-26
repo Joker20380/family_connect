@@ -48,6 +48,8 @@ enum HomeState {
     /** The VPN is being switched: the runner goes round and a second tap stops it. */
     boolean busy(){return this==CONNECTING||this==RESTORING;}
     boolean on(){return this==CONNECTED||this==CHECKING||this==SILENT;}
+    /** A tap ends the connection or an attempt at it. */
+    boolean ends(){return on()||busy()||this==DISCONNECTING||this==STUCK||this==UNFINISHED;}
     /** There is access, so there is a server to show and to choose. */
     boolean open(){return this!=CLOSED&&this!=ASKING;}
     /** The connection has failed: the reason is told instead of a note. */

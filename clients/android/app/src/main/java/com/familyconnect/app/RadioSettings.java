@@ -19,7 +19,8 @@ final class RadioSettings {
         String[] names=context.getResources().getStringArray(R.array.voice_modes),notes=context.getResources().getStringArray(R.array.voice_modes_notes);
         Rows.Choice[] choice=new Rows.Choice[1];choice[0]=new Rows.Choice(list,index->{preferences(context).edit().putInt("mode",modes[index]).apply();choice[0].choose(index);});
         for(int index=0;index<modes.length;index++){choice[0].add(names[place(modes[index])],notes[place(modes[index])]);if(modes[index]==mode(context))choice[0].choose(index);}
-        Rows.say(list,context.getString(Build.VERSION.SDK_INT>=29?R.string.voice_note:R.string.radio_legacy_notice),12,TerminalUi.MUTED,11,6);
-        Rows.say(list,context.getString(R.string.voice_light_note),12,TerminalUi.MUTED,0,13);
+        LinearLayout more=new LinearLayout(context);more.setOrientation(LinearLayout.VERTICAL);list.addView(more);
+        Rows.say(more,context.getString(Build.VERSION.SDK_INT>=29?R.string.voice_note:R.string.radio_legacy_notice),12,TerminalUi.MUTED,11,6);
+        Rows.say(more,context.getString(R.string.voice_light_note),12,TerminalUi.MUTED,0,13);
     }
 }

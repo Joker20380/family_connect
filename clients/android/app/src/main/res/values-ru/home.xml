@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The words of the main screen. -->
-    <string name="view_simple">Простой\nвид</string>
-    <string name="view_full">Расширенный\nвид</string>
-    <string name="view_full_name">Расширенный вид</string>
+    <string name="view_simple">Простой режим</string>
     <!-- What the VPN does now, and one line about it. -->
     <string name="home_off">VPN выключен</string>
     <string name="home_connecting">Подключение</string>
@@ -16,15 +14,15 @@
     <string name="home_offline">Нет интернета</string>
     <string name="home_closed">Нужно приглашение</string>
     <string name="home_asking">Проверяем доступ</string>
-    <string name="home_off_note">Приложения выходят в сеть напрямую.</string>
-    <string name="home_connecting_note">Чтобы отменить, нажмите ещё раз.</string>
-    <string name="home_wait_note">Подождите немного.</string>
-    <string name="home_on_note">Связь проверена, способ %1$s.</string>
-    <string name="home_check_note">Проверяем связь через VPN.</string>
-    <string name="home_silent_note">Попробуйте сменить способ или сервер.</string>
-    <string name="home_unfinished_note">Нажмите на круг, чтобы отключить.</string>
+    <string name="home_off_note">Приложения выходят в сеть напрямую</string>
+    <string name="home_connecting_note">Чтобы отменить, нажмите ещё раз</string>
+    <string name="home_wait_note">Подождите немного</string>
+    <string name="home_on_note">Связь проверена, протокол %1$s</string>
+    <string name="home_check_note">Проверяем связь через VPN</string>
+    <string name="home_silent_note">Попробуйте сменить протокол или сервер</string>
+    <string name="home_unfinished_note">Нажмите на круг, чтобы отключить</string>
     <string name="home_offline_note">Проверьте Wi-Fi или связь.</string>
-    <string name="home_closed_note">Откройте ссылку, которую вам прислали, и нажмите «Открыть приложение».</string>
+    <string name="home_closed_note">Откройте ссылку, которую вам прислали, и нажмите «Открыть приложение»</string>
     <string name="what_happened">Что произошло</string>
     <string name="network_settings">Настройки сети</string>
     <!-- Inside the round button. -->
@@ -49,18 +47,17 @@
     <string name="easy_silent">Связи нет</string>
     <string name="easy_failed">Не получилось</string>
     <string name="easy_unfinished">Нажмите ещё раз</string>
-    <string name="easy_off_hint">Нажмите на круг, чтобы подключить.</string>
-    <string name="easy_wait_hint">Подождите несколько секунд.</string>
-    <string name="easy_on_hint">Всё работает. Можно открывать другие приложения.</string>
-    <string name="easy_check_hint">Проверяем связь. Подождите несколько секунд.</string>
-    <string name="easy_silent_hint">VPN включён, но сервер не отвечает. Отключите его и подключите снова.</string>
-    <string name="easy_failed_hint">Нажмите на круг ещё раз. Если не поможет, позвоните тому, кто вас пригласил.</string>
-    <string name="easy_stuck_hint">Нажмите на круг, чтобы отключить, потом подключите снова.</string>
-    <string name="easy_unfinished_hint">Прошлое соединение не закрылось.</string>
-    <string name="easy_offline_hint">Включите Wi-Fi или мобильную связь.</string>
-    <string name="easy_closed_hint">Откройте ссылку, которую вам прислали.</string>
-    <string name="easy_country">Страна: %1$s</string>
-    <string name="easy_choose">Выбрать другой сервер</string>
+    <string name="easy_off_hint">Нажмите на круг, чтобы подключить</string>
+    <string name="easy_wait_hint">Подождите несколько секунд</string>
+    <string name="easy_on_hint">Всё работает. Можно открывать другие приложения</string>
+    <string name="easy_check_hint">Проверяем связь. Подождите несколько секунд</string>
+    <string name="easy_silent_hint">VPN включён, но сервер не отвечает. Отключите его и подключите снова</string>
+    <string name="easy_failed_hint">Нажмите на круг ещё раз. Если не поможет, позвоните тому, кто вас пригласил</string>
+    <string name="easy_stuck_hint">Нажмите на круг, чтобы отключить, потом подключите снова</string>
+    <string name="easy_unfinished_hint">Прошлое соединение не закрылось</string>
+    <string name="easy_offline_hint">Включите Wi-Fi или мобильную связь</string>
+    <string name="easy_closed_hint">Откройте ссылку, которую вам прислали</string>
+    <string name="easy_choose">Выбрать другой</string>
     <!-- Readings of the phone. -->
     <string name="read_wifi">Wi-Fi</string>
     <string name="read_mobile">Сотовая</string>
@@ -69,16 +66,16 @@
     <string name="read_traffic">Трафик</string>
     <string name="read_dbm">%1$d дБм</string>
     <string name="read_rate">%1$s КБ/с</string>
-    <!-- Choice of a server and of a method. -->
+    <!-- Choice of a server and of a protocol. -->
     <string name="pick_server">Сервер</string>
-    <string name="pick_method">Способ</string>
-    <string name="pick_method_other">Смените способ</string>
+    <string name="pick_method">Протокол</string>
+    <string name="pick_method_other">Смените протокол</string>
     <string name="pick_server_lead">Если VPN включён, он переподключится сам.</string>
     <string name="pick_load">нагрузка</string>
-    <string name="method_title">Способ подключения</string>
+    <string name="method_title">Протокол подключения</string>
     <string name="method_lead">Обычно хватает «Авто».</string>
     <string name="method_auto">Авто</string>
-    <string name="method_auto_note">Приложение само найдёт рабочий способ</string>
+    <string name="method_auto_note">Приложение само найдёт рабочий протокол</string>
     <string name="method_awg_note">Быстрый, для обычных сетей</string>
     <string name="method_tcp_note">Если сеть не пропускает AWG</string>
     <string name="method_mesh_note">Запасной путь, медленнее остальных</string>
@@ -88,7 +85,7 @@
     <string name="fail_title">Последняя неудача</string>
     <string name="fail_reason">Причина</string>
     <string name="fail_code">Код ошибки</string>
-    <string name="fail_other">Попробовать другой способ</string>
+    <string name="fail_other">Попробовать другой протокол</string>
     <string name="fail_steps">Весь ход подключения</string>
     <string name="brief_config_network">Нет связи с сервером настроек.</string>
     <string name="brief_config_service">Сервер настроек не работает.</string>
@@ -127,7 +124,7 @@
     <string name="route_ip_wait">Проверяем через Cloudflare…</string>
     <string name="route_ip_failed">Не получилось. Попробуйте ещё раз.</string>
     <string name="route_ip_seen">Сайты видят %1$s</string>
-    <string name="route_now">Способ сейчас</string>
+    <string name="route_now">Протокол сейчас</string>
     <string name="route_now_auto">%1$s, выбран автоматически</string>
     <string name="route_now_busy">Подбираем: %1$s</string>
     <string name="route_network">%1$s, сигнал %2$s</string>

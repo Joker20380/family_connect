@@ -2,6 +2,17 @@
 
 ## Current engineering priority / Текущий critical path
 
+**WINDOWS-LOOK-20261226 — employee-requested; the approved look of the application for Windows in a small window of one size, step 2 of 5 of the look for all platforms; SOURCE only.**
+Dependency: ANDROID-LOOK-20261226 is in `main`; the letters and the maps of Android are shared through `clients/assets`. Gate
+of this step: every page compared with the approved mock-up, the check of the window passes in both languages for every
+state, protocol and message, every earlier function has its place (the table is in the report), no earlier check is lost:
+MET. Gate of a release: NOT MET; it needs a build signed by the owner and a real computer (colours, two screens of different
+scale, Narrator, touch, the permission for the place, a Wi-Fi signal, an update over an installed version), and the names of
+the buttons in `docs/clients.*.md` change with it. Next: Linux, then iPhone and Mac, each a pull request of its own. Owner
+decisions: «Россия» in the list, «Авто» in the list, where the program learns the date until which the access lasts, when
+chats appear. Rollback is one revert: the settings of the earlier version are read and written as before.
+[Report](releases/2026-12-26-windows-look.ru.md).
+
 **MESH-TELEMOST-FIRST-ANSWER-20261226 — found on the stand of the two entries below; no wait for a key frame at the start through Telemost; SOURCE only.**
 Dependency: none. Gate: Go tests of the carrier with the race detector, the model of the service, the real gateway and the
 real program of Linux with a copy of Telemost in all four pairs of an earlier and this version: MET in the development
@@ -9,8 +20,8 @@ environment; complete `Client builds`: CI of the pull request. Nothing to switch
 with the gateway and the builds of the steps of MESH-MTS-FIRST. Open until a real phone: `seed_room.requests` in its
 diagnostics before and after, one means that the first request was answered. Rollback: the previous binary or one revert.
 [Record](releases/2026-12-26-mesh-telemost-first-answer.ru.md).
-**MESH-GATEWAY-20261226 — owner-selected; the gateway from `main` `13bddab3` for both NLs; REVIEWED, BUILT, NOT INSTALLED.**
-Gate: NL2 with the client check and a scheduled renewal, a day without an exit by itself, then NL1. Rollback: the program
+**MESH-GATEWAY-20261226 — owner-selected; the gateway from `main` `13bddab3` for both NLs; INSTALLED on NL2, NL1 WAITS.**
+Gate: NL2 with the client check (MET), a scheduled renewal and a day without an exit by itself (OPEN), then NL1. Rollback: the program
 `ecd2654e…` and four files. МТС Линк waits for an account, a meeting and a measurement.
 [Record](releases/2026-12-26-gateway-review.md).
 
@@ -40,6 +51,18 @@ file `mesh-meetings` with `"first": true` for one phone; a build after 132 and t
 real service: whether it lets guests in from Dutch addresses, whether it ends a permanent meeting, how many meetings one
 licence holds at once, what several phones in one meeting get. iPhone, Mac, Windows and Linux: the entry above. Rollback: `"first": false` or `OFF` in the file, or one revert.
 [Record](releases/2026-12-26-mesh-mts-first.ru.md).
+
+**ANDROID-LOOK-20261226 — employee-requested; the approved look of the Android application in the colours of the earlier one, step 1 of 5 of the look for all platforms; SOURCE only.**
+Dependency: the three steps of 25 December (globe, main screen, settings) are in `main`. Gate of this step: every screen
+drawn and compared with the approved mock-up, every state of both modes checked on seven sizes and three font sizes, no
+earlier function lost, no earlier test removed: MET. Gate of a release: NOT MET; it needs a build signed by the owner, a
+real phone with Android 8.1 and one with Android 15 (smoothness, battery, TalkBack), and an update over an installed
+version. Next, in this order and each a pull request of its own: Windows, Linux, iPhone, Mac by their
+[mock-up](https://claude.ai/artifact/KLzYKwqNthrnDXv7n2bTE3). Owner decisions, listed on the page «Для Владимира» of the
+mock-ups: whether «Россия» leaves the choice of servers and the people who saved it move to Amsterdam once; who prolongs an
+expired access; where the computer programs learn the date until which the access lasts; when chats appear in them; the
+choice of the server on iPhone and Mac. Rollback is one revert: no setting, file or key changes.
+[Report](releases/2026-12-26-android-look.ru.md).
 
 **ANDROID-MESSENGER-IDLE-20261225 — owner-requested; what the Android messenger costs at rest and the corrections of the messenger report; DOCUMENT and a measurement tool, no application code.**
 The messenger part of the owner's task on a faster MESH. Dependency: none, ANDROID-MESSENGER-VOICE-20261225 is in

@@ -92,6 +92,8 @@ New-Item -ItemType Directory -Force build/publish/licenses | Out-Null
 Copy-Item build/driver/wireguard-nt/LICENSE.txt build/publish/licenses/WireGuardNT.txt
 Copy-Item "$vendor/COPYING" build/publish/licenses/WireGuard-Windows.txt
 Copy-Item THIRD-PARTY.md build/publish/licenses/
+Copy-Item ../assets/fonts/roboto-LICENSE.txt build/publish/licenses/Roboto.txt
+Copy-Item ../assets/maps/NOTICE.txt build/publish/licenses/Land.txt
 $bcLicense=Get-ChildItem "$env:USERPROFILE/.nuget/packages/bouncycastle.cryptography/2.7.0" -Recurse -File | Where-Object { $_.Name -match '^LICENSE' } | Select-Object -First 1
 if(-not $bcLicense){throw 'Bouncy Castle license missing'}
 Copy-Item $bcLicense.FullName build/publish/licenses/BouncyCastle.txt

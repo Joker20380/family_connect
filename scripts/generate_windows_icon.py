@@ -24,5 +24,4 @@ for path in ET.parse(source).getroot().iter('path'):
         draw.polygon([(512+(x-50)*8.66, 512+(y-50)*8.66) for x,y in points],
                      fill='#041812' if i and path.attrib.get(ANDROID+'fillType')=='evenOdd' else fill)
 image = image.resize((256,256), Image.Resampling.LANCZOS)
-image.save(ROOT/'clients/assets/windows-door.png')
 image.save(ROOT/'clients/windows/app.ico', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
