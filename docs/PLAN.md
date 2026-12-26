@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**LINUX-TACT-OWNER-20261226 — owner-selected; the application on the owner's laptop, `0.2.12~l03.2.16` INSTALLED.**
+Gate: AWG connects and disconnects: MET. TCP on both servers, MESH, a message each way: NOT MET. Next: merge PR 129, 130 and 132, build and
+install the next version, repeat MESH with Tailscale stopped and away from a certificate renewal. Follow-up: the spare login address in the
+next Android version. Owner decisions: MESH beside Tailscale, another place for the OWNER route than this laptop.
+[Record](releases/2026-12-26-linux-tact-owner-install.md).
+
 **LINUX-LOOK-20261226 — employee-requested; the approved look of the application for Linux in a small window of one size, step 3 of 5 of the look for all platforms; SOURCE only.**
 Dependency: WINDOWS-LOOK-20261226 is in `main`; the letters and the maps are shared through `clients/assets` and packed into
 `app.py`. Gate of this step: every page and every chat screen compared with the approved mock-up, the checks of the window pass

@@ -46,10 +46,43 @@ the window runs without errors was wrong: its text had not been read after the i
 - After a restart the window shows «VPN выключен», Amsterdam 1, AWG 3.1 and an active «Подключить».
 - For the source: the window hides the reason of such a refusal, and `--candidate-status` says READY. It should name the folder.
 
+## 0.2.12~l03.2.16, 26 December: the new window installed, first real connections, MESH does not connect
+
+Installed over `l03.2.15` from `fd51b804` (`main`), system part of the `Linux internal candidate` CI run 51937347833. Status READY,
+15 messages, 1 contact and 1 waiting message kept. System backup `/var/backups/family-connect/mesh-bundle-8jhxs275`.
+
+| File | SHA-256 |
+| --- | --- |
+| DEB | `2dbe0e88826e53fba67978e250e08318a6b0c7e05f0c3b5f1d4fed2d0ce7d009` |
+| AppImage | `2467690c3d0f20e02ec9272682e556c29389f07a68278626a3884a85726e90b1` |
+| Update archive | `03a80cf56ba8194b8962c14f8341c8c19185bf187812054447c068efa3f93490` |
+
+**AWG works.** Two connections and disconnections by the owner, at 11:54 and 12:06 UTC. From the press to «VPN включён» 35 and 39
+seconds, with the password typed in between. In the first: 8 s of checks before the password dialog, 8 s of typing, 4 s until the interface
+was up, 5 s for the check of the internet. The program hashed its whole runtime up to three times. Fix: PR 129.
+
+**MESH did not connect.** Two separate causes:
+
+1. *Tailscale.* MESH refuses to start beside a foreign tunnel and foreign routing rules: `NETWORK_SETUP_FAILED` after 0.1 s, in every
+   recorded failure from 12:08 to 12:28 UTC. `tailscale down` leaves its interface and rules; stopping `tailscaled` removes them. The window
+   said only «VPN не включился». Clear words: PR 130. The refusal itself is unchanged.
+2. *Login data.* After that, at 12:31 UTC, `RNS_UNAVAILABLE` after 50 s. The registration server did not deliver the data in time; why is
+   not proven. The spare way over Reticulum led to the retired server `186.246.45.246`. Fix for computers: PR 132, address
+   `185.10.158.212`, same key and port, tested with an empty request. **Android has the same retired address** and needs a version of its own.
+
+**MESH on this laptop breaks the renewal of the gateway certificates.** The OWNER route runs through the laptop. While MESH is on, or
+starting, its rules cut that route: from 12:31 UTC both OWNER services failed until 12:32:45, then attached again by themselves. A short test is
+harmless away from a renewal. MESH left on for hours would stop MESH for everybody when the certificates end.
+
+**The registration server was overloaded** around 12:39 UTC: load 18, the disk busy with waiting 99 % of the time at a small amount of data, 60 % of the
+space used. A read of the whole journal, left running on it by the operator of this check, added to it and was stopped; whether it was the
+main cause is not known. At 12:43 the load was 6, the strict check of three nodes passed again and the login address answered in 0.15 s. Found
+on the way, not changed: `family-connect-peer-worker.service` starts in vain every few seconds (266 856 times), because its container already
+runs since 14 November. **Do not stop the unit without thought: its stop command also stops that working container.**
+
 ## Not checked
 
-- Any VPN connection from this build. It moves the laptop's whole traffic, including the OWNER route of MESH, so it
-  needs a time agreed with the owner.
+- TCP on both servers, a full MESH connection, a message each way on the real server.
 - The one message that was waiting before the installation was still waiting two minutes after it.
 - How the window looks, and sending or receiving a message on the real server.
 - MESH on Linux: the pinned worker does not know the meetings of МТС Линк.

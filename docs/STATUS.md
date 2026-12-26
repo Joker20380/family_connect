@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**26 December 12:50 UTC — LINUX-TACT-OWNER-20261226: `0.2.12~l03.2.16` with the new window is INSTALLED on the owner's laptop; AWG works, MESH does NOT connect yet.**
+MESH was stopped first by Tailscale, then by login data that did not arrive in time while the spare way led to the retired server.
+Sources: PR 129 (faster connection, idle window), 130 (clear words), 132 (spare way); a build with them is not made yet. Android has the
+same retired address. **MESH on that laptop cuts the OWNER route and with it the certificate renewal: short tests only, away from a renewal.**
+[Record](releases/2026-12-26-linux-tact-owner-install.md).
+
 **26 December 11:00 UTC — LINUX-TACT-OWNER-20261226: VPN on the owner's laptop could not be started; the cause is REPAIRED, connection not yet tested.**
 A state folder of the application had been a symbolic link since 4 December and the program refuses links there. It is a real
 folder again, «Подключить» is active. The new MESH gateway on NL2 passed its first scheduled renewal at 10:55 UTC.
