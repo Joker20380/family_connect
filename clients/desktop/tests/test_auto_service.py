@@ -643,6 +643,7 @@ def test_runtime_reserves_before_real_adapters_and_refuses_existing_manual_vpn(t
     monkeypatch.setattr(service, 'locked', lambda path: os.dup(gate))
     monkeypatch.setattr(service, 'Guard', Guard)
     monkeypatch.setattr(service, 'CacheStore', Store)
+    monkeypatch.setattr(service, 'MeetingNotes', Store)
     monkeypatch.setattr(service, 'HintStore', lambda path, uid: SimpleNamespace(last=lambda country: 'tcp'))
     monkeypatch.setattr(service.os.path, 'lexists', lambda path: (
         True if str(path) == ('/run/family-connect-awg/active.json' if conflict == 'awg-journal' else
@@ -665,9 +666,11 @@ def test_runtime_reserves_before_real_adapters_and_refuses_existing_manual_vpn(t
                 assert runtime.platform.mesh.network.auto_guard is runtime.guard
                 assert runtime.platform.mesh.network.journal == tmp_path/'mesh.json'
                 assert runtime.last == 'tcp' and runtime.platform.material == selection()['materials']
+                owner = runtime.platform.mesh.materials_owner
+                assert [owner.storage, owner.receipts, owner.meetings] == runtime.stores[1:]
             finally:
                 runtime.dispose()
-            assert events.count('close-store-fd') == 3
+            assert events.count('close-store-fd') == 4
     finally:
         os.close(gate)
 

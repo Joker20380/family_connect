@@ -5,7 +5,7 @@ namespace FamilyConnect;
 // The worker process in --stdio mode. One process serves one session attempt.
 internal interface IMeshWorker
 {
-    Task<MeshWorkerReply> Start(MeshIdentity materials, byte[] readiness, long attempt, long budget, int underlying);
+    Task<MeshWorkerReply> Start(MeshIdentity materials, byte[] readiness, string? meetings, long attempt, long budget, int underlying);
     Task<MeshWorkerReply> Call(string action);
     // Stops the session and confirms that the process is gone; throws if it cannot.
     Task Close();
@@ -197,12 +197,13 @@ internal sealed class MeshSupervisor
             if (remaining <= 0) throw new MeshFailure("DEADLINE");
             Stage("mesh-transport");
             worker = platform.Launch();
-            MeshWorkerReply? next = await worker.Start(materials, readiness, attempt, Math.Min(200000, remaining), underlying);
+            MeshWorkerReply? next = await worker.Start(materials, readiness, owner.Meetings?.Load(), attempt, Math.Min(200000, remaining), underlying);
             var limit = startup + Routing;
             while (!token.IsCancellationRequested)
             {
                 var reply = next ?? await worker.Call("status");
                 next = null;
+                if (reply.Meetings is not null) owner.Meetings?.Keep(reply.Meetings);
                 if (!reply.Ok)
                 {
                     // The uplink went away between Prepare and start.

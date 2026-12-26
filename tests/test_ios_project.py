@@ -197,3 +197,6 @@ def test_ios_offers_the_modes_the_library_starts():
     # The limit of a stored activation record is the one the library enforces.
     assert 'const MaxActivation = 8192' in (ROOT / 'clients/ios/bridge/activation.go').read_text()
     assert 'case .http2, .http3: return 8192' in store
+    # And so is that of what a session knows of the meetings of its gateway.
+    assert 'const MaxMeetingNotes = 8192' in (ROOT / 'carrier/wholedevice/notes.go').read_text()
+    assert 'case .meshMeetings: return 8192' in store

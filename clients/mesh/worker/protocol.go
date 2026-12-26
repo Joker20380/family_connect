@@ -25,6 +25,7 @@ type Start struct {
 	Readiness       json.RawMessage `json:"readiness"`
 	Identity        []byte          `json:"identity"`
 	Anchor          []byte          `json:"anchor"`
+	Meetings        json.RawMessage `json:"meetings,omitempty"`
 }
 
 func (start *Start) Erase() {
@@ -32,6 +33,7 @@ func (start *Start) Erase() {
 		clear(start.Identity)
 		clear(start.Readiness)
 		clear(start.Anchor)
+		clear(start.Meetings)
 	}
 }
 func (Start) Format(output fmt.State, verb rune) { fmt.Fprint(output, "[mesh startup redacted]") }
@@ -54,6 +56,9 @@ type Reply struct {
 	Interface string         `json:"interface,omitempty"`
 	MTU       int            `json:"mtu,omitempty"`
 	Snapshot  map[string]any `json:"snapshot,omitempty"`
+	// Meetings is for the next start of a service that has given some, if only an
+	// empty object, with this one. It belongs into protected storage and nowhere else.
+	Meetings json.RawMessage `json:"meetings,omitempty"`
 }
 
 func ReadRequest(input io.Reader) (Request, error) {

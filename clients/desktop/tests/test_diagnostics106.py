@@ -30,6 +30,15 @@ def service(value, state='CONNECTED'):
             packet=dict(diagnostic=value['session']))))
 
 
+@pytest.mark.parametrize('name,value,kept', [('meeting', 'USED', True), ('meeting', 'https://my.mts-link.ru/j/1/2', False),
+    ('meeting_failure', 'JOIN_403', True), ('meeting_failure', 'BUSY', True), ('meeting_failure', 'JOIN_403 https://my.mts-link.ru/j/1/2', False),
+    ('meeting_failure', 7, False)])
+def test_start_tells_what_a_meeting_has_done_and_no_more(name, value, kept):
+    projector = NativeDiagnostics106()
+    result = projector.startup(dict(baseline()['startup'], **{name: value}))
+    assert (result.get(name) == value, name in result, projector.lost) == (kept, kept, int(not kept))
+
+
 def test_full_json_keeps_native_delivery_credit_arrays_and_correlators(tmp_path):
     collector = DesktopDiagnostics('0.2.11', tmp_path/'private/record.json', clock=lambda: 2)
     collector.support('FC-3Y3W-EBZE')

@@ -34,6 +34,7 @@ type connection interface {
 	State() string
 	Snapshot() map[string]any
 	HealthSample(time.Duration) *desktopmesh.HealthSample
+	Meetings() []byte
 	Close() error
 }
 
@@ -125,7 +126,7 @@ func (server *Server) Handle(request Request) Reply {
 
 func validStart(start *Start) bool {
 	if start == nil || start.Attempt <= 0 || start.BudgetMS <= 0 || start.BudgetMS > 200000 ||
-		start.UnderlyingIndex <= 0 || len(start.Readiness) == 0 || len(start.Readiness) > wholedevice.MaxReadiness || len(start.Identity) != 64 || len(start.Anchor) != 32 {
+		start.UnderlyingIndex <= 0 || len(start.Readiness) == 0 || len(start.Readiness) > wholedevice.MaxReadiness || len(start.Identity) != 64 || len(start.Anchor) != 32 || len(start.Meetings) > wholedevice.MaxMeetingNotes {
 		return false
 	}
 	if _, err := desktopmesh.Profile(start.Profile); err != nil {
@@ -148,7 +149,7 @@ func (server *Server) event(name string) {
 func (server *Server) connect(start *Start, underlying net.Interface) {
 	defer close(server.done)
 	defer start.Erase()
-	config := desktopmesh.Config{Readiness: start.Readiness, Identity: start.Identity, Anchor: start.Anchor, Profile: start.Profile,
+	config := desktopmesh.Config{Readiness: start.Readiness, Identity: start.Identity, Anchor: start.Anchor, Profile: start.Profile, Meetings: start.Meetings,
 		Resolver: start.Resolver, Attempt: start.Attempt, Budget: time.Duration(start.BudgetMS) * time.Millisecond}
 	core, startup, err := server.dial(server.ctx, config, func(fd int) bool { return server.platform.Protect(underlying, fd) }, server.event)
 	if err == nil && core == nil {
@@ -242,6 +243,9 @@ func (server *Server) snapshot(reply *Reply) {
 	}
 	if server.state == "PACKET_READY" || server.state == "ROUTE_CONFIRMING" || server.state == "CONNECTED" {
 		reply.Interface, reply.MTU = InterfaceName, MTU
+	}
+	if server.connection != nil {
+		reply.Meetings = server.connection.Meetings()
 	}
 	reply.Snapshot = map[string]any{"startup": server.startup, "events": append([]string(nil), server.events...), "events_dropped": server.dropped, "health": server.health}
 	if server.connection != nil && (server.state == "CONNECTED" || server.state == "FAILED" || server.state == "DISCONNECTED") {

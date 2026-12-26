@@ -11,6 +11,7 @@ import (
 
 	"github.com/Joker20380/family_connect/carrier/restrictedchat"
 	"github.com/Joker20380/family_connect/carrier/restrictedowner"
+	"github.com/Joker20380/family_connect/carrier/roombroker"
 	"github.com/Joker20380/family_connect/carrier/sessiondiag"
 	"github.com/Joker20380/family_connect/carrier/sessionprofile"
 	"github.com/Joker20380/family_connect/carrier/sessiontrace"
@@ -30,6 +31,9 @@ type Config struct {
 	Profile   string
 	Budget    time.Duration
 	Attempt   int64
+	// Meetings is what Meetings of the last connection returned. An application
+	// that keeps nothing of it leaves it nil and uses Telemost only.
+	Meetings []byte
 }
 
 func (Config) String() string               { return "[desktop mesh configuration redacted]" }
@@ -54,6 +58,7 @@ func (config Config) validate() (sessionprofile.Profile, error) {
 	profile, err := Profile(config.Profile)
 	if err != nil || len(config.Readiness) == 0 || len(config.Readiness) > wholedevice.MaxReadiness ||
 		len(config.Identity) != 64 || len(config.Anchor) != 32 ||
+		len(config.Meetings) > wholedevice.MaxMeetingNotes ||
 		config.Budget <= 0 || config.Budget > 200*time.Second || config.Attempt <= 0 {
 		return sessionprofile.P0, ErrConfiguration
 	}
@@ -71,6 +76,7 @@ type Connection struct {
 	selected    string
 	cleanupDone chan struct{}
 	ownership   *restrictedowner.VPN
+	keeps       bool // what it is told of the meetings
 }
 
 func Dial(parent context.Context, config Config, protect func(int) bool, event func(string)) (*Connection, *startupdiag.Result, error) {
@@ -84,7 +90,7 @@ func DialWithOwner(parent context.Context, config Config, protect func(int) bool
 	}
 	ctx, cancel := context.WithCancelCause(parent)
 	ctx = sessiontrace.Watch(startupdiag.Start(sessionprofile.With(ctx, profile), config.Attempt))
-	connection := &Connection{ctx: ctx, cancel: cancel, selected: config.Profile, cleanupDone: make(chan struct{})}
+	connection := &Connection{ctx: ctx, cancel: cancel, selected: config.Profile, cleanupDone: make(chan struct{}), keeps: config.Meetings != nil}
 	timer := time.AfterFunc(config.Budget, func() {
 		startupdiag.Stop(ctx, "STARTUP_BUDGET")
 		cancel(context.DeadlineExceeded)
@@ -119,7 +125,11 @@ func DialWithOwner(parent context.Context, config Config, protect func(int) bool
 	if err != nil {
 		return fail("STARTUP", err)
 	}
-	connection.session, err = wholedevice.OpenProvisioned(ctx, material, directory, connection.network, event)
+	if connection.keeps {
+		connection.session, err = wholedevice.OpenProvisionedWithNotes(ctx, material, directory, config.Meetings, connection.network, event)
+	} else {
+		connection.session, err = wholedevice.OpenProvisioned(ctx, material, directory, connection.network, event)
+	}
 	if err != nil {
 		return fail("STARTUP", err)
 	}
@@ -171,6 +181,17 @@ func (connection *Connection) State() string {
 	return "TRANSPORT_READY"
 }
 
+// Meetings returns what the application keeps, protected, for its next
+// connection: where the gateway waits for this device, and how that has worked.
+// It changes once more when the connection ends. It is not for diagnostics,
+// because anybody may enter a meeting with its link.
+func (connection *Connection) Meetings() []byte {
+	if !connection.keeps || connection.session == nil {
+		return nil
+	}
+	return connection.session.MeetingNotes()
+}
+
 func (connection *Connection) Snapshot() map[string]any {
 	connection.mu.Lock()
 	defer connection.mu.Unlock()
@@ -178,8 +199,12 @@ func (connection *Connection) Snapshot() map[string]any {
 	if packet, ok := connection.packet.(interface{ Failed() bool }); ok && packet.Failed() {
 		ready = false
 	}
-	result := map[string]any{"selected_transport": "telemost", "actual_transport": "restricted", "selected_profile": connection.selected,
-		"startup": startupdiag.Snapshot(connection.ctx), "tun_ready": ready}
+	startup, transport := startupdiag.Snapshot(connection.ctx), "telemost"
+	if startup != nil && startup.Meeting == "USED" {
+		transport = roombroker.MeetingTransport
+	}
+	result := map[string]any{"selected_transport": transport, "actual_transport": "restricted", "selected_profile": connection.selected,
+		"startup": startup, "tun_ready": ready}
 	if connection.session != nil {
 		result["packet"] = connection.session.Snapshot()
 	}

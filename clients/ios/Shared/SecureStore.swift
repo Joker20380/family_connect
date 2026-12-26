@@ -48,6 +48,10 @@ enum StoredItem: String, CaseIterable {
     case identity = "device-identity"
     /// MESH access state. Written by the packet tunnel after each request for it.
     case meshAccess = "mesh-access"
+    /// Where the gateway waits for this device in the meetings of another service, and
+    /// how that has worked. Written by the packet tunnel when a session has come up and
+    /// when it has ended. Anybody may enter a meeting with its link.
+    case meshMeetings = "mesh-meetings"
     /// Checked HTTP/2 and HTTP/3 profiles. Written by the application on import.
     case http2 = "http2-profile"
     case http3 = "http3-profile"
@@ -56,6 +60,7 @@ enum StoredItem: String, CaseIterable {
         switch self {
         case .identity: return 96
         case .meshAccess: return 70_000
+        case .meshMeetings: return 8192
         case .http2, .http3: return 8192
         }
     }
@@ -184,8 +189,9 @@ enum SessionRequest {
                                       "version": version, "build": build, "attempt": attempt]
         switch plan.mode {
         case "mesh":
-            // A damaged saved state must not stop a session that can fetch a new one.
+            // A damaged saved state must not stop a session that can get a new one.
             if let cached = try? store.read(.meshAccess) { request["cached"] = cached.base64EncodedString() }
+            if let meetings = try? store.read(.meshMeetings) { request["meetings"] = meetings.base64EncodedString() }
         case "http2":
             guard let profile = try store.read(.http2) else { throw BridgeFailure(code: -12) }
             request["profile"] = profile.base64EncodedString()

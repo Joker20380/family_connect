@@ -268,6 +268,40 @@ def test_no_connected_on_failed_routing_guard_retained_until_disconnect():
         assert supervisor.stop()
 
 
+def test_next_session_begins_with_what_the_last_one_has_told_of_the_meetings():
+    network = FakeNetwork()
+    class Materials(FakeMaterials):
+        class meetings:
+            notes = {}
+            @classmethod
+            def keep(cls, notes):
+                cls.notes = notes
+        def resolve(self, *args):
+            return dict(super().resolve(*args), meetings=self.meetings.notes)
+    given = []
+    class Worker(FakeWorker):
+        def call(self, action, start=None):
+            if start is not None:
+                given.append(start['meetings'])
+            reply = super().call(action, start)
+            if self.state == 'CONNECTED':
+                reply['meetings'] = {'links': ['told'], 'lately': {'meeting': True}}
+                self.state, self.error = 'FAILED', 'NETWORK_ERROR'
+            elif self.state == 'FAILED':
+                reply['meetings'] = {'links': ['told'], 'lately': {'pause': 'later'}}
+            return reply
+    supervisor = service.Supervisor(network, Materials())
+    supervisor.worker_factory = lambda: Worker(network)
+    supervisor.cancel.wait = lambda timeout=None, wait=supervisor.cancel.wait: wait(min(timeout or 3, .01))
+    assert supervisor.start(materials())
+    try:
+        wait_for(lambda: len(given) > 1)
+        assert given[:2] == [{}, {'links': ['told'], 'lately': {'pause': 'later'}}]
+        assert 'told' not in json.dumps(supervisor.status())
+    finally:
+        assert supervisor.stop()
+
+
 def test_authorization_failure_never_retries_or_falls_back():
     network = FakeNetwork()
     supervisor = service.Supervisor(network, FakeMaterials())

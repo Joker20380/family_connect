@@ -17,6 +17,7 @@ from mesh_system import ENV
 WORKER = "/usr/local/lib/family-connect-mesh/fc-mesh"
 MAX_CACHE = 70000
 MAX_RECEIPT = 4096
+MAX_MEETINGS = 8192
 APP_VERSION = "linux-0.2.11"
 VERSION_CODE = 2011
 CODE = re.compile(r"[A-Z][A-Z0-9_]{0,63}\Z")
@@ -95,6 +96,40 @@ class CacheStore:
                     os.unlink(temporary, dir_fd=self.descriptor)
                 except OSError:
                     pass
+
+
+class MeetingNotes(CacheStore):
+    """What the last session has told of the meetings of its gateway, for the next one.
+
+    Nothing depends on it. A session without it begins in Telemost and is told
+    everything anew, so whatever goes wrong here stays here.
+    """
+
+    def __init__(self, directory, uid, expected_owner=0):
+        super().__init__(directory, uid, expected_owner)
+        self.name, self.maximum, self.notes = str(uid) + ".meetings.json", MAX_MEETINGS, None
+
+    def load(self):
+        if self.notes is None:
+            self.notes = {}
+            try:
+                raw = self.read()
+                if raw is not None:
+                    self.notes = ipc.decode(raw, self.maximum)
+            except (MaterialsError, OSError, ValueError):
+                try:
+                    os.unlink(self.name, dir_fd=self.descriptor)
+                except OSError:
+                    pass
+        return self.notes
+
+    def keep(self, notes):
+        if notes != self.notes:
+            self.notes = notes
+            try:
+                self.write(json.dumps(notes, separators=(",", ":")).encode())
+            except (MaterialsError, OSError, ValueError):
+                pass
 
 
 class NativeMaterials:
@@ -211,9 +246,10 @@ def _receipt(value):
 
 
 class MaterialOwner:
-    def __init__(self, storage, receipts=None):
+    def __init__(self, storage, receipts=None, meetings=None):
         self.storage = storage
         self.receipts = receipts
+        self.meetings = meetings
         self.native = NativeMaterials()
         self.summary = {"stage": "NOT_STARTED", "code": "MISSING", "durable": False}
         self.receipt_summary = {"ack_state": "UNKNOWN", "durable": False}
@@ -308,8 +344,11 @@ class MaterialOwner:
             self.summary = {"stage": "VERIFIED_READBACK", "code": "READY", "durable": True,
                             "source": reply.get("source", ""), "relay_available": reply["relay_available"],
                             "receipt": dict(self.receipt_summary)}
-            return {"identity": materials["identity"], "anchor": materials["anchor"], "profile": materials["profile"],
-                    "readiness": saved["response"]}
+            start = {"identity": materials["identity"], "anchor": materials["anchor"], "profile": materials["profile"],
+                     "readiness": saved["response"]}
+            if self.meetings is not None:
+                start["meetings"] = self.meetings.load()
+            return start
         except MaterialsError as error:
             if result and error.code != "CANCELLED":
                 failure = "PERSISTENCE_FAILED" if error.code == "PERSISTENCE_FAILED" else result

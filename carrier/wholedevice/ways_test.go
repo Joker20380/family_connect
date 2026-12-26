@@ -80,8 +80,7 @@ var (
 func forget() {
 	lately.Lock()
 	defer lately.Unlock()
-	lately.meeting = false
-	lately.at, lately.waited, lately.broken, lately.pause = time.Time{}, time.Time{}, time.Time{}, time.Time{}
+	lately.memory = memory{}
 }
 
 func TestDeviceTakesTheWayThatLeadsToTheGateway(test *testing.T) {
@@ -169,7 +168,7 @@ func TestDeviceTakesTheWayThatLeadsToTheGateway(test *testing.T) {
 					test.Fatalf("%+v", *result)
 				}
 				if err == nil {
-					if winner := map[bool]string{false: usual, true: second}[lately.meeting]; winner != item.winner {
+					if winner := map[bool]string{false: usual, true: second}[lately.Meeting]; winner != item.winner {
 						test.Fatal("the session came on the other way")
 					}
 					if session.Failed() || !slices.Equal(steps, []string{"looking", "opening", "open"}) {
@@ -256,8 +255,8 @@ func TestPreferredMeetingsKeepTheirRank(test *testing.T) {
 			if err != nil {
 				test.Fatal(err)
 			}
-			if took := time.Since(began); took != step.took || lately.meeting != step.winner {
-				test.Fatal("start ", number, " took ", took, ", in a meeting: ", lately.meeting)
+			if took := time.Since(began); took != step.took || lately.Meeting != step.winner {
+				test.Fatal("start ", number, " took ", took, ", in a meeting: ", lately.Meeting)
 			}
 			session.Close()
 		}
@@ -284,7 +283,7 @@ func TestMeetingsWhereSessionsFallSilentComeSecond(test *testing.T) {
 		{"none lasts, not even in Telemost", []session{{meeting, 40 * time.Second, false}, {usual, 40 * time.Second, false}}, meeting},
 		{"one that lasts in Telemost", []session{{meeting, 40 * time.Second, false}, {usual, 10 * time.Minute, true}}, usual},
 	} {
-		test.Run(item.name, func(test *testing.T) {
+		check := func(test *testing.T, next func(*Session)) {
 			synctest.Test(test, func(test *testing.T) {
 				forget()
 				defer forget()
@@ -292,15 +291,16 @@ func TestMeetingsWhereSessionsFallSilentComeSecond(test *testing.T) {
 					plane := shortPlane{over: make(chan struct{})}
 					attached := Attach(test.Context(), plane, nil)
 					attached.diagnostic = func() sessiondiag.Report { return sessiondiag.Report{ReliableTerminal: "recovery_exhausted"} }
-					lately.meeting, lately.at = session.way, time.Now() // as race leaves it
-					watch(test.Context(), attached, session.way)
+					lately.Meeting, lately.At = session.way, time.Now() // as race leaves it
+					watch(attached, session.way)
 					time.Sleep(session.lasts)
 					if session.closed {
 						attached.Close()
 					} else {
 						plane.Close()
+						<-attached.ctx.Done()
 					}
-					synctest.Wait()
+					next(attached)
 				}
 				begin := func() bool {
 					session, err := race(test.Context(), &road{answers: time.Second}, &road{answers: time.Second / 2}, true, func(string) {})
@@ -308,7 +308,8 @@ func TestMeetingsWhereSessionsFallSilentComeSecond(test *testing.T) {
 						test.Fatal(err)
 					}
 					session.Close()
-					return lately.meeting
+					next(session)
+					return lately.Meeting
 				}
 				if begin() != item.first {
 					test.Fatal("the device has begun on the other way")
@@ -317,6 +318,15 @@ func TestMeetingsWhereSessionsFallSilentComeSecond(test *testing.T) {
 				if begin() != meeting {
 					test.Fatal("the meetings never come first again")
 				}
+			})
+		}
+		test.Run(item.name, func(test *testing.T) { check(test, func(*Session) { synctest.Wait() }) })
+		test.Run(item.name+", each in a process of its own", func(test *testing.T) {
+			check(test, func(session *Session) {
+				kept := session.MeetingNotes()
+				synctest.Wait()
+				forget()
+				remember(kept)
 			})
 		})
 	}

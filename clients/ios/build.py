@@ -175,7 +175,7 @@ def build(args):
                 binary = destination / 'FamilyConnect.app' / ('FamilyConnect' if name == 'FamilyConnect' else 'PlugIns/MeshPacketTunnel.appex/MeshPacketTunnel')
                 symbols = capture('xcrun', 'nm', binary)
                 required = ['_fc_ios_start', '_fc_ios_write', '_fc_ios_read', '_fc_ios_commit_start', '_fc_ios_info', '_fc_ios_take_cache',
-                            'wholedevice', 'tcpforward', 'familysession', 'bootstrap', 'telemost', 'desktopmesh', 'xray-core/proxy/tun']
+                            '_fc_ios_take_meetings', 'wholedevice', 'tcpforward', 'familysession', 'bootstrap', 'telemost', 'desktopmesh', 'xray-core/proxy/tun']
                 if name == 'FamilyConnect':
                     required.append('_fc_ios_control')
                 for symbol in required:

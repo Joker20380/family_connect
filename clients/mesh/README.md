@@ -30,8 +30,8 @@ Neither the worker nor a successful cross-build establishes Authenticode trust.
 
 Each frame is a four-byte unsigned **big-endian** length followed by UTF-8 JSON.
 Requests:1..98304 bytes; replies at most524288 bytes. Unknown fields, duplicate
-object keys, nesting beyond16 and invalid schemas/actions are rejected. Secrets
-are never put in replies or formatting/log output. EOF stops the connection.
+object keys, nesting beyond16 and invalid schemas/actions are rejected. Keys are
+never put in replies or formatting/log output. EOF stops the connection.
 The broker owns both pipes and the child's executable; no TCP listener, shell,
 caller-selected executable, file path or arbitrary route command exists.
 
@@ -41,7 +41,15 @@ Every command has `schema:1`, a strictly increasing positive `id`, and `action`:
   (1..200000), `profile` (P0/P1), numeric IPv4 `resolver:53`, `underlying_index`,
   raw JSON `readiness`, base64 `identity` (64 private bytes from **this computer**)
   and `anchor` (32 packaged public bytes). The broker, not the GUI, supplies these.
+  Optional `meetings`: the object of the last session, or `{}` if nothing is kept.
+  With it MESH begins in the meeting of МТС Линк where the gateway waits and keeps
+  Telemost in reserve; without it Telemost is the only way.
 - `status`: bounded metadata/sanitized native snapshot; no credentials/room URLs.
+  To a service that has given `meetings`, every reply since there is a connection
+  carries them beside the snapshot, at most8192 bytes: where the gateway waits and
+  how the last connections went. A link lets anybody into a meeting, so the service
+  keeps the object in its protected storage for the next `start` when it has changed,
+  and never passes it to the GUI, diagnostics or a log.
 - `routed`: only accepted after `PACKET_READY`. The service must first install and
   read back its own TUN address/MTU/routes/DNS/leak-containment policy. This is an
   authenticated service assertion, not permission for an arbitrary GUI to assert it.

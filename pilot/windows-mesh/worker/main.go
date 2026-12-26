@@ -70,6 +70,13 @@ type startBody struct {
 	Readiness  json.RawMessage `json:"readiness"`
 	Identity   []byte          `json:"identity"`
 	Anchor     []byte          `json:"anchor"`
+	Meetings   *meetings       `json:"meetings"`
+}
+
+// What the service keeps for the next worker, here without a meeting: the stand-in counts one
+// when it has a transport, and one more when that is lost.
+type meetings struct {
+	Count int `json:"stand_in_count"`
 }
 
 // Every field the service may send in either mode. Anything else is refused.
@@ -113,13 +120,14 @@ type materialsReply struct {
 }
 
 type workerReply struct {
-	Schema    int    `json:"schema"`
-	ID        uint64 `json:"id"`
-	OK        bool   `json:"ok"`
-	State     string `json:"state"`
-	Error     string `json:"error,omitempty"`
-	Interface string `json:"interface,omitempty"`
-	MTU       int    `json:"mtu,omitempty"`
+	Schema    int       `json:"schema"`
+	ID        uint64    `json:"id"`
+	OK        bool      `json:"ok"`
+	State     string    `json:"state"`
+	Error     string    `json:"error,omitempty"`
+	Interface string    `json:"interface,omitempty"`
+	MTU       int       `json:"mtu,omitempty"`
+	Meetings  *meetings `json:"meetings,omitempty"`
 }
 
 // The stand-in's access material. The service stores it and hands the response back at start.
@@ -439,6 +447,8 @@ type worker struct {
 	halted   bool
 	engine   *exec.Cmd
 	ended    chan struct{}
+	kept     int // by the service, since the workers before this one
+	told     int // to the service instead
 }
 
 func (w *worker) set(from, to string) bool {
@@ -456,6 +466,9 @@ func (w *worker) fail(reason string) {
 	changed := w.started && !w.stopped && w.state != "FAILED"
 	if changed {
 		w.state, w.fault = "FAILED", reason
+		if w.told > 0 {
+			w.told++
+		}
 	}
 	w.gate.Unlock()
 	if changed {
@@ -472,6 +485,9 @@ func (w *worker) reply(id uint64, ok bool) workerReply {
 	}
 	if w.state == "PACKET_READY" || w.state == "ROUTE_CONFIRMING" || w.state == "CONNECTED" {
 		answer.Interface, answer.MTU = adapter, mtu
+	}
+	if w.told > 0 {
+		answer.Meetings = &meetings{w.told}
 	}
 	return answer
 }
@@ -593,6 +609,9 @@ func (w *worker) run() {
 	if !w.set("CONNECTING", "TRANSPORT_READY") {
 		return
 	}
+	w.gate.Lock()
+	w.told = w.kept + 1
+	w.gate.Unlock()
 	if err := w.launch(); err != nil {
 		w.fail("STAND_IN_ENGINE_FAILED")
 		return
@@ -657,7 +676,7 @@ func (w *worker) handle(call *request) (workerReply, int) {
 		body := call.Start
 		var response readiness
 		if w.started || body == nil || body.Attempt < 1 || body.Budget < 1 || body.Budget > 200000 || body.Profile != "P0" ||
-			body.Resolver != "1.1.1.1:53" || body.Underlying <= 0 || len(body.Identity) != 64 || len(body.Anchor) != 32 ||
+			body.Resolver != "1.1.1.1:53" || body.Underlying <= 0 || len(body.Identity) != 64 || len(body.Anchor) != 32 || body.Meetings == nil ||
 			strict(body.Readiness, &response) != nil {
 			note(w.dir, map[string]any{"mode": "session", "event": "rejected", "reason": "start fields"})
 			answer := w.reply(call.ID, false)
@@ -674,12 +693,12 @@ func (w *worker) handle(call *request) (workerReply, int) {
 			return answer, -1
 		}
 		w.gate.Lock()
-		w.started, w.state = true, "CONNECTING"
+		w.started, w.state, w.kept = true, "CONNECTING", body.Meetings.Count
 		w.gate.Unlock()
 		note(w.dir, map[string]any{"mode": "session", "event": "start", "attempt": body.Attempt, "budget_ms": body.Budget,
 			"profile": body.Profile, "resolver": body.Resolver, "underlying_index": body.Underlying, "step": step,
 			"nonce": response.Nonce, "readiness_owner": response.Owner == device,
-			"identity_bytes": len(body.Identity), "anchor_bytes": len(body.Anchor)})
+			"identity_bytes": len(body.Identity), "anchor_bytes": len(body.Anchor), "meetings": body.Meetings.Count})
 		go w.run()
 		return w.reply(call.ID, true), -1
 	case "status":

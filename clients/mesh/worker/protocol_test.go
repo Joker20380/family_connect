@@ -45,16 +45,22 @@ func TestStrictBoundedPrivateProtocol(test *testing.T) {
 	if err != nil || request.ID != 12 || request.Action != "status" {
 		test.Fatal("valid command rejected", err)
 	}
+	for raw, meetings := range map[string]string{`{}`: "", `{"meetings":{}}`: `{}`, `{"meetings":{"links":["a"]}}`: `{"links":["a"]}`} {
+		request, err = ReadRequest(bytes.NewReader(frame([]byte(`{"schema":1,"id":1,"action":"start","start":` + raw + `}`))))
+		if err != nil || string(request.Start.Meetings) != meetings || (request.Start.Meetings == nil) != (meetings == "") {
+			test.Fatal("meetings of a start", raw, err)
+		}
+	}
 }
 
 func TestCommandFormattingAndErasure(test *testing.T) {
-	start := &Start{Identity: []byte("SECRET_IDENTITY"), Readiness: []byte(`{"join_url":"SECRET_ROOM"}`), Anchor: []byte("ANCHOR")}
+	start := &Start{Identity: []byte("SECRET_IDENTITY"), Readiness: []byte(`{"join_url":"SECRET_ROOM"}`), Anchor: []byte("ANCHOR"), Meetings: []byte(`{"links":["SECRET_MEETING"]}`)}
 	request := Request{Schema: Schema, ID: 1, Action: "start", Start: start}
 	if strings.Contains(fmt.Sprintf("%+v %#v %s %+v", request, request, request, start), "SECRET") {
 		test.Fatal("command formatting leaked material")
 	}
 	start.Erase()
-	for _, data := range [][]byte{start.Identity, start.Readiness, start.Anchor} {
+	for _, data := range [][]byte{start.Identity, start.Readiness, start.Anchor, start.Meetings} {
 		for _, value := range data {
 			if value != 0 {
 				test.Fatal("material was not erased")

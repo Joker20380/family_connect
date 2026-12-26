@@ -94,8 +94,8 @@ internal sealed class MeshProcess : IMeshWorker, IDisposable
         return MeshWire.WorkerReply(raw, current);
     }
 
-    public Task<MeshWorkerReply> Start(MeshIdentity materials, byte[] readiness, long attempt, long budget, int underlying) =>
-        Send(current => MeshWire.Start(current, materials, readiness, attempt, budget, underlying));
+    public Task<MeshWorkerReply> Start(MeshIdentity materials, byte[] readiness, string? meetings, long attempt, long budget, int underlying) =>
+        Send(current => MeshWire.Start(current, materials, readiness, meetings, attempt, budget, underlying));
 
     public Task<MeshWorkerReply> Call(string action) => Send(current => MeshWire.Command(current, action));
 

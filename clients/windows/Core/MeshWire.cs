@@ -42,7 +42,8 @@ internal sealed class MeshIdentity : IDisposable
     public void Dispose() => CryptographicOperations.ZeroMemory(Identity);
 }
 
-internal sealed record MeshWorkerReply(bool Ok, string State, string? Error, string? Interface, long? Mtu);
+// Meetings is what the service keeps, protected, for the start of its next worker.
+internal sealed record MeshWorkerReply(bool Ok, string State, string? Error, string? Interface, long? Mtu, string? Meetings = null);
 
 internal sealed record MeshMaterialsReply(bool Ok, string Code, bool Validated, bool RelayAvailable, string Source,
     string Public, byte[]? Proposal, string ImportResult, string? Receipt);
@@ -51,7 +52,7 @@ internal sealed record MeshMaterialsReply(bool Ok, string Code, bool Validated, 
 // Each frame is a four-byte unsigned big-endian length followed by UTF-8 JSON.
 internal static class MeshWire
 {
-    internal const int MaxRequest = 96 << 10, MaxReply = 512 << 10, MaxCache = 70000, MaxReceipt = 4096, MaxReadiness = 65536;
+    internal const int MaxRequest = 96 << 10, MaxReply = 512 << 10, MaxCache = 70000, MaxReceipt = 4096, MaxReadiness = 65536, MaxMeetings = 8192;
     internal const string Interface = "fcmesh0";
     internal const int Mtu = 1280;
     const long MaxInteger = 9007199254740991;
@@ -174,13 +175,15 @@ internal static class MeshWire
         var root = document.RootElement;
         foreach (var property in root.EnumerateObject())
         {
-            if (property.Name is not ("schema" or "id" or "ok" or "state" or "error" or "interface" or "mtu" or "snapshot"))
+            if (property.Name is not ("schema" or "id" or "ok" or "state" or "error" or "interface" or "mtu" or "snapshot" or "meetings"))
                 throw new MeshProtocolException();
         }
+        bool told = root.TryGetProperty("meetings", out var meetings);
+        if (told && meetings.ValueKind != JsonValueKind.Object) throw new MeshProtocolException();
         if (!Integer(root, "schema", out long schema) || schema != 1 || !Integer(root, "id", out long id) || id <= 0 ||
             (ulong)id != identifier || !Flag(root, "ok", out bool ok)) throw new MeshProtocolException();
         return new(ok, Text(root, "state") ?? "", Text(root, "error"), Text(root, "interface"),
-            Integer(root, "mtu", out long mtu) ? mtu : null);
+            Integer(root, "mtu", out long mtu) ? mtu : null, told ? meetings.GetRawText() : null);
     }
 
     internal static MeshMaterialsReply MaterialsReply(ReadOnlyMemory<byte> raw, ulong identifier)
@@ -360,8 +363,8 @@ internal static class MeshWire
             writer.WriteNumber("budget_ms", budget);
         });
 
-    internal static byte[] Start(ulong identifier, MeshIdentity materials, byte[] readiness, long attempt, long budget, int underlying) =>
-        Request(readiness.Length, writer =>
+    internal static byte[] Start(ulong identifier, MeshIdentity materials, byte[] readiness, string? meetings, long attempt, long budget, int underlying) =>
+        Request(readiness.Length + (meetings?.Length ?? 0), writer =>
         {
             writer.WriteNumber("id", identifier);
             writer.WriteString("action", "start");
@@ -373,6 +376,11 @@ internal static class MeshWire
             writer.WriteNumber("underlying_index", underlying);
             writer.WritePropertyName("readiness");
             writer.WriteRawValue(readiness, true);
+            if (meetings is not null)
+            {
+                writer.WritePropertyName("meetings");
+                writer.WriteRawValue(meetings, true);
+            }
             writer.WriteBase64String("identity", materials.Identity);
             writer.WriteBase64String("anchor", materials.Anchor);
             writer.WriteEndObject();
