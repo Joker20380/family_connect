@@ -173,7 +173,7 @@ struct GlobePicture {
         var phone = CGRect.null
         if let here = here, sign != .closed {
             let p = place(here), seen = max(0, min(1, p.z * 6)), at = CGPoint(x: ball.middle.x + CGFloat(p.x) * ball.r, y: ball.middle.y + CGFloat(p.y) * ball.r)
-            if seen > 0 { phone = device(board, size, at, seen, way, to) }
+            if seen > 0 { phone = device(board, size, ball, at, seen, way, to) }
         }
         if shown > 0 { pinned(board, size, to, shown, way, phone) }
     }
@@ -229,8 +229,16 @@ struct GlobePicture {
         points(box, way) + (box.minX < 4 || box.maxX > size.width - 4 || box.minY < 1 || box.maxY > size.height - 1 ? 100 : 0)
     }
 
+    /// The middles of the numbers on the ring.
+    private func degrees(_ ball: Globe.Ball) -> [CGPoint] {
+        stride(from: 0, to: 360, by: 30).map { angle in
+            let a = (Double(angle) - turn.lon) * Earth.degree, r = Double(326 * ball.k) + 3.4
+            return CGPoint(x: ball.middle.x + CGFloat(sin(a) * r), y: ball.middle.y - CGFloat(cos(a) * r))
+        }
+    }
+
     /// The device and its word: to the right of the mark, to the left, below or above it. Returns the place both take.
-    private func device(_ board: GraphicsContext, _ size: CGSize, _ at: CGPoint, _ seen: Double, _ way: [CGPoint?], _ server: CGPoint) -> CGRect {
+    private func device(_ board: GraphicsContext, _ size: CGSize, _ ball: Globe.Ball, _ at: CGPoint, _ seen: Double, _ way: [CGPoint?], _ server: CGPoint) -> CGRect {
         let px = 12 + 10 * big, wide = board.wide(word, .regular, px), outer = at.x < server.x ? 1 : 0, now = moving ? memory.beside : -1
         var least = Double.infinity, turn = 0, best = 0, taken = CGRect.null
         func spot(_ side: Int) -> CGPoint { CGPoint(x: at.x + (side == 0 ? 17 + wide / 2 : side == 1 ? -17 - wide / 2 : 0), y: at.y + (side < 2 ? px / 3 : side == 2 ? 13 + px : -16)) }
@@ -240,6 +248,8 @@ struct GlobePicture {
             var cost = hides(box, way, size)
             if side != now { cost += 0.1 + 0.1 * Double(turn); turn += 1 }
             if box.intersects(CGRect(x: server.x - 9, y: server.y - 11, width: 18, height: 22)) { cost += 50 }
+            // The degrees of the ring stay readable when another side is free.
+            if degrees(ball).contains(where: box.insetBy(dx: -10, dy: -6).contains) { cost += 0.5 }
             if cost < least { least = cost; best = side; taken = box.union(CGRect(x: at.x - 12, y: at.y - 12, width: 24, height: 24)) }
         }
         memory.beside = best

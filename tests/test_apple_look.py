@@ -93,12 +93,8 @@ def test_every_sentence_is_written_in_two_languages(path):
         if not (text[:start].endswith('T(') and other and other[2] and not RUSSIAN.search(other[2])):
             alone.append(plain)
     table = shared_words()
-    # The name of the language itself, the table of the words of the tunnel, and what only the isolated checks and the
-    # screens of the first application for Mac show.
-    allowed = {'Pages.swift': {'Русский'}, 'FamilyConnectApp.swift': {'Идут изолированные проверки…'},
-               'Texts.swift': {*table, 'загружен', 'не загружен', 'Файл активации HTTP/2: . HTTP/3: .'}}
-    if path.name == 'FamilyConnectMac.swift':
-        return
+    # The name of the language itself, the table of the words of the tunnel, and what only the isolated checks show.
+    allowed = {'Pages.swift': {'Русский'}, 'FamilyConnectApp.swift': {'Идут изолированные проверки…'}, 'Texts.swift': set(table)}
     assert set(alone) == allowed.get(path.name, set())
 
 

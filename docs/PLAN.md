@@ -2,7 +2,15 @@
 
 ## Current engineering priority / Текущий critical path
 
-**LINUX-MAP-20261226 — employee-requested; the dark ground and the whole world on the map of the window for Linux, together with the answer to the third note of the gateway review in the window for Windows; SOURCE only.**
+**MAC-LOOK-20261226 — employee-requested; the approved look of the application for Mac in a small window of one size, step 5 of 5 of the look for all platforms; SOURCE only.**
+Dependency: IPHONE-LOOK-20261226 is in `main`; the pages are the same files. Gate of this step: the isolated checks in both halves
+of the binary, the real window pressed and carried with events of a mouse and keys, every page drawn and compared with the
+mock-up: MET. Gate of a release: NOT MET; it needs the paid membership of the owner at Apple, a build signed for the Mac of the
+owner and that Mac (the sandbox with its two new rights, the real VPN, the question about the place, two screens, VoiceOver).
+Next: nothing of the look is left to write; the releases of the five programs and the open questions are the owner's. Rollback
+is one revert. [Report](releases/2026-12-26-mac-look.ru.md).
+
+**LINUX-MAP-20261226 — employee-requested; the dark ground and the whole world on the map of the window for Linux, together with the answer to the third note of the gateway review in the window for Windows; SOURCE only, in `main` (PR 134).**
 Dependency: the looks of Linux and Windows are in `main`. Gate: the checks of the map, of the layout at four sizes of text and of
 the real window with a mouse and keys (MET), `/layout-test` of Windows with a service that refuses (MET in Wine), CI of the pull
 request. Gate of a release: that of the looks, real computers. Rollback: each of the two is one commit.

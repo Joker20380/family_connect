@@ -78,8 +78,8 @@ def pages(device, prefix, names, folder):
         shutil.copy2(documents / (name+'.png'), folder / (prefix+name+'.png'))
 
 
-def print_pictures(folder):
-    for name in PRINTED:
+def print_pictures(folder, names):
+    for name in names:
         with tempfile.TemporaryDirectory(prefix='fc-ios-picture-') as directory:
             small = Path(directory) / 'picture.jpg'
             run('sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '80', folder / (name+'.png'), '--out', small)
@@ -102,7 +102,7 @@ def main(output):
                 if index == 0:
                     checks(device, output)
                 pages(device, prefix, names, folder)
-    print_pictures(folder)
+    print_pictures(folder, PRINTED)
     hashes = {str(path.relative_to(output)): hashlib.sha256(path.read_bytes()).hexdigest()
               for path in sorted(output.rglob('*')) if path.is_file() and path.name != 'sha256.json'}
     (output / 'sha256.json').write_text(json.dumps(hashes, indent=2)+'\n')
