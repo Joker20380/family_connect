@@ -77,3 +77,42 @@ def test_shared_start_gate_cannot_enter_install_transaction(tmp_path, monkeypatc
             os.close(service)
     finally:
         os.close(descriptor)
+
+
+def test_idle_window_does_not_hash_the_runtime_again(monkeypatch, tmp_path):
+    for name in ('installed.json', 'capabilities.json'):
+        (tmp_path / name).write_text('{}')
+    asked, answer, clock = [], ['READY'], [1000.0]
+    monkeypatch.setattr(backend, 'MESH_ROOT', tmp_path)
+    monkeypatch.setattr(backend, '_component_seen', None)
+    monkeypatch.setattr(backend.time, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(backend, 'system_component_status', lambda: asked.append(1) or answer[0])
+    assert all(backend.mesh_component_available() for _ in range(5)) and len(asked) == 1
+    # The answer does not live for ever.
+    clock[0] += 601
+    answer[0] = 'INSTALLED_FILE_HASH_MISMATCH'
+    assert not backend.mesh_component_available() and len(asked) == 2
+    # An installation replaces the inventory, and the window sees it at once.
+    answer[0] = 'READY'
+    fresh = tmp_path / 'fresh'
+    fresh.write_text('{"schema":2}')
+    fresh.replace(tmp_path / 'installed.json')
+    assert backend.mesh_component_available() and len(asked) == 3
+    # Without a system part nothing is kept.
+    (tmp_path / 'installed.json').unlink()
+    answer[0] = 'RUNTIME_INCOMPLETE'
+    assert not backend.mesh_component_available() and not backend.mesh_component_available() and len(asked) == 5
+
+
+def test_connection_checks_the_runtime_in_full_despite_the_kept_answer(monkeypatch, tmp_path):
+    for name in ('installed.json', 'capabilities.json'):
+        (tmp_path / name).write_text('{}')
+    answer = ['READY']
+    monkeypatch.setattr(backend, 'MESH_ROOT', tmp_path)
+    monkeypatch.setattr(backend, '_component_seen', None)
+    monkeypatch.setattr(backend, 'CANDIDATE_GUARD', lambda _: 'READY')
+    monkeypatch.setattr(backend, 'system_component_status', lambda: answer[0])
+    assert backend.mesh_component_available()
+    answer[0] = 'INSTALLED_FILE_HASH_MISMATCH'
+    with pytest.raises(backend.BackendError, match='INSTALLED_FILE_HASH_MISMATCH'):
+        backend._AuthorizationSession().call('awg', 'up', 'fcawg00000000', None)

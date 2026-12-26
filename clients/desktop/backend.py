@@ -1837,8 +1837,33 @@ def system_component_status():
         return 'UNSAFE_RUNTIME'
 
 
+_component_seen = None
+
+
+def _component_stamp():
+    """What an installation always replaces: the inventory and the capabilities of the system part."""
+    try:
+        return tuple((info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+                     for info in ((MESH_ROOT / name).lstat() for name in ('installed.json', 'capabilities.json')))
+    except OSError:
+        return None
+
+
 def mesh_component_available():
-    return system_component_status() == 'READY'
+    """For the lists of the window, which asks every three seconds.
+
+    The full check reads and hashes the whole installed runtime, more than half a second of a processor. Its answer
+    is kept while the installed inventory is the same, ten minutes at most. Before a connection the packaged client
+    asks system_component_status itself, in full, and so does the root helper of MESH.
+    """
+    global _component_seen
+    stamp, now = _component_stamp(), time.monotonic()
+    seen = _component_seen
+    if stamp is not None and seen is not None and seen[0] == stamp and now - seen[1] < 600:
+        return seen[2]
+    ready = system_component_status() == 'READY'
+    _component_seen = (stamp, now, ready) if stamp is not None and stamp == _component_stamp() else None
+    return ready
 
 
 def prepare_chat_services():
