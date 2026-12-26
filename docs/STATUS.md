@@ -1,5 +1,13 @@
 # Текущее состояние / Current state
 
+**26 December 05:42 UTC — MESH-EXPIRED-MATERIAL-20261226: RECOVERED; MESH was down 01:25–05:40 UTC, AWG and TCP not interrupted.**
+The laptop had no network for about five hours at night, OWNER was detached, the renewal of 00:09 UTC did not happen and
+the gateway material expired at 01:24 UTC. Directories were republished with the pinned publisher, the scheduled renewal
+`scheduled-1798262668-03831cc87be8117c` committed (CRL 27679, leaf until 09:24:55 UTC), both gateways were started by
+hand. No client session observed yet; the strict three-node proof was not run. **The cause can repeat any night, and
+the OWNER route still ends on 26 December 13:09:59 UTC.**
+[Timeline, departures from the retained procedure, open work](releases/2026-12-26-mesh-expired-material.md).
+
 **26 December 04:35 UTC — MESH-MTS-COMPUTERS-20261226: MESH begins in the meeting of МТС Линк on iPhone, Mac, Windows and Linux too, SOURCE only.**
 The second half of the employee's word of the same day. On these systems a session has a process of its own, so what a
 device knows of the two ways would be gone with it. The core now hands its application one small text, where the gateway
