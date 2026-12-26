@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 public class GatewayPickerTest {
     @Test public void everyModeShowsTheSamePhysicalServersInTheSameOrder(){
         for(String transport:new String[]{"auto","awg","tcp","telemost"}){
-            assertArrayEquals(new String[]{"nl-amsterdam-1","nl-amsterdam-2"},GatewayPicker.targets(transport));
+            assertArrayEquals(ControlFriendsCatalog.GATEWAYS.toArray(new String[0]),GatewayPicker.targets(transport));
             for(String target:GatewayPicker.targets(transport)){
                 assertEquals(target,GatewayPicker.target(target,"nl-amsterdam-1",transport));
                 assertEquals(target,GatewayPicker.target(target,"nl-amsterdam-2",transport));

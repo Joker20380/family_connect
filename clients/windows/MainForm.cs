@@ -89,7 +89,7 @@ internal sealed partial class MainForm:Form
             using var key=Registry.CurrentUser.OpenSubKey(kept);string? Read(string name)=>key?.GetValue(name) as string;
             language=Read("Language") is {} saved&&saved is "ru" or "en"?saved:"system";ru=language=="system"?SystemRu:language=="ru";
             bool moved=Read("Country")=="ru";
-            country.SelectedIndex=Read("Gateway") switch{"nl-amsterdam-1"=>1,"nl-amsterdam-2"=>2,_=>0};
+            country.SelectedIndex=Math.Max(0,Read("Gateway") is string gateway?country.Items.IndexOf(gateway):-1);
             if(Read("Transport") is string chosen&&TransportChoice.Known(chosen))preferred=chosen;
             mode.SelectedIndex=preferred=="tcp"?0:1;
             simple=Read("View")=="simple";motion=Read("Motion")!="off";placed=Read("Place")=="on";

@@ -182,6 +182,8 @@ public class HomeViewsRuntimeTest {
         AccessibilityNodeInfo info=AccessibilityNodeInfo.obtain();mode.onInitializeAccessibilityNodeInfo(info);assertTrue(info.isCheckable());assertEquals("The switch is on in the simple mode only",on,info.isChecked());
         assertEquals(android.widget.Switch.class.getName(),info.getClassName().toString());assertEquals(mode.getContext().getString(R.string.view_simple),mode.getContentDescription().toString());
     }
+    /** Where a server stands in the list; the list itself may grow. */
+    private static int place(String server){int index=java.util.Arrays.asList(GatewayPicker.targets("auto")).indexOf(server);assertTrue(server,index>=0);return index;}
     private static ViewGroup chosen(HomeSimple.Field field,int count,int at){
         ViewGroup rows=(ViewGroup)part(field,"rows");assertEquals(count,rows.getChildCount());
         for(int index=0;index<count;index++){AccessibilityNodeInfo info=AccessibilityNodeInfo.obtain();rows.getChildAt(index).onInitializeAccessibilityNodeInfo(info);assertEquals("TalkBack says which one is chosen",index==at,info.isChecked());}
@@ -221,7 +223,7 @@ public class HomeViewsRuntimeTest {
                 });settle();
                 scenario.onActivity(activity->{
                     HomeSimple easy=(HomeSimple)part(activity,"easy");save(activity,easy.getRootView(),"home-simple-list.png");
-                    chosen(easy.server,GatewayPicker.targets("auto").length,0).getChildAt(1).performClick();assertFalse(easy.open());
+                    chosen(easy.server,GatewayPicker.targets("auto").length,place("nl-amsterdam-1")).getChildAt(place("nl-amsterdam-2")).performClick();assertFalse(easy.open());
                 });settle();
                 scenario.onActivity(activity->{
                     assertEquals("nl-amsterdam-2",preferences.getString("gateway_id",""));HomeSimple easy=(HomeSimple)part(activity,"easy");
@@ -260,9 +262,9 @@ public class HomeViewsRuntimeTest {
                         Sheet sheet=(Sheet)part(activity,"sheet");assertTrue(sheet.isShowing());View window=sheet.getWindow().getDecorView();assertTrue(window.getWidth()>0);
                         assertTrue("A window with the settings must stay out of pictures of the screen",(sheet.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_SECURE)!=0);
                         whole(choice,window,window);save(activity,window,"window-"+choice+".png");
-                        List<View> rows=new ArrayList<>();choices(window,rows);assertEquals(choice.equals("countries")?GatewayPicker.targets("auto").length:4,rows.size());int chosen=0;
+                        List<View> rows=new ArrayList<>();choices(window,rows);assertEquals(choice.equals("countries")?GatewayPicker.targets("auto").length:4,rows.size());int chosen=choice.equals("countries")?place("nl-amsterdam-1"):0;
                         for(int index=0;index<rows.size();index++){AccessibilityNodeInfo info=AccessibilityNodeInfo.obtain();rows.get(index).onInitializeAccessibilityNodeInfo(info);assertEquals(choice+index,index==chosen,info.isChecked());}
-                        rows.get(choice.equals("countries")?1:2).performClick();assertFalse("The choice closes the window",sheet.isShowing());
+                        rows.get(choice.equals("countries")?place("nl-amsterdam-2"):2).performClick();assertFalse("The choice closes the window",sheet.isShowing());
                     });settle();
                 }
                 scenario.onActivity(activity->{assertEquals("nl-amsterdam-2",((Spinner)part(activity,"countries")).getSelectedItem());assertEquals("tcp",((Spinner)part(activity,"transports")).getSelectedItem());});
