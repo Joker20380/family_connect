@@ -42,7 +42,8 @@ class BackendApplication:
 
     def snapshot(self, previous=None):
         profiles = [ident for ident, _ in self.driver.profiles()]
-        active = [ident for ident in profiles if self.driver.active(ident)]
+        among = getattr(self.driver, 'active_among', None)
+        active = among(profiles) if among is not None else [ident for ident in profiles if self.driver.active(ident)]
         if len(active) > 1:
             raise ValueError('ambiguous active VPN state')
         if previous is not None:
