@@ -1,6 +1,6 @@
 {
   "native_source_digest": "f0e48d7cd3bd68a02759a5ff29967492ab170e171942d502864f0e03a07c23fe",
-  "rns_source_digest": "66128235484f01b82bfd2e4ad604a486428706fc48020abbf84211554edef26e",
+  "rns_source_digest": "f2b3c14a9862d74de0f368ec41f57c37af93a06e164f34813cbd1dcda1fcd76e",
   "source_checkpoint": "HTTP2-HTTP3-20261223 desktop profile parser accepts the vless-xhttp-h2-v1 and vless-xhttp-h3-v1 tunnel profiles; node picker unchanged since FLEET-BOOTSTRAP-2; RENAME-TACT-VPN-20261224 changes the name shown by the backend and in README.txt; MESH-MTS-COMPUTERS-20261226 MESH keeps what a newer worker tells of the gateway's meetings and starts the accepted worker as before; native adaptations unchanged and pinned in android106-reference.json",
   "source_files": {
     "README.txt": "1279d2cfd13ec83234228e4506ec83f5e5b61567af4b9aa40d61b0bcab0f4480",

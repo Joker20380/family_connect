@@ -38,7 +38,10 @@ def test_rns_worker_matches_exact_accepted_provider_and_transport_source():
         assert hashlib.sha256(raw).hexdigest() == contract['rns_source_files'][accepted], public
         sources[accepted] = raw
     expected = json.loads(sources['clients/android/app/src/main/assets/rns-relay.json'])
-    assert dict(host=relay.HOST, port=relay.PORT, provider_public=relay.PROVIDER) == expected
+    # The provider kept its key and port and moved to another server; the accepted Android106 still names the retired one.
+    deployment = json.loads((ROOT / 'deploy/friends/restricted/cold-provision-deployment.json').read_text())
+    assert expected['host'] == deployment['retired_host_not_an_alias'] != relay.HOST == deployment['entry_host']
+    assert dict(port=relay.PORT, provider_public=relay.PROVIDER) == {name: expected[name] for name in ('port', 'provider_public')}
     assert len(base64.b64decode(relay.PROVIDER, validate=True)) == 64
 
 
