@@ -7,6 +7,7 @@ from pathlib import Path
 import struct
 import sys
 import threading
+from types import SimpleNamespace
 import time
 import types
 
@@ -455,7 +456,7 @@ def test_partial_guard_cleanup_uses_only_the_recorded_prefix(tmp_path, monkeypat
     network.restore()
     network.query = lambda *arguments: []
     network.cleanup()
-    assert len(commands) == 2
+    assert len(commands) == 3 and commands.pop() == system.network.reply_commands("del")[0]
     assert all(arguments[:4] in (("ip", "-6", "route", "del"), ("ip", "-4", "route", "del")) for arguments in commands)
     assert not journal.exists()
 
@@ -539,6 +540,10 @@ def test_recovery_retains_guard_until_explicit_revoke(tmp_path, monkeypatch):
         return routes4 if family == '-4' else routes6
     def command(*arguments, **kwargs):
         operations.append(arguments)
+        if arguments[0] == 'sysctl':
+            return SimpleNamespace(stdout=b'0\n')
+        if arguments[0] == 'nft':
+            return None
         assert arguments[3] == 'del'
         target = (routes4 if arguments[1] == '-4' else routes6) if arguments[2] == 'route' else (rules4 if arguments[1] == '-4' else rules6)
         if arguments[2] == 'route':
@@ -549,10 +554,12 @@ def test_recovery_retains_guard_until_explicit_revoke(tmp_path, monkeypatch):
     current.query = query
     monkeypatch.setattr(system, 'command', command)
     current.cleanup()
-    assert journal.exists() and operations == []
+    replies = [system.network.reply_commands('add')[0], ('sysctl', '-n', system.network.REPLY_MARK), ('sysctl', '-q', '-w', system.network.REPLY_MARK + '=1')]
+    assert journal.exists() and operations == replies     # The guard is whole, its answers are admitted again.
+    operations.clear()
     current.retain = lambda: False
     current.cleanup()
-    assert not journal.exists() and len(operations) == 6
+    assert not journal.exists() and len(operations) == 7 and operations[-1] == system.network.reply_commands('del')[0]
 
 
 def test_resume_without_owned_journal_never_adopts_foreign_resources(tmp_path, monkeypatch):

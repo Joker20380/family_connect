@@ -7,6 +7,8 @@ TABLE = 64640
 PRIORITIES = (10637, 10638, 10640)
 BLOCK_METRIC = 32760
 TUN_METRIC = 10
+REPLIES = "family_connect_mesh"
+REPLY_MARK = "net.ipv4.conf.all.src_valid_mark"
 ADDRESS = "10.79.1.2/32"
 MTU = 1280
 
@@ -31,6 +33,21 @@ def guard_commands(action):
     commands = [("ip", family, "route", action, *route) for family, route in guard_routes()]
     commands += [("ip", family, "rule", action, *rule) for family, rule in guard_rules()]
     return commands if action == "add" else list(reversed(commands))
+
+
+def reply_commands(action):
+    """The kernel looks for the way back of every answer from the network. An answer has no service mark, so that search ends in the guard
+    and the answer is dropped before the service sees it. The table gives the mark of a service connection back to its answers and nothing else."""
+    if action not in ("add", "del"):
+        raise ValueError("invalid reply operation")
+    rules = f"add table ip {REPLIES}; delete table ip {REPLIES}"     # Exact and repeatable, whether or not the table is there.
+    if action == "add":
+        rules += (f"; add table ip {REPLIES}"
+                  f"; add chain ip {REPLIES} output {{ type filter hook output priority mangle; policy accept; }}"
+                  f"; add chain ip {REPLIES} prerouting {{ type filter hook prerouting priority mangle; policy accept; }}"
+                  f"; add rule ip {REPLIES} output meta mark {MARK} ct mark set meta mark"
+                  f"; add rule ip {REPLIES} prerouting ct direction reply ct mark {MARK} meta mark set ct mark")
+    return [("nft", rules)]
 
 
 def packet_commands():

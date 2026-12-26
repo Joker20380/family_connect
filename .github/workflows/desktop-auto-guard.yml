@@ -2,9 +2,9 @@ name: Linux Auto traffic guard
 on:
   workflow_dispatch:
   push:
-    paths: ['clients/linux/auto_guard.py', 'clients/linux/mesh_system.py', 'clients/desktop/tests/test_auto_guard.py', 'scripts/check_desktop_auto_guard.py', '.github/workflows/desktop-auto-guard.yml']
+    paths: ['clients/linux/auto_guard.py', 'clients/linux/mesh_system.py', 'clients/linux/mesh_network.py', 'scripts/check_desktop_mesh_replies.py', 'clients/desktop/tests/test_auto_guard.py', 'scripts/check_desktop_auto_guard.py', '.github/workflows/desktop-auto-guard.yml']
   pull_request:
-    paths: ['clients/linux/auto_guard.py', 'clients/linux/mesh_system.py', 'clients/desktop/tests/test_auto_guard.py', 'scripts/check_desktop_auto_guard.py', '.github/workflows/desktop-auto-guard.yml']
+    paths: ['clients/linux/auto_guard.py', 'clients/linux/mesh_system.py', 'clients/linux/mesh_network.py', 'scripts/check_desktop_mesh_replies.py', 'clients/desktop/tests/test_auto_guard.py', 'scripts/check_desktop_auto_guard.py', '.github/workflows/desktop-auto-guard.yml']
 permissions:
   contents: read
 jobs:
@@ -28,6 +28,11 @@ jobs:
             sysctl -qw net.ipv4.ip_forward=1
             exec /usr/bin/python3 scripts/check_desktop_auto_guard.py --host-netns "$1"
           ' isolated "$parent_netns" | tee desktop-auto-guard-kernel.json
+      - name: MESH gets its answers through its own guard (no live VPN)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo timeout --signal=TERM --kill-after=3s 60s unshare --net -- /usr/bin/python3 -B scripts/check_desktop_mesh_replies.py "$(stat -Lc %i /proc/self/ns/net)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
