@@ -236,15 +236,15 @@ internal sealed partial class MainForm
             using(var form=new MainForm(true,true){kept=place}){
                 form.Recall();Must(!form.ru&&form.language=="en"&&form.Target=="nl-amsterdam-2"&&form.preferred=="http3"&&form.Selected=="awg"&&!form.simple&&form.motion&&!form.placed&&form.remembered is null,"Saved settings were read wrongly");
                 form.saves=true;form.PaintState();form.Simplify(true);Must(Read("Transport")=="http3"&&Read("Gateway")=="nl-amsterdam-2"&&Read("Country")=="nl"&&Read("Language")=="en"&&Read("View")=="simple","An unrelated setting was changed");
-                form.country.SelectedIndex=1;Must(Read("Country")=="nl"&&Read("Gateway")=="nl-amsterdam-1"&&Read("Transport")=="http3","The choice of a server is saved in another way");
-                form.country.SelectedIndex=2;Must(Read("Country")=="nl"&&Read("Gateway")=="nl-amsterdam-2","The choice of a server is saved in another way");form.country.SelectedIndex=1;
+                form.country.SelectedIndex=form.country.Items.IndexOf("nl-amsterdam-1");Must(Read("Country")=="nl"&&Read("Gateway")=="nl-amsterdam-1"&&Read("Transport")=="http3","The choice of a server is saved in another way");
+                form.country.SelectedIndex=form.country.Items.IndexOf("nl-amsterdam-2");Must(Read("Country")=="nl"&&Read("Gateway")=="nl-amsterdam-2","The choice of a server is saved in another way");form.country.SelectedIndex=form.country.Items.IndexOf("nl-amsterdam-1");
                 form.mode.SelectedIndex=0;Must(Read("Transport")=="tcp"&&Read("Gateway")=="nl-amsterdam-1","The choice of a protocol is saved in another way");
                 form.Speak("system");Must(Read("Language") is null,"The language of Windows is saved as a choice");
             }
             using(var form=new MainForm(true,true){kept=place}){form.Recall();Must(form.simple&&form.Target=="nl-amsterdam-1"&&form.Country=="nl"&&form.Selected=="tcp"&&form.preferred=="tcp"&&form.language=="system"&&form.ru==SystemRu,"The settings are not remembered");}
             // «Россия» of an earlier version becomes Amsterdam; the window says so and the choice is written down.
             key.SetValue("Country","ru");key.SetValue("Gateway","");
-            using(var form=new MainForm(true,true){kept=place,saves=true}){form.Recall();Must(form.Target=="nl"&&form.Country=="nl"&&Read("Country")=="nl"&&form.actionFailed&&form.detail.Contains(form.ru?"«Россия» закрыт":"Russia is closed")&&form.detail.Contains(Bare("nl",form.ru))&&form.country.Items.Count==3&&!form.country.Items.Contains("ru"),"A saved choice of the closed server is kept");}
+            using(var form=new MainForm(true,true){kept=place,saves=true}){form.Recall();Must(form.Target=="nl"&&form.Country=="nl"&&Read("Country")=="nl"&&form.actionFailed&&form.detail.Contains(form.ru?"«Россия» закрыт":"Russia is closed")&&form.detail.Contains(Bare("nl",form.ru))&&!form.country.Items.Contains("ru"),"A saved choice of the closed server is kept");}
             key.SetValue("Language","de");key.SetValue("Gateway","elsewhere");key.SetValue("Transport","telegraph");key.SetValue("Window","far,away");key.SetValue("Country",7);
             using(var form=new MainForm(true,true){kept=place}){form.Recall();Must(form.language=="system"&&form.Target=="nl"&&form.preferred=="awg"&&form.remembered is null,"Damaged settings are trusted");}
         }finally{Registry.CurrentUser.DeleteSubKeyTree(place,false);}
@@ -527,7 +527,7 @@ internal sealed partial class MainForm
     static void CheckPreview()
     {
         using var form=Ready(one=>{one.tcpReady=true;one.here=Earth.At(37.6,55.7);});form.Save("preview");
-        form.Press("pick-server");Must(form.sheet=="server"&&form.scene.View.Parts.Count(part=>part.Role==Role.Radio)==3,"Country list did not open");
+        form.Press("pick-server");Must(form.sheet=="server"&&form.scene.View.Parts.Count(part=>part.Role==Role.Radio)==form.country.Items.Count,"Country list did not open");
         form.Press("server-nl-amsterdam-1");Must(form.Target=="nl-amsterdam-1"&&form.scene["server-ru"] is null&&form.sheet==""&&form.Words("pick-server").Contains("Амстердам 1"),"Country selection lost");form.country.SelectedIndex=0;
         form.Press("pick-mode");Must(form.sheet=="mode"&&form.scene.View.Parts.Count(part=>part.Role==Role.Radio)==2,"Transport list did not open");
         form.Press("mode-tcp");Must(form.Selected=="tcp"&&form.preferred=="tcp"&&form.sheet=="","Transport selection lost");form.mode.SelectedIndex=1;

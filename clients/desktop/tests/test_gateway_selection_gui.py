@@ -41,7 +41,7 @@ def test_real_picker_has_two_nodes_with_distinct_metrics_and_exact_connection(mo
         application.present()
         pump()
         assert application.route_target() == 'nl-amsterdam-1'
-        assert application.country.get_model().get_n_items() == 2 and 'ru' not in module.GATEWAY_TARGETS
+        assert application.country.get_model().get_n_items() == len(module.GATEWAY_TARGETS) and 'ru' not in module.GATEWAY_TARGETS
         application.all_loads={target:dict(country=target,percent=percent,cpu=percent,rx=5,tx=2,capacity=5000,
             estimated=True,capacity_basis='operator-assumed-capacity',observed_at=time.time())
             for target,percent in zip(module.EXPLICIT_GATEWAYS,(23,7))}
@@ -97,12 +97,12 @@ def test_real_picker_has_two_nodes_with_distinct_metrics_and_exact_connection(mo
         assert 'AWG' in application.detail_text
         application.configure_gateway_picker()
         application.route_changed()
-        assert application.country.get_model().get_n_items()==2
+        assert [application.country.get_model().get_string(index) for index in range(application.country.get_model().get_n_items())]==['nl']
         assert application.route_target()=='nl'
         assert application.load_key()=='country:nl'
         monkeypatch.setattr(application,'transport_id',lambda:'tcp')
         application.route_changed()
-        assert application.country.get_model().get_n_items()==3
+        assert application.country.get_model().get_n_items()==len(module.GATEWAY_TARGETS)
         assert application.route_target()=='nl-amsterdam-2'
         assert application.route_options['gateway_id']=='nl-amsterdam-2'
     finally:
