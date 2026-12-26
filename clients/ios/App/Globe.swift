@@ -234,7 +234,8 @@ struct GlobePicture {
         let px = 12 + 10 * big, wide = board.wide(word, .regular, px), outer = at.x < server.x ? 1 : 0, now = moving ? memory.beside : -1
         var least = Double.infinity, turn = 0, best = 0, taken = CGRect.null
         func spot(_ side: Int) -> CGPoint { CGPoint(x: at.x + (side == 0 ? 17 + wide / 2 : side == 1 ? -17 - wide / 2 : 0), y: at.y + (side < 2 ? px / 3 : side == 2 ? 13 + px : -16)) }
-        for side in [2, outer, 1 - outer, 3] {
+        // Large words stand below the mark, where there is room for them.
+        for side in scale > 1.3 ? [2, outer, 1 - outer, 3] : [outer, 1 - outer, 2, 3] {
             let word = spot(side), box = CGRect(x: word.x - wide / 2, y: word.y - 0.75 * px, width: wide, height: 1.08 * px)
             var cost = hides(box, way, size)
             if side != now { cost += 0.1 + 0.1 * Double(turn); turn += 1 }

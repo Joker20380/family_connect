@@ -46,7 +46,7 @@ struct Room: Equatable {
         let world = ((size.width - 12) * 145 / 360).rounded(.up) + 12
         if roomy {
             let side = min(size.width - 20, 376)
-            return Full(dial: Dial(side: side, radius: 0.3348 * side, above: 0), map: world, whole: true, below: Room.gap, fits: false)
+            return Full(dial: Dial(side: side, radius: 0.3348 * side, above: -4), map: world, whole: true, below: Room.gap, fits: false)
         }
         let words = (Look.size(22, scale, large: 36) * 26 / 22 + Look.size(12, scale) * 1.5 * (open ? 1 : 2)).rounded(.up)
         let rest = size.height - 149 - words - (open ? 2 * tile + 10 : 0)
@@ -68,21 +68,23 @@ struct Room: Equatable {
         }
         if roomy {
             let side = min(size.width - 16, 380)
-            return Easy(dial: Dial(side: side, radius: 0.3348 * side, above: 0), title: 36, hint: 21, words: 0, fits: false)
+            return Easy(dial: Dial(side: side, radius: 0.3348 * side, above: -26), title: 36, hint: 21, words: 0, fits: false)
         }
         let small = size.height < 696, side = max(200, min(min(size.width - 16, size.height - Room.crown - (small ? 291 : 349) + (open ? 0 : 71)), 380))
         return Easy(dial: Dial(side: side, radius: small ? min(107, (side - 8) / 2 / Wheel.reach) : 0.3348 * side, above: 0),
                     title: small ? 30 : 36, hint: small ? 18 : 21, words: small ? 120 : 166, fits: size.height >= 520)
     }
 
-    /// The frame of the globe, and whether there is room for its table.
+    /// The frame of the globe, and whether there is room for its table. It follows the width of the whole screen, with the margins.
     var globe: (high: CGFloat, table: Bool) {
         #if os(macOS)
         if size.height < 652 { return (max(252, size.height - 376), true) }
+        let sides: CGFloat = 20
         #else
         if size.height < 652 { return (252, false) }
+        let sides: CGFloat = 24
         #endif
-        return (((size.width - 2) * 0.965).rounded() + (size.height > 786 ? 20 : 0) + 2, true)
+        return (((size.width + sides) * 0.965).rounded() + (size.height > 786 ? 20 : 0) + 2, true)
     }
 }
 
@@ -204,7 +206,7 @@ struct LoadLine: View {
     let now: Now
     var wide = false
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 3) {
             Text(T("Нагрузка", "Load")).ink(Look.muted)
             if wide { Spacer(minLength: 8) }
             Text(now.percent.text).monospacedDigit().ink(now.percent.ink)
@@ -239,6 +241,7 @@ struct Saying: View {
     let now: Now
     var lines = 1, place = HorizontalAlignment.center
     @EnvironmentObject private var shell: Shell
+    @Environment(\.room) private var room
     @Environment(\.openURL) private var open
     private var more: String {
         now.stand == .failed ? T("Что произошло", "What happened") : now.stand == .offline ? Texts.offline.act : ""
@@ -260,7 +263,7 @@ struct Saying: View {
         .frame(maxWidth: .infinity, alignment: Alignment(horizontal: place, vertical: .top))
     }
     private func note(_ side: TextAlignment) -> some View {
-        Text(now.note).letters(12, row: 1.5).ink(Look.muted).multilineTextAlignment(side).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("vpn-message")
+        Text(now.note).letters(12, row: room.roomy ? 1.4 : 1.5).ink(Look.muted).multilineTextAlignment(side).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("vpn-message")
     }
     private var link: some View {
         Button { if now.stand == .failed { shell.open(.failure) } else { open(Outside.settings) } } label: { Underlined(text: more, size: 12).contentShape(Rectangle().inset(by: -14)) }
@@ -283,10 +286,10 @@ struct Tiles: View {
         return HStack(spacing: 0) {
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
-                    cell(T("Сеть", "Network"), now.kind).frame(width: 72 * unit, height: room.tile, alignment: .topLeading)
-                    cell(T("Сигнал", "Signal"), now.signal).frame(width: 96 * unit, height: room.tile, alignment: .topLeading)
+                    cell(T("Сеть", "Network"), now.kind).frame(width: 72 * unit, height: room.tile, alignment: .leading)
+                    cell(T("Сигнал", "Signal"), now.signal).frame(width: 96 * unit, height: room.tile, alignment: .leading)
                 }
-                Traffic().padding(.top, 6.5).padding(.horizontal, 12).frame(width: 168 * unit, height: room.tile, alignment: .top).overlay(alignment: .top) { Rule() }
+                Traffic().padding(.top, 8).padding(.horizontal, 12).frame(width: 168 * unit, height: room.tile, alignment: .top).overlay(alignment: .top) { Rule() }
             }
             VStack(spacing: 0) {
                 button(T("Сервер", "Server"), now.server) { shell.open(.server) }
@@ -312,7 +315,7 @@ struct Tiles: View {
             Text(name).letters(10.5, row: 4 / 3).ink(Look.muted)
             Text(value).letters(14, row: 9 / 7).ink(Look.mint).monospacedDigit()
         }
-        .lineLimit(1).minimumScaleFactor(0.7).padding(.top, 6.5).padding(.leading, 12).accessibilityElement(children: .combine)
+        .lineLimit(1).minimumScaleFactor(0.7).padding(.leading, 12).accessibilityElement(children: .combine)
     }
     private func line(_ name: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
@@ -384,10 +387,10 @@ struct HomePage: View {
                 Brand()
                 ZStack(alignment: .top) {
                     VStack(spacing: 0) {
-                        if room.roomy { HStack { Spacer(); SimpleSwitch() }.padding(.horizontal, 12).frame(minHeight: 62) }
+                        if room.roomy { HStack { Spacer(); SimpleSwitch() }.padding(.horizontal, 12).frame(minHeight: 72) }
                         WheelButton(now: now, dial: plan.dial).frame(height: plan.fits ? nil : plan.dial.side).padding(.top, plan.dial.above)
                         Saying(now: now, lines: now.entered ? 1 : 2).padding(.horizontal, 12)
-                        if room.roomy, now.entered { LoadLine(now: now, wide: true).padding(.horizontal, 12).padding(.top, 7) }
+                        if room.roomy, now.entered { LoadLine(now: now, wide: true).padding(.horizontal, 12).padding(.top, 5) }
                     }
                     .padding(.bottom, 9)
                     if !room.roomy { Corners(now: now) }
@@ -446,7 +449,7 @@ struct EasyPage: View {
                 VStack(spacing: 0) {
                     if room.roomy { HStack { Spacer(); SimpleSwitch() }.frame(minHeight: 74) }
                     Spacer(minLength: 0)
-                    WheelButton(now: now, dial: plan.dial, simple: true).frame(minHeight: 120, idealHeight: plan.dial.side, maxHeight: plan.dial.side)
+                    WheelButton(now: now, dial: plan.dial, simple: true).frame(minHeight: 120, idealHeight: plan.dial.side, maxHeight: plan.dial.side).padding(.top, plan.dial.above)
                     words(plan, .center).frame(minHeight: plan.words, alignment: .top).fixedSize(horizontal: false, vertical: true)
                     if room.roomy, now.entered { LoadLine(now: now, wide: true).padding(.top, 12) }
                     Spacer(minLength: 0)
@@ -461,8 +464,8 @@ struct EasyPage: View {
     }
     private func words(_ plan: Room.Easy, _ place: HorizontalAlignment) -> some View {
         let side = place == .center ? TextAlignment.center : .leading, small = plan.title < 36
-        return VStack(alignment: place, spacing: small ? 6 : 10) {
-            Dots(text: now.easy.title, size: plan.title, ink: now.ink, large: 42, lines: 2, place: side).padding(.top, room.lying ? 0 : small ? 8 : 18).accessibilityIdentifier("vpn-status")
+        return VStack(alignment: place, spacing: small ? 5 : 9) {
+            Dots(text: now.easy.title, size: plan.title, ink: now.ink, large: 42, lines: 2, place: side).padding(.top, room.lying ? 0 : small ? 8 : 17).accessibilityIdentifier("vpn-status")
             Text(now.easy.hint).letters(plan.hint, row: small ? 1.32 : 1.36, large: 34).ink(Look.text).multilineTextAlignment(side).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("vpn-message")
         }
@@ -476,7 +479,7 @@ struct EasyPage: View {
                 HStack(spacing: 36) {
                     WheelButton(now: now, dial: plan.dial, simple: true).frame(width: plan.dial.side)
                     VStack(alignment: .leading, spacing: 0) {
-                        Spacer(minLength: 0); words(plan, .leading); Spacer(minLength: 0)
+                        Spacer(minLength: 0); words(plan, .leading).padding(.top, now.entered ? 24 : 0); Spacer(minLength: 0)
                         if now.entered { EasyChoice(now: now).zIndex(2) }
                     }
                     .frame(width: max(0, wide)).padding(.bottom, 17)
@@ -515,7 +518,7 @@ struct EasyChoice: View {
                 .lineLimit(1).minimumScaleFactor(0.55).frame(maxWidth: .infinity, alignment: .leading)
                 Icon(code: open ? Look.up : Look.down, size: 20, width: 1.8)
             }
-            .padding(.vertical, 8).padding(.leading, 12).padding(.trailing, 8).frame(minHeight: 70).contentShape(Rectangle())
+            .padding(.top, 7).padding(.bottom, 9).padding(.leading, 12).padding(.trailing, 8).frame(minHeight: 70).contentShape(Rectangle())
         }
         .buttonStyle(Press()).framed(open ? Look.amber : Look.frame).zIndex(open ? 1 : 0)
         .accessibilityElement(children: .ignore).accessibilityLabel("\(name): \(value)").accessibilityHint(T("Открыть список", "Open the list")).accessibilityAddTraits(.isButton)

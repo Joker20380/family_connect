@@ -53,7 +53,7 @@ struct Row<Head: View, Tail: View>: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: high - (line ? 1 : 0))
         }
-        .background(chosen ? Look.chosen.color : Color.clear).contentShape(Rectangle())
+        .ground(chosen ? Look.chosen : Look.chosen.thin(0)).contentShape(Rectangle())
     }
 }
 extension Row where Head == EmptyView {
@@ -72,7 +72,7 @@ struct Press: ButtonStyle {
         @State private var over = false
         var body: some View {
             configuration.label
-                .background((configuration.isPressed ? Look.chosen.over(under, 0.8) : over && enabled ? Look.chosen.over(under, 0.55) : under).color)
+                .ground(configuration.isPressed ? Look.chosen.over(under, 0.8) : over && enabled ? Look.chosen.over(under, 0.55) : under)
                 .opacity(enabled ? 1 : 0.45).onHover { over = $0 }
         }
     }
@@ -96,7 +96,7 @@ struct Key: ButtonStyle {
         var body: some View {
             configuration.label.letters(14, row: 1.3).tracking(0.28).ink(ink).multilineTextAlignment(.center)
                 .padding(.horizontal, 16).padding(.vertical, 8).frame(maxWidth: narrow ? nil : .infinity, minHeight: 48)
-                .background(under.color).overlay(Rectangle().strokeBorder((!enabled ? Look.line : kind == .plain ? Look.frame : ink).color, lineWidth: 1))
+                .ground(under).overlay(Rectangle().strokeBorder((!enabled ? Look.line : kind == .plain ? Look.frame : ink).color, lineWidth: 1))
                 .opacity(enabled ? 1 : 0.45).contentShape(Rectangle()).onHover { over = $0 }
         }
     }
@@ -235,7 +235,7 @@ struct Field: View {
     var body: some View {
         TextField("", text: $text, prompt: Text(hint).foregroundColor(Look.muted.color))
             .textFieldStyle(.plain).letters(14, row: 1.3).ink(Look.text).tint(Look.mint.color).autocorrectionDisabled(true).focused(focus)
-            .padding(.horizontal, 14).frame(minHeight: 48).background(Look.background.color)
+            .padding(.horizontal, 14).frame(minHeight: 48).ground(Look.background)
             .overlay(Rectangle().strokeBorder((focus.wrappedValue ? Look.mint : Look.frame).color, lineWidth: 1).allowsHitTesting(false))
             .contentShape(Rectangle()).onTapGesture { focus.wrappedValue = true }
             .accessibilityLabel(name).accessibilityIdentifier("invitation")

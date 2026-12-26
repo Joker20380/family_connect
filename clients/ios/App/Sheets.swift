@@ -132,7 +132,7 @@ struct SheetLayer: View {
                     HStack(alignment: .firstTextBaseline, spacing: 14) {
                         Tag(kind: step.kind, text: step.name, tone: step.kind == .idle ? Look.muted : Look.text)
                         Spacer(minLength: 0)
-                        Text(step.state).letters(13, row: 1.45).ink(step.kind == .bad ? Look.coral : step.kind == .warm ? Look.amber : Look.muted)
+                        Text(step.state).letters(12, row: 1.4).ink(step.kind == .bad ? Look.coral : step.kind == .warm ? Look.amber : step.kind == .good ? Look.mint : Look.muted)
                     }
                     .padding(.vertical, 9)
                 }

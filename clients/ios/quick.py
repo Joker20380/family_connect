@@ -62,7 +62,7 @@ import Foundation
     static func main() {
         DispatchQueue.global().async {
             Words.russian = true
-            let all: [(String, () throws -> Void)] = [("model", ProductTests.model), ("words", LookTests.words), ("wheel", LookTests.wheel), ("sizes", LookTests.sizes), ("maps", LookTests.maps), ("load", LookTests.load)]
+            let all: [(String, () throws -> Void)] = [("model", ProductTests.model), ("words", LookTests.words), ("wheel", LookTests.wheel), ("sections", LookTests.sections), ("sizes", LookTests.sizes), ("maps", LookTests.maps), ("load", LookTests.load)]
             for (name, test) in all { do { try test(); print("check", name, "ok") } catch { print("check", name, "FAILED", error) } }
             exit(0)
         }
@@ -217,12 +217,38 @@ def mac(work):
         show_pictures(work / 'macpictures', 'mac-')
 
 
+def macold(work):
+    """The three screens of the earlier application for Mac, for the pictures «before»."""
+    import importlib.util
+    tree = work / 'old'
+    print(run('git', 'fetch', '--depth=1', 'origin', 'fd51b804e4e5b8552ce17a37073260a97e109b48', cwd=ROOT).stdout[-300:])
+    print(run('git', 'worktree', 'add', '--detach', tree, 'fd51b804e4e5b8552ce17a37073260a97e109b48', cwd=ROOT).stdout[-300:])
+    spec = importlib.util.spec_from_file_location('old_project', tree / 'clients/ios/project.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for name in ('oldproject', 'macnative'):
+        (work / name).mkdir()
+    print(run('xcrun', '--sdk', 'macosx', 'clang', '-target', 'arm64-apple-macos13.0', '-c', work / 'stub.c', '-o', work / 'macstub.o').stdout)
+    print(run('xcrun', 'libtool', '-static', '-o', work / 'macnative/libFamilyMesh.a', work / 'macstub.o').stdout)
+    project = module.generate(tree / 'clients/ios', work / 'oldproject', work / 'macnative', work / 'notices', platform='macos')
+    done = run('xcodebuild', '-project', project, '-target', 'FamilyConnect', '-configuration', 'Release', '-sdk', 'macosx', 'ARCHS=arm64',
+               'CODE_SIGNING_ALLOWED=NO', 'SYMROOT='+str(work / 'oldproducts'), 'build')
+    show(f'old mac xcodebuild {done.returncode}', done.stdout[-5000:] if done.returncode else '')
+    if done.returncode:
+        return
+    app = work / 'oldproducts/Release/FamilyConnect.app'
+    for part in (app / 'Contents/PlugIns/MeshPacketTunnel.appex', app):
+        run('codesign', '--force', '--sign', '-', part)
+    show('old mac preview', run(app / 'Contents/MacOS/FamilyConnect', '--preview', work / 'oldpictures', timeout=120).stdout[-3000:])
+    show_pictures(work / 'oldpictures', 'macold-')
+
+
 def main(what):
     print(run('xcodebuild', '-version').stdout, flush=True)
     draft = IOS.parent / 'macos/draft/FamilyConnectMac.swift'
     if draft.exists():
         shutil.copy2(draft, IOS.parent / 'macos/App/FamilyConnectMac.swift')
-    fine = typecheck() if what != 'old' else {'iPhone': True}
+    fine = typecheck() if what not in ('old', 'macold') else {'iPhone': True}
     if what == 'types' or not fine['Mac' if what == 'mac' else 'iPhone']:
         return
     with tempfile.TemporaryDirectory(prefix='fc-quick-') as directory:
@@ -230,8 +256,8 @@ def main(what):
         (work / 'stub.c').write_text(STUB)
         (work / 'native').mkdir(); (work / 'notices').mkdir(); (work / 'project').mkdir()
         (work / 'notices/README').write_text('empty\n')
-        if what == 'mac':
-            mac(work)
+        if what in ('mac', 'macold'):
+            (mac if what == 'mac' else macold)(work)
             return
         if what != 'old':
             checks(work)

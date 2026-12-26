@@ -96,9 +96,11 @@ extension View {
         modifier(Letters(size: size, face: face, row: row, large: large))
     }
     func ink(_ tint: Tint) -> some View { foregroundColor(tint.color) }
+    /// The colour under a view. It ends where the view ends; by itself the system would also fill the margins of the screen with it.
+    func ground(_ tint: Tint) -> some View { background(tint.color, ignoresSafeAreaEdges: []) }
     /// A frame of one line with square corners; everything lies inside of it.
     func framed(_ edge: Tint = Look.frame, fill: Tint = Look.surface) -> some View {
-        padding(1).background(fill.color).overlay(Rectangle().strokeBorder(edge.color, lineWidth: 1).allowsHitTesting(false))
+        padding(1).ground(fill).overlay(Rectangle().strokeBorder(edge.color, lineWidth: 1).allowsHitTesting(false))
     }
 }
 

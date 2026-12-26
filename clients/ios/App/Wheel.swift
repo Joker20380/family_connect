@@ -89,13 +89,18 @@ enum Wheel {
     private static func ring(_ board: GraphicsContext, _ r: CGFloat, _ ink: Tint, _ width: CGFloat) {
         board.stroke(Path(ellipseIn: CGRect(x: -r, y: -r, width: 2 * r, height: 2 * r)), with: .color(ink.color), lineWidth: width)
     }
-    private static func arc(_ path: inout Path, _ r: CGFloat, from: Double, by: Double) {
-        path.move(to: CGPoint(x: r * CGFloat(cos(from * .pi / 180)), y: r * CGFloat(sin(from * .pi / 180))))
-        path.addRelativeArc(center: .zero, radius: r, startAngle: .degrees(from), delta: .degrees(by))
+    /// A piece of a ring as a closed shape of straight sides. A wide line along a short arc will not do: on a phone the
+    /// system joined such lines with each other, and sharp corners stood out of the ring.
+    private static func piece(_ path: inout Path, _ r: CGFloat, from: Double, by: Double, width: CGFloat) {
+        let ways = (0...3).map { (from + by * Double($0) / 3) * .pi / 180 }
+        func points(_ r: CGFloat) -> [CGPoint] { ways.map { CGPoint(x: r * CGFloat(cos($0)), y: r * CGFloat(sin($0))) } }
+        path.addLines(points(r + width / 2) + points(r - width / 2).reversed())
+        path.closeSubpath()
     }
-    private static func arcs(_ r: CGFloat, _ count: Int, turned: Double = 0) -> Path {
+    /// The first sections of the ring, this wide.
+    static func pieces(_ r: CGFloat, _ count: Int, turned: Double = 0, width: CGFloat) -> Path {
         var path = Path()
-        for index in 0..<count { arc(&path, r, from: -90 + turned + Double(index) * step, by: wide) }
+        for index in 0..<count { piece(&path, r, from: -90 + turned + Double(index) * step, by: wide, width: width) }
         return path
     }
     /// `skip`: every tick of this number is left out, because a longer one stands in its place.
@@ -122,11 +127,11 @@ enum Wheel {
         board.stroke(rays(r, 24, 0.78, 0.86), with: .color(ink.thin(0.686).color), lineWidth: 0.6)
         board.stroke(rays(r, 4, 1.02, reach), with: .color(ink.thin(0.627).color), lineWidth: 0.6)
         board.stroke(rays(r, 4, 0.64, 0.76), with: .color(ink.thin(0.627).color), lineWidth: 0.6)
-        board.stroke(arcs(r, sections), with: .color(ink.thin(face.on ? 0.275 : face.busy ? 0.157 : 0.235).color), lineWidth: 0.105 * r)
+        board.fill(pieces(r, sections, width: 0.105 * r), with: .color(ink.thin(face.on ? 0.275 : face.busy ? 0.157 : 0.235).color))
         if face.lit > 0 {
-            let taken = arcs(r, face.lit), tone = face.hot ? Look.hot : Look.load
-            if face.on { board.stroke(taken, with: .color(tone.thin(0.09).color), lineWidth: 0.15 * r) }
-            board.stroke(taken, with: .color(tone.thin(face.busy ? 0.5 : 0.85).color), lineWidth: 0.105 * r)
+            let tone = face.hot ? Look.hot : Look.load
+            if face.on { board.fill(pieces(r, face.lit, width: 0.15 * r), with: .color(tone.thin(0.09).color)) }
+            board.fill(pieces(r, face.lit, width: 0.105 * r), with: .color(tone.thin(face.busy ? 0.5 : 0.85).color))
         }
         if held { ring(board, 1.11 * r, ink.thin(0.941), 1.4) }
         let place = places(r, simple: face.simple, phrase: face.phrase, large: face.large)
@@ -139,14 +144,14 @@ enum Wheel {
     /// The three marks, the thin arc and, while connecting, the runner.
     static func moving(_ board: GraphicsContext, _ r: CGFloat, _ face: WheelFace, ink: Tint, time: Double) {
         if face.busy {
-            let run = arcs(r, runner, turned: rest + Winding.runner(time))
-            board.stroke(run, with: .color(ink.thin(0.078).color), lineWidth: 0.15 * r)
-            board.stroke(run, with: .color(ink.thin(0.902).color), lineWidth: 0.105 * r)
+            let turned = rest + Winding.runner(time)
+            board.fill(pieces(r, runner, turned: turned, width: 0.15 * r), with: .color(ink.thin(0.078).color))
+            board.fill(pieces(r, runner, turned: turned, width: 0.105 * r), with: .color(ink.thin(0.902).color))
         }
         var marks = Path(), long = Path()
-        for angle in [14.0, 133, 252] { arc(&marks, 1.18 * r, from: angle + Winding.marks(time), by: 1.8) }
-        arc(&long, 0.72 * r, from: -90 + Winding.arc(time), by: 94)
-        board.stroke(marks, with: .color(ink.thin(face.on || face.busy ? 0.941 : 0.392).color), lineWidth: 2)
+        for angle in [14.0, 133, 252] { piece(&marks, 1.18 * r, from: angle + Winding.marks(time), by: 1.8, width: 2) }
+        long.addArc(center: .zero, radius: 0.72 * r, startAngle: .degrees(-90 + Winding.arc(time)), endAngle: .degrees(4 + Winding.arc(time)), clockwise: false)
+        board.fill(marks, with: .color(ink.thin(face.on || face.busy ? 0.941 : 0.392).color))
         board.stroke(long, with: .color(ink.thin(0.627).color), lineWidth: 0.85)
     }
 

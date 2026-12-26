@@ -154,6 +154,22 @@ enum LookTests {
         try SelfTests.require(flow.down == nil && flow.history.isEmpty, "no-session-no-speed")
     }
 
+    /// Every section of the wheel is seen, and so is the gap after it; nothing stands out of the ring.
+    static func sections() throws {
+        func at(_ angle: Double, _ away: CGFloat) -> CGPoint { CGPoint(x: away * CGFloat(cos(angle * .pi / 180)), y: away * CGFloat(sin(angle * .pi / 180))) }
+        for r in [CGFloat(79), 112, 128] {
+            let width = 0.105 * r, all = Wheel.pieces(r, Wheel.sections, width: width), taken = Wheel.pieces(r, Wheel.lit(34), width: width)
+            for index in 0..<Wheel.sections {
+                let middle = -90 + Double(index) * Wheel.step + Wheel.wide / 2, gap = middle + Wheel.step / 2
+                for away in [r - 0.42 * width, r, r + 0.42 * width] {
+                    try SelfTests.require(all.contains(at(middle, away)) && !all.contains(at(gap, away)), "sections-stay-apart: \(index)")
+                    try SelfTests.require(taken.contains(at(middle, away)) == (index < 22), "sections-show-the-load: \(index)")
+                }
+                try SelfTests.require([middle, gap].allSatisfy { !all.contains(at($0, r - 0.56 * width)) && !all.contains(at($0, r + 0.56 * width)) }, "nothing-out-of-the-ring: \(index)")
+            }
+        }
+    }
+
     /// What the pages say about the VPN in every state that a build takes a picture of, in both languages.
     @MainActor static func pages() async throws {
         defer { Words.russian = true }

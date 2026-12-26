@@ -227,7 +227,7 @@ enum SelfTests {
             try ProductTests.native(); completed.append("control-and-product-start-Swift-C-Go-offline")
             try ProductTests.model(); completed.append("activation-VPN-preferences-status-model")
             try LookTests.words(); completed.append("words-in-two-languages")
-            try LookTests.wheel(); completed.append("three-rounds-and-the-sections-of-the-wheel")
+            try LookTests.wheel(); try LookTests.sections(); completed.append("three-rounds-and-the-sections-of-the-wheel")
             try LookTests.sizes(); completed.append("pages-in-windows-of-many-sizes")
             try LookTests.maps(); completed.append("globe-and-flat-map")
             try LookTests.load(); completed.append("load-of-the-server")
