@@ -5,6 +5,18 @@
 **26 December 21:40 UTC — ANDROID133-WINDOWS0219-20261226: Android 0.1.18-beta133 and Windows 0.2.19 are being built for publication; NOT PUBLISHED yet.** The owner decided to
 release and to check MESH in use. [Record](releases/2026-12-26-android133-windows0219.md).
 
+**26 December 17:09 UTC — SITE-LOOK-20261226: the website looks like the applications and has the new mark; SOURCE only, the published page is still the earlier one.**
+The employee gave the drawing of a new mark and asked for it everywhere on the website, and for styles and colours after the
+design of the applications, in a branch of its own. The page is built from their parts: flat panels in thin straight frames, a
+title bar with three amber marks and dotted capitals, Roboto for the text, the fourteen colours of `TerminalUi.java`, the wheel
+with the load of the server on its ring, the globe on its table, the dark flat map with a way for each protocol, rows with
+hexagons, the switches. The clockwork, the honeycomb and the bright fields are gone, as in the applications. Nothing moves
+before a press; the wheel makes three rounds and stands. The texts are the same, the words under the wheel are those of the
+applications. The mark is the same drawing as in the applications, the panel and the invitation page (LOGO-HEXAGON-20261226).
+Checked in Chromium from 320 to 1920 px with every control pressed, and by `tests/test_site.py`. **Not checked: Safari, Firefox,
+a real phone.** The employee gave the word for the merge at 22:37 UTC and asked for the link to the site; it goes out with
+`Publish website` after the merge. [Record](releases/2026-12-26-site-look.ru.md).
+
 **26 December 17:45 UTC — WINDOWS-MESH-ENGINE-20261226: the next Windows version takes the same MESH engine as Linux; SOURCE only.** The published 0.2.18 is not
 touched. It builds; **from Windows it has not connected to a gateway yet**, that is a check before the release. [Record](releases/2026-12-26-linux-mesh-engine.md).
 

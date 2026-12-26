@@ -2,6 +2,12 @@
 
 ## Current engineering priority / Текущий critical path
 
+**SITE-LOOK-20261226 — employee-requested; the website after the look of the applications, with the new mark; SOURCE only.**
+Dependency: the looks of the five programs are in `main`. Gate: `tests/test_site.py`, every control pressed and ten widths of the
+window looked at in Chromium, the word of the employee: MET. Next: `Publish website` on `main`, the live files compared with
+`site/`. The page touches no gateway, service or client. Rollback: one revert and another run of `Publish website`.
+[Report](releases/2026-12-26-site-look.ru.md).
+
 **WINDOWS-MESH-ENGINE-20261226 — the engine `2ca5cf37` for the next Windows version; SOURCE only.** Dependency: LINUX-MESH-ENGINE. Gate: the Windows checks of the
 pull request. Gate of a release: MESH from a real Windows computer: NOT MET. Rollback is one revert. [Record](releases/2026-12-26-linux-mesh-engine.md).
 
