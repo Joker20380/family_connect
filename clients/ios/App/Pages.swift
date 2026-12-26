@@ -109,10 +109,21 @@ struct Deed: View {
 struct Choice: View {
     let title: String
     var note = "", chosen = false, line = true, high: CGFloat = 54
+    /// The load of a server, for the bar at the end of its row.
+    var load: ServerLoad?
     let act: () -> Void
     var body: some View {
-        Button(action: act) { Row(title: title, note: note, line: line, high: high) { Lamp(on: chosen) } tail: { EmptyView() } }
+        Button(action: act) { Row(title: title, note: note, line: line, high: high) { Lamp(on: chosen) } tail: { if let load = load { Loaded(load: load) } } }
             .buttonStyle(Press(under: chosen ? Look.chosen : Look.surface)).accessibilityElement(children: .combine).accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+/// How much of a server is taken, as a small bar of ticks.
+struct Loaded: View {
+    let load: ServerLoad
+    @Environment(\.room) private var room
+    var body: some View {
+        if !room.roomy, let share = load.percent { Ticks(share: share / 100, count: 20, ink: load.high ? Look.hot : Look.load, width: 1).frame(width: 60, height: 7) }
     }
 }
 
@@ -176,7 +187,7 @@ struct RoutePage: View {
     }
     @ViewBuilder private var load: some View {
         HStack(spacing: 13) {
-            if !room.roomy, let share = now.load?.percent { Ticks(share: share / 100, count: 20, ink: now.load?.high == true ? Look.hot : Look.mint, width: 1).frame(width: 60, height: 7) }
+            if let load = now.load { Loaded(load: load) }
             Text(now.percent.text).letters(12, row: 1.4).monospacedDigit().ink(now.load?.high == true ? Look.hot : Look.muted).frame(minWidth: 30, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)

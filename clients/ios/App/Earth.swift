@@ -205,8 +205,8 @@ struct FlatGround: View, Equatable {
                 let x = ((world.minX + dot.x) * scale).rounded(.down) / scale + shift, y = ((world.minY + dot.y) * scale).rounded(.down) / scale + shift
                 land.addRect(CGRect(x: x - side / 2, y: y - side / 2, width: side, height: side))
             }
-            // A round dot covers less than its square.
-            board.fill(land, with: .color(Look.mint.thin((dark ? 0.28 : 0.47) * (pixels < 3 ? 0.785 : 0.86)).color))
+            // The land has the colour it had on the maps of the earlier windows. A round dot covers less than its square.
+            board.fill(land, with: .color(Look.logo.thin((dark ? 0.28 : 0.47) * (pixels < 3 ? 0.785 : 0.86)).color))
         }
     }
 }

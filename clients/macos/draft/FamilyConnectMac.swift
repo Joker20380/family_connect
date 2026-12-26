@@ -242,10 +242,11 @@ enum SelfTestRun {
 /// The real window over the fixtures of the checks, for a build: what the owner will see, and whether it answers. Nothing here is a
 /// connection: the device key is made for the run and thrown away.
 @MainActor enum Stage {
-    /// Looks as it does while it is the window in use, whatever else runs on the machine of the build.
+    /// Looks as it does while it is the window in use on a sharp screen, whatever runs on the machine of the build and whatever screen it has.
     private final class Posing: TactWindow {
         override var isKeyWindow: Bool { true }
         override var isMainWindow: Bool { true }
+        override var backingScaleFactor: CGFloat { 2 }
     }
 
     private static func run(_ name: String, _ work: @escaping @MainActor () async throws -> Void) {
@@ -260,6 +261,7 @@ enum SelfTestRun {
     static func pictures(_ folder: URL) {
         run("FC_MACOS_PREVIEW_RESULT") {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            NSApp.activate(ignoringOtherApps: true)
             var drawn: [String: [Int]] = [:]
             let all = Shot.all.filter { !$0.lying && !$0.large }.map { ($0, "", TactWindow.tall) } + Shot.all.filter { ["home", "home-new", "easy", "route"].contains($0.name) }.map { ($0, "low-", TactWindow.low) }
                 + [(Shot(name: "sheet-save", page: .help, sheet: .save), "", TactWindow.tall), (Shot(name: "sheet-quit", sheet: .quit), "", TactWindow.tall)]
@@ -296,7 +298,8 @@ enum SelfTestRun {
                 guard fine else { try write(["passed": false, "failed": name, "checks": done], receipt); throw SafeFailure(message: name) }
                 done.append(name)
             }
-            let tact = try await Shot(name: "window").tact(), shell = tact.shell, window = TactWindow(tact, high: TactWindow.tall, living: false)
+            // The screen of the machine decides how high the window is, as it does for the owner.
+            let tall = TactWindow.high(NSScreen.main), tact = try await Shot(name: "window").tact(), shell = tact.shell, window = TactWindow(tact, high: tall, living: false)
             window.center(); window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true)
             try await pause(1)
             @MainActor func press(_ x: CGFloat, _ y: CGFloat, to end: CGPoint? = nil) async throws {
@@ -327,9 +330,10 @@ enum SelfTestRun {
             }
             print("window", "frame", window.frame, "content", window.contentView?.frame ?? .zero, "key", window.isKeyWindow, "scale", window.backingScaleFactor)
             print("window", "buttons", window.buttons.map { $0.convert($0.bounds, to: nil) }, window.buttons.map(\.isEnabled))
-            try check("size", window.frame.size == NSSize(width: 380, height: 725) && !window.styleMask.contains(.resizable))
+            print("window", "screen", NSScreen.main?.visibleFrame ?? .zero)
+            try check("size", window.frame.size == NSSize(width: 380, height: tall) && !window.styleMask.contains(.resizable))
             try check("buttons", standing() && window.buttons.map(\.isEnabled) == [true, true, false])
-            let menu = TactWindow.tall - 38
+            let menu = tall - 38
             try await press(325, menu)
             try check("menu", shell.page == .settings && standing())
             try await press(190, 232)
@@ -339,11 +343,16 @@ enum SelfTestRun {
             try await press(190, 232)
             try await strike("\u{1b}", 53)
             try check("escape", shell.page == .settings)
+            // The page of the invitation asks for its link by itself when it appears.
+            try await press(190, 110)
+            for _ in 0..<20 where tact.model.invitation == nil { try await pause(0.1) }
+            try check("link", shell.page == .invite && tact.model.invitation != nil)
+            try await press(97, 36)
             try await press(55, menu)
             try check("home", shell.page == .home)
             try await press(338, 80)
             try check("simple", shell.simple && standing())
-            try await press(100, TactWindow.tall - 46)
+            try await press(100, tall - 46)
             try check("list", shell.list == .server)
             try await strike("\u{1b}", 53)
             try check("list closed", shell.list == nil)

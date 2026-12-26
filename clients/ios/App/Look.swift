@@ -33,12 +33,7 @@ enum Face: String, CaseIterable {
     var row: CGFloat { self == .dots || self == .solid ? 1.2 : 1.171875 }
     /// The size given is the size drawn: how text follows the setting of the system is decided in `Look.size`.
     func font(_ size: CGFloat) -> Font { .custom(rawValue, fixedSize: size) }
-    /// Words of this face. The space between two dotted words is narrower than a letter.
-    func text(_ words: String, _ size: CGFloat) -> Text {
-        guard self == .dots || self == .solid else { return Text(words).font(font(size)) }
-        let parts = words.split(separator: " ")
-        return parts.dropFirst().reduce(Text(parts.first ?? "")) { $0 + Text(" ").kerning(-0.2 * size) + Text($1) }.font(font(size))
-    }
+    func text(_ words: String, _ size: CGFloat) -> Text { Text(words).font(font(size)) }
 }
 
 /// The approved look, the same as in the Android, Windows and Linux applications.

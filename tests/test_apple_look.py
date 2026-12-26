@@ -200,6 +200,10 @@ def test_the_build_carries_the_licences_of_the_letters_and_the_maps():
     assert build.LOOK == ('clients/assets/fonts', 'clients/assets/maps')
     for name, path in build.LOOK_NOTICES:
         assert path.is_file() and name.endswith(('LICENSE.txt', 'NOTICE.txt')) and str(path.parent.relative_to(ROOT)) in build.LOOK
+    # What is signed on the owner's Mac is built from the committed letters and maps as well.
+    for system in ('ios', 'macos'):
+        clean = re.search(r"\['git', 'diff', '--exit-code', 'HEAD', '--', ([^]]+)\]", (ROOT / 'clients' / system / 'development.py').read_text(encoding='utf-8')).group(1)
+        assert all(f"'{folder}'" in clean for folder in ('clients/ios', *build.LOOK)), system
     for workflow in ('ios-mesh.yml', 'macos-app.yml'):
         text = (ROOT / '.github/workflows' / workflow).read_text(encoding='utf-8')
         for path in ('clients/assets/fonts/**', 'clients/assets/maps/**', 'clients/ios/**'):

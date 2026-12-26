@@ -77,7 +77,11 @@ struct Room: Equatable {
 
     /// The frame of the globe, and whether there is room for its table.
     var globe: (high: CGFloat, table: Bool) {
+        #if os(macOS)
+        if size.height < 652 { return (max(252, size.height - 376), true) }
+        #else
         if size.height < 652 { return (252, false) }
+        #endif
         return (((size.width - 2) * 0.965).rounded() + (size.height > 786 ? 20 : 0) + 2, true)
     }
 }
@@ -289,15 +293,18 @@ struct Tiles: View {
                 button(failed ? T("Смените протокол", "Change the protocol") : T("Протокол", "Protocol"), Texts.modeName(now.model.mode), warm: failed) { shell.open(.mode) }.overlay(alignment: .top) { Rule() }
             }
             .overlay(alignment: .leading) { Rectangle().fill(Look.line.color).frame(width: 1) }
+            // The yellow frame stands inside the thin lines between the tiles, so that all its sides are seen.
+            .overlay(alignment: .bottom) { if failed { warmth.frame(height: room.tile - 1).padding(.leading, 1) } }
         }
     }
+    private var warmth: some View { Rectangle().strokeBorder(Look.amber.color, lineWidth: 1).allowsHitTesting(false) }
     private var list: some View {
         VStack(spacing: 0) {
             line(T("Сеть", "Network"), now.kind)
             Rule(); line(T("Сигнал", "Signal"), now.signal)
             Rule(); Traffic(wide: true).padding(.horizontal, 12).padding(.vertical, 9)
             Rule(); button(T("Сервер", "Server"), now.server) { shell.open(.server) }
-            Rule(); button(failed ? T("Смените протокол", "Change the protocol") : T("Протокол", "Protocol"), Texts.modeName(now.model.mode), warm: failed) { shell.open(.mode) }
+            Rule(); button(failed ? T("Смените протокол", "Change the protocol") : T("Протокол", "Protocol"), Texts.modeName(now.model.mode), warm: failed) { shell.open(.mode) }.overlay { if failed { warmth } }
         }
     }
     private func cell(_ name: String, _ value: String) -> some View {
@@ -326,8 +333,7 @@ struct Tiles: View {
             .padding(.leading, 12).padding(.trailing, 8).padding(.vertical, room.roomy ? 12 : 0)
             .frame(maxWidth: .infinity, minHeight: room.tile, maxHeight: room.roomy ? nil : room.tile).contentShape(Rectangle())
         }
-        .buttonStyle(Press()).overlay { if warm { Rectangle().strokeBorder(Look.amber.color, lineWidth: 1).allowsHitTesting(false) } }
-        .accessibilityElement(children: .ignore).accessibilityLabel("\(name): \(value)").accessibilityAddTraits(.isButton)
+        .buttonStyle(Press()).accessibilityElement(children: .ignore).accessibilityLabel("\(name): \(value)").accessibilityAddTraits(.isButton)
     }
 }
 
@@ -494,7 +500,8 @@ struct EasyChoice: View {
             field(.server, T("Сервер", "Server"), now.server)
             field(.mode, T("Протокол", "Protocol"), Texts.modeName(now.model.mode))
         }
-        .overlay(alignment: .top) { if shell.list != nil { list.alignmentGuide(.top) { $0[.bottom] - 1 } } }
+        // The list stands on the upper line of the fields and grows upwards.
+        .overlay(alignment: .top) { if shell.list != nil { Color.clear.frame(height: 1).overlay(alignment: .bottom) { list.fixedSize(horizontal: false, vertical: true) } } }
         .background { if shell.list != nil { Look.background.thin(0.72).color.padding(-1200).onTapGesture { shell.list = nil }.accessibilityHidden(true) } }
     }
     private func field(_ which: Shell.Sheet, _ name: String, _ value: String) -> some View {

@@ -54,7 +54,7 @@ struct SheetLayer: View {
         switch sheet {
         case .server:
             Rule()
-            Choice(title: now.server, note: loadWords, chosen: true, line: false, high: 62) { close(); shell.wave() }
+            Choice(title: now.server, note: loadWords, chosen: true, line: false, high: 62, load: now.load) { close(); shell.wave() }
             Rule()
         case .mode:
             Rule()

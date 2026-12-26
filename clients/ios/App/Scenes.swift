@@ -67,7 +67,13 @@ struct Shot {
             }
         }
         if page == .access, vpn != .new { await model.checkAccess() }
-        tact.signals.pretend(net: vpn == .offline ? .none : .wifi, load: Shot.load(load), battery: 82)
+        if page == .invite { await model.invite() }
+        #if os(macOS)
+        let signal: Int? = vpn == .offline ? nil : -52
+        #else
+        let signal: Int? = nil      // An iPhone tells no application how strong its signal is.
+        #endif
+        tact.signals.pretend(net: vpn == .offline ? .none : .wifi, load: Shot.load(load), battery: 82, signal: signal)
         if vpn == .on { tact.flow.pretend(down: 236, up: 40) }
         if place { tact.locator.pretend(Earth.at(69, 41)) }
         tact.shell.go(page)

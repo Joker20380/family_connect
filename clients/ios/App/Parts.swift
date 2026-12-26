@@ -124,6 +124,18 @@ struct Lamp: View {
     }
 }
 
+/// The outline of a switch, one line wide. It is a path of its own: a round frame made by the system has steps at its ends in the picture of a window.
+private struct Pill: Shape {
+    func path(in box: CGRect) -> Path {
+        let r = box.height / 2 - 0.5, middle = box.midY
+        var path = Path()
+        path.addArc(center: CGPoint(x: box.minX + 0.5 + r, y: middle), radius: r, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
+        path.addArc(center: CGPoint(x: box.maxX - 0.5 - r, y: middle), radius: r, startAngle: .degrees(270), endAngle: .degrees(90), clockwise: false)
+        path.closeSubpath()
+        return path
+    }
+}
+
 /// The switch of the look: O and I say the same as the colour.
 struct Flip: View {
     let on: Bool
@@ -132,7 +144,7 @@ struct Flip: View {
     var body: some View {
         let k = width / 46, knob = 15 * k
         return ZStack(alignment: .leading) {
-            Capsule().strokeBorder((on ? Look.mint : Look.frame).color, lineWidth: 1)
+            Pill().stroke((on ? Look.mint : Look.frame).color, lineWidth: 1)
             ZStack {
                 Circle().fill((on ? Look.mint : Look.faint).color)
                 if on { Rectangle().fill(Look.background.color).frame(width: 1, height: 6 * k) } else { Circle().stroke(Look.background.color, lineWidth: 1).frame(width: 5 * k, height: 5 * k) }
