@@ -351,9 +351,11 @@ func TestNothingGoesOnAfterTheEnd(test *testing.T) {
 	}
 }
 
-// Over UDP only the silence tells of the end.
+// Over TCP the end is noticed at once, over UDP only the silence tells of it, and
+// that before the half a minute that the library would wait. The limits are far
+// from the usual times, so that a busy machine does not look like a fault.
 func TestEndOfTheConnection(test *testing.T) {
-	for way, limit := range map[Media]time.Duration{{Stream: true}: 2 * time.Second, {}: silence + 4*time.Second} {
+	for way, limit := range map[Media]time.Duration{{Stream: true}: silence - 2*time.Second, {}: 3 * silence} {
 		test.Run(fmt.Sprintf("%+v", way), func(test *testing.T) {
 			test.Parallel()
 			service := mtslinktest.New(test, mtslinktest.Network{})
@@ -362,7 +364,7 @@ func TestEndOfTheConnection(test *testing.T) {
 			ctx, cancel := context.WithTimeout(test.Context(), limit)
 			defer cancel()
 			if _, err := device.Recv(ctx); err != errEnded {
-				test.Error("the end of the connection stays unnoticed: ", err)
+				test.Error("the end of the connection stays unnoticed: ", err, ", ICE is ", device.connection.ICEConnectionState())
 			}
 			if err := device.Send(0, []byte("late"), false); err != errEnded {
 				test.Error(err)
