@@ -2,6 +2,11 @@
 
 ## Current engineering priority / Текущий critical path
 
+**LINUX-MESH-ENGINE-20261226 — the MESH engine of `main` for Linux, pinned at `2ca5cf37` (branch `native/linux-20261226`); SOURCE only.**
+Dependency: PR 140. Gate: the official build and its tests, connections from a container to the working gateway: MET; CI of the pull request. Gate of a release: MESH
+from the window on a real computer other than the owner's laptop: NOT MET. Next: a Linux candidate with it; the same pin for the next Windows version.
+Rollback is one revert. [Record](releases/2026-12-26-linux-mesh-engine.md).
+
 **LINUX-TACT-OWNER-20261226 — owner-selected; the application on the owner's laptop, `0.2.12~l03.2.18` INSTALLED.**
 Gate: AWG connects and disconnects: MET with l03.2.16. TCP on both servers, a message each way: NOT MET. MESH: connects from a container with the fix of
 26 December 17:00 UTC; NOT MET in the window on a real computer. **Do not connect MESH on the owner's laptop (owner decision): it cuts the certificate
