@@ -1,12 +1,13 @@
 """GTK front end for the shared encrypted chat owner; no keys enter widget state."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
 from pathlib import Path
 
 from gi.repository import Gtk, Gio, GLib, Gdk, Pango
 
 from chat_strings import STRINGS
 from chat_notifications import Notifications
+from messenger_look import CSS, Look
+from messenger_widgets import date_and_time
 
 
 ERRORS = {
@@ -35,12 +36,46 @@ ERRORS = {
 }
 
 
+class Notice:
+    """The line under the header, on the page of the list and on the pages inside alike.
+
+    While there is nothing to tell, ``get_text`` is empty and the line shows the usual state of the messenger.
+    """
+
+    def __init__(self, look):
+        self.labels = [look.label(css='chat-status', selectable=True, focusable=False) for _ in range(2)]
+        self.text = self.usual = ''
+
+    def get_text(self):
+        return self.text
+
+    def set_text(self, text):
+        self.text = text
+        self.show()
+
+    def rest(self, usual):
+        self.usual = usual
+        self.show()
+
+    def show(self):
+        for label in self.labels:
+            if label.get_text() != (self.text or self.usual):
+                label.set_text(self.text or self.usual)
+
+
 class ChatPane(Gtk.Box):
-    def __init__(self, button_class=Gtk.Button, *, owner_factory=None, audio_source=None, audio_sink=None,
+    """The chats of the window.
+
+    parts: the module of the window with its drawing and its colours; show_small(panel) lays a menu or a question over
+    the window; moves() tells whether anything may move now; layout_changed() lets the header follow the page.
+    """
+    css = CSS
+
+    def __init__(self, *, parts, show_small, moves=lambda: False, owner_factory=None, audio_source=None, audio_sink=None,
                  notification_factory=Notifications, show_chat=None, show_settings=None, layout_changed=None):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self.add_css_class('fc-chat')
-        self.button_class = button_class
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self.look = Look(parts)
+        self.show_small, self.moves = show_small, moves
         self.owner_factory = owner_factory
         self.owner = None
         self.show_chat = show_chat
@@ -56,48 +91,45 @@ class ChatPane(Gtk.Box):
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='fc-chat-owner')
         self.network_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='fc-chat-registration')
         self.network_busy = False
-        self.busy = self.closing = self.active = self.opened = False
+        # ``background``: the running request only refreshes the page, so a press is answered as usual.
+        self.busy = self.background = self.closing = self.active = self.opened = False
         self.ru = True
         self.screen = 'welcome'
         self.view_revision = 0
+        self.held = None        # Where the keyboard was when the page began to wait.
         self.peer = None
         self.offset = 0
         self.drafts = {}
         self.last_snapshot = None
         from chat_voice import VoiceControls
         self.voice = VoiceControls(self, source_factory=audio_source, sink_factory=audio_sink)
-        self.title = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
-        self.title.set_hexpand(True)
-        self.title.add_css_class('fc-chat-title')
-        self.heading = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        self.heading.add_css_class('fc-chat-toolbar')
-        self.header_back = button_class(label='‹')
-        self.header_menu = button_class(label='⋮')
         self.back_action = self.menu_action = None
-        for control in (self.header_back, self.header_menu):
-            control.set_size_request(48, 48)
-            control.add_css_class('fc-action')
-            control.set_visible(False)
-        self.header_back.connect('clicked', lambda *_: self.back_action() if self.back_action and not self.busy else None)
-        self.header_menu.connect('clicked', lambda *_: self.menu_action() if self.menu_action and not self.busy else None)
-        self.heading.append(self.header_back)
-        self.heading.append(self.title)
-        self.heading.append(self.header_menu)
-        self.append(self.heading)
-        self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self.append(self.content)
-        self.notice = Gtk.Label(xalign=0, wrap=True)
-        self.notice.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-        self.notice.add_css_class('fc-caption')
-        self.append(self.notice)
-        self.reorder_child_after(self.notice, self.heading)
+        self.title = self.look.label(css='chat-title', wrap=False, ellipsize=Pango.EllipsizeMode.END, hexpand=True,
+                                     accessible_role=Gtk.AccessibleRole.HEADING)
+        self.header_back = self.look.bit('‹', '', lambda: self.back_action() if self.back_action and self.free else None)
+        self.header_menu = self.look.bit('', '', lambda: self.menu_action() if self.menu_action and self.free else None, 'chat-bit word')
+        self.heading = Gtk.Box(css_classes=['chat-heading'])
+        for part in (self.header_back, self.title, self.header_menu):
+            self.heading.append(part)
+        # ``place`` is where the next text or key goes: the page itself or the last frame on it.
+        self.content = self.place = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=['chat-page'])
+        self.notice = Notice(self.look)
         from chat_announcements import Announcements
         self.announcements = Announcements(self)
         self.timer = GLib.timeout_add_seconds(6, self.poll)
         keys = Gtk.EventControllerKey()
         keys.connect('key-pressed', self.key_pressed)
         self.add_controller(keys)
-        self.welcome()
+
+    @property
+    def free(self):
+        """Whether a press can be answered now."""
+        return not self.closing and (not self.busy or self.background)
+
+    @property
+    def ready(self):
+        """Whether the chats are open and the menu of their list can be used."""
+        return self.opened and self.free
 
     def t(self, name):
         return STRINGS[name][0 if self.ru else 1]
@@ -110,57 +142,72 @@ class ChatPane(Gtk.Box):
         if screen != 'conversation':
             self.voice.leave()
         self.screen = screen
-        if screen.startswith('notice-'):
-            self.add_css_class('fc-announcements')
-        else:
-            self.remove_css_class('fc-announcements')
         self.title.set_text(title)
-        self.toolbar()
+        self.place = self.content
+        window = self.get_root()
+        focused = window.get_focus() if window is not None else None
+        if focused is not None and focused.is_ancestor(self.content) and not self.header_back.grab_focus():
+            window.set_focus(None)      # A field is never taken away with the keyboard still in it.
         while self.content.get_first_child() is not None:
             self.content.remove(self.content.get_first_child())
 
     def toolbar(self, *, back=None, menu=None):
         self.back_action, self.menu_action = back, menu
         self.header_back.set_visible(back is not None)
+        (self.title.remove_css_class if back else self.title.add_css_class)('alone')
         self.header_menu.set_visible(menu is not None)
-        self.header_back.set_tooltip_text(self.t('chat_dialogs'))
-        self.header_menu.set_tooltip_text(self.t('chat_menu'))
-        self.header_back.update_property([Gtk.AccessibleProperty.LABEL], [self.t('chat_dialogs')])
-        self.header_menu.update_property([Gtk.AccessibleProperty.LABEL], [self.t('chat_menu')])
+        self.header_menu.set_label(self.words('Опции', 'Options'))
+        self.look.say(self.header_back, self.t('chat_dialogs'))
+        self.look.say(self.header_menu, self.t('chat_menu'))
+
+    def section(self, css=''):
+        """A frame on the page: what is added next goes into it."""
+        self.place = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=['chat-form', *css.split()])
+        self.content.append(self.place)
+        return self.place
 
     def label(self, text, selectable=False):
-        widget = Gtk.Label(label=text, xalign=0, wrap=True, selectable=selectable)
-        widget.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-        if selectable:
-            attributes = Pango.AttrList()
-            attributes.insert(Pango.attr_insert_hyphens_new(False))
-            widget.set_attributes(attributes)
-        self.content.append(widget)
+        widget = self.look.label(text, selectable=selectable)
+        self.place.append(widget)
         return widget
 
     def button(self, text, action):
-        widget = self.button_class(label=text)
-        widget.add_css_class('fc-action')
-        widget.add_css_class('fc-secondary')
-        child = widget.get_child()
-        if isinstance(child, Gtk.Label):
-            child.set_wrap(True)
-            child.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-        widget.connect('clicked', lambda *_: action())
-        self.content.append(widget)
+        widget = self.look.key(text, action)
+        self.place.append(widget)
         return widget
 
-    def entry(self, text='', maximum=4096):
-        widget = Gtk.Entry(text=text, max_length=maximum)
-        widget.set_hexpand(True)
-        self.content.append(widget)
+    def entry(self, text='', maximum=4096, hint='', css=''):
+        """A field with a line under it; the line shows where the keyboard is."""
+        widget = Gtk.Entry(text=text, max_length=maximum, hexpand=True, css_classes=['chat-entry', *css.split()])
+        if hint:
+            widget.set_placeholder_text(hint)
+            self.look.say(widget, hint)
+        self.under(widget)
         return widget
+
+    def under(self, widget, css=''):
+        line = Gtk.Box(css_classes=['chat-under', *css.split()])
+        line.append(widget)
+        self.place.append(line)
+        return line
+
+    def ask(self, text, accept, accepted, title='', cancel=None):
+        """A question over the page. Nothing happens before it is accepted."""
+        panel = self.look.question(text, accept, accepted, self.words('Отмена', 'Cancel') if cancel is None else cancel, title)
+        self.show_small(panel)
+        return panel
 
     def submit(self, action, callback, *, interactive=True):
         if self.busy or self.closing:
             return
         self.busy = True
         if interactive:
+            # The page waits for the answer. The keyboard leaves it first and comes back to the same place.
+            window = self.get_root()
+            focused = window.get_focus() if window is not None else None
+            self.held = focused if focused is not None and focused.is_ancestor(self.content) else None
+            if self.held is not None:
+                window.set_focus(None)
             self.content.set_sensitive(False)
         future = self.pool.submit(action)
         future.add_done_callback(lambda result: GLib.idle_add(self.complete, result, callback))
@@ -170,22 +217,20 @@ class ChatPane(Gtk.Box):
         if self.closing:
             return False
         self.content.set_sensitive(True)
+        held, self.held = self.held, None
+        if held is not None and held.get_mapped() and self.get_root().get_focus() is None:
+            held.grab_focus()
         try:
             result = future.result()
         except Exception as failure:
-            code = str(failure)
+            code = 'runtime_unavailable' if isinstance(failure, ImportError) else str(failure)
             if code == 'not_created':
                 self.welcome()
             else:
-                if isinstance(failure, ImportError):
-                    code = 'runtime_unavailable'
-                if not self.opened:
-                    self.clear('unavailable', self.t('chat_title'))
-                    self.button(self.words('Повторить', 'Retry'), lambda: self.open(self.open_mode))
-                    self.button(self.words('Открыть сохранённую историю', 'Open saved history'), lambda: self.open(False))
                 self.notice.set_text(ERRORS.get(code, ERRORS['store_unavailable'])[0 if self.ru else 1])
         else:
             callback(result)
+        self.notice.rest(self.usual())
         if self.pending_notice is not None and not self.busy:
             self.notification_open(self.pending_notice)
         self.layout_changed()
@@ -209,8 +254,12 @@ class ChatPane(Gtk.Box):
                 self.profile()
             elif self.screen == 'notifications':
                 self.notification_settings()
+            elif self.screen in ('add', 'verify', 'rename', 'edit'):
+                self.contacts()     # A form in two languages would lose what was typed anyway.
             elif self.screen.startswith('notice-'):
                 self.announcements.localize()
+        if changed:
+            self.notice.rest(self.usual())
         if self.opened:
             self.poll()
         if active and self.opened and not self.busy:
@@ -233,7 +282,7 @@ class ChatPane(Gtk.Box):
             if hasattr(self.owner, 'listen'):
                 # The owner speaks from a thread of its own or from the main loop; widgets are touched in the main loop only.
                 self.owner.listen(lambda revision: GLib.idle_add(self.changed, revision))
-            self.notice.set_text(self.t('chat_local_only'))
+            self.notice.set_text('')
             self.contacts()
         self.submit(work, ready)
 
@@ -243,6 +292,13 @@ class ChatPane(Gtk.Box):
             self.refresh()
         return False
 
+    def resized(self):
+        """The letters have another size now: what was measured for the old one is made again."""
+
+    def usual(self):
+        """What the line under the header says while there is nothing else to tell."""
+        return ''
+
     def outdated(self, state):
         """Whether the screen has to ask for its data again after a round of the delivery state."""
         return True
@@ -250,6 +306,13 @@ class ChatPane(Gtk.Box):
     def abilities(self, address):
         """The contact's card with what its application can do, as this screen last saw it; None while unknown."""
         return None
+
+    def voice_mode(self):
+        """The chosen quality of voice messages, or None while the chats are closed: then it can be neither read nor changed."""
+        return self.voice.settings['mode'] if self.voice.known and self.opened and not self.closing else None
+
+    def choose_voice(self, mode):
+        self.voice.choose(mode)
 
     def resume_existing(self):
         if not self.closing and self.owner is None and (Path.home() / '.local/share/family-connect/chat/account.json').exists():
@@ -328,12 +391,6 @@ class ChatPane(Gtk.Box):
             return False
         future.add_done_callback(lambda result: GLib.idle_add(completed, result))
 
-    def welcome(self):
-        self.clear('welcome', self.t('chat_title'))
-        self.notice.set_text(self.t('chat_local_notice'))
-        self.label(self.t('chat_welcome'))
-        self.button(self.t('chat_create'), lambda: self.open(True))
-
     def contacts(self):
         self.view_revision += 1
         self.voice.leave()
@@ -342,15 +399,6 @@ class ChatPane(Gtk.Box):
         self.screen = 'contacts'
         self.last_snapshot = None
         self.refresh()
-
-    def snapshot(self, address, offset):
-        if address is None:
-            contacts = self.owner.invoke('contacts')
-            inbox = self.owner.invoke('inbox_summary')
-            return {'contacts': contacts, 'inbox': inbox, 'events': self.owner.invoke('event_counts')}
-        if address == 'service':
-            return self.owner.invoke('service_events_page', offset=offset, limit=50)
-        return self.owner.invoke('history', address=address, offset=offset, limit=50)
 
     def refresh(self):
         if self.active and self.opened and self.screen in ('contacts', 'conversation', 'service'):
@@ -362,80 +410,6 @@ class ChatPane(Gtk.Box):
                 else:
                     self.refresh()
             self.submit(lambda: self.snapshot(address, offset), display, interactive=False)
-
-    def display(self, result):
-        if (self.peer is not None and self.voice.address == self.peer['address'] and
-                (self.voice.state != 'idle' or self.voice.pointer or self.voice.press_timer)):
-            return
-        if result == self.last_snapshot:
-            return
-        self.last_snapshot = result
-        if self.screen == 'service':
-            self.display_events(result)
-            return
-        if self.peer is None:
-            self.clear('contacts', self.t('chat_dialogs'))
-            self.button(self.t('chat_add'), self.add_contact)
-            self.button(self.t('chat_profile'), self.profile)
-            self.button(self.t('chat_background'), self.notification_settings)
-            unread_events = result['events']['unread']
-            self.button(self.t('service_events') + (' · ' + str(unread_events) if unread_events else ''), self.service_events)
-            if not result['contacts']:
-                self.label(self.t('chat_empty_simple'))
-            for card in result['contacts']:
-                unread = sum(1 for item in result['inbox'] if item['peer'] == card['address'] and not item['read'])
-                text = card.get('name') or card['address']
-                if unread:
-                    text += ' · ' + str(unread)
-                self.button(text, lambda card=card: self.conversation(card))
-        else:
-            self.clear('conversation', self.peer.get('name') or self.peer['address'])
-            self.button(self.t('chat_contacts'), self.contacts)
-            self.button(self.t('chat_rename'), self.rename)
-            if self.offset:
-                self.button(self.words('Предыдущие', 'Previous'), lambda: self.page(max(0, self.offset - 50)))
-            for message in result['messages']:
-                prefix = self.words('Вы', 'You') if message['outgoing'] else self.words('Собеседник', 'Contact')
-                text = self.label(prefix + ': ' + (message['text'] if message.get('kind', 'text') == 'text' else
-                                                 self.words('[Голосовое сообщение]', '[Voice message]')), True)
-                if message.get('kind') == 'audio':
-                    self.button(self.t('chat_voice_duration').replace('%1$d', str(message.get('duration_ms', 0) // 1000)),
-                                lambda item=message: self.voice.play_message(item['id']))
-                if message['outgoing'] and message.get('kind', 'text') == 'text':
-                    self.content.remove(text)
-                    row = Gtk.Box(spacing=8)
-                    text.set_hexpand(True)
-                    row.append(text)
-                    menu = Gtk.MenuButton(icon_name='view-more-symbolic')
-                    menu.set_tooltip_text(self.words('Действия с сообщением', 'Message actions'))
-                    menu.add_css_class('fc-chat-menu')
-                    popover = Gtk.Popover()
-                    action = Gtk.Button(label=self.words('Изменить', 'Edit'))
-                    def edit_action(button, item=message, popup=popover):
-                        popup.popdown()
-                        self.edit(item)
-                    action.connect('clicked', edit_action)
-                    popover.set_child(action)
-                    menu.set_popover(popover)
-                    row.append(menu)
-                    self.content.append(row)
-                self.label(self.delivery_label(message['status']))
-            if result['next_offset'] is not None and result['next_offset'] <= 1000:
-                self.button(self.words('Следующие', 'Next'), lambda: self.page(result['next_offset']))
-            self.compose = self.entry(self.drafts.get(self.peer['address'], ''))
-            self.compose.set_placeholder_text(self.t('chat_message_hint'))
-            self.compose.connect('changed', lambda widget: self.drafts.update({self.peer['address']: widget.get_text()}))
-            self.compose.connect('activate', lambda *_: self.send())
-            self.button(self.t('chat_send'), self.send)
-            self.content.append(self.voice)
-            self.voice.bind(self.peer['address'])
-            self.voice.render()
-            receipts = [{'id': message['id'], 'revision': message.get('revision', 0)}
-                        for message in result['messages'] if not message['outgoing']]
-            if receipts and self.visible_peer() == self.peer['address']:
-                peer = self.peer['address']
-                self.submit(lambda: self.owner.invoke('visible_read', peer=peer, receipts=receipts),
-                            lambda _: self.refresh(), interactive=False)
 
     def service_events(self):
         self.clear('service', self.t('service_events'))
@@ -449,61 +423,53 @@ class ChatPane(Gtk.Box):
         self.toolbar(back=self.contacts, menu=self.announcements.listing)
         events = result['events']
         if not events:
-            self.label(self.t('service_events_empty'))
+            self.label(self.t('service_events_empty')).add_css_class('fc-text-muted')
         if self.offset:
             self.button(self.words('Предыдущие', 'Previous'), lambda: self.page(max(0, self.offset - 50)))
-        visible = events
-        for event in visible:
-            if event.get('publisher'):
-                self.label(self.t('exit_official'))
+        for event in events:
+            self.section()
             kind = event.get('kind', 'information')
-            self.label(self.t('event_' + kind))
-            self.label(event['title'])
+            if event.get('publisher'):
+                publisher = self.label(self.t('exit_official'))
+                publisher.add_css_class('fc-chat-key-caption')
+                publisher.add_css_class('fc-chat-amber')
+            self.label(self.t('event_' + kind)).add_css_class('fc-chat-key-caption')
+            self.label(event['title']).add_css_class('fc-chat-notice-title')
             self.label(event['body'], True)
-            self.label(self.t('event_valid_until').replace('%1$s', self.event_date(event['expires'])))
             targets = ' · '.join(event['platforms'])
             if 'min_version' in event:
                 targets += ' · ' + self.t('event_builds').replace('%1$s', str(event['min_version'])).replace('%2$s', str(event['max_version']))
-            self.label(targets)
+            lines = [self.t('event_valid_until').replace('%1$s', self.event_date(event['expires'])), targets]
+            if event.get('revision', 1) > 1:
+                lines.append(self.t('notice_edited'))
+            lines.append(event['author'] + ' · ' + self.event_date(event['created']))
+            self.label('\n'.join(lines)).add_css_class('fc-chat-notice-date')
             if kind == 'update' and self.show_settings:
                 self.button(self.t('update_check'), self.show_settings)
-            if event.get('revision', 1) > 1:
-                self.label(self.t('notice_edited'))
-            self.label(event['author'] + ' · ' + self.event_date(event['created']))
+        self.place = self.content
         if result['next_offset'] is not None:
             self.button(self.words('Следующие', 'Next'), lambda: self.page(result['next_offset']))
         if self.events_unavailable:
-            self.label(self.t('service_events_unavailable'))
-        receipts = [{'id': event['id'], 'revision': event.get('revision', 1)} for event in visible if not event['read']]
+            self.label(self.t('service_events_unavailable')).add_css_class('fc-chat-notice-hint')
+        receipts = [{'id': event['id'], 'revision': event.get('revision', 1)} for event in events if not event['read']]
         if receipts and self.visible_peer() == 'service':
             self.submit(lambda: self.owner.invoke('visible_read', peer='service', receipts=receipts), lambda _: self.refresh(), interactive=False)
 
-    @staticmethod
-    def event_date(timestamp):
-        try:
-            return datetime.fromtimestamp(timestamp).strftime('%x %X')
-        except (OverflowError, OSError, ValueError):
-            return '—'
+    def event_date(self, timestamp):
+        return date_and_time(timestamp, self.ru)
 
     def notification_settings(self):
         def display(settings):
             self.clear('notifications', self.t('chat_notifications'))
-            if self.owner_factory is None:
-                from backend import CANDIDATE_SETUP
-                if CANDIDATE_SETUP is not None:
-                    self.button(self.words('Установить системный компонент (без VPN)', 'Install system component (no VPN)'), self.setup_system)
-                self.button(self.words('Подготовить защищённый доступ чатов (без VPN)', 'Prepare protected chat access (no VPN)'), self.prepare_services)
             self.delivery_switches = {}
             for field, operation, label in (
                     ('background', 'background_delivery', self.t('chat_background_hint')),
                     ('notifications', 'notification_settings', self.t('chat_enable_notifications'))):
-                row = Gtk.Box(spacing=12)
-                row.add_css_class('fc-chat-toggle')
-                caption = Gtk.Label(label=label, xalign=0, wrap=True, hexpand=True)
-                caption.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+                row = Gtk.Box(css_classes=['chat-toggle'])
+                caption = self.look.label(label, '', hexpand=True)
+                toggle = self.look.parts.switch(label)
+                toggle.set_active(settings[field])
                 row.append(caption)
-                toggle = Gtk.Switch(active=settings[field], valign=Gtk.Align.CENTER)
-                toggle.update_property([Gtk.AccessibleProperty.LABEL], [label])
                 row.append(toggle)
                 self.delivery_switches[field] = toggle
                 def changed(widget, spec, operation=operation, field=field):
@@ -519,16 +485,24 @@ class ChatPane(Gtk.Box):
                         self.settings_changed()
                     self.submit(lambda: self.owner.invoke(operation, enabled=enabled), saved, interactive=False)
                 toggle.connect('notify::active', changed)
+                click = Gtk.GestureClick()
+                click.connect('released', lambda *_, toggle=toggle: toggle.activate())
+                caption.add_controller(click)
                 self.content.append(row)
-            if getattr(self.owner, 'owns_notifications', False):
-                self.label(self.words('Фоновая доставка работает в пользовательской службе после закрытия окна. Отключите её здесь, чтобы остановить доставку без открытого чата.',
-                    'Background delivery continues in the user service after the window closes. Disable it here to stop delivery when no chat window is open.'))
-            else:
-                self.label(self.words('Доставка продолжается на других вкладках и при свёрнутом окне. Выход из приложения останавливает мессенджер.',
-                    'Delivery continues on other tabs and while minimized. Quitting the app stops messaging.'))
-            self.label(self.words('Системные уведомления не содержат текст, аудио или имя контакта.',
-                                 'System notifications contain no message text, audio or contact name.'))
-            self.button(self.t('chat_contacts'), self.contacts)
+            for text in (
+                    self.words('Фоновая доставка работает в пользовательской службе после закрытия окна. Отключите её здесь, чтобы остановить доставку без открытого чата.',
+                               'Background delivery continues in the user service after the window closes. Disable it here to stop delivery when no chat window is open.')
+                    if getattr(self.owner, 'owns_notifications', False) else
+                    self.words('Доставка продолжается на других вкладках и при свёрнутом окне. Выход из приложения останавливает мессенджер.',
+                               'Delivery continues on other tabs and while minimized. Quitting the app stops messaging.'),
+                    self.words('Системные уведомления не содержат текст, аудио или имя контакта.',
+                               'System notifications contain no message text, audio or contact name.')):
+                self.label(text).add_css_class('fc-chat-notice-hint')
+            if self.owner_factory is None:
+                from backend import CANDIDATE_SETUP
+                if CANDIDATE_SETUP is not None:
+                    self.button(self.words('Установить системный компонент (без VPN)', 'Install system component (no VPN)'), self.setup_system)
+                self.button(self.words('Подготовить защищённый доступ чатов (без VPN)', 'Prepare protected chat access (no VPN)'), self.prepare_services)
         self.submit(lambda: self.owner.invoke('delivery_settings'), display)
 
     def prepare_services(self):
@@ -571,19 +545,10 @@ class ChatPane(Gtk.Box):
         self.last_snapshot = None
         self.refresh()
 
-    def send(self):
-        address, text = self.peer['address'], self.compose.get_text()
-        if not text.strip():
-            return
-        def sent(_):
-            self.drafts.pop(address, None)
-            self.last_snapshot = None
-            self.refresh()
-        self.submit(lambda: self.owner.invoke('queue', address=address, text=text), sent)
-
     def profile(self):
         def display(card):
             self.clear('profile', self.t('chat_profile'))
+            self.section()
             self.show_card(card)
             def copy():
                 self.get_clipboard().set(card['public'])
@@ -592,19 +557,21 @@ class ChatPane(Gtk.Box):
             self.button(self.t('chat_contacts'), self.contacts)
         self.submit(lambda: self.owner.invoke('profile'), display)
 
+    @staticmethod
+    def fingerprint(card):
+        value = card['fingerprint']
+        return ' '.join(value[index:index + 4] for index in range(0, len(value), 4))
+
     def show_card(self, card):
-        for name, title in (('address', 'chat_address'), ('fingerprint', 'chat_fingerprint'),
-                            ('public', 'chat_public_key')):
+        for title, value in (('chat_address', card['address']), ('chat_fingerprint', self.fingerprint(card)),
+                             ('chat_public_key', card['public'])):
             self.label(self.t(title)).add_css_class('fc-chat-key-caption')
-            value = card[name]
-            if name == 'fingerprint':
-                value = ' '.join(value[index:index + 4] for index in range(0, len(value), 4))
             self.label(value, True).add_css_class('fc-chat-key-value')
 
     def add_contact(self):
         self.clear('add', self.t('chat_add'))
-        self.label(self.t('chat_key_hint'))
-        self.public_input = self.entry(maximum=128)
+        self.section()
+        self.public_input = self.entry(maximum=128, hint=self.t('chat_key_hint'), css='key')
         def preview():
             public = self.public_input.get_text().strip().lower()
             self.submit(lambda: self.owner.invoke('preview_contact', public=public), self.verify)
@@ -615,10 +582,11 @@ class ChatPane(Gtk.Box):
 
     def verify(self, card):
         self.clear('verify', self.t('chat_verify'))
+        self.section()
         self.show_card(card)
-        self.label(self.t('chat_verify_hint'))
-        self.verified = Gtk.CheckButton(label=self.t('chat_verified'))
-        self.content.append(self.verified)
+        self.label(self.t('chat_verify_hint')).add_css_class('fc-chat-amber')
+        self.verified = Gtk.CheckButton(label=self.t('chat_verified'), css_classes=['chat-check'])
+        self.place.append(self.verified)
         def save():
             if self.verified.get_active():
                 self.submit(lambda: self.owner.invoke('trust_contact', public=card['public'], fingerprint=card['fingerprint']), self.conversation)
@@ -628,25 +596,18 @@ class ChatPane(Gtk.Box):
         self.button(self.t('chat_contacts'), self.contacts)
 
     def rename(self):
+        card = self.peer
         self.clear('rename', self.t('chat_rename'))
-        value = self.entry(self.peer.get('name', ''), 80)
-        def saved(card):
-            self.conversation(card)
+        self.toolbar(back=lambda: self.conversation(card))
+        value = self.entry(card.get('name', ''), 80, self.words('Имя собеседника или чата', 'Contact or conversation name'), 'key')
+        self.label(self.words('Только на этом устройстве. Пустое поле вернёт исходное имя.',
+                              'Only on this device. Leave blank to restore the default name.')).add_css_class('fc-chat-notice-hint')
         def save():
-            name, address = value.get_text(), self.peer['address']
-            self.submit(lambda: self.owner.invoke('rename_contact', address=address, name=name), saved)
-        self.button(self.words('Сохранить', 'Save'), save)
-        self.button(self.t('chat_contacts'), self.contacts)
-
-    def edit(self, message):
-        self.clear('edit', self.words('Изменить сообщение', 'Edit message'))
-        value = self.entry(message['text'])
-        def save():
-            text, address = value.get_text(), self.peer['address']
-            self.submit(lambda: self.owner.invoke('edit_message', address=address, message_id=message['id'], text=text),
-                        lambda _: self.conversation(self.peer))
-        self.button(self.words('Сохранить', 'Save'), save)
-        self.button(self.t('chat_contacts'), self.contacts)
+            name = value.get_text()
+            self.submit(lambda: self.owner.invoke('rename_contact', address=card['address'], name=name), self.conversation)
+        value.connect('activate', lambda *_: save())
+        self.button(self.words('Сохранить имя', 'Save name'), save)
+        value.grab_focus()
 
     def poll(self):
         if self.closing:
@@ -684,6 +645,7 @@ class ChatPane(Gtk.Box):
         except Exception:
             state = {'registration_error': 'delivery_unavailable'}
         self.delivery_state = state
+        self.notice.rest(self.usual())
         changed = self.events_unavailable != bool(state.get('events_unavailable'))
         self.events_unavailable = bool(state.get('events_unavailable'))
         if changed and self.screen == 'service':
@@ -695,24 +657,18 @@ class ChatPane(Gtk.Box):
         self.refresh_notifications()
         return False
 
-    def delivery_text(self):
-        state = self.delivery_state
-        return (self.t('chat_enrollment_unavailable') if state.get('registration_error') or state.get('error') else
-                self.words('Доставка через системный маршрут', 'Delivery via the system route') if state.get('route') else
-                self.words('Ожидание доставки', 'Waiting for delivery') if state.get('attached') else self.t('chat_local_only'))
-
     def key_pressed(self, controller, keyval, keycode, modifiers):
-        if keyval == Gdk.KEY_Escape and self.opened:
-            if self.screen.startswith('notice-') and not self.busy:
-                self.announcements.back()
-                return True
-            if self.voice.state != 'idle' or self.voice.player is not None:
-                self.voice.cancel()
-                return True
-            if not self.busy:
-                self.contacts()
-                return True
-        return False
+        """Escape stops a recording or a voice message, then leads back like the key beside the title."""
+        if keyval != Gdk.KEY_Escape or not self.opened:
+            return False
+        if self.voice.state != 'idle' or self.voice.player is not None:
+            self.voice.cancel()
+            return True
+        if self.back_action is None:
+            return False
+        if self.free:
+            self.back_action()
+        return True
 
     def request_close(self, callback):
         if self.closing:
