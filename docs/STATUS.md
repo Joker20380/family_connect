@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**26 December 14:20 UTC — LINUX-TACT-OWNER-20261226: `0.2.12~l03.2.17` is INSTALLED on the owner's laptop; AWG worked in l03.2.16, MESH does NOT connect yet, its cause is found.**
+The guard of MESH makes the kernel of Ubuntu drop the answers of the login server, so the login data never arrives (`RNS_UNAVAILABLE`).
+Fix: PR 137, tested with a real kernel in isolation; a build with it and a whole connection on the laptop are still missing. Android has the
+retired spare address. **MESH on that laptop cuts the OWNER route and with it the certificate renewal: short tests only, away from a renewal.**
+[Record](releases/2026-12-26-linux-tact-owner-install.md).
+
 **26 December 14:09 UTC — ANDROID-SMILEYS-20261226: the smileys of the Android chats rest after three rounds; SOURCE only.**
 The employee has asked that nothing in the applications moves for ever: three rounds, and a new cycle only after a press. The
 smileys of the Android chats were the last thing that did not keep to it. A picture now makes its three rounds and stands on its
