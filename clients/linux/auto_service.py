@@ -30,7 +30,7 @@ from auto_policy import Context, require
 from auto_runtime import Coordinator
 import mesh_ipc as ipc
 from mesh_intent import Notifier
-from mesh_materials import CacheStore, MaterialOwner, MaterialsError
+from mesh_materials import CacheStore, MaterialOwner, MaterialsError, MeetingNotes
 from mesh_system import Network
 from mesh_chat_host import Host as ChatHost, remove_endpoint as remove_chat_endpoint
 
@@ -145,9 +145,10 @@ class Runtime:
                 os.close(descriptor)
             for path, receipts in ((STATE, False), (MESH_STATE, False), (MESH_STATE, True)):
                 self.stores.append(CacheStore(path, record['uid'], receipt=receipts))
+            self.stores.append(MeetingNotes(MESH_STATE, record['uid']))
             material = selection['materials']
             from mesh_ownership import Ownership
-            mesh = MeshCandidate(mesh_network(self.guard), MaterialOwner(self.stores[1], self.stores[2]),
+            mesh = MeshCandidate(mesh_network(self.guard), MaterialOwner(*self.stores[1:]),
                                  {key: material[key] for key in ('identity', 'wireguard_public', 'anchor', 'profile')},
                                  ownership=Ownership('vpn'))
             self.platform = Platform(self.guard, NormalOwner(self.stores[0]), mesh, material,

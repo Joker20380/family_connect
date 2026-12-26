@@ -50,9 +50,11 @@ final class NativeSession {
     func cancel() { fc_ios_cancel(handle) }
     func commitStart() -> Int32 { fc_ios_commit_start(handle) }
 
-    /// Receives the access state that must replace the saved one. Set it before the
-    /// session is handed to anything else; it is called while the session lock is held.
+    /// Receive the access state that must replace the saved one and what the next session
+    /// has to know of the meetings of the gateway. Set them before the session is handed
+    /// to anything else; they are called while the session lock is held.
     var cacheSink: ((Data) -> Void)?
+    var meetingsSink: ((Data) -> Void)?
     private var lastInfo: Data?
 
     private func readInfo() -> Data? {
@@ -60,7 +62,7 @@ final class NativeSession {
         let count = fc_ios_info(handle, &bytes, 2048)
         return count > 0 && count <= 2048 ? Data(bytes.prefix(Int(count))) : nil
     }
-    private func drain() {
+    private func drainCache() {
         // A buffer of one byte only asks whether anything waits, and how large it is.
         var probe: UInt8 = 0
         let needed = fc_ios_take_cache(handle, &probe, 1)
@@ -69,20 +71,30 @@ final class NativeSession {
         if fc_ios_take_cache(handle, &bytes, needed) == needed { cacheSink?(Data(bytes)) }
         bytes.withUnsafeMutableBytes { buffer in _ = buffer.initializeMemory(as: UInt8.self, repeating: 0) }
     }
+    /// The end of a session changes the notes, so their size is not asked before.
+    private func drainMeetings() {
+        let limit = StoredItem.meshMeetings.limit
+        var bytes = [UInt8](repeating: 0, count: limit)
+        let count = Int(fc_ios_take_meetings(handle, &bytes, Int32(limit)))
+        guard count > 0 && count <= limit else { return }
+        meetingsSink?(Data(bytes.prefix(count)))
+        bytes.withUnsafeMutableBytes { buffer in _ = buffer.initializeMemory(as: UInt8.self, repeating: 0) }
+    }
     /// The status record: stage, reason and counters, as JSON. After the session was
     /// released this is its last record.
     func info() -> Data? {
         lock.lock(); defer { lock.unlock() }
         return terminal == nil ? readInfo() : lastInfo
     }
-    func drainCache() {
+    /// Hands over what has to be stored by now.
+    func drain() {
         lock.lock(); defer { lock.unlock() }
-        if terminal == nil { drain() }
+        if terminal == nil { drainCache(); drainMeetings() }
     }
     func stop() {
         lock.lock(); defer { lock.unlock() }
         guard terminal == nil else { return }
-        drain()
+        drainCache(); drainMeetings()
         lastInfo = readInfo()
         terminal = fc_ios_stop(handle)
     }
@@ -140,14 +152,14 @@ final class PacketBridge {
     }
 
     /// Runs on the worker. Access data fetched meanwhile is stored at once, whether or
-    /// not the session comes up.
+    /// not the session comes up, and what it knows of the meetings as soon as it has.
     private func wait(until deadline: Date) {
         var stored = Date()
         while native.state == 1 && Date() < deadline {
             Thread.sleep(forTimeInterval: 0.01)
-            if Date().timeIntervalSince(stored) >= 1 { native.drainCache(); stored = Date() }
+            if Date().timeIntervalSince(stored) >= 1 { native.drain(); stored = Date() }
         }
-        native.drainCache()
+        native.drain()
     }
 
     func start(flow: PacketFlow, configure: @escaping (@escaping (Error?) -> Void) -> Void,

@@ -13,7 +13,7 @@ host=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve()
 exe=host/'FamilyConnect.exe';mesh=host/'mesh';root=Path(os.environ['ProgramData'])/'FamilyConnect'
 plan_path=mesh/'stand-in-plan.json';log_path=mesh/'stand-in-log.jsonl';journal=root/'mesh-session.json'
 STEPS=('connect-disconnect','worker-killed','session-dropped','retries-before-first-connection','lost-during-routes','access-refused',
- 'family-refused','unknown-failure','cancel-connecting','cancel-access','service-killed','service-stopped')
+ 'family-refused','unknown-failure','cancel-connecting','cancel-access','service-killed','service-stopped','older-engine')
 result={'steps':[],'passed':False};zero=time.monotonic()
 def ps(code):
  p=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',"$ErrorActionPreference='Stop'; "+code+'; exit 0'],capture_output=True,text=True,timeout=100)
@@ -62,8 +62,8 @@ def clean(label):
  seen=observe()
  assert not seen['adapter'] and not seen['stray'] and not seen['processes'] and not seen['rules'],label+': left behind '+json.dumps(seen)
  assert (seen['defaults'],seen['servers'],seen['nrpt'])==baseline,label+': network settings changed '+json.dumps(seen)
-def plan(attempts=('ok',),materials='',delay=0):
- plan_path.write_text(json.dumps({'port':fixture.server_port,'attempts':list(attempts),'materials':materials,'delay_ms':delay}))
+def plan(attempts=('ok',),materials='',delay=0,older=False):
+ plan_path.write_text(json.dumps({'port':fixture.server_port,'attempts':list(attempts),'materials':materials,'delay_ms':delay,'older':older}))
  if log_path.exists():log_path.unlink()
 def log():
  # What the stand-in was asked and did. A line still being written is left for the next read.
@@ -233,6 +233,8 @@ try:
  stored=list(root.glob('*.mesh.dpapi'));receipts=list(root.glob('*.mesh-receipt.dpapi'))
  assert len(stored)==1 and len(receipts)==1,'Stored access material: '+str([p.name for p in root.iterdir()])
  blob=stored[0].read_bytes();assert b'stand_in' not in blob and nonce.encode() not in blob,'Access material is stored unprotected'
+ stored=list(root.glob('*.mesh-meetings.dpapi'));assert len(stored)==1 and b'stand_in' not in stored[0].read_bytes(),'What the worker tells of its meetings is not stored protected'
+ assert begun['meetings']==0,'A first connection knows of meetings: '+json.dumps(begun)
  disconnect(row,'connect-disconnect');assert len(events('stop'))==1,'The worker was not stopped by command'
 
  # 2. The worker process dies while connected: the session says so, cleans up and reconnects by itself.
@@ -249,6 +251,7 @@ try:
  reply=follow(reconnecting,60,trail);assert reply['state']=='pending' and reply.get('detail')=='NETWORK_TIMEOUT',str(reply)
  follow(on,150,trail);established(row)
  assert len(events('stop'))==1 and [e['attempt'] for e in events('start')]==[1,2],'A worker that reported a failure was not stopped by command'
+ kept=[e['meetings'] for e in events('start')];assert kept[0]>0 and kept[1]==kept[0]+2,'The next worker does not know the end of the last one: '+str(kept)
  disconnect(row,'session-dropped')
 
  # 4. Attempts that fail before any connection: an ended process (what the accepted worker does today
@@ -294,7 +297,7 @@ try:
 
  # 11. The service process is killed while connected: its job ends the worker, the restarted
  #     service finds the journal and removes what was left.
- row=step('service-killed');plan();trail=connect(row);follow(on,150,trail);established(row)
+ row=step('service-killed');plan();trail=connect(row);follow(on,150,trail);established(row);kept=events('start')[0]['meetings']+1
  ps("$s=Get-CimInstance Win32_Service -Filter \"Name='FamilyConnectBroker'\"; Stop-Process -Id $s.ProcessId -Force")
  time.sleep(2);reply=follow(lambda reply:reply.get('state')=='inactive',150,trail);assert reply.get('error') is None,str(reply)
  clean('service-killed');row['clean']=True
@@ -302,10 +305,16 @@ try:
  # 12. A new service process reconciles once, reuses the stored material, and a service stop ends the session cleanly.
  row=step('service-stopped');plan();trail=connect(row);follow(on,150,trail);established(row)
  assert asked()=='receipt:restart refresh inspect','After a restart: '+asked()
- begun,=events('start');assert begun['nonce']==nonce,'Stored access material did not survive the restart'
+ begun,=events('start');assert begun['nonce']==nonce and begun['meetings']==kept,'What was stored did not survive the restart: '+json.dumps(begun)
  ps('Stop-Service FamilyConnectBroker');clean('service-stopped');ps('Start-Service FamilyConnectBroker')
  reply=follow(lambda reply:reply.get('state')=='inactive',150,trail);assert reply.get('error') is None,str(reply)
  row['clean']=True
+
+ # 13. A program built with the worker of an older engine, which knows no meetings and refuses their
+ #     field: it connects as before, and what a newer worker has told stays stored.
+ row=step('older-engine');before=stored[0].read_bytes();plan(older=True);trail=connect(row);follow(on,150,trail);established(row)
+ begun,=events('start');assert not events('rejected') and begun['attempt']==1 and begun['meetings']==0,'An older worker was given meetings: '+json.dumps(log()[-20:])
+ disconnect(row,'older-engine');assert stored[0].read_bytes()==before,'An older worker changed what is stored of the meetings'
 
  reply=call('status');assert reply['state']=='inactive' and reply.get('error') is None and reply.get('meshAvailable') is True,str(reply)
  result['passed']=tuple(row['step'] for row in result['steps'])==STEPS and all(row['clean'] for row in result['steps']) and \

@@ -2,6 +2,16 @@
 
 ## Current engineering priority / Текущий critical path
 
+**MESH-MTS-COMPUTERS-20261226 — employee-requested; МТС Линк first and Telemost in reserve on iPhone, Mac, Windows and Linux; SOURCE only.**
+Dependency met: MESH-MTS-FIRST-20261226 in `main`. Gate: Go tests of the core and the worker, the tests of the Linux and
+Windows services, the real Linux programs against copies of both services: MET in the development environment; the Windows
+session pilot, the build and self-tests of iPhone and Mac, complete `Client builds`: CI of the pull request. Remaining with
+the release owner beyond the steps of MESH-MTS-FIRST: for Windows and Linux,
+[a new pin of the engine](releases/2026-12-26-mesh-mts-computers.ru.md#движок-для-windows-и-linux) before their next build,
+as for Windows 0.2.18; iPhone and Mac get the change with their next build. Open until a real device: the engine of `main`
+on a real computer, the memory of the packet tunnel on an iPhone while it looks for both ways. Rollback: the operator's
+file, or one revert. [Record](releases/2026-12-26-mesh-mts-computers.ru.md).
+
 **MESH-MTS-FIRST-20261226 — employee-requested; МТС Линк is the first way of MESH and Telemost the reserve; SOURCE only.**
 Dependencies met: a gateway that waits in a meeting (MESH-STANDING-MEETING-20261224) and an application that keeps the
 links (ANDROID-STANDING-MEETING-20261224). Gate: Go tests with a whole gateway and imitated services, the connection code of
@@ -11,8 +21,7 @@ permanent meeting; `mesh-speed -mts` for five minutes on a Dutch server; a gatew
 file `mesh-meetings` with `"first": true` for one phone; a build after 132 and the check of
 [step 4](operators/mesh-rollout.ru.md#шаг-4-мтс-линк-первым-путём); then the file for everybody. Open until measured on the
 real service: whether it lets guests in from Dutch addresses, whether it ends a permanent meeting, how many meetings one
-licence holds at once, what several phones in one meeting get. Next step in source: the links on iPhone, Mac, Windows and
-Linux. Rollback: `"first": false` or `OFF` in the file, or one revert.
+licence holds at once, what several phones in one meeting get. iPhone, Mac, Windows and Linux: the entry above. Rollback: `"first": false` or `OFF` in the file, or one revert.
 [Record](releases/2026-12-26-mesh-mts-first.ru.md).
 
 **ANDROID-MESSENGER-IDLE-20261225 — owner-requested; what the Android messenger costs at rest and the corrections of the messenger report; DOCUMENT and a measurement tool, no application code.**

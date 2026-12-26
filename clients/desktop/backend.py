@@ -27,6 +27,7 @@ class NativeDiagnostics106:
     MUX_REASONS = 'none eof reset protocol cancelled deadline closed_pipe other'
     STARTUP_CAUSES = 'NONE CANCELLED DEADLINE IO_DEADLINE CLOSED_PIPE TIMEOUT_UNQUALIFIED CERTIFICATE_TIME_INVALID CERTIFICATE_INVALID CERTIFICATE_AUTHORITY CERTIFICATE_HOSTNAME PROVIDER_API CARRIER_CLOSED EOF PROTOCOL_REJECTED CREDENTIALS_REJECTED DESCRIPTOR_REJECTED DESCRIPTOR_EXPIRED EXCHANGE_CLOSED UNKNOWN'
     STARTUP_STOPS = 'NONE STARTUP_BUDGET CONNECT_CANCEL CLEANUP'
+    MEETING_FAILURE = re.compile('SILENT|BUSY|UNKNOWN|(MEETING|LOGIN|SERVER|CONFERENCE|TICKET|JOIN|MEDIA)_([1-5][0-9]{2}|TIMEOUT|FAILED)')
 
     def __init__(self):
         self.lost = 0
@@ -252,12 +253,15 @@ class NativeDiagnostics106:
     def startup(self, value):
         source = self.obj(value)
         result = self.pick(source, 'schema attempt started_unix_ms observed_ms completed_ms', 'complete', self.choices(
-            status='RUNNING SUCCEEDED FAILED CANCELLED', stage='STARTUP OWNERSHIP_DRAIN PROFILE DIRECTORY SEED_CREATE SEED_CONNECT SEED_ADMISSION SEED_READ FAMILY_AUTH HELLO_RECEIVE REQUEST_SEND DESCRIPTOR_RECEIVE DESCRIPTOR_VALIDATE BYE_SEND BYE_RECEIVE DEDICATED_CREATE DEDICATED_CONNECT DEDICATED_AUTH DEDICATED_BIND DEDICATED_MUX CONTROL_REFRESH UNKNOWN', cause=self.STARTUP_CAUSES),
-            extra=('directory_fingerprint', 'observation', 'local_stop', 'bootstrap_exchanges', 'bootstrap_exchanges_dropped'))
+            status='RUNNING SUCCEEDED FAILED CANCELLED', stage='STARTUP OWNERSHIP_DRAIN PROFILE DIRECTORY SEED_CREATE SEED_CONNECT SEED_ADMISSION SEED_READ FAMILY_AUTH HELLO_RECEIVE REQUEST_SEND DESCRIPTOR_RECEIVE DESCRIPTOR_VALIDATE BYE_SEND BYE_RECEIVE DEDICATED_CREATE DEDICATED_CONNECT DEDICATED_AUTH DEDICATED_BIND DEDICATED_MUX CONTROL_REFRESH UNKNOWN', cause=self.STARTUP_CAUSES, meeting='KNOWN TRIED USED'),
+            extra=('directory_fingerprint', 'observation', 'local_stop', 'bootstrap_exchanges', 'bootstrap_exchanges_dropped', 'meeting_failure'))
         if result.get('schema') != 1 or result.get('attempt', 0) < 1 or not {'started_unix_ms', 'complete', 'status'} <= result.keys():
             self.lost += bool(source);return {}
         result.setdefault('stage', 'UNKNOWN');result.setdefault('cause', 'UNKNOWN')
         if self.tag(source.get('directory_fingerprint')):result['directory_fingerprint'] = source['directory_fingerprint']
+        failure = source.get('meeting_failure')
+        if isinstance(failure, str) and self.MEETING_FAILURE.fullmatch(failure):result['meeting_failure'] = failure
+        else:self.lost += failure is not None
         for name in ('observation', 'local_stop'):
             if not isinstance(source.get(name), dict):continue
             choices = self.choices(point='FAMILY_RECEIVE STARTUP_CALLER', error_category=self.STARTUP_CAUSES, context_state='LIVE DEADLINE CANCELLED', stop_at_observation=self.STARTUP_STOPS) if name == 'observation' else self.choices(source=self.STARTUP_STOPS)

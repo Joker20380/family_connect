@@ -1,6 +1,7 @@
 package bridge
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"sync"
@@ -46,11 +47,13 @@ type Info struct {
 // Report is shared by an opener and its bridge. The opener writes stages and the
 // state the application has to store; the bridge adds the terminal state.
 type Report struct {
-	mu      sync.Mutex
-	info    Info
-	cache   []byte
-	pending bool
-	traffic func() (uint64, uint64)
+	mu       sync.Mutex
+	info     Info
+	cache    []byte
+	pending  bool
+	meetings func() []byte
+	kept     []byte // what the application has stored of them
+	traffic  func() (uint64, uint64)
 }
 
 func NewReport(transport string) *Report {
@@ -134,6 +137,37 @@ func (report *Report) TakeCache(capacity int) ([]byte, int) {
 	state := report.cache
 	report.cache, report.pending = nil, false
 	return state, len(state)
+}
+
+// Keep lets the application store what the session knows of the meetings of its
+// gateway, in place of what it has stored before.
+func (report *Report) Keep(stored []byte, meetings func() []byte) {
+	report.mu.Lock()
+	defer report.mu.Unlock()
+	report.meetings, report.kept = meetings, bytes.Clone(stored)
+}
+
+// TakeMeetings returns that, once after every change: when the session has come up and
+// when it has ended by itself. A buffer that is too small leaves it pending and reports
+// the size needed.
+func (report *Report) TakeMeetings(capacity int) ([]byte, int) {
+	report.mu.Lock()
+	meetings := report.meetings
+	report.mu.Unlock()
+	if meetings == nil {
+		return nil, 0
+	}
+	notes := meetings()
+	report.mu.Lock()
+	defer report.mu.Unlock()
+	if len(notes) == 0 || bytes.Equal(notes, report.kept) {
+		return nil, 0
+	}
+	if len(notes) > capacity {
+		return nil, len(notes)
+	}
+	report.kept = notes
+	return bytes.Clone(notes), len(notes)
 }
 
 func (report *Report) Snapshot() Info {

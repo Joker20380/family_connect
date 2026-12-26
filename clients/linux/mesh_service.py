@@ -67,7 +67,8 @@ class NativeWorker:
         if (type(reply.get("schema")) is not int or reply["schema"] != 1 or
                 type(reply.get("id")) is not int or reply["id"] != self.identifier or type(reply.get("ok")) is not bool):
             raise ipc.ProtocolError()
-        if set(reply) - {"schema", "id", "ok", "state", "error", "interface", "mtu", "snapshot"}:
+        if (set(reply) - {"schema", "id", "ok", "state", "error", "interface", "mtu", "snapshot", "meetings"} or
+                not isinstance(reply.get("meetings", {}), dict)):
             raise ipc.ProtocolError()
         return reply
 
@@ -173,6 +174,9 @@ class PacketSession:
             if remaining <= 0:
                 raise SessionFailure('DEADLINE')
             self.worker = self.worker_factory()
+            # The worker may come from an older engine, which refuses a field it does not know.
+            if 'meetings' in start and 'meetings' not in self.worker.call('status'):
+                del start['meetings']
             start.update(attempt=self.attempt, budget_ms=min(200000, remaining),
                          resolver='1.1.1.1:53', underlying_index=underlying)
             self.reply = self.worker.call('start', start)
@@ -190,6 +194,8 @@ class PacketSession:
             if reply.get('ok') is not True:
                 raise SessionFailure('WORKER_PROTOCOL_REJECTED')
             self.snapshot = copy.deepcopy(reply.get('snapshot', {}))
+            if 'meetings' in reply:
+                self.materials_owner.meetings.keep(reply['meetings'])
             state = reply.get('state')
             if state == 'PACKET_READY':
                 if self.attached or reply.get('interface') != 'fcmesh0' or reply.get('mtu') != 1280:

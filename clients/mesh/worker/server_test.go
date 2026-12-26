@@ -1,7 +1,9 @@
 package worker
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net"
@@ -28,11 +30,12 @@ func (platform fakePlatform) Attach(context.Context, *wholedevice.Session) (io.C
 }
 
 type fakeConnection struct {
-	ctx    context.Context
-	mu     sync.Mutex
-	packet io.Closer
-	state  string
-	once   sync.Once
+	ctx      context.Context
+	mu       sync.Mutex
+	packet   io.Closer
+	state    string
+	meetings []byte
+	once     sync.Once
 }
 
 func (connection *fakeConnection) Activate(attach func(context.Context, *wholedevice.Session) (io.Closer, error)) error {
@@ -57,6 +60,11 @@ func (connection *fakeConnection) Snapshot() map[string]any {
 	return map[string]any{"state": connection.State()}
 }
 func (*fakeConnection) HealthSample(time.Duration) *desktopmesh.HealthSample { return nil }
+func (connection *fakeConnection) Meetings() []byte {
+	connection.mu.Lock()
+	defer connection.mu.Unlock()
+	return connection.meetings
+}
 func (connection *fakeConnection) Close() error {
 	connection.once.Do(func() {
 		connection.mu.Lock()
@@ -154,7 +162,8 @@ func TestCancelBeforeRoutingDoesNotBecomeConnected(test *testing.T) {
 }
 
 func TestStartRejectsWeakOrExperimentalConfiguration(test *testing.T) {
-	for _, mutate := range []func(*Start){func(start *Start) { start.Profile = "P2" }, func(start *Start) { start.BudgetMS = 200001 }, func(start *Start) { start.Identity = make([]byte, 96) }, func(start *Start) { start.Resolver = "example.com:53" }, func(start *Start) { start.UnderlyingIndex = 0 }} {
+	for _, mutate := range []func(*Start){func(start *Start) { start.Profile = "P2" }, func(start *Start) { start.BudgetMS = 200001 }, func(start *Start) { start.Identity = make([]byte, 96) }, func(start *Start) { start.Resolver = "example.com:53" }, func(start *Start) { start.UnderlyingIndex = 0 },
+		func(start *Start) { start.Meetings = make([]byte, wholedevice.MaxMeetingNotes+1) }} {
 		server, _ := testServer()
 		request := startRequest()
 		mutate(request.Start)
@@ -182,5 +191,75 @@ func TestReplayAndSecondStartCannotReplaceSession(test *testing.T) {
 	request.ID = 2
 	if reply := server.Handle(request); reply.OK {
 		test.Fatal("multiple concurrent sessions")
+	}
+}
+
+// A service that keeps the meetings looks for the field here before its start,
+// because a worker without it refuses the whole command.
+func TestIdleWorkerSaysThatItKnowsMeetings(test *testing.T) {
+	server, _ := testServer()
+	defer server.Close()
+	for id := uint64(1); id < 3; id++ {
+		reply := server.Handle(Request{Schema: Schema, ID: id, Action: "status"})
+		if raw, err := json.Marshal(reply); err != nil || !reply.OK || !bytes.Contains(raw, []byte(`"meetings":{}`)) {
+			test.Fatalf("%s %v", raw, err)
+		}
+	}
+	if reply := server.Handle(Request{Schema: Schema, ID: 3, Action: "stop"}); reply.Meetings != nil {
+		test.Fatal("meetings in an answer that nobody has asked for them")
+	}
+}
+
+// The service gives each worker what the last one has told it of the meetings.
+func TestMeetingsGoWithEveryReplyToAServiceThatKeepsThem(test *testing.T) {
+	const told, later = `{"links":["told"]}`, `{"links":["told"],"lately":{}}`
+	for _, given := range []string{"", "{}", `{"links":["given"]}`} {
+		server, _ := testServer()
+		core := &fakeConnection{ctx: server.ctx, state: "TRANSPORT_READY"}
+		if given != "" {
+			core.meetings = []byte(told)
+		}
+		dialled := make(chan string, 1)
+		server.dial = func(_ context.Context, config desktopmesh.Config, _ func(int) bool, _ func(string)) (connection, *startupdiag.Result, error) {
+			if config.Meetings == nil {
+				dialled <- "nothing"
+			} else {
+				dialled <- string(config.Meetings)
+			}
+			return core, nil, nil
+		}
+		request, id := startRequest(), uint64(1)
+		if given != "" {
+			request.Start.Meetings = json.RawMessage(given)
+		}
+		if reply := server.Handle(request); !reply.OK || reply.Meetings != nil {
+			test.Fatal("meetings before there is a session")
+		}
+		id++
+		if reply := server.Handle(Request{Schema: Schema, ID: id, Action: "status"}); reply.State == "CONNECTING" && reply.Meetings != nil {
+			test.Fatal("a session that begins has already told ", string(reply.Meetings))
+		}
+		reply := waitState(test, server, "PACKET_READY", &id)
+		if heard := <-dialled; heard != given && !(given == "" && heard == "nothing") {
+			test.Fatal("the session has begun with ", heard, " instead of ", given)
+		}
+		if (given == "") != (reply.Meetings == nil) || given != "" && string(reply.Meetings) != told {
+			test.Fatalf("%s", reply.Meetings)
+		}
+		if snapshot, err := json.Marshal(reply.Snapshot); err != nil || bytes.Contains(snapshot, []byte("told")) {
+			test.Fatal("the diagnostics know a meeting", err)
+		}
+		if given != "" {
+			core.mu.Lock()
+			core.meetings = []byte(later)
+			core.mu.Unlock()
+			id++
+			server.Handle(Request{Schema: Schema, ID: id, Action: "stop"})
+			server.Close()
+			if reply := waitState(test, server, "DISCONNECTED", &id); string(reply.Meetings) != later {
+				test.Fatalf("the end of the session is not in %s", reply.Meetings)
+			}
+		}
+		server.Close()
 	}
 }

@@ -15,6 +15,38 @@ internal interface IMeshStore
     void Write(byte[] raw);
 }
 
+// What the last session has told of the meetings of its gateway, for the next one. Nothing
+// depends on it: a session without it begins in Telemost and is told everything anew, so
+// whatever goes wrong with the storage stays here.
+internal sealed class MeshMeetings(IMeshStore store)
+{
+    string? notes;
+
+    internal string Load()
+    {
+        if (notes is not null) return notes;
+        notes = "{}";
+        try
+        {
+            if (store.Read() is byte[] raw)
+            {
+                MeshWire.Parse(raw, MeshWire.MaxMeetings).Dispose();
+                notes = Encoding.UTF8.GetString(raw);
+            }
+        }
+        catch (Exception) { }
+        return notes;
+    }
+
+    internal void Keep(string told)
+    {
+        if (told == notes) return;
+        notes = told;
+        try { store.Write(Encoding.UTF8.GetBytes(told)); }
+        catch (Exception) { }
+    }
+}
+
 // Prepares access material for a MESH session. The native worker validates everything; this
 // owner only keeps the validated cache and reports the outcome. It mirrors the transactions
 // of the Linux service (clients/linux/mesh_materials.py) so both desktops behave alike.
@@ -29,9 +61,11 @@ internal sealed class MeshMaterials
     bool reconciled;
 
     internal string AcknowledgementState { get; private set; } = "UNKNOWN";
+    internal MeshMeetings? Meetings { get; }
 
-    internal MeshMaterials(MeshExchange native, IMeshStore cache, IMeshStore? receipts, Func<TimeSpan> clock, string appVersion, long versionCode)
+    internal MeshMaterials(MeshExchange native, IMeshStore cache, IMeshStore? receipts, Func<TimeSpan> clock, string appVersion, long versionCode, MeshMeetings? meetings = null)
     {
+        Meetings = meetings;
         this.native = native;
         this.cache = cache;
         this.receipts = receipts;

@@ -73,7 +73,8 @@ internal sealed class MeshSession
                     access=new MeshMaterials(Exchange,
                         new Vault(Store.UserPath(sid,".mesh.dpapi"),"family-connect/mesh-materials/v1\0"+sid,MeshWire.MaxCache),
                         new Vault(Store.UserPath(sid,".mesh-receipt.dpapi"),"family-connect/mesh-receipt/v1\0"+sid,MeshWire.MaxReceipt),
-                        ()=>Clock.Elapsed,AppVersion,VersionCode);
+                        ()=>Clock.Elapsed,AppVersion,VersionCode,
+                        new MeshMeetings(new Vault(Store.UserPath(sid,".mesh-meetings.dpapi"),"family-connect/mesh-meetings/v1\0"+sid,MeshWire.MaxMeetings)));
                     owners[sid]=access;
                 }
                 var next=new MeshSupervisor(new Windows(),access);

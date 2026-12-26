@@ -40,9 +40,12 @@ renaming it or its event IDs is not necessary for this product change.
   `mesh-meetings` a gateway waits there for its devices all the time ([`meeting`](meeting)).
   [`wholedevice`](wholedevice/ways.go) then begins there, and goes to Telemost when no meeting
   leads to the gateway, unless the operator wants it the other way round.
-  `OpenProvisionedThrough` is for applications that keep the links; only Android does so far.
+  The application keeps the links: `OpenProvisionedThrough` tells Android each new list, and
+  `OpenProvisionedWithNotes` gives iPhone, Mac, Windows and Linux one text with the links and how
+  the last connections went, because there every session starts in a fresh process.
   [Details](../docs/releases/2026-12-24-mesh-standing-meeting.ru.md),
-  [which way comes first](../docs/releases/2026-12-26-mesh-mts-first.ru.md).
+  [which way comes first](../docs/releases/2026-12-26-mesh-mts-first.ru.md),
+  [iPhone and computers](../docs/releases/2026-12-26-mesh-mts-computers.ru.md).
 - **Lifecycle:** ordinary activation retains Device Identity; existing readiness
   fetch/cache validates material; bootstrap obtains the dedicated descriptor;
   the existing Android connection service owns VPN/session setup and cleanup.

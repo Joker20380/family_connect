@@ -136,6 +136,7 @@ enum ProductTests {
         try store.write(.meshAccess, Data("first".utf8)); try store.write(.meshAccess, Data("second".utf8))
         try SelfTests.require(try store.read(.meshAccess) == Data("second".utf8), "access-state-replaced")
         try rejects({ try store.write(.meshAccess, Data(repeating: 0, count: 70_001)) }, "size-limit")
+        try rejects({ try store.write(.meshMeetings, Data(repeating: 0, count: 8193)) }, "meetings-size-limit")
         try rejects({ try store.write(.http2, Data()) }, "empty-record")
         driver.entries[StoredItem.identity.rawValue] = Data(repeating: 1, count: 40)
         try rejects({ _ = try store.read(.identity) }, "corrupt-keychain-record")
@@ -180,10 +181,15 @@ enum ProductTests {
         try SelfTests.require(built["cached"] as? String == Data("saved".utf8).base64EncodedString(), "saved-access-travels")
         driver.entries[StoredItem.meshAccess.rawValue] = Data(repeating: 0, count: 70_001)
         try SelfTests.require(try make("mesh")["cached"] == nil, "damaged-saved-access-is-dropped")
+        try store.write(.meshMeetings, Data("notes".utf8))
+        try SelfTests.require(try make("mesh")["meetings"] as? String == Data("notes".utf8).base64EncodedString(), "meetings-travel")
+        driver.entries[StoredItem.meshMeetings.rawValue] = Data(repeating: 0, count: 8193)
+        try SelfTests.require(try make("mesh")["meetings"] == nil, "damaged-meetings-are-dropped")
+        try store.write(.meshMeetings, Data("notes".utf8))
         try refused("http2", "http2-needs-profile"); try refused("http3", "http3-needs-profile")
         try store.write(.http3, Data("third".utf8))
         built = try make("http3")
-        try SelfTests.require(built["profile"] as? String == Data("third".utf8).base64EncodedString() && built["spare"] == nil, "http3-request")
+        try SelfTests.require(built["profile"] as? String == Data("third".utf8).base64EncodedString() && built["spare"] == nil && built["meetings"] == nil, "http3-request")
         try store.write(.http2, Data("second".utf8))
         try SelfTests.require(try make("http3")["spare"] as? String == Data("second".utf8).base64EncodedString(), "http3-carries-http2-spare")
         try SelfTests.require(try make("http2")["profile"] as? String == Data("second".utf8).base64EncodedString(), "http2-request")
@@ -233,13 +239,15 @@ enum ProductTests {
 
         let driver = FixtureKeychain(), store = try vault(driver)
         try store.create(.identity, key)
+        try store.write(.meshMeetings, Data("notes nobody can read".utf8))
         let start = try SessionRequest.make(plan: try TunnelPlan(mode: "mesh"), interface: "synthetic0", store: store, version: "0.1.0", build: 3, attempt: 1)
         let offline = try NativeSession(config: start, mode: 3)
         var stored = 0
         offline.cacheSink = { _ in stored += 1 }
+        offline.meetingsSink = { _ in stored += 1 }
         // No physical interface: the session must end before it asks anything of the network.
         try SelfTests.require(terminal(offline) == -8, "swift-request-accepted-and-stopped-without-network")
-        offline.drainCache(); offline.stop()
+        offline.drain(); offline.stop()
         try SelfTests.require(offline.state == -8, "terminal-error-after-release")
         try SelfTests.require(stored == 0 && fc_ios_handles() == 0, "nothing-to-store-and-released")
         try SelfTests.require(Texts.failure(BridgeFailure(code: -8) as NSError, mode: "mesh") == Texts.failure(code: -8, mode: "mesh"), "system-error-maps-to-sentence")

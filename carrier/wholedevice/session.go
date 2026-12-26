@@ -75,6 +75,8 @@ type Session struct {
 	metrics      func() map[string]any
 	diagnostic   func() sessiondiag.Report
 	terminal     string
+	fell         bool          // it has ended while nobody here wanted it to
+	watched      chan struct{} // closed when the end of a session on one of two ways is remembered
 	credentials  *roombroker.SessionMaintenance
 	meetings     *roombroker.Meetings
 	Counters     Counters
@@ -87,7 +89,7 @@ func Attach(parent context.Context, plane DataPlane, closeCarrier func()) *Sessi
 	go func() {
 		reason := sessiondiag.Reason(plane.Wait())
 		session.mu.Lock()
-		session.terminal = reason
+		session.terminal, session.fell = reason, !session.closed && parent.Err() == nil
 		session.mu.Unlock()
 		cancel()
 	}()
@@ -100,9 +102,9 @@ func (session *Session) Failed() bool { return session.ctx.Err() != nil }
 // heard any more, and not because either of them wanted it.
 func (session *Session) cutOff() bool {
 	session.mu.Lock()
-	closed := session.closed
+	fell := session.fell
 	session.mu.Unlock()
-	if closed || !session.Failed() || session.diagnostic == nil {
+	if !fell || session.diagnostic == nil {
 		return false
 	}
 	end := session.diagnostic().ReliableTerminal

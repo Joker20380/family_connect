@@ -1,5 +1,21 @@
 # Текущее состояние / Current state
 
+**26 December 04:35 UTC — MESH-MTS-COMPUTERS-20261226: MESH begins in the meeting of МТС Линк on iPhone, Mac, Windows and Linux too, SOURCE only.**
+The second half of the employee's word of the same day. On these systems a session has a process of its own, so what a
+device knows of the two ways would be gone with it. The core now hands its application one small text, where the gateway
+waits and how the last connections went; the application keeps it protected and gives it to the next session: a root-only
+file on Linux, DPAPI on Windows, the Keychain on iPhone and Mac. It never reaches a window, diagnostics or a log, and a
+damaged one stops nothing. The gateway and its file need no change. The real service and worker of Linux with real routes,
+the real gateway and copies of both services: the first connection in 6 seconds through Telemost, every later one in 0.1
+to 0.3 through МТС Линк with no question to Telemost; refusal, silence, a guest thrown out, a meeting that falls silent and
+one that the operator takes away all end in a working VPN without the owner. The gateway installed now behaves the same.
+Windows with the stand-in worker, and the build and self-tests of iPhone and Mac: CI of the pull request. **The worker of
+Windows and Linux is built from pinned sources that do not know МТС Линк, so these two go on through Telemost until the
+release owner moves the pins; the new services work with both pinned workers.** Nothing is installed, no version is
+changed, no real device and no real МТС Линк has been used. Next: the release owner's measurement and the steps of
+MESH-MTS-FIRST below.
+[What changed, what is kept where, results](releases/2026-12-26-mesh-mts-computers.ru.md).
+
 **26 December 03:45 UTC — MESH-MTS-FIRST-20261226: MESH begins in the meeting of МТС Линк and keeps Telemost in reserve, GATEWAY, DEVICE CORE AND ANDROID SOURCE only.**
 By the word of the employee («переделать приоритет на МТС Линк, а Телемост сделать запасным вариантом»). A phone that
 knows a meeting of its gateway goes there first and leaves Telemost alone. Telemost starts at once if no meeting leads to
