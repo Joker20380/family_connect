@@ -35,6 +35,13 @@ def reach(mark):
             return False
 
 
+def asked_by_router():
+    """The router has forgotten this computer and asks for it, while this computer remembers the router and asks nothing."""
+    address = json.loads(command('nsenter', '-t', str(peer.pid), '-n', 'ip', '-j', 'link', 'show', 'dev', 'peer0'))[0]['address']
+    command('ip', 'neigh', 'replace', '192.0.2.1', 'lladdr', address, 'nud', 'permanent', 'dev', 'eth0')
+    command('nsenter', '-t', str(peer.pid), '-n', 'ip', 'neigh', 'flush', 'dev', 'peer0')
+
+
 def tables():
     return [entry['table']['name'] for entry in json.loads(command('nft', '-j', 'list', 'tables'))['nftables'] if 'table' in entry]
 
@@ -69,6 +76,8 @@ try:
     peer.stdin.flush()
     assert peer.stdout.readline() == 'ready\n'
     assert reach(False) and reach(True), 'The test network does not work'
+    asked_by_router()
+    assert reach(True), 'The router does not find this computer without the guard'
 
     for arguments in network.guard_commands('add'):
         command(*arguments)
@@ -81,10 +90,19 @@ try:
         owner._prepare()
         assert reach(True), 'The service does not get its answers'
         assert not reach(False), 'Another program passes the guard'
-        assert tables() == [network.REPLIES]
-        command('nft', 'delete', 'table', 'ip', network.REPLIES)
+        assert tables() == [network.REPLIES] * 2
+        command('nft', 'delete', 'table', 'arp', network.REPLIES)
+        asked_by_router()
+        assert not reach(True), 'The router finds this computer without the table: is it still needed?'
+        owner.admit_replies()
+        asked_by_router()
+        assert reach(True), 'The router does not find this computer'
+        assert not reach(False), 'Another program passes the guard after the question of the router'
+        for family in ('ip', 'arp'):
+            command('nft', 'delete', 'table', family, network.REPLIES)
         resumed = system.Network(owner.journal, 0, resuming=True)
         resumed._prepare()
+        asked_by_router()
         assert reach(True) and not reach(False), 'The service does not come back after a crash'
         resumed.cleanup()
         assert not owner.journal.exists() and tables() == []
@@ -92,5 +110,5 @@ try:
 finally:
     peer.kill()
     peer.wait()
-print(json.dumps(dict(result='PASS', guard_alone='ANSWERS_DROPPED', service='REACHED', other_program='BLOCKED', after_crash='REACHED',
+print(json.dumps(dict(result='PASS', guard_alone='ANSWERS_DROPPED', service='REACHED', router_asks='ANSWERED', other_program='BLOCKED', after_crash='REACHED',
     after_cleanup='RESTORED', scope='isolated_network_namespace', host_network_changed=False)))

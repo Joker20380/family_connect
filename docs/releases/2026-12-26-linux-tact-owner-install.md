@@ -100,9 +100,44 @@ answer is dropped. Reproduced in isolated containers: the same connection works 
 `IPReversePathFilter` grows. This probably explains the failure of 12:31 UTC too. The fix is PR 137. On the laptop itself it is confirmed only
 when a build with it connects.
 
+## l03.2.18 and the second cause of the MESH failure (26 December, 14:57-17:03 UTC)
+
+Built from `6601107c` (PR 137), candidate CI run 51960262211, isolated verification PASS. Installed at 14:57 UTC with its system part, status READY,
+15 messages kept. System backup `/var/backups/family-connect/mesh-bundle-ue8iak_0`.
+
+| File | SHA-256 |
+|---|---|
+| DEB | `1a60182d2b0ad9900d847d008322a0fb5ea668870fd234b853a4f6477bd67e89` |
+| AppImage | `38c37a1f1d46b15a62c7fc9199841de952bc7d612c08513a2c3b97251085f65d` |
+| tar.gz | `3f23bcdd1f65b4fd31b0b020bb9e7c9adbe868ea7eb3635b4f9bd46e8944618e` |
+
+**MESH failed at 16:28:13-16:29:31 UTC**, three attempts, `WORKER_EXITED`. The fix of PR 137 worked: the login data arrived at once. Two further faults were found
+by running the installed engine in a container with a network of its own, with the operator's test device, over the same Wi-Fi:
+
+1. *The router lost the laptop.* A router asks now and then whether a computer is still there (ARP). With `rp_filter=2` the kernel searches the way back for that
+   question as well; the guard ends the search and the kernel stays silent. About twelve seconds after the start the router sends nothing more. The counter
+   `IPReversePathFilter` does **not** grow for this. The guard now gives the questions of the router the service mark too (table `arp family_connect_mesh`).
+   ARP carries no traffic of a program; other programs stay blocked.
+2. *The engine crashed instead of saying why.* After a failed connection it closed a connection that did not exist. The reason was lost and the window
+   could only say that the worker had ended. Corrected in the source of the engine for Linux and Windows. **Both programs are built from a pinned earlier
+   engine, so this part reaches people only with a new pin.** It is not needed for the connection itself.
+
+| In the container, 16:43-17:03 UTC, no loss of Wi-Fi | Connected |
+|---|---|
+| no guard | 3 of 3 |
+| guard, `rp_filter=0` | 6 of 6 |
+| guard, `rp_filter=2`, as in l03.2.18 | 0 of 6 |
+| the same with the answer to ARP | 3 of 3 |
+| installed engine and service, only the new `mesh_network.py` | 3 of 3, internet through Amsterdam |
+
+Runs of 16:37-16:42 UTC are left out: the Wi-Fi of the laptop was lost at 16:37 and 16:39. The kernel check in CI now makes the router forget the computer.
+
+**Owner decision, 26 December: MESH is not to be connected on this laptop any more.** While it is on, or starting, it cuts the OWNER route and the collection for the
+panel (seen at 16:28-16:29 UTC). Further checks of MESH on Linux run in a container. A real desktop on another computer is still to be tried.
+
 ## Not checked
 
-- TCP on both servers, a full MESH connection, a message each way on the real server.
+- TCP on both servers, a full MESH connection from the installed window on a real computer (only from a container), a message each way on the real server.
 - The one message that was waiting before the installation was still waiting two minutes after it.
 - How the window looks, and sending or receiving a message on the real server.
 - MESH on Linux: the pinned worker does not know the meetings of МТС Линк.
@@ -110,7 +145,7 @@ when a build with it connects.
 
 ## Rollback
 
-With VPN off and the application closed: install `0.2.12~l03.2.16` (SHA-256 `2dbe0e88…`), or `0.2.12~l03.2.13` (SHA-256 `2e838110…`) with its system part, or the public 0.2.11. The
+With VPN off and the application closed: install `0.2.12~l03.2.17` (SHA-256 `9906449e…`), `0.2.12~l03.2.16` (SHA-256 `2dbe0e88…`), or `0.2.12~l03.2.13` (SHA-256 `2e838110…`) with its system part, or the public 0.2.11. The
 first core opens the untouched `history.sqlite`; messages after 26 December 05:52 UTC stay only in `history2.sqlite`.
 
 Private evidence and copies: `/mnt/data/family-connect-work/linux-tact-20261226/`.

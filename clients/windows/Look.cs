@@ -12,7 +12,7 @@ internal static class Look
 {
     internal static readonly Color Background=Rgb(0x071211),Surface=Rgb(0x102321),Frame=Rgb(0x416861),Line=Rgb(0x2b4944),Text=Rgb(0xe2eee8),Muted=Rgb(0xa4bab2),
         Mint=Rgb(0xa8dfce),Amber=Rgb(0xdbb674),Coral=Rgb(0xe78c80),Load=Rgb(0x59d69d),Hot=Rgb(0xffa34d),Chosen=Rgb(0x183b33),Fill=Rgb(0x102e24),Faint=Rgb(0x66867a),
-        Rim=Rgb(0x29453f),Bar=Rgb(0x2f514b),LogoMint=Rgb(0x98f5d9);
+        Rim=Rgb(0x29453f),Bar=Rgb(0x2f514b),LogoMint=Rgb(0x98f5d9),LogoLetter=Rgb(0xddb678);
     static Color Rgb(int value)=>Color.FromArgb(value|unchecked((int)0xff000000));
     /// <summary>The same colour, partly transparent.</summary>
     internal static Color Thin(Color ink,float alpha)=>Color.FromArgb((int)MathF.Round(255*alpha),ink.R,ink.G,ink.B);

@@ -7,11 +7,47 @@ title bar with three amber marks and dotted capitals, Roboto for the text, the f
 with the load of the server on its ring, the globe on its table, the dark flat map with a way for each protocol, rows with
 hexagons, the switches. The clockwork, the honeycomb and the bright fields are gone, as in the applications. Nothing moves
 before a press; the wheel makes three rounds and stands. The texts are the same, the words under the wheel are those of the
-applications. The mark in the applications, in the panel and on the invitation page is the work of another branch. Checked in
-Chromium from 320 to 1920 px with every control pressed, and by `tests/test_site.py`. **Not checked: Safari, Firefox, a real
-phone.** It goes out only with `Publish website`, after the word of the employee. [Record](releases/2026-12-26-site-look.ru.md).
+applications. The mark is the same drawing as in the applications, the panel and the invitation page (LOGO-HEXAGON-20261226).
+Checked in Chromium from 320 to 1920 px with every control pressed, and by `tests/test_site.py`. **Not checked: Safari, Firefox,
+a real phone.** The employee gave the word for the merge at 22:37 UTC and asked for the link to the site; it goes out with
+`Publish website` after the merge. [Record](releases/2026-12-26-site-look.ru.md).
 
-**26 December 16:01 UTC — MAP-WINDOWS-ANDROID-20261226: the dark map on the main screen of Windows and Android, as in the other three programs; SOURCE only.**
+**26 December 17:45 UTC — WINDOWS-MESH-ENGINE-20261226: the next Windows version takes the same MESH engine as Linux; SOURCE only.** The published 0.2.18 is not
+touched. It builds; **from Windows it has not connected to a gateway yet**, that is a check before the release. [Record](releases/2026-12-26-linux-mesh-engine.md).
+
+**26 December 19:31 UTC — OWNER-SUCCESSOR-6-20261226: the MESH route is extended to 27 December 18:59:59 UTC (19:59:59 Brussels); INSTALLED, AWG, TCP and MESH PASS on
+both NLs.** The operator's test device was replaced and the old one revoked. The laptop must stay on and online.
+**Read back after about 21:55 UTC: a renewal through the new route, and the old certificate in the revocation list.** [Record](releases/2026-12-26-owner-successor-6.md).
+
+**26 December 20:20 UTC — ANDROID-DIAGNOSTIC-CI-20261226: a check of Android that had failed since 24 December is repaired; tests only.** The run "Android diagnostic acceptance"
+builds the application without the MESH library, yet one test demanded it. The run now declares this and leaves the test out; "Client builds" has the
+library and must still pass the test. No application changes.
+
+**26 December 17:55 UTC — RETIRED-ADDRESS-20261226: the spare way of Android to the login data of MESH leads to the working Amsterdam server; SOURCE only.** It named
+the retired server, so it could not work. Windows shows the load for a stored Amsterdam profile again. The address answers; **not checked on a phone.**
+[Record](releases/2026-12-26-retired-address.md).
+
+**26 December 17:40 UTC — LINUX-MESH-ENGINE-20261226: the application for Linux takes the MESH engine of `main` instead of that of 2 November; SOURCE only.**
+From a container it connected to the working gateway 3 times of 3 and downloaded about 1.6 times faster than the earlier engine, but still only at about half a
+megabit a second. It says why a connection failed instead of crashing. No build yet. **Not checked: the window, a real computer, a long session.**
+[Record](releases/2026-12-26-linux-mesh-engine.md).
+
+**26 December 17:00 UTC — LINUX-TACT-OWNER-20261226: `0.2.12~l03.2.18` is INSTALLED on the owner's laptop; AWG worked in l03.2.16, MESH does NOT connect in it; the whole cause is found and fixed in SOURCE.**
+The guard of MESH also kept the kernel from answering the router's ARP questions, so the router stopped sending after some twelve seconds. With the fix the installed
+engine connects from a container 3 times of 3, without it 0 of 6. The engine also crashed instead of giving its reason: fixed in SOURCE, needs a new engine pin.
+**The owner does not want MESH connected on this laptop: it cuts the certificate renewal route and the panel's collection.** No build with the fix yet.
+[Record](releases/2026-12-26-linux-tact-owner-install.md).
+
+**26 December 17:01 UTC — LOGO-HEXAGON-20261226: a new mark of Tact VPN, a hexagon whose upper side is a yellow letter T; SOURCE only.**
+By the word of the employee, who gave the drawing, everywhere the mark stands: the headers and «О приложении» of the five programs,
+the icons of Android, Windows, Linux and Mac, the sign of Android notifications, the operator panel and the invitation page. The
+website changes in a branch of its own. The drawing is kept as given in `clients/assets/tact-mark.svg`; a new test compares every
+copy with it. Sizes and places of the mark, texts, versions and everything else in the programs are not touched. The installed
+programs, the panel and the invitation page show it after their next update; the picture of the support bot is changed by the
+owner. **Not checked: a real phone and a real computer, an update over an installed version.**
+[Record](releases/2026-12-26-logo-hexagon.ru.md).
+
+**26 December 16:01 UTC — MAP-WINDOWS-ANDROID-20261226: the dark map on the main screen of Windows and Android, as in the other three programs; SOURCE only, in `main` since 17:04 UTC (PR 139).**
 The employee asked for a separate branch for it, `claude/map-windows-android`. The ground of the flat map is that of the window,
 and the land is as bright as on the map of the earlier programs, however sharp the screen is. In Windows the whole world is seen
 instead of a strip of it, so the window is 55 points higher, 380 × 715, as in Linux; where less than 700 points are free it stays
@@ -23,12 +59,6 @@ settings, versions and texts are not touched. Checked without a network: the win
 **26 December 14:45 UTC — INVITE-LINK-20261226: the server gives out invitation links in the form that every program reads; INSTALLED on RU.**
 Before, Windows, iPhone and Mac refused the short `/i/` link of the service. The programs take both forms in SOURCE only. A real link from a
 released program is not checked yet. [Record](releases/2026-12-26-invitation-links.md).
-
-**26 December 14:20 UTC — LINUX-TACT-OWNER-20261226: `0.2.12~l03.2.17` is INSTALLED on the owner's laptop; AWG worked in l03.2.16, MESH does NOT connect yet, its cause is found.**
-The guard of MESH makes the kernel of Ubuntu drop the answers of the login server, so the login data never arrives (`RNS_UNAVAILABLE`).
-Fix: PR 137, tested with a real kernel in isolation; a build with it and a whole connection on the laptop are still missing. Android has the
-retired spare address. **MESH on that laptop cuts the OWNER route and with it the certificate renewal: short tests only, away from a renewal.**
-[Record](releases/2026-12-26-linux-tact-owner-install.md).
 
 **26 December 14:09 UTC — ANDROID-SMILEYS-20261226: the smileys of the Android chats rest after three rounds; SOURCE only, in `main` since 14:46 UTC (PR 136).**
 The employee has asked that nothing in the applications moves for ever: three rounds, and a new cycle only after a press. The

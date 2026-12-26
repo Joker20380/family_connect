@@ -1,5 +1,5 @@
 {
-  "native_source_digest": "f0e48d7cd3bd68a02759a5ff29967492ab170e171942d502864f0e03a07c23fe",
+  "native_source_digest": "b7ade8bec7923985a625f31ed8c384af369366de6d022fcd56d2032df5386d9f",
   "rns_source_digest": "f2b3c14a9862d74de0f368ec41f57c37af93a06e164f34813cbd1dcda1fcd76e",
   "source_checkpoint": "HTTP2-HTTP3-20261223 desktop profile parser accepts the vless-xhttp-h2-v1 and vless-xhttp-h3-v1 tunnel profiles; node picker unchanged since FLEET-BOOTSTRAP-2; RENAME-TACT-VPN-20261224 changes the name shown by the backend and in README.txt; MESH-MTS-COMPUTERS-20261226 MESH keeps what a newer worker tells of the gateway's meetings and starts the accepted worker as before; native adaptations unchanged and pinned in android106-reference.json",
   "source_files": {
@@ -32,7 +32,7 @@
     "lib/mesh_intent.py": "2b7d5e710386e58837bac87d53b1d26a86307ec0f901d7d303b1888ddec09758",
     "lib/mesh_ipc.py": "e73a60596625d6abd725e1ad562dc857c1f301f9bb2f4a0054d17ac11d2be4ef",
     "lib/mesh_materials.py": "afa59d7726bb4fdb1b0ca756544c5e31da7fa86e4e935840f7fec70831417151",
-    "lib/mesh_network.py": "1a19f1f5f35d515221ec3506cb58485f1284daef5b55299e59c4a174e8096b96",
+    "lib/mesh_network.py": "b1db8ed051b620e06b7b799454fcafed0e71c1a17694802c0d1f6067fee4ce64",
     "lib/mesh_ownership.py": "8cb630aaf5f6e76e6c817b48d70647f9e31b6c04057104a728da9cb8a7ce03e0",
     "lib/mesh_service.py": "b2abe0e59853738211f9aa5e734889d6d8ba9e05837c116b57b75fb49cc6ae3a",
     "lib/mesh_system.py": "8bfc0748c07b592e95b294141d99c6cb42ec0d9cb2fba835fd7b3f52c713e15c",

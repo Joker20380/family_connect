@@ -9,7 +9,8 @@ internal sealed record LoadSample(string Country,double Observed,double Cpu,doub
 internal static class ServerLoad
 {
     static readonly HttpClient http=new(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(5),MaxResponseContentBufferSize=8192};
-    internal static string? Country(string? endpoint)=>endpoint switch{"185.251.89.19"=>"ru","186.246.45.246"=>"nl",_=>null};
+    // The load is known for a country, and for the Netherlands it is that of Amsterdam 1. Amsterdam 2 has none here.
+    internal static string? Country(string? endpoint)=>endpoint switch{"185.251.89.19"=>"ru","185.10.158.212"=>"nl",_=>null};
     internal static LoadSample Parse(string raw,string country,double now)
     {
         if(raw.Length>8192||country is not ("ru" or "nl"))throw new FormatException();
@@ -46,6 +47,7 @@ internal static class ServerLoad
         var s=Parse(json,"nl",1010);if(s.Percent!=50||!s.Estimated)throw new Exception("Load calculation");
         if(Parse(json.Replace("\"capacity_mbps\":200","\"capacity_mbps\":null"),"nl",1010).Percent is not null)throw new Exception("Unknown capacity");
         foreach(var now in new[]{1046d,980d}){bool rejected=false;try{Parse(json,"nl",now);}catch(FormatException){rejected=true;}if(!rejected)throw new Exception("Stale load accepted");}
-        if(Country("127.0.0.1") is not null)throw new Exception("Unknown server mapped");
+        if(Country("185.251.89.19")!="ru"||Country("185.10.158.212")!="nl")throw new Exception("Working server not mapped");
+        if(Country("127.0.0.1") is not null||Country("185.10.158.196") is not null)throw new Exception("Unknown server mapped");
     }
 }

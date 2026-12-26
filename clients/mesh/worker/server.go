@@ -72,7 +72,11 @@ func NewWithOwner(parent context.Context, platform Platform, owner *restrictedch
 		chatOwner: owner,
 		health:    healthReport{State: "off"},
 		dial: func(ctx context.Context, config desktopmesh.Config, protect func(int) bool, event func(string)) (connection, *startupdiag.Result, error) {
-			return desktopmesh.DialWithOwner(ctx, config, protect, event, owner)
+			core, startup, err := desktopmesh.DialWithOwner(ctx, config, protect, event, owner)
+			if core == nil { // As a connection it would not be nil, and closing it would end the worker without its reason.
+				return nil, startup, err
+			}
+			return core, startup, err
 		}}
 }
 
