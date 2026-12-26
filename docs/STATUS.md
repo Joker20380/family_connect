@@ -1,5 +1,8 @@
 # Текущее состояние / Current state
 
+**26 December 17:45 UTC — WINDOWS-MESH-ENGINE-20261226: the next Windows version takes the same MESH engine as Linux; SOURCE only.** The published 0.2.18 is not
+touched. It builds; **from Windows it has not connected to a gateway yet**, that is a check before the release. [Record](releases/2026-12-26-linux-mesh-engine.md).
+
 **26 December 17:40 UTC — LINUX-MESH-ENGINE-20261226: the application for Linux takes the MESH engine of `main` instead of that of 2 November; SOURCE only.**
 From a container it connected to the working gateway 3 times of 3 and downloaded about 1.6 times faster than the earlier engine, but still only at about half a
 megabit a second. It says why a connection failed instead of crashing. No build yet. **Not checked: the window, a real computer, a long session.**
