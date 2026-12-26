@@ -86,7 +86,7 @@ internal static class Earth
     }
 }
 
-/// <summary>The flat map of the main screen: the world from 80 degrees north, its land in small dots, and the round dots of the route.</summary>
+/// <summary>The flat map of the main screen: the world, its land in small dots on a sea as dark as the window, and the round dots of the route.</summary>
 internal sealed class FlatMap
 {
     const float Step=2.3f,Row=Step*.8660254f;
@@ -114,8 +114,9 @@ internal sealed class FlatMap
     }
     static float MapWidth(RectangleF box)=>box.Width-10;
     static float MapHeight(RectangleF box)=>MapWidth(box)*145/360;
-    static float Top(RectangleF box)=>5-5f/145*MapHeight(box);
-    static PointF Spot(RectangleF box,double[] place)=>new(box.X+5+(float)((Earth.Longitude(place)+180)/360*MapWidth(box)),box.Y+Top(box)+(float)((85-Earth.Latitude(place))/145*MapHeight(box)));
+    /// <summary>The whole world stands in the middle of its frame. A lower frame shows a strip of it, from 80 degrees north.</summary>
+    static float Top(RectangleF box){float high=MapHeight(box);return high<=box.Height?(box.Height-high)/2:5-5f/145*high;}
+    internal static PointF Spot(RectangleF box,double[] place)=>new(box.X+5+(float)((Earth.Longitude(place)+180)/360*MapWidth(box)),box.Y+Top(box)+(float)((85-Earth.Latitude(place))/145*MapHeight(box)));
 
     /// <summary>wave: 0 to 1 while a wave goes round a server that has just been chosen, otherwise below 0; march: how far the dots of a connection have gone.</summary>
     internal void Paint(Board board,RectangleF box,RouteSign sign,double[]? server,double[]? here,Color ink,float march,float wave,bool over){
@@ -135,22 +136,26 @@ internal sealed class FlatMap
         board.Disc(Look.Amber,to.X,to.Y,4);g.Restore(state);
     }
     static Bitmap Ground(RectangleF box,float z,(int width,int height,bool dark) size){
-        var picture=new Bitmap(size.width,size.height,System.Drawing.Imaging.PixelFormat.Format32bppPArgb);using var g=Graphics.FromImage(picture);Look.Smooth(g);g.Clear(Look.Surface);
+        var picture=new Bitmap(size.width,size.height,System.Drawing.Imaging.PixelFormat.Format32bppPArgb);using var g=Graphics.FromImage(picture);Look.Smooth(g);g.Clear(Look.Background);
         float w=MapWidth(box),h=MapHeight(box),top=Top(box);
         using(var pen=new Pen(Look.Thin(Look.Frame,.18f),.5f*z)){
             for(float x=0;x<w;x+=16)g.DrawLine(pen,(5+x)*z,top*z,(5+x)*z,(top+h)*z);
             for(float y=0;y<h;y+=16)g.DrawLine(pen,5*z,(top+y)*z,(5+w)*z,(top+y)*z);
         }
-        using var land=Pixels.Cover(Dots(Land(Earth.Shores,w,h,box.Height-top+2),5,top,z,size.width,size.height),size.width,size.height,Look.Thin(Look.Mint,size.dark?.28f:.47f));g.DrawImageUnscaled(land,0,0);
+        // The land is as bright as on the map of the earlier programs; a round dot covers so much of its square.
+        var ink=Look.Thin(Look.LogoMint,(size.dark?.28f:.47f)*.785f*Dot(z).light);
+        using var land=Pixels.Cover(Dots(Land(Earth.Shores,w,h,box.Height-top+2),5,top,z,size.width,size.height),size.width,size.height,ink);g.DrawImageUnscaled(land,0,0);
         return picture;
     }
     /// <summary>
-    /// How much of every pixel the land covers. A dot takes whole pixels and stands exactly on them, so all dots are equally bright and none is blurred.
+    /// A dot of the land is one unit wide. side: how many whole pixels that is; light: how much brighter it is instead of what is rounded away, so that
+    /// the land is the same on every screen.
     /// </summary>
+    internal static (int side,float light) Dot(float z){int side=Math.Max(1,(int)MathF.Floor(z+.5f));return (side,z*z/(side*side));}
+    /// <summary>How much of every pixel the land covers. A dot stands exactly on whole pixels, so all dots are equally bright and none is blurred.</summary>
     internal static float[] Dots(List<float> land,float left,float top,float z,int width,int height){
-        var cover=new float[width*height];int size=Math.Max(1,(int)MathF.Floor(.65f*z+.5f));float half=size/2f,shift=size%2==1?.5f:0,round=size==1?.62f:size==2?.785f:.86f;
+        var cover=new float[width*height];int side=Dot(z).side;float half=side/2f,shift=side%2==1?.5f:0;
         for(int i=0;i<land.Count;i+=2)Pixels.Dot(cover,width,height,MathF.Floor((left+land[i])*z)+shift,MathF.Floor((top+land[i+1])*z)+shift,half);
-        for(int i=0;i<cover.Length;i++)cover[i]*=round;
         return cover;
     }
     /// <summary>Round dots from the computer to the server; after a failure there is a cross in the middle.</summary>
@@ -164,7 +169,7 @@ internal sealed class FlatMap
             while(gone+step>=next&&step>0){float part=(next-gone)/step;board.Disc(ink,last.X+(at.X-last.X)*part,last.Y+(at.Y-last.Y)*part,1.6f);next+=10;}
             gone+=step;last=at;
         }
-        if(broken){var middle=On(.5f);Cross(board,middle.X,middle.Y,8,3,1.4f,Look.Surface);}
+        if(broken){var middle=On(.5f);Cross(board,middle.X,middle.Y,8,3,1.4f,Look.Background);}
     }
     internal static void Cross(Board board,float x,float y,float size,float arm,float width,Color under){
         board.Disc(under,x,y,size);board.Ring(Look.Coral,1,x,y,size);using var pen=new Pen(Look.Coral,width*board.Zoom);float z=board.Zoom;

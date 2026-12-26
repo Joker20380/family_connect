@@ -1,4 +1,4 @@
-> 2026-12-26: Windows and Linux have one window of 380×660 that cannot be stretched, with a new look: [description](design/desktop-terminal.ru.md), reports for [Windows](releases/2026-12-26-windows-look.ru.md) and [Linux](releases/2026-12-26-linux-look.ru.md) (all in Russian). What is said below about window sizes and the number of tested combinations is history.
+> 2026-12-26: Windows and Linux have one window of 380×715 (380×660 on a low screen) that cannot be stretched, with a new look: [description](design/desktop-terminal.ru.md), reports for [Windows](releases/2026-12-26-windows-look.ru.md) and [Linux](releases/2026-12-26-linux-look.ru.md) (all in Russian). What is said below about window sizes and the number of tested combinations is history.
 
 > Linux UI: GTK 4/libadwaita from 0.2.7. See [native UI report](releases/0.2.7.en.md) and [STATUS](STATUS.md). The Tk layout notes below are historical.
 

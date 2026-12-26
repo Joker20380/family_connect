@@ -21,7 +21,7 @@ final class TerminalUi {
     static final int CHOSEN=0xff183b33,FILL=0xff102e24,FAINT=0xff66867a,UNLIT=0xff355751;
     static final int SWITCH_ON=MINT,SWITCH_OFF=AMBER;
     private static final int PRESS=0x44a8dfce;
-    static final float STROKE_FINE=.5f,STROKE_DETAIL=.65f,STROKE_FRAME=1f;
+    static final float STROKE_FINE=.5f,STROKE_FRAME=1f;
     /** From this font size of the phone on, texts stand below each other instead of side by side. */
     static final float LARGE=1.5f;
     private static Typeface dots,solid;
