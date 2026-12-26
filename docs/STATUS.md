@@ -1,6 +1,15 @@
 # Текущее состояние / Current state
 
-**26 December 12:45 UTC — IPHONE-LOOK-20261226: the approved look in the application for iPhone; SOURCE only.**
+**26 December 13:14 UTC — LINUX-MAP-20261226: the dark map with the whole world is back in the window for Linux, and the window for Windows says so when the service does not disconnect; SOURCE only.**
+The employee looked at the pictures of the new windows and asked for the darker ground of the earlier map in the programs that
+were still in work; Android and Windows keep theirs. In Linux the ground is that of the window, the land is as bright as it was,
+and the window is 55 points higher, 380 × 715, so that the whole world is seen; on a screen lower than 760 points it stays
+380 × 660. The third note of the gateway review is answered in the window for Windows: when the service refuses to disconnect,
+the chosen server or protocol goes back to the one that is connected, and the window says why. Versions, the system parts, saved
+settings and commands to the services are not touched. Checked without a network, on a virtual display and in Wine. **Not
+checked: a real computer.** [Record of Linux](releases/2026-12-26-linux-map.ru.md), [of Windows](releases/2026-12-26-windows-look.ru.md#служба-не-отключила-vpn).
+
+**26 December 12:45 UTC — IPHONE-LOOK-20261226: the approved look in the application for iPhone; SOURCE only, in `main` since 13:11 UTC (PR 131).**
 Fourth of five steps, after Android, Windows and Linux; the Mac follows as a change of its own. The design is the one of Android,
 as the employee asked: the four sections, the simple mode with one large button, the wheel with the load of the server on its
 ring, the flat map, the globe on «Маршрут», the settings by sections, Russian and English, text up to 200 %, a phone that lies on

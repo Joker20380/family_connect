@@ -2,7 +2,13 @@
 
 ## Current engineering priority / Текущий critical path
 
-**IPHONE-LOOK-20261226 — employee-requested; the approved look of the application for iPhone, step 4 of 5 of the look for all platforms; SOURCE only.**
+**LINUX-MAP-20261226 — employee-requested; the dark ground and the whole world on the map of the window for Linux, together with the answer to the third note of the gateway review in the window for Windows; SOURCE only.**
+Dependency: the looks of Linux and Windows are in `main`. Gate: the checks of the map, of the layout at four sizes of text and of
+the real window with a mouse and keys (MET), `/layout-test` of Windows with a service that refuses (MET in Wine), CI of the pull
+request. Gate of a release: that of the looks, real computers. Rollback: each of the two is one commit.
+[Report](releases/2026-12-26-linux-map.ru.md).
+
+**IPHONE-LOOK-20261226 — employee-requested; the approved look of the application for iPhone, step 4 of 5 of the look for all platforms; SOURCE only, in `main` (PR 131).**
 Dependency: LINUX-LOOK-20261226 is in `main`; the letters and the maps are shared through `clients/assets`. Gate of this step:
 every page compared with the approved mock-up, the isolated checks pass in the simulator with the real library, every page is
 drawn on a usual phone, the smallest one and a tablet, every earlier function has its place (the table is in the report), no
