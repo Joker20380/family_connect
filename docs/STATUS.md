@@ -1,12 +1,10 @@
 # Текущее состояние / Current state
 
-**26 December 12:50 UTC — LINUX-TACT-OWNER-20261226: `0.2.12~l03.2.16` with the new window is INSTALLED on the owner's laptop; AWG works, MESH does NOT connect yet.**
-MESH was stopped first by Tailscale, then by login data that did not arrive in time while the spare way led to the retired server.
-Sources: PR 129 (faster connection, idle window), 130 (clear words), 132 (spare way); a build with them is not made yet. Android has the
-same retired address. **MESH on that laptop cuts the OWNER route and with it the certificate renewal: short tests only, away from a renewal.**
+**26 December 14:20 UTC — LINUX-TACT-OWNER-20261226: `0.2.12~l03.2.17` is INSTALLED on the owner's laptop; AWG worked in l03.2.16, MESH does NOT connect yet, its cause is found.**
+The guard of MESH makes the kernel of Ubuntu drop the answers of the login server, so the login data never arrives (`RNS_UNAVAILABLE`).
+Fix: PR 137, tested with a real kernel in isolation; a build with it and a whole connection on the laptop are still missing. Android has the
+retired spare address. **MESH on that laptop cuts the OWNER route and with it the certificate renewal: short tests only, away from a renewal.**
 [Record](releases/2026-12-26-linux-tact-owner-install.md).
-
-**26 December 13:14 UTC — LINUX-MAP-20261226: the dark map with the whole world is back in the window for Linux, and the window for Windows says so when the service does not disconnect; SOURCE only.**
 
 **26 December 13:40 UTC — MAC-LOOK-20261226: the approved look in the application for Mac, in a small window of one size; SOURCE only.**
 The last of five steps: the look of Android is now in the sources of all five programs. The Mac draws the same pages as the

@@ -80,6 +80,26 @@ main cause is not known. At 12:43 the load was 6, the strict check of three node
 on the way, not changed: `family-connect-peer-worker.service` starts in vain every few seconds (266 856 times), because its container already
 runs since 14 November. **Do not stop the unit without thought: its stop command also stops that working container.**
 
+## l03.2.17 and the cause of the MESH failure (26 December, 14:12-14:20 UTC)
+
+Built from `64520930` (PR 129, 130, 132 and the employee's map, PR 134), candidate CI run 51955804976, isolated verification PASS. Installed with its
+system part, status READY, routes unchanged, 15 messages kept. System backup `/var/backups/family-connect/mesh-bundle-ix3s2ucw`.
+
+| File | SHA-256 |
+|---|---|
+| DEB | `9906449e0bd6604d5a046b002c2b27d7979b97c78cd113a65fe0852ec24e08ba` |
+| AppImage | `464a110e8efe3172488104b4a1e799ad2d9f2a77567f916d948be08b645422ce` |
+| tar.gz | `7e2233ebef27a91871bc8b84e4e310e3b478fa4a81df9ff0532d8c238ddec1a0` |
+
+Reading the profiles before the password request takes 0.8 s. The open window uses 3 % of a core.
+
+**MESH failed again** at 14:14:00-14:14:51 UTC with `RNS_UNAVAILABLE`, although Tailscale was stopped, the server was well and the spare way led to the
+working server. Until the tunnel exists, the guard sends all traffic without the service mark to an unreachable route. Ubuntu sets
+`rp_filter=2`, so the kernel looks up the way back of every incoming answer; that search has no mark, ends in the unreachable route, and the
+answer is dropped. Reproduced in isolated containers: the same connection works before the guard and times out with it, and the counter
+`IPReversePathFilter` grows. This probably explains the failure of 12:31 UTC too. The fix is PR 137. On the laptop itself it is confirmed only
+when a build with it connects.
+
 ## Not checked
 
 - TCP on both servers, a full MESH connection, a message each way on the real server.
@@ -90,7 +110,7 @@ runs since 14 November. **Do not stop the unit without thought: its stop command
 
 ## Rollback
 
-With VPN off and the application closed: install `0.2.12~l03.2.13` (SHA-256 `2e838110…`) with its system part, or the public 0.2.11. The
+With VPN off and the application closed: install `0.2.12~l03.2.16` (SHA-256 `2dbe0e88…`), or `0.2.12~l03.2.13` (SHA-256 `2e838110…`) with its system part, or the public 0.2.11. The
 first core opens the untouched `history.sqlite`; messages after 26 December 05:52 UTC stay only in `history2.sqlite`.
 
 Private evidence and copies: `/mnt/data/family-connect-work/linux-tact-20261226/`.
