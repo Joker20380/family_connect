@@ -24,8 +24,10 @@ final class RestrictedStartup {
         projectFacts(source,safe,"local_stop");
         projectBootstrap(source,safe);
         projectSeedRoom(source,safe);
-        String meeting=RestrictedTrace.text(source,"meeting"); // Whether the second call service was known, tried, used.
+        String meeting=RestrictedTrace.text(source,"meeting"); // Whether a meeting where the server waits was known, tried, used.
         if(RestrictedTrace.allowed(meeting,"KNOWN|TRIED|USED"))safe.addProperty("meeting",meeting);
+        String failure=RestrictedTrace.text(source,"meeting_failure"); // Why it did not lead to the server.
+        if(failure.matches(MEETING_FAILURES))safe.addProperty("meeting_failure",failure);
         return safe;
     }
     /** Counts of what the phone met in the shared room while it asked the gateway for a session. */
@@ -63,6 +65,8 @@ final class RestrictedStartup {
         safe.addProperty("bootstrap_exchanges_dropped",dropped>Long.MAX_VALUE-excess?Long.MAX_VALUE:dropped+excess);
     }
     private static final String CAUSES="NONE|CANCELLED|DEADLINE|IO_DEADLINE|CLOSED_PIPE|TIMEOUT_UNQUALIFIED|CERTIFICATE_TIME_INVALID|CERTIFICATE_INVALID|CERTIFICATE_AUTHORITY|CERTIFICATE_HOSTNAME|PROVIDER_API|CARRIER_CLOSED|EOF|PROTOCOL_REJECTED|CREDENTIALS_REJECTED|DESCRIPTOR_REJECTED|DESCRIPTOR_EXPIRED|EXCHANGE_CLOSED|UNKNOWN";
+    /** Of the server itself, or of the step at which the call service let nobody in, with the status of its answer. */
+    private static final String MEETING_FAILURES="SILENT|BUSY|UNKNOWN|(MEETING|LOGIN|SERVER|CONFERENCE|TICKET|JOIN|MEDIA)_([1-5][0-9]{2}|TIMEOUT|FAILED)";
     private static final String STOPS="NONE|STARTUP_BUDGET|CONNECT_CANCEL|CLEANUP";
     private static void code(JsonObject source,JsonObject safe,String field,String choices){
         String value=RestrictedTrace.text(source,field);

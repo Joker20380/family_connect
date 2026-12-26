@@ -32,6 +32,7 @@ type presence struct {
 	idle time.Duration
 
 	event   func(string)
+	entered func()
 	trouble func(error) // hears why the guest does not get in
 }
 
@@ -75,6 +76,7 @@ func (presence *presence) enter(ctx context.Context) packetstream.Link {
 func (presence *presence) stay(ctx context.Context, guest packetstream.Link) {
 	board := presence.board
 	board.guest.Store(&guest)
+	presence.entered()
 	presence.event("meeting_entered")
 	staying, leave := context.WithCancel(ctx)
 	defer leave()

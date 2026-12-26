@@ -8,6 +8,7 @@ import (
 	"io"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -34,6 +35,7 @@ type waiting struct {
 	*host
 	hall *meetingtest.Hall
 	door meeting.Join // of the devices
+	asks atomic.Int32 // in Telemost, for a way in
 
 	mu    sync.Mutex
 	order *roombroker.MeetingOrder
@@ -41,7 +43,7 @@ type waiting struct {
 
 func ordered(devices int, links ...string) *roombroker.MeetingOrder {
 	plan := roombroker.UsualPackets()
-	return &roombroker.MeetingOrder{Meetings: roombroker.Meetings{Links: links}, Devices: devices, Packets: &plan}
+	return &roombroker.MeetingOrder{Meetings: roombroker.Meetings{Links: links, First: true}, Devices: devices, Packets: &plan}
 }
 
 func (gateway *waiting) wants(order *roombroker.MeetingOrder) {
@@ -92,7 +94,12 @@ func (gateway *waiting) reach(test *testing.T, profile []byte, known *roombroker
 	}
 	test.Cleanup(func() { network.Close() })
 	device := Provider{Address: gateway.provider.Address, DialContext: network.DialContext}
-	transport := wholedevice.PacketTransport{Seed: gateway.seed(device), Dedicated: device.Gateway, Meeting: gateway.door, Meetings: known}
+	seed := gateway.seed(device)
+	transport := wholedevice.PacketTransport{Dedicated: device.Gateway, Meeting: gateway.door, Meetings: known,
+		Seed: func(lifetime, ready context.Context, room roombroker.Room) (familysession.PacketEndpoint, error) {
+			gateway.asks.Add(1)
+			return seed(lifetime, ready, room)
+		}}
 	if !telemost {
 		transport.Seed = func(_, ready context.Context, _ roombroker.Room) (familysession.PacketEndpoint, error) {
 			<-ready.Done()
@@ -173,9 +180,54 @@ func TestDeviceLearnsWhereTheGatewayWaits(test *testing.T) {
 	}
 }
 
+// Telemost is for a device that does not know the meeting yet, for one that does
+// not get to its gateway there, and for one whose sessions do not last there.
+func TestDeviceBeginsInTheMeeting(test *testing.T) {
+	devices, profile := disposable.Family(test, 1)
+	gateway := waits(test, profile, ordered(3, firstMeeting))
+	first := gateway.reached(test, devices[0], nil, true)
+	known := first.session.Meetings()
+	first.session.Close()
+	gateway.reached(test, devices[0], known, true).session.Close()
+	gateway.expect(test, "meeting_session")
+	gateway.asks.Store(0)
+	begun := gateway.reached(test, devices[0], known, true)
+	if begun.took > 2*time.Second || begun.result.Meeting != "USED" || begun.result.MeetingFailure != "" || gateway.asks.Load() != 0 {
+		test.Fatal(begun.took, *begun.result, gateway.asks.Load())
+	}
+	begun.session.Close()
+	gateway.hall.Shut(firstMeeting, true)
+	begun = gateway.reached(test, devices[0], known, true)
+	if begun.took > 3*time.Second || begun.result.Meeting != "TRIED" || begun.result.MeetingFailure == "" || begun.result.Status != "SUCCEEDED" {
+		test.Fatal(begun.took, *begun.result)
+	}
+	begun.session.Close()
+	gateway.hall.Shut(firstMeeting, false)
+	begun = gateway.reached(test, devices[0], known, true)
+	if begun.result.Meeting != "USED" {
+		test.Fatal("the device has not come back into the meeting: ", *begun.result)
+	}
+	gateway.hall.Shut(firstMeeting, true)
+	gateway.hall.End(firstMeeting)
+	for fell := time.Now(); !begun.session.Failed(); time.Sleep(100 * time.Millisecond) {
+		if time.Since(fell) > 30*time.Second {
+			test.Fatal("the session goes on without its meeting")
+		}
+	}
+	begun.session.Close()
+	gateway.hall.Shut(firstMeeting, false)
+	begun = gateway.reached(test, devices[0], known, true)
+	if begun.result.Meeting != "KNOWN" {
+		test.Fatal("the device begins where its session did not last: ", *begun.result)
+	}
+}
+
+// The operator may still want it the other way round.
 func TestDeviceFindsTheGatewayInAMeeting(test *testing.T) {
 	devices, profile := disposable.Family(test, 2)
-	gateway := waits(test, profile, ordered(3, firstMeeting))
+	order := ordered(3, firstMeeting)
+	order.First = false
+	gateway := waits(test, profile, order)
 	known := &roombroker.Meetings{Links: []string{firstMeeting}}
 	gateway.forgotten(test, devices[0])
 	first := gateway.reached(test, devices[0], known, false)

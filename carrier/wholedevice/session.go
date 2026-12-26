@@ -96,6 +96,19 @@ func Attach(parent context.Context, plane DataPlane, closeCarrier func()) *Sessi
 
 func (session *Session) Failed() bool { return session.ctx.Err() != nil }
 
+// cutOff reports whether the session has ended because the other end was not
+// heard any more, and not because either of them wanted it.
+func (session *Session) cutOff() bool {
+	session.mu.Lock()
+	closed := session.closed
+	session.mu.Unlock()
+	if closed || !session.Failed() || session.diagnostic == nil {
+		return false
+	}
+	end := session.diagnostic().ReliableTerminal
+	return end == "recovery_exhausted" || end == "carrier_closed"
+}
+
 // Meetings is where the gateway waits for this device from now on, or nothing.
 // It takes the place of what the device knew before.
 func (session *Session) Meetings() *roombroker.Meetings { return session.meetings }

@@ -408,6 +408,14 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'RestrictedTunnelEngine.java': 'e53914dd777b8ad03c027296bb9a91fd5cd10b372fd0be34f7768695ec98a2ac',
         'RestrictedVault.java': 'd03008ba588a53fbfe7fe6125745be73204f0f6296c2145c389973c01c29434f',
     }
+    # A start begins in the meeting of the server: its record tells why that led nowhere, and Auto asks the service of the
+    # meetings beside the usual one; source only.
+    reviewed_mesh_meetings_first_source_only_20261226 = {
+        'AutomaticConnection.java': '878f312b4757634a4c90e107577c2e354df2e30bf2db1902d94de950fd008d47',
+        'Knock.java': '883bcf026d3f9a5538170652c82dfa1c78165aa56ed7d7447b20f18ef83a23e6',
+        'RestrictedStartup.java': '1442ba0f5c1ffe3cf3bed50b8d893994c6fcd44a7fed3bd44bf4ea5dec165da7',
+        'TcpBeside.java': '4428c66460a6d736ba45c6912ed7b23e9b3018ce1e98230c4f5a520a210b3452',
+    }
     # Tact VPN instead of Family Connect and EXIT, and the size of the name in the header; source only.
     reviewed_rename_source_only_20261224 = {
         'AutomaticNormalEngine.java': '3fa7dfc9c87630ae9c3d51e1658fea6d1df77a301c72e8ef8bf0769c1c72ff04',
@@ -476,6 +484,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_meetings_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_rename_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_auto_modes_at_once_source_only_20261225)
+    reviewed_transfer_source_only_20261222.update(reviewed_mesh_meetings_first_source_only_20261226)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)
@@ -505,6 +514,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_seed_room_source_only_20261223,
                          **reviewed_single_packets_source_only_20261224,
                          **reviewed_mesh_meetings_source_only_20261224,
+                         **reviewed_mesh_meetings_first_source_only_20261226,
                          **reviewed_rename_source_only_20261224,
                          **reviewed_globe_source_only_20261225,
                          **reviewed_home_source_only_20261225,

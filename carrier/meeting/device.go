@@ -3,7 +3,9 @@ package meeting
 import (
 	"context"
 	"errors"
+	"net"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/mtslink"
@@ -25,7 +27,31 @@ const (
 	deviceQuiet = 8 * time.Second
 )
 
-var errNowhere = errors.New("meeting: no meeting is left")
+var (
+	errNowhere = errors.New("meeting: no meeting is left")
+	errAbsent  = errors.New("meeting: the gateway does not answer")
+)
+
+// Reason says in a few signs why a device has not got to its gateway in a
+// meeting: what the service did, where it was MEETING_404 for example, or that
+// the gateway is SILENT there or was BUSY. It tells nothing about the meeting.
+func Reason(err error) string {
+	var network net.Error
+	failure := new(mtslink.Failure)
+	switch {
+	case errors.Is(err, errAbsent):
+		return "SILENT"
+	case errors.Is(err, errNowhere), errors.Is(err, roombroker.Code("exchange_closed")):
+		return "BUSY"
+	case !errors.As(err, &failure):
+		return "UNKNOWN"
+	case failure.Status != 0:
+		return failure.Step + "_" + strconv.Itoa(failure.Status)
+	case errors.Is(err, context.DeadlineExceeded), errors.As(err, &network) && network.Timeout():
+		return failure.Step + "_TIMEOUT"
+	}
+	return failure.Step + "_FAILED"
+}
 
 // Door is how an end enters the meetings of МТС Линк. The gateway and its
 // devices have secrets of their own, which the service does not know.
@@ -102,7 +128,7 @@ func enter(lifetime, ready context.Context, link string, join Join) (*Visit, err
 	go func() {
 		defer close(visit.left)
 		(&presence{board: board, link: link, join: join, entry: deviceEntry, quiet: deviceQuiet,
-			event: func(string) {}, trouble: func(error) {}}).keep(staying, guest)
+			event: func(string) {}, entered: func() {}, trouble: func(error) {}}).keep(staying, guest)
 	}()
 	if visit.Stream, err = packetstream.New(staying, line, roombroker.UsualPackets().Stream(MaxPacket)); err != nil {
 		visit.Close()
@@ -112,7 +138,7 @@ func enter(lifetime, ready context.Context, link string, join Join) (*Visit, err
 	defer cancel()
 	if err := visit.Stream.Meet(answer); err != nil {
 		visit.Close()
-		return nil, err
+		return nil, errors.Join(errAbsent, err)
 	}
 	return visit, nil
 }

@@ -6,9 +6,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Where a MESH server waits for this phone in case the usual call service does not let the phone in. The server tells it
- * in every session, and the phone keeps it encrypted for the next start. Only the native part reads what it says. MESH
- * works without it as well, so no fault in here ends a start or a session.
+ * The meetings where a MESH server waits for this phone all the time. The server tells them in every session and also
+ * whether a start begins there or in the usual call service, and the phone keeps it encrypted for the next start. Only
+ * the native part reads what it says. MESH works without it as well, so no fault in here ends a start or a session.
  */
 final class MeshMeetings {
     interface Storage extends RestrictedCache.Storage {

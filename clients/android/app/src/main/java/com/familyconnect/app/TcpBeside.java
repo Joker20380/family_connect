@@ -21,7 +21,7 @@ final class TcpBeside {
     static final long BUDGET_MS=12000;
     /** The connection worker and this check never start the engine at the same time. */
     private static final long CLEANUP_MS=10000;
-    static final Executor EXECUTOR=new ThreadPoolExecutor(0,4,30,TimeUnit.SECONDS,new SynchronousQueue<>(),
+    static final Executor EXECUTOR=new ThreadPoolExecutor(0,5,30,TimeUnit.SECONDS,new SynchronousQueue<>(),
         task->{Thread thread=new Thread(task,"fc-beside");thread.setDaemon(true);return thread;});
     interface Question {
         /** Leaves nothing behind when it returns, which it does as soon as it has an answer or is ended. */

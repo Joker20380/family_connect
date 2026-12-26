@@ -23,6 +23,12 @@ const (
 	// introductions is how many devices may tell at once in one meeting who they
 	// are.
 	introductions = 4
+	// outTime is how long a gateway may be out of a meeting before it sends its
+	// devices elsewhere.
+	outTime = time.Minute
+	// homeTime is how long a device counts as one of its meeting since it was
+	// here the last time. A session lasts for a few hours at most.
+	homeTime = 24 * time.Hour
 )
 
 // HostConfig is what a gateway needs to receive devices in meetings.
@@ -45,18 +51,77 @@ type Host struct {
 	config HostConfig
 	order  atomic.Pointer[roombroker.MeetingOrder]
 	sound  bool // the last order made sense
+
+	mu    sync.Mutex
+	out   map[string]time.Time // meetings that the gateway does not get into, and since when
+	homes map[[32]byte]home    // of the devices, by their keys
+}
+
+// home is the meeting where a device shall look for the gateway first.
+type home struct {
+	link string
+	at   time.Time // when the device was here
 }
 
 // NewHost reads the order. Nothing happens before Run.
 func NewHost(config HostConfig) *Host {
-	host := &Host{config: config, sound: true}
+	host := &Host{config: config, sound: true, out: map[string]time.Time{}, homes: map[[32]byte]home{}}
 	host.look()
 	return host
 }
 
-// Meetings is what a device may know of them.
+// Meetings is what a device may know of them. It starts with a home for the
+// device, which it shares with as few others as possible: the guests of a
+// meeting divide its speed, and each receives what is meant for the others.
+// Where the gateway does not get in itself comes last. If that is everywhere,
+// the device shall begin with Telemost.
 func (host *Host) Meetings(identity roombroker.Identity) *roombroker.Meetings {
-	return host.order.Load().For(identity)
+	meetings := host.order.Load().For(identity)
+	if meetings == nil {
+		return nil
+	}
+	host.mu.Lock()
+	defer host.mu.Unlock()
+	now := time.Now()
+	var open, closed []string
+	for _, link := range meetings.Links {
+		if since, out := host.out[link]; out && now.Sub(since) >= outTime {
+			closed = append(closed, link)
+		} else {
+			open = append(open, link)
+		}
+	}
+	if len(open) == 0 {
+		meetings.First = false
+		return meetings
+	}
+	devices := map[string]int{}
+	for key, home := range host.homes {
+		if now.Sub(home.at) >= homeTime {
+			delete(host.homes, key)
+		} else {
+			devices[home.link]++
+		}
+	}
+	chosen := host.homes[identity.PublicKey].link
+	if !slices.Contains(open, chosen) {
+		chosen = slices.MinFunc(open, func(one, other string) int { return devices[one] - devices[other] })
+	}
+	host.homes[identity.PublicKey] = home{chosen, now}
+	first := slices.Index(open, chosen)
+	meetings.Links = slices.Concat(open[first:], open[:first], closed)
+	return meetings
+}
+
+// entered notes whether the gateway gets into the meeting.
+func (host *Host) entered(link string, in bool) {
+	host.mu.Lock()
+	defer host.mu.Unlock()
+	if in {
+		delete(host.out, link)
+	} else if _, out := host.out[link]; !out {
+		host.out[link] = time.Now()
+	}
 }
 
 // look reads the order. One that does not make sense changes nothing.
@@ -129,8 +194,12 @@ func (host *Host) stand(ctx context.Context, link string) {
 		}()
 		return true
 	})
+	defer host.entered(link, true) // A new order may name the meeting again.
 	(&presence{board: board, link: link, join: host.config.Join, entry: hostEntry, idle: hostIdle,
-		event: host.config.Event, trouble: host.config.Trouble}).keep(ctx, nil)
+		event: host.config.Event, trouble: func(err error) {
+			host.entered(link, false)
+			host.config.Trouble(err)
+		}, entered: func() { host.entered(link, true) }}).keep(ctx, nil)
 }
 
 func (host *Host) introduce(ctx context.Context, link string, line *line) {
@@ -145,7 +214,7 @@ func (host *Host) introduce(ctx context.Context, link string, line *line) {
 	}
 	defer stream.Close()
 	host.config.Introduce(roombroker.WithPlace(ctx, roombroker.Place{Transport: roombroker.MeetingTransport, Link: link,
-		Packets: *order.Packets, Gateway: seats{host.config.Gateway, line.board, order}}), stream)
+		Packets: *order.Packets, Gateway: seats{host.config.Gateway, line.board, order, host.config.Event}}), stream)
 }
 
 // seats serves the sessions in one meeting.
@@ -153,6 +222,7 @@ type seats struct {
 	gateway roombroker.PacketGateway
 	board   *switchboard
 	order   *roombroker.MeetingOrder
+	event   func(string)
 }
 
 func (seats seats) Start(lifetime, ready context.Context, room roombroker.Room, setupID string, identity roombroker.Identity) (roombroker.Gateway, error) {
@@ -166,5 +236,9 @@ func (seats seats) Start(lifetime, ready context.Context, room roombroker.Room, 
 		}
 		return line, nil
 	}
-	return seats.gateway.Start(lifetime, ready, room, setupID, identity)
+	gateway, err := seats.gateway.Start(lifetime, ready, room, setupID, identity)
+	if err == nil {
+		seats.event("meeting_session")
+	}
+	return gateway, err
 }

@@ -10,12 +10,14 @@ import (
 	"time"
 
 	"github.com/Joker20380/family_connect/carrier/roombroker"
+	"github.com/Joker20380/family_connect/carrier/sessiondiag"
 	"github.com/Joker20380/family_connect/carrier/startupdiag"
 )
 
 // road is a way to a gateway that takes its time.
 type road struct {
-	answers time.Duration // until the gateway answers
+	misses  time.Duration // until it tells that the gateway is not there yet, if it does
+	answers time.Duration // and from then until the gateway answers
 	silent  error         // or this happens instead
 	opens   time.Duration // until it gives the device a session
 	refuses error         // or this happens instead
@@ -39,11 +41,15 @@ func (road *road) pass(ctx context.Context, took time.Duration, stage string, fa
 	return failure
 }
 
-func (road *road) find(ctx context.Context, _ <-chan struct{}, event func(string)) (*answer, error) {
+func (road *road) find(ctx context.Context, _ <-chan struct{}, missed func(error), event func(string)) (*answer, error) {
 	road.finds.Add(1)
 	road.running.Add(1)
 	defer road.running.Add(-1)
 	event("looking")
+	if road.misses > 0 {
+		time.Sleep(road.misses)
+		missed(errAway)
+	}
 	if err := road.pass(ctx, road.answers, "SEED_CONNECT", road.silent); err != nil {
 		return nil, err
 	}
@@ -64,10 +70,19 @@ func (road *road) find(ctx context.Context, _ <-chan struct{}, event func(string
 const forever = 45 * time.Second
 
 var (
+	errAway    = errors.New("not there")
 	errSilent  = context.DeadlineExceeded
 	errBusy    = roombroker.Code("exchange_closed")
 	errRefused = roombroker.Code("bootstrap_auth_failed")
 )
+
+// forget makes a device begin as if it had never had a session.
+func forget() {
+	lately.Lock()
+	defer lately.Unlock()
+	lately.meeting = false
+	lately.at, lately.waited, lately.broken, lately.pause = time.Time{}, time.Time{}, time.Time{}, time.Time{}
+}
 
 func TestDeviceTakesTheWayThatLeadsToTheGateway(test *testing.T) {
 	const usual, second = "usual", "second"
@@ -110,10 +125,24 @@ func TestDeviceTakesTheWayThatLeadsToTheGateway(test *testing.T) {
 			winner: second, took: 2 * time.Second},
 		{name: "which is closed", usual: &road{answers: time.Second, opens: time.Second}, second: &road{answers: time.Second, silent: errSilent}, secondFirst: true,
 			winner: usual, took: 3 * time.Second},
+		{name: "which is empty", usual: &road{answers: time.Second, opens: time.Second}, second: &road{misses: time.Second, answers: forever, silent: errSilent}, secondFirst: true,
+			winner: usual, took: 3 * time.Second},
+		{name: "which is empty for a moment", usual: &road{answers: 3 * time.Second, opens: time.Second}, second: &road{misses: time.Second, answers: 2 * time.Second, opens: time.Second}, secondFirst: true,
+			winner: second, took: 4 * time.Second},
+		{name: "which is silent", usual: &road{answers: time.Second, opens: time.Second}, second: &road{answers: forever, silent: errSilent}, secondFirst: true,
+			winner: usual, took: 7 * time.Second},
+		{name: "which is slow", usual: &road{answers: 3 * time.Second, opens: time.Second}, second: &road{answers: 6 * time.Second, opens: time.Second}, secondFirst: true,
+			winner: second, took: 7 * time.Second},
+		{name: "which has no place", usual: &road{answers: 1500 * time.Millisecond, opens: time.Second}, second: &road{answers: time.Second, opens: time.Second, refuses: errBusy, turns: 1}, secondFirst: true,
+			winner: usual, took: 5 * time.Second},
+		{name: "which refuses the device", usual: &road{}, second: &road{answers: time.Second, opens: time.Second, refuses: errRefused}, secondFirst: true,
+			took: 2 * time.Second, err: errRefused, stage: "FAMILY_AUTH", cause: "UNKNOWN"},
+		{name: "which is closed as well", usual: &road{answers: 3 * time.Second, silent: errBusy}, second: &road{answers: time.Second, silent: errSilent}, secondFirst: true,
+			took: 4 * time.Second, err: errBusy, stage: "SEED_CONNECT", cause: "EXCHANGE_CLOSED"},
 	} {
 		test.Run(item.name, func(test *testing.T) {
 			synctest.Test(test, func(test *testing.T) {
-				lately.at = time.Time{}
+				forget()
 				ctx, cancel := context.WithCancel(startupdiag.Start(test.Context(), 1))
 				defer cancel()
 				var steps []string
@@ -163,7 +192,7 @@ func TestDeviceTakesTheWayThatLeadsToTheGateway(test *testing.T) {
 
 func TestDeviceRemembersTheWayThatWorked(test *testing.T) {
 	synctest.Test(test, func(test *testing.T) {
-		lately.at = time.Time{}
+		forget()
 		start := func(usual, second *road) time.Duration {
 			began := time.Now()
 			session, err := race(test.Context(), usual, second, false, func(string) {})
@@ -194,10 +223,109 @@ func TestDeviceRemembersTheWayThatWorked(test *testing.T) {
 	})
 }
 
+// A device goes back to the meetings that its gateway prefers as soon as they
+// work, and does not wait time and again for those that are silent.
+func TestPreferredMeetingsKeepTheirRank(test *testing.T) {
+	synctest.Test(test, func(test *testing.T) {
+		forget()
+		const usual, meeting = false, true
+		silent := func() *road { return &road{answers: forever, silent: errSilent} }
+		closed := func() *road { return &road{answers: time.Second, silent: errAway} }
+		answering := func(after time.Duration) *road { return &road{answers: after, opens: time.Second} }
+		for number, step := range []struct {
+			after  time.Duration
+			second *road
+			took   time.Duration
+			winner bool
+		}{
+			{0, answering(2 * time.Second), 3 * time.Second, meeting},
+			{time.Minute, silent(), 7 * time.Second, usual},
+			{time.Minute, silent(), 2 * time.Second, usual},
+			{time.Minute, answering(1500 * time.Millisecond), 2 * time.Second, usual},
+			{time.Hour, answering(3 * time.Second), 4 * time.Second, meeting},
+			{time.Minute, closed(), 3 * time.Second, usual},
+			{time.Minute, closed(), 2 * time.Second, usual},
+			{time.Minute, answering(3 * time.Second), 4 * time.Second, meeting},
+			{time.Minute, answering(3 * time.Second), 4 * time.Second, meeting},
+			{time.Minute, silent(), 7 * time.Second, usual},
+			{2 * time.Hour, silent(), 7 * time.Second, usual},
+		} {
+			time.Sleep(step.after)
+			telemost, began := answering(time.Second), time.Now()
+			session, err := race(test.Context(), telemost, step.second, true, func(string) {})
+			if err != nil {
+				test.Fatal(err)
+			}
+			if took := time.Since(began); took != step.took || lately.meeting != step.winner {
+				test.Fatal("start ", number, " took ", took, ", in a meeting: ", lately.meeting)
+			}
+			session.Close()
+		}
+	})
+}
+
+func TestMeetingsWhereSessionsFallSilentComeSecond(test *testing.T) {
+	const usual, meeting = false, true
+	type session struct {
+		way    bool
+		lasts  time.Duration
+		closed bool // by the device
+	}
+	for _, item := range []struct {
+		name     string
+		sessions []session // one at once after the other
+		first    bool      // what the device begins with then
+	}{
+		{"a session that lasts", []session{{meeting, time.Hour, false}}, meeting},
+		{"one that does not", []session{{meeting, 40 * time.Second, false}}, usual},
+		{"one that the device closes", []session{{meeting, 40 * time.Second, true}}, meeting},
+		{"two that do not last long", []session{{meeting, 5 * time.Minute, false}, {meeting, 5 * time.Minute, false}}, usual},
+		{"two that do", []session{{meeting, 5 * time.Minute, false}, {meeting, 20 * time.Minute, false}}, meeting},
+		{"none lasts, not even in Telemost", []session{{meeting, 40 * time.Second, false}, {usual, 40 * time.Second, false}}, meeting},
+		{"one that lasts in Telemost", []session{{meeting, 40 * time.Second, false}, {usual, 10 * time.Minute, true}}, usual},
+	} {
+		test.Run(item.name, func(test *testing.T) {
+			synctest.Test(test, func(test *testing.T) {
+				forget()
+				defer forget()
+				for _, session := range item.sessions {
+					plane := shortPlane{over: make(chan struct{})}
+					attached := Attach(test.Context(), plane, nil)
+					attached.diagnostic = func() sessiondiag.Report { return sessiondiag.Report{ReliableTerminal: "recovery_exhausted"} }
+					lately.meeting, lately.at = session.way, time.Now() // as race leaves it
+					watch(test.Context(), attached, session.way)
+					time.Sleep(session.lasts)
+					if session.closed {
+						attached.Close()
+					} else {
+						plane.Close()
+					}
+					synctest.Wait()
+				}
+				begin := func() bool {
+					session, err := race(test.Context(), &road{answers: time.Second}, &road{answers: time.Second / 2}, true, func(string) {})
+					if err != nil {
+						test.Fatal(err)
+					}
+					session.Close()
+					return lately.meeting
+				}
+				if begin() != item.first {
+					test.Fatal("the device has begun on the other way")
+				}
+				time.Sleep(max(meetingPause, memoryTime))
+				if begin() != meeting {
+					test.Fatal("the meetings never come first again")
+				}
+			})
+		})
+	}
+}
+
 func TestCancelledRaceLeavesNothing(test *testing.T) {
 	for _, after := range []time.Duration{time.Second, 5500 * time.Millisecond, 6500 * time.Millisecond, 15 * time.Second} {
 		synctest.Test(test, func(test *testing.T) {
-			lately.at = time.Time{}
+			forget()
 			ctx, cancel := context.WithTimeout(startupdiag.Start(test.Context(), 1), after)
 			defer cancel()
 			usual, second := &road{answers: 6 * time.Second, opens: forever}, &road{answers: time.Second, opens: forever, turns: 3}
@@ -218,7 +346,7 @@ func TestCancelledRaceLeavesNothing(test *testing.T) {
 // The failed way keeps its place in the diagnostics, but not after the start.
 func TestLoserIsNotTakenForTheStart(test *testing.T) {
 	synctest.Test(test, func(test *testing.T) {
-		lately.at = time.Time{}
+		forget()
 		ctx := startupdiag.Start(test.Context(), 1)
 		session, err := race(ctx, &road{answers: forever, silent: errSilent}, &road{answers: time.Second, opens: time.Second}, false, func(string) {})
 		if err != nil {

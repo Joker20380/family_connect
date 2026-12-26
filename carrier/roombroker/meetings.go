@@ -15,7 +15,8 @@ import (
 const MeetingTransport = "mts-link"
 
 const (
-	maxMeetings = 4
+	// maxMeetings is how many permanent meetings one account may have.
+	maxMeetings = 10
 	// meetingDevices is how many devices may have a session in one meeting,
 	// unless the operator says otherwise. Each of them receives what the gateway
 	// sends to all.
@@ -23,11 +24,10 @@ const (
 	maxOrder       = 4096
 )
 
-// Meetings tells a device where its gateway waits for it all the time, for the
-// case that Telemost does not let it in.
+// Meetings tells a device where its gateway waits for it all the time.
 type Meetings struct {
 	Links []string `json:"links"`           // the one to try first comes first
-	First bool     `json:"first,omitempty"` // before Telemost
+	First bool     `json:"first,omitempty"` // before Telemost, which stays for the case that no meeting leads to the gateway
 	UDP   bool     `json:"udp,omitempty"`   // the media travel in datagrams instead of one TCP connection
 }
 
@@ -54,7 +54,8 @@ func ParseMeetings(raw []byte) (*Meetings, error) {
 	return &meetings, nil
 }
 
-// MeetingOrder is what the operator wants of the standing meetings.
+// MeetingOrder is what the operator wants of the standing meetings. They come
+// first unless it says otherwise.
 type MeetingOrder struct {
 	Meetings
 	Devices int         `json:"devices,omitempty"` // with a session in one meeting at once
@@ -76,23 +77,20 @@ func parseOrder(value string) (*MeetingOrder, error) {
 		return nil, nil
 	}
 	plan := UsualPackets()
-	order := MeetingOrder{Devices: meetingDevices, Packets: &plan}
+	order := MeetingOrder{Meetings: Meetings{First: true}, Devices: meetingDevices, Packets: &plan}
 	if strictly(value, &order) != nil || !order.Valid() || order.Devices < 1 || order.Devices > MaxOutstanding || order.Packets == nil || !order.Packets.Valid() {
 		return nil, Code("meetings_configuration")
 	}
 	return &order, nil
 }
 
-// For is what the order says to a device, with its own meeting first, so that
-// the devices spread over all of them. It is nothing for a device that the
-// order is not for.
+// For is what the order says to a device, or nothing if it is not for this one.
 func (order *MeetingOrder) For(identity Identity) *Meetings {
 	if order == nil || order.Only != nil && !slices.Contains(order.Only, deviceTag(identity)) {
 		return nil
 	}
 	meetings := order.Meetings
-	first := int(identity.PublicKey[0]) % len(order.Links)
-	meetings.Links = append(slices.Clone(order.Links[first:]), order.Links[:first]...)
+	meetings.Links = slices.Clone(order.Links)
 	return &meetings
 }
 

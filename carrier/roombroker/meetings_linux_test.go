@@ -14,6 +14,13 @@ import (
 
 func meetingLink(number int) string { return fmt.Sprintf("https://my.mts-link.ru/j/700/%d", number) }
 
+func meetingLinks(count int) (links []string) {
+	for number := range count {
+		links = append(links, meetingLink(number+1))
+	}
+	return links
+}
+
 func TestMeetingOrders(test *testing.T) {
 	directory := test.TempDir()
 	os.Chmod(directory, 0700)
@@ -35,11 +42,13 @@ func TestMeetingOrders(test *testing.T) {
 	}{
 		{order: "\n"},
 		{order: "OFF\n"},
-		{order: `{"links":["` + one + `"]}`, want: &MeetingOrder{Meetings: Meetings{Links: []string{one}}, Devices: 3, Packets: &usual}, told: []string{one}, other: true},
+		{order: `{"links":["` + one + `"]}`, want: &MeetingOrder{Meetings: Meetings{Links: []string{one}, First: true}, Devices: 3, Packets: &usual}, told: []string{one}, other: true},
 		{order: `{"links":["` + one + `/session/5","` + two + `"],"first":true,"udp":true,"devices":5,"packets":{"ceiling":6000}}`,
 			want: &MeetingOrder{Meetings: Meetings{Links: []string{one, two}, First: true, UDP: true}, Devices: 5, Packets: &slower}, told: []string{one, two}, other: true},
-		{order: `{"links":["` + one + `"],"only":["` + deviceTag(owner) + `"]}`,
+		{order: `{"links":["` + one + `"],"first":false,"only":["` + deviceTag(owner) + `"]}`,
 			want: &MeetingOrder{Meetings: Meetings{Links: []string{one}}, Devices: 3, Only: []string{deviceTag(owner)}, Packets: &usual}, told: []string{one}},
+		{order: `{"links":["` + strings.Join(meetingLinks(10), `","`) + `"]}`,
+			want: &MeetingOrder{Meetings: Meetings{Links: meetingLinks(10), First: true}, Devices: 3, Packets: &usual}, told: meetingLinks(10), other: true},
 	} {
 		if err := os.WriteFile(path, []byte(item.order), 0600); err != nil {
 			test.Fatal(err)
@@ -59,27 +68,13 @@ func TestMeetingOrders(test *testing.T) {
 	for _, order := range []string{"ON", "{}", `{"links":[]}`, `{"links":["https://my.mts-link.ru/"]}`, `{"links":["https://example.org/j/700/1"]}`,
 		`{"links":["` + one + `","` + one + `"]}`, `{"links":["` + one + `"],"devices":0}`, `{"links":["` + one + `"],"devices":257}`,
 		`{"links":["` + one + `"],"packets":null}`, `{"links":["` + one + `"],"packets":{"ceiling":1}}`, `{"links":["` + one + `"],"lanes":3}`,
-		`{"links":["` + one + `"]} {}`, `{"links":["` + strings.Join([]string{one, two, meetingLink(3), meetingLink(4), meetingLink(5)}, `","`) + `"]}`} {
+		`{"links":["` + one + `"]} {}`, `{"links":["` + strings.Join(meetingLinks(11), `","`) + `"]}`} {
 		if err := os.WriteFile(path, []byte(order), 0600); err != nil {
 			test.Fatal(err)
 		}
 		if got, err := OrderedMeetings(); got != nil || err != Code("meetings_configuration") {
 			test.Errorf("%s: %+v, %v", order, got, err)
 		}
-	}
-}
-
-func TestDevicesSpreadOverTheMeetings(test *testing.T) {
-	order := MeetingOrder{Meetings: Meetings{Links: []string{meetingLink(1), meetingLink(2), meetingLink(3)}}}
-	first := map[string]int{}
-	for number := range 30 {
-		told := order.For(Identity{PublicKey: [32]byte{byte(number)}})
-		if first[told.Links[0]]++; len(told.Links) != 3 || !told.Valid() {
-			test.Fatal(told.Links)
-		}
-	}
-	if len(first) != 3 || first[meetingLink(1)] != 10 || !slices.Equal(order.Links, []string{meetingLink(1), meetingLink(2), meetingLink(3)}) {
-		test.Fatal(first)
 	}
 }
 

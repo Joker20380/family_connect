@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	// headStart is how long the first way is alone.
+	// headStart is how long the first way has the say.
 	headStart = 5 * time.Second
 	// turnTime is how long the gateway may need to give the device a session, if
 	// it has answered on the other way as well.
@@ -29,13 +29,20 @@ const (
 	// memoryTime is how long a device takes the way that has led it to its
 	// gateway for one that still does.
 	memoryTime = time.Hour
+	// A session in a meeting that falls silent within trialTime, or within
+	// breakTime after another one, makes the device begin with Telemost for
+	// meetingPause: the meetings lead it to the gateway, but do not last.
+	trialTime    = time.Minute
+	breakTime    = 10 * time.Minute
+	meetingPause = 30 * time.Minute
 )
 
 // way is how a device may get to its gateway.
 type way interface {
 	// find returns when the gateway has answered. A way that might lead there a
-	// little later does not wait for that once the channel is closed.
-	find(ctx context.Context, last <-chan struct{}, event func(string)) (*answer, error)
+	// little later tells why it has not done so yet, and does not wait for that
+	// once the channel is closed.
+	find(ctx context.Context, last <-chan struct{}, missed func(error), event func(string)) (*answer, error)
 	// again reports whether the way may lead there once more after the gateway
 	// has answered and there was no session.
 	again() bool
@@ -58,7 +65,7 @@ type rooms struct {
 
 func (*rooms) again() bool { return false }
 
-func (rooms *rooms) find(ctx context.Context, _ <-chan struct{}, event func(string)) (*answer, error) {
+func (rooms *rooms) find(ctx context.Context, _ <-chan struct{}, _ func(error), event func(string)) (*answer, error) {
 	var seed bootstrap.SeedConnector
 	if rooms.transport != nil {
 		seed = rooms.transport.Seed
@@ -97,7 +104,7 @@ type visits struct {
 
 func (*visits) again() bool { return true }
 
-func (visits *visits) find(ctx context.Context, last <-chan struct{}, event func(string)) (*answer, error) {
+func (visits *visits) find(ctx context.Context, last <-chan struct{}, missed func(error), event func(string)) (*answer, error) {
 	if visits.search == nil {
 		visits.until = time.Now().Add(searchTime)
 		visits.search = meeting.NewSearch(visits.meetings, func(ctx context.Context, link string) (packetstream.Link, error) {
@@ -112,6 +119,7 @@ func (visits *visits) find(ctx context.Context, last <-chan struct{}, event func
 	defer cancel()
 	visit, err := visits.search.Round(ctx, ready)
 	for err != nil {
+		missed(err)
 		select {
 		case <-last:
 			return nil, err
@@ -142,54 +150,95 @@ func (visits *visits) find(ctx context.Context, last <-chan struct{}, event func
 
 // alone opens a session on the only way.
 func alone(ctx context.Context, way way, event func(string)) (*Session, error) {
-	answer, err := way.find(ctx, nil, event)
+	answer, err := way.find(ctx, nil, func(error) {}, event)
 	if err != nil {
 		return nil, err
 	}
 	return answer.open()
 }
 
-// lately is the way that has led a device to its gateway the last time.
+// lately is what a device has seen of its two ways.
 var lately struct {
 	sync.Mutex
-	meeting bool
+	meeting bool // whether that one has led to the gateway the last time
 	at      time.Time
+	waited  time.Time // when the meetings have used up their head start for nothing
+	broken  time.Time // when a session in a meeting fell silent
+	pause   time.Time // the end of that of the meetings
 }
 
-// race opens a session on the way that leads to the gateway first. The usual way
-// has a head start, unless the gateway wants it otherwise or the other one was
-// the last that led there. Both may look for the gateway at the same time, but
-// it knows one session of a device: so the device tells it who asks on one way
-// after the other. If all fails, the error is that of the usual way.
+// race opens a session on one of the two ways to the gateway. The first of them
+// is the usual one through Telemost or, if the gateway wants it, that into a
+// meeting. It has a head start, so the other one is only taken if it leads
+// nowhere or is slow. If the other one was the last that led to the gateway,
+// both look for it at once, and a meeting still has the say for that time unless
+// it was silent lately. The gateway knows one session of a device: so the device
+// tells it who asks on one way after the other. If all fails, the error is that
+// of the usual way.
 func race(ctx context.Context, usual, second way, secondFirst bool, event func(string)) (*Session, error) {
-	contest := &contest{ctx: ctx, last: make(chan struct{}), news: make(chan report, 2), event: event, told: map[string]bool{}}
+	contest := &contest{ctx: ctx, last: make(chan struct{}), missed: make(chan struct{}, 1), news: make(chan report, 2), event: event, told: map[string]bool{}}
 	contest.usual, contest.meeting = contest.enter(usual), contest.enter(second)
-	contest.meeting.leave() // Where and why a start fails is told of the usual way only.
+	contest.meeting.leave() // Where and why a start fails is told of the usual way.
 	startupdiag.Meeting(ctx, "KNOWN")
-	first, other := contest.usual, contest.meeting
-	if secondFirst {
-		first, other = other, first
-	}
 	lately.Lock()
-	lead := headStart
-	if !lately.at.IsZero() && time.Since(lately.at) < memoryTime && lately.meeting == (other == contest.meeting) {
-		lead = 0
+	remembered := time.Since(lately.at) < memoryTime
+	if meeting := remembered && lately.meeting; secondFirst && !time.Now().Before(lately.pause) {
+		contest.first, contest.second = contest.meeting, contest.usual
+		contest.together, contest.patient = remembered && !meeting, time.Since(lately.waited) >= memoryTime
+	} else {
+		contest.first, contest.second = contest.usual, contest.meeting
+		contest.together = meeting
 	}
 	lately.Unlock()
-	session, err := contest.run(first, other, lead)
+	session, err := contest.run()
 	if err == nil {
+		meeting := contest.winner == contest.meeting
 		lately.Lock()
-		lately.meeting, lately.at = contest.winner == contest.meeting, time.Now()
+		lately.meeting, lately.at = meeting, time.Now()
+		if meeting {
+			lately.waited = time.Time{}
+		} else if contest.waited {
+			lately.waited = lately.at
+		}
 		lately.Unlock()
+		watch(ctx, session, meeting)
 	}
 	return session, err
+}
+
+// watch remembers when a session has fallen silent, which is how it ends if the
+// service passes nothing on. Without a network at all Telemost does no better,
+// and then the meetings have their turn again.
+func watch(ctx context.Context, session *Session, meeting bool) {
+	began := time.Now()
+	context.AfterFunc(session.ctx, func() {
+		if ctx.Err() != nil || !session.cutOff() {
+			return
+		}
+		lately.Lock()
+		defer lately.Unlock()
+		if !meeting {
+			lately.pause = time.Time{}
+			return
+		}
+		now := time.Now()
+		if now.Sub(began) < trialTime || now.Sub(lately.broken) < breakTime {
+			lately.pause, lately.at = now.Add(meetingPause), time.Time{}
+		}
+		lately.broken = now
+	})
 }
 
 type contest struct {
 	ctx            context.Context
 	usual, meeting *contender
+	first, second  *contender // the same two
+	together       bool       // both look for the gateway from the beginning
+	patient        bool       // and even then the first one has its head start
+	waited         bool       // which a meeting has used up for nothing
 	winner         *contender
 	last           chan struct{} // closed when the usual way leads nowhere
+	missed         chan struct{} // the gateway was in none of its meetings so far
 	news           chan report
 
 	mu    sync.Mutex // for what follows
@@ -243,9 +292,19 @@ func (contender *contender) seek() {
 		startupdiag.Meeting(contender.contest.ctx, "TRIED")
 	}
 	go func() {
-		answer, err := contender.find(contender.ctx, contender.contest.last, contender.event)
+		answer, err := contender.find(contender.ctx, contender.contest.last, contender.miss, contender.event)
 		contender.contest.news <- report{from: contender, answer: answer, err: err}
 	}()
+}
+
+// miss tells that the way does not lead to the gateway at the moment.
+func (contender *contender) miss(reason error) {
+	contest := contender.contest
+	startupdiag.MeetingFailure(contest.ctx, meeting.Reason(reason))
+	select {
+	case contest.missed <- struct{}{}:
+	default:
+	}
 }
 
 // begin lets it open a session with the gateway that has answered.
@@ -301,18 +360,28 @@ func (contest *contest) finish(report report) {
 	}
 }
 
-func (contest *contest) run(first, second *contender, lead time.Duration) (*Session, error) {
-	start := time.NewTimer(lead)
+// run opens the session where the gateway answers first. The second way begins
+// when the first one has had its head start, or before that when it does not
+// lead there.
+func (contest *contest) run() (*Session, error) {
+	first, second := contest.first, contest.second
+	start := time.NewTimer(headStart)
 	defer start.Stop()
 	turn := time.NewTimer(turnTime)
 	turn.Stop()
 	var opening *contender
-	for first.seek(); ; {
+	ahead := contest.patient || !contest.together // The first one still has its head start.
+	first.seek()
+	if contest.together {
+		second.seek()
+	}
+	for {
 		select {
 		case <-start.C:
-			if !second.started {
-				second.seek()
-			}
+			contest.waited = ahead && first == contest.meeting && first != opening
+			ahead = false
+		case <-contest.missed:
+			ahead = ahead && first == contest.usual
 		case <-turn.C:
 			if opening == nil {
 				break
@@ -343,6 +412,9 @@ func (contest *contest) run(first, second *contender, lead time.Duration) (*Sess
 				from.failure = report.err
 				return nil, contest.lost(from)
 			}
+			if from == contest.meeting {
+				startupdiag.MeetingFailure(contest.ctx, meeting.Reason(report.err))
+			}
 			if from == opening {
 				opening = nil
 				if from.again() {
@@ -352,12 +424,13 @@ func (contest *contest) run(first, second *contender, lead time.Duration) (*Sess
 			if !from.busy {
 				from.fail(report.err)
 			}
-			if !second.started {
-				second.seek()
-			}
+			ahead = ahead && from != first
+		}
+		if !ahead && !second.started {
+			second.seek()
 		}
 		for _, contender := range []*contender{first, second} {
-			if opening == nil && contender.answer != nil {
+			if opening == nil && contender.answer != nil && !(ahead && contender == second) {
 				opening = contender
 				contender.begin()
 				turn.Reset(turnTime)
