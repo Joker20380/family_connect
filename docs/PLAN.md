@@ -5,6 +5,10 @@
 **WINDOWS-MESH-ENGINE-20261226 — the engine `2ca5cf37` for the next Windows version; SOURCE only.** Dependency: LINUX-MESH-ENGINE. Gate: the Windows checks of the
 pull request. Gate of a release: MESH from a real Windows computer: NOT MET. Rollback is one revert. [Record](releases/2026-12-26-linux-mesh-engine.md).
 
+**OWNER-SUCCESSOR-6-20261226 — the MESH route until 27 December 18:59:59 UTC; INSTALLED.** Gate: final readback and AWG, TCP, MESH on both NLs: MET. Open: a scheduled renewal
+through the new route, the old test certificate in the revocation list. Next: a seventh successor before the deadline, or the owner's decision about a
+permanent place other than the laptop. [Record](releases/2026-12-26-owner-successor-6.md).
+
 **LINUX-MESH-ENGINE-20261226 — the MESH engine of `main` for Linux, pinned at `2ca5cf37` (branch `native/linux-20261226`); SOURCE only.**
 Dependency: PR 140. Gate: the official build and its tests, connections from a container to the working gateway: MET; CI of the pull request. Gate of a release: MESH
 from the window on a real computer other than the owner's laptop: NOT MET. Next: a Linux candidate with it; the same pin for the next Windows version.
