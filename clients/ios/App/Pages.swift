@@ -7,12 +7,48 @@ struct Roll<Content: View>: View {
     @ViewBuilder let content: Content
     var body: some View {
         GeometryReader { box in
+            #if os(macOS)
+            Rolling(high: box.size.height) { content }
+            #else
             let column = ScrollView(showsIndicators: false) { content.frame(maxWidth: .infinity, minHeight: box.size.height, alignment: .top) }
                 .scrollDismissesKeyboard(.interactively)
-            if #available(iOS 16.4, macOS 13.3, *) { column.scrollBounceBehavior(.basedOnSize) } else { column }
+            if #available(iOS 16.4, *) { column.scrollBounceBehavior(.basedOnSize) } else { column }
+            #endif
         }
     }
 }
+
+#if os(macOS)
+/// The same with a thin bar in the margin of the window: it tells that the page is longer, and it can be dragged.
+private struct Rolling<Content: View>: View {
+    let high: CGFloat
+    @ViewBuilder let content: Content
+    @State private var part = CGRect.zero
+    @State private var from: CGFloat?
+    @State private var over = false
+    private struct Part: PreferenceKey { static var defaultValue: CGRect { .zero }; static func reduce(value: inout CGRect, nextValue: () -> CGRect) { let next = nextValue(); if next != .zero { value = next } } }
+    var body: some View {
+        let more = part.height - high, length = max(28, high * high / max(part.height, 1)), way = max(high - length, 1), at = more > 1 ? min(1, max(0, -part.minY / more)) : 0
+        ScrollViewReader { reader in
+            ScrollView(showsIndicators: false) {
+                content.frame(maxWidth: .infinity, minHeight: high, alignment: .top).id("column")
+                    .background { GeometryReader { inner in Color.clear.preference(key: Part.self, value: inner.frame(in: .named("roll"))) } }
+            }
+            .coordinateSpace(name: "roll").onPreferenceChange(Part.self) { part = $0 }
+            .overlay(alignment: .topTrailing) {
+                if more > 1 {
+                    Rectangle().fill((over || from != nil ? Look.frame : Tint(0x2f514b)).color).frame(width: 4, height: length).padding(.horizontal, 3).contentShape(Rectangle()).onHover { over = $0 }
+                        .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global).onChanged { move in
+                            if from == nil { from = at * way }
+                            reader.scrollTo("column", anchor: UnitPoint(x: 0.5, y: min(1, max(0, ((from ?? 0) + move.translation.height) / way))))
+                        }.onEnded { _ in from = nil })
+                        .offset(x: 10, y: at * way).accessibilityHidden(true)
+                }
+            }
+        }
+    }
+}
+#endif
 
 /// A page: its name stays at the top, the frames go up under it. In a low window the name goes up together with them.
 struct Leaf<Name: View, Content: View>: View {
@@ -151,7 +187,7 @@ struct RoutePage: View {
         case .connected, .restoring: return T("Отключить", "Disconnect")
         case .connecting: return T("Отменить", "Cancel")
         case .failed: return T("Попробовать снова", "Try again")
-        case .offline: return T("Открыть настройки", "Open Settings")
+        case .offline: return Texts.offline.act
         case .closed: return T("Получить доступ", "Get access")
         case .asking, .disconnecting: return T("Подождите", "Wait")
         case .off: return T("Подключить", "Connect")
@@ -170,7 +206,7 @@ struct RoutePage: View {
         default: (title, note) = (T("Показать моё место", "Show my place"), T("\(Outside.system) спросит разрешение", "\(Outside.system) will ask for permission"))
         }
         return Button {
-            if shown { now.locator.forget(); shell.show(place: false) } else if answer == .denied { open(Outside.settings) } else { shell.show(place: true); now.locator.ask() }
+            if shown { now.locator.forget(); shell.show(place: false) } else if answer == .denied { open(Outside.place) } else { shell.show(place: true); now.locator.ask() }
         } label: {
             Row(title: title, note: note, line: false) { Icon(code: Look.place, ink: shown ? Look.mint : Look.amber, size: 20, width: 1.2) } tail: { EmptyView() }
         }
@@ -188,7 +224,8 @@ struct RoutePage: View {
         return Panel {
             Heading(T("Подробности соединения", "Connection details"))
             Fact(title: T("Протокол сейчас", "Protocol in use"), note: way)
-            Fact(title: T("Сеть", "Network"), note: now.signals.net == .unknown ? T("Нет данных", "No data") : now.kind, tone: now.signals.offline ? Look.coral : Look.muted)
+            Fact(title: T("Сеть", "Network"), note: now.signals.net == .unknown ? T("Нет данных", "No data") : now.signals.signal == nil ? now.kind : now.kind + T(", сигнал ", ", signal ") + now.signal,
+                 tone: now.signals.offline ? Look.coral : Look.muted)
             Passing()
             if let battery = now.signals.battery { Fact(title: T("Батарея", "Battery"), note: "\(battery)%") }
             Rule()
@@ -446,10 +483,12 @@ struct HelpPage: View {
                 } else {
                     Fact(title: T("Последняя неудача", "Last failure"), note: T("С открытия приложения не было", "None since the app was opened"), line: false)
                 }
-                ShareLink(item: now.report) {
-                    Row(title: T("Отправить диагностику", "Send diagnostics"), note: T("Текст получит тот, кого вы выберете", "The text goes to the person you choose")) { Icon(code: Look.next, width: 1.2) }
-                }
-                .buttonStyle(Press()).accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
+                #if os(macOS)
+                Way(title: Texts.diagnostics.title, note: Texts.diagnostics.note) { shell.open(.save) }
+                #else
+                ShareLink(item: now.report) { Row(title: Texts.diagnostics.title, note: Texts.diagnostics.note) { Icon(code: Look.next, width: 1.2) } }
+                    .buttonStyle(Press()).accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
+                #endif
             }
         }
     }

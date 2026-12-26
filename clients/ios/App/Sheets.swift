@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// A window over the page: from below on a standing phone, from the right on a lying one.
 struct SheetLayer: View {
@@ -42,6 +43,10 @@ struct SheetLayer: View {
         case .failure: return (T("Последняя неудача", "Last failure"), now.model.failure.map { Now.clock($0.at) } ?? "")
         case .steps: return (T("Ход подключения", "Connection steps"), now.progress)
         case .limits: return (T("Ограничения", "Limitations"), T("Что важно знать про \(Texts.product)", "What to know about \(Texts.product)"))
+        #if os(macOS)
+        case .save: return (Texts.diagnostics.title, "")
+        case .quit: return (T("Закрыть окно?", "Close the window?"), "")
+        #endif
         }
     }
 
@@ -69,6 +74,16 @@ struct SheetLayer: View {
         case .steps: steps
         case .limits:
             VStack(alignment: .leading, spacing: 10) { ForEach(Texts.limits, id: \.self) { Prose(text: $0, place: EdgeInsets()) } }.padding(.horizontal, 14)
+        #if os(macOS)
+        case .save: Saving(report: now.report)
+        case .quit:
+            VStack(spacing: 10) {
+                Prose(text: Texts.closing, place: EdgeInsets(top: 0, leading: 0, bottom: 6, trailing: 0))
+                Button(T("Закрыть окно", "Close the window")) { shell.leave?() }.buttonStyle(Key(kind: .go))
+                Button(T("Остаться", "Stay"), action: close).buttonStyle(Key())
+            }
+            .padding(.horizontal, 14)
+        #endif
         }
     }
     private var loadWords: String {
@@ -88,7 +103,11 @@ struct SheetLayer: View {
             .padding(.horizontal, 14)
             VStack(spacing: 10) {
                 if now.model.offered.count > 1 { Button(T("Попробовать другой протокол", "Try another protocol")) { shell.open(.mode) }.buttonStyle(Key(kind: .go)) }
-                ShareLink(item: now.report) { Text(T("Отправить диагностику", "Send diagnostics")) }.buttonStyle(Key())
+                #if os(macOS)
+                Button(Texts.diagnostics.title) { shell.open(.save) }.buttonStyle(Key())
+                #else
+                ShareLink(item: now.report) { Text(Texts.diagnostics.title) }.buttonStyle(Key())
+                #endif
             }
             .padding(EdgeInsets(top: 16, leading: 14, bottom: 0, trailing: 14))
         }
@@ -123,6 +142,35 @@ struct SheetLayer: View {
         .padding(.horizontal, 14)
     }
 }
+
+#if os(macOS)
+/// The diagnostics become a file of the owner: the system asks where to keep it, and nothing is sent.
+struct Saving: View {
+    let report: String
+    @EnvironmentObject private var shell: Shell
+    @State private var choosing = false
+    @State private var failed = false
+    private struct Report: FileDocument {
+        static let readableContentTypes = [UTType.plainText]
+        let text: String
+        init(_ text: String) { self.text = text }
+        init(configuration: ReadConfiguration) throws { throw CocoaError(.featureUnsupported) }
+        func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: Data(text.utf8)) }
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Texts.saving, id: \.self) { Prose(text: $0, place: EdgeInsets()) }
+            if failed { Prose(text: Texts.unsaved, ink: Look.coral, place: EdgeInsets()) }
+            Button(T("Сохранить файл", "Save the file")) { choosing = true }.buttonStyle(Key(kind: .go)).padding(.top, 6)
+            Button(T("Не сейчас", "Not now")) { shell.open(nil) }.buttonStyle(Key())
+        }
+        .padding(.horizontal, 14)
+        .fileExporter(isPresented: $choosing, document: Report(report), contentType: .plainText, defaultFilename: T("Диагностика Tact VPN", "Tact VPN diagnostics")) { result in
+            if case .success = result { shell.open(nil) } else { failed = true }
+        }
+    }
+}
+#endif
 
 /// As high as its content; what does not fit goes up.
 struct Fitting<Content: View>: View {
@@ -269,11 +317,11 @@ struct TactView: View {
 /// The window of a real application: it starts everything once and asks again while it is on screen.
 struct Living: View {
     @ObservedObject var tact: Tact
-    @Environment(\.scenePhase) private var phase
-    /// A page that shows the load is open.
+    /// The window can be seen. While it cannot, nothing is asked.
+    let seen: Bool
     @ObservedObject private var shell: Shell
-    init(_ tact: Tact) { self.tact = tact; shell = tact.shell }
-    private var seen: Bool { phase == .active }
+    init(_ tact: Tact, seen: Bool) { self.tact = tact; self.seen = seen; shell = tact.shell }
+    /// A page that shows the load is open.
     private var reading: Bool { seen && (shell.page == .home || shell.page == .route) }
 
     var body: some View {
@@ -283,7 +331,7 @@ struct Living: View {
                 tact.signals.watch()
                 if tact.shell.place { tact.locator.ask() }
             }
-            .onChange(of: phase) { if $0 == .active { Task { await tact.model.refreshTunnel() } } }
+            .onChange(of: seen) { if $0 { Task { await tact.model.refreshTunnel() } } }
             .task(id: seen) {
                 while seen, !Task.isCancelled {
                     await tact.model.poll(); tact.flow.count(tact.model.session)

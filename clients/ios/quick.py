@@ -177,16 +177,62 @@ def old(work):
         run('xcrun', 'simctl', 'delete', device)
 
 
+def show_pictures(folder, prefix=''):
+    for path in sorted(folder.glob('*.png')):
+        small = folder / (path.stem+'.jpg')
+        run('sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '88', path, '--out', small)
+        print('picture '+prefix+path.stem, flush=True)
+        data = base64.b64encode(small.read_bytes()).decode()
+        for at in range(0, len(data), 3000):
+            print(data[at:at+3000])
+
+
+def mac(work):
+    """The application for Mac with its new window: the check of the window, and its pages."""
+    (work / 'macproject').mkdir(); (work / 'macnative').mkdir()
+    print(run('xcrun', '--sdk', 'macosx', 'clang', '-target', 'arm64-apple-macos13.0', '-c', work / 'stub.c', '-o', work / 'macstub.o').stdout)
+    print(run('xcrun', 'libtool', '-static', '-o', work / 'macnative/libFamilyMesh.a', work / 'macstub.o').stdout)
+    project = generate(IOS, work / 'macproject', work / 'macnative', work / 'notices', platform='macos')
+    start = time.time()
+    done = run('xcodebuild', '-project', project, '-target', 'FamilyConnect', '-configuration', 'Release', '-sdk', 'macosx', 'ARCHS=arm64',
+               'CODE_SIGNING_ALLOWED=NO', 'SYMROOT='+str(work / 'macproducts'), 'build')
+    text = done.stdout if done.returncode else '\n'.join(line for line in done.stdout.splitlines() if 'warning:' in line or 'error:' in line)
+    show(f'mac xcodebuild {done.returncode} in {time.time()-start:.0f} s', text[-14000:])
+    if done.returncode:
+        return
+    app = work / 'macproducts/Release/FamilyConnect.app'
+    for part in (app / 'Contents/PlugIns/MeshPacketTunnel.appex', app):
+        print(run('codesign', '--force', '--sign', '-', part).stdout, flush=True)
+    binary = app / 'Contents/MacOS/FamilyConnect'
+    for name, words, limit in (('window', ('--window-test', work / 'window.json'), 90), ('preview', ('--preview', work / 'macpictures'), 240)):
+        start = time.time()
+        try:
+            show('mac '+name, run(binary, *words, timeout=limit).stdout[-9000:])
+        except subprocess.TimeoutExpired as error:
+            show('mac '+name+' did not end', (error.stdout or b'').decode(errors='replace')[-9000:] if isinstance(error.stdout, bytes) else str(error.stdout)[-9000:])
+        print('mac', name, f'{time.time()-start:.0f} s', flush=True)
+    print('receipt', (work / 'window.json').read_text() if (work / 'window.json').exists() else 'NONE', flush=True)
+    print(run('system_profiler', 'SPDisplaysDataType').stdout, flush=True)
+    if (work / 'macpictures').exists():
+        show_pictures(work / 'macpictures', 'mac-')
+
+
 def main(what):
     print(run('xcodebuild', '-version').stdout, flush=True)
+    draft = IOS.parent / 'macos/draft/FamilyConnectMac.swift'
+    if draft.exists():
+        shutil.copy2(draft, IOS.parent / 'macos/App/FamilyConnectMac.swift')
     fine = typecheck() if what != 'old' else {'iPhone': True}
-    if not fine['iPhone'] or what == 'types':
+    if what == 'types' or not fine['Mac' if what == 'mac' else 'iPhone']:
         return
     with tempfile.TemporaryDirectory(prefix='fc-quick-') as directory:
         work = Path(directory)
         (work / 'stub.c').write_text(STUB)
         (work / 'native').mkdir(); (work / 'notices').mkdir(); (work / 'project').mkdir()
         (work / 'notices/README').write_text('empty\n')
+        if what == 'mac':
+            mac(work)
+            return
         if what != 'old':
             checks(work)
         if what == 'checks':
@@ -213,7 +259,7 @@ def main(what):
         pictures = work / 'pictures'
         for kind, prefix, names in (('iPhone-16', '', 'all'), ('iPhone-SE-3rd-generation', 'se-', 'home,home-off,home-new,easy,easy-new,route,chats,settings,access,sheet-enter,home-large,home-lying,settings-lying'),
                                     ('iPad-A16', 'pad-', 'home,settings,sheet-mode')):
-            if what not in ('all', kind):
+            if what not in ('all', 'phone', kind):
                 continue
             simulator(app, kind, names, pictures / (prefix or 'phone'))
             for path in sorted((pictures / (prefix or 'phone')).glob('*.jpg')):

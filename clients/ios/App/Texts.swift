@@ -210,6 +210,18 @@ enum Texts {
          T("VPN работает и тогда, когда это окно закрыто. Отключить его можно и в системных настройках, в разделе VPN.", "The VPN keeps working when this window is closed. It can also be turned off in System Settings, VPN.")]
     }
     static var device: String { T("Компьютер", "Computer") }
+    /// What to do without a network: under the state, in the simple mode, and on the button.
+    static var offline: (note: String, hint: String, act: String) {
+        (T("Проверьте Wi-Fi или кабель.", "Check Wi-Fi or the cable."), T("Включите Wi-Fi или проверьте кабель", "Turn on Wi-Fi or check the cable"), T("Настройки сети", "Network settings"))
+    }
+    static var diagnostics: (title: String, note: String) { (T("Сохранить диагностику", "Save diagnostics"), T("Файл останется у вас, отправите его сами", "The file stays with you, you send it yourself")) }
+    static var saving: [String] {
+        [T("В файл войдут состояние подключения, последняя неудача с её кодом, версии и номер устройства. История сайтов, сообщения, адреса, место и ключи не включаются.",
+           "The file holds the state of the connection, the last failure with its code, versions and the device number. No browsing history, messages, addresses, place or keys are included."),
+         T("Сам файл никуда не отправляется: сохраните его и передайте тому, кому решите.", "The file is not sent anywhere: save it and give it to the person you choose.")]
+    }
+    static var unsaved: String { T("Файл не сохранился. Выберите другую папку.", "The file was not saved. Choose another folder.") }
+    static var closing: String { T("VPN продолжит работать. Чтобы отключить его, снова откройте Tact VPN.", "The VPN keeps working. To turn it off, open Tact VPN again.") }
     static var everything: (title: String, name: String, note: String, only: String, short: String) {
         (T("Что идёт через VPN", "What goes through the VPN"), T("Весь компьютер", "The whole computer"), T("Все приложения работают через VPN", "All apps work through the VPN"),
          T("Выбирать отдельные приложения macOS не разрешает.", "macOS does not let an app choose single apps."), T("весь компьютер", "the whole computer"))
@@ -230,6 +242,11 @@ enum Texts {
          T("Пока VPN выключен, приложения выходят в сеть напрямую, без блокировки.", "While the VPN is off, apps go online directly, nothing is blocked.")]
     }
     static var device: String { T("Телефон", "Phone") }
+    /// What to do without a network: under the state, in the simple mode, and on the button.
+    static var offline: (note: String, hint: String, act: String) {
+        (T("Проверьте Wi-Fi или связь.", "Check your connection."), T("Включите Wi-Fi или мобильную связь", "Turn on Wi-Fi or mobile data"), T("Открыть настройки", "Open Settings"))
+    }
+    static var diagnostics: (title: String, note: String) { (T("Отправить диагностику", "Send diagnostics"), T("Текст получит тот, кого вы выберете", "The text goes to the person you choose")) }
     static var everything: (title: String, name: String, note: String, only: String, short: String) {
         (T("Какие приложения через VPN", "Which apps use the VPN"), T("Все приложения", "All apps"), T("Весь телефон работает через VPN", "The whole phone works through the VPN"),
          T("Выбирать отдельные приложения система iPhone не разрешает.", "iPhone does not let an app choose single apps."), T("все приложения", "all apps"))

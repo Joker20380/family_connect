@@ -6,6 +6,7 @@ import UIKit
 @MainActor
 struct FamilyConnectApp: App {
     @StateObject private var tact = Tact()
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
@@ -14,7 +15,7 @@ struct FamilyConnectApp: App {
             } else if let names = GalleryView.names {
                 GalleryView(names: names)
             } else {
-                Living(tact)
+                Living(tact, seen: phase == .active)
             }
         }
     }

@@ -13,7 +13,11 @@ import AppKit
         var tab: Page { Page.tabs.contains(self) ? self : .settings }
         var back: Page { self == .special ? .about : .settings }
     }
-    enum Sheet: Hashable { case server, mode, enter, failure, steps, limits }
+    enum Sheet: Hashable { case server, mode, enter, failure, steps, limits
+        #if os(macOS)
+        case save, quit
+        #endif
+    }
 
     @Published private(set) var page = Page.home
     @Published private(set) var sheet: Sheet?
@@ -32,6 +36,10 @@ import AppKit
     @Published var typing = false
     /// The owner has allowed the maps to show where this device is. Only this word is kept, never the place.
     @Published private(set) var place: Bool
+    #if os(macOS)
+    /// Closes the window after its question.
+    var leave: (() -> Void)?
+    #endif
     /// The system asks for less movement.
     var calm = false { didSet { if calm { rest() } } }
     var moves: Bool { motion && !calm }
@@ -88,9 +96,13 @@ enum Outside {
     static let support = URL(string: "https://t.me/connectfamily_bot")!
     #if os(iOS)
     static var settings: URL { URL(string: UIApplication.openSettingsURLString)! }
+    /// Where the owner allows the place after a refusal.
+    static var place: URL { settings }
     static let system = "iPhone"
     #else
     static let settings = URL(string: "x-apple.systempreferences:com.apple.preference.network")!
+    /// Where the owner allows the place after a refusal.
+    static let place = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices")!
     static let system = "Mac"
     #endif
 }
@@ -158,7 +170,7 @@ enum Stand { case off, connecting, restoring, disconnecting, connected, failed, 
             return model.session.fallback ? T("HTTP/3 не подключился, работаем через HTTP/2", "HTTP/3 did not connect, running over HTTP/2")
                 : T("Связь проверена, протокол \(Texts.modeName(model.running))", "Connection checked, protocol \(Texts.modeName(model.running))")
         case .failed: return model.failure.map(Texts.brief) ?? ""
-        case .offline: return T("Проверьте Wi-Fi или связь.", "Check your connection.")
+        case .offline: return Texts.offline.note
         case .closed: return told.isEmpty ? T("Введите код или вставьте ссылку, которую вам прислали", "Enter the code or paste the link you were sent") : told
         case .asking: return T("Спрашиваем сервис Tact VPN", "Asking the Tact VPN service")
         }
@@ -170,7 +182,7 @@ enum Stand { case off, connecting, restoring, disconnecting, connected, failed, 
         case .connecting: return (T("Подключаем VPN", "Connecting"), T("Подождите несколько секунд", "Wait a few seconds"))
         case .connected: return (title, T("Всё работает. Можно открывать другие приложения", "Everything works. You can open other apps"))
         case .failed: return (broken ? title : T("Не получилось", "It did not work"), T("Нажмите на круг ещё раз. Если не поможет, позвоните тому, кто вас пригласил", "Press the circle again. If it does not help, call the person who invited you"))
-        case .offline: return (title, T("Включите Wi-Fi или мобильную связь", "Turn on Wi-Fi or mobile data"))
+        case .offline: return (title, Texts.offline.hint)
         case .closed: return (title, T("Введите код или ссылку, которую вам прислали", "Enter the code or the link you were sent"))
         default: return (title, note)
         }
@@ -238,6 +250,8 @@ enum Stand { case off, connecting, restoring, disconnecting, connected, failed, 
         default: return T("Выбран \(server). VPN выключен.", "Chosen: \(server). The VPN is off.")
         }
     }
+    /// How strong the radio is. The system of the iPhone does not tell it to applications.
+    var signal: String { signals.signal.map { ($0 < 0 ? "−" : "") + "\(abs($0))\u{a0}" + T("дБм", "dBm") } ?? "—" }
     var kind: String {
         switch signals.net {
         case .wifi: return "Wi-Fi"

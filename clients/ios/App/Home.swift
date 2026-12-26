@@ -23,8 +23,14 @@ struct Room: Equatable {
 
     #if os(macOS)
     private static let air: CGFloat = 14, tail: CGFloat = 0
+    /// How high the header of the simple mode is.
+    static let crown: CGFloat = 72
+    /// Where a header begins: the round buttons of the window stand before the lamps and before the way back.
+    static let ahead: (lamps: CGFloat, easy: CGFloat, back: CGFloat) = (81, 87, 63)
     #else
     private static let air: CGFloat = 6, tail: CGFloat = 8
+    static let crown: CGFloat = 62
+    static let ahead: (lamps: CGFloat, easy: CGFloat, back: CGFloat) = (8, 12, 0)
     #endif
     static let menu: CGFloat = 56, gap: CGFloat = 8
 
@@ -64,7 +70,7 @@ struct Room: Equatable {
             let side = min(size.width - 16, 380)
             return Easy(dial: Dial(side: side, radius: 0.3348 * side, above: 0), title: 36, hint: 21, words: 0, fits: false)
         }
-        let small = size.height < 696, side = max(200, min(min(size.width - 16, size.height - (small ? 353 : 411) + (open ? 0 : 71)), 380))
+        let small = size.height < 696, side = max(200, min(min(size.width - 16, size.height - Room.crown - (small ? 291 : 349) + (open ? 0 : 71)), 380))
         return Easy(dial: Dial(side: side, radius: small ? min(107, (side - 8) / 2 / Wheel.reach) : 0.3348 * side, above: 0),
                     title: small ? 30 : 36, hint: small ? 18 : 21, words: small ? 120 : 166, fits: size.height >= 520)
     }
@@ -101,8 +107,8 @@ struct Brand: View {
             Spacer(minLength: 0)
             if room.lying { SimpleSwitch() }
         }
-        .padding(.leading, easy ? 12 : 8).padding(.trailing, 12)
-        .frame(minHeight: easy ? room.lying ? 54 : 60 : 50).framed(fill: Look.background)
+        .padding(.leading, easy ? Room.ahead.easy : Room.ahead.lamps).padding(.trailing, 12)
+        .frame(minHeight: easy ? room.lying ? 54 : Room.crown - 2 : 50).framed(fill: Look.background)
     }
 }
 
@@ -116,20 +122,23 @@ struct Title: View {
             Lights(); Dots(text: text, large: 36).frame(maxWidth: .infinity, alignment: .leading)
             if let tag = tag { tag.layoutPriority(1) }
         }
-        .padding(.leading, 8).padding(.trailing, 12).frame(minHeight: 50).framed(fill: Look.background)
+        .padding(.leading, Room.ahead.lamps).padding(.trailing, 12).frame(minHeight: 50).framed(fill: Look.background)
     }
 }
 
 /// The header of a page inside a section: the way back and its name.
 struct Back: View {
     let text: String, back: () -> Void
+    @EnvironmentObject private var shell: Shell
     var body: some View {
         HStack(spacing: 0) {
             Button(action: back) { Icon(code: Look.back, size: 20, width: 1.2).frame(width: 48, height: 48).contentShape(Rectangle()) }
-                .buttonStyle(Press(under: Look.background)).accessibilityLabel(T("Назад", "Back")).keyboardShortcut(.cancelAction)
+                .buttonStyle(Press(under: Look.background)).accessibilityLabel(T("Назад", "Back"))
+                // While a sheet is open, the same key closes the sheet.
+                .keyboardShortcut(shell.sheet == nil ? KeyboardShortcut.cancelAction : nil)
             Dots(text: text, size: 19, ink: Look.amber, large: 33).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.trailing, 12).frame(minHeight: 50).framed(fill: Look.background)
+        .padding(.leading, Room.ahead.back).padding(.trailing, 12).frame(minHeight: 50).framed(fill: Look.background)
     }
 }
 
@@ -228,7 +237,7 @@ struct Saying: View {
     @EnvironmentObject private var shell: Shell
     @Environment(\.openURL) private var open
     private var more: String {
-        now.stand == .failed ? T("Что произошло", "What happened") : now.stand == .offline ? T("Открыть настройки", "Open Settings") : ""
+        now.stand == .failed ? T("Что произошло", "What happened") : now.stand == .offline ? Texts.offline.act : ""
     }
     var body: some View {
         let side = place == .center ? TextAlignment.center : .leading
@@ -271,7 +280,7 @@ struct Tiles: View {
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     cell(T("Сеть", "Network"), now.kind).frame(width: 72 * unit, height: room.tile, alignment: .topLeading)
-                    cell(T("Сигнал", "Signal"), "—").frame(width: 96 * unit, height: room.tile, alignment: .topLeading)
+                    cell(T("Сигнал", "Signal"), now.signal).frame(width: 96 * unit, height: room.tile, alignment: .topLeading)
                 }
                 Traffic().padding(.top, 6.5).padding(.horizontal, 12).frame(width: 168 * unit, height: room.tile, alignment: .top).overlay(alignment: .top) { Rule() }
             }
@@ -285,7 +294,7 @@ struct Tiles: View {
     private var list: some View {
         VStack(spacing: 0) {
             line(T("Сеть", "Network"), now.kind)
-            Rule(); line(T("Сигнал", "Signal"), "—")
+            Rule(); line(T("Сигнал", "Signal"), now.signal)
             Rule(); Traffic(wide: true).padding(.horizontal, 12).padding(.vertical, 9)
             Rule(); button(T("Сервер", "Server"), now.server) { shell.open(.server) }
             Rule(); button(failed ? T("Смените протокол", "Change the protocol") : T("Протокол", "Protocol"), Texts.modeName(now.model.mode), warm: failed) { shell.open(.mode) }

@@ -4,6 +4,9 @@ import Foundation
 import Network
 #if os(iOS)
 import UIKit
+#else
+import CoreWLAN
+import IOKit.ps
 #endif
 
 /// The load of a server, as the service publishes it for all applications.
@@ -42,6 +45,8 @@ struct ServerLoad: Equatable {
     @Published private(set) var load: ServerLoad?
     /// In percent; nil when the device has no battery or does not tell.
     @Published private(set) var battery: Int?
+    /// Of Wi-Fi, in dBm; nil on another connection, and where the system does not tell it.
+    @Published private(set) var signal: Int?
     var offline: Bool { net == .none }
 
     private let monitor = NWPathMonitor()
@@ -81,12 +86,27 @@ struct ServerLoad: Equatable {
         #if os(iOS)
         UIDevice.current.isBatteryMonitoringEnabled = true
         let level = UIDevice.current.batteryLevel, next = level < 0 ? nil : Int((level * 100).rounded())
-        if next != battery { battery = next }
+        #else
+        let next = Signals.charge, strength = net == .wifi ? CWWiFiClient.shared().interface()?.rssiValue() : nil, heard = strength.flatMap { $0 < 0 ? $0 : nil }
+        if heard != signal { signal = heard }
         #endif
+        if next != battery { battery = next }
     }
+    #if os(macOS)
+    /// The battery of a portable Mac.
+    private static var charge: Int? {
+        guard let all = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(), let list = IOPSCopyPowerSourcesList(all)?.takeRetainedValue() as? [CFTypeRef] else { return nil }
+        for one in list {
+            guard let about = IOPSGetPowerSourceDescription(all, one)?.takeUnretainedValue() as? [String: Any], about[kIOPSTypeKey] as? String == kIOPSInternalBatteryType,
+                  let now = about[kIOPSCurrentCapacityKey] as? Int, let full = about[kIOPSMaxCapacityKey] as? Int, full > 0 else { continue }
+            return min(100, now * 100 / full)
+        }
+        return nil
+    }
+    #endif
 
     /// Values for a picture or a check, without a network.
-    func pretend(net: Net, load: ServerLoad?, battery: Int?) { self.net = net; self.load = load; self.battery = battery }
+    func pretend(net: Net, load: ServerLoad?, battery: Int?, signal: Int? = nil) { self.net = net; self.load = load; self.battery = battery; self.signal = signal }
 }
 
 /// The traffic of the tunnel: what the running session has counted, second by second.
