@@ -33,7 +33,6 @@ no migration. [Record](releases/2026-12-27-panel-look.ru.md).
 **WINDOWS-MESH-ENGINE-20261226 — the engine `2ca5cf37` for the next Windows version; SOURCE only.** Dependency: LINUX-MESH-ENGINE. Gate: the Windows checks of the
 pull request. Gate of a release: MESH from a real Windows computer: NOT MET. Rollback is one revert. [Record](releases/2026-12-26-linux-mesh-engine.md).
 
-**SERVER-LIST-20261226 — owner-selected («это важно чтобы клиент даже если не обновился мог видеть новые сервера»); the programs learn the servers from the signed catalogue; NOT STARTED, next after the publication of beta133 and 0.2.19.**
 Found on 26 December, reading only: a signed catalogue of servers exists and every program fetches it, but each program accepts exactly two servers whose names stand in its own code
 (Android `ControlFriendsCatalog.GATEWAYS` and `require(gateways.size()==2)`, Windows `FriendsCatalog.Explicit`, Linux `EXPLICIT_GATEWAYS` and `provisioning/friends_catalog.py`), and the
 name, the place on the map, the load address, the MESH gateway and the diagnostics of a server are in code beside it; the server side names the two servers in `control/friends` too.

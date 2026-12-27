@@ -36,8 +36,6 @@ owner installs it, as on 24 December. [Record, installation, rollback](releases/
 **26 December 17:45 UTC — WINDOWS-MESH-ENGINE-20261226: the next Windows version takes the same MESH engine as Linux; SOURCE only.** The published 0.2.18 is not
 touched. It builds; **from Windows it has not connected to a gateway yet**, that is a check before the release. [Record](releases/2026-12-26-linux-mesh-engine.md).
 
-**26 December 22:50 UTC — SERVER-LIST-20261226 selected by the owner, NOT STARTED:** the programs must show new servers without being updated. Today they cannot: each accepts exactly two servers named in its own code, though the signed catalogue is already fetched. It follows the publication of beta133 and 0.2.19, which do not have it. [Plan](PLAN.md).
-
 **26 December 22:08 UTC — OWNER-SUCCESSOR-6-20261226, read back:** the first scheduled renewal through the new route (21:55 UTC) is `COMMITTED_CLEANED_CURRENT` with `Result=success`; the certificate of the old test device is in the revocation list. The route still ends 27 December 18:59:59 UTC; the seventh successor is due before that. [Record](releases/2026-12-26-owner-successor-6.md).
 
 **26 December 19:31 UTC — OWNER-SUCCESSOR-6-20261226: the MESH route is extended to 27 December 18:59:59 UTC (19:59:59 Brussels); INSTALLED, AWG, TCP and MESH PASS on
