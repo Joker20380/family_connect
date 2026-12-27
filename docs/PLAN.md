@@ -33,15 +33,6 @@ no migration. [Record](releases/2026-12-27-panel-look.ru.md).
 **WINDOWS-MESH-ENGINE-20261226 — the engine `2ca5cf37` for the next Windows version; SOURCE only.** Dependency: LINUX-MESH-ENGINE. Gate: the Windows checks of the
 pull request. Gate of a release: MESH from a real Windows computer: NOT MET. Rollback is one revert. [Record](releases/2026-12-26-linux-mesh-engine.md).
 
-Found on 26 December, reading only: a signed catalogue of servers exists and every program fetches it, but each program accepts exactly two servers whose names stand in its own code
-(Android `ControlFriendsCatalog.GATEWAYS` and `require(gateways.size()==2)`, Windows `FriendsCatalog.Explicit`, Linux `EXPLICIT_GATEWAYS` and `provisioning/friends_catalog.py`), and the
-name, the place on the map, the load address, the MESH gateway and the diagnostics of a server are in code beside it; the server side names the two servers in `control/friends` too.
-So a new server reaches nobody without a new version, and versions up to beta133, 0.2.19 and the Linux application of 26 December will never show one. Steps, each with its own gate:
-(1) design: a next schema of the catalogue that carries for each server its name in both languages, place, load address and MESH data, signed as now, with a floor against an older
-list and a limit of the count; what an older program does with it (it must keep working with its two); (2) server: issue both schemas side by side; (3) Android, Windows, Linux, then
-iPhone and Mac: the list, the names and the map from the verified catalogue, the saved choice by name, a vanished server moved to another with one sentence, as «Россия» was;
-(4) the Linux engine files are pinned, so a new native pin; (5) a stand with a third server before any real one. Rollback of each step is its revert; the old schema stays served.
-
 **ANDROID133-WINDOWS0219-20261226 — publish Android beta133 and Windows 0.2.19; IN PROGRESS.** Gate: green CI of the exact source, signed files equal to the CI build,
 paid policy with 133, invitation page and both catalogues read back. Physical checks are deferred by the owner. [Record](releases/2026-12-26-android133-windows0219.md).
 
