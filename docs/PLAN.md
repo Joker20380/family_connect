@@ -9,7 +9,10 @@ vanished choice: MET by 756 unit tests on Java, Gradle in CI. Gate of step C: Wi
 the window checks and DPAPI in the Windows CI. Gate of step D: Linux does the same beside the pinned files: MET by the tests of
 `tests/` and the GTK window under Xvfb. Gate of step E: the settings server serves both schemas side by side, publishes the list and
 takes the identifiers by their form, nothing installed: MET by `tests/test_server_catalog.py` and the tests of the changed modules, the
-nginx matrix in CI. Next: F a stand with a third server, G iPhone and Mac. Gate of a release: the stand of step F. Open: a new engine pin for «Авто» on a server of the list (Linux, Windows); the schema-4
+nginx matrix in CI. Gate of step F: the chain from a list signed with a test key to the settings of the third server in the program: MET in one
+process (`tests/test_server_list_stand.py`); the real stand with a third server: NOT MET, nothing installed. Step G: iPhone and Mac have no
+AWG or TCP, so a server of the list cannot be chosen there; the owner decides (show the list, leave them unchanged, or the shared Go code
+only). Next: the owner's word on G, the real stand, the merge. Gate of a release: the stand of step F. Open: a new engine pin for «Авто» on a server of the list (Linux, Windows); the schema-4
 catalogue holds about eleven servers within the 8192-byte payload. The owner's word (27 December): the whole result merges into `main` after
 steps D–G, when `main` is free of running checks. Rollback is one revert. [Record](releases/2026-12-26-server-list.md).
 

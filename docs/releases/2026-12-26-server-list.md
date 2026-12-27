@@ -212,6 +212,10 @@ servers keep `/friends/gateway-configuration/<id>` and the catalogue of schema 3
   before, every node at one host, the three still required; `node_for_host` answers None for a host not under enforcement, as
   it does when enforcement is off, so a listed server is served as the built-in ones were before enforcement).
   `readiness_receipts.py` is unchanged: its gateway check concerns MESH, which is not in scope on a server of the list.
+- **The address network of a new server.** `deploy/friends/install-awg.py <id> <network>` installs the gateway of a server of
+  the list with its own `10.X.0.0/16` (`network_for`: the form of the identifier, a /16 of `10.`, never the `10.83`/`10.84` of
+  the two first; `ru` and `nl` keep their fixed networks and their call as before). `awg-gateway.py` already issues addresses
+  from `settings.json`, so the network of the catalogue entry and the network of the gateway are the same by the operator's hand.
 - **Signing offline.** New `scripts/sign_server_catalog.py` signs a schema-4 catalogue with the key of the templates
   (`signing_key`), refuses a sequence not above `--previous`, writes 0600 and never writes over a file; the templates carry
   placeholders only.
@@ -221,7 +225,7 @@ servers keep `/friends/gateway-configuration/<id>` and the catalogue of schema 3
 - **Android, a CI fix.** `clients/android/control-tests/build.gradle` compiles `ServerList.java` and its test with
   `ConnectionAttempts.java`, which accepts an identifier of the form since step B (the `golden` check of PR 149 failed on it).
 
-Tests added: `tests/test_server_catalog.py` (install, status, the reply; built-in, unknown and wrong names refused; a revoked
+Tests added: `tests/test_install_awg_network.py`, `tests/test_server_catalog.py` (install, status, the reply; built-in, unknown and wrong names refused; a revoked
 device; only a newer catalogue replaces the installed one; another key or schema 3 is not installed; the purposes; the HTTP
 request through the real handler: 404 for the built-in names, `stale-proof` for a proof of another purpose, 503 without the
 server in the catalogue, 200 twice with one registration over SSH, the reply verified by `server_list.verify_configuration`;
@@ -235,6 +239,57 @@ as `/etc/fc/server-list/` (the `config` directory is `/etc/fc`), the third serve
 settings server, its registration key accepted, the `anchor.pub` under `friends-access/server-catalog/`, and
 `gateway-selection-location.conf` installed with the new location.
 
+## Step F, the stand with a third server — checkpoint, the stand in one process only
+
+Nothing was installed on a server and no device connected: the owner's rule for this work. What can be done without a
+server is done: the whole chain of the stand runs in one process, from a list signed with a test key to the settings of
+the third server in the Linux program, in `tests/test_server_list_stand.py`:
+
+1. a list (the three servers of the vectors) and a catalogue of schema 4 are signed with a test key by
+   `scripts/sign_server_list.py` and `scripts/sign_server_catalog.py`; the anchor of the test key is not the anchor of the vectors;
+2. the list is installed where nginx reads it (`deploy/server-list/install.py`, the test anchor) and the catalogue is installed on
+   the settings server by `install-server-catalog`;
+3. the real handler of `deploy/friends/access-api.py` serves `/status/servers.json` and `/friends/server-configuration/de-frankfurt-1`;
+   the third server registers the device over the (faked) SSH channel once;
+4. the Linux program fetches and keeps the list, names Frankfurt in both languages, is activated with an invitation, asks the
+   settings of the third server with `server:de-frankfurt-1`, verifies the reply with the test anchor, keeps it in its own
+   journal, starts again without a second registration, and applies the TCP profile of the third server through the driver.
+   A program with the anchor of the vectors sees no list; a listed server the catalogue does not name is a temporary failure;
+   an older list is refused where it is installed; the test key is in no file of the program.
+
+The real stand, when the owner gives a third server (nothing of this is done or started here):
+
+- **The desk.** A test Ed25519 seed of 32 bytes (0600, never the release key); the list payload (schema 1, a sequence above
+  the published one, the three servers with names, countries and places); the catalogue payload (schema 4, `access`
+  `invite-test`, one entry per server with `country`, `gateway_id`, `network`, the TCP template with `DEVICE_CREDENTIAL`
+  and the AWG template with `LOCAL_DEVICE_KEY`/`ASSIGNED_ADDRESS`); `sign_server_list.py` and `sign_server_catalog.py`.
+- **The third server.** `deploy/friends/install-awg.py <id> 10.X.0.0/16` with the network of its catalogue entry, the TCP
+  gateway as the second Amsterdam server has it, its host key in `friends-awg/known_hosts` of the settings server, the
+  registration key of the settings server accepted for `register` only, the read-only key of the load monitor.
+- **The settings server.** The HTTP bundle of this branch (`scripts/package_friends_http.py`, the candidate route of
+  `scripts/friends_http_transition.py`) with `gateway-selection-location.conf` of this branch; the test anchor at
+  `friends-access/server-catalog/anchor.pub` (0700/0600; for the stand only, the release anchor takes its place at the
+  release); the catalogue file `<sha256>.catalog.json` beside it and the request file for
+  `friends_http.pyz --gateway-routing-request <file>` with `install-server-catalog`; `deploy/server-list/install.py servers.json
+  --anchor <test anchor>` and `deploy/server-list/publish.py` once; the third server in `nodes` of the load monitor and, with
+  enforcement on, in `transport-enforcement.json`.
+- **The programs.** Stand builds of Android, Windows and Linux from this branch with the test anchor in place of
+  `update.pub`, never published. In each: the three servers with their names, places and loads; the third chosen; AWG and TCP
+  connect and carry traffic; MESH and «Авто» on it say they are unavailable; the two built-in servers connect as before;
+  a list of the next sequence without the third server moves the choice with the one-time notice; an older list and a list
+  of another key change nothing; the load of the third server on its ring.
+- **Release.** Only after the stand: the list and the catalogue signed with the release key (`sign_server_list.py`,
+  `sign_server_catalog.py`), the release anchor, the bundle promoted, and the programs as released, which carry `update.pub`.
+
+## Step G, iPhone and Mac — waits for the owner's decision
+
+The applications for iPhone and Mac (`clients/ios`, `clients/macos`, the same sources) have two kinds of connection: MESH,
+whose server the service assigns (Amsterdam), and HTTP/2 and HTTP/3, whose gateway a signed activation file sets for one
+device. They have no AWG and no TCP (REALITY), the two ways by which a server of the list is reached; MESH on a server of
+the list is not in scope of this task. So a server of the list can be shown there but not chosen for a connection today.
+The choice is the owner's: show the list without a connection, leave iPhone and Mac unchanged until they have AWG or TCP,
+or let only the shared Go code learn the list. Nothing in `clients/ios` or `clients/macos` is changed in this checkpoint.
+
 ## To know
 
 A gateway of the schema-4 catalogue is about 720 bytes at today's template, and the payload of a signed envelope is at most
@@ -243,8 +298,9 @@ the list may name. Step E must either keep the catalogue within that or raise th
 
 ## Not done yet
 
-Steps F (the stand with a third server) and G (iPhone and Mac) of the task. The catalogue of schema 4 holds about eleven servers
-(see «To know»); the limit is not raised here.
+The real stand of step F (a third server, stand builds with a test anchor, every program connected): nothing is installed
+or published here. Step G waits for the owner's decision (see above). The catalogue of schema 4 holds about eleven servers
+(see «To know»); the limit is not raised here. A new engine pin for «Авто» on a server of the list (Linux, Windows).
 
 ## Checked
 
@@ -276,6 +332,8 @@ Steps F (the stand with a third server) and G (iPhone and Mac) of the task. The 
   and the other tests that import the changed modules: all passed on Python 3.13 (670 and more). `tests/test_friends_http_runtime.py`
   with the local nginx 1.24 (`FC_TEST_NGINX`, as a user other than root): 33 passed, 1 skipped, the nginx matrix of both modes
   included. The control-tests set of Android with `ServerList.java` compiled with `javac` and its 17 JUnit tests passed.
+- Step F: `python -m pytest -q tests/test_server_list_stand.py tests/test_install_awg_network.py`: passed (the chain of the stand in one
+  process, the network of a new server).
 
 ## Not checked
 
