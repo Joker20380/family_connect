@@ -155,7 +155,9 @@ The window keeps the public list and offers its servers. The pinned files (`clie
   open (`list_changed`). `route.json` keeps the identifier under `gateway_id` and its two-letter code under `country`.
 - **MESH and «Авто».** On a server of the list the window says «Этот сервер доступен с AWG или TCP; MESH и «Авто» используют
   отдельный шлюз.»; `connect_auto` keeps `ru`/`nl` (the engine pin `2ca5cf37`).
-- `scripts/package_linux.py` packages `provisioning/server_list.py` and `server_list_store.py` with the application.
+- `scripts/package_linux.py` packages `provisioning/server_list.py` and `server_list_store.py` with the application; so does
+  `scripts/package_control.py` for the paired control preview (found by the `linux-control` check of PR 149: the preview's GUI
+  could not import `friends_store`, which reads the form of the identifier from `server_list`).
 
 Tests added: `tests/test_server_list_store.py` (fetched, kept, read again; ten failures that leave the list of before; another
 key; damaged files; the loads of every server), `tests/test_friends_server_store.py` (the journal of the servers of the list:
