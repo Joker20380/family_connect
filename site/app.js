@@ -6,38 +6,49 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-/* ---------- the dial ---------- */
+/* ---------- the wheel ---------- */
+
+const wheelLoad = (percent) => {
+  // The load of the server lies on the ring: so many of its 64 sections are lit.
+  const lit = Math.max(1, Math.round(percent * 0.64)), turn = lit * Math.PI / 32, load = $('.wheel .load');
+  load.setAttribute('d', `M0-100A100 100 0 ${+(lit > 32)} 1 ${100 * Math.sin(turn)} ${-100 * Math.cos(turn)}`);
+  load.setAttribute('pathLength', lit);
+  $('.demo-load b').textContent = percent + '%';
+};
 
 {
-  const dial = $('.dial');
+  const demo = $('.demo'), wheel = $('.wheel');
   const looks = {
-    off: { state: 'OFF', text: 'ПОДКЛЮЧИТЬ', label: 'Подключить VPN в демонстрации', shackle: -72 },
-    busy: { state: '…', text: 'ПОДКЛЮЧАЕМ', label: 'Отменить подключение в демонстрации', shackle: -72 },
-    on: { state: 'ON', text: 'ОТКЛЮЧИТЬ', label: 'Отключить VPN в демонстрации', shackle: -62 },
+    off: { state: 'OFF', text: 'ПОДКЛЮЧИТЬ', label: 'Подключить VPN в демонстрации', shackle: -34.75, title: 'VPN выключен', note: 'Нажмите на круг, чтобы подключить' },
+    busy: { state: '…', text: 'ПОДКЛЮЧАЕМ', label: 'Отменить подключение в демонстрации', shackle: -34.75, title: 'Подключение', note: 'Чтобы отменить, нажмите ещё раз' },
+    on: { state: 'ON', text: 'ОТКЛЮЧИТЬ', label: 'Отключить VPN в демонстрации', shackle: -28.48, title: 'VPN включён', note: 'Всё работает. Можно открывать другие приложения' },
   };
   let timer;
   const show = (power) => {
     const look = looks[power];
-    dial.dataset.power = power;
-    dial.setAttribute('aria-label', look.label);
-    $('.dial-state', dial).textContent = look.state;
-    $('.dial-text', dial).textContent = look.text;
-    $('.shackle', dial).setAttribute('d', `M-23-62V-78A23 24 0 0 1 23-78V${look.shackle}`);
+    demo.dataset.power = power;
+    wheel.setAttribute('aria-label', look.label);
+    $('.wheel-state', wheel).textContent = look.state;
+    $('.wheel-text', wheel).textContent = look.text;
+    $('.shackle', wheel).setAttribute('d', `M-11.97 ${look.shackle}V-39.02A11.97 12.83 0 0 1 11.97-39.02V-28.48`);
+    $('.demo-state b').textContent = look.title;
+    $('.demo-state span').textContent = look.note;
   };
-  dial.addEventListener('click', () => {
+  // Nothing moves until the first press. Connecting takes three rounds of the marks, disconnecting lets
+  // the round that goes on come to its end; then the wheel stands still until the next press.
+  let rounds = 0;
+  wheel.addEventListener('click', () => {
     clearTimeout(timer);
-    if (dial.dataset.power !== 'off') return show('off');
+    if (demo.dataset.power !== 'off') {
+      rounds = Math.min(rounds, 1);
+      return show('off');
+    }
+    rounds = 3;
+    wheel.classList.add('going');
     show('busy');
     timer = setTimeout(show, 2200, 'on');
   });
-  // The movement makes three full swings of the balance and stops: once when the dial comes into sight,
-  // then at each press. It stops at the end of a swing and goes on from there, so nothing jumps.
-  let swings;
-  const wind = () => { sight.disconnect(); swings = 0; dial.classList.add('going'); };
-  const sight = new IntersectionObserver(([seen]) => { if (seen.intersectionRatio >= 0.5) wind(); }, { threshold: 0.5 });
-  sight.observe(dial);
-  dial.addEventListener('click', wind);
-  $('.balance', dial).addEventListener('animationiteration', () => { if (++swings === 6) dial.classList.remove('going'); });
+  $('.orbit', wheel).addEventListener('animationiteration', () => { if (--rounds <= 0) wheel.classList.remove('going'); });
 }
 
 /* ---------- countries and the globe ---------- */
@@ -145,11 +156,12 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
     const button = $(`[data-place=${id}]`), name = $('.pin-name', pin);
     for (const other of $$('[data-place]')) other.setAttribute('aria-pressed', other === button);
     name.textContent = $('b', button).textContent;
-    const width = Math.round(name.getComputedTextLength()) + 44;
+    wheelLoad(parseInt($('i', button).textContent, 10));
+    const width = Math.round(name.getComputedTextLength()) + 36;
     name.setAttribute('x', width / 2 * side);
-    $('.pin-lead', pin).setAttribute('d', `M${20 * side}-22 ${50 * side}-54H${70 * side}`);
+    $('.pin-lead', pin).setAttribute('d', `M${18 * side}-20 ${46 * side}-54H${70 * side}`);
     $('.pin-tag', pin).setAttribute('transform', `translate(${70 * side} -54)`);
-    $('.pin-plate', pin).setAttribute('d', `M0-22H${width * side}V22H0Z`);
+    $('.pin-plate', pin).setAttribute('d', `M0-24H${width * side}V24H0Z`);
   };
 
   for (const button of $$('[data-place]')) button.addEventListener('click', () => turnTo(button.dataset.place));
@@ -159,18 +171,43 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 /* ---------- ways to connect ---------- */
 
 {
-  const notes = {
-    auto: 'Если сеть не пропускает один способ, приложение переходит к следующему. Трогать этот переключатель обычно не нужно.',
-    awg: 'Быстрый способ на основе WireGuard для обычных домашних и мобильных сетей.',
-    tcp: 'Выручает там, где сеть не пропускает AWG.',
-    mesh: 'Запасной путь для сетей с жёсткими ограничениями. Он медленнее остальных.',
-  };
-  const card = $('.modes'), keys = $$('button[data-mode]', card);
+  const card = $('.modes'), keys = $$('button[data-mode]', card), map = $('.map svg', card);
+
+  // The land of the flat map: one bit for each dot, every second row is moved by half a dot.
+  const COLUMNS = 152, ROW = Math.sqrt(3) / 2, bits = atob(flatMap());
+  let land = '';
+  for (let i = 0; i < bits.length * 8; i++) {
+    const row = Math.floor(i / COLUMNS);
+    if (bits.charCodeAt(i >> 3) >> (i & 7) & 1) land += `M${i % COLUMNS + (row % 2) / 2} ${(row * ROW).toFixed(2)}h0`;
+  }
+  $('.map-land', map).setAttribute('d', land);
+
+  // A way is a row of dots from the phone to the server, one path for each stretch between two nodes.
+  // The dots light up one after another; the last one hides under the server.
+  for (const way of $$('.way', map)) {
+    let turn = 0;
+    for (const path of $$('path:not(.node)', way)) {
+      const length = path.getTotalLength(), count = Math.round(length / 4.2);
+      for (let i = 1; i <= count; i++) {
+        const { x, y } = path.getPointAtLength(length * i / count), dot = $('.server', map).cloneNode();
+        dot.removeAttribute('class');
+        dot.setAttribute('cx', x);
+        dot.setAttribute('cy', y);
+        dot.setAttribute('r', 0.62);
+        dot.style.setProperty('--turn', ++turn);
+        way.append(dot);
+      }
+    }
+  }
   for (const key of keys) {
     key.addEventListener('click', () => {
+      // First all dots go out at once, so that a second press on the same key shows its way again.
+      card.classList.add('reset');
+      card.dataset.mode = '';
+      map.getBoundingClientRect();
+      card.classList.remove('reset');
       card.dataset.mode = key.dataset.mode;
       for (const other of keys) other.setAttribute('aria-pressed', other === key);
-      $('.modes-note', card).textContent = notes[key.dataset.mode];
     });
   }
 }
@@ -249,4 +286,24 @@ function landMap() {
     'BMD////AAQIA8Pz//////+MA////gwEGAPD+//////9/wP//vzA4AMD7//////9/8v//Pw8PDnD////////v//8fjg8F+P3/////f/z//zF+AO' +
     'DP3////4f/r9ThDwAfuv///wcPcXv4A8AA/v//AAB8PPwDAIj/XwMA4PDwDwAQ/A8AAAQAfwBA8AEAANjCHwAIHgQACPsPAAABAADYPwSAAABA' +
     '/VGAAADgfwAIAMAMAAAAAAAAAAAAAAAAAA==';
+}
+
+// The land of the flat map, one bit for each dot, rows from the north to the south.
+function flatMap() {
+  return 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AD/AwAAAAAAAAAAAAAAAAAAsPf+/z8AAACYADAAAAAAAAAAAGGO//8PAB8AAACAAAAAAAAAAATQj///Hw' +
+    'AIAAACgAMAAAAAAAAQ8APw/w8AAAAQAP8HQAAAAAAAq5YH4P8HAAAACIT//wcBAAAPAPTYf+D/AQDgAQD/////fwDB//+PKOPA/wEA8J/A/f/////+' +
+    'S//////h4x8AAPyb//v//////wD///9/04EPOAC+9////////3/A////H4iAAwCA5///////////gK///x9wAAIAgE/+//////8/FgAO/P8feAMAAI' +
+    'Tm//////9/gAAAAuD/f/ADAAAE5f//////f8ABAADg///5BwAAC/v//////z/AAAAAwP//+x8AANv/////////AQAAAMD///8AAADg////////fwEA' +
+    'AAAA////MAAA+P///////38AAAAAAP///wcAAPD/9f3///8/AAAAAAD//38AAADw+uH8////PwMAAAAA//8/AAAAH/bE+P///4cAAAAAAP//HwAAAA' +
+    '4h//n//38DAAAAAAD//w8AAAAPIv/5//8/ggAAAAAA/v8fAAAA8AHw////f8QAAAAAAPz/BwAAAP4A+P///38QAAAAAAD4/wMAAAD/Z/j/////CAAA' +
+    'AAAA+C8CAAAA/////v//fwAAAAAAANAHBAAAgP//9/n//38AAAAAAADABwAAAMD///fr//8/AAAAAAAAgAcAAADA///vH/7/vwAAAAAAAABHCAAA4P' +
+    '//7x/6+QUAAAAAAAAAT0AAAMD//88f+PAFAAAAAAAAAH4AAADg///PB3jwgQAAAAAAAADgAQAA5P//nwMwwIMAAAAAAAAAgAEAAOD//38AMIADAAAA' +
+    'AAAAAAChAADA//9/AjBAAwIAAAAAAAAA9AMAwP///wEQAAEAAAAAAAAAAPAPAAD///8BQAAAAgAAAAAAAAD4PwAAw///AADQIAAAAAAAAAAA8H8AAA' +
+    'D+/wAAwDAAAAAAAAAAAPx/AAAA/z8AAEC8AQAAAAAAAAD8/wEAAP8/AACAORAAAAAAAAAA/P8HAAD/HwAAgNn2AAAAAAAAAPz/PwAA/B8AAAABgBMA' +
+    'AAAAAAD8/x8AAP4fAAAADoADAAAAAAAA+P8/AAD8HwAAAAAACAAAAAAAAPj/DwAA/B8AAAAACAAAAAAAAADw/w8AAPw/AgAAADgBAAAAAAAA8P8PAA' +
+    'D+HwEAAAA+AQQAAAAAAMD/DwAA/o8BAAAAfwOAAAAAAADA/wcAAP6HAQAAgP8DAAAAAAAAgP8HAAD8hwEAAOD/DwQAAAAAAMD/AQAA/McAAADw/w8A' +
+    'AAAAAACA/wAAAPgDAAAA4P8fAAAAAAAAwH8AAAD4AwAAAPD/HwAAAAAAAMB/AAAA8AMAAADg/x8AAAAAAADAPwAAAPAAAAAA4PMPAAAAAAAAwD8AAA' +
+    'BwAAAAAGCBDwAAAAAAAOAPAAAAAAAAAAAAgAcgAAAAAADgDwAAAAAAAAAAAAAHwAAAAAAA4AMAAAAAAAAAAAAABEAAAAAAAOADAAAAAAAAAAAAAAQg' +
+    'AAAAAADgAAAAAAAAAAAAAAAACAAAAAAA4AAAAAAAAAAAAAAAAAgAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAYAAAAA' +
+    'AAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 }
