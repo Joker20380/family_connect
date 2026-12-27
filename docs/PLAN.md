@@ -33,8 +33,8 @@ no migration. [Record](releases/2026-12-27-panel-look.ru.md).
 **WINDOWS-MESH-ENGINE-20261226 — the engine `2ca5cf37` for the next Windows version; SOURCE only.** Dependency: LINUX-MESH-ENGINE. Gate: the Windows checks of the
 pull request. Gate of a release: MESH from a real Windows computer: NOT MET. Rollback is one revert. [Record](releases/2026-12-26-linux-mesh-engine.md).
 
-**ANDROID133-WINDOWS0219-20261226 — publish Android beta133 and Windows 0.2.19; IN PROGRESS.** Gate: green CI of the exact source, signed files equal to the CI build,
-paid policy with 133, invitation page and both catalogues read back. Physical checks are deferred by the owner. [Record](releases/2026-12-26-android133-windows0219.md).
+**ANDROID133-WINDOWS0219-20261226 — Android beta133 and Windows 0.2.19; PUBLISHED 27 December 08:31 UTC.** Gate: green CI of the exact source, signed files equal to the CI build,
+paid policy with 133, invitation page and both catalogues read back: MET. Open: the physical checks deferred by the owner; the website after «Publish website». [Record](releases/2026-12-26-android133-windows0219.md).
 
 **OWNER-SUCCESSOR-6-20261226 — the MESH route until 27 December 18:59:59 UTC; INSTALLED.** Gate: final readback and AWG, TCP, MESH on both NLs: MET. Read back 22:08 UTC: the renewal of 21:55 UTC went through the new route and the old test device is in the revocation list. Open before this was: a scheduled renewal
 through the new route, the old test certificate in the revocation list. Next: a seventh successor before the deadline, or the owner's decision about a
