@@ -233,6 +233,8 @@ servers keep `/friends/gateway-configuration/<id>` and the catalogue of schema 3
   catalogue, refused in the shared vectors only against another previous hash, so the journal rightly accepts it again. The
   check now accepts it, and refuses another catalogue of the same sequence signed with the seed of the vectors
   (`ServerListChecks.OtherCatalogueOfTheSameSequence`); the same refusal is checked on every platform in `ServerListChecks`.
+  The synthetic vault of `tests/check_friends_configuration_android.py` (`tests/fixtures/friends_configuration/PlatformFixtures.java`)
+  learns the journal of the servers of the list, which `FriendsAccessAndroid.java` names since step B.
 
 Tests added: `tests/test_install_awg_network.py`, `tests/test_server_catalog.py` (install, status, the reply; built-in, unknown and wrong names refused; a revoked
 device; only a newer catalogue replaces the installed one; another key or schema 3 is not installed; the purposes; the HTTP
@@ -343,7 +345,7 @@ or published here. Step G waits for the owner's decision (see above). The catalo
   included. The control-tests set of Android with `ServerList.java` compiled with `javac` and its 17 JUnit tests passed.
 - Step F: `python -m pytest -q tests/test_server_list_stand.py tests/test_install_awg_network.py`: passed (the chain of the stand in one
   process, the network of a new server).
-- The fixes of the checks: `tests/test_android_public_release.py` passes (36); `dotnet run --project clients/windows/Tests/Tests.csproj -c Release`
+- The fixes of the checks: `python3 tests/check_friends_configuration_android.py` passes (91 JUnit tests); `tests/test_android_public_release.py` passes (36); `dotnet run --project clients/windows/Tests/Tests.csproj -c Release`
   on Linux passes with the new same-sequence check («Server catalogue: 2 accepted and 16 refused»); the DPAPI journal check of the
   same thing runs on Windows in CI.
 
