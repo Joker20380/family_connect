@@ -59,7 +59,7 @@ internal static class MeshTests
             ["fetch_id"] = Fetch, ["result"] = result, ["provisioning"] = ready ? "PRESENT_VALID" : "NOT_READY",
             ["bootstrap"] = ready ? "PRESENT_VALID" : "NOT_READY", ["orchestrator_usable"] = ready, ["revision"] = ready ? 7 : 0,
             ["minimum_crl"] = ready ? 3 : 0, ["expires_at"] = ready ? 2000 : 0, ["observed_at"] = 1000, ["phase"] = phase,
-            ["app_version"] = "windows-0.2.18", ["version_code"] = 2018, ["failure_reason"] = ready ? "NONE" : result
+            ["app_version"] = "windows-0.2.19", ["version_code"] = 2019, ["failure_reason"] = ready ? "NONE" : result
         };
         change?.Invoke(value);
         return JsonSerializer.Serialize(value);
@@ -181,12 +181,12 @@ internal static class MeshTests
         var inspect = Body(MeshWire.Inspect(Convert.ToBase64String(PublicIdentity), Anchor, cache));
         Check(Same(Names(inspect), "schema", "id", "action", "public", "anchor", "cached") && inspect.GetProperty("id").GetInt32() == 2 &&
             inspect.GetProperty("public").GetBytesFromBase64().SequenceEqual(PublicIdentity), "inspect command carries no private material");
-        var receiptCommand = Body(MeshWire.Receipt(material, null, Challenge, Fetch, "restart", "windows-0.2.18", 2018, ""));
+        var receiptCommand = Body(MeshWire.Receipt(material, null, Challenge, Fetch, "restart", "windows-0.2.19", 2019, ""));
         Check(Same(Names(receiptCommand), "schema", "id", "action", "identity", "anchor", "wireguard_public", "attempt", "phase", "app_version", "version_code") &&
             receiptCommand.GetProperty("id").GetInt32() == 3 && receiptCommand.GetProperty("phase").GetString() == "restart" &&
-            receiptCommand.GetProperty("app_version").GetString() == "windows-0.2.18" && receiptCommand.GetProperty("version_code").GetInt64() == 2018, "receipt command");
-        Check(!Body(MeshWire.Receipt(material, cache, Challenge, Fetch, "import", "windows-0.2.18", 2018, "READY")).TryGetProperty("import_result", out _), "a ready import names no failure");
-        Check(Body(MeshWire.Receipt(material, null, Challenge, Fetch, "import", "windows-0.2.18", 2018, "FETCH_FAILED")).GetProperty("import_result").GetString() == "FETCH_FAILED", "failed import result");
+            receiptCommand.GetProperty("app_version").GetString() == "windows-0.2.19" && receiptCommand.GetProperty("version_code").GetInt64() == 2019, "receipt command");
+        Check(!Body(MeshWire.Receipt(material, cache, Challenge, Fetch, "import", "windows-0.2.19", 2019, "READY")).TryGetProperty("import_result", out _), "a ready import names no failure");
+        Check(Body(MeshWire.Receipt(material, null, Challenge, Fetch, "import", "windows-0.2.19", 2019, "FETCH_FAILED")).GetProperty("import_result").GetString() == "FETCH_FAILED", "failed import result");
         var acknowledge = Body(MeshWire.Acknowledge(material, Receipt(), 7, 15000));
         Check(Same(Names(acknowledge), "schema", "id", "action", "identity", "anchor", "wireguard_public", "receipt", "underlying_index", "budget_ms") &&
             acknowledge.GetProperty("id").GetInt32() == 4 && acknowledge.GetProperty("receipt").GetProperty("result").GetString() == "READY", "acknowledgement command");
@@ -245,7 +245,7 @@ internal static class MeshTests
         native.Answers["inspect"] = _ => Reply(2, "READY", validated: true);
         native.Answers["receipt"] = request => Reply(3, "RECEIPT_READY", receipt: Receipt(request.TryGetProperty("import_result", out var result) ? result.GetString()! : "READY", request.GetProperty("phase").GetString()!));
         native.Answers["ack"] = _ => Reply(4, "ACK_RECEIVED");
-        return (native, cache, receipts, new MeshMaterials(native.Exchange, cache, receipts, () => native.Clock, "windows-0.2.18", 2018));
+        return (native, cache, receipts, new MeshMaterials(native.Exchange, cache, receipts, () => native.Clock, "windows-0.2.19", 2019));
     }
 
     static async Task Materials()
@@ -415,7 +415,7 @@ internal static class MeshTests
     {
         var platform = new Platform();
         var (native, _, _, owner) = Owner();
-        return (platform, native, new MeshSupervisor(platform, new MeshMaterials(native.Exchange, new Memory(), new Memory(), () => platform.Clock, "windows-0.2.18", 2018)));
+        return (platform, native, new MeshSupervisor(platform, new MeshMaterials(native.Exchange, new Memory(), new Memory(), () => platform.Clock, "windows-0.2.19", 2019)));
     }
 
     // What a worker tells of the meetings goes to the next one, also after the service has been
@@ -430,7 +430,7 @@ internal static class MeshTests
         {
             var platform = new Platform();
             var (native, _, _, _) = Owner();
-            var supervisor = new MeshSupervisor(platform, new MeshMaterials(native.Exchange, new Memory(), new Memory(), () => platform.Clock, "windows-0.2.18", 2018,
+            var supervisor = new MeshSupervisor(platform, new MeshMaterials(native.Exchange, new Memory(), new Memory(), () => platform.Clock, "windows-0.2.19", 2019,
                 store is null ? null : new MeshMeetings(store)));
             foreach (var script in scripts) platform.Scripts.Enqueue(worker => { worker.Knows = knows; foreach (var reply in script) worker.Replies.Enqueue(reply); });
             await supervisor.Run(material, default);
@@ -825,11 +825,11 @@ internal static class MeshTests
 
         var inspected = MeshWire.MaterialsReply(await Ask(MeshWire.Inspect(publicText, Anchor, Utf8("{}"))), 2);
         Check(inspected.Ok && !inspected.Validated && inspected.Code != "READY" && inspected.Public == publicText && inspected.Proposal is null, "worker inspects an empty cache without accepting it: " + inspected.Code);
-        var receipt = MeshWire.MaterialsReply(await Ask(MeshWire.Receipt(material, null, Challenge, Fetch, "restart", "windows-0.2.18", 2018, "")), 3);
+        var receipt = MeshWire.MaterialsReply(await Ask(MeshWire.Receipt(material, null, Challenge, Fetch, "restart", "windows-0.2.19", 2019, "")), 3);
         Check(receipt.Ok && receipt.Code == "RECEIPT_READY" && receipt.Receipt is not null && receipt.Public == publicText, "worker derives this identity and builds a receipt this client accepts");
-        var failure = MeshWire.MaterialsReply(await Ask(MeshWire.Receipt(material, null, Challenge, Fetch, "import", "windows-0.2.18", 2018, "FETCH_FAILED")), 3);
+        var failure = MeshWire.MaterialsReply(await Ask(MeshWire.Receipt(material, null, Challenge, Fetch, "import", "windows-0.2.19", 2019, "FETCH_FAILED")), 3);
         using (var document = JsonDocument.Parse(failure.Receipt!))
-            Check(failure.Code == "RECEIPT_READY" && document.RootElement.GetProperty("result").GetString() == "FETCH_FAILED" && document.RootElement.GetProperty("app_version").GetString() == "windows-0.2.18", "worker builds a failure receipt");
+            Check(failure.Code == "RECEIPT_READY" && document.RootElement.GetProperty("result").GetString() == "FETCH_FAILED" && document.RootElement.GetProperty("app_version").GetString() == "windows-0.2.19", "worker builds a failure receipt");
         const int absent = 2147483000;
         var refresh = MeshWire.MaterialsReply(await Ask(MeshWire.Refresh(material, null, absent, 1000, true, Challenge, Fetch)), 1);
         Check(!refresh.Ok && refresh.Code == "UNDERLAY_UNAVAILABLE" && refresh.Public == publicText, "worker accepts the refresh command and refuses a missing uplink");
@@ -1086,7 +1086,7 @@ internal static class MeshTests
             Task<byte[]> Exchange(byte[] frame, TimeSpan budget, CancellationToken token) =>
                 MeshProcess.Exchange(Process.Start(MeshProcess.StartInfo(executable, "--materials-stdio")) ?? throw new IOException("stand-in start"), null, frame, budget, token);
             Memory cache = new(), receipts = new(), meetings = new();
-            MeshMaterials Owner() => new(Exchange, cache, receipts, () => clock.Elapsed, "windows-0.2.18", 2018, new MeshMeetings(meetings));
+            MeshMaterials Owner() => new(Exchange, cache, receipts, () => clock.Elapsed, "windows-0.2.19", 2019, new MeshMeetings(meetings));
             TimeSpan Limit() => clock.Elapsed + TimeSpan.FromSeconds(30);
             string Nonce(byte[] readiness) { using var document = JsonDocument.Parse(readiness); return document.RootElement.GetProperty("stand_in_readiness").GetString()!; }
 

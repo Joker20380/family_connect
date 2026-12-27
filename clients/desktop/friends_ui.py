@@ -180,7 +180,7 @@ class FriendsWindow:
         label(self.t('Откройте ссылку приглашения и нажмите «Открыть приложение». Личный ключ сохранится автоматически.', 'Open your invitation link and choose Open app. Your personal key is saved automatically.'))
         self.code = Gtk.Entry(visible=False)
         self.activate = button('Получить доступ', 'Get access', lambda: self.submit(self.owner.register, 'activate'))
-        self.region = Gtk.DropDown.new_from_strings([self.t('Нидерланды', 'Netherlands'), self.t('Россия', 'Russia')])
+        self.region = Gtk.DropDown.new_from_strings([self.t('Нидерланды', 'Netherlands')])
         self.transport = Gtk.DropDown.new_from_strings(['TCP REALITY', 'AWG 3.1'])
         for choice in (self.region, self.transport):
             choice.set_visible(False)
@@ -233,7 +233,7 @@ class FriendsWindow:
         self.content.append(box)
 
     def prepare_configuration(self):
-        country = 'ru' if self.region.get_selected() == 1 else 'nl'
+        country = 'nl'
 
         # Credentials stay in the worker/owner, not in GTK callback results.
         def action():
@@ -244,7 +244,7 @@ class FriendsWindow:
     def connect_vpn(self):
         if self.driver is None:
             return
-        country = 'ru' if self.region.get_selected() == 1 else 'nl'
+        country = 'nl'
         transport = 'awg' if self.transport.get_selected() == 1 else 'tcp'
         self.submit(lambda: self.owner.connect(country, self.driver, transport=transport), 'connected')
 

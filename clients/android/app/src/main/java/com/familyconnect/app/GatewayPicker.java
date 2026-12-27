@@ -7,7 +7,7 @@ final class GatewayPicker {
 
     static String[] targets(String transport){
         java.util.List<String> targets=new java.util.ArrayList<>();
-        targets.add("ru");targets.addAll(ControlFriendsCatalog.GATEWAYS);
+        targets.addAll(ControlFriendsCatalog.GATEWAYS);
         return targets.toArray(new String[0]);
     }
 
@@ -17,8 +17,11 @@ final class GatewayPicker {
             ?new String[]{RestrictedGateway.PRIMARY,RestrictedGateway.SECONDARY}:new String[]{RestrictedGateway.PRIMARY};
     }
 
+    /** «Россия» was offered until beta132. Nobody can connect to it any more, so a saved choice of it becomes Amsterdam. */
+    static boolean retired(String country){return "ru".equals(country);}
+
     static String target(String country,String gateway,String transport){
-        if("ru".equals(country)||ControlFriendsCatalog.explicit(country))return country;
+        if(ControlFriendsCatalog.explicit(country))return country;
         return ControlFriendsCatalog.explicit(gateway)?gateway:"nl-amsterdam-1";
     }
 

@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 public class GatewayPickerTest {
     @Test public void everyModeShowsTheSamePhysicalServersInTheSameOrder(){
         for(String transport:new String[]{"auto","awg","tcp","telemost"}){
-            assertArrayEquals(new String[]{"ru","nl-amsterdam-1","nl-amsterdam-2"},GatewayPicker.targets(transport));
+            assertArrayEquals(ControlFriendsCatalog.GATEWAYS.toArray(new String[0]),GatewayPicker.targets(transport));
             for(String target:GatewayPicker.targets(transport)){
                 assertEquals(target,GatewayPicker.target(target,"nl-amsterdam-1",transport));
                 assertEquals(target,GatewayPicker.target(target,"nl-amsterdam-2",transport));
@@ -14,16 +14,19 @@ public class GatewayPickerTest {
         }
     }
 
-    @Test public void legacyCountryPreferencesRecoverTheSavedNodeWithoutChangingRussia(){
+    @Test public void legacyCountryPreferencesRecoverTheSavedNodeAndRussiaBecomesAmsterdam(){
         for(String transport:new String[]{"auto","awg","tcp","telemost"}){
             assertEquals("nl-amsterdam-1",GatewayPicker.target("nl","",transport));
             assertEquals("nl-amsterdam-1",GatewayPicker.target("nl","unknown",transport));
             assertEquals("nl-amsterdam-2",GatewayPicker.target("nl","nl-amsterdam-2",transport));
-            assertEquals("ru",GatewayPicker.target("ru","nl-amsterdam-2",transport));
+            assertEquals("nl-amsterdam-2",GatewayPicker.target("ru","nl-amsterdam-2",transport));
+            assertEquals("nl-amsterdam-1",GatewayPicker.target("ru","",transport));
         }
     }
 
-    @Test public void unsupportedRussiaMeshIsVisibleButCannotBecomeANetherlandsTunnel(){
+    @Test public void russiaIsNotOfferedAndASavedChoiceOfItIsKnown(){
+        assertTrue(GatewayPicker.retired("ru"));for(String kept:new String[]{null,"","nl","nl-amsterdam-1","nl-amsterdam-2"})assertFalse(GatewayPicker.retired(kept));
+        for(String transport:new String[]{"auto","awg","tcp","telemost"})assertFalse(java.util.Arrays.asList(GatewayPicker.targets(transport)).contains("ru"));
         assertFalse(GatewayPicker.available("ru","telemost"));
         assertFalse(GatewayPicker.meshSupported("ru"));
         assertFalse(GatewayPicker.meshSupported("unknown"));
@@ -33,8 +36,8 @@ public class GatewayPickerTest {
 
     @Test public void choicesAreFreshAndComeFromTheAdmittedGatewayRegistry(){
         GatewayPicker.targets("telemost")[0]="unknown";
-        assertEquals("ru",GatewayPicker.targets("auto")[0]);
-        assertEquals(ControlFriendsCatalog.GATEWAYS.size()+1,GatewayPicker.targets("auto").length);
+        assertEquals("nl-amsterdam-1",GatewayPicker.targets("auto")[0]);
+        assertEquals(ControlFriendsCatalog.GATEWAYS.size(),GatewayPicker.targets("auto").length);
         for(String gateway:ControlFriendsCatalog.GATEWAYS)assertTrue(java.util.Arrays.asList(GatewayPicker.targets("auto")).contains(gateway));
     }
 
