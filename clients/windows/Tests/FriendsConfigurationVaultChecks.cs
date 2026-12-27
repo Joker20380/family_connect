@@ -78,10 +78,12 @@ internal static class FriendsConfigurationVaultChecks
                 if(!File.Exists(listedPath)||!File.Exists(listedPath+".initialized"))throw new Exception("Journal of the listed servers missing");
                 if(!saved.SequenceEqual(File.ReadAllBytes(path)))throw new Exception("Legacy configuration changed by a listed server");
                 if(System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(listedPath)).Contains("tcp_id"))throw new Exception("Plaintext journal of the list");
-                var listedSaved=File.ReadAllBytes(listedPath);
                 Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"nl-amsterdam-2",(_,_)=>Listed("nl-amsterdam-2")));
-                // The same catalogue again (the vector refuses it only against another previous hash) is accepted and changes nothing; another catalogue of the same sequence is refused.
-                if(FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>Listed("same-sequence-other-catalogue")).CatalogHash!=frankfurt.CatalogHash)throw new Exception("The same catalogue again changed the journal");
+                // The same catalogue again (the vector refuses it only against another previous hash) is accepted and keeps the floor; the journal is
+                // written again (DPAPI never writes the same bytes twice), so the bytes a refusal must leave alone are taken after it.
+                if(FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>Listed("same-sequence-other-catalogue")).CatalogHash!=frankfurt.CatalogHash)throw new Exception("The same catalogue again changed the floor");
+                var listedSaved=File.ReadAllBytes(listedPath);
+                // Another catalogue of the same sequence is refused, as is a server the catalogue does not name.
                 Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>ServerListChecks.OtherCatalogueOfTheSameSequence(Listed("de-frankfurt-1"))));
                 Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>Listed("server-not-in-the-catalogue")));
                 Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>throw new IOException("network denied")));
