@@ -20,6 +20,9 @@ sourceSets.main.java.include '**/ConnectionAttempts.java', '**/SupportSnapshot.j
 sourceSets.test.java.include '**/ConnectionAttemptsTest.java'
 sourceSets.main.java.include '**/DataTransferProbe.java', '**/DataHealth.java'
 sourceSets.test.java.include '**/DataTransferProbeTest.java', '**/DataHealthTest.java'
+// SERVER-LIST-20261226: ConnectionAttempts accepts a server of the signed list by the form of its identifier.
+sourceSets.main.java.include '**/ServerList.java'
+sourceSets.test.java.include '**/ServerListTest.java'
 test { testLogging { events 'passed', 'failed'; showStandardStreams = true } }
 tasks.register('goldenClasspath') {
     dependsOn testClasses

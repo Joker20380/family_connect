@@ -42,6 +42,9 @@ public class TechnicalMetadataTest {
         assertEquals("abcdef",TechnicalMetadataSnapshot.text("abc\ndef\u0000",6));
         assertNull(TechnicalMetadataSnapshot.text("  ",20));
         assertEquals("UNKNOWN",TechnicalMetadataSnapshot.gateway("not-a-registry-node"));
+        // A server of the signed list is known by the form of its identifier, whatever list the phone has.
+        assertEquals("de-frankfurt-1",TechnicalMetadataSnapshot.gateway("de-frankfurt-1"));
+        assertEquals("UNKNOWN",TechnicalMetadataSnapshot.gateway("DE-frankfurt-1"));
     }
     @Test public void canonicalGatewayIsNotLostAtSessionSerialization(){
         for(String raw:new String[]{"ru","gateway-ru","nl","nl-amsterdam-1","nl-amsterdam-2"}){

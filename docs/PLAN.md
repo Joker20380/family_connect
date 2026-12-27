@@ -2,6 +2,20 @@
 
 ## Current engineering priority / Текущий critical path
 
+**SERVER-LIST-20261226 — owner-requested; the programs learn the servers from a signed list instead of their code; CHECKPOINT, steps A–E done, SOURCE only.**
+Dependency: PR 148 (the lists without «Россия»); the branch holds it. Gate of step A: every program judges every vector of `tests/vectors/server-list-v1.json`
+as `provisioning/server_list.py` does: MET locally, CI of PR 149 pending. Gate of step B: Android offers the list, keeps the built-in servers without one, moves a
+vanished choice: MET by 756 unit tests on Java, Gradle in CI. Gate of step C: Windows does the same: MET by the Tests project on Linux,
+the window checks and DPAPI in the Windows CI. Gate of step D: Linux does the same beside the pinned files: MET by the tests of
+`tests/` and the GTK window under Xvfb. Gate of step E: the settings server serves both schemas side by side, publishes the list and
+takes the identifiers by their form, nothing installed: MET by `tests/test_server_catalog.py` and the tests of the changed modules, the
+nginx matrix in CI. Gate of step F: the chain from a list signed with a test key to the settings of the third server in the program: MET in one
+process (`tests/test_server_list_stand.py`); the real stand with a third server: NOT MET, nothing installed. Step G: iPhone and Mac have no
+AWG or TCP, so a server of the list cannot be chosen there; the owner decided (27 December) to leave them unchanged: DECIDED.
+Next: the merge into `main` (the owner's word: the whole result after D–G, when `main` is free), then the real stand. Gate of a release: the stand of step F. Open: a new engine pin for «Авто» on a server of the list (Linux, Windows); the schema-4
+catalogue holds about eleven servers within the 8192-byte payload. The owner's word (27 December): the whole result merges into `main` after
+steps D–G, when `main` is free of running checks. Rollback is one revert. [Record](releases/2026-12-26-server-list.md).
+
 **SITE-LOOK-20261226 — employee-requested; the website after the look of the applications, with the new mark; PUBLISHED.**
 Dependency: the looks of the five programs are in `main`. Gate: `tests/test_site.py`, every control pressed and ten widths of the
 window looked at in Chromium, the word of the employee, the live files compared with `site/`: MET. Remaining: a look at it in

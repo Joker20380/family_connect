@@ -11,7 +11,7 @@ import httpx
 from device_identity.friends import load_friends_identity
 from device_identity.device import _private_directory
 from .friends import FriendsClient, FriendsError
-from .friends_store import FriendsConfigurationStore
+from .friends_store import FriendsConfigurationStore, listed
 from .friends_catalog import GATEWAY_CHOICES
 
 
@@ -38,6 +38,12 @@ class FriendsOwner:
         with self.http_factory() as http:return FriendsClient(http,device).referral()
 
     def configuration(self,country,driver=None):
+        if listed(country):
+            # A server of the signed list: its own request, its own journal, verified by the store with schema 4.
+            store=self._store(server=True)
+            with self.http_factory() as http:
+                client=FriendsClient(http,store.device)
+                return store.accept(country,lambda floor,digest:self._server_reply(client,country))
         store=self._store(selection=country in GATEWAY_CHOICES)
         if country not in GATEWAY_CHOICES and driver is not None and hasattr(driver, 'normal_catalog'):
             store.merge_catalog_floor(driver.normal_catalog())
@@ -45,12 +51,18 @@ class FriendsOwner:
             client=FriendsClient(http,store.device)
             return store.accept(country,lambda floor,digest:client.configuration(country,store.anchor,floor=floor,previous_hash=digest)[0])
 
-    def _store(self, *, selection=False):
+    @staticmethod
+    def _server_reply(client,target):
+        """The reply to `/friends/server-configuration/<id>`, proven for the purpose `server:<id>`; not verified here."""
+        if not listed(target):raise FriendsError('invalid_input')
+        return client._post('/friends/server-configuration/'+target,client._proof('server:'+target))
+
+    def _store(self, *, selection=False, server=False):
         device=self._device()
         raw=self.anchor_path.read_bytes()
         if len(raw)>128:raise ValueError('Invalid packaged anchor')
         anchor=base64.b64decode(raw.strip(),validate=True)
-        return FriendsConfigurationStore(self.path,device,anchor,selection=selection)
+        return FriendsConfigurationStore(self.path,device,anchor,selection=selection,server=server)
 
     def connect(self,country,driver,*,transport="tcp"):
         from .friends_application import FriendsApplication

@@ -12,6 +12,10 @@ from device_identity.device import _decode,verify_transport_key_proof
 # Leave 20 seconds of clock-skew headroom without extending server validity.
 CHALLENGE_TTL = 100
 
+def server_purpose(purpose):
+ """`server:<id>` for a server of the signed list: the form of an identifier, never one of the two built-in servers (they keep `gateway:`)."""
+ return isinstance(purpose,str) and purpose.startswith('server:') and re.fullmatch(r'[a-z]{2}-[a-z]{2,20}-[1-9][0-9]?',purpose[7:]) is not None and purpose[7:] not in ('nl-amsterdam-1','nl-amsterdam-2')
+
 class Rejected(ValueError):pass
 class Stale(Rejected):"""This proof can no longer be used; a new challenge repairs it. The access itself was not refused."""
 class Busy(Rejected):"""Too many unanswered challenges. They expire by themselves, so the access was not refused either."""
@@ -54,7 +58,7 @@ CREATE TABLE challenges(nonce TEXT PRIMARY KEY, device TEXT NOT NULL, public TEX
   key=_decode(public,64);_decode(wg,32)
   return hashlib.sha256(key).hexdigest()[:32]
  def challenge(self,public_identity,wireguard_public_key,purpose,invitation=''):
-  if purpose not in ('activate','status','subscription','support','ru','nl','gateway:nl-amsterdam-1','gateway:nl-amsterdam-2','refer','notices-role','notices-publish','notices-list','notices-edit') and not (isinstance(purpose,str) and re.fullmatch(r'(diagnostics|technical-metadata-v1):[0-9a-f]{64}',purpose)):raise Rejected()
+  if purpose not in ('activate','status','subscription','support','ru','nl','gateway:nl-amsterdam-1','gateway:nl-amsterdam-2','refer','notices-role','notices-publish','notices-list','notices-edit') and not (isinstance(purpose,str) and re.fullmatch(r'(diagnostics|technical-metadata-v1):[0-9a-f]{64}',purpose)) and not server_purpose(purpose):raise Rejected()
   device=self.binding(public_identity,wireguard_public_key);now=int(self.clock());invite=None
   with self.db() as db:
    row=db.execute('SELECT * FROM devices WHERE device=?',(device,)).fetchone()

@@ -93,12 +93,12 @@ final class FriendsAccessAndroid {
         catch(Exception failure){if(fetchTrace!=null)fetchTrace.failed(failure);throw failure;}
     }
     private JsonObject directPostObserved(String path,JsonObject body,String requestId)throws Exception{
-        boolean configuration=path.startsWith("/friends/gateway-configuration/")||path.startsWith("/friends/configuration/")
-            ||path.equals("/friends/challenge")&&body.has("purpose")&&(body.get("purpose").getAsString().startsWith("gateway:")||body.get("purpose").getAsString().matches("ru|nl"));
+        boolean configuration=path.startsWith("/friends/gateway-configuration/")||path.startsWith("/friends/configuration/")||path.startsWith("/friends/server-configuration/")
+            ||path.equals("/friends/challenge")&&body.has("purpose")&&(body.get("purpose").getAsString().startsWith("gateway:")||body.get("purpose").getAsString().startsWith("server:")||body.get("purpose").getAsString().matches("ru|nl"));
         if(configuration)configurationStatus=0;
         require(tunnelSource==null||configuration);
         remaining(5000);
-        require(path.matches("/friends/(challenge|activate|restricted-readiness(/(challenge|ack-challenge|ack))?|configuration/(ru|nl)|gateway-configuration/nl-amsterdam-[12]|chat/(challenge|register)|referral/(issue|claim)|device/(status|subscription|support|diagnostics)|notices/device/(role|publish|list|edit))")||path.equals("/friends/device/technical-metadata/v1"));
+        require(path.matches("/friends/(challenge|activate|restricted-readiness(/(challenge|ack-challenge|ack))?|configuration/(ru|nl)|gateway-configuration/nl-amsterdam-[12]|server-configuration/[a-z]{2}-[a-z]{2,20}-[1-9][0-9]?|chat/(challenge|register)|referral/(issue|claim)|device/(status|subscription|support|diagnostics)|notices/device/(role|publish|list|edit))")||path.equals("/friends/device/technical-metadata/v1"));
         boolean viaVpn=ReadinessBootstrapRoute.allowed(path)&&"on".equals(ConnectionService.status)&&"ok".equals(ConnectionService.healthStatus);
         if(fetchTrace!=null){fetchTrace.request(path,direct&&!viaVpn?ReadinessFetchTrace.Route.HTTPS_UNDERLAY:ReadinessFetchTrace.Route.HTTPS_VPN);fetchTrace.stage(ReadinessFetchTrace.Stage.OPEN_NETWORK);}
         HttpsURLConnection connection=tunnelSource!=null?tunnelHttps("https://185.251.89.19:8443"+path):direct&&!viaVpn?new ChatNetworkAndroid(context).openHttps("https://185.251.89.19:8443"+path,fetchTrace):(HttpsURLConnection)new URL("https://185.251.89.19:8443"+path).openConnection();
@@ -370,7 +370,45 @@ final class FriendsAccessAndroid {
             return result;
         }
     }
+    /**
+     * Which settings a target needs: a country of the first versions, one of the two built-in servers chosen by name, or a
+     * server of the signed list. Each kind has its own request, its own schema of the catalogue and its own journal.
+     */
+    enum Kind {
+        COUNTRY("/friends/configuration/",2,2,"friends-configuration.enc","family-connect-friends-configuration-v1"),
+        GATEWAY("/friends/gateway-configuration/",3,2,"friends-gateway-configuration.enc","family-connect-friends-gateway-configuration-v1"),
+        SERVER("/friends/server-configuration/",4,ServerList.MAX_SERVERS,FriendsConfigurationVault.SERVERS_FILE,FriendsConfigurationVault.SERVERS_ALIAS);
+        final String path,file,alias;final int schema,limit;
+        Kind(String path,int schema,int limit,String file,String alias){this.path=path;this.schema=schema;this.limit=limit;this.file=file;this.alias=alias;}
+        /** The two built-in servers keep the proven way whatever list the application has. */
+        static Kind of(String target){
+            if(ControlFriendsCatalog.explicit(target))return GATEWAY;
+            if(ServerList.ident(target))return SERVER;
+            require("ru".equals(target)||"nl".equals(target));return COUNTRY;
+        }
+        /** A journal entry is judged by the form of its name, not by the list of the day: the journal stays readable when a server is taken out. */
+        boolean accepts(String target){return this==SERVER?ServerList.ident(target)&&!ControlFriendsCatalog.explicit(target):this==GATEWAY?ControlFriendsCatalog.explicit(target):"ru".equals(target)||"nl".equals(target);}
+        String purpose(String target){return this==GATEWAY?"gateway:"+target:this==SERVER?"server:"+target:target;}
+        FriendsConfigurationVault vault(Context context){return this==SERVER?FriendsConfigurationVault.servers(context):new FriendsConfigurationVault(context,this==GATEWAY);}
+    }
+    private static final class Verified{final long sequence;final String digest;Verified(long sequence,String digest){this.sequence=sequence;this.digest=digest;}}
+    /** The sequence and the digest of the catalogue of a saved reply, whatever its kind. */
+    private Verified verified(JsonObject reply,Kind kind)throws Exception{
+        byte[] catalog=reply.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8);
+        if(kind==Kind.SERVER){ServerCatalog verified=ServerCatalog.verify(catalog,ControlTrust.anchor(context),0,null);return new Verified(verified.sequence,verified.digest);}
+        ControlFriendsCatalog verified=ControlFriendsCatalog.verify(catalog,ControlTrust.anchor(context),0,kind.schema);return new Verified(verified.sequence,verified.digest);
+    }
+    /** The two profiles of this device for a server of the list; the AWG one holds the private key of the device. */
+    private ServerCatalog.Configuration serverConfiguration(JsonObject reply,ControlIdentity identity,String target,long floor,String previousHash)throws Exception{
+        byte[] key=identity.wireguardPrivateKey();
+        try{return ServerCatalog.verifyConfiguration(reply,ControlTrust.anchor(context),identity.reference(),target,key,floor,previousHash);}
+        finally{Arrays.fill(key,(byte)0);}
+    }
     private String materialize(JsonObject reply,ControlIdentity identity,String country,String transport,long floor)throws Exception{
+        if(Kind.of(country)==Kind.SERVER){
+            require(transport.equals("tcp")||transport.equals("awg"));
+            ServerCatalog.Configuration made=serverConfiguration(reply,identity,country,floor,null);return transport.equals("tcp")?made.tcp:made.awg;
+        }
         boolean explicit=ControlFriendsCatalog.explicit(country);
         fields(reply,"device country address tcp_id catalog"+(explicit?" gateway_id":""));require(text(reply.get("device")).equals(identity.reference())&&text(reply.get("country")).equals(explicit?"nl":country));
         if(explicit)require(text(reply.get("gateway_id")).equals(country));
@@ -383,11 +421,11 @@ final class FriendsAccessAndroid {
         require(!(parts[2].equals("0")&&(parts[3].equals("0")||parts[3].equals("1")))&&!(parts[2].equals("255")&&parts[3].equals("255")));
         byte[] key=identity.wireguardPrivateKey();try{return ProfileValidator.validate(catalog.awgProfiles.get(country).replace("LOCAL_DEVICE_KEY",Base64.getEncoder().encodeToString(key)).replace("ASSIGNED_ADDRESS",address),Transport.AWG);}finally{Arrays.fill(key,(byte)0);}
     }
-    private static Set<String> configurationDenials(JsonObject cache,boolean explicit){
+    private static Set<String> configurationDenials(JsonObject cache,Kind kind){
         Set<String> denied=new LinkedHashSet<>();
         if(cache.has("_denied")){
-            JsonArray stored=cache.getAsJsonArray("_denied");require(stored.size()<=2);
-            for(JsonElement item:stored){String target=text(item);require(explicit?ControlFriendsCatalog.explicit(target):target.equals("ru")||target.equals("nl"));require(denied.add(target));}
+            JsonArray stored=cache.getAsJsonArray("_denied");require(stored.size()<=kind.limit);
+            for(JsonElement item:stored){String target=text(item);require(kind.accepts(target));require(denied.add(target));}
         }
         return denied;
     }
@@ -401,27 +439,27 @@ final class FriendsAccessAndroid {
     private final class Configuration {
         final FriendsConfigurationVault vault;
         final boolean exists,explicit;
+        final Kind kind;
         final JsonObject cache,prior,pending,checked;
         final Set<String> denied;
         long floor,checkedAt;
         String digest;
         Configuration(ControlIdentity identity,String country)throws Exception{
-            explicit=ControlFriendsCatalog.explicit(country);
-            require(explicit||country.equals("ru")||country.equals("nl"));
-            vault=new FriendsConfigurationVault(context,explicit);
-            exists=present(explicit?"friends-gateway-configuration.enc":"friends-configuration.enc",explicit?"family-connect-friends-gateway-configuration-v1":"family-connect-friends-configuration-v1");
+            kind=Kind.of(country);explicit=kind==Kind.GATEWAY;
+            vault=kind.vault(context);
+            exists=present(kind.file,kind.alias);
             byte[] raw;
             try{raw=exists?vault.read():null;}catch(Exception storage){throw new ConfigurationStorage(storage);}
             try{cache=exists?parse(raw).getAsJsonObject():new JsonObject();}finally{if(raw!=null)Arrays.fill(raw,(byte)0);}
             prior=cache.has(country)?cache.getAsJsonObject(country):null;
-            denied=configurationDenials(cache,explicit);
+            denied=configurationDenials(cache,kind);
             if(configurationRefusals.contains(identity.reference()+":"+country))denied.add(country);
             pending=cache.has("_pending")?cache.getAsJsonObject("_pending"):new JsonObject();
             checked=cache.has("_checked_at")?cache.getAsJsonObject("_checked_at"):new JsonObject();
             for(JsonObject metadata:List.of(pending,checked)){
-                require(metadata.size()<=2);
+                require(metadata.size()<=kind.limit);
                 for(String node:metadata.keySet()){
-                    require(explicit?ControlFriendsCatalog.explicit(node):node.equals("ru")||node.equals("nl"));
+                    require(kind.accepts(node));
                     if(metadata==pending)require(text(metadata.get(node)).matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"));
                     else integer(metadata.get(node),1);
                 }
@@ -430,19 +468,25 @@ final class FriendsAccessAndroid {
             int entries=0;
             for(String target:cache.keySet()){
                 if(List.of("_denied","_pending","_checked_at").contains(target))continue;
-                require(explicit?ControlFriendsCatalog.explicit(target):target.equals("ru")||target.equals("nl"));require(++entries<=2);
-                JsonObject saved=cache.getAsJsonObject(target);
-                materialize(saved,identity,target,"awg",0);materialize(saved,identity,target,"tcp",0);
-                var verified=ControlFriendsCatalog.verify(saved.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8),ControlTrust.anchor(context),0,explicit?3:2);
-                if(explicit||target.equals(country)){
+                require(kind.accepts(target));require(++entries<=kind.limit);
+                JsonObject saved=cache.getAsJsonObject(target);Verified verified;
+                if(kind==Kind.SERVER){ServerCatalog.Configuration made=serverConfiguration(saved,identity,target,0,null);verified=new Verified(made.sequence,made.digest);}
+                else{materialize(saved,identity,target,"awg",0);materialize(saved,identity,target,"tcp",0);verified=verified(saved,kind);}
+                // One catalogue names every server of its kind, so its floor is shared by all of them.
+                if(kind!=Kind.COUNTRY||target.equals(country)){
                     if(verified.sequence>floor){floor=verified.sequence;digest=verified.digest;}
                     else if(verified.sequence==floor)require(verified.digest.equals(digest));
                 }
             }
         }
         Map<Transport,String> profiles(JsonObject reply,ControlIdentity identity,String country)throws Exception{
-            if(explicit)ControlFriendsCatalog.verifySelection(reply,ControlTrust.anchor(context),identity.reference(),country,floor,digest);
             Map<Transport,String> result=new LinkedHashMap<>();
+            if(kind==Kind.SERVER){
+                // One verification gives both profiles; the floor and the digest keep an older or a different catalogue out.
+                ServerCatalog.Configuration made=serverConfiguration(reply,identity,country,floor,digest);
+                result.put(Transport.AWG,made.awg);result.put(Transport.TCP,made.tcp);return Collections.unmodifiableMap(result);
+            }
+            if(explicit)ControlFriendsCatalog.verifySelection(reply,ControlTrust.anchor(context),identity.reference(),country,floor,digest);
             result.put(Transport.AWG,materialize(reply,identity,country,"awg",floor));
             result.put(Transport.TCP,materialize(reply,identity,country,"tcp",floor));
             return Collections.unmodifiableMap(result);
@@ -454,7 +498,7 @@ final class FriendsAccessAndroid {
             if(olderThanFloor())return null;
             return profiles(prior,identity,country);
         }
-        boolean olderThanFloor()throws Exception{return prior!=null&&ControlFriendsCatalog.verify(prior.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8),ControlTrust.anchor(context),0,explicit?3:2).sequence<floor;}
+        boolean olderThanFloor()throws Exception{return prior!=null&&verified(prior,kind).sequence<floor;}
         void save()throws Exception{
             cache.add("_pending",pending);cache.add("_checked_at",checked);
             try{writeConfiguration(vault,exists,cache,denied);}catch(Exception storage){
@@ -487,7 +531,7 @@ final class FriendsAccessAndroid {
                 initial.pending.addProperty(country,request);initial.save();
             }
             JsonObject reply;
-            try{reply=post((initial.explicit?"/friends/gateway-configuration/":"/friends/configuration/")+country,proof(identity,initial.explicit?"gateway:"+country:country,""));}
+            try{reply=post(initial.kind.path+country,proof(identity,initial.kind.purpose(country),""));}
             catch(Denied rejected){
                 configurationNote(ConnectionAttempts.Stage.CONFIG_FETCH,ConnectionAttempts.Result.FAILED,ConnectionAttempts.Code.ACCESS_DENIED,ConnectionAttempts.Source.SERVER,android.os.SystemClock.elapsedRealtime()-fetchStarted);
                 synchronized(FriendsConfigurationVault.LOCK){
@@ -606,11 +650,14 @@ final class FriendsAccessAndroid {
         }
     }
     Map<Transport,String> normalProfiles(String country)throws Exception{
-        boolean explicit=ControlFriendsCatalog.explicit(country);
-        require(country.equals("ru")||country.equals("nl")||explicit);
+        Kind kind=Kind.of(country);boolean explicit=kind==Kind.GATEWAY;
         profile(country,"awg");remaining(1);
         try(ControlIdentity identity=identity(false)){
-            JsonObject reply=parse(new FriendsConfigurationVault(context,explicit).read()).getAsJsonObject().getAsJsonObject(country);
+            JsonObject reply=parse(kind.vault(context).read()).getAsJsonObject().getAsJsonObject(country);
+            if(kind==Kind.SERVER){
+                ServerCatalog.Configuration made=serverConfiguration(reply,identity,country,0,null);
+                Map<Transport,String> profiles=new LinkedHashMap<>();profiles.put(Transport.AWG,made.awg);profiles.put(Transport.TCP,made.tcp);return profiles;
+            }
             ControlFriendsCatalog catalog=ControlFriendsCatalog.verify(reply.getAsJsonObject("catalog").toString().getBytes(StandardCharsets.UTF_8),ControlTrust.anchor(context),0,explicit?3:2);
             Map<Transport,String> profiles=new LinkedHashMap<>();
             if(catalog.awgProfiles.containsKey(country))profiles.put(Transport.AWG,materialize(reply,identity,country,"awg",catalog.sequence));

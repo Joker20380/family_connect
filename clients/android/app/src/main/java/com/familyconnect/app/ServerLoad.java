@@ -31,7 +31,7 @@ final class ServerLoad {
     }
     private static ServerLoad gateway(JsonObject o,String country,String target,double now){
         if(!country.equals(o.get("country").getAsString()))throw new IllegalArgumentException();
-        if(ControlFriendsCatalog.explicit(target)&&(!o.has("gateway_id")||!target.equals(o.get("gateway_id").getAsString())))throw new IllegalArgumentException();
+        if(ServerList.ident(target)&&(!o.has("gateway_id")||!target.equals(o.get("gateway_id").getAsString())))throw new IllegalArgumentException();
         double t=number(o,"observed_at",0,1e12),cpu=number(o,"cpu_percent",0,100),rx=number(o,"rx_mbps",0,1e12),tx=number(o,"tx_mbps",0,1e12);
         String direction=o.has("capacity_direction")?o.get("capacity_direction").getAsString():"duplex";
         if(!direction.equals("duplex")&&!direction.equals("egress"))throw new IllegalArgumentException();
@@ -53,8 +53,10 @@ final class ServerLoad {
             try{if(gateways!=null&&gateways.has(country))result.put(country,gateway(gateways.getAsJsonObject(country),country,country,now));}catch(RuntimeException ignored){}
         }
         JsonObject nodes=root.has("nodes")&&root.get("nodes").isJsonObject()?root.getAsJsonObject("nodes"):null;
-        for(String target:ControlFriendsCatalog.GATEWAYS){
-            try{if(nodes!=null&&nodes.has(target))result.put(target,gateway(nodes.getAsJsonObject(target),"nl",target,now));}catch(RuntimeException ignored){}
+        // Every server by its identifier, the two built-in ones and those of the signed list: the country is the first two letters.
+        if(nodes!=null)for(String target:nodes.keySet()){
+            if(!ServerList.ident(target))continue;
+            try{result.put(target,gateway(nodes.getAsJsonObject(target),target.substring(0,2),target,now));}catch(RuntimeException ignored){}
         }
         return result;
     }
