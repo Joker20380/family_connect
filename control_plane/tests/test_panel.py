@@ -49,6 +49,7 @@ def test_words_follow_russian_and_moscow():
     assert days == ['1 день', '3 дня', '5 дней', '11 дней', '14 дней', '21 день', '112 дней']
     night = datetime(2026, 12, 24, 21, 30, tzinfo=UTC)  # half past midnight on 25 December in Moscow
     assert panel.when(night - timedelta(minutes=40), night) == 'вчера, 23:50'
+    assert [panel.since(night - timedelta(minutes=value), night) for value in (0, 40, 4320)] == ['с 00:30', 'со вчера, 23:50', 'с 22 декабря, 00:30']
     assert panel.brief(night, night) == '00:30' and panel.brief(night - timedelta(days=30), night) == '25 ноября'
     assert panel.brief(night - timedelta(minutes=40), night) == '23:50' and panel.brief(night - timedelta(hours=13), night) == 'вчера'
     assert panel.date_text(datetime(2027, 2, 3, tzinfo=UTC), night) == '3 февраля 2027'
@@ -56,6 +57,7 @@ def test_words_follow_russian_and_moscow():
     assert [panel.size(value) for value in (512, 1536, 5 * 1024 ** 3)] == ['512 Б', '2 КБ', '5 ГБ'] and panel.decimal(99.95) == '100'
     assert panel.listing('АБВГД') == 'А, Б, В и ещё 2' and panel.listing('АБ') == 'А и Б' and panel.listing('') == ''
     assert panel.inside('AWG остановлен') == 'AWG остановлен' and panel.inside('Не отвечает') == 'не отвечает'
+    assert [panel.deeds(count) for count in (0, 1, 5, 12)] == ['Срочных дел нет.', 'На сегодня одно дело:', 'На сегодня пять дел:', 'На сегодня 12 дел:']
 
 
 def test_missing_measurements_are_holes_not_zeros():
@@ -64,10 +66,11 @@ def test_missing_measurements_are_holes_not_zeros():
     chart = panel.day_chart(history, NOON, dict(total=4, totals=[dict(name='AWG', value=4), dict(name='TCP', value=None)]))
     assert chart['texts'][-1] == 'В 12:00 4: AWG 3, TCP 1' and chart['texts'][-2] == 'В 11:30 данных нет'
     assert chart['texts'][-4] == 'В 10:30 0: AWG 0, TCP 0, MESH 0' and chart['text'] == 'Сейчас 4: AWG 4'
-    assert [path['path'].count('M') for path in chart['paths']] == [1, 1, 0]
+    # Unlit lamps stand only where the panel measured something, so a hole looks like a hole.
+    assert [path['path'].count('M') for path in chart['paths']] == [1, 1, 0] and chart['board'].count('M') == 2
 
     line = panel.line([(slot - 7200, 10), (slot - 5400, 20), (slot, 30)], NOON, 100, lambda value: f'{value}%')
-    assert line['line'].count('M') == 2 and line['points'][-1][1] == '30%, в 12:00'
+    assert line['line'].count('M') == 2 and line['points'][-1][1:] == ['30%', 'в 12:00']
 
 
 def test_chart_and_scales_of_a_server_say_the_same_number():
@@ -83,9 +86,23 @@ def test_chart_and_scales_of_a_server_say_the_same_number():
     assert said == dict(cpu='61%', memory='44%', speed='3 МБ/с', delay='нет данных') and server['up'] == '90%'
 
 
-def test_dial_gives_every_transport_in_use_its_marks():
-    marks = {part['key']: part['path'].count('Z') for part in panel.ring([dict(key='awg', value=97), dict(key='tcp', value=3), dict(key='mesh', value=0)])}
-    assert marks == dict(awg=62, tcp=2) and panel.ring([dict(key='awg', value=None)]) == []
+def test_wheel_is_all_devices_and_every_transport_in_use_has_its_section():
+    def sections(devices, **values):
+        return {part['key']: part['count'] for part in panel.ring([dict(key=key, value=value) for key, value in values.items()], devices)}
+    assert sections(22, awg=8, tcp=2, mesh=1) == dict(awg=23, tcp=6, mesh=3) and sections(500, awg=1, tcp=1, mesh=1) == dict(awg=1, tcp=1, mesh=1)
+    # The circle closes only when everybody is on line; a session of MESH may belong to somebody who is not in the list.
+    assert sum(sections(100, awg=99).values()) == 63 and sections(2, awg=97, tcp=3, mesh=0) == dict(awg=62, tcp=2)
+    assert panel.ring([dict(key='awg', value=None)], 22) == []
+    # An arc longer than half of the circle is drawn in two parts, otherwise it would be ambiguous.
+    assert [part['path'].count('A') for part in panel.ring([dict(key='awg', value=97), dict(key='tcp', value=3)])] == [2, 1]
+
+
+def test_headline_says_how_the_whole_vpn_is():
+    def servers(*states):
+        return [dict(name=name, css=css, answers=css in ('ok', 'warn'), snapshot=True) for name, css in zip(('Россия', 'Амстердам 1', 'Амстердам 2'), states)]
+    assert panel.headline(servers('ok', 'warn', 'ok')) == ('VPN работает', 'Все три сервера отвечают.', 'ok')
+    assert panel.headline(servers('ok', 'ok', 'bad')) == ('Есть перебои', 'Отвечают 2 из 3: Россия и Амстердам 1.', 'warn')
+    assert panel.headline(servers('bad', 'bad', 'bad'))[::2] == ('VPN не отвечает', 'bad')
 
 
 @pytest.mark.parametrize('changes,title,words', [
@@ -132,6 +149,8 @@ def test_overview_is_built_from_stored_observations(console, client):
     text = page.content.decode()
     # One device has a recent handshake, two addresses use TCP, three sessions are open in MESH.
     assert page.context['live']['total'] == 6 and 'память почти заполнена' in text and 'Занято 93%' in text
+    # Six connections and one known device: «6 из 1» would be nonsense, so the wheel shows the number alone.
+    assert page.context['fleet'] is None and page.context['mood'] == 'ok'
     assert [server['status'] for server in page.context['views']][0] == 'Память почти заполнена'
 
 

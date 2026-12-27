@@ -74,16 +74,24 @@ final class FriendsConfigurationVault {
     static boolean failRead, failWrite;
     static volatile int writes;
     static int failAfter=-1;
-    FriendsConfigurationVault(Context context) {}
-    FriendsConfigurationVault(Context context, boolean explicit) {}
+    /** The journal of the servers of the signed list (SERVER-LIST-20261226): its own names, its own synthetic storage. */
+    static final String SERVERS_ALIAS = "family-connect-friends-server-configuration-v1", SERVERS_FILE = "friends-server-configuration.enc";
+    static volatile byte[] savedServers;
+    private final boolean servers;
+    FriendsConfigurationVault(Context context) { this(context, false); }
+    FriendsConfigurationVault(Context context, boolean explicit) { servers = false; }
+    private FriendsConfigurationVault(boolean servers) { this.servers = servers; }
+    static FriendsConfigurationVault servers(Context context) { return new FriendsConfigurationVault(true); }
     byte[] read() throws IOException {
-        if(failRead||saved==null)throw new IOException("Synthetic storage read failure");
-        return saved.clone();
+        byte[] current = servers ? savedServers : saved;
+        if(failRead||current==null)throw new IOException("Synthetic storage read failure");
+        return current.clone();
     }
     void create(byte[] raw) throws IOException { write(raw); }
     void write(byte[] raw) throws IOException {
         if(failWrite||failAfter>=0&&writes>=failAfter)throw new IOException("Synthetic storage write failure");
-        saved=raw.clone();writes++;
+        if(servers)savedServers=raw.clone();else saved=raw.clone();
+        writes++;
     }
 }
 

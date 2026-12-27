@@ -531,3 +531,46 @@ def test_an_invitation_is_refused_and_then_accepted(start, hand):
     hand.click(go_on)
     wait_for(lambda: not app.sheet and not app.busy)
     assert app.stand == 'off' and Owner.tokens[-1] == LINK[-64:] and app.detail_text.startswith('Доступ готов') and app.link_text == ''
+
+
+def test_the_saved_list_and_the_saved_server_are_read_at_the_start(start, monkeypatch, tmp_path):
+    """The list is kept between starts; a saved server that the list does not name gives way to the first server, said once."""
+    import base64
+    import httpx
+    from pathlib import Path
+    from provisioning import server_list_store
+    vectors = json.loads((Path(__file__).resolve().parents[3] / 'tests/vectors/server-list-v1.json').read_bytes())
+    answers = {}
+    route = lambda request: httpx.Response(200, json=answers[request.url.path]) if request.url.path in answers else httpx.Response(404)
+    factory = lambda: httpx.Client(base_url='https://stand.invalid', transport=httpx.MockTransport(route))
+    folder = tmp_path / '.local/share/family-connect'
+    monkeypatch.setattr(module, 'server_list_store', lambda: server_list_store.ServerListStore(folder, base64.b64decode(vectors['anchor']), http_factory=factory))
+    saved = tmp_path / '.config/family-connect/route.json'
+    saved.parent.mkdir(parents=True)
+    saved.write_text(json.dumps(dict(country='de', transport='awg', mesh_profile='P0', gateway_id='de-frankfurt-1')))
+    # No list has been seen yet: the saved server is not offered.
+    app = start()
+    assert app.keys_of(app.country) == list(module.GATEWAY_TARGETS) and app.route_target() == 'nl-amsterdam-1'
+    assert app.detail_text == 'Выбранный раньше сервер больше не предлагается. Вместо него выбран Амстердам 1.'
+    assert json.loads(saved.read_text())['gateway_id'] == 'nl-amsterdam-1'
+    # The list arrives while the window is open: Frankfurt is offered, the choice stays.
+    answers['/status/servers.json'] = next(sample for sample in vectors['lists'] if sample['name'] == 'three-servers')['envelope']
+    app.refresh_list()
+    wait_for(lambda: not app.list_pending)
+    wait(.1)
+    assert app.keys_of(app.country) == ['nl-amsterdam-1', 'nl-amsterdam-2', 'de-frankfurt-1'] and app.route_target() == 'nl-amsterdam-1'
+    assert (folder / 'server-list.json').is_file() and app.list_next > 0
+    go(app, 'route')
+    assert next(part for part in parts(app.pages['route'][0], module.Line) if part.get_label() == 'Франкфурт') is not None
+    app.pick(app.country, 'de-frankfurt-1')
+    wait(.1)
+    assert app.route_target() == 'de-frankfurt-1' and app.server_name == 'Франкфурт' and json.loads(saved.read_text())['gateway_id'] == 'de-frankfurt-1'
+    # The next start reads the saved list and keeps the choice.
+    again = start()
+    assert again.keys_of(again.country) == ['nl-amsterdam-1', 'nl-amsterdam-2', 'de-frankfurt-1']
+    assert again.route_target() == 'de-frankfurt-1' and again.server_name == 'Франкфурт' and again.detail_text == ''
+    # A damaged list offers the built-in servers; the saved choice moves and the window says so once.
+    (folder / 'server-list.json').write_bytes(b'{')
+    third = start()
+    assert third.keys_of(third.country) == list(module.GATEWAY_TARGETS) and third.route_target() == 'nl-amsterdam-1'
+    assert third.detail_text.startswith('Выбранный раньше сервер больше не предлагается')

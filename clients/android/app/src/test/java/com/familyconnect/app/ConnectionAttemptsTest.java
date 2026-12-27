@@ -29,6 +29,7 @@ public final class ConnectionAttemptsTest {
         ConnectionAttempts restored=new ConnectionAttempts();restored.restore(history.encode(20000),20000);assertEquals(entry,restored.latest(20000));
         assertNotNull(online(entry));
         history.gateway(id,"https://example.invalid");assertEquals("UNKNOWN",history.latest(20000).get("gateway").getAsString());
+        history.gateway(id,"de-frankfurt-1");assertEquals("de-frankfurt-1",history.latest(20000).get("gateway").getAsString());
         String newer=history.begin("telemost","nl-amsterdam-1","WIFI",21000);history.gateway(id,"nl-amsterdam-2");
         assertEquals("a late event of an old attempt changes nothing","nl-amsterdam-1",history.latest(21000).get("gateway").getAsString());
         assertEquals(newer,history.latest(21000).get("id").getAsString());

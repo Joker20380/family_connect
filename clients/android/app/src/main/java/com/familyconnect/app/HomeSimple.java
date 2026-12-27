@@ -38,7 +38,7 @@ final class HomeSimple extends ViewGroup {
     /** target: the server in use; protocol: the name of the chosen one; closed: the lists cannot be opened now. */
     void show(HomeState state,String target,String protocol,boolean closed){
         Context context=getContext();Rows.set(title,context.getString(state.easyTitle),TerminalUi.ink(state.route));Rows.set(hint,context.getString(state.easyHint));
-        String name=context.getString(GatewayPicker.label(target)),country=context.getString(GatewayPicker.country(target));
+        String name=GatewayPicker.name(context,target),country=GatewayPicker.place(context,target);
         server.show(country.equals(name)?context.getString(R.string.pick_server):country,name);method.show(context.getString(R.string.pick_method),protocol);
         server.setContentDescription(country+". "+context.getString(R.string.pick_server)+": "+name+". "+context.getString(R.string.easy_choose));
         if(closed&&open())close();

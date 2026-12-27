@@ -200,6 +200,7 @@ await FriendsAccessChecks.Run();
 FriendsVaultChecks.Run();
 FriendsCatalogChecks.Run();
 FriendsConfigurationVaultChecks.Run();
+ServerListChecks.Run();
 
 // XHTTP has a distinct activation version; legacy fields/signatures remain readable.
 var xhttp=tcp with {Version=2,PublicKey="",ShortId="",XhttpPath="/fc_test_only_path_1234/"};

@@ -63,9 +63,7 @@ def apple():
 
 
 def page(name):
-    # The mark is the first drawing of each page.
-    mark = re.search(r'<svg[^>]*>(.*?)</svg>', (ROOT / name).read_text(), re.S)[1]
-    return [(colour, polygons(outline)) for colour, outline in re.findall(r'<path fill="(#\w+)" d="([^"]*)"/>', mark)]
+    return [(colour, polygons(outline)) for colour, outline in re.findall(r'<path fill="(#\w+)" d="([^"]*)"/>', (ROOT / name).read_text())]
 
 
 def drawing():
@@ -89,12 +87,16 @@ def test_the_mark_is_the_given_drawing():
 
 
 @pytest.mark.parametrize('where', [lambda: drawable('ic_launcher_foreground.xml'), lambda: linux()[0], windows, apple,
-                                   lambda: page('control_plane/templates/admin/base_site.html'),
-                                   lambda: page('control_plane/templates/console/base.html'),
+                                   lambda: page('control_plane/templates/mark.html'),
                                    lambda: page('deploy/friends/invite/index.html')],
-                         ids=['android-launcher', 'linux', 'windows', 'apple', 'admin', 'console', 'invitation'])
+                         ids=['android-launcher', 'linux', 'windows', 'apple', 'panel', 'invitation'])
 def test_every_place_carries_the_same_drawing(where):
     assert where() == drawable('ic_brand.xml')
+
+
+def test_pages_of_the_panel_take_the_mark_from_its_one_file():
+    for name in ('console/base.html', 'admin/base_site.html', 'admin/login.html'):
+        assert "{% include 'mark.html' %}" in (ROOT / 'control_plane/templates' / name).read_text(), name
 
 
 def test_android_signs_of_one_colour_have_the_same_outline():

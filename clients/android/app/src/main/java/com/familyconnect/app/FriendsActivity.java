@@ -48,7 +48,19 @@ public final class FriendsActivity extends LocalizedActivity {
         country=GatewayPicker.target(country,lastManualGateway,transport);
         gatewayTargets=GatewayPicker.targets(transport);serverAdapter.notifyDataSetChanged();countries.setSelection(targetIndex());
     }
-    private String targetLabel(String target){return getString(GatewayPicker.label(target));}
+    private String targetLabel(String target){return GatewayPicker.name(this,target);}
+    /** The settings server is asked for the list of servers now and then; a new list changes the rows at once. */
+    private static long listAsked;
+    private void refreshServerList(){
+        long now=SystemClock.elapsedRealtime();if(listAsked!=0&&now-listAsked<900000)return;listAsked=now;
+        worker.execute(()->{if(ServerListStore.refresh(this))runOnUiThread(this::serverListChanged);});
+    }
+    private void serverListChanged(){
+        if(isDestroyed())return;
+        boolean gone=GatewayPicker.retired(country)&&!"ru".equals(country);
+        configureGatewayPicker();if(gone){lastManualGateway=country;saveRoute();detail.setText(getString(R.string.gateway_moved,targetLabel(country)));}
+        serverLoads.clear();showServers();render();
+    }
     private String methodLabel(String method){return method.equals("auto")?getString(R.string.method_auto):TransportPresentation.label(method);}
     /** One of the two views of the main screen; the other one is null. */
     private HomeFull full;private HomeSimple easy;private boolean simple;
@@ -65,9 +77,12 @@ public final class FriendsActivity extends LocalizedActivity {
     private final Runnable refresh=new Runnable(){public void run(){render();handler.postDelayed(this,500);}};
     @Override public void onCreate(Bundle state){
         super.onCreate(state);getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);transport=getPreferences(MODE_PRIVATE).getString("transport","auto");country=getPreferences(MODE_PRIVATE).getString("country","nl");
-        TechnicalMetadataUpload.start(this);
-        String selectedGateway=getPreferences(MODE_PRIVATE).getString("gateway_id","");lastManualGateway=ControlFriendsCatalog.explicit(selectedGateway)?selectedGateway:"nl-amsterdam-1";
-        boolean moved=GatewayPicker.retired(country);country=GatewayPicker.target(country,lastManualGateway,transport);gatewayTargets=GatewayPicker.targets(transport);
+        TechnicalMetadataUpload.start(this);ServerListStore.load(this);
+        String selectedGateway=getPreferences(MODE_PRIVATE).getString("gateway_id","");
+        // A saved choice of a server that is not offered any more, «Россия» or one taken out of the list, becomes the first server; the window says so once.
+        boolean moved=GatewayPicker.retired(country)||GatewayPicker.retired(selectedGateway);
+        lastManualGateway=GatewayPicker.target(selectedGateway,selectedGateway,transport);
+        country=GatewayPicker.target(country,lastManualGateway,transport);gatewayTargets=GatewayPicker.targets(transport);
         motion=getPreferences(MODE_PRIVATE).getBoolean("motion",true);activeCountry=getPreferences(MODE_PRIVATE).getString("session_country",country);
         simple=getPreferences(MODE_PRIVATE).getBoolean("simple_view",false);access=getPreferences(MODE_PRIVATE).getBoolean("activated",false);
         countries=new Picker(this,this::openServers);countries.setContentDescription(getString(R.string.pick_server));
@@ -86,7 +101,7 @@ public final class FriendsActivity extends LocalizedActivity {
         vpnTerminal=new ConnectionTerminalView(this,ConnectionTerminal.VPN,false,this::disconnect,true);vpnTerminal.retry(this::chooseMode);vpnTerminal.opener(this::openSteps);
         place=new RouteLocation(this,found->{mapOrigin=found;if(dashboardMap!=null)dashboardMap.locate(found);if(route!=null)route.map.locate(found);},text->{placeState=text;if(route!=null)route.place(text);});
         placeState=place.permitted()?R.string.route_location_wait:R.string.route_location_permission;
-        appUpdate=new AppUpdateUi(this);settings=new SettingsUi(this);buildDashboard();initializing=false;if(moved){saveRoute();detail.setText(getString(R.string.gateway_russia_moved,targetLabel(country)));}if(state!=null)restore(state);handleTabIntent();
+        appUpdate=new AppUpdateUi(this);settings=new SettingsUi(this);buildDashboard();initializing=false;if(moved){saveRoute();detail.setText(getString(GatewayPicker.retired(selectedGateway)&&!"ru".equals(selectedGateway)?R.string.gateway_moved:R.string.gateway_russia_moved,targetLabel(country)));}if(state!=null)restore(state);handleTabIntent();
         handleInvitation();
     }
     /** After a turn of the phone or a new language the person stays on the same page. */
@@ -137,7 +152,7 @@ public final class FriendsActivity extends LocalizedActivity {
     }
     private void chooseServer(String next){
         if(next.equals(country))return;
-        country=next;if(ControlFriendsCatalog.explicit(country))lastManualGateway=country;saveRoute();AutomaticConnection.serverChosen(FriendsActivity.this);detail.setText("");
+        country=next;if(ServerList.ident(country))lastManualGateway=country;saveRoute();AutomaticConnection.serverChosen(FriendsActivity.this);detail.setText("");
         if(countries.getSelectedItemPosition()!=targetIndex())countries.setSelection(targetIndex());
         if(!initializing&&!ConnectionService.status.equals("off")){reconnect=true;disconnect();}
         dial.wind();showServers();render();
@@ -374,7 +389,7 @@ public final class FriendsActivity extends LocalizedActivity {
     private void showServers(){
         if(easy!=null){
             String[] names=new String[gatewayTargets.length],places=new String[names.length],methods=new String[TRANSPORTS.length],notes=new String[methods.length];
-            for(int index=0;index<names.length;index++){names[index]=targetLabel(gatewayTargets[index]);places[index]=getString(GatewayPicker.country(gatewayTargets[index]));}
+            for(int index=0;index<names.length;index++){names[index]=targetLabel(gatewayTargets[index]);places[index]=GatewayPicker.place(this,gatewayTargets[index]);}
             for(int index=0;index<methods.length;index++){methods[index]=methodLabel(TRANSPORTS[index]);notes[index]=getString(METHOD_NOTES[index]);}
             easy.server.fill(names,places,targetIndex(),at->pickServer(gatewayTargets[at]));easy.method.fill(methods,notes,methodIndex(),at->pickMethod(TRANSPORTS[at]));
         }
@@ -384,6 +399,8 @@ public final class FriendsActivity extends LocalizedActivity {
                 String target=gatewayTargets[index];View row=serverRow(target,list.getChildAt(index),list,list==sheetServers?ServerRow.Form.WINDOW:ServerRow.Form.LINE);
                 Rows.choice(row,target.equals(country),()->{if(list==sheetServers)sheet.dismiss();pickServer(target);});if(row.getParent()==null)list.addView(row,new LinearLayout.LayoutParams(-1,-2));
             }
+            // A server taken out of the list leaves its row.
+            while(list.getChildCount()>gatewayTargets.length)list.removeViewAt(list.getChildCount()-1);
         }
     }
     private final class ServerAdapter extends BaseAdapter {
@@ -411,7 +428,7 @@ public final class FriendsActivity extends LocalizedActivity {
         View row=ServerRow.show(parent,recycled,form,targetLabel(code),chosen,reachable,presentation);
         row.setContentDescription(targetLabel(code)+" · "+presentation.label()+(chosen?" · "+getString(R.string.gateway_selected):"")+(reachable?"":" · "+getString(R.string.gateway_mesh_unavailable_short)));return row;
     }
-    @Override protected void onResume(){super.onResume();SupportAutomation.attach(this::supportCommand);ChatRuntime.deliverSavedNotifications(this);access=getPreferences(MODE_PRIVATE).getBoolean("activated",false);if(access){ChatNotifications.request(this);ChatDeliveryService.start(this);}if(appUpdate!=null){appUpdate.render();appUpdate.onForeground(()->{navigate(3);settings.show(SettingsUi.Section.ABOUT);});}settings.resume();loadResumed=true;follow();handler.post(()->{if(loadResumed&&!isDestroyed())offerSimple();});handler.post(loadRefresh);handler.post(restrictedRefresh);handler.post(refresh);}
+    @Override protected void onResume(){super.onResume();refreshServerList();SupportAutomation.attach(this::supportCommand);ChatRuntime.deliverSavedNotifications(this);access=getPreferences(MODE_PRIVATE).getBoolean("activated",false);if(access){ChatNotifications.request(this);ChatDeliveryService.start(this);}if(appUpdate!=null){appUpdate.render();appUpdate.onForeground(()->{navigate(3);settings.show(SettingsUi.Section.ABOUT);});}settings.resume();loadResumed=true;follow();handler.post(()->{if(loadResumed&&!isDestroyed())offerSimple();});handler.post(loadRefresh);handler.post(restrictedRefresh);handler.post(refresh);}
     @Override protected void onPause(){SupportAutomation.detach();place.stop();loadResumed=false;handler.removeCallbacks(loadRefresh);handler.removeCallbacks(restrictedRefresh);handler.removeCallbacks(refresh);super.onPause();}
     @Override protected void onDestroy(){handler.removeCallbacks(refresh);handler.removeCallbacks(restrictedRefresh);if(place!=null)place.stop();if(sheet!=null)sheet.dismiss();loadResumed=false;handler.removeCallbacks(loadRefresh);loadWorker.shutdownNow();if(appUpdate!=null)appUpdate.close();worker.shutdownNow();super.onDestroy();}
 }

@@ -62,6 +62,28 @@ public class GatewayPickerTest {
         assertFalse(names.contains(GatewayPicker.label("nl")));
     }
 
+    @Test public void aServerOfTheListIsOfferedWithoutMeshAndAVanishedChoiceMovesToTheFirst()throws Exception{
+        ServerList.offer(ServerListTest.threeServers());
+        try{
+            for(String transport:new String[]{"auto","awg","tcp","telemost"}){
+                assertArrayEquals(new String[]{"nl-amsterdam-1","nl-amsterdam-2","de-frankfurt-1"},GatewayPicker.targets(transport));
+                assertEquals("de-frankfurt-1",GatewayPicker.target("de-frankfurt-1","nl-amsterdam-2",transport));
+                assertEquals("de-frankfurt-1",GatewayPicker.target("nl","de-frankfurt-1",transport));
+                // A choice of a server taken out of the list, or of «Россия», becomes the first server.
+                assertEquals("nl-amsterdam-1",GatewayPicker.target("de-berlin-1","de-berlin-1",transport));
+                assertEquals("nl-amsterdam-1",GatewayPicker.target("ru","",transport));
+                assertArrayEquals(new String[]{"nl-amsterdam-1"},GatewayPicker.readinessTargets("de-frankfurt-1",transport));
+            }
+            assertTrue(GatewayPicker.retired("de-berlin-1"));assertTrue(GatewayPicker.retired("ru"));
+            for(String kept:new String[]{null,"","nl","nl-amsterdam-1","nl-amsterdam-2","de-frankfurt-1","unknown"})assertFalse(String.valueOf(kept),GatewayPicker.retired(kept));
+            assertFalse(GatewayPicker.meshSupported("de-frankfurt-1"));assertFalse(GatewayPicker.available("de-frankfurt-1","telemost"));
+            for(String transport:new String[]{"auto","awg","tcp"})assertTrue(GatewayPicker.available("de-frankfurt-1",transport));
+            assertEquals(R.string.gateway_assigned,GatewayPicker.label("de-frankfurt-1"));
+        }finally{ServerList.offer(null);}
+        // Without the list a server of it is one that is not offered.
+        assertTrue(GatewayPicker.retired("de-frankfurt-1"));assertEquals("nl-amsterdam-1",GatewayPicker.target("de-frankfurt-1","de-frankfurt-1","awg"));
+    }
+
     @Test public void readinessChoicesCannotMutateOtherScopes(){
         GatewayPicker.readinessTargets("nl-amsterdam-2","auto")[0]="ru";
         assertArrayEquals(new String[]{"nl-amsterdam-1","nl-amsterdam-2"},GatewayPicker.readinessTargets("nl-amsterdam-2","telemost"));

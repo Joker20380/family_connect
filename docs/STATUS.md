@@ -1,5 +1,11 @@
 # Текущее состояние / Current state
 
+**27 December 03:40 UTC — SERVER-LIST-20261226: the programs will learn the servers from a signed list; step A (the checks of schema 4 in Android, Windows and the Go engine by the shared vectors), step B (Android fetches, keeps and offers the list, asks the settings of a listed server by the new request), step C (the same on Windows), step D (the same on Linux, beside the pinned files) and step E (the settings server serves the servers of the list: the catalogue of schema 4 installed offline, the purpose `server:<id>`, the path `/friends/server-configuration/<id>`, the public list at `/status/servers.json`, the load and the identifiers by their form) are in the source; step F (the stand) runs in one process in a test, the real stand with a third server is not done; step G (iPhone and Mac) is decided by the owner on 27 December: those applications stay unchanged, because they have no AWG or TCP and a server of the list cannot be chosen there; CHECKPOINT, SOURCE only.**
+Owner: «это важно чтобы клиент даже если не обновился мог видеть новые сервера». Without a list every program offers the two built-in servers as before; a failed
+fetch or check changes nothing; a vanished choice moves to the first server with one notice; MESH on a listed server is shown unavailable. 756 Android unit
+tests pass on Java; the Windows checks pass on Linux (DPAPI and the window checks are the Windows CI); the Linux tests and the GTK window pass under Xvfb; the Gradle build is the CI of PR 149. The engines are pinned at `2ca5cf37`, so «Авто» on a server of the list waits for a new pin. The two built-in servers keep their request and schema 3 on the server too; a new server is registered over the pinned SSH channel. Nothing in `main`
+until the owner's word; the branch `claude/project-thread-vbym3j`, PR 149; the owner decided (27 December 00:49 Paris) that the whole result merges after steps D–G, when `main` is free of running checks. Next: the owner's word on iPhone and Mac; the real stand with a third server (the runbook is in the record); then the merge. [Record](releases/2026-12-26-server-list.md).
+
 **26 December 22:15 UTC — «Россия» is out of the server lists of Android beta133, Windows 0.2.19 and the Linux application (owner: «убери россию»); NOT PUBLISHED yet.** A saved choice of it becomes Amsterdam and the window says so once; on Android an automatic restart goes the same way. Earlier profiles with `ru`, the services and the pinned engines are untouched. 1302 Linux tests pass, Windows builds; its checks and the Android tests are for CI. [Record](releases/2026-12-26-android133-windows0219.md).
 
 **26 December 21:40 UTC — ANDROID133-WINDOWS0219-20261226: Android 0.1.18-beta133 and Windows 0.2.19 are being built for publication; NOT PUBLISHED yet.** The owner decided to
@@ -16,6 +22,16 @@ applications. The mark is the same drawing as in the applications, the panel and
 Checked in Chromium from 320 to 1920 px with every control pressed, and by `tests/test_site.py`. **Not checked: Safari, Firefox,
 a real phone.** By the word of the employee of 22:37 UTC it is in `main` (PR 142) and out (run 52019884382); all twelve live files
 are byte for byte those of `site/`. [Record](releases/2026-12-26-site-look.ru.md).
+
+**27 December 00:20 UTC — PANEL-LOOK-20261227: the operator panel looks like the website and the applications; SOURCE only, NOT installed on the owner's laptop.**
+The employee asked for a drawing of the panel in the style of the new website, approved it and asked to carry it out in a branch
+of its own. Flat panels in thin straight frames, title bars with three amber marks and dotted capitals, Roboto for the text. The menu
+is on top and stays there, the service links are at the foot of every page, the way in is a page of the panel. The full circle of
+the overview is now all devices, and the lit part those on line; it stands still until it is pressed, then it reads the numbers
+again, makes three rounds and stops. Sections, addresses, rights and counts are the same; no migration, no new setting. Checked on
+PostgreSQL (all 394 tests of the panel) and in Chromium: 22 pages at 29 widths from 320 to 1920 px, every control pressed, without
+scripts, without data and with trouble on the servers. **Not checked: the working database, Safari, Firefox, a real phone.** The
+owner installs it, as on 24 December. [Record, installation, rollback](releases/2026-12-27-panel-look.ru.md).
 
 **26 December 17:45 UTC — WINDOWS-MESH-ENGINE-20261226: the next Windows version takes the same MESH engine as Linux; SOURCE only.** The published 0.2.18 is not
 touched. It builds; **from Windows it has not connected to a gateway yet**, that is a check before the release. [Record](releases/2026-12-26-linux-mesh-engine.md).

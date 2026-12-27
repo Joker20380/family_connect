@@ -57,7 +57,7 @@ public final class ConnectionService extends Service {
     private NetworkWatcher networkWatcher;
     private ScheduledFuture<?> pending;
     private String source;
-    @Override public void onCreate(){super.onCreate();ControlOperations.APP.beginAttempt(operationOwner);TechnicalMetadataUpload.start(this);}
+    @Override public void onCreate(){super.onCreate();ControlOperations.APP.beginAttempt(operationOwner);TechnicalMetadataUpload.start(this);ServerListStore.load(this);}
     private void unclaimedOff(){ControlOperations.APP.unclaimed(operationOwner,()->{status="off";});}
     private void rejectPolicy(){
         ControlOperations.APP.unclaimed(operationOwner,()->{
@@ -73,7 +73,7 @@ public final class ConnectionService extends Service {
         String transport=saved.getString("transport",null);
         if(!ConnectionResume.allowed(saved.getBoolean("requested",false),VpnService.prepare(this)==null,transport)){forgetRequest(this);return null;}
         // A connection that Android brings back by itself may have been asked of «Россия» by an earlier version: it goes to Amsterdam, as in the window.
-        String country=saved.getString("country",null);
+        String country=saved.getString("country",null);ServerListStore.load(this);
         if(GatewayPicker.retired(country))country=GatewayPicker.target(country,getSharedPreferences(FriendsActivity.class.getName(),MODE_PRIVATE).getString("gateway_id",""),transport);
         return new Intent(this,ConnectionService.class).setAction("connect").putExtra("transport",transport).putExtra("country",country).putExtra("resume-app-policy",true);
     }

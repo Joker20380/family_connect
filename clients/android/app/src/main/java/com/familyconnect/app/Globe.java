@@ -22,8 +22,12 @@ final class Globe {
     static double dot(double[] a,double[] b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
     /** Degrees of the great circle between two places. */
     static double angle(double[] a,double[] b){return Math.acos(Math.max(-1,Math.min(1,dot(a,b))))/D;}
-    /** Where a server stands; null when nobody has confirmed its city: the app does not guess. */
-    static double[] server(String target){return target!=null&&(target.equals("nl")||ControlFriendsCatalog.explicit(target))?AMSTERDAM:null;}
+    /** Where a server stands: the city of the two built-in servers, or the place of the signed list; null when nobody has confirmed its city: the app does not guess. */
+    static double[] server(String target){
+        if(target==null)return null;
+        if(target.equals("nl")||ControlFriendsCatalog.explicit(target))return AMSTERDAM;
+        ServerList.Server server=ServerList.current().find(target);return server==null?null:at(server.longitude,server.latitude);
+    }
 
     /** Dots of the land from land-dots.bin: rows 1.35 degrees apart from south to north, one bit for each dot. */
     static float[] dots(byte[] bits){

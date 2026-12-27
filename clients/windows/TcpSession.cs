@@ -31,7 +31,7 @@ internal sealed class TcpSession
     {
         lock(gate){
             if(state!="off"||File.Exists(Marker))throw new InvalidOperationException("TCP session busy or needs cleanup");
-            loadCountry=country is "ru" or "nl"?country:ServerLoad.Country(grant?.Server??awg?.Server);
+            loadCountry=country is "ru" or "nl"||ServerList.Ident(country)?country:ServerLoad.Country(grant?.Server??awg?.Server);
             owner=sid;error=null;notice=null;transport=awg is null&&friends is null?TcpProfile.Kind(grant!):"awg";state="pending";cancel=new CancellationTokenSource();
             worker=Run(grant,awg,key,cancel.Token,recover,friends,fallback,probe);
         }

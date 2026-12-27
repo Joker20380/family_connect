@@ -9,6 +9,9 @@ namespace FamilyConnect;
 internal sealed partial class MainForm
 {
     const string InviteSite="https://185.251.89.19:8443/invite/#";
+    // The three-server list of the shared vectors (tests/vectors/server-list-v1.json), signed with the anchor of the vectors: the two built-in servers and Frankfurt.
+    const string SampleAnchor="A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=",
+        SampleList="{\"payload\":\"eyJzY2hlbWEiOjEsInNlcXVlbmNlIjozLCJzZXJ2ZXJzIjpbeyJjb3VudHJ5IjoibmwiLCJpZCI6Im5sLWFtc3RlcmRhbS0xIiwibmFtZSI6eyJlbiI6IkFtc3RlcmRhbSAxIiwicnUiOiLQkNC80YHRgtC10YDQtNCw0LwgMSJ9LCJwbGFjZSI6WzUyLjM3LDQuOV19LHsiY291bnRyeSI6Im5sIiwiaWQiOiJubC1hbXN0ZXJkYW0tMiIsIm5hbWUiOnsiZW4iOiJBbXN0ZXJkYW0gMiIsInJ1Ijoi0JDQvNGB0YLQtdGA0LTQsNC8IDIifSwicGxhY2UiOls1Mi4zNyw0LjldfSx7ImNvdW50cnkiOiJkZSIsImlkIjoiZGUtZnJhbmtmdXJ0LTEiLCJuYW1lIjp7ImVuIjoiRnJhbmtmdXJ0IiwicnUiOiLQpNGA0LDQvdC60YTRg9GA0YIifSwicGxhY2UiOls1MC4xMSw4LjY4XX1dfQ==\",\"signature\":\"fde9LdEVxTpvSSeXI1z/9gskUWMNpkiDPXkCPw3jV/YaAKMV+5/1VPgm7+hdY5lmvTxKBL+dM62auYrAzY3jAw==\"}";
     static readonly string[] Pages={"home","chats","route","settings","sub","conn","look","help","about","invite"};
     static readonly string A=new('a',64),B=new('b',64);
 
@@ -87,6 +90,7 @@ internal sealed partial class MainForm
         Step("start",ServerLoad.Check);Step("map",CheckMap);Step("movement",CheckMovement);
         Step("settings repaint",CheckSettingsRepaint);Step("window",CheckWindow);Step("heights",CheckHeights);Step("settings kept",CheckKept);Step("access page",CheckAccess);
         Step("polling",CheckPolling);Step("transports",CheckTransports);Step("another choice",CheckChoice);Step("failure",CheckFailure);Step("place",CheckPlace);
+        Step("servers of the list",CheckServers);
         Step("preview",CheckPreview);Step("pictures",CheckPictures);CheckEveryLayout();TraceLayout("done");
     }
 
@@ -108,7 +112,7 @@ internal sealed partial class MainForm
         }
         Must(Earth.Dots.Length==6694*3,"The land of the globe is not whole");
         // One mark for the city and none for a server whose city nobody has confirmed.
-        Must(new[]{"nl","nl-amsterdam-1","nl-amsterdam-2"}.All(one=>Earth.Server(one)==Earth.Amsterdam)&&Earth.Server("ru") is null&&Earth.Server(null) is null,"A server stands at a place that is not known");
+        Must(new[]{"nl","nl-amsterdam-1","nl-amsterdam-2"}.All(one=>Earth.Server(one)==Earth.Amsterdam)&&Earth.Server("ru") is null&&Earth.Server(null) is null&&Earth.Server("de-frankfurt-1") is null,"A server stands at a place that is not known");
         using var picture=new Bitmap(360,264);using var g=Graphics.FromImage(picture);var board=new Board(g,1);var box=new RectangleF(0,0,360,264);var here=Earth.At(37.6,55.7);
         foreach(var sign in Enum.GetValues<RouteSign>())foreach(bool known in new[]{false,true}){
             var globe=new Globe();globe.Update(Earth.Amsterdam,known?here:null,"Амстердам 1","Компьютер",sign,false);globe.Paint(board,box,Look.Mint,0,-1);
@@ -245,8 +249,14 @@ internal sealed partial class MainForm
             // «Россия» of an earlier version becomes Amsterdam; the window says so and the choice is written down.
             key.SetValue("Country","ru");key.SetValue("Gateway","");
             using(var form=new MainForm(true,true){kept=place,saves=true}){form.Recall();Must(form.Target=="nl"&&form.Country=="nl"&&Read("Country")=="nl"&&form.actionFailed&&form.detail.Contains(form.ru?"«Россия» закрыт":"Russia is closed")&&form.detail.Contains(Bare("nl",form.ru))&&!form.country.Items.Contains("ru"),"A saved choice of the closed server is kept");}
+            // A server of the list is remembered while the list offers it; when it is gone, the assigned server takes its place and the window says so once.
+            key.SetValue("Country","de");key.SetValue("Gateway","de-frankfurt-1");key.SetValue("Transport","awg");
+            ServerList.Offer(ServerList.Verify(System.Text.Encoding.UTF8.GetBytes(SampleList),Convert.FromBase64String(SampleAnchor)));
+            try{using(var form=new MainForm(true,true){kept=place}){form.Recall();Must(form.Target=="de-frankfurt-1"&&form.Country=="de"&&!form.actionFailed,"A server of the list is not remembered");}}
+            finally{ServerList.Offer(null);}
+            using(var form=new MainForm(true,true){kept=place,saves=true}){form.Recall();Must(form.Target=="nl"&&Read("Gateway")==""&&Read("Country")=="nl"&&form.actionFailed&&form.detail.Contains(form.ru?"больше не предлагается":"no longer offered")&&form.detail.Contains(Bare("nl",form.ru)),"A saved choice of a server that left the list is kept");}
             key.SetValue("Language","de");key.SetValue("Gateway","elsewhere");key.SetValue("Transport","telegraph");key.SetValue("Window","far,away");key.SetValue("Country",7);
-            using(var form=new MainForm(true,true){kept=place}){form.Recall();Must(form.language=="system"&&form.Target=="nl"&&form.preferred=="awg"&&form.remembered is null,"Damaged settings are trusted");}
+            using(var form=new MainForm(true,true){kept=place}){form.Recall();Must(form.language=="system"&&form.Target=="nl"&&form.preferred=="awg"&&form.remembered is null&&!form.actionFailed,"Damaged settings are trusted");}
         }finally{Registry.CurrentUser.DeleteSubKeyTree(place,false);}
     }
 
@@ -520,6 +530,37 @@ internal sealed partial class MainForm
         answer=(Place.Answer.Denied,0,0);form.Press("place");Must(asked==2&&form.here is null&&form.scene["place"]!.Hint.Contains("не разрешила")&&opened.Count==0,"A refusal of Windows is hidden");
         form.Press("place");Must(asked==2&&opened.Count==1&&opened[0]=="ms-settings:privacy-location","The settings of the place are not opened");
         answer=(Place.Answer.Unknown,0,0);form.Press("place");Must(asked==3&&form.here is null&&form.scene["place"]!.Hint.Contains("не знает"),"A place is made up");
+    }
+
+    /// <summary>The servers of the signed list: offered with their names and places, chosen and connected to by their identifiers, with a load of their own; a server that leaves the list gives its place up.</summary>
+    static void CheckServers()
+    {
+        var listed=ServerList.Verify(System.Text.Encoding.UTF8.GetBytes(SampleList),Convert.FromBase64String(SampleAnchor));
+        Must(listed.Idents().SequenceEqual(new[]{"nl-amsterdam-1","nl-amsterdam-2","de-frankfurt-1"}),"The sample list is not the one of the vectors");
+        ServerList.Offer(listed);
+        try{
+            using var form=Ready();
+            Must(form.country.Items.Cast<string>().SequenceEqual(new[]{"nl","nl-amsterdam-1","nl-amsterdam-2","de-frankfurt-1"}),"The servers of the list are not offered");
+            Must(Bare("de-frankfurt-1",true)=="Франкфурт"&&Bare("de-frankfurt-1",false)=="Frankfurt"&&Bare("nl-amsterdam-1",true)=="Амстердам 1"&&Bare("de-berlin-1",true)=="de-berlin-1","The names of the list");
+            Must(form.Where("de-frankfurt-1")=="Германия"&&form.Where("nl-amsterdam-2")=="Нидерланды"&&ServerList.Country("de",false)=="Germany"&&ServerList.Country("zz",true)=="ZZ","The countries of the list");
+            var place=Earth.Server("de-frankfurt-1");
+            Must(place is not null&&Math.Abs(Earth.Longitude(place!)-8.68)<1e-9&&Math.Abs(Earth.Latitude(place!)-50.11)<1e-9&&Earth.Server("nl-amsterdam-2")==Earth.Amsterdam&&Earth.Server("de-berlin-1") is null,"The places of the list");
+            form.Press("pick-server");Must(form.sheet=="server"&&form.scene["server-de-frankfurt-1"] is {Enabled:true}&&form.scene["server-de-frankfurt-1"]!.Say.Contains("Франкфурт"),"Frankfurt is not in the sheet");
+            form.Press("server-de-frankfurt-1");
+            Must(form.sheet==""&&form.Target=="de-frankfurt-1"&&form.Country=="de"&&form.Words("pick-server").Contains("Франкфурт")&&form.ConnectionAction()=="friends-connect-awg-de-frankfurt-1","Frankfurt cannot be chosen");
+            form.mode.SelectedIndex=0;Must(form.ConnectionAction()=="friends-connect-tcp-de-frankfurt-1","Frankfurt over TCP");form.mode.SelectedIndex=1;
+            Must(form.City is double[] city&&Math.Abs(Earth.Latitude(city)-50.11)<1e-9&&form.Sight.Contains("Франкфурт"),"The globe does not show Frankfurt");
+            // The load of a server of the list comes under its identifier; the two built-in servers have theirs too now.
+            double now=DateTimeOffset.UtcNow.ToUnixTimeSeconds();form.allLoads["de-frankfurt-1"]=new("de",now,60,1,2,60,false);form.allLoads["nl-amsterdam-1"]=new("nl",now,20,1,2,20,false);form.PaintState();
+            Must(form.Burden?.Percent==60&&form.LoadOf("nl-amsterdam-1")?.Percent==20&&form.LoadOf("nl-amsterdam-2") is null&&form.LoadOf("nl")?.Percent==34,"The load of a listed server");
+            form.Open("route");Must(form.scene["server-de-frankfurt-1"] is not null&&form.Words("server-de-frankfurt-1").Contains("Франкфурт"),"Frankfurt is not on the route page");form.Open("home");
+            // Frankfurt leaves the list: the assigned server takes its place, the window says so once, and the saved choice is cleared.
+            ServerList.Offer(null);form.ListServers();
+            Must(form.Target=="nl"&&form.country.Items.Count==3&&!form.country.Items.Contains("de-frankfurt-1")&&form.actionFailed&&form.detail==form.Moved&&form.detail.Contains("больше не предлагается")&&form.allLoads.Count==0,"A server that left the list keeps the choice");
+            form.ListServers();Must(form.Target=="nl"&&form.actionFailed,"An unchanged list changes the window");
+            // The list comes back: nothing is said, the choice stays.
+            ServerList.Offer(listed);form.ListServers();Must(form.Target=="nl"&&form.country.Items.Count==4,"A returned list is not offered");
+        }finally{ServerList.Offer(null);}
     }
 
     // ---------- pictures ----------

@@ -22,7 +22,7 @@ final class ConnectionAttempts {
     static final Set<String> STATES=Set.of("DISCONNECTED","CONNECTING","CONNECTED","RESTORING","FAILED","STOPPING","UNKNOWN");
     private final ArrayDeque<JsonObject> attempts=new ArrayDeque<>();
     static String mode(String value){return "telemost".equals(value)?"restricted":MODES.contains(value==null?"":value)?value:"none";}
-    static String gateway(String value){return GATEWAYS.contains(value==null?"":value)?value:"UNKNOWN";}
+    static String gateway(String value){return GATEWAYS.contains(value==null?"":value)||ServerList.ident(value)?value:"UNKNOWN";}
     static String network(String value){return NETWORKS.contains(value==null?"":value)?value:"UNKNOWN";}
     static long number(long value){return Math.max(0,Math.min(MAX_NUMBER,value));}
     // Fixed JNI codes from tcp-android.go; unknown native values never become text.

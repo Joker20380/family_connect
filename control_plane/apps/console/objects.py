@@ -291,11 +291,12 @@ def overview(request):
         cities[city(place['city'])] += place['clients']
     waiting = [thread for thread in threads.threads(request.user)['rows'] if thread['waiting'] and thread['at']]
     tasks = panel.todo(rows, servers, waiting, data, now)
-    title, answer = panel.headline(servers, live)
+    title, answer, mood = panel.headline(servers)
     chart = panel.day_chart(analytics.cached('day', 60, lambda: analytics.connection_history(now, '24h')), now, live)
     data.update(device_count=data['registry'].devices.count() if data['registry'] else None, live=live, places=places,
-        cities=analytics.bars(cities.items(), 6), views=servers, title=title, answer=answer, tasks=tasks, deeds=panel.deeds(len(tasks)),
-        ring=panel.ring(live['totals']), chart=chart)
+        cities=analytics.bars(cities.items(), 6), views=servers, title=title, answer=answer, mood=mood, tasks=tasks, deeds=panel.deeds(len(tasks)),
+        # More connections than devices are possible: one device can hold several. Then the wheel names no total.
+        fleet=len(rows) if rows and (live['total'] or 0) <= len(rows) else None, ring=panel.ring(live['totals'], len(rows)), chart=chart)
     return render(request, 'console/overview.html', page_context(request, data, 'overview'))
 
 
@@ -396,7 +397,8 @@ def servers(request):
     metric = request.GET.get('metric') if request.GET.get('metric') in panel.METRICS else 'cpu'
     views = panel.servers_now(data, live, now)
     history, graphs = analytics.cached('servers', 60, lambda: (panel.server_history(now), analytics.node_history(now, '24h')[:2]))
-    data.update(views=views, scale=panel.server_charts(views, history, graphs, metric, now), metric=metric, metrics=panel.METRICS, live=live)
+    data.update(views=views, scale=panel.server_charts(views, history, graphs, metric, now), metric=metric,
+        metric_name=panel.METRICS[metric], metrics=panel.METRICS, live=live)
     return render(request, 'console/object_servers.html', page_context(request, data, 'servers'))
 
 

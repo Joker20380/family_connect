@@ -47,7 +47,11 @@ internal sealed partial class MainForm
 
     // ---------- words that are used in several places ----------
 
-    static string Bare(string target,bool ru)=>target switch{"ru"=>ru?"Россия":"Russia","nl-amsterdam-1"=>ru?"Амстердам 1":"Amsterdam 1","nl-amsterdam-2"=>ru?"Амстердам 2":"Amsterdam 2",_=>ru?"Амстердам":"Amsterdam"};
+    /// <summary>The name of a server: the two built-in ones and «Россия» as the window has always called them, a server of the list as the list names it.</summary>
+    static string Bare(string target,bool ru)=>target switch{"ru"=>ru?"Россия":"Russia","nl-amsterdam-1"=>ru?"Амстердам 1":"Amsterdam 1","nl-amsterdam-2"=>ru?"Амстердам 2":"Amsterdam 2",
+        _ when ServerList.Ident(target)=>ServerList.Current.Find(target)?.Name(ru)??target,_=>ru?"Амстердам":"Amsterdam"};
+    /// <summary>The country of a server as a note under its name.</summary>
+    string Where(string target)=>target=="nl"?T("Назначенный сервер","Assigned server"):target=="ru"?"":ServerList.Country(ServerList.Ident(target)?target[..2]:"nl",ru);
     /// <summary>The server as a line of a list; the one that the service assigns itself is named so.</summary>
     string Listed(string target)=>Bare(target,ru)+(target=="nl"?T(" · назначенный"," · assigned"):"");
     string ServerName=>country.Fixed??Bare(Target,ru);
@@ -306,7 +310,7 @@ internal sealed partial class MainForm
             },name+note,Role.Radio,name,async()=>await Choose(choice,index));
             part.Hint=note;part.On=on;part.Need=Math.Max(title.Max(one=>Look.Width(one,Face.Medium,22)),more.Count==0?0:more.Max(one=>Look.Width(one,Plain,16)));part.Has=room;lay.Y+=high;
         }
-        if(sheet=="server")for(int i=0;i<country.Items.Count;i++){string target=(string)country.Items[i];Item("server-"+target,Bare(target,ru),target=="nl"?T("Назначенный сервер","Assigned server"):target=="ru"?"":T("Нидерланды","Netherlands"),country,i);}
+        if(sheet=="server")for(int i=0;i<country.Items.Count;i++){string target=(string)country.Items[i];Item("server-"+target,Bare(target,ru),Where(target),country,i);}
         else foreach(int i in Order)Item("mode-"+modes[i],TransportChoice.Name(modes[i]),About(modes[i]),mode,i);
         Settle(view,from,lay.Y+1,High-81,.72f,Look.Amber);
     }

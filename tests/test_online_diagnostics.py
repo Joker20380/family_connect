@@ -188,3 +188,23 @@ def test_variable_request_duration_needs_completion_based_cooldown(setup):
         submit(setup, report(report_id='c'*32))
     setup[4][0] = 1075
     assert submit(setup, report(report_id='d'*32))['stored_at'] == 1075
+
+
+@pytest.mark.parametrize('gateway', ['de-frankfurt-1', 'fi-helsinki-12'])
+def test_an_attempt_at_a_server_of_the_signed_list_is_kept(setup, gateway):
+    """SERVER-LIST-20261226: an identifier of the form is accepted beside the names known before, in the attempt and in its events."""
+    value = attempt()
+    value['gateway'] = gateway
+    value['events'][0]['gateway'] = gateway
+    submit(setup, report(version_code=129, attempt=value))
+    assert diagnostics.read(setup[3], setup[2], 1000)['report']['attempt'] == value
+
+
+@pytest.mark.parametrize('gateway', ['DE-frankfurt-1', 'de-frankfurt-0', 'de_frankfurt_1', 'de-frankfurt-1 '])
+@pytest.mark.parametrize('where', ['attempt', 'event'])
+def test_a_name_not_of_the_form_is_still_rejected(setup, gateway, where):
+    value = attempt()
+    (value if where == 'attempt' else value['events'][0])['gateway'] = gateway
+    with pytest.raises(ValueError):
+        submit(setup, report(version_code=129, attempt=value))
+    assert not setup[3].exists()

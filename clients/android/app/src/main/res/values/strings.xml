@@ -88,7 +88,7 @@
     <string name="gateway_assigned">Amsterdam · assigned</string>
     <string name="gateway_amsterdam_1">Amsterdam 1</string>
     <string name="gateway_amsterdam_2">Amsterdam 2</string>
-    <string name="gateway_mesh_unavailable">MESH is not yet available on Russia. Choose AWG, TCP or Auto to keep this server.</string>
+    <string name="gateway_mesh_unavailable">MESH is not yet available on this server. Choose AWG, TCP or Auto to keep this server.</string>
     <string name="gateway_mesh_unavailable_short">MESH not yet available</string>
     <string name="gateway_mesh_substitute">Connected through %2$s instead of %1$s.</string>
     <string name="gateway_default">Default</string>

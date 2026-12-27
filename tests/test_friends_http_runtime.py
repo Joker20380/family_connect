@@ -97,6 +97,17 @@ def running(runtime):
         process.communicate(timeout=5)
 
 
+def listed_file_of(frontend, runtime):
+    return json.dumps(json.loads((ROOT / 'tests/vectors/server-list-v1.json').read_bytes())['lists'][0]['envelope']).encode()
+
+
+def list_section():
+    """The nginx location of the signed public list of servers (SERVER-LIST-20261226), as deploy/server-list/publish.py inserts it."""
+    tree = ast.parse((ROOT / 'deploy/server-list/publish.py').read_text())
+    return next(ast.literal_eval(node.value) for node in tree.body
+                if isinstance(node, ast.Assign) and node.targets[0].id == 'section')
+
+
 def nginx_sections(*, extensions=True):
     source = (ROOT / 'deploy/friends/install-access.py').read_text()
     ordinary = source[source.index('        location ~ ^/friends/'):source.index("\n'''", source.index('        location ~ ^/friends/'))]
@@ -246,7 +257,10 @@ def ingress(runtime, enabled, tls=False):
     ordinary, status = nginx_sections()
     location = (ROOT / 'deploy/friends/restricted/nginx-location.conf').read_text() if enabled else ''
     metadata = (ROOT / 'deploy/friends/technical-metadata-location.conf').read_text()
-    server = status.replace('/etc/fc/server-load/snapshot.json', str(snapshot)) + location + ordinary + metadata
+    listed = work / 'servers.json'
+    listed.write_bytes(json.dumps(json.loads((ROOT / 'tests/vectors/server-list-v1.json').read_bytes())['lists'][0]['envelope']).encode())
+    server = (status.replace('/etc/fc/server-load/snapshot.json', str(snapshot))
+              + list_section().replace('/etc/fc/server-list/servers.json', str(listed)) + location + ordinary + metadata)
     server = server.replace('127.0.0.1:18084', '127.0.0.1:' + str(runtime['backend']))
     server = server.replace('127.0.0.1:18086', '127.0.0.1:' + str(runtime['backend']))
     config = work / 'nginx.conf'
@@ -473,6 +487,25 @@ def test_actual_nginx_handler_matrix(runtime, enabled):
                 assert request(frontend, path + suffix)[0] == 404
         for target in ('nl', 'nl-amsterdam-3', 'NL-AMSTERDAM-1'):
             assert request(frontend, '/friends/gateway-configuration/' + target)[0] == 404
+        # SERVER-LIST-20261226: the public list is served as it was installed; the servers of the list have their own path.
+        status, raw = request(frontend, '/status/servers.json', 'GET')
+        assert status == 200 and json.loads(raw) == json.loads(listed_file_of(frontend, runtime))
+        assert request(frontend, '/status/servers.json', 'POST')[0] == 403
+        for target in ('de-frankfurt-1', 'fi-helsinki-12'):
+            path = '/friends/server-configuration/' + target
+            assert request(frontend, path)[0] == 400
+            assert request(frontend, path, 'GET')[0] == 405
+            device = runtime['canary']
+            challenge = runtime['access'].challenge(device.public_identity, device.wireguard_public_key, 'gateway:nl-amsterdam-1')
+            status, raw = request(frontend, path, body=device.prove_transport_key(challenge['challenge']))
+            assert status == 400 and json.loads(raw) == {'error': 'stale-proof'}
+            challenge = runtime['access'].challenge(device.public_identity, device.wireguard_public_key, 'server:' + target)
+            status, raw = request(frontend, path, body=device.prove_transport_key(challenge['challenge']))
+            assert status == 503 and json.loads(raw) == {'error': 'unavailable'}, 'no catalogue of schema 4 is installed on this stand'
+            for suffix in ('/', '/extra', '-other', '00'):
+                assert request(frontend, path + suffix)[0] == 404, 'a third digit is not an identifier'
+        for target in ('nl-amsterdam-1', 'nl-amsterdam-2', 'nl', 'DE-frankfurt-1', 'de-frankfurt-0', 'de-frankfurt-100', 'de-frankfurt_1', ''):
+            assert request(frontend, '/friends/server-configuration/' + target)[0] == 404
         path = '/friends/restricted-readiness/challenge'
         assert request(frontend, path)[0] == (400 if enabled else 404)
         assert request(frontend, path, 'GET')[0] == (405 if enabled else 404)

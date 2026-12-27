@@ -37,7 +37,8 @@ internal sealed partial class MainForm:Form
     string preferred=TransportChoice.Default;bool syncing,switching;
     string Selected=>mode.SelectedIndex>=0&&mode.SelectedIndex<modes.Count?modes[mode.SelectedIndex]:TransportChoice.Default;
     string Target=>(string)country.Items[Math.Max(0,country.SelectedIndex)];
-    string Country=>Target=="ru"?"ru":"nl";
+    /// <summary>The country of the chosen server: the first two letters of an identifier, the Netherlands for the assigned server.</summary>
+    string Country=>Target=="ru"?"ru":ServerList.Ident(Target)?Target[..2]:"nl";
     bool Assigned=>!TransportChoice.TakesTarget(Selected);
     bool Available=>TransportChoice.Available(Selected,friendsReady,tcpReady,awgReady,http2Ready,http3Ready,meshAvailable);
     bool Cancellable=>TransportChoice.Cancellable(automatic,transport);
@@ -63,13 +64,15 @@ internal sealed partial class MainForm:Form
     {
         saves=!smoke&&!layoutTest;
         mode.Items.AddRange(new object[]{"TCP REALITY","AWG 3.1"});mode.SelectedIndex=1;
-        country.Items.AddRange(new object[]{"nl","nl-amsterdam-1","nl-amsterdam-2"});country.SelectedIndex=0;
+        // The assigned server of the Netherlands, then every server of the list: the two built-in ones, and those learned from the signed list.
+        if(saves)ServerListStore.Load();
+        country.Items.Add("nl");country.Items.AddRange(ServerList.Current.Idents());country.SelectedIndex=0;
         if(saves)Recall();
         // A transport that is not listed yet (HTTP/2, HTTP/3 and MESH appear with the first status) stays the saved choice.
         country.SelectedIndexChanged+=(_,_)=>SaveSelection();mode.SelectedIndexChanged+=(_,_)=>{if(syncing)return;preferred=Selected;SaveSelection();};
         Text=$"Tact VPN · {Version}";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);Prepare();
         poll.Tick+=async(_,_)=>{if(pendingInvitation.Length>0&&!busy)await AcceptInvitation();else await PollStatus();};
-        loadTimer.Tick+=async(_,_)=>await RefreshLoad();clock.Tick+=(_,_)=>Measure();
+        loadTimer.Tick+=async(_,_)=>{if(DateTime.UtcNow>=listNext)_=RefreshServers();await RefreshLoad();};clock.Tick+=(_,_)=>Measure();
         FormClosed+=(_,_)=>{foreach(var timer in new[]{poll,loadTimer,clock,beat})timer.Dispose();};
         Shown+=async(_,_)=>{
             if(layoutTest)return;
@@ -89,7 +92,9 @@ internal sealed partial class MainForm:Form
             using var key=Registry.CurrentUser.OpenSubKey(kept);string? Read(string name)=>key?.GetValue(name) as string;
             language=Read("Language") is {} saved&&saved is "ru" or "en"?saved:"system";ru=language=="system"?SystemRu:language=="ru";
             bool moved=Read("Country")=="ru";
-            country.SelectedIndex=Math.Max(0,Read("Gateway") is string gateway?country.Items.IndexOf(gateway):-1);
+            string? gateway=Read("Gateway") as string;country.SelectedIndex=Math.Max(0,gateway is not null?country.Items.IndexOf(gateway):-1);
+            // A server of the list that is not offered any more: the assigned server takes its place, and the window says so once.
+            bool gone=gateway is not null&&ServerList.Ident(gateway)&&!country.Items.Contains(gateway);
             if(Read("Transport") is string chosen&&TransportChoice.Known(chosen))preferred=chosen;
             mode.SelectedIndex=preferred=="tcp"?0:1;
             simple=Read("View")=="simple";motion=Read("Motion")!="off";placed=Read("Place")=="on";
@@ -97,6 +102,7 @@ internal sealed partial class MainForm:Form
             // «Россия» was offered until 0.2.18. Nobody can connect to it any more: a saved choice of it becomes Amsterdam, and the window says so once.
             // It is said last, and as something that stays until the next action: a status without news does not wipe it.
             if(moved){Keep("Country","nl");detail=T("Сервер «Россия» закрыт. Вместо него выбран ","The server Russia is closed. Chosen instead: ")+Bare(Target,ru)+".";actionFailed=true;}
+            else if(gone){Keep("Country",Country);Keep("Gateway","");detail=Moved;actionFailed=true;}
         }catch(Exception e) when(e is System.Security.SecurityException or UnauthorizedAccessException or IOException){}
     }
     /// <summary>Writes a setting down; without a value it is as if it had never been chosen.</summary>
@@ -109,8 +115,31 @@ internal sealed partial class MainForm:Form
     {
         revision++;loadNext=DateTime.MinValue;
         if(actionFailed||failed){actionFailed=failed=false;detail="";}
-        Keep("Country",Country);Keep("Gateway",FriendsCatalog.Explicit(Target)?Target:"");Keep("Transport",preferred);
+        Keep("Country",Country);Keep("Gateway",ServerList.Ident(Target)?Target:"");Keep("Transport",preferred);
         PaintState();
+    }
+    /// <summary>What the window says once when the server chosen before has left the list.</summary>
+    string Moved=>T("Выбранный раньше сервер больше не предлагается. Вместо него выбран ","The server chosen before is no longer offered. Chosen instead: ")+Bare(Target,ru)+".";
+
+    // ---------- the list of servers ----------
+
+    DateTime listNext=DateTime.MinValue;bool listPending;
+    /// <summary>Asks the server for the public list at most once in fifteen minutes; a changed list is shown at once.</summary>
+    async Task RefreshServers(){
+        if(listPending||!saves)return;listPending=true;listNext=DateTime.UtcNow.AddMinutes(15);
+        try{if(await ServerListStore.Refresh()&&!IsDisposed&&!Disposing)ListServers();}
+        catch(Exception){}
+        finally{listPending=false;}
+    }
+    /// <summary>Brings the servers of the window in line with the current list. A choice that is gone becomes the assigned server, and the window says so once.</summary>
+    internal void ListServers(){
+        var offered=new List<object>{"nl"};offered.AddRange(ServerList.Current.Idents());
+        if(offered.SequenceEqual(country.Items))return;
+        string before=Target;country.Items.Clear();country.Items.AddRange(offered);
+        int index=country.Items.IndexOf(before);country.SelectedIndex=Math.Max(0,index);
+        if(index<0){detail=Moved;actionFailed=true;Keep("Country",Country);Keep("Gateway","");}
+        // The loads were taken for the lines of the list before.
+        allLoads.Clear();loadNext=DateTime.MinValue;PaintState();
     }
     void Speak(string value){language=value;ru=value=="system"?SystemRu:value=="ru";Keep("Language",value=="system"?null:value);if(!actionFailed)detail=heard&&state=="unknown"?Unreachable:Told();PaintState();}
 
@@ -386,8 +415,8 @@ internal sealed partial class MainForm:Form
 
     LoadSample? loadSample;bool loadPending;DateTime loadNext=DateTime.MinValue;long loadRevision=-1;int loadMode=-1;
     readonly Dictionary<string,LoadSample> allLoads=new();
-    /// <summary>The load of one line of the list; known for a country, not for a single server of Amsterdam.</summary>
-    LoadSample? LoadOf(string target)=>!FriendsCatalog.Explicit(target)&&allLoads.TryGetValue(target,out var sample)&&sample.Fresh?sample:null;
+    /// <summary>The load of one line of the list: of a country, or of a server that the monitor names by its identifier.</summary>
+    LoadSample? LoadOf(string target)=>allLoads.TryGetValue(target,out var sample)&&sample.Fresh?sample:null;
     /// <summary>The load of the chosen server; null without fresh data.</summary>
     LoadSample? Burden=>!Assigned&&LoadOf(Target) is {} known?known:loadSample is {Fresh:true}&&loadRevision==revision&&loadMode==mode.SelectedIndex?loadSample:null;
     async Task RefreshLoad(){

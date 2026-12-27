@@ -5,6 +5,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import subprocess
 import time
 
@@ -42,6 +43,15 @@ def atomic(path, value):
 
 
 NODE_IDS = ('nl-amsterdam-1', 'nl-amsterdam-2')
+#: A node of the signed list of servers (SERVER-LIST-20261226): two letters of the country, a place, a number.
+NODE_FORM = re.compile(r'[a-z]{2}-[a-z]{2,20}-[1-9][0-9]?')
+
+
+def node_country(gateway_id):
+    """The country a node must report: the first two letters of its identifier."""
+    if type(gateway_id) is not str or NODE_FORM.fullmatch(gateway_id) is None:
+        raise ValueError('Invalid node identity')
+    return gateway_id[:2]
 
 
 def remote(config, gateway_id=None):
@@ -53,7 +63,7 @@ def remote(config, gateway_id=None):
         'root@'+host,'load'],capture_output=True,timeout=6,check=True)
     if len(result.stdout)>4096:raise ValueError('Oversized sample')
     value=json.loads(result.stdout)
-    if value['country']!='nl' or not -15<=time.time()-value['observed_at']<=45:
+    if value['country']!=('nl' if gateway_id is None else node_country(gateway_id)) or not -15<=time.time()-value['observed_at']<=45:
         raise ValueError('Stale sample')
     if gateway_id is not None and value.get('gateway_id')!=gateway_id:
         raise ValueError('Wrong gateway sample')
@@ -67,7 +77,7 @@ def public_samples(config, local):
         try:result['gateways']['nl']=remote(config)
         except (OSError,ValueError,KeyError,subprocess.SubprocessError):pass
         return result
-    if (not isinstance(nodes,dict) or not nodes or not set(nodes)<=set(NODE_IDS) or
+    if (not isinstance(nodes,dict) or not nodes or len(nodes)>16 or any(type(key) is not str or NODE_FORM.fullmatch(key) is None for key in nodes) or
             any(not isinstance(host,str) for host in nodes.values()) or len(set(nodes.values()))!=len(nodes)):
         raise ValueError('Invalid node inventory')
     result['nodes']={}
@@ -90,7 +100,7 @@ def main():
             before=after;continue
         gateway_id=config.get('gateway_id')
         if gateway_id is not None:
-            if gateway_id not in NODE_IDS or config['country']!='nl':raise ValueError('Invalid node identity')
+            if config['country']!=node_country(gateway_id):raise ValueError('Invalid node identity')
             value['gateway_id']=gateway_id
         before=after;atomic(config['snapshot'],value)
         if config.get('public'):

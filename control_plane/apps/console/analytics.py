@@ -227,7 +227,7 @@ def heatmap(now):
 def shares(history):
     """How the average number of simultaneous connections divides between the transports."""
     values = {name: [point[name.lower()] for point in history['points'] if point.get(name.lower()) is not None] for name in TRANSPORTS}
-    return bars([(name, sum(rows) / len(rows)) for name, rows in values.items() if rows])
+    return [dict(row, css=row['label'].lower()) for row in bars([(name, sum(rows) / len(rows)) for name, rows in values.items() if rows])]
 
 
 def device_traffic(now, period):

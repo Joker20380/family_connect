@@ -45,6 +45,8 @@ internal sealed class Broker:ServiceBase
             catch(Exception){try{await Task.Delay(200,stop.Token);}catch(OperationCanceledException){break;}}
         }
     }
+    /// <summary>Whether the action names a server of the signed list, by the form of its identifier. The two built-in servers have their own cases.</summary>
+    static bool Listed(string action,string prefix)=>action.StartsWith(prefix,StringComparison.Ordinal)&&ServerList.Ident(action[prefix.Length..])&&!FriendsCatalog.Explicit(action[prefix.Length..]);
     Reply Handle(string sid,Request request)
     {
         var auto=automatic.Status;bool autoActive=auto.State!="off";
@@ -106,6 +108,8 @@ internal sealed class Broker:ServiceBase
             case "friends-connect-tcp-nl":
             case "friends-connect-tcp-nl-amsterdam-1":
             case "friends-connect-tcp-nl-amsterdam-2":
+            // A server of the signed list, by the form of its identifier: the window knows the list, the service asks for the settings of the one named.
+            case string when Listed(request.Action,"friends-connect-tcp-"):
                 if(state!="off")return new(false,state,Error:"busy");
                 if(request.Activation is not null)return new(false,state,Error:"unsupported-action");
                 if(!Directory.Exists(Path.Combine(AppContext.BaseDirectory,"tcp")))return new(false,"off",Error:"tcp-engine-missing");
@@ -117,10 +121,13 @@ internal sealed class Broker:ServiceBase
             case "friends-connect-awg-nl":
             case "friends-connect-awg-nl-amsterdam-1":
             case "friends-connect-awg-nl-amsterdam-2":
+            case string when Listed(request.Action,"friends-connect-awg-"):
                 if(state!="off")return new(false,state,Error:"busy");
                 if(request.Activation is not null)return new(false,state,Error:"unsupported-action");
                 if(!File.Exists(Path.Combine(AppContext.BaseDirectory,"awg","fc-awg.exe")))return new(false,"off",Error:"awg-engine-missing");
-                tcp.StartFriendsAwg(sid,FriendsOwner.Awg(sid,request.Action["friends-connect-awg-".Length..],stop.Token),request.Action.EndsWith("-ru",StringComparison.Ordinal)?"ru":"nl");
+                string awgTarget=request.Action["friends-connect-awg-".Length..];
+                // The load of a server of the list is known by its identifier; the two built-in servers keep their country.
+                tcp.StartFriendsAwg(sid,FriendsOwner.Awg(sid,awgTarget,stop.Token),Listed(request.Action,"friends-connect-awg-")?awgTarget:awgTarget.EndsWith("-ru",StringComparison.Ordinal)||awgTarget=="ru"?"ru":"nl");
                 return new(true,"pending",Transport:"awg");
 
             case "friends-connect-mesh":

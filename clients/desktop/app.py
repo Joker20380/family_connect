@@ -5,6 +5,27 @@ TRANSPORTS=(('awg','AWG 3.1'),('tcp','TCP REALITY'))
 GATEWAY_TARGETS=('nl-amsterdam-1','nl-amsterdam-2')
 EXPLICIT_GATEWAYS=('nl-amsterdam-1','nl-amsterdam-2')
 LOAD_TARGETS=('nl','ru',*EXPLICIT_GATEWAYS)
+# The servers of the signed public list (SERVER-LIST-20261226) are offered when the window has one; without a
+# list, or when a fetch or a check fails, the two built-in servers above are offered as before.
+LISTED=None
+def offer(listed):
+    """The one place where the current list changes; None offers the built-in servers."""
+    global LISTED
+    LISTED=listed
+def is_server(target):
+    """A server by its identifier, built-in or of the list: two letters of the country, a place, a number. Not `nl` or `ru`."""
+    return type(target) is str and re.fullmatch(r'[a-z]{2}-[a-z]{2,20}-[1-9][0-9]?', target) is not None
+def offered_servers():
+    """The identifiers the window offers now, in the order of the list."""
+    return tuple(server.ident for server in LISTED.servers) if LISTED is not None else GATEWAY_TARGETS
+def server_list_store():
+    """The keeper of the public list beside the other files of the person, or None when the paired core is not beside the window."""
+    try:
+        from provisioning.server_list_store import ServerListStore
+        anchor=base64.b64decode(Path(__file__).with_name('update.pub').read_bytes().strip(),validate=True)
+        return ServerListStore(Path.home()/'.local/share/family-connect',anchor)
+    except (ImportError,OSError,ValueError):
+        return None
 # The same words as in the Android application (res/values*/home.xml and strings.xml).
 def mesh_wait(started, now):
     """What to say while MESH connects: Russian and English. It takes much longer than AWG and TCP, and an early press cancels it."""
@@ -672,8 +693,11 @@ AMSTERDAM = place_at(4.9, 52.37)
 
 
 def server_place(target):
-    """Where a server stands; None when nobody has confirmed its city: the window does not guess."""
-    return AMSTERDAM if target in ('nl', *EXPLICIT_GATEWAYS) else None
+    """Where a server stands: Amsterdam for the built-in two, the place of the list for its servers; None when nobody has said."""
+    if target in ('nl', *EXPLICIT_GATEWAYS):
+        return AMSTERDAM
+    server = LISTED.find(target) if LISTED is not None and is_server(target) else None
+    return place_at(server.longitude, server.latitude) if server is not None else None
 
 
 def map_file(name):
@@ -2339,6 +2363,18 @@ SHORT_REASONS = {'service_unavailable': ('Сервер регистрации н
 # The registration server could not be asked: nothing is known about the access then.
 UNREACHED = ('service_unavailable', 'timeout', 'rate_limited')
 CITIES = {'ru': ('Россия', 'Russia'), 'nl-amsterdam-1': ('Амстердам 1', 'Amsterdam 1'), 'nl-amsterdam-2': ('Амстердам 2', 'Amsterdam 2')}
+# The country of a server of the list, by the two letters of its identifier; an unknown code is shown as it is.
+COUNTRIES = {'nl': ('Нидерланды', 'Netherlands'), 'de': ('Германия', 'Germany'), 'fr': ('Франция', 'France'), 'gb': ('Великобритания', 'United Kingdom'),
+             'fi': ('Финляндия', 'Finland'), 'se': ('Швеция', 'Sweden'), 'no': ('Норвегия', 'Norway'), 'dk': ('Дания', 'Denmark'), 'pl': ('Польша', 'Poland'),
+             'cz': ('Чехия', 'Czechia'), 'at': ('Австрия', 'Austria'), 'ch': ('Швейцария', 'Switzerland'), 'be': ('Бельгия', 'Belgium'), 'lu': ('Люксембург', 'Luxembourg'),
+             'ie': ('Ирландия', 'Ireland'), 'es': ('Испания', 'Spain'), 'pt': ('Португалия', 'Portugal'), 'it': ('Италия', 'Italy'), 'gr': ('Греция', 'Greece'),
+             'ro': ('Румыния', 'Romania'), 'bg': ('Болгария', 'Bulgaria'), 'hu': ('Венгрия', 'Hungary'), 'sk': ('Словакия', 'Slovakia'), 'si': ('Словения', 'Slovenia'),
+             'hr': ('Хорватия', 'Croatia'), 'rs': ('Сербия', 'Serbia'), 'ee': ('Эстония', 'Estonia'), 'lv': ('Латвия', 'Latvia'), 'lt': ('Литва', 'Lithuania'),
+             'md': ('Молдова', 'Moldova'), 'ua': ('Украина', 'Ukraine'), 'ge': ('Грузия', 'Georgia'), 'am': ('Армения', 'Armenia'), 'az': ('Азербайджан', 'Azerbaijan'),
+             'kz': ('Казахстан', 'Kazakhstan'), 'uz': ('Узбекистан', 'Uzbekistan'), 'kg': ('Киргизия', 'Kyrgyzstan'), 'tr': ('Турция', 'Türkiye'), 'il': ('Израиль', 'Israel'),
+             'ae': ('ОАЭ', 'United Arab Emirates'), 'us': ('США', 'United States'), 'ca': ('Канада', 'Canada'), 'br': ('Бразилия', 'Brazil'), 'jp': ('Япония', 'Japan'),
+             'kr': ('Южная Корея', 'South Korea'), 'sg': ('Сингапур', 'Singapore'), 'hk': ('Гонконг', 'Hong Kong'), 'in': ('Индия', 'India'), 'au': ('Австралия', 'Australia'),
+             'ru': ('Россия', 'Russia'), 'by': ('Беларусь', 'Belarus')}
 VOICE_RATES = {3: 700, 4: 1200, 7: 1600, 8: 2400, 9: 3200}
 
 
@@ -2427,7 +2463,19 @@ class State:
         return ''
 
     def city_name(self, target):
-        return self.word(CITIES.get(target, ('Амстердам', 'Amsterdam')))
+        """The name of a server: the words of the window for the built-in two, the name of the list for its servers."""
+        if target in CITIES or not is_server(target):
+            return self.word(CITIES.get(target, ('Амстердам', 'Amsterdam')))
+        server = LISTED.find(target) if LISTED is not None else None
+        return (server.name_ru if self.ru else server.name_en) if server is not None else target
+
+    def where(self, target):
+        """The country of a server, for the note under its name; the server that the service gives itself is named so."""
+        if target == 'nl':
+            return self.say('Назначенный сервер', 'Assigned server')
+        if not is_server(target):
+            return ''
+        return self.word(COUNTRIES.get(target[:2], (target[:2].upper(), target[:2].upper())))
 
     def country_label(self, code):
         """The server as a line of a list; the one that the service gives itself is named so."""
@@ -2595,7 +2643,7 @@ class State:
 
     def load_key(self):
         target=self.route_target()
-        return (('gateway:' if target in EXPLICIT_GATEWAYS else 'country:')+target) if self.friends_registered else self.selected_id
+        return (('gateway:' if target in EXPLICIT_GATEWAYS else 'server:' if is_server(target) else 'country:')+target) if self.friends_registered else self.selected_id
     def route_target(self):
         item=self.country.get_selected_item()
         return item.get_string() if item is not None else 'nl'
@@ -3195,7 +3243,7 @@ class Pages(State):
             fields.set_can_focus(not away)
             fields.set_can_target(not away)
             # Over a server of Amsterdam stands its country, as on the phone.
-            land = say('Нидерланды', 'Netherlands') if self.city else server.name
+            land = (self.where(self.route_target()) if is_server(self.route_target()) else say('Нидерланды', 'Netherlands')) if self.city else server.name
             for part, sheet, choice, text, caption in ((server, 'server', self.country, self.server_name, land),
                                                        (protocol, 'mode', self.protocol, self.protocol_name(self.transport_id()), protocol.name)):
                 opened = self.sheet == sheet
@@ -3214,8 +3262,9 @@ class Pages(State):
 
         def follow():
             fixed, targets, changes = self.fixed_server, tuple(self.keys_of(self.country)), 0
-            if shown[0] != (fixed, targets):
-                shown[0], changes = (fixed, targets), 1
+            known = (fixed, targets, LISTED.digest if LISTED is not None else None)
+            if shown[0] != known:
+                shown[0], changes = known, 1
                 rows.clear()
                 empty(box)
                 if fixed:
@@ -3330,8 +3379,7 @@ class Pages(State):
                 box.append(self.protocol_row(self.sheet_live, key, 70, True))
         else:
             for target in self.keys_of(self.country):
-                note = self.say('Назначенный сервер', 'Assigned server') if target == 'nl' else '' if target == 'ru' else self.say('Нидерланды', 'Netherlands')
-                row = Line(lambda target=target: self.pick(self.country, target), True, title=self.city_name(target), note=note, lead=Lamp(26), high=70, large=True)
+                row = Line(lambda target=target: self.pick(self.country, target), True, title=self.city_name(target), note=self.where(target), lead=Lamp(26), high=70, large=True)
                 self.sheet_live.append(lambda row=row, target=target: row.tell(chosen=self.route_target() == target))
                 box.append(row)
         return Reach(box, self.high - 91)
@@ -3841,6 +3889,7 @@ class App(Pages):
         self.mesh_state=None;self.mesh_since=None;self.auto_state=None;self.service_starting=False;self.service_cancel_requested=False
         self.mesh_identity_available=False
         self.transports=TRANSPORTS;self.route_options={};self.last_manual_gateway=EXPLICIT_GATEWAYS[0]
+        self.list_store=None;self.list_pending=False;self.list_next=0;self.server_moved=False
         self.all_loads={};self.load_sample=None;self.load_ident=None;self.load_pending=False;self.load_next=0
         self.detail_text='';self.update_plan=None;self.updater=None;self.render_source=0
         self.render_count=0;self.widget_changes=0;self.rendering=False
@@ -3872,8 +3921,13 @@ class App(Pages):
             from provisioning.friends_owner import FriendsOwner
             self.friends_owner_class=FriendsOwner
         except ImportError:pass  # Standalone six-file archive has no paired core.
+        if self.friends_owner_class and not smoke:
+            # The saved public list is read before the servers are offered; a damaged or missing list offers the built-in two.
+            self.list_store=server_list_store()
+            offer(self.list_store.load() if self.list_store is not None else None)
+        self.last_manual_gateway=offered_servers()[0]
         self.model=Gtk.StringList.new([]);self.choose=Choice(self.model)
-        self.country=Choice(Gtk.StringList.new(list(GATEWAY_TARGETS)));self.route_moved=False
+        self.country=Choice(Gtk.StringList.new(list(offered_servers())));self.route_moved=False
         self.protocol=Choice(Gtk.StringList.new([label for _,label in TRANSPORTS]))
         self.mesh_profile=Choice(Gtk.StringList.new(['P0','P1']))
         if self.route_path:
@@ -3883,8 +3937,10 @@ class App(Pages):
                 saved=json.loads(raw)
                 if not isinstance(saved,dict):raise ValueError('Invalid route settings')
                 self.route_options=saved;self.route_moved=saved.get('country')=='ru';self.protocol.set_selected(1 if saved.get('transport')=='tcp' else 0)
-                if saved.get('gateway_id') in EXPLICIT_GATEWAYS:
-                    self.last_manual_gateway=saved['gateway_id'];self.country.set_selected(GATEWAY_TARGETS.index(saved['gateway_id']))
+                if is_server(saved.get('gateway_id')):
+                    if saved['gateway_id'] in offered_servers():
+                        self.last_manual_gateway=saved['gateway_id'];self.country.set_selected(offered_servers().index(saved['gateway_id']))
+                    else:self.server_moved=True  # A server that the list no longer names: the first server is chosen, the window says so once.
                 self.mesh_profile.set_selected(1 if saved.get('mesh_profile')=='P1' else 0)
             except (OSError,ValueError):pass
         self.choose.connect('notify::selected',self.selection_changed)
@@ -4210,17 +4266,50 @@ class App(Pages):
     # ---------- the methods of the earlier window ----------
 
     def moved_words(self):
-        """Said once, when an earlier version had «Россия» saved; the choice is written down as Amsterdam."""
-        if not self.route_moved:return ''
-        self.route_moved=False;self.route_changed()
-        return self.say('Сервер «Россия» закрыт. Вместо него выбран ', 'The server Russia is closed. Chosen instead: ')+self.city_name(self.route_target())+'.'
+        """Said once: an earlier version had «Россия» saved, or the saved server is no longer in the list; the choice is written down anew."""
+        if self.route_moved:
+            self.route_moved=False;self.server_moved=False;self.route_changed()
+            return self.say('Сервер «Россия» закрыт. Вместо него выбран ', 'The server Russia is closed. Chosen instead: ')+self.city_name(self.route_target())+'.'
+        if self.server_moved:
+            self.server_moved=False;self.route_changed()
+            return self.moved_text()
+        return ''
+    def moved_text(self):
+        """The words of the phone and of Windows for a server that is gone from the list."""
+        return self.say('Выбранный раньше сервер больше не предлагается. Вместо него выбран {}.',
+                        'The server chosen before is no longer offered. {} is chosen instead.').format(self.city_name(self.route_target()))
+    def refresh_list(self):
+        """The public list is asked for at most once in 15 minutes, off the GUI thread; a failure changes nothing."""
+        if self.list_store is None or self.list_pending or time.monotonic()<self.list_next:return
+        self.list_pending=True
+        future=self.load_pool.submit(self.list_store.refresh)
+        future.add_done_callback(lambda f:GLib.idle_add(self.complete_list,f))
+    def complete_list(self,future):
+        if self.closed:return GLib.SOURCE_REMOVE
+        self.list_pending=False;self.list_next=time.monotonic()+900
+        try:listed=future.result()
+        except Exception:listed=None
+        if listed is not None:offer(listed);self.list_changed()
+        return GLib.SOURCE_REMOVE
+    def list_changed(self):
+        """Another list is offered: the rows are made again; a chosen server that is gone gives way to the first of the list, said once."""
+        offered=offered_servers();previous=self.route_target()
+        gone=is_server(previous) and previous not in offered
+        if self.last_manual_gateway not in offered:self.last_manual_gateway=offered[0]
+        rendering=self.rendering;self.rendering=True
+        try:self.country.set_model(Gtk.StringList.new([]))
+        finally:self.rendering=rendering
+        self.all_loads={};self.load_sample=None;self.route_changed()
+        if gone:self.set_detail(self.moved_text())
     def configure_gateway_picker(self):
-        targets=('nl',) if self.transport_id() in ('auto','mesh') else GATEWAY_TARGETS
+        offered=offered_servers()
+        targets=('nl',) if self.transport_id() in ('auto','mesh') else offered
         model=self.country.get_model()
         if tuple(model.get_string(index) for index in range(model.get_n_items()))==targets:return
         previous=self.route_target()
-        if previous in EXPLICIT_GATEWAYS:self.last_manual_gateway=previous
-        selected=self.last_manual_gateway if targets==GATEWAY_TARGETS else 'nl'
+        if previous in offered:self.last_manual_gateway=previous
+        if self.last_manual_gateway not in offered:self.last_manual_gateway=offered[0]
+        selected=self.last_manual_gateway if targets==offered else 'nl'
         rendering=self.rendering;self.rendering=True
         try:
             self.country.set_model(Gtk.StringList.new(list(targets)))
@@ -4277,6 +4366,7 @@ class App(Pages):
         if self.transport_id()=='auto' or self.selected_id=='fcauto0':self.active=view['connected']
     def refresh_load(self):
         if self.closed:return GLib.SOURCE_REMOVE
+        self.refresh_list()
         self.render_server_load()
         ident=self.load_key()
         if self.load_ident!=ident:self.load_sample=None;self.load_next=0;self.load_ident=ident
@@ -4284,8 +4374,9 @@ class App(Pages):
             return GLib.SOURCE_CONTINUE
         if not hasattr(self.driver,'server_load'):return GLib.SOURCE_CONTINUE
         self.load_pending=True;driver=self.driver
-        if hasattr(driver,'server_loads') and ident.startswith(('country:','gateway:')):
-            future=self.load_pool.submit(driver.server_loads)
+        if hasattr(driver,'server_loads') and ident.startswith(('country:','gateway:','server:')):
+            # With a list the window asks about every server named in the load document; without one, as before.
+            future=self.load_pool.submit(self.list_store.loads if self.list_store is not None and LISTED is not None else driver.server_loads)
             future.add_done_callback(lambda f:GLib.idle_add(self.complete_loads,f,ident))
         else:
             future=self.load_pool.submit(driver.server_load,ident)
@@ -4304,7 +4395,7 @@ class App(Pages):
         if ident!=self.load_key():self.load_next=0;return GLib.SOURCE_REMOVE
         try:self.all_loads=future.result() or {}
         except Exception:self.all_loads={}
-        country=ident.split(':')[1] if ident.startswith(('country:','gateway:')) else None
+        country=ident.split(':')[1] if ident.startswith(('country:','gateway:','server:')) else None
         self.load_sample=self.all_loads.get(country) if country else None
         self.load_ident=ident;self.paint();return GLib.SOURCE_REMOVE
     def selected(self):
@@ -4537,9 +4628,9 @@ class App(Pages):
     def route_changed(self,*_):
         if self.rendering:return
         self.configure_gateway_picker()
-        if self.route_target() in EXPLICIT_GATEWAYS:self.last_manual_gateway=self.route_target()
+        if self.route_target() in offered_servers():self.last_manual_gateway=self.route_target()
         self.revision+=1;self.load_next=0
-        self.route_options.update(country='nl',transport=self.transport_id(),
+        self.route_options.update(country=self.last_manual_gateway[:2] if is_server(self.last_manual_gateway) else 'nl',transport=self.transport_id(),
                                   mesh_profile='P1' if self.mesh_profile.get_selected()==1 else 'P0',
                                   gateway_id=self.last_manual_gateway)
         if self.route_path:
@@ -4576,8 +4667,11 @@ class App(Pages):
             if not self.busy:(self.stop_auto if self.managed_transport()=='auto' else self.stop_mesh)()
             return
         if self.busy or active is None:return
-        if not active and self.route_target() in EXPLICIT_GATEWAYS and self.transport_id() not in ('awg','tcp'):
-            self.set_detail('Выбор конкретного Амстердама доступен с AWG или TCP; MESH использует отдельный шлюз.' if self.ru else 'Choose AWG or TCP for a specific Amsterdam server; MESH uses a separate gateway.')
+        if not active and is_server(self.route_target()) and self.transport_id() not in ('awg','tcp'):
+            if self.route_target() in EXPLICIT_GATEWAYS:
+                self.set_detail('Выбор конкретного Амстердама доступен с AWG или TCP; MESH использует отдельный шлюз.' if self.ru else 'Choose AWG or TCP for a specific Amsterdam server; MESH uses a separate gateway.')
+            else:
+                self.set_detail('Этот сервер доступен с AWG или TCP; MESH и «Авто» используют отдельный шлюз.' if self.ru else 'Choose AWG or TCP for this server; MESH and Auto use a separate gateway.')
             return
         self.recovery.stop();driver=self.driver
         if not active and self.transport_id()=='auto':

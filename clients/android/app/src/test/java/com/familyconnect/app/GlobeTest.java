@@ -23,6 +23,14 @@ public final class GlobeTest {
         assertEquals(4.9,Globe.longitude(Globe.server("nl")),1e-9);assertEquals(52.37,Globe.latitude(AMSTERDAM),1e-9);
         for(String unknown:new String[]{"ru","",null,"de-frankfurt-1"})assertNull(unknown,Globe.server(unknown));
     }
+    @Test public void aServerOfTheListStandsWhereTheListSays()throws Exception{
+        ServerList.offer(ServerListTest.threeServers());
+        try{
+            double[] frankfurt=Globe.server("de-frankfurt-1");assertEquals(8.68,Globe.longitude(frankfurt),1e-9);assertEquals(50.11,Globe.latitude(frankfurt),1e-9);
+            assertSame(AMSTERDAM,Globe.server("nl-amsterdam-2"));assertNull(Globe.server("de-berlin-1"));
+        }finally{ServerList.offer(null);}
+        assertNull(Globe.server("de-frankfurt-1"));
+    }
     @Test public void landHasTheContinentsAndTheirSmallIsles()throws IOException{
         float[] dots=Globe.dots(asset("land-dots.bin"));assertEquals(6694*3,dots.length);
         double[][] land={AMSTERDAM,PARIS,TASHKENT,Globe.at(37.6,55.75),Globe.at(-100,40),Globe.at(20,0),Globe.at(135,-25),Globe.at(-18.5,65),Globe.at(9,40),Globe.at(14.2,37.6),Globe.at(33,35)};

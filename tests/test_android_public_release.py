@@ -297,15 +297,20 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     # Names wait for the tunnel while the start waits for the settings server; source only.
     waiting_patch = ROOT / 'tests/fixtures/friends_configuration/waiting-names.patch'
     assert hashlib.sha256(waiting_patch.read_bytes()).hexdigest() == '2fd367b2ef32d0d2b7e2f6449f1822a8570843025576ef5653b1ccea11500507'
+    # SERVER-LIST-20261226: a server of the signed list is asked by its own request (schema 4) into a journal of its own; source only.
+    server_list_patch = ROOT / 'tests/fixtures/friends_configuration/server-list.patch'
+    assert hashlib.sha256(server_list_patch.read_bytes()).hexdigest() == '3714211b79c068e644bfadc97514e6d18f91cb140d58c4b146a8d1561a595904'
     restored = {}
     for filename, digest in metadata_overlay.items():
         name = 'clients/android/app/src/main/java/com/familyconnect/app/' + filename
-        expected = '2cd7faadd819856b1044880bb7e4ef62ce8b391dfdb6baf4891c45a7ebc3a8a3' if filename == 'FriendsAccessAndroid.java' else digest
+        expected = 'c9b4d82382746cc6c76c1f12b10fcfeeaf277a65721cbcd82f8d4724244cce9f' if filename == 'FriendsAccessAndroid.java' else digest
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, destination)
         restored[name] = destination
+    subprocess.run(['git', 'apply', '--reverse', str(server_list_patch)], cwd=tmp_path, check=True, capture_output=True)
+    assert hashlib.sha256((tmp_path / 'clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java').read_bytes()).hexdigest() == '2cd7faadd819856b1044880bb7e4ef62ce8b391dfdb6baf4891c45a7ebc3a8a3'
     subprocess.run(['git', 'apply', '--reverse', str(waiting_patch)], cwd=tmp_path, check=True, capture_output=True)
     assert hashlib.sha256((tmp_path / 'clients/android/app/src/main/java/com/familyconnect/app/FriendsAccessAndroid.java').read_bytes()).hexdigest() == '1d222e11b6d19bc2f3886a81033aa5ff83c3e2cf9c4411b91a70c1335ffeb004'
     subprocess.run(['git', 'apply', '--reverse', str(renewal_patch)], cwd=tmp_path, check=True, capture_output=True)
@@ -559,6 +564,24 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'RouteMapView.java': 'dbb87144122325ae6e79dd1dc6762589f1123deac1965eaf3cae01106e4f9edb',
         'TerminalUi.java': 'd44ccd873ba6b14bf0679b1f3f555e6bbc6e983c4365dffde75fc3d7a9033e1b',
     }
+    # SERVER-LIST-20261226: the servers of the signed list are fetched, kept, offered, named, placed and loaded; a listed server is
+    # asked by its own request into a journal of its own (FriendsAccessAndroid.java is pinned above, through its patch); source only.
+    reviewed_server_list_source_only_20261226 = {
+        'AttemptView.java': 'c7011708252a3ee5daa0fd6e95761b211d9d7188cd45107b2c994884b16cec44',
+        'ConnectionAttempts.java': 'af4db658f391a22e66afdc3be8d84f84c4110f9c5d0ed764ebbbe8090e3155c9',
+        'ConnectionService.java': 'b41b595cdd12f2a9f1345014b3ad2a63bd4f58bf5de975806845208de8f66575',
+        'ControlEnrollmentEnvelope.java': '70c94028d7567ba18859f85dd362af9f8961c7160ce92afa92fad926bbad871f',
+        'FriendsActivity.java': '9585c11f101022b6b16912d5b17952fbe408c13e7c0d419f3cc3151a81ee5442',
+        'FriendsConfigurationVault.java': '9a70dc2902920c0f4e364e7aee0ac86ce94c3fd319ed649a87f8266c2e182497',
+        'GatewayPicker.java': 'd9ea3b4cf98893e7511af56709281cb494d962a8eae90cef91a53d57ac6c226d',
+        'Globe.java': 'ad2fa8fefd841c37d770fe16f2392f7c35ae836a9fe7eed5ce94c6f00dc1ec03',
+        'HomeSimple.java': '774888e85a1d6e596fb0d40b42a99fe3f962ef9ca74077414a34ae60ed1033bb',
+        'ServerCatalog.java': '4c2fe687c55a2661c89a9987a8ecd9a1a163a66c6eea14d1d851ff10d4aa8f6b',
+        'ServerList.java': '74b98bd7c83da010da4af1b13dde73b332ec8b0dd28d909ae0eaf466668876a5',
+        'ServerListStore.java': 'f102378530ba99791d9e4273b13595fd12aad9d5a02d52fdbbf773253c7248c5',
+        'ServerLoad.java': '411271b509b458e89a493781c1a483fc705b617d2ce74a93dfc3d5aaa0459753',
+        'TechnicalMetadataSnapshot.java': 'c38770ef17203ecf970803d2db128bd52b8b2d0fc0ac1ccd4e862c8d7b519b35',
+    }
     reviewed_transfer_source_only_20261222.update(reviewed_settings_renewal_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_awg_first_packet_source_only_20261223)
     reviewed_transfer_source_only_20261222.update(reviewed_waiting_dns_source_only_20261223)
@@ -608,7 +631,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_messenger_voice_source_only_20261225,
                          **reviewed_look_source_only_20261226,
                          **reviewed_smiley_source_only_20261226,
-                         **reviewed_map_source_only_20261226}
+                         **reviewed_map_source_only_20261226,
+                         **reviewed_server_list_source_only_20261226}
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',
@@ -696,6 +720,13 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
         'clients/android/app/src/main/res/drawable/ic_shield.xml': 'f486ea51fcefab79246da06c52c9e395d06c535aedb2165d8f5396f3c8661e6b',
         'clients/android/app/src/main/res/values/colors.xml': 'a38593f288c675249a7c21851fb0ca7ea24c8eeb219df263baa84e29e595372c',
     }
+    # SERVER-LIST-20261226: the words of the servers of the list and of a chosen server that is gone; source only.
+    reviewed_server_list_resources_20261226 = {
+        'clients/android/app/src/main/res/values-ru/servers.xml': '05c031afc2b8c2b2837d237d68aff92ee3a529b3e22644fc60e894b1bad944c0',
+        'clients/android/app/src/main/res/values-ru/strings.xml': '0890ebc06e6b27132a9ad33a44bf0408b90475a19b6d1b9e9558f352ae9218e2',
+        'clients/android/app/src/main/res/values/servers.xml': '3bebbe639d5acf186092bc9da3f40dfeb4f7ad0d586b5d470fdbf298a9f2dfdb',
+        'clients/android/app/src/main/res/values/strings.xml': '63dd7a2cee5d4677b7257ba4d6e3cbdbbfab7903936a3fdb39f9dad2a66e0dff',
+    }
     reviewed_resources = {**reviewed_resources, **reviewed_subscription_resources_beta119,
                           **reviewed_app_vpn_resources_beta122, **reviewed_app_vpn_catalog_resources_beta123,
                           **reviewed_support_resources_beta124, **reviewed_mesh_second_server_resources_20261224,
@@ -706,7 +737,8 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                           **reviewed_settings_resources_20261225,
                           **reviewed_logo_resources_20261225,
                           **reviewed_look_resources_20261226,
-                          **reviewed_hexagon_resources_20261226}
+                          **reviewed_hexagon_resources_20261226,
+                          **reviewed_server_list_resources_20261226}
     changes = {'clients/android/app/src/main/java/com/familyconnect/app/FriendsActivity.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ConnectionService.java',
                'clients/android/app/src/main/java/com/familyconnect/app/ChatAudio.java'}
@@ -723,8 +755,10 @@ def test_route_globe_is_drawn_offline_and_keeps_no_place_of_the_phone():
         for forbidden in ('WebView', 'java.net', 'HttpURLConnection', 'SharedPreferences', 'getPreferences', 'FileOutputStream',
                           'openFileOutput', 'android.util.Log', 'System.out', 'Diagnostic', 'setRepeatCount', 'Choreographer'):
             assert forbidden not in source, (name, forbidden)
-    # A server gets a mark only at a confirmed place: the city of the Russian one is not known.
-    assert '(target.equals("nl")||ControlFriendsCatalog.explicit(target))?AMSTERDAM:null' in code['Globe.java']
+    # A server gets a mark only at a confirmed place: the two built-in servers in Amsterdam, a server of the signed list where the
+    # list puts it, the Russian one nowhere (its city is not known).
+    assert 'if(target.equals("nl")||ControlFriendsCatalog.explicit(target))return AMSTERDAM;' in code['Globe.java']
+    assert 'ServerList.current().find(target);return server==null?null:at(server.longitude,server.latitude);' in code['Globe.java']
     maps = ROOT / 'clients/android/app/src/main/assets/maps'
     assert {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in maps.glob('*.bin')} == {
         'coast.bin': '05eebd056794326d6fd83ca7cf6daad24c0a70af464a0eeda84f36e6dcc69179',
