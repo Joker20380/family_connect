@@ -1,6 +1,11 @@
 # Client installation
 
-**24 December — Windows 0.2.18 is released and replaces 0.2.17.** [Download the installer](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.18/FamilyConnect-Setup-0.2.18-pilot-unsigned.exe).
+**27 December — Android beta133 and Windows 0.2.19 are released.** Android: [download and update in place](getting-started.en.md), optional catalog 11.
+Windows: [download the installer](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.19/FamilyConnect-Setup-0.2.19-pilot-unsigned.exe), offered by Check for updates in 0.2.13 and later (signed catalog 15);
+SHA256 `c2830d417a3fa9c614d4fe75cce32fc83df3b30f558b89ec946ed3b6b125272b`, no publisher signature. The new Tact VPN look; the server list has Amsterdam 1 and Amsterdam 2, no Russia.
+Phone checks and MESH from a real Windows computer are deferred by the owner. [Release record](releases/2026-12-26-android133-windows0219.md).
+
+**24 December — Windows 0.2.18 was released (superseded by 0.2.19).** [Download the installer](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.18/FamilyConnect-Setup-0.2.18-pilot-unsigned.exe).
 0.2.13 and later find it through Check for updates (signed catalog 14); install it once by hand over 0.2.12 or earlier,
 without deleting data. It replaces the MESH engine, which in 0.2.17 was old and slow. MESH is still slower than AWG and TCP:
 use it where they do not work. Its speed against a production gateway has not been measured from Windows. The installer has
@@ -82,7 +87,7 @@ Huawei remain unconfirmed. Update in place; do not uninstall or clear data.
 Android8.1–9 uses Codec2 with confirmed peer support; Opus recording requires Android10+.
 [Acceptance, delivery and remaining checks](releases/2026-11-03-android-update-incident.md#beta111-publication-and-readback).
 
-**Public releases as of 13 November 2026; the current Windows 0.2.18 is at the top.** Windows0.2.16 was published:
+**Public releases as of 13 November 2026; the current Windows 0.2.19 is at the top.** Windows0.2.16 was published:
 [download installer](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.16/FamilyConnect-Setup-0.2.16-pilot-unsigned.exe).
 Windows0.2.13+ discovers it through Check for updates (signed catalog12);0.2.12
 and earlier need one manual in-place installation without deleting data. Explicit

@@ -10,9 +10,9 @@ No manual service setup is needed. Affected Windows10 device acceptance is pendi
 
 Android8.1+, ARM64; access is invitation-only. Installing the APK does not grant access.
 
-Invitations and the in-app updater offer **beta129**, optional catalog10. It adds
-verified saved-configuration startup for AWG/TCP, connection deadlines and an attempt
-journal, and includes the Wi-Fi/mobile selection correction. The owner requested release
+Invitations and the in-app updater offer **beta133**, optional catalog11 (27 December). It brings
+the new Tact VPN look, the messenger with voice, faster MESH and Auto in a closed network;
+everything of 130–132 is included. The owner requested release
 before physical-device, Russian-network and performance checks; these remain deferred.
 Android8.1/API27 and ARM64 are required. MESH still requires current admission.
 [Artifacts and limits](releases/2026-12-23-android129-publication.md).
@@ -34,11 +34,11 @@ The [older beta118 field material](releases/2026-11-05-android118-field.md) is r
 as history, not a downgrade instruction for129. Restricted-network field testing is
 separately coordinated; an ordinary Wi-Fi test does not replace it.
 
-[Download beta129 — 50.5 MB](https://185.251.89.19:8443/downloads/FamilyConnect-Test-0.1.18-beta129.apk).
-Version `0.1.18-beta129`, code129, ARM64,50515459 bytes; SHA256:
+[Download beta133 — 51.0 MB](https://185.251.89.19:8443/downloads/FamilyConnect-Test-0.1.18-beta133.apk).
+Version `0.1.18-beta133`, code133, ARM64,50992250 bytes; SHA256:
 
 ```text
-44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2
+2c659feefaba11ed844e8504f4670e1745861515d464417459b28da594ab5b13
 ```
 
 The app also checks for updates. An update restarts the VPN; tap Connect again if needed. Open the APK and select **Update** in Android’s system
@@ -48,14 +48,14 @@ do not copy another device’s profiles or keys.
 
 The [older universal beta13](https://185.251.89.19:8443/downloads/FamilyConnect-Test-0.1.12-beta13.apk)
 remains available for other architectures,240.5 MB. It lacks current features and is not
-an equivalent alternative to129.
+an equivalent alternative to133.
 
-[Complete129 application source](https://185.251.89.19:8443/downloads/FamilyConnect-Android-0.1.18-beta129-source.tar.gz) ·
-[Exact129 audio corresponding source and licenses](https://185.251.89.19:8443/downloads/FamilyConnect-Android-0.1.18-beta129-audio-source.tar.gz)
+[Complete133 application source](https://185.251.89.19:8443/downloads/FamilyConnect-Android-0.1.18-beta133-source.tar.gz) ·
+[Exact133 audio corresponding source and licenses](https://185.251.89.19:8443/downloads/FamilyConnect-Android-0.1.18-beta133-audio-source.tar.gz)
 are available with the release. Installation requires Android confirmation; it is not forced.
 
-Update over the existing app via **Settings → Check for updates → Install beta129**.
-In the next version the button is in **Settings → About**.
+Update over the existing app via **Settings → Check for updates → Install beta133**.
+In 133 the button is in **Settings → About**.
 If the old updater fails, download the APK above in a browser. Do not uninstall, clear
 data or reenroll. Catalog10 is optional; publication does not mean other users have
 already installed129. [Public108 rollback evidence](https://185.251.89.19:8443/downloads/FamilyConnect-Test-0.1.18-beta108.apk)
