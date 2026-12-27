@@ -3,23 +3,32 @@
   const byId = id => document.getElementById(id);
   const read = id => { const source = byId(id); return source ? JSON.parse(source.textContent) : []; };
 
-  // A column chart holds 48 texts; a line holds [x, text] pairs, because a line can have holes.
+  // A reading takes the place of the usual words and then gives it back.
+  // The chart of a server has two places: a number and its time.
+  const places = output => output.children.length ? [...output.children] : [output];
+  function say(output, ...words) {
+    places(output).forEach((place, index) => { place.dataset.rest ??= place.textContent; place.textContent = words[index]; });
+  }
+  function hush(output) {
+    places(output).forEach(place => { place.textContent = place.dataset.rest ?? place.textContent; delete place.dataset.rest; });
+  }
+
+  // A column chart holds 48 texts; a line holds its x with the number and the time, because a line can have holes.
   function show(chart, index) {
     const items = read(chart.dataset.scrub), output = byId(chart.dataset.output);
     if (!items.length || !output) return;
-    if (!output.dataset.rest) output.dataset.rest = output.textContent;
     const at = Math.max(0, Math.min(items.length - 1, index)), item = items[at];
     chart.dataset.at = at;
     const mark = chart.querySelector('.mark'), cross = chart.querySelector('.cross');
     if (mark) { mark.setAttribute('transform', `translate(${at * chart.viewBox.baseVal.width / items.length})`); mark.style.opacity = 1; }
     if (cross) { cross.setAttribute('transform', `translate(${item[0]})`); cross.style.opacity = 1; }
-    output.textContent = Array.isArray(item) ? item[1] : item;
+    say(output, ...(Array.isArray(item) ? item.slice(1) : [item]));
   }
   function rest(chart) {
     const output = byId(chart.dataset.output);
     chart.querySelectorAll('.mark, .cross').forEach(mark => { mark.style.opacity = 0; });
     delete chart.dataset.at;
-    if (output && output.dataset.rest) output.textContent = output.dataset.rest;
+    if (output) hush(output);
   }
   function nearest(chart, event) {
     const box = chart.getBoundingClientRect(), share = (event.clientX - box.left) / box.width, items = read(chart.dataset.scrub);
@@ -28,7 +37,7 @@
     return items.reduce((best, item, index) => Math.abs(item[0] - x) < Math.abs(items[best][0] - x) ? index : best, 0);
   }
   let read_at = 0, said = null;
-  const hush = () => { if (said) said.textContent = said.dataset.rest; said = null; };
+  const forget = () => { if (said) hush(said); said = null; };
   function point(event) {
     // A finger keeps its first target while it slides, so the cell is looked up by its place.
     const under = event.pointerType === 'touch' && document.elementFromPoint(event.clientX, event.clientY) || event.target;
@@ -37,21 +46,20 @@
     if (chart) show(chart, nearest(chart, event));
     if (!cell) return;
     said = byId(cell.dataset.output);
-    if (!said.dataset.rest) said.dataset.rest = said.textContent;
-    said.textContent = cell.dataset.say;
+    say(said, cell.dataset.say);
   }
   document.addEventListener('pointermove', point);
   // A finger leaves the screen at once, so its reading stays until the next touch elsewhere.
   document.addEventListener('pointerdown', event => {
     document.querySelectorAll('[data-scrub][data-at]').forEach(chart => { if (!chart.contains(event.target)) rest(chart); });
-    hush();
+    forget();
     point(event);
   });
   document.addEventListener('pointerout', event => {
     if (event.pointerType === 'touch') return;
     const chart = event.target.closest('[data-scrub]');
     if (chart && !chart.contains(event.relatedTarget)) rest(chart);
-    if (event.target.closest('[data-say]') && !event.relatedTarget?.closest?.('[data-say]')) hush();
+    if (event.target.closest('[data-say]') && !event.relatedTarget?.closest?.('[data-say]')) forget();
   });
   document.addEventListener('keydown', event => {
     const chart = event.target.closest?.('[data-scrub]');
@@ -63,23 +71,29 @@
   });
   document.addEventListener('focusout', event => { if (event.target.matches?.('[data-scrub]')) rest(event.target); });
 
-  const dial = document.querySelector('.dial');
-  if (dial) {
-    // Pointing at AWG, TCP or MESH dims the other two on the dial.
+  // A click that asks for a new tab or a new window belongs to the browser.
+  const plain = event => !(event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+  const wheel = document.querySelector('.wheel');
+  if (wheel) {
+    // Pointing at AWG, TCP or MESH dims the other two on the wheel.
     document.addEventListener('pointerover', event => {
       const kind = event.target.closest('[data-kind]')?.dataset.kind;
-      dial.classList.toggle('dim', Boolean(kind));
-      dial.querySelectorAll('.part').forEach(part => part.classList.toggle('lit', part.dataset.kind === kind));
+      wheel.classList.toggle('dim', Boolean(kind));
+      wheel.querySelectorAll('.part').forEach(part => part.classList.toggle('lit', part.dataset.kind === kind));
     });
 
-    // The clockwork makes three full swings of the balance and stops: once when the dial comes into sight,
-    // then at each press. It stops at the end of a swing and goes on from there, so nothing jumps.
-    let swings;
-    const wind = () => { sight.disconnect(); swings = 0; dial.classList.add('going'); };
-    const sight = new IntersectionObserver(([seen]) => { if (seen.intersectionRatio >= .5) wind(); }, {threshold: .5});
-    sight.observe(dial);
-    dial.addEventListener('click', wind);
-    dial.querySelector('.g7').addEventListener('animationiteration', () => { if (++swings === 6) dial.classList.remove('going'); });
+    // Nothing moves until the wheel is pressed. A press reads the numbers at once, and the marks make three rounds
+    // and stop. They stop at the end of a round and start from there again, so nothing jumps.
+    let rounds;
+    wheel.addEventListener('click', event => {
+      if (!plain(event)) return;
+      event.preventDefault();
+      rounds = 3;
+      wheel.classList.add('going');
+      byId('fresh').textContent = 'Обновляю данные…';
+      refresh();
+    });
+    wheel.querySelector('.orbit').addEventListener('animationiteration', () => { if (!--rounds) wheel.classList.remove('going'); });
   }
 
   // Quick replies and the preview of an announcement.
@@ -126,7 +140,7 @@
   let shown = place();
   document.addEventListener('click', async event => {
     const link = event.target.closest('a[data-keep]');
-    if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!link || !plain(event)) return;
     event.preventDefault();
     let page = null;
     try { page = await load(link.href); } catch { /* the ordinary way below shows the browser's own message */ }
@@ -140,13 +154,13 @@
     dispatchEvent(new Event('panel:content'));
     const card = byId('card');
     if (link.hasAttribute('data-card') && card) {
-      if (matchMedia('(max-width: 880px)').matches) card.scrollIntoView();
+      if (matchMedia('(max-width: 1080px)').matches) card.scrollIntoView();
       card.querySelector('.close')?.focus({preventScroll: true});
     }
   });
   addEventListener('popstate', () => { if (place() !== shown) location.reload(); });
 
-  // Once a minute the numbers are read again. The dial is redrawn in place, so its clockwork never restarts.
+  // Once a minute the numbers are read again. The wheel gets new arcs in place, so its marks never jump.
   // A block in which somebody types, reads a chart or opened a detail waits for the next minute.
   const busy = box => box.querySelector('details[open]') || (box.querySelector('[data-at]') && Date.now() - read_at < 30000)
     || (box.contains(document.activeElement) && document.activeElement.matches('input, textarea, select'));
@@ -158,7 +172,11 @@
     try { page = await load(location.href); } catch { /* the panel did not answer, the line below says so */ }
     const state = byId('fresh');
     if (!page) {
-      if (state && !state.dataset.lost) { state.className = 'tag t-warn s'; state.textContent = 'Числа не обновляются с ' + byId('clock').textContent; state.dataset.lost = 1; }
+      if (state) {
+        state.dataset.lost ??= byId('clock').textContent;
+        state.className = state.className.replace(/\bt-\w+/, 't-warn');
+        state.textContent = 'Числа не обновляются с ' + state.dataset.lost;
+      }
       return;
     }
     document.querySelectorAll('[data-live]').forEach(old => {
@@ -171,10 +189,10 @@
       if (same) same.focus({preventScroll: true});
     });
     ['fresh', 'clock'].forEach(id => { const fresh = page.getElementById(id); if (fresh && byId(id)) byId(id).replaceWith(document.adoptNode(fresh)); });
-    const menu = document.querySelector('.side nav'), next = page.querySelector('.side nav');
+    const menu = document.querySelector('.bar nav'), next = page.querySelector('.bar nav');
     if (menu && next && !menu.contains(document.activeElement)) menu.replaceWith(document.adoptNode(next));
   }
-  if (document.querySelector('.shell')) {
+  if (document.querySelector('.bar')) {
     setInterval(refresh, 60000);
     document.addEventListener('visibilitychange', () => { if (Date.now() - refreshed > 60000) refresh(); });
   }

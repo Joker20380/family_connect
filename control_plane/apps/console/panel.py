@@ -46,6 +46,12 @@ def when(value, now=None):
     return f'{day_text(value, now)}, {clock(value)}'
 
 
+def since(value, now=None):
+    """«с 18:02» for today, «со вчера, 23:50», «с 24 декабря, 14:54»."""
+    word = day_text(value, now)
+    return 'с ' + clock(value) if word == 'сегодня' else f'{"со" if word == "вчера" else "с"} {word}, {clock(value)}'
+
+
 def brief(value, now=None):
     """The shortest form for a narrow list: «22:28», «вчера», «22 декабря». Ten minutes ago is a time after midnight too."""
     word = day_text(value, now)
@@ -94,41 +100,38 @@ def inside(text):
 
 # Drawings: paths of SVG elements, because the page allows no inline styles
 
-def ticks(share, count=20):
-    """A scale of marks 200 units wide: lit ones and the rest."""
-    width = 200 / count
-    lit = 0 if share is None else max(1 if share > 0 else 0, min(count, round(share * count)))
-    draw = lambda first, last: ''.join(f'M{index * width:g} 0h{width - 3:g}V12h{3 - width:g}Z' for index in range(first, last))
-    return dict(on=draw(0, lit), rest=draw(lit, count))
+def lit(share):
+    """The lit part of a scale 200 units long. Even the smallest value shows its first mark."""
+    return max(4, min(200, round(200 * share))) if share else 0
 
 
-def ring(totals):
-    """Sixty-four marks of the dial, shared between the transports that are in use."""
+def ring(totals, devices=0):
+    """Arcs of the wheel, one for each transport in use. The 64 sections of its circle are all devices,
+    so the circle closes only when everybody is on line."""
     known = [row for row in totals if row['value']]
-    whole, start, result = sum(row['value'] for row in known), 0, []
-
-    def point(radius, index):
-        angle = index * math.pi / 32 - math.pi / 2
-        return f'{math.cos(angle) * radius:.1f} {math.sin(angle) * radius:.1f}'
-
-    passed = 0
-    for row in known:
+    total = sum(row['value'] for row in known)
+    whole = 64 if total >= devices else min(63, max(len(known), round(64 * total / devices)))
+    point = lambda index: f'{100 * math.sin(index * math.pi / 32):.2f} {-100 * math.cos(index * math.pi / 32):.2f}'
+    start, passed, result = 0, 0, []
+    for number, row in enumerate(known, 1):
         passed += row['value']
-        end = max(start + 1, round(64 * passed / whole))
-        result.append(dict(key=row['key'], path=''.join(f'M{point(332, index)}L{point(368, index)}A368 368 0 0 1 {point(368, index + .76)}'
-            f'L{point(332, index + .76)}A332 332 0 0 0 {point(332, index)}Z' for index in range(start, end))))
+        # Every transport in use has a section of its own, however few people it serves.
+        end = min(whole - len(known) + number, max(start + 1, round(whole * passed / total)))
+        # One arc never spans more than half of the circle: a longer one would be ambiguous.
+        stops = [index for index in (start, start + 32) if index < end] + [end]
+        result.append(dict(key=row['key'], count=end - start, path='M' + 'A100 100 0 0 1 '.join(point(index) for index in stops)))
         start = end
     return result
 
 
-def ceiling(value):
+def ceiling(value, tops=(2, 4, 6, 10, 20)):
     """The nearest round top of a scale whose middle is a round number too."""
     step = 10 ** math.floor(math.log10(max(value, 1)))
-    return next(top for top in (2 * step, 4 * step, 6 * step, 10 * step, 20 * step) if top >= value)
+    return next(top * step for top in tops if top * step >= value)
 
 
 def day_chart(history, now, current):
-    """Half-hour columns of the last day. A missing half-hour stays empty and says so."""
+    """Half-hour columns of the last day on a board 20 lamps high. A missing half-hour stays empty and says so."""
     last = int(now.timestamp()) // 1800
     slots = {}
     for point in history['points']:
@@ -137,24 +140,26 @@ def day_chart(history, now, current):
             if point.get(key) is not None:
                 slot[key] = max(slot.get(key, 0), point[key])
     columns = [slots.get(last - 47 + index, {}) for index in range(48)]
-    top = ceiling(max([sum(column.values()) for column in columns], default=1) or 1)
+    # With these tops one connection is a whole number of lamps, as long as there are no more than twenty.
+    top = ceiling(max([sum(column.values()) for column in columns], default=1) or 1, (2, 4, 10, 20))
     paths = dict.fromkeys(('awg', 'tcp', 'mesh'), '')
-    texts = []
+    texts, board = [], ''
     for index, column in enumerate(columns):
-        base = 200.0
+        base, left = 200.0, f'{index * 20 + 2.2:.1f}'
+        board += f'M{left} 0h15.6V200h-15.6Z' if column else ''
         for key in ('awg', 'tcp', 'mesh'):
             height = 200 * column.get(key, 0) / top
             if height:
-                foot = base - (2 if base < 200 and height > 4 else 0)
-                paths[key] += f'M{index * 20 + 3} {foot:.1f}V{base - height:.1f}h14V{foot:.1f}Z'
+                paths[key] += f'M{left} {base:g}V{base - height:g}h15.6V{base:g}Z'
                 base -= height
         start = clock(datetime.fromtimestamp((last - 47 + index) * 1800, utc.utc))
         texts.append(f'В {start} ' + (f'{sum(column.values())}: ' + ', '.join(f'{key.upper()} {column[key]}' for key in paths if key in column)
                                      if column else 'данных нет'))
     known = [row for row in current['totals'] if row['value'] is not None]
     text = 'Сейчас данных нет' if not known else f'Сейчас {current["total"]}: ' + ', '.join(f'{row["name"]} {row["value"]}' for row in known)
-    marks = [clock(datetime.fromtimestamp((last - 47 + index) * 1800, utc.utc)) for index in (0, 12, 24, 36)]
-    return dict(paths=[dict(key=key, path=path) for key, path in paths.items()], texts=texts, text=text, marks=marks,
+    begins = [datetime.fromtimestamp((last - 47 + index) * 1800, utc.utc) for index in (0, 12, 24, 36)]
+    return dict(paths=[dict(key=key, path=path) for key, path in paths.items()], board=board, texts=texts, text=text,
+        marks=[when(begins[0], now)] + [clock(moment) for moment in begins[1:]],
         top=top, half=top // 2, empty=not any(columns))
 
 
@@ -208,7 +213,7 @@ def device_view(row, now, seen, newest):
     old = bool(code and latest and code < latest[0])
     model = ' '.join(part for part in (profile.get('manufacturer'), profile.get('model')) if part)
     if profile.get('android_version'):
-        model += f', Android {profile["android_version"]}'
+        model += f', Android\u00a0{profile["android_version"]}'
     model = model or PLATFORMS.get(platform, row['metadata'].get('platform') or '') or 'Модель неизвестна'
 
     entitled = (row['subscription'] or {}).get('entitlement_until')
@@ -233,9 +238,9 @@ def device_view(row, now, seen, newest):
     share = 1 if days is None else min(1, days / 30)
     return dict(row, name=row['label'], model=model, version=version, old=old, latest=latest[1] if latest else None,
         online=transport is not None, transport=transport, server=NAMES.get(source), hint=hint, soon=soon, days=days,
-        sub=label, sub_css=css, last=last, rest=rest, rest_css='warn' if days is not None and days <= SOON else 'off', scale_css='warn' if days is not None and days <= SOON else 'ok',
+        sub=label, sub_css=css, last=last, rest=rest, rest_css='warn' if days is not None and days <= SOON else 'off', term_css='warn' if days is not None and days <= SOON else 'ok',
         until=date_text(entitled, now) if rest else {'noncohort': 'Без срока', 'unknown': 'Нет данных'}.get(state, 'Закрыт'),
-        scale=ticks(share if state not in ('expired', 'revoked', 'unknown') else 0, 30),
+        term=lit(share if state not in ('expired', 'revoked', 'unknown') else 0),
         net=net or None, error=None if error in (None, 'NONE') else ERROR_LABELS.get(error, 'Неизвестно'), error_at=failed_at,
         # A device whose own report exists but shows no failure had none within the last seven days.
         calm=error == 'NONE', reports=technical['status'] == 'available',
@@ -300,7 +305,7 @@ def week_traffic(pseudonym, now):
     top = max([value for value in values if value], default=0)
     return dict(total=size(sum(value or 0 for value in values)) if any(value is not None for value in values) else None,
         days=[dict(name=WEEKDAYS[day.weekday()], value=value, text='нет данных' if value is None else size(value)) for day, value in zip(days, values)],
-        path=''.join(f'M{index * 40 + 10} 63V{63 - max(2, 60 * value / top):.1f}h20V63Z' for index, value in enumerate(values) if value))
+        path=''.join(f'M{index * 40 + 8.8:.1f} 96V{96 - max(4, 88 * value / top):.1f}h22.4V96Z' for index, value in enumerate(values) if value))
 
 
 # Servers
@@ -312,8 +317,8 @@ def server_view(row, node, probe, now):
     """One server in words: production state joined with its live counters and the outside check."""
     load = node['load']
     meters = [dict(name=item['name'], value=item['value'], text='нет данных' if item['value'] is None else f'{item["value"]:.0f}%',
-        css='warn' if item['value'] is not None and item['value'] >= 90 else 'ok',
-        **ticks(None if item['value'] is None else item['value'] / 100)) for item in (load['meters'] if load else [])]
+        css='warn' if item['value'] is not None and item['value'] >= 90 else '',
+        width=lit((item['value'] or 0) / 100)) for item in (load['meters'] if load else [])]
     down = [service['name'].split(' · ')[0] for service in row['services']
             if service['state'] in ('failed', 'inactive', 'deactivating') and not service['resting']]
     hot = next((item for item in meters if item['css'] == 'warn'), None)
@@ -427,7 +432,7 @@ def line(points, now, top, text):
             areas += f'M{place(run[0][0], 0)}L{joined}L{place(run[-1][0], 0)}Z'
             run = []
     return dict(line=path, area=areas, points=[[round(max(0, min(320, (at + 450 - start) / 270)), 1),
-        f'{text(value)}, в {clock(datetime.fromtimestamp(at, utc.utc))}'] for at, value in points])
+        text(value), f'в {clock(datetime.fromtimestamp(at, utc.utc))}'] for at, value in points])
 
 
 def server_charts(servers, history, graphs, metric, now):
@@ -463,9 +468,9 @@ def server_charts(servers, history, graphs, metric, now):
             slot = slots.get(last - 47 + index)
             if slot:
                 total, answered = total + slot[0], answered + slot[1]
-                mark = f'M{index * 6} 0h4V22h-4Z'
+                mark = f'M{index * 6} 0h3V20h-3Z'
                 good, bad = (good + mark, bad) if slot[1] >= .9 * slot[0] else (good, bad + mark)
-        rest = ''.join(f'M{index * 6} 0h4V22h-4Z' for index in range(48) if last - 47 + index not in slots)
+        rest = ''.join(f'M{index * 6} 0h3V20h-3Z' for index in range(48) if last - 47 + index not in slots)
         share = 100 * answered / total if total else None
         server.update(chart=chart, up=None if share is None else ('100%' if answered == total else decimal(min(99.9, share)) + '%'), good=good, bad=bad, rest=rest)
     return 'шкала до ' + text(top)
@@ -518,22 +523,24 @@ def todo(rows, servers, waiting, data, now):
     return items
 
 
-def headline(servers, live):
-    answering = [server for server in servers if server['answers']]
+def headline(servers):
+    """The state of the whole VPN in two words, one sentence about it and the colour of the words."""
+    answering, broken = [server for server in servers if server['answers']], any(server['css'] == 'bad' for server in servers)
     if not any(server['snapshot'] for server in servers):
-        return 'Данных ещё нет', 'Панель ждёт первого снимка серверов.'
+        return 'Данных ещё нет', 'Панель ждёт первого снимка серверов.', 'off'
     if not answering:
-        if any(server['css'] == 'bad' for server in servers):
-            return 'VPN не отвечает', 'Ни один сервер не ответил на последнюю проверку.'
-        return 'Нет свежих данных', 'Состояние серверов сейчас неизвестно.'
+        if broken:
+            return 'VPN не отвечает', 'Ни один сервер не ответил на последнюю проверку.', 'bad'
+        return 'Нет свежих данных', 'Состояние серверов сейчас неизвестно.', 'warn'
     if len(answering) == len(servers):
-        return 'VPN работает', 'Все три сервера отвечают.'
-    return ('Есть перебои' if any(server['css'] == 'bad' for server in servers) else 'VPN работает',
-            f'{"Отвечает" if len(answering) == 1 else "Отвечают"} {len(answering)} из {len(servers)}: ' + listing(server['name'] for server in answering) + '.')
+        return 'VPN работает', 'Все три сервера отвечают.', 'ok'
+    title, css = ('Есть перебои', 'warn') if broken else ('VPN работает', 'ok')
+    word = 'Отвечает' if len(answering) == 1 else 'Отвечают'
+    return title, f'{word} {len(answering)} из {len(servers)}: ' + listing(server['name'] for server in answering) + '.', css
 
 
 def deeds(count):
     if not count:
         return 'Срочных дел нет.'
-    names = {1: 'одно дело', 2: 'два дела', 3: 'три дела', 4: 'четыре дела'}
+    names = dict(enumerate(('одно дело', 'два дела', 'три дела', 'четыре дела', 'пять дел', 'шесть дел', 'семь дел', 'восемь дел', 'девять дел'), 1))
     return 'На сегодня ' + names.get(count, plural(count, 'дело', 'дела', 'дел')) + ':'

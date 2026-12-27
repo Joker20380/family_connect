@@ -17,7 +17,7 @@ function fixture({draft = '', answer}) {
     const next = {threads: {...block('threads', ''), textContent: 'new'}, fresh: {...block('fresh'), textContent: 'Данные свежие'}, clock: block('clock')};
     const document = {
         hidden: false, activeElement: null, addEventListener: (name, handler) => { events[name] = handler; }, adoptNode: node => node,
-        getElementById: id => page[id] || null, querySelector: selector => selector === '.shell' ? {} : null,
+        getElementById: id => page[id] || null, querySelector: selector => selector === '.bar' ? {} : null,
         querySelectorAll: selector => ({'[data-live]': [page.threads], textarea: [{value: draft}]})[selector] || [],
     };
     vm.runInNewContext(source, {

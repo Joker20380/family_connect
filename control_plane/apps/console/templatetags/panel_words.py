@@ -13,6 +13,11 @@ def when(value):
 
 
 @register.filter
+def since(value):
+    return panel.since(value, timezone.now()) if value else ''
+
+
+@register.filter
 def brief(value):
     return panel.brief(value, timezone.now()) if value else ''
 
