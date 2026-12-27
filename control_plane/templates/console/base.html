@@ -4,26 +4,27 @@
 <link rel="stylesheet" href="{% static 'console/fonts.css' %}"><link rel="stylesheet" href="{% static 'console/console.css' %}">{% block head %}{% endblock %}
 <script src="{% static 'console/panel.js' %}" defer></script><script src="{% static 'console/charts.js' %}" defer></script></head>
 <body><a class="skip-link" href="#content">К содержимому</a>
-<div class="shell">
-<aside class="side"><a class="brand" href="{% url 'console:dashboard' %}" aria-label="Tact VPN, обзор"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 100 100"><path fill="#98f5d9" d="M75.467 10.971 96.533 47.460 81.067 47.460 67.733 24.366ZM96.533 52.540 75.467 89.029 67.733 75.634 81.067 52.540ZM71.067 91.569 28.933 91.569 36.667 78.175 63.333 78.175ZM24.533 89.029 3.467 52.540 18.933 52.540 32.267 75.634ZM3.467 47.460 24.533 10.971 32.267 24.366 18.933 47.460Z"/><path fill="#ddb678" d="M28.933 8.431 71.067 8.431 63.333 21.825 56.697 21.825 56.697 57.390 43.303 57.390 43.303 21.825 36.667 21.825Z"/></svg><span class="cond">Tact<br>VPN</span></a>
+<div class="wrap">
+<header class="bar"><div class="frame">
+<a class="brand" href="{% url 'console:dashboard' %}" aria-label="Tact VPN, обзор"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 100 100">{% include 'mark.html' %}</svg>Tact VPN</a>
 <nav aria-label="Разделы панели">
-<a {% if section == 'overview' %}aria-current="page"{% endif %} href="{% url 'console:dashboard' %}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Обзор</span></a>
-<a {% if section == 'devices' %}aria-current="page"{% endif %} href="{% url 'console:inventory' %}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M7 2H17V22H7ZM10 19h4"/></svg><span>Устройства</span></a>
-<a {% if section == 'servers' %}aria-current="page"{% endif %} href="{% url 'console:servers' %}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M3 4H21V11H3ZM3 13H21V20H3ZM6 7.5h2M6 16.5h2"/></svg><span>Серверы</span></a>
-{% if perms.console.view_support_messages or perms.console.view_system_messages %}<a {% if section == 'messages' %}aria-current="page"{% endif %} href="{% if perms.console.view_support_messages %}{% url 'console:support_inbox' %}{% else %}{% url 'console:system_messages' %}{% endif %}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M3 4H21V17H11L6 21V17H3Z"/></svg><span>Сообщения</span>{% if bar.waiting %}<strong class="badge" aria-label="ждут ответа: {{ bar.waiting }}">{{ bar.waiting }}</strong>{% endif %}</a>{% endif %}
-<a {% if section == 'analytics' %}aria-current="page"{% endif %} href="{% url 'console:analysis' %}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M3 3V21H21M8 17V12M13 17V7M18 17V9"/></svg><span>Аналитика</span></a>
-<a {% if section == 'events' %}aria-current="page"{% endif %} href="{% url 'console:events' %}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18ZM12 7V12L15.5 14"/></svg><span>Журнал</span></a>
+<a {% if section == 'overview' %}aria-current="page"{% endif %} href="{% url 'console:dashboard' %}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Обзор</span></a>
+<a {% if section == 'devices' %}aria-current="page"{% endif %} href="{% url 'console:inventory' %}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M7 2H17V22H7ZM10 19h4"/></svg><span>Устройства</span></a>
+<a {% if section == 'servers' %}aria-current="page"{% endif %} href="{% url 'console:servers' %}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 4H21V11H3ZM3 13H21V20H3ZM6 7.5h2M6 16.5h2"/></svg><span>Серверы</span></a>
+{% if perms.console.view_support_messages or perms.console.view_system_messages %}<a {% if section == 'messages' %}aria-current="page"{% endif %} href="{% if perms.console.view_support_messages %}{% url 'console:support_inbox' %}{% else %}{% url 'console:system_messages' %}{% endif %}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 4H21V17H11L6 21V17H3Z"/></svg><span>Сообщения</span>{% if bar.waiting %}<strong class="badge" aria-label="ждут ответа: {{ bar.waiting }}">{{ bar.waiting }}</strong>{% endif %}</a>{% endif %}
+<a {% if section == 'analytics' %}aria-current="page"{% endif %} href="{% url 'console:analysis' %}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 3V21H21M8 17V12M13 17V7M18 17V9"/></svg><span>Аналитика</span></a>
+<a {% if section == 'events' %}aria-current="page"{% endif %} href="{% url 'console:events' %}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18ZM12 7V12L15.5 14"/></svg><span>Журнал</span></a>
 </nav>
-<div class="foot"><p>Панель показывает доступ, но не меняет его.</p><details><summary>Служебное</summary>{% include 'console/service_links.html' %}</details></div></aside>
-<div class="main"><header class="top">
-<form class="search" role="search" method="get" action="{% url 'console:inventory' %}"><label for="find">Найти устройство</label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M8.5 2a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13ZM13.2 13.2 18 18"/></svg><input id="find" type="search" name="q" maxlength="128" value="{% if section == 'devices' %}{{ query }}{% endif %}" placeholder="Имя, модель, город или оператор"></form>
-{% if bar.fresh %}<span class="tag t-{{ bar.fresh.css }} s" id="fresh">{{ bar.fresh.text }}</span>{% endif %}
-<span class="s m desk clock"><span id="clock">{{ bar.clock }}</span>, Москва</span>
-<form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="plain s m" type="submit" title="Вы вошли как {{ request.user.get_username }}">Выйти</button></form>
-</header>
-<main id="content">{% if not production_page %}<nav class="service" aria-label="Служебные страницы"><span class="tag t-warn s">{% block mode %}ДЕМО и инструменты, отдельно от рабочих данных{% endblock %}</span>{% include 'console/demo_links.html' %}</nav>{% endif %}
+<form class="search" role="search" method="get" action="{% url 'console:inventory' %}"><label class="unseen" for="find">Найти устройство</label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M8.5 2a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13ZM13.2 13.2 18 18"/></svg><input id="find" type="search" name="q" maxlength="128" value="{% if section == 'devices' %}{{ query }}{% endif %}" placeholder="Имя, модель, город"></form>
+<p class="clock"><strong id="clock">{{ bar.clock }}</strong>Москва</p>
+<form class="exit" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'console:dashboard' %}"><button type="submit" title="Вы вошли как {{ request.user.get_username }}">Выйти</button></form>
+</div></header>
+<main id="content">
+{% block fresh %}<p class="stale tag t-{{ bar.fresh.css|default:'ok' }}" id="fresh">{{ bar.fresh.text }}</p>{% endblock %}
+{% if not production_page %}<nav class="service" aria-label="Служебные страницы"><span class="tag t-warn">{% block mode %}ДЕМО и инструменты, отдельно от рабочих данных{% endblock %}</span>{% include 'console/demo_links.html' %}</nav>{% endif %}
 {% if operations_stopped and not production_page %}<p class="notice">Новые демо-операции остановлены; рабочая среда не затрагивается.</p>{% endif %}
 {% if messages %}<ul class="notice" role="status">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
 {% block content %}{% endblock %}</main>
-<footer class="s m"><span>Время московское, если не указано другое. Город примерный, по IP: <a href="https://db-ip.com/" rel="noreferrer">IP Geolocation by DB-IP</a>.</span><details><summary>Служебное</summary>{% include 'console/service_links.html' %}</details></footer>
-</div></div></body></html>
+<footer><div class="frame"><p>Панель показывает доступ, но не меняет его.</p>{% include 'console/service_links.html' %}</div>
+<p class="s m">Время московское, если не указано другое. Город примерный, по IP: <a href="https://db-ip.com/" rel="noreferrer">IP Geolocation by DB-IP</a>.</p></footer>
+</div></body></html>
