@@ -305,14 +305,17 @@ The real stand, when the owner gives a third server (nothing of this is done or 
 - **Release.** Only after the stand: the list and the catalogue signed with the release key (`sign_server_list.py`,
   `sign_server_catalog.py`), the release anchor, the bundle promoted, and the programs as released, which carry `update.pub`.
 
-## Step G, iPhone and Mac — waits for the owner's decision
+## Step G, iPhone and Mac — the owner's decision: unchanged
 
 The applications for iPhone and Mac (`clients/ios`, `clients/macos`, the same sources) have two kinds of connection: MESH,
 whose server the service assigns (Amsterdam), and HTTP/2 and HTTP/3, whose gateway a signed activation file sets for one
 device. They have no AWG and no TCP (REALITY), the two ways by which a server of the list is reached; MESH on a server of
 the list is not in scope of this task. So a server of the list can be shown there but not chosen for a connection today.
-The choice is the owner's: show the list without a connection, leave iPhone and Mac unchanged until they have AWG or TCP,
-or let only the shared Go code learn the list. Nothing in `clients/ios` or `clients/macos` is changed in this checkpoint.
+The choice was the owner's: show the list without a connection, leave iPhone and Mac unchanged until they have AWG or TCP,
+or let only the shared Go code learn the list. **The owner chose (27 December, 06:08 UTC) to leave them unchanged**: a server
+of the list cannot be chosen there anyway, and a list of servers one cannot connect to would only confuse. Nothing in
+`clients/ios` or `clients/macos` is changed; step G returns when those applications have AWG or TCP, and the shared vectors
+`tests/vectors/server-list-v1.json` are the gate of that day as they were of step A.
 
 ## To know
 
@@ -323,7 +326,7 @@ the list may name. Step E must either keep the catalogue within that or raise th
 ## Not done yet
 
 The real stand of step F (a third server, stand builds with a test anchor, every program connected): nothing is installed
-or published here. Step G waits for the owner's decision (see above). The catalogue of schema 4 holds about eleven servers
+or published here. Step G is decided: iPhone and Mac stay as they are (see above). The catalogue of schema 4 holds about eleven servers
 (see «To know»); the limit is not raised here. A new engine pin for «Авто» on a server of the list (Linux, Windows).
 
 ## Checked
