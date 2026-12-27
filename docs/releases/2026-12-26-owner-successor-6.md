@@ -40,6 +40,11 @@ The private key of the operator's test device `fleet-mesh-probe-1` had been prin
 **The last MESH certificate of the old device is valid until about 23:10 UTC** and enters the revocation list with the next renewal, about 21:55 UTC. It gets no new one. To be read
 back after that renewal. A revocation cannot be taken back.
 
+**Read back 26 December 22:08 UTC, reading only.** The scheduled renewal of 21:55:00-21:56:11 UTC went through the new route: operation
+`scheduled-1798322100-cd957127616871f7`, `COMMITTED_CLEANED_CURRENT`, the unit `Result=success`, status 0; revocation list 27685, the leaf until
+22:55:30 UTC, headroom 5503 s; `family-connect-friends-http-candidate` active. The certificate of the old test device is in the revocation list
+of RU (`True`), and neither NL has its AWG peer; the new device is a peer on both. Private evidence: `strict-post-renewal-*.private.json`.
+
 ## Recovery
 
 Private evidence: `/mnt/data/family-connect-work/owner-successor-20261226T1745Z/`, `/mnt/data/family-connect-work/test-device-20261226/`. Phases are single-use; after an uncertain result
