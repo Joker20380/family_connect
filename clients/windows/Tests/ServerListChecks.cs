@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using FamilyConnect;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Crypto.Signers;
@@ -82,6 +83,16 @@ internal static class ServerListChecks
             if (!rejected) throw new Exception("Schema 4 taken for schema 3: " + name);
         }
         if (accepted < 2 || refused < 15) throw new Exception("Too few configuration vectors");
+        // Rollback protection with the real floor of a journal: the same catalogue again is accepted, another one of the same sequence is refused.
+        var valid = fixture.GetProperty("configurations")[0].GetProperty("reply");
+        var kept = ServerCatalog.VerifyConfiguration(valid, anchor, device, "de-frankfurt-1", key);
+        if (ServerCatalog.VerifyConfiguration(valid, anchor, device, "de-frankfurt-1", key, kept.Sequence, kept.CatalogHash).CatalogHash != kept.CatalogHash) throw new Exception("The same catalogue again");
+        var other = OtherCatalogueOfTheSameSequence(valid);
+        var otherMade = ServerCatalog.VerifyConfiguration(other, anchor, device, "de-frankfurt-1", key);
+        if (otherMade.Sequence != kept.Sequence || otherMade.CatalogHash == kept.CatalogHash) throw new Exception("The other catalogue of the same sequence is not another one");
+        rejected = false;
+        try { ServerCatalog.VerifyConfiguration(other, anchor, device, "de-frankfurt-1", key, kept.Sequence, kept.CatalogHash); } catch (FormatException) { rejected = true; }
+        if (!rejected) throw new Exception("Another catalogue of the same sequence accepted over the floor");
         using var earlier = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "fixtures", "friends-selection-v3.json")));
         var old = earlier.RootElement; var oldAnchor = Convert.FromBase64String(old.GetProperty("anchor").GetString()!);
         var oldReply = old.GetProperty("cases")[0].GetProperty("reply");
@@ -122,6 +133,20 @@ internal static class ServerListChecks
         var signer = new Ed25519Signer(); signer.Init(true, new Ed25519PrivateKeyParameters(Enumerable.Range(0, 32).Select(i => (byte)i).ToArray(), 0));
         var domain = Encoding.UTF8.GetBytes("family-connect/server-list/v1\0"); signer.BlockUpdate(domain, 0, domain.Length); signer.BlockUpdate(payload, 0, payload.Length);
         return JsonSerializer.Serialize(new { payload = Convert.ToBase64String(payload), signature = Convert.ToBase64String(signer.GenerateSignature()) });
+    }
+
+    /// <summary>Another catalogue of the same sequence as the reply's own, signed with the synthetic seed of the shared vectors (never a release key):
+    /// the first Amsterdam server leaves it, so its digest differs while it still names the server asked for.</summary>
+    internal static JsonElement OtherCatalogueOfTheSameSequence(JsonElement reply)
+    {
+        var node = JsonNode.Parse(reply.GetRawText())!;
+        var payload = JsonNode.Parse(Convert.FromBase64String(node["catalog"]!["payload"]!.GetValue<string>()))!.AsObject();
+        payload["gateways"]!.AsArray().RemoveAt(0);
+        var raw = JsonSerializer.SerializeToUtf8Bytes(payload);
+        var signer = new Ed25519Signer(); signer.Init(true, new Ed25519PrivateKeyParameters(Enumerable.Range(0, 32).Select(i => (byte)i).ToArray(), 0));
+        var domain = Encoding.UTF8.GetBytes("family-connect/invited-test/v1\0"); signer.BlockUpdate(domain, 0, domain.Length); signer.BlockUpdate(raw, 0, raw.Length);
+        node["catalog"] = new JsonObject { ["payload"] = Convert.ToBase64String(raw), ["signature"] = Convert.ToBase64String(signer.GenerateSignature()) };
+        return JsonSerializer.SerializeToElement(node);
     }
 
     /// <summary>The list kept on the computer: fetched, judged against the floor, saved, read again at the next start; every trouble leaves the list of before.</summary>

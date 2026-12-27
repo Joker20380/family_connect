@@ -224,6 +224,15 @@ servers keep `/friends/gateway-configuration/<id>` and the catalogue of schema 3
   (`scripts/package_configuration_reply_overlay.py`, `tests/test_technical_metadata_overlay.py`).
 - **Android, a CI fix.** `clients/android/control-tests/build.gradle` compiles `ServerList.java` and its test with
   `ConnectionAttempts.java`, which accepts an identifier of the form since step B (the `golden` check of PR 149 failed on it).
+- **Three more fixes of the checks of PR 149, found by its CI.** `tests/test_android_public_release.py` guards the accepted
+  Android sources by their digests: the files of step B are pinned under their own review set
+  (`reviewed_server_list_source_only_20261226`, the words under `reviewed_server_list_resources_20261226`), and
+  `FriendsAccessAndroid.java` through a new layer `tests/fixtures/friends_configuration/server-list.patch` that comes off first;
+  the test of the globe names the new place of a server. The Windows check `FriendsConfigurationVaultChecks` (DPAPI, Windows
+  only) expected the vector `same-sequence-other-catalogue` to be refused by the journal of the list; that vector is the same
+  catalogue, refused in the shared vectors only against another previous hash, so the journal rightly accepts it again. The
+  check now accepts it, and refuses another catalogue of the same sequence signed with the seed of the vectors
+  (`ServerListChecks.OtherCatalogueOfTheSameSequence`); the same refusal is checked on every platform in `ServerListChecks`.
 
 Tests added: `tests/test_install_awg_network.py`, `tests/test_server_catalog.py` (install, status, the reply; built-in, unknown and wrong names refused; a revoked
 device; only a newer catalogue replaces the installed one; another key or schema 3 is not installed; the purposes; the HTTP
@@ -334,6 +343,9 @@ or published here. Step G waits for the owner's decision (see above). The catalo
   included. The control-tests set of Android with `ServerList.java` compiled with `javac` and its 17 JUnit tests passed.
 - Step F: `python -m pytest -q tests/test_server_list_stand.py tests/test_install_awg_network.py`: passed (the chain of the stand in one
   process, the network of a new server).
+- The fixes of the checks: `tests/test_android_public_release.py` passes (36); `dotnet run --project clients/windows/Tests/Tests.csproj -c Release`
+  on Linux passes with the new same-sequence check («Server catalogue: 2 accepted and 16 refused»); the DPAPI journal check of the
+  same thing runs on Windows in CI.
 
 ## Not checked
 

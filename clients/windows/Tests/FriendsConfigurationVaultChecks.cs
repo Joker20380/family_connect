@@ -80,7 +80,9 @@ internal static class FriendsConfigurationVaultChecks
                 if(System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(listedPath)).Contains("tcp_id"))throw new Exception("Plaintext journal of the list");
                 var listedSaved=File.ReadAllBytes(listedPath);
                 Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"nl-amsterdam-2",(_,_)=>Listed("nl-amsterdam-2")));
-                Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>Listed("same-sequence-other-catalogue")));
+                // The same catalogue again (the vector refuses it only against another previous hash) is accepted and changes nothing; another catalogue of the same sequence is refused.
+                if(FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>Listed("same-sequence-other-catalogue")).CatalogHash!=frankfurt.CatalogHash)throw new Exception("The same catalogue again changed the journal");
+                Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>ServerListChecks.OtherCatalogueOfTheSameSequence(Listed("de-frankfurt-1"))));
                 Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>Listed("server-not-in-the-catalogue")));
                 Reject(()=>FriendsConfigurationVault.Accept(root,alice,identity,listAnchor,"de-frankfurt-1",(_,_)=>throw new IOException("network denied")));
                 if(!listedSaved.SequenceEqual(File.ReadAllBytes(listedPath)))throw new Exception("Journal of the list changed by a refusal");
