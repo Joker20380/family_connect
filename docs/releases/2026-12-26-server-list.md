@@ -358,6 +358,10 @@ or published here. Step G waits for the owner's decision (see above). The catalo
   included. The control-tests set of Android with `ServerList.java` compiled with `javac` and its 17 JUnit tests passed.
 - Step F: `python -m pytest -q tests/test_server_list_stand.py tests/test_install_awg_network.py`: passed (the chain of the stand in one
   process, the network of a new server).
+- `main` at `e6a058bc` (PR 150 and PR 151, the website and the operator panel) is merged into the branch on 27 December; the
+  only conflicts were the journal entries, both kept; the branch held PR 148 before. The Android pins of this record are unchanged
+  by the merge (the merged Android sources are byte for byte those pinned); `tests/test_android_public_release.py` passes (36),
+  the GTK tests pass under Xvfb (30, the 3 of the QR libraries fail without them as before), the Windows Tests project passes on Linux.
 - The fixes of the checks: `tests/test_transport_package.py`, `tests/test_attempt_diagnostics_overlay.py`, `tests/test_server_list_install.py`,
   `tests/test_server_catalog.py` and the serving overlays pass (190), with `tests/test_paid*.py`, `tests/test_transport*.py`,
   `tests/test_friends_http_runtime.py` (without nginx) and the step-E files: 967 passed, 16 skipped;
