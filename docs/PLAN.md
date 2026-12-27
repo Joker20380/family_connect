@@ -23,10 +23,10 @@ Safari, Firefox and on a real phone. The page touches no gateway, service or cli
 `Publish website`.
 [Report](releases/2026-12-26-site-look.ru.md).
 
-**PANEL-LOOK-20261227 — employee-requested; the operator panel after the look of the website and of the applications; SOURCE only.**
+**PANEL-LOOK-20261227 — employee-requested; the operator panel after the look of the website and of the applications; INSTALLED on the owner's laptop 27 December 11:03 UTC.**
 Dependencies met: PANEL-REDESIGN-20261224, SITE-LOOK-20261226, the approved mock-up. Gate: the panel suite, every page compared with
 the mock-up, 29 widths and every control in Chromium: MET; the image in `Control panel` of the pull request. Gate of the
-installation: the six sections on a copy of the working database, then on the laptop of the owner: NOT MET, the owner installs.
+installation: the six sections on a copy of the working database, then on the laptop of the owner: MET on the working database (ten pages, image `9b536f68`); the owner's own look in the browser is open.
 Remaining: a look at it in Safari, Firefox and on a real phone; HA-02 takes in the new image. Rollback is the previous container,
 no migration. [Record](releases/2026-12-27-panel-look.ru.md).
 
