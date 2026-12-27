@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import stat
 import threading
@@ -58,6 +59,11 @@ def integer(value, minimum=0):
     return type(value) is int and minimum <= value <= MAX_INTEGER
 
 
+def listed_gateway(value):
+    """A server of the signed list, by the form of its identifier (SERVER-LIST-20261226)."""
+    return isinstance(value, str) and re.fullmatch(r'[a-z]{2}-[a-z]{2,20}-[1-9][0-9]?', value) is not None
+
+
 def validate(raw):
     require(isinstance(raw, str) and len(raw.encode('utf-8')) <= MAX_REPORT)
     report = json.loads(raw, object_pairs_hook=unique, parse_constant=lambda value: require(False))
@@ -96,7 +102,7 @@ def validate_observations(observations, complete=False):
                 require(isinstance(value, str) and 0 < len(value) <= specification
                         and all(character.isprintable() for character in value))
             else:
-                require(isinstance(value, str) and value in specification)
+                require(isinstance(value, str) and (value in specification or (group, name) == ('session', 'gateway') and listed_gateway(value)))
         if group == 'network':
             require(values['scope'] != 'session_underlay' or observation['source'] in {
                 'tunnel_socket', 'vpn_transport_capabilities'})

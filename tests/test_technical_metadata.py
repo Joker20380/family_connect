@@ -201,3 +201,17 @@ def test_unknown_optional_values_are_explicit(setup):
     groups['profile']['values']['model'] = None
     submit(setup, value)
     assert metadata.read_all(setup[2], setup[3][0])[0]['observations']['profile']['values']['model'] is None
+
+
+@pytest.mark.parametrize('gateway, accepted', [('de-frankfurt-1', True), ('fi-helsinki-12', True), ('nl-amsterdam-2', True), ('gateway-ru', True),
+                                               ('DE-frankfurt-1', False), ('de-frankfurt-0', False), ('de_frankfurt_1', False), ('192.0.2.1', False)])
+def test_the_gateway_of_a_session_may_be_a_server_of_the_signed_list(gateway, accepted):
+    """SERVER-LIST-20261226: an identifier of the form is accepted beside the names known before."""
+    value = report()
+    value['observations']['session']['values']['gateway'] = gateway
+    raw = json.dumps(value, separators=(',', ':'))
+    if accepted:
+        assert metadata.validate(raw)['observations']['session']['values']['gateway'] == gateway
+    else:
+        with pytest.raises(ValueError):
+            metadata.validate(raw)

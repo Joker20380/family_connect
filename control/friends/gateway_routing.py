@@ -253,6 +253,13 @@ def administer(access, root, request):
     if action == 'install-selection':
         from .gateway_selection import install as install_selection
         return install_selection(access, root, request)
+    if action == 'install-server-catalog':
+        from .server_catalog import install as install_server_catalog
+        return install_server_catalog(access, root, request)
+    if action == 'server-catalog-status':
+        from .server_catalog import status as server_catalog_status
+        require(set(request) == {'schema', 'action'})
+        return server_catalog_status(access, root)
     common = {'schema', 'action', 'operation_id', 'policy_sha256'}
     fields = {'install': common | {'legacy_sha256'},
               'replace-policy': common | {'previous_policy_sha256'},

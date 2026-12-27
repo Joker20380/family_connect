@@ -40,14 +40,18 @@ def configuration_catalog(country,device=None):
   raise ValueError('Invalid gateway address')
  return catalog,host
 
-def register(country,host,record):
- """Asks the selected VPN server to accept this device and returns the address that it assigned."""
- if country=='ru':command=['/usr/bin/python3','/opt/apps/family_connect/friends-awg/awg-gateway.py','register']
+def register(local,host,record):
+ """Asks the selected VPN server to accept this device and returns the address that it assigned.
+
+ local: the gateway of this very host (the country `ru` of the earlier request); every other server,
+ the servers of the signed list included, is asked over the pinned SSH channel.
+ """
+ if local:command=['/usr/bin/python3','/opt/apps/family_connect/friends-awg/awg-gateway.py','register']
  else:command=['/usr/bin/ssh','-i','/opt/apps/family_connect/friends-awg/registration-key','-o','IdentitiesOnly=yes','-o','BatchMode=yes','-o','ConnectTimeout=5','-o','StrictHostKeyChecking=yes','-o','UserKnownHostsFile=/opt/apps/family_connect/friends-awg/known_hosts','root@'+host,'register']
  try:reply=subprocess.run(command,input=json.dumps(record).encode(),capture_output=True,timeout=15)
  except subprocess.TimeoutExpired:raise Unreachable('REGISTRATION_TIMEOUT') from None
  # 255 is the SSH client itself: there was no answer from the VPN server.
- if reply.returncode==255 and country!='ru':raise Unreachable('SSH_UNAVAILABLE')
+ if reply.returncode==255 and not local:raise Unreachable('SSH_UNAVAILABLE')
  if reply.returncode:raise Refused('REGISTRATION_FAILED')
  try:
   assigned=json.loads(reply.stdout)
@@ -62,6 +66,11 @@ def renewed(node,identity):
  from control.friends.transport_policy import configuration_decision
  return configuration_decision(access,ROOT,node,identity)
 
+def listed_path(path):
+ """`/friends/server-configuration/<id>` for a server of the signed list; the two built-in servers keep their own path."""
+ from control.friends.server_catalog import listed
+ return path.startswith('/friends/server-configuration/') and listed(path[len('/friends/server-configuration/'):])
+
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
  def reply(self,status,value):
@@ -73,7 +82,7 @@ class Handler(BaseHTTPRequestHandler):
   self.reply(503,{'error':'unavailable'})
  def do_POST(self):
   self.connection.settimeout(5)
-  if self.path not in ('/friends/challenge','/friends/activate','/friends/restricted-readiness','/friends/restricted-readiness/challenge','/friends/restricted-readiness/ack-challenge','/friends/restricted-readiness/ack','/friends/configuration/ru','/friends/configuration/nl','/friends/gateway-configuration/nl-amsterdam-1','/friends/gateway-configuration/nl-amsterdam-2','/friends/chat/challenge','/friends/chat/register','/friends/referral/issue','/friends/referral/claim','/friends/device/status','/friends/device/subscription','/friends/device/support','/friends/device/diagnostics','/friends/device/technical-metadata/v1','/friends/notices/publish','/friends/notices/device/role','/friends/notices/device/publish','/friends/notices/device/list','/friends/notices/device/edit'):self.reply(404,{'error':'not-found'});return
+  if self.path not in ('/friends/challenge','/friends/activate','/friends/restricted-readiness','/friends/restricted-readiness/challenge','/friends/restricted-readiness/ack-challenge','/friends/restricted-readiness/ack','/friends/configuration/ru','/friends/configuration/nl','/friends/gateway-configuration/nl-amsterdam-1','/friends/gateway-configuration/nl-amsterdam-2','/friends/chat/challenge','/friends/chat/register','/friends/referral/issue','/friends/referral/claim','/friends/device/status','/friends/device/subscription','/friends/device/support','/friends/device/diagnostics','/friends/device/technical-metadata/v1','/friends/notices/publish','/friends/notices/device/role','/friends/notices/device/publish','/friends/notices/device/list','/friends/notices/device/edit') and not listed_path(self.path):self.reply(404,{'error':'not-found'});return
   if not slots.acquire(blocking=False):self.reply(429,{'error':'busy'});return
   phase='http_parse';started=time.monotonic()
   try:
@@ -137,12 +146,16 @@ class Handler(BaseHTTPRequestHandler):
     from control.friends.support_ids import request
     result=request(access,value)
    else:
-    target=self.path.rsplit('/',1)[1];explicit=self.path.startswith('/friends/gateway-configuration/')
-    country='nl' if explicit else target
+    target=self.path.rsplit('/',1)[1];explicit=self.path.startswith('/friends/gateway-configuration/');listed=self.path.startswith('/friends/server-configuration/')
+    country=target[:2] if listed else 'nl' if explicit else target
     phase='proof'
-    record=access.complete(value,'gateway:'+target if explicit else country)
+    record=access.complete(value,'server:'+target if listed else 'gateway:'+target if explicit else country)
     phase='catalog'
-    if explicit:
+    if listed:
+     # A server of the signed list: the catalogue of schema 4, installed offline; the built-in two never come this way.
+     from control.friends.server_catalog import configuration
+     catalog,host=configuration(access,ROOT,target,record['device'])
+    elif explicit:
      from control.friends.gateway_selection import configuration
      catalog,host=configuration(access,ROOT,target,record['device'])
     else:catalog,host=configuration_catalog(country,record['device'])
@@ -152,9 +165,9 @@ class Handler(BaseHTTPRequestHandler):
     if node is not None:record=configuration_decision(access,ROOT,node,record)
     phase='registration'
     identity={name:record[name] for name in ('device','public_key','tcp_id')}
-    address=issued.address(target,host,record,lambda current:register(country,host,current),lambda:renewed(node,identity))
+    address=issued.address(target,host,record,lambda current:register(country=='ru' and not listed,host,current),lambda:renewed(node,identity))
     result={'device':record['device'],'country':country,'address':address,'tcp_id':record['tcp_id'],'catalog':catalog}
-    if explicit:result['gateway_id']=target
+    if explicit or listed:result['gateway_id']=target
    phase='reply'
    self.reply(200,result)
   except SubscriptionUnsupported:self.reply(501,{'error':'subscription-unsupported'})

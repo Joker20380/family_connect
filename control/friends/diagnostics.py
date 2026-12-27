@@ -37,6 +37,12 @@ ATTEMPT_CODES = frozenset(('NONE', 'CONFIG_NETWORK', 'CONFIG_SERVICE', 'CONFIG_C
     'CANCELLED', 'INTERNAL'))
 ATTEMPT_MODES = frozenset(('auto', 'wg', 'awg', 'tcp', 'restricted', 'none'))
 ATTEMPT_GATEWAYS = frozenset(('nl-amsterdam-1', 'nl-amsterdam-2', 'ru', 'nl', 'UNKNOWN'))
+#: A server of the signed list, by the form of its identifier (SERVER-LIST-20261226).
+LISTED_GATEWAY = re.compile(r'[a-z]{2}-[a-z]{2,20}-[1-9][0-9]?')
+
+
+def allowed_gateway(value):
+    return isinstance(value, str) and (value in ATTEMPT_GATEWAYS or LISTED_GATEWAY.fullmatch(value) is not None)
 ATTEMPT_NETWORKS = ENUMS['network']
 ATTEMPT_STAGES = frozenset(('CONFIG_FETCH', 'CONFIG_VERIFY', 'CONFIG_SAVE', 'ENGINE',
     'HANDSHAKE', 'DNS', 'DATA', 'TERMINATED'))
@@ -51,6 +57,8 @@ def validate_attempt(attempt):
     choices = {'mode': ATTEMPT_MODES, 'gateway': ATTEMPT_GATEWAYS, 'network': ATTEMPT_NETWORKS,
                'state': ENUMS['state'], 'first_error': ATTEMPT_CODES}
     for key, allowed in choices.items():
+        if key == 'gateway' and allowed_gateway(attempt[key]):
+            continue
         if not isinstance(attempt[key], str) or attempt[key] not in allowed:
             raise ValueError('Attempt enum')
     if type(attempt['started_at_ms']) is not int or not 0 <= attempt['started_at_ms'] <= 2**53-1:
@@ -78,6 +86,8 @@ def validate_attempt(attempt):
                                 or event['actor'] not in {'USER', 'SYSTEM', 'SERVICE', 'ACCESS', 'UNKNOWN'}):
             raise ValueError('Attempt termination actor')
         for key, allowed in choices.items():
+            if key == 'gateway' and allowed_gateway(event[key]):
+                continue
             if not isinstance(event[key], str) or event[key] not in allowed:
                 raise ValueError('Attempt event enum')
         for key in ('at_ms', 'duration_ms', 'http_status', *counters.intersection(event)):

@@ -2,12 +2,14 @@
 
 ## Current engineering priority / Текущий critical path
 
-**SERVER-LIST-20261226 — owner-requested; the programs learn the servers from a signed list instead of their code; CHECKPOINT, steps A–D done, SOURCE only.**
+**SERVER-LIST-20261226 — owner-requested; the programs learn the servers from a signed list instead of their code; CHECKPOINT, steps A–E done, SOURCE only.**
 Dependency: PR 148 (the lists without «Россия»); the branch holds it. Gate of step A: every program judges every vector of `tests/vectors/server-list-v1.json`
 as `provisioning/server_list.py` does: MET locally, CI of PR 149 pending. Gate of step B: Android offers the list, keeps the built-in servers without one, moves a
 vanished choice: MET by 756 unit tests on Java, Gradle in CI. Gate of step C: Windows does the same: MET by the Tests project on Linux,
 the window checks and DPAPI in the Windows CI. Gate of step D: Linux does the same beside the pinned files: MET by the tests of
-`tests/` and the GTK window under Xvfb. Next: E server sources, F a stand with a third server, G iPhone and Mac. Gate of a release: the stand of step F. Open: a new engine pin for «Авто» on a server of the list (Linux, Windows); the schema-4
+`tests/` and the GTK window under Xvfb. Gate of step E: the settings server serves both schemas side by side, publishes the list and
+takes the identifiers by their form, nothing installed: MET by `tests/test_server_catalog.py` and the tests of the changed modules, the
+nginx matrix in CI. Next: F a stand with a third server, G iPhone and Mac. Gate of a release: the stand of step F. Open: a new engine pin for «Авто» on a server of the list (Linux, Windows); the schema-4
 catalogue holds about eleven servers within the 8192-byte payload. The owner's word (27 December): the whole result merges into `main` after
 steps D–G, when `main` is free of running checks. Rollback is one revert. [Record](releases/2026-12-26-server-list.md).
 

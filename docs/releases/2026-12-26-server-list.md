@@ -168,6 +168,73 @@ a list that takes the chosen server away, no list) and `clients/desktop/tests/te
 without a list moves and is said once, the list arrives while the window is open, the next start reads the saved list and
 keeps the choice, a damaged list offers the built-in servers).
 
+## Step E, the server — checkpoint
+
+Only sources: nothing is installed on a server, nothing is signed with a release key, nothing is published. The two built-in
+servers keep `/friends/gateway-configuration/<id>` and the catalogue of schema 3 untouched; everything of the list stands beside.
+
+- **The catalogue of schema 4 on the settings server.** New `control/friends/server_catalog.py`. The signed catalogue lives
+  under `friends-access/server-catalog/<sha256>.catalog.json` beside its anchor key `anchor.pub` (a 0700 directory, 0600 files,
+  read through `gateway_routing.private_read`, at most 16384 bytes) and is checked with `server_list.verify_catalog`, the rule
+  of every program. The root-only operation `install-server-catalog` of `gateway_routing.administer` (fields `schema`, `action`,
+  `operation_id`, `catalog_sha256`, `previous_sha256`) records it in the append-only table `server_catalog_events` (no update,
+  no delete; one row per sequence): the same operation again answers `UNCHANGED`; a catalogue of another key, of schema 3, with
+  a sequence not above the installed one, or named after another `previous_sha256` is refused and the installed one stays.
+  `server-catalog-status` tells the sequence and the servers. `server_catalog.configuration` gives the envelope and the address
+  of the TCP server of a listed server to an active device with an invite, and refuses a built-in name, a name not of the form,
+  a server the catalogue does not name, a revoked device, a damaged file.
+- **The purpose `server:<id>`.** `control/friends/access.py` accepts a challenge for `server:<id>` when the identifier has the
+  form and is not built-in (`server_purpose`), bound to a registered device as `gateway:<id>` is.
+- **The new request.** `deploy/friends/access-api.py` answers `POST /friends/server-configuration/<id>` for an identifier of the
+  form that is not built-in (`listed_path`; the built-in names and anything else are 404 as before): the proof must carry
+  `server:<id>`, the country is the first two letters, the catalogue comes from `server_catalog.configuration`, the address is
+  issued and kept by `issued_configuration.address` under the identifier as for the built-in servers, and the reply holds
+  `device`, `country`, `address`, `tcp_id`, `catalog` and `gateway_id`. `register(local, host, record)`: the gateway of this
+  host is asked locally only for the `ru` of the earlier request; every other server, the servers of the list included, is
+  asked over the pinned SSH channel (`root@<host> register`, the host from the catalogue), so a new server needs its public key
+  in `known_hosts` and the registration key accepted, as the second Amsterdam server has. A server the catalogue does not name
+  is 503, never a refusal of the device.
+- **nginx.** `deploy/friends/gateway-selection-location.conf` gets
+  `location ~ "^/friends/server-configuration/[a-z]{2}-[a-z]{2,20}-[1-9][0-9]?$"` (POST only, 8k body, the settings
+  application at 18084). New `deploy/server-list/publish.py` inserts `location = /status/servers.json` (alias
+  `/etc/fc/server-list/servers.json`, GET only, `no-store`) before `/invite/` in `nginx.conf` and `nginx-final.conf` of the HTTPS
+  container with backups `.before-server-list-20261226`, `nginx -t` and a HUP, and puts everything back when a step fails (the
+  pattern of `deploy/server-load/publish.py`). New `deploy/server-list/install.py` checks a list signed offline with the anchor
+  key and against the list published before (the sequence must be above it, as the programs demand) and writes it to
+  `state-product-https/config/server-list/servers.json` (0644: the list is public and holds no address, key or credential).
+- **The closed inventory of the HTTP bundle.** `deploy/friends/restricted/http-runtime-files.json` names
+  `control/friends/server_catalog.py` and `provisioning/server_list.py`, so the bundle holds them and the closure test asks for them.
+- **The load by identifier.** `deploy/server-load/monitor.py` takes every node of the inventory whose name has the form of an
+  identifier (at most 16, one host each) and asks it over the read-only SSH channel; the sample must report the country of the
+  identifier (`node_country`) and the identifier itself, or it is left out. `gateways.nl` is the first Amsterdam server as before.
+- **The identifier by its form.** `technical_metadata.py` (`session.gateway`), `diagnostics.py` (the gateway of an attempt and
+  of its events) and `transport_policy.py` (`known_node`: an inventory may name a server of the list beside the three nodes of
+  before, every node at one host, the three still required; `node_for_host` answers None for a host not under enforcement, as
+  it does when enforcement is off, so a listed server is served as the built-in ones were before enforcement).
+  `readiness_receipts.py` is unchanged: its gateway check concerns MESH, which is not in scope on a server of the list.
+- **Signing offline.** New `scripts/sign_server_catalog.py` signs a schema-4 catalogue with the key of the templates
+  (`signing_key`), refuses a sequence not above `--previous`, writes 0600 and never writes over a file; the templates carry
+  placeholders only.
+- **The delta of the running handler.** `tests/fixtures/serving_http/configuration-reply-source.patch` is the difference between
+  the handler that serves today and the source; it is regenerated so that the serving bytes stay exactly the pinned ones
+  (`scripts/package_configuration_reply_overlay.py`, `tests/test_technical_metadata_overlay.py`).
+- **Android, a CI fix.** `clients/android/control-tests/build.gradle` compiles `ServerList.java` and its test with
+  `ConnectionAttempts.java`, which accepts an identifier of the form since step B (the `golden` check of PR 149 failed on it).
+
+Tests added: `tests/test_server_catalog.py` (install, status, the reply; built-in, unknown and wrong names refused; a revoked
+device; only a newer catalogue replaces the installed one; another key or schema 3 is not installed; the purposes; the HTTP
+request through the real handler: 404 for the built-in names, `stale-proof` for a proof of another purpose, 503 without the
+server in the catalogue, 200 twice with one registration over SSH, the reply verified by `server_list.verify_configuration`;
+`register` locally only for the gateway of this host; the signing script), `tests/test_server_list_install.py`,
+`tests/test_transport_policy_nodes.py`, and additions in `tests/test_server_load_monitor.py`, `tests/test_technical_metadata.py`,
+`tests/test_online_diagnostics.py` and the nginx matrix of `tests/test_friends_http_runtime.py` (the public list served, the
+new path, the wrong names).
+
+To do on the stand (step F), not in code: `state-product-https/config/server-list/` must be readable in the HTTPS container
+as `/etc/fc/server-list/` (the `config` directory is `/etc/fc`), the third server's public key in `known_hosts` of the
+settings server, its registration key accepted, the `anchor.pub` under `friends-access/server-catalog/`, and
+`gateway-selection-location.conf` installed with the new location.
+
 ## To know
 
 A gateway of the schema-4 catalogue is about 720 bytes at today's template, and the payload of a signed envelope is at most
@@ -176,7 +243,8 @@ the list may name. Step E must either keep the catalogue within that or raise th
 
 ## Not done yet
 
-Steps E (server sources), F (the stand with a third server), G (iPhone and Mac) of the task.
+Steps F (the stand with a third server) and G (iPhone and Mac) of the task. The catalogue of schema 4 holds about eleven servers
+(see «To know»); the limit is not raised here.
 
 ## Checked
 
@@ -199,6 +267,15 @@ Steps E (server sources), F (the stand with a third server), G (iPhone and Mac) 
   `test_gateway_selection_gui.py` and `test_poll_disconnect_gui.py` (54 passed), `test_linux_window_gui.py` (the new test and
   25 others passed; `test_the_code_for_a_friend_is_read_by_another_program` fails on the development machine without the
   list as well, it needs the QR libraries), `map_check.py`, `app.py --smoke`, `layout_check.py`, the desktop pytest without the GUI files.
+- Step E: `python -m pytest -q tests/test_server_catalog.py tests/test_server_list_install.py tests/test_transport_policy_nodes.py
+  tests/test_friends_access.py tests/test_gateway_selection.py tests/test_gateway_routing.py tests/test_server_load_monitor.py
+  tests/test_technical_metadata.py tests/test_online_diagnostics.py tests/test_transport_enforcement.py tests/test_issued_configuration.py`
+  and `tests/test_configuration_reply_overlay.py tests/test_technical_metadata_overlay.py` (the delta of the running handler),
+  `tests/test_subscription_http.py tests/test_online_runtime_package.py tests/test_paid_boundary.py tests/test_paid_beta.py
+  tests/test_served_publishers.py tests/test_server_list.py tests/test_server_list_store.py tests/test_server_load_install.py`
+  and the other tests that import the changed modules: all passed on Python 3.13 (670 and more). `tests/test_friends_http_runtime.py`
+  with the local nginx 1.24 (`FC_TEST_NGINX`, as a user other than root): 33 passed, 1 skipped, the nginx matrix of both modes
+  included. The control-tests set of Android with `ServerList.java` compiled with `javac` and its 17 JUnit tests passed.
 
 ## Not checked
 
@@ -206,6 +283,9 @@ The Gradle build, lint and the Android unit tests through Gradle (the Chaquopy p
 machine); the Windows checks on Windows (`/layout-test` with `CheckServers` and `CheckKept`, the DPAPI journal checks); the Go
 tests on Windows; the Linux candidate package and the GUI tests on the Python of CI. All are the CI of the pull request. The fetch of the list and
 the schema-4 request were not made against a server: the settings server publishes no `servers.json` yet (step E) and there is
-no third server (step F).
+no third server (step F). Step E: the blue-green and candidate checks (`tests/test_http_transition.py`,
+`tests/test_http_candidate_preflight.py`) fail on the development machine with and without this change (they need the fixtures of
+CI) and are the CI of the pull request; the Gradle build of `control-tests`; nothing against a server: no catalogue of schema 4
+is signed, no list is published, `publish.py` and `install.py` of `deploy/server-list` ran against no container.
 
 Rollback: one revert; nothing is installed or published.
