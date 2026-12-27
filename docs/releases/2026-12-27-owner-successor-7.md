@@ -44,6 +44,8 @@ Operation `recovery-20261227-095723-e2eeb0de`, plan SHA256 `48609a248f2c42f634a1
 | 10:01:02 | Final readback PASS: strict current proof, peers 71/18, the old OWNER unchanged, public status 200 |
 
 After the change, with the current test device: configuration PASS, TCP 2/2 and 2/2, AWG 2/2 DNS and 2/2 HTTPS on each NL, MESH in the test container 4/4 HTTPS and 3/3 DNS
-with the expected egress on each NL. **Not yet seen:** a scheduled renewal through the new route, expected about 12:40 UTC.
+with the expected egress on each NL. **First scheduled renewal through the new route, read 12:44:47 UTC:** `scheduled-1798375236-77377b9411d775b8` is
+`COMMITTED_CLEANED_CURRENT`, revocation list 27691 (was 27690), about 3 h 56 min of certificate life left, read through both NL gateways.
+One read at 12:41:34 UTC, during the renewal itself, was refused by RU (`REMOTE_REFUSED:RU:exit=1`); the next read three minutes later passed.
 
 Next: an eighth successor before 28 December 09:00 UTC, or the owner's decision about a permanent place other than the laptop.
