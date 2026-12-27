@@ -5,8 +5,6 @@
 **26 December 21:40 UTC — ANDROID133-WINDOWS0219-20261226: Android 0.1.18-beta133 and Windows 0.2.19 are being built for publication; NOT PUBLISHED yet.** The owner decided to
 release and to check MESH in use. [Record](releases/2026-12-26-android133-windows0219.md).
 
-**26 December 17:09 UTC — SITE-LOOK-20261226: the website looks like the applications and has the new mark; SOURCE only, the published page is still the earlier one.**
-
 **26 December 22:56 UTC — SITE-LOOK-20261226: the website looks like the applications and has the new mark; PUBLISHED at https://joker20380.github.io/family_connect/.**
 The employee gave the drawing of a new mark and asked for it everywhere on the website, and for styles and colours after the
 design of the applications, in a branch of its own. The page is built from their parts: flat panels in thin straight frames, a
