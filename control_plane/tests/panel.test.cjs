@@ -8,7 +8,7 @@ const source = fs.readFileSync(path.join(__dirname, '../static/console/panel.js'
 const HERE = 'http://127.0.0.1:8765/messages/telegram/1/';
 
 // The page has one live list, the line about the age of the data and a reply that may be half written.
-function fixture({draft = '', answer}) {
+function fixture({draft = '', answer, wheel = null}) {
     const ticks = [], events = {}, reloads = [];
     const block = (id, live) => ({id, dataset: {live}, className: '', textContent: id, scrollTop: 40, scrollHeight: 400, clientHeight: 100,
         contains: () => false, querySelector: () => null, querySelectorAll: () => [], hasAttribute: () => false,
@@ -17,7 +17,7 @@ function fixture({draft = '', answer}) {
     const next = {threads: {...block('threads', ''), textContent: 'new'}, fresh: {...block('fresh'), textContent: 'Данные свежие'}, clock: block('clock')};
     const document = {
         hidden: false, activeElement: null, addEventListener: (name, handler) => { events[name] = handler; }, adoptNode: node => node,
-        getElementById: id => page[id] || null, querySelector: selector => selector === '.shell' ? {} : null,
+        getElementById: id => page[id] || null, querySelector: selector => ({'.bar': {}, '.wheel': wheel})[selector] || null,
         querySelectorAll: selector => ({'[data-live]': [page.threads], textarea: [{value: draft}]})[selector] || [],
     };
     vm.runInNewContext(source, {
@@ -56,6 +56,26 @@ test('an ended session leads to the sign-in page, but not at the price of an uns
     await writing.tick();
     assert.equal(writing.reloads.length, 0);
     assert.equal(writing.page.fresh.textContent, 'Числа не обновляются с 23:52');
+});
+
+test('the wheel stands until it is pressed; a press reads the numbers and gives it three rounds', async () => {
+    const classes = new Set(), hear = {}, listen = (name, handler) => { hear[name] = handler; };
+    const wheel = {classList: {add: name => classes.add(name), remove: name => classes.delete(name)},
+        addEventListener: listen, querySelector: () => ({addEventListener: listen})};
+    let asked = 0, left = true;
+    const view = fixture({wheel, answer: async () => { asked += 1; return {url: HERE, ok: true, text: async () => ''}; }});
+    assert.equal(classes.has('going'), false);
+    assert.equal(asked, 0);
+    hear.click({button: 0, preventDefault: () => { left = false; }});
+    assert.equal(left, false);
+    assert.equal(classes.has('going'), true);
+    assert.equal(asked, 1);
+    for (const going of [true, true, false]) {
+        hear.animationiteration();
+        assert.equal(classes.has('going'), going);
+    }
+    await new Promise(setImmediate);
+    assert.equal(view.page.fresh.textContent, 'Данные свежие');
 });
 
 test('a hidden tab asks for nothing', async () => {

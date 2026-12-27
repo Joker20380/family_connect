@@ -144,7 +144,5 @@ def test_one_city_on_two_servers_is_one_row(console, client):
     assert len(places) == 1 and places[0]['clients'] == 4
 
 
-def test_load_scale_lights_its_share_of_marks():
-    lit = lambda share: panel.ticks(share)['on'].count('M')
-    assert [lit(share) for share in (None, 0, .01, .24, .5, 1)] == [0, 0, 1, 5, 10, 20]
-    assert all(panel.ticks(share)['on'].count('M') + panel.ticks(share)['rest'].count('M') == 20 for share in (None, .3, 1))
+def test_scale_lights_its_share_and_never_hides_the_smallest_value():
+    assert [panel.lit(share) for share in (None, 0, .001, .24, .5, 1, 1.2)] == [0, 0, 4, 48, 100, 200, 200]

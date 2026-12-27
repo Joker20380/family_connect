@@ -1,0 +1,8 @@
+{% extends 'problem.html' %}{% block title %}Вход{% endblock %}{% block name %}Вход в панель{% endblock %}{% block body %}<div class="halves">
+<svg role="img" aria-label="Tact VPN" viewBox="-126 -126 252 252"><circle r="118" opacity=".5"/><circle r="108" opacity=".7"/><path d="M102 0H125M0 102V125M-102 0H-125M0-102V-125"/><g transform="translate(-79 -79) scale(1.58)" stroke="none">{% include 'mark.html' %}</g></svg>
+<form method="post" action="{{ app_path }}">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+{% if user.is_authenticated %}<p class="notice">Вы вошли как {{ username }}, но этой странице нужны другие права. Можно войти под другим именем.</p>{% endif %}
+{% for error in form.non_field_errors %}<p class="notice error-notice" role="alert">{{ error }}</p>{% endfor %}
+<div class="field"><label for="{{ form.username.id_for_label }}">Имя пользователя</label>{{ form.username }}{{ form.username.errors }}</div>
+<div class="field"><label for="{{ form.password.id_for_label }}">Пароль</label>{{ form.password }}{{ form.password.errors }}</div>
+<button class="btn go" type="submit">Войти</button></form></div>{% endblock %}
