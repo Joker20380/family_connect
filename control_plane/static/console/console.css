@@ -172,8 +172,9 @@ main > * { min-width: 0; }
 ul > .line:first-child { border-top: 0; }
 a.line { transition: background .2s; }
 a.line:hover { background: var(--hover); }
-.pairs .line { justify-content: space-between; min-height: 48px; padding-block: 8px; }
-.pairs .line > :last-child { text-align: right; }
+.pairs .line { justify-content: space-between; min-height: 48px; padding-block: 8px; overflow-wrap: break-word; }
+.pairs .line > :first-child { flex-shrink: 9; }
+.pairs .line > :last-child { min-width: 0; text-align: right; }
 
 .btn, .button, .secondary, main button[type=submit]:not([class]) { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 8px 22px; border: 1px solid var(--frame); color: var(--text); letter-spacing: .02em; text-align: center; cursor: pointer; transition: color .2s, background .2s; }
 :is(.btn, .button, .secondary):hover, main button[type=submit]:not([class]):hover { background: var(--chosen); }
@@ -244,6 +245,11 @@ footer .frame + p a { color: inherit; }
 .deeds ul { flex: 1; }
 .deeds li { display: flex; flex: 1; }
 .deeds .line { flex: 1; min-height: 92px; }
+/* The rows fill the height of the wheel beside them, but up to three rows keep a height of their own. */
+@media (min-width: 881px) {
+  .deeds li:first-child:nth-last-child(-n + 3), .deeds li:first-child:nth-last-child(-n + 3) ~ li { flex: none; min-height: 140px; }
+  .deeds li:last-child:nth-child(-n + 3) .line { border-bottom: 1px solid var(--line); }
+}
 .deeds .line svg { stroke: var(--amber); }
 .deeds .line > span:nth-of-type(1) { flex: 1; min-width: 0; }
 .deeds .line strong { display: block; font-size: 19px; line-height: 1.35; }
@@ -296,7 +302,7 @@ footer .frame + p a { color: inherit; }
 .places { display: flex; flex-direction: column; }
 .places ul { display: flex; flex: 1; flex-direction: column; }
 .places .line { flex: 1; min-height: 48px; padding-block: 8px; }
-.places .line > span { flex: 1.3; }
+.places .line > span { flex: 1.3; min-width: 100px; }
 .places .line > strong { min-width: 24px; text-align: right; }
 
 /* ---------- devices ---------- */
@@ -506,7 +512,7 @@ footer .frame + p a { color: inherit; }
 .state-active { border-color: var(--mint); color: var(--mint); }
 .state-grace, .state-trial { border-color: var(--amber); color: var(--amber); }
 .state-expired, .state-revoked { border-color: var(--coral); color: var(--coral); }
-.release-details, .state-list { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 10px 24px; font-size: 14px; }
+.release-details, .state-list { display: grid; grid-template-columns: min(220px, 45%) minmax(0, 1fr); gap: 10px 24px; font-size: 14px; }
 .state-list > div { display: contents; }
 :is(.release-details, .state-list) dt { color: var(--muted); }
 .release-details dd { overflow-wrap: anywhere; }
@@ -580,13 +586,14 @@ footer .frame + p a { color: inherit; }
   .card { position: static; max-height: none; overflow: visible; }
   .list tbody tr.auto:not(:hover) { background: none; }
   footer .frame { grid-template-columns: minmax(0, 1fr); }
+  .rack .name { font-size: 21px; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .subscription-main { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 880px) {
   h1 { font-size: 34px; }
-  .hero, .day, .three, .chart-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero, .day, .three, .grid, .chart-grid { grid-template-columns: minmax(0, 1fr); }
   .seg.filters { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
   footer nav { grid-auto-columns: 1fr; }
   footer nav a { padding-inline: 10px; }
@@ -621,7 +628,7 @@ footer .frame + p a { color: inherit; }
   .list thead th:nth-child(1) { width: 56%; }
   .list thead th:nth-child(2) { width: auto; }
   .find { flex-basis: 100%; }
-  .switches, .grid, .metrics, .subscription-main, .release-details, .state-list, .timeline-row { grid-template-columns: minmax(0, 1fr); }
+  .switches, .metrics, .subscription-main, .release-details, .state-list, .timeline-row { grid-template-columns: minmax(0, 1fr); }
   .release-details, .state-list, .timeline-row { gap: 4px; }
   .release-details dd { margin-bottom: 10px; }
   .chart-row { grid-template-columns: 90px minmax(0, 1fr) 60px; }
@@ -658,6 +665,8 @@ footer .frame + p a { color: inherit; }
   .btn { padding-inline: 8px; }
   .kinds > div { padding: 14px 8px; }
   .kinds strong { font-size: 17px; }
+  .deeds .line svg { display: none; }
+  .list :is(th, td) { padding-inline: 10px; }
   .quick button { padding-inline: 4px; font-size: 13px; }
 }
 

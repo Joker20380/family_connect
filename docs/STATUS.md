@@ -1,5 +1,15 @@
 # Текущее состояние / Current state
 
+**27 December 00:20 UTC — PANEL-LOOK-20261227: the operator panel looks like the website and the applications; SOURCE only, NOT installed on the owner's laptop.**
+The employee asked for a drawing of the panel in the style of the new website, approved it and asked to carry it out in a branch
+of its own. Flat panels in thin straight frames, title bars with three amber marks and dotted capitals, Roboto for the text. The menu
+is on top and stays there, the service links are at the foot of every page, the way in is a page of the panel. The full circle of
+the overview is now all devices, and the lit part those on line; it stands still until it is pressed, then it reads the numbers
+again, makes three rounds and stops. Sections, addresses, rights and counts are the same; no migration, no new setting. Checked on
+PostgreSQL (all 394 tests of the panel) and in Chromium: 22 pages at 29 widths from 320 to 1920 px, every control pressed, without
+scripts, without data and with trouble on the servers. **Not checked: the working database, Safari, Firefox, a real phone.** The
+owner installs it, as on 24 December. [Record, installation, rollback](releases/2026-12-27-panel-look.ru.md).
+
 **26 December 22:56 UTC — SITE-LOOK-20261226: the website looks like the applications and has the new mark; PUBLISHED at https://joker20380.github.io/family_connect/.**
 The employee gave the drawing of a new mark and asked for it everywhere on the website, and for styles and colours after the
 design of the applications, in a branch of its own. The page is built from their parts: flat panels in thin straight frames, a

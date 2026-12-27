@@ -2,6 +2,13 @@
 
 ## Current engineering priority / Текущий critical path
 
+**PANEL-LOOK-20261227 — employee-requested; the operator panel after the look of the website and of the applications; SOURCE only.**
+Dependencies met: PANEL-REDESIGN-20261224, SITE-LOOK-20261226, the approved mock-up. Gate: the panel suite, every page compared with
+the mock-up, 29 widths and every control in Chromium: MET; the image in `Control panel` of the pull request. Gate of the
+installation: the six sections on a copy of the working database, then on the laptop of the owner: NOT MET, the owner installs.
+Remaining: a look at it in Safari, Firefox and on a real phone; HA-02 takes in the new image. Rollback is the previous container,
+no migration. [Record](releases/2026-12-27-panel-look.ru.md).
+
 **SITE-LOOK-20261226 — employee-requested; the website after the look of the applications, with the new mark; PUBLISHED.**
 Dependency: the looks of the five programs are in `main`. Gate: `tests/test_site.py`, every control pressed and ten widths of the
 window looked at in Chromium, the word of the employee, the live files compared with `site/`: MET. Remaining: a look at it in
