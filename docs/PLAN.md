@@ -36,9 +36,9 @@ pull request. Gate of a release: MESH from a real Windows computer: NOT MET. Rol
 **ANDROID133-WINDOWS0219-20261226 — Android beta133 and Windows 0.2.19; PUBLISHED 27 December 08:31 UTC.** Gate: green CI of the exact source, signed files equal to the CI build,
 paid policy with 133, invitation page and both catalogues read back: MET. Open: the physical checks deferred by the owner; the website after «Publish website». [Record](releases/2026-12-26-android133-windows0219.md).
 
-**OWNER-SUCCESSOR-6-20261226 — the MESH route until 27 December 18:59:59 UTC; INSTALLED.** Gate: final readback and AWG, TCP, MESH on both NLs: MET. Read back 22:08 UTC: the renewal of 21:55 UTC went through the new route and the old test device is in the revocation list. Open before this was: a scheduled renewal
-through the new route, the old test certificate in the revocation list. Next: a seventh successor before the deadline, or the owner's decision about a
-permanent place other than the laptop. [Record](releases/2026-12-26-owner-successor-6.md).
+**OWNER-SUCCESSOR-7-20261227 — the MESH route until 28 December 09:29:59 UTC; INSTALLED.** Gate: final readback and AWG, TCP, MESH on both NLs: MET. Open: a scheduled renewal
+through the new route. Next: an eighth successor before 28 December 09:00 UTC, or the owner's decision about a permanent place other than the laptop.
+[Record](releases/2026-12-27-owner-successor-7.md). The sixth successor is superseded ([record](releases/2026-12-26-owner-successor-6.md)).
 
 **LINUX-MESH-ENGINE-20261226 — the MESH engine of `main` for Linux, pinned at `2ca5cf37` (branch `native/linux-20261226`); SOURCE only.**
 Dependency: PR 140. Gate: the official build and its tests, connections from a container to the working gateway: MET; CI of the pull request. Gate of a release: MESH
@@ -124,7 +124,7 @@ environment; complete `Client builds`: CI of the pull request. Nothing to switch
 with the gateway and the builds of the steps of MESH-MTS-FIRST. Open until a real phone: `seed_room.requests` in its
 diagnostics before and after, one means that the first request was answered. Rollback: the previous binary or one revert.
 The two notes of the gateway review on the code of MESH are answered in the [record](releases/2026-12-26-mesh-telemost-first-answer.ru.md).
-**MESH-GATEWAY-20261226 — owner-selected; the gateway from `main` `13bddab3` for both NLs; INSTALLED on NL2, NL1 WAITS.**
+**MESH-GATEWAY-20261226 — owner-selected; the gateway from `main` `13bddab3` for both NLs; INSTALLED on NL2 (26 December) and NL1 (27 December 09:33 UTC, [record](releases/2026-12-27-owner-successor-7.md)).**
 Gate: NL2 with the client check (MET), a scheduled renewal (MET, 10:55 UTC), a day without an exit by itself (OPEN), then NL1. Rollback: the program
 `ecd2654e…` and four files. МТС Линк waits for an account, a meeting and a measurement.
 [Record](releases/2026-12-26-gateway-review.md).

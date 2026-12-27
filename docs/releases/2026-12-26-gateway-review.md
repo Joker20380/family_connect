@@ -1,7 +1,7 @@
 # Review before the next MESH gateway — 26 December 2026
 
 Task `MESH-GATEWAY-20261226`, selected by the owner: «давай приступим к анализу того кода что прислал сотрудник и начнем
-внедрять». **INSTALLED on NL2 on 26 December at 09:32 UTC.** NL1 still runs the gateway `ecd2654e…` from `ac7eab6d`.
+внедрять». **INSTALLED on NL2 on 26 December at 09:32 UTC and on NL1 on 27 December at 09:33 UTC** ([record of NL1](2026-12-27-owner-successor-7.md)).
 
 ## What was read
 
