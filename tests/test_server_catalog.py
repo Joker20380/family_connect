@@ -13,6 +13,7 @@ from types import SimpleNamespace
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from control.friends import transport_policy
 from control.friends.access import Access, Rejected
 from control.friends.gateway_routing import administer, canonical, digest
 from control.friends.server_catalog import configuration, current, install, listed, status
@@ -170,6 +171,12 @@ def test_the_http_request_of_a_listed_server(stand, monkeypatch):
     monkeypatch.setattr(module, 'subprocess', SimpleNamespace(run=register, TimeoutExpired=TimeoutError))
     assert module.listed_path('/friends/server-configuration/de-frankfurt-1') and not module.listed_path('/friends/server-configuration/nl-amsterdam-1')
     assert not module.listed_path('/friends/server-configuration/DE-frankfurt-1') and not module.listed_path('/friends/gateway-configuration/de-frankfurt-1')
+    # The paid-transport enforcement is on for the built-in three; a listed server is not a node of it and is served all the same.
+    enforcement = stand.root / 'transport-enforcement.json'
+    enforcement.write_text(json.dumps(dict(schema=1, profile=transport_policy.PROFILE, enabled=True, hosts={
+        '185.251.89.19': 'gateway-ru', '185.10.158.212': 'nl-amsterdam-1', '185.10.158.196': 'nl-amsterdam-2'})))
+    enforcement.chmod(0o600)
+    assert transport_policy.enabled(stand.root)
     server = ThreadingHTTPServer(('127.0.0.1', 0), module.Handler)
     thread = threading.Thread(target=server.serve_forever)
     thread.start()

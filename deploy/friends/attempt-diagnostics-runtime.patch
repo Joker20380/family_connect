@@ -1,8 +1,10 @@
 diff --git a/control/friends/diagnostics.py b/control/friends/diagnostics.py
-index 83c51bea..f904f463 100644
+index 83c51be..47130af 100644
 --- a/control/friends/diagnostics.py
 +++ b/control/friends/diagnostics.py
-@@ -33,2 +33,58 @@ ENUMS = {
+@@ -31,6 +31,72 @@ ENUMS = {
+                         'MUX_PROTOCOL', 'RELIABLE_PROTOCOL', 'FAMILY_REJECTED', 'DEADLINE',
+                         'NETWORK_TIMEOUT', 'UNKNOWN'},
  }
 +ATTEMPT_CODES = frozenset(('NONE', 'CONFIG_NETWORK', 'CONFIG_SERVICE', 'CONFIG_CACHED',
 +    'ACCESS_DENIED', 'CONFIG_INVALID', 'STORAGE_FAILED', 'SERVER_NO_REPLY',
@@ -10,6 +12,12 @@ index 83c51bea..f904f463 100644
 +    'CANCELLED', 'INTERNAL'))
 +ATTEMPT_MODES = frozenset(('auto', 'wg', 'awg', 'tcp', 'restricted', 'none'))
 +ATTEMPT_GATEWAYS = frozenset(('nl-amsterdam-1', 'nl-amsterdam-2', 'ru', 'nl', 'UNKNOWN'))
++#: A server of the signed list, by the form of its identifier (SERVER-LIST-20261226).
++LISTED_GATEWAY = re.compile(r'[a-z]{2}-[a-z]{2,20}-[1-9][0-9]?')
++
++
++def allowed_gateway(value):
++    return isinstance(value, str) and (value in ATTEMPT_GATEWAYS or LISTED_GATEWAY.fullmatch(value) is not None)
 +ATTEMPT_NETWORKS = ENUMS['network']
 +ATTEMPT_STAGES = frozenset(('CONFIG_FETCH', 'CONFIG_VERIFY', 'CONFIG_SAVE', 'ENGINE',
 +    'HANDSHAKE', 'DNS', 'DATA', 'TERMINATED'))
@@ -24,6 +32,8 @@ index 83c51bea..f904f463 100644
 +    choices = {'mode': ATTEMPT_MODES, 'gateway': ATTEMPT_GATEWAYS, 'network': ATTEMPT_NETWORKS,
 +               'state': ENUMS['state'], 'first_error': ATTEMPT_CODES}
 +    for key, allowed in choices.items():
++        if key == 'gateway' and allowed_gateway(attempt[key]):
++            continue
 +        if not isinstance(attempt[key], str) or attempt[key] not in allowed:
 +            raise ValueError('Attempt enum')
 +    if type(attempt['started_at_ms']) is not int or not 0 <= attempt['started_at_ms'] <= 2**53-1:
@@ -51,6 +61,8 @@ index 83c51bea..f904f463 100644
 +                                or event['actor'] not in {'USER', 'SYSTEM', 'SERVICE', 'ACCESS', 'UNKNOWN'}):
 +            raise ValueError('Attempt termination actor')
 +        for key, allowed in choices.items():
++            if key == 'gateway' and allowed_gateway(event[key]):
++                continue
 +            if not isinstance(event[key], str) or event[key] not in allowed:
 +                raise ValueError('Attempt event enum')
 +        for key in ('at_ms', 'duration_ms', 'http_status', *counters.intersection(event)):
@@ -61,13 +73,23 @@ index 83c51bea..f904f463 100644
 +        if event['duration_ms'] > 86400000:
 +            raise ValueError('Attempt duration')
  
-@@ -49,3 +105,3 @@ def validate(raw):
+ 
+ def unique(pairs):
+@@ -47,7 +113,7 @@ def validate(raw):
+         raise ValueError('Report bound')
+     report = json.loads(raw, object_pairs_hook=unique)
      required = {'schema', 'report_id', 'platform', 'version_code', 'sampled_at_ms', 'consent', 'metrics'}
 -    if not isinstance(report, dict) or set(report) != required or type(report['schema']) is not int or report['schema'] != 1 or report['consent'] is not True:
 +    if not isinstance(report, dict) or not required <= set(report) <= required | {'attempt'} or type(report['schema']) is not int or report['schema'] != 1 or report['consent'] is not True:
          raise ValueError('Report contract')
-@@ -72,2 +128,4 @@ def validate(raw):
+     if not isinstance(report['report_id'], str) or not re.fullmatch('[0-9a-f]{32}', report['report_id']):
+         raise ValueError('Report ID')
+@@ -70,6 +136,8 @@ def validate(raw):
+             valid = type(value) is bool
+         if not valid:
              raise ValueError('Metric contract')
 +    if 'attempt' in report:
 +        validate_attempt(report['attempt'])
      return report
+ 
+ 

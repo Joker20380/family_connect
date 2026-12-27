@@ -13,12 +13,6 @@ RECONCILE_SECONDS = 30
 TICK_SECONDS = 2
 CLOCK_SKEW_SECONDS = 5
 NODES = ('gateway-ru', 'nl-amsterdam-1', 'nl-amsterdam-2')
-#: A server of the signed list is a node by the form of its identifier (SERVER-LIST-20261226).
-NODE_FORM = re.compile(r'[a-z]{2}-[a-z]{2,20}-[1-9][0-9]?')
-
-
-def known_node(node):
-    return node in NODES or (type(node) is str and NODE_FORM.fullmatch(node) is not None)
 
 
 def enabled(root):
@@ -30,23 +24,20 @@ def enabled(root):
     value = json.loads(path.read_text())
     if (set(value) != {'schema', 'profile', 'enabled', 'hosts'} or type(value['schema']) is not int or value['schema'] != 1
             or value['profile'] != PROFILE or value['enabled'] is not True
-            or type(value['hosts']) is not dict or not set(NODES) <= set(value['hosts'].values())
-            or not all(known_node(node) for node in value['hosts'].values())
-            or len(set(value['hosts'].values())) != len(value['hosts'])):
+            or type(value['hosts']) is not dict or set(value['hosts'].values()) != set(NODES)):
         raise ValueError('INVALID_TRANSPORT_CONFIGURATION')
     return True
 
 
 def node_for_host(root, host):
-    """The node under enforcement at this host; None when enforcement is off or the host is not under it."""
     if not enabled(root):
         return None
-    return json.loads((Path(root) / 'transport-enforcement.json').read_text())['hosts'].get(host)
+    return json.loads((Path(root) / 'transport-enforcement.json').read_text())['hosts'][host]
 
 
 def snapshot(registry, node, *, device=None, clock=time.time):
     from . import paid_beta
-    if not known_node(node):
+    if node not in NODES:
         raise ValueError('INVALID_NODE')
     with paid_beta.connection(registry) as database:
         paid_beta.require(paid_beta.schema_present(database), 'PAID_SCHEMA_REQUIRED')
@@ -80,7 +71,7 @@ def read_snapshot(database, node, now, *, device=None):
 def validate(envelope, node, now):
     if (type(envelope) is not dict or set(envelope) != {'schema', 'profile', 'node', 'observed_at', 'decisions'}
             or type(envelope['schema']) is not int or envelope['schema'] != 1 or envelope['profile'] != PROFILE or envelope['node'] != node
-            or not known_node(node) or type(envelope['observed_at']) is not int
+            or node not in NODES or type(envelope['observed_at']) is not int
             or not now - LEASE_SECONDS < envelope['observed_at'] <= now + CLOCK_SKEW_SECONDS
             or type(envelope['decisions']) is not list or len(envelope['decisions']) > 10000):
         raise ValueError('INVALID_TRANSPORT_ENVELOPE')

@@ -201,16 +201,22 @@ servers keep `/friends/gateway-configuration/<id>` and the catalogue of schema 3
   container with backups `.before-server-list-20261226`, `nginx -t` and a HUP, and puts everything back when a step fails (the
   pattern of `deploy/server-load/publish.py`). New `deploy/server-list/install.py` checks a list signed offline with the anchor
   key and against the list published before (the sequence must be above it, as the programs demand) and writes it to
-  `state-product-https/config/server-list/servers.json` (0644: the list is public and holds no address, key or credential).
+  `state-product-https/config/server-list/servers.json` (0644 whatever the umask of the operator, `fchmod`: the list is public and
+  holds no address, key or credential).
 - **The closed inventory of the HTTP bundle.** `deploy/friends/restricted/http-runtime-files.json` names
   `control/friends/server_catalog.py` and `provisioning/server_list.py`, so the bundle holds them and the closure test asks for them.
 - **The load by identifier.** `deploy/server-load/monitor.py` takes every node of the inventory whose name has the form of an
   identifier (at most 16, one host each) and asks it over the read-only SSH channel; the sample must report the country of the
   identifier (`node_country`) and the identifier itself, or it is left out. `gateways.nl` is the first Amsterdam server as before.
-- **The identifier by its form.** `technical_metadata.py` (`session.gateway`), `diagnostics.py` (the gateway of an attempt and
-  of its events) and `transport_policy.py` (`known_node`: an inventory may name a server of the list beside the three nodes of
-  before, every node at one host, the three still required; `node_for_host` answers None for a host not under enforcement, as
-  it does when enforcement is off, so a listed server is served as the built-in ones were before enforcement).
+- **The identifier by its form.** `technical_metadata.py` (`session.gateway`) and `diagnostics.py` (the gateway of an attempt and
+  of its events, `allowed_gateway`) accept the identifiers by their form; `deploy/friends/attempt-diagnostics-runtime.patch`, the
+  delta of the running diagnostics module, is regenerated with the serving bytes unchanged (`30d25321…`).
+  `transport_policy.py` is **not changed** (a decision changed by the CI of PR 149: the first version of step E taught it the form of
+  the identifier, but the builders of the paid-transport kits, `scripts/package_transport_diagnostics.py`, `package_ru_lifecycle.py`
+  and `package_transport_node_recovery.py`, refuse every change of that module against the installed nodes, `POLICY_CHANGE_FORBIDDEN`).
+  Instead a server of the list is not a node of the paid-transport enforcement: `access-api.py` answers `/friends/server-configuration/<id>`
+  without consulting `node_for_host` and `configuration_decision`, which stay with the built-in two (their three lines are kept
+  as the paid-transport kit inserts them). That is consistent with the scope: MESH and the paid transports stay on the built-in servers.
   `readiness_receipts.py` is unchanged: its gateway check concerns MESH, which is not in scope on a server of the list.
 - **The address network of a new server.** `deploy/friends/install-awg.py <id> <network>` installs the gateway of a server of
   the list with its own `10.X.0.0/16` (`network_for`: the form of the identifier, a /16 of `10.`, never the `10.83`/`10.84` of
@@ -241,7 +247,7 @@ device; only a newer catalogue replaces the installed one; another key or schema
 request through the real handler: 404 for the built-in names, `stale-proof` for a proof of another purpose, 503 without the
 server in the catalogue, 200 twice with one registration over SSH, the reply verified by `server_list.verify_configuration`;
 `register` locally only for the gateway of this host; the signing script), `tests/test_server_list_install.py`,
-`tests/test_transport_policy_nodes.py`, and additions in `tests/test_server_load_monitor.py`, `tests/test_technical_metadata.py`,
+and additions in `tests/test_server_load_monitor.py`, `tests/test_technical_metadata.py`,
 `tests/test_online_diagnostics.py` and the nginx matrix of `tests/test_friends_http_runtime.py` (the public list served, the
 new path, the wrong names).
 
@@ -270,6 +276,11 @@ the third server in the Linux program, in `tests/test_server_list_stand.py`:
 
 The real stand, when the owner gives a third server (nothing of this is done or started here):
 
+- **The fixes of the `failover` check (the whole pytest).** `transport_policy.py` returned to the bytes of `main` and the listed
+  server taken out of the paid-transport enforcement (above); `attempt-diagnostics-runtime.patch` regenerated;
+  `deploy/server-list/install.py` sets the mode of the list and of a directory it makes itself (the runner of the CI has a
+  restrictive umask, the list came out 0600); `tests/test_server_catalog.py` serves the listed server with the enforcement of
+  the three on; `tests/test_transport_policy_nodes.py` removed with the change it tested.
 - **The desk.** A test Ed25519 seed of 32 bytes (0600, never the release key); the list payload (schema 1, a sequence above
   the published one, the three servers with names, countries and places); the catalogue payload (schema 4, `access`
   `invite-test`, one entry per server with `country`, `gateway_id`, `network`, the TCP template with `DEVICE_CREDENTIAL`
@@ -334,7 +345,7 @@ or published here. Step G waits for the owner's decision (see above). The catalo
   `test_gateway_selection_gui.py` and `test_poll_disconnect_gui.py` (54 passed), `test_linux_window_gui.py` (the new test and
   25 others passed; `test_the_code_for_a_friend_is_read_by_another_program` fails on the development machine without the
   list as well, it needs the QR libraries), `map_check.py`, `app.py --smoke`, `layout_check.py`, the desktop pytest without the GUI files.
-- Step E: `python -m pytest -q tests/test_server_catalog.py tests/test_server_list_install.py tests/test_transport_policy_nodes.py
+- Step E: `python -m pytest -q tests/test_server_catalog.py tests/test_server_list_install.py
   tests/test_friends_access.py tests/test_gateway_selection.py tests/test_gateway_routing.py tests/test_server_load_monitor.py
   tests/test_technical_metadata.py tests/test_online_diagnostics.py tests/test_transport_enforcement.py tests/test_issued_configuration.py`
   and `tests/test_configuration_reply_overlay.py tests/test_technical_metadata_overlay.py` (the delta of the running handler),
@@ -345,7 +356,10 @@ or published here. Step G waits for the owner's decision (see above). The catalo
   included. The control-tests set of Android with `ServerList.java` compiled with `javac` and its 17 JUnit tests passed.
 - Step F: `python -m pytest -q tests/test_server_list_stand.py tests/test_install_awg_network.py`: passed (the chain of the stand in one
   process, the network of a new server).
-- The fixes of the checks: `python3 tests/check_friends_configuration_android.py` passes (91 JUnit tests); `tests/test_android_public_release.py` passes (36); `dotnet run --project clients/windows/Tests/Tests.csproj -c Release`
+- The fixes of the checks: `tests/test_transport_package.py`, `tests/test_attempt_diagnostics_overlay.py`, `tests/test_server_list_install.py`,
+  `tests/test_server_catalog.py` and the serving overlays pass (190), with `tests/test_paid*.py`, `tests/test_transport*.py`,
+  `tests/test_friends_http_runtime.py` (without nginx) and the step-E files: 967 passed, 16 skipped;
+  `python3 tests/check_friends_configuration_android.py` passes (91 JUnit tests); `tests/test_android_public_release.py` passes (36); `dotnet run --project clients/windows/Tests/Tests.csproj -c Release`
   on Linux passes with the new same-sequence check («Server catalogue: 2 accepted and 16 refused»); the DPAPI journal check of the
   same thing runs on Windows in CI.
 

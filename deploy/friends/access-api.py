@@ -159,15 +159,22 @@ class Handler(BaseHTTPRequestHandler):
      from control.friends.gateway_selection import configuration
      catalog,host=configuration(access,ROOT,target,record['device'])
     else:catalog,host=configuration_catalog(country,record['device'])
+    def answer(node):
+     nonlocal phase
+     phase='registration'
+     identity={name:record[name] for name in ('device','public_key','tcp_id')}
+     address=issued.address(target,host,record,lambda current:register(country=='ru' and not listed,host,current),lambda:renewed(node,identity))
+     result={'device':record['device'],'country':country,'address':address,'tcp_id':record['tcp_id'],'catalog':catalog}
+     if explicit or listed:result['gateway_id']=target
+     return result
+    if listed:
+     # A server of the signed list is not a node of the paid-transport enforcement (that stays with the built-in two): no decision is consulted.
+     result=answer(None);phase='reply';self.reply(200,result);return
     phase='access'
     from control.friends.transport_policy import configuration_decision,node_for_host
     node=node_for_host(ROOT,host)
     if node is not None:record=configuration_decision(access,ROOT,node,record)
-    phase='registration'
-    identity={name:record[name] for name in ('device','public_key','tcp_id')}
-    address=issued.address(target,host,record,lambda current:register(country=='ru' and not listed,host,current),lambda:renewed(node,identity))
-    result={'device':record['device'],'country':country,'address':address,'tcp_id':record['tcp_id'],'catalog':catalog}
-    if explicit or listed:result['gateway_id']=target
+    result=answer(node)
    phase='reply'
    self.reply(200,result)
   except SubscriptionUnsupported:self.reply(501,{'error':'subscription-unsupported'})

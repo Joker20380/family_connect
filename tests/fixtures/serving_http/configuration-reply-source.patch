@@ -55,7 +55,7 @@ index 742b1c6..be1b13f 100644
    """Authenticated read-only recovery query. Never consumes an invitation."""
    device=verify_transport_key_proof(proof,expected_challenge=proof['challenge']);now=int(self.clock());nonce=hashlib.sha256(proof['challenge'].encode()).hexdigest()
 diff --git a/deploy/friends/access-api.py b/deploy/friends/access-api.py
-index 3f86377..dd3cd48 100644
+index 3f86377..ed70b82 100644
 --- a/deploy/friends/access-api.py
 +++ b/deploy/friends/access-api.py
 @@ -1,16 +1,20 @@
@@ -135,7 +135,7 @@ index 3f86377..dd3cd48 100644
    try:
     size=int(self.headers.get('Content-Length','0'));assert 0<size<=(32768 if self.path in ('/friends/notices/publish','/friends/notices/device/publish','/friends/notices/device/list','/friends/notices/device/edit') else 8192) and self.headers.get('Content-Type','').split(';')[0]=='application/json'
     value=json.loads(self.rfile.read(size),object_pairs_hook=unique)
-@@ -106,30 +146,43 @@ class Handler(BaseHTTPRequestHandler):
+@@ -106,30 +146,50 @@ class Handler(BaseHTTPRequestHandler):
      from control.friends.support_ids import request
      result=request(access,value)
     else:
@@ -156,6 +156,17 @@ index 3f86377..dd3cd48 100644
       from control.friends.gateway_selection import configuration
       catalog,host=configuration(access,ROOT,target,record['device'])
      else:catalog,host=configuration_catalog(country,record['device'])
++    def answer(node):
++     nonlocal phase
++     phase='registration'
++     identity={name:record[name] for name in ('device','public_key','tcp_id')}
++     address=issued.address(target,host,record,lambda current:register(country=='ru' and not listed,host,current),lambda:renewed(node,identity))
++     result={'device':record['device'],'country':country,'address':address,'tcp_id':record['tcp_id'],'catalog':catalog}
++     if explicit or listed:result['gateway_id']=target
++     return result
++    if listed:
++     # A server of the signed list is not a node of the paid-transport enforcement (that stays with the built-in two): no decision is consulted.
++     result=answer(None);phase='reply';self.reply(200,result);return
 +    phase='access'
      from control.friends.transport_policy import configuration_decision,node_for_host
      node=node_for_host(ROOT,host)
@@ -167,11 +178,7 @@ index 3f86377..dd3cd48 100644
 -    assigned=json.loads(reply.stdout);assert assigned['public_key']==record['public_key'] and assigned['transport']=='amneziawg-3.1'
 -    result={'device':record['device'],'country':country,'address':assigned['address'],'tcp_id':record['tcp_id'],'catalog':catalog}
 -    if explicit:result['gateway_id']=target
-+    phase='registration'
-+    identity={name:record[name] for name in ('device','public_key','tcp_id')}
-+    address=issued.address(target,host,record,lambda current:register(country=='ru' and not listed,host,current),lambda:renewed(node,identity))
-+    result={'device':record['device'],'country':country,'address':address,'tcp_id':record['tcp_id'],'catalog':catalog}
-+    if explicit or listed:result['gateway_id']=target
++    result=answer(node)
 +   phase='reply'
     self.reply(200,result)
    except SubscriptionUnsupported:self.reply(501,{'error':'subscription-unsupported'})

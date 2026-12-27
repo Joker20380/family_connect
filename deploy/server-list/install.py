@@ -38,10 +38,14 @@ def install(source, destination, anchor_path, *, app=None):
     raw = source.read_bytes()
     published = destination.read_bytes() if destination.exists() else None
     listed = verify(raw, anchor, published)
-    destination.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+    # The list is public: the web server reads it, whatever the umask of the operator.
+    if not destination.parent.exists():
+        destination.parent.mkdir(mode=0o755, parents=True)
+        os.chmod(destination.parent, 0o755)
     temporary = destination.with_suffix('.pending')
     descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
     try:
+        os.fchmod(descriptor, 0o644)
         with os.fdopen(descriptor, 'wb') as output:
             output.write(raw)
             output.flush()
