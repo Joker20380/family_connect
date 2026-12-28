@@ -36,7 +36,10 @@ pull request. Gate of a release: MESH from a real Windows computer: NOT MET. Rol
 **ANDROID133-WINDOWS0219-20261226 — Android beta133 and Windows 0.2.19; PUBLISHED 27 December 08:31 UTC.** Gate: green CI of the exact source, signed files equal to the CI build,
 paid policy with 133, invitation page and both catalogues read back: MET. Open: the physical checks deferred by the owner; the website after «Publish website». [Record](releases/2026-12-26-android133-windows0219.md).
 
-**OWNER-SUCCESSOR-7-20261227 — the MESH route until 28 December 09:29:59 UTC; INSTALLED.** Gate: final readback and AWG, TCP, MESH on both NLs: MET. The first scheduled renewal
+**OWNER-SUCCESSOR-8-20261228 — the MESH route until 29 December 12:19:59 UTC; INSTALLED after an outage.** The seventh route expired before its successor was made; MESH was down 11:59–12:31 UTC and the settings service had no route from 09:30 UTC. Gate: strict check, final readback and configuration, AWG, TCP, MESH on both NLs: MET. Next: a ninth successor before 29 December 12:19:59 UTC, or the owner's decision about a permanent place other than the laptop.
+[Record](releases/2026-12-28-mesh-route-expired.md). The seventh successor is superseded.
+
+**OWNER-SUCCESSOR-7-20261227 — the MESH route until 28 December 09:29:59 UTC; EXPIRED 28 December, superseded.** Gate: final readback and AWG, TCP, MESH on both NLs: MET. The first scheduled renewal
 through the new route passed (read 12:44 UTC, `COMMITTED_CLEANED_CURRENT`, revocation list 27691). Next: an eighth successor before 28 December 09:00 UTC, or the owner's decision about a permanent place other than the laptop.
 [Record](releases/2026-12-27-owner-successor-7.md). The sixth successor is superseded ([record](releases/2026-12-26-owner-successor-6.md)).
 
