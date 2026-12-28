@@ -50,6 +50,9 @@ HTTPS with the expected egress on each NL. MESH in the test container: NL1 3/3 D
 NL2 at 12:34 UTC passed DNS 3/3 and HTTPS 4/4 but its egress probe failed once (`end-site TLS handshake failed`);
 the whole check repeated at 12:35–12:37 UTC passed on both NLs. Not checked: a phone.
 
+**First scheduled renewal through the new route, read 15:17:09 UTC:** `scheduled-1798470932-bb958aae12eafc46` is
+`COMMITTED_CLEANED_CURRENT`, revocation list 27700, read through both NL gateways. The timers work by themselves again.
+
 ## Open
 
 - **The cause stays.** The route lives at most 24 hours and is renewed by hand from the laptop. A reminder is set in
