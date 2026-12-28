@@ -167,7 +167,7 @@ sudo systemd-run --unit=mesh-speed --collect --pipe --wait --quiet \
 | То же у `packets`, а у `+ refresh (ON)` хуже | Шаг 5, в файле `{"key_frames": false, "estimate": 0, "refresh": 0}` |
 | `up` меньше 2,4 или меньше, чем у `messages`, у обоих новых способов | Шаг 5 не делать. Прислать файлы `mesh-speed-up-first.txt` и `mesh-speed.txt` |
 | Быстрее всех `messages` | Шаг 5 пропустить |
-| Хочется сравнить остальные способы | `-ways estimate,keys,rooms -runs 1`. Если лучше `+ key frames`, в файле `{"refresh": 0}`, если `+ estimate`, то `{"key_frames": false, "refresh": 0}` |
+| Хочется сравнить остальные способы | `-ways estimate,keys,rooms -runs 1`. Если лучше `+ key frames`, в файле `{"key_frames": true, "refresh": 0}`, если `+ estimate`, то `{"key_frames": false, "refresh": 0}` |
 | `in 3 rooms` намного быстрее остальных | Записать цифры. Несколько комнат в одном подключении пока умеет только эта программа, [что для этого нужно](../releases/2026-12-25-mesh-upload-speed.ru.md#несколько-комнат-в-одном-подключении) |
 | МТС Линк: в строке `TCP` в `worst` нет нуля, `down` и `up` не меньше, чем у Телемоста | Шаг 4 |
 | МТС Линк работает, но медленнее Телемоста | Шаг 4, в файле `"first": false`: встреча останется запасной дорогой |
