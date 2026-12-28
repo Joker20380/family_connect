@@ -226,6 +226,7 @@ the service asked outside the VPN. Rollback is one revert; nothing is written to
 [Report](releases/2026-12-25-auto-modes-at-once.ru.md).
 
 **MESH-UPLOAD-20261225 — employee-requested; the way from the device with `packets`; SOURCE only, switched OFF, step 1 of 4 of making MESH faster.**
+**Measured 28 December on NL2: gate NOT MET.** `+ refresh (ON)` carried nothing in four runs of four; `packets` gave 1.42/2.86 and 2.09/1.21 Mbit/s against 2.43/2.52 of `messages`. `mesh-packets` stays OFF; steps 3 and 4 keep waiting. Next, for the employee: find which setting of `ON` stops the transfer on the real service (`-ways estimate,keys`), and why `packets` towards the device fell from 3.91. [Figures](releases/2026-12-25-mesh-upload-speed.ru.md#измерение-28-декабря).
 Dependencies met: MESH-PACKETS-20261224 and the owner's measurement of 25 December. Gate of this step: `go test ./...` in
 `carrier`, the reproduction of the measurement in the simulation of `packetstream`, the comparison with `messages` in the
 model of the service: MET in the development environment, except that on a near path without loss `packets` is 3% and 6%
