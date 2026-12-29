@@ -32,7 +32,7 @@ def test_configuration_guard_does_not_block_own_status_or_subscription(runtime, 
         return SimpleNamespace(stdout=json.dumps(dict(schema=1,node=command[0],result='prepared',token=request['token'])).encode())
     monkeypatch.setattr(transport_membership, 'subprocess', SimpleNamespace(run=prepare))
     payment(runtime)
-    assert prepared == list(policy.NODES)
+    assert prepared == ['nl-amsterdam-1', 'nl-amsterdam-2']
     assert post(runtime.server, '/friends/configuration/ru', proof(runtime, purpose='ru'))[0] == 200
     assert captured[-1]['paid']['decisions'][0]['state'] == 'active'
     runtime.now[0] += 3600

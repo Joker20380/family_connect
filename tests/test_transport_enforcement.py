@@ -18,9 +18,16 @@ def test_bounded_reconciler_preserves_registry_and_node_failure_is_not_allow(reg
     commands = {node: [sys.executable, '-I', '-c',
         'import json,sys; value=json.load(sys.stdin); assert value["operation"]=="reconcile"; '
         'print(json.dumps(dict(schema=1,node=value["paid"]["node"],result="applied")))'] for node in policy.NODES}
-    assert transport_reconcile.cycle(registry[0].path, commands) == dict.fromkeys(policy.NODES, 'applied')
+    assert transport_reconcile.cycle(registry[0].path, commands) == dict.fromkeys(transport_reconcile.SERVING, 'applied')
+    assert 'gateway-ru' in commands and 'gateway-ru' not in transport_reconcile.SERVING
+    only = {node: commands[node] for node in transport_reconcile.SERVING}
+    assert transport_reconcile.cycle(registry[0].path, only) == dict.fromkeys(transport_reconcile.SERVING, 'applied')
+    for wrong in (dict(only, other=only['nl-amsterdam-1']), {'nl-amsterdam-1': only['nl-amsterdam-1']}):
+        with pytest.raises(ValueError, match='COMPLETE_NODE_SET_REQUIRED'):
+            transport_reconcile.cycle(registry[0].path, wrong)
+    commands['gateway-ru'] = [sys.executable, '-I', '-c', 'raise SystemExit(1)']
     commands['nl-amsterdam-1'] = [sys.executable, '-I', '-c', 'print("{}")']
-    assert transport_reconcile.cycle(registry[0].path, commands) == dict(zip(policy.NODES, ('applied','unavailable','applied')))
+    assert transport_reconcile.cycle(registry[0].path, commands) == dict(zip(transport_reconcile.SERVING, ('unavailable','applied')))
     assert registry_snapshot(registry[0]) == before
 
 

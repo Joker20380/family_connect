@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 
 from . import paid_beta, transport_policy as policy
+from .transport_reconcile import SERVING, complete
 
 
 def prepare(database, device, token, now):
@@ -17,9 +18,9 @@ def prepare(database, device, token, now):
                 or commands_path.stat().st_mode & 0o077):
             raise ValueError('PRIVATE_COMMANDS_REQUIRED')
         commands = json.loads(commands_path.read_text())
-        if set(commands) != set(policy.NODES):
+        if not complete(commands):
             raise ValueError('COMPLETE_NODE_SET_REQUIRED')
-        for node in policy.NODES:
+        for node in SERVING:
             command = commands[node]
             if not isinstance(command, list) or not command or not all(type(item) is str for item in command):
                 raise ValueError('INVALID_NODE_COMMAND')

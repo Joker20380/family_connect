@@ -6,12 +6,21 @@ import subprocess
 
 from .transport_policy import NODES, snapshot
 
+# The nodes the centre asks, here and before a first payment. `gateway-ru` is not one of them: since December 2026
+# its AWG and TCP are stopped by the owner's decision, so it serves nobody and cannot answer. A command still
+# written for it is not run.
+SERVING = ('nl-amsterdam-1', 'nl-amsterdam-2')
+
+
+def complete(commands):
+    return type(commands) is dict and set(SERVING) <= set(commands) <= set(NODES)
+
 
 def cycle(registry, commands):
-    if set(commands) != set(NODES):
+    if not complete(commands):
         raise ValueError('COMPLETE_NODE_SET_REQUIRED')
     results = {}
-    for node in NODES:
+    for node in SERVING:
         try:
             command = commands[node]
             if not isinstance(command, list) or not command or not all(type(item) is str for item in command):
