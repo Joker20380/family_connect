@@ -36,6 +36,9 @@ pull request. Gate of a release: MESH from a real Windows computer: NOT MET. Rol
 **ANDROID133-WINDOWS0219-20261226 — Android beta133 and Windows 0.2.19; PUBLISHED 27 December 08:31 UTC.** Gate: green CI of the exact source, signed files equal to the CI build,
 paid policy with 133, invitation page and both catalogues read back: MET. Open: the physical checks deferred by the owner; the website after «Publish website». [Record](releases/2026-12-26-android133-windows0219.md).
 
+**OWNER-SUCCESSOR-9-20261229 — the MESH route until 30 December 08:09:59 UTC; INSTALLED.** Made with the predecessor alive, nothing interrupted. Gate: strict check, final readback and configuration, AWG, TCP, MESH on both NLs: MET. Next: a tenth successor before 30 December 08:09:59 UTC (planned 29 December about 20:00 UTC), or the owner's decision about a permanent place other than the laptop.
+[Record](releases/2026-12-29-mesh-route-9.md). The eighth successor is superseded.
+
 **OWNER-SUCCESSOR-8-20261228 — the MESH route until 29 December 12:19:59 UTC; INSTALLED after an outage.** The seventh route expired before its successor was made; MESH was down 11:59–12:31 UTC and the settings service had no route from 09:30 UTC. Gate: strict check, final readback and configuration, AWG, TCP, MESH on both NLs: MET. Next: a ninth successor before 29 December 12:19:59 UTC, or the owner's decision about a permanent place other than the laptop.
 [Record](releases/2026-12-28-mesh-route-expired.md). The seventh successor is superseded.
 
