@@ -63,7 +63,7 @@ func ways() []way {
 	plain, estimate, keys, usual := roombroker.UsualPackets(), roombroker.UsualPackets(), roombroker.UsualPackets(), roombroker.UsualPackets()
 	plain.KeyFrames, plain.Estimate, plain.Refresh = false, 0, 0
 	estimate.KeyFrames, estimate.Refresh = false, 0
-	keys.Refresh = 0
+	keys.KeyFrames, keys.Refresh = true, 0
 	return []way{{"messages", "messages", nil, 1}, {"packets", "packets", &plain, 1}, {"estimate", "+ estimate", &estimate, 1}, {"keys", "+ key frames", &keys, 1},
 		{"on", "+ refresh (ON)", &usual, 1}, {"rooms", "in 3 rooms", &usual, 3}}
 }

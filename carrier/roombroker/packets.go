@@ -30,11 +30,12 @@ type PacketPlan struct {
 const packetSilence = 20 * time.Second
 
 // UsualPackets is the plan of an operator who asks for nothing special. Others
-// have measured the last three in rooms of the service: it passes on more when
-// it is told to, whatever was lost before a frame, and stops after half a minute
-// unless it is asked again.
+// have measured in rooms of the service that it passes on more when it is told
+// to and stops after half a minute unless it is asked again. Key frames are not
+// in it: on 28 December 2026 the service carried nothing of a video in which
+// every packet is one, in seven runs of seven.
 func UsualPackets() PacketPlan {
-	return PacketPlan{Start: 1500, Ceiling: 20000, Window: 4096, KeyFrames: true, Estimate: 20000, Refresh: 20}
+	return PacketPlan{Start: 1500, Ceiling: 20000, Window: 4096, Estimate: 20000, Refresh: 20}
 }
 
 // Valid reports whether an end can follow the plan.
