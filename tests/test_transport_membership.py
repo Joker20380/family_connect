@@ -29,14 +29,16 @@ def test_all_node_preparation_lost_ack_retry_and_old_snapshot(engine, registry, 
     def call(command, *, input, **kwargs):
         request = json.loads(input)
         node = command[0]
+        assert node != 'gateway-ru'
         assert request['operation'] == 'prepare' and request['paid']['node'] == node
         prepared[node] = request['token']
-        if node == 'gateway-ru':
+        if node == 'nl-amsterdam-1':
             with gateway.serialized():
                 with gateway.lock():
-                    gateway.prepare(request['paid'], request['token'])
+                    # The engine of the fixture is named gateway-ru; here it stands for the first serving node.
+                    gateway.prepare(dict(request['paid'], node='gateway-ru'), request['token'])
                 gateway.apply_serialized()
-        if node == 'nl-amsterdam-1' and failing[0]:
+        if node == 'nl-amsterdam-2' and failing[0]:
             raise TimeoutError('lost acknowledgement after durable preparation')
         return SimpleNamespace(stdout=json.dumps(dict(schema=1,node=node,result='prepared',token=request['token'])).encode())
 
@@ -44,7 +46,7 @@ def test_all_node_preparation_lost_ack_retry_and_old_snapshot(engine, registry, 
     with pytest.raises(paid_beta.PaidBetaError, match='TRANSPORT_PREPARATION_REQUIRED'):
         event(registry)
     assert snapshot(registry[0]) == before
-    assert set(prepared) == {'gateway-ru','nl-amsterdam-1'}
+    assert set(prepared) == {'nl-amsterdam-1','nl-amsterdam-2'}
     assert not gateway.peer_allowed(initial['public_key'])
     current[0] += policy.LEASE_SECONDS * 3
     gateway.accept(envelope(registry, current[0]))
@@ -54,7 +56,7 @@ def test_all_node_preparation_lost_ack_retry_and_old_snapshot(engine, registry, 
     assert live['awg'] == {'foreign-key'}
     failing[0] = False
     event(registry, now=current[0], period_start=NOW, paid_until=NOW+3600)
-    assert set(prepared) == set(policy.NODES) and len(set(prepared.values())) == 1
+    assert set(prepared) == {'nl-amsterdam-1','nl-amsterdam-2'} and len(set(prepared.values())) == 1
     gateway.accept(envelope(registry, current[0]))
     gateway.apply()
     assert gateway.peer_allowed(initial['public_key'])
