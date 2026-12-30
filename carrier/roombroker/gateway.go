@@ -56,12 +56,21 @@ type telemostGateway struct {
 
 func (starter TelemostGateway) Start(lifetime, ready context.Context, room Room, id string, identity Identity) (Gateway, error) {
 	return (PacketGateway{TelemostGateway: starter, Connect: func(lifetime, ready context.Context, room Room) (GatewayCarrier, error) {
-		session, err := telemost.New(lifetime, room.Telemost())
-		if err != nil {
-			return nil, Code("gateway_configuration")
+		var sessions []Joining
+		for _, each := range room.Each() {
+			session, err := telemost.New(lifetime, each.Telemost())
+			if err != nil {
+				for _, session := range sessions {
+					session.Close()
+				}
+				return nil, Code("gateway_configuration")
+			}
+			sessions = append(sessions, session)
 		}
-		if err := session.Connect(ready); err != nil {
-			session.Close()
+		// The gateway waits for all its rooms: the device comes when it is told
+		// of them, and a lane of the gateway that is late is slow from the start.
+		session, err := Enter(ready, CreationTimeout+time.Minute, time.Minute, sessions...)
+		if err != nil {
 			return nil, Code("gateway_join")
 		}
 		return session, nil

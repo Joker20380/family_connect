@@ -25,11 +25,22 @@ func (code Code) Error() string { return "room broker: " + string(code) }
 // Room is a conference to meet in. Secret is what both ends know about it and
 // the service does not; empty keeps the messages in the open format of versions
 // before the veil. Packets is there if both ends agreed to do without messages.
+// More are the links of further rooms that carry the same session.
 type Room struct {
 	ID      string
 	JoinURL string
 	Secret  string      `json:"-"`
 	Packets *PacketPlan `json:"-"`
+	More    []string    `json:"-"`
+}
+
+// Each returns the rooms of the session one by one, in the order of its lanes.
+func (room Room) Each() []Room {
+	rooms := []Room{{ID: room.ID, JoinURL: room.JoinURL, Secret: room.Secret, Packets: room.Packets}}
+	for _, link := range room.More {
+		rooms = append(rooms, Room{JoinURL: link, Secret: room.Secret, Packets: room.Packets})
+	}
+	return rooms
 }
 
 func (Room) String() string   { return "[ephemeral room redacted]" }

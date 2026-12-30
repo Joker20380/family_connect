@@ -424,7 +424,7 @@ func openDedicated(ctx context.Context, raw []byte, descriptor roombroker.Descri
 	ctx = sessiontrace.With(ctx, trace)
 	sessiontrace.StartDiagnosticControl(ctx, trace, "client")
 	trace.Add("GATEWAY_JOIN", "STARTED", "NONE")
-	connect, finish := context.WithTimeout(ctx, 45*time.Second)
+	connect, finish := context.WithTimeout(ctx, dedicatedJoin)
 	defer finish()
 	var carrier roombroker.GatewayCarrier
 	var err error
@@ -512,18 +512,21 @@ func openDedicated(ctx context.Context, raw []byte, descriptor roombroker.Descri
 }
 
 func connectTelemost(ctx, ready context.Context, descriptor roombroker.Descriptor, network *underlay.Network) (roombroker.GatewayCarrier, error) {
-	config := descriptor.Room().Telemost()
-	config.Underlay = network
-	carrier, err := telemost.NewOwned(ctx, config)
-	if err != nil {
-		startupdiag.Failure(ctx, "DEDICATED_CREATE", err)
-		return nil, err
+	var sessions []roombroker.Joining
+	for _, room := range descriptor.Room().Each() {
+		config := room.Telemost()
+		config.Underlay = network
+		session, err := telemost.NewOwned(ctx, config)
+		if err != nil {
+			for _, session := range sessions {
+				session.Close()
+			}
+			startupdiag.Failure(ctx, "DEDICATED_CREATE", err)
+			return nil, err
+		}
+		sessions = append(sessions, session)
 	}
-	if err := carrier.Connect(ready); err != nil {
-		carrier.Close()
-		return nil, err
-	}
-	return carrier, nil
+	return roombroker.Enter(ready, dedicatedJoin, roomsGrace, sessions...)
 }
 
 func (session *Session) Snapshot() map[string]any {
