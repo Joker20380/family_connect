@@ -11,7 +11,7 @@ media path; Windows/Linux media clients remain incomplete.
 [Current status](docs/STATUS.md). The earlier Stage5 notes below are historical,
 not current implementation or release claims.
 
-Public Android **beta133 / Android8.1+ / ARM64**: [download and update in place](docs/getting-started.en.md).
+Public Android **beta134 / Android8.1+ / ARM64**: [download and update in place](docs/getting-started.en.md).
 Invitations and optional signed catalog10 offer verified cached AWG/TCP configuration,
 connection deadlines and a local attempt journal. The Wi-Fi/mobile selection correction
 is included. Exact-source CI, the original signer and public HTTPS delivery are verified.

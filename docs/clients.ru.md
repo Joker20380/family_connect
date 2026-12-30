@@ -1,7 +1,12 @@
 # Установка клиентов
 
-**27 декабря — Android beta133 и Windows 0.2.19 выпущены.** Android: [скачать и обновить поверх](getting-started.ru.md), необязательный каталог 11.
-Windows: [скачать установщик](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.19/FamilyConnect-Setup-0.2.19-pilot-unsigned.exe), в 0.2.13 и новее через «Проверить обновления» (подписанный каталог 15);
+**30 декабря — Android beta134, Windows 0.2.20 и сборка Linux l03.2.21 выпущены.** Android: [скачать и обновить поверх](getting-started.ru.md), необязательный каталог 12.
+Windows: [скачать установщик](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.20/FamilyConnect-Setup-0.2.20-pilot-unsigned.exe), в 0.2.13 и новее через «Проверить обновления» (подписанный каталог 16);
+SHA256 `e58cd3089ec2cbceb8625801444be31dc6b3db9cee0f1d156a0fdd69e87c5928`, установщик без подписи издателя. MESH умеет вести одно подключение через несколько комнат, где шлюз их даёт; пока шлюзы дают их только выбранным устройствам.
+Ни один телефон и компьютер с этими версиями не проверялся. [Запись выпуска](releases/2026-12-30-android134-windows0220.md).
+
+**27 декабря — Android beta133 и Windows 0.2.19 были выпущены (заменены).** Каталог Android 11.
+Windows: [скачать установщик](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.19/FamilyConnect-Setup-0.2.19-pilot-unsigned.exe), предлагалась через подписанный каталог 15;
 SHA256 `c2830d417a3fa9c614d4fe75cce32fc83df3b30f558b89ec946ed3b6b125272b`, установщик без подписи издателя. Новый вид Tact VPN, в списке серверов «Амстердам 1» и «Амстердам 2», «России» нет.
 Проверки на телефоне и MESH с настоящего компьютера Windows отложены владельцем. [Запись выпуска](releases/2026-12-26-android133-windows0219.md).
 
@@ -88,7 +93,7 @@ MESH и приёмка113 на Huawei остаются открытыми. Об�
 На Android8.1–9 запись голоса — Codec2 с подтверждением поддержки у контакта; Opus — Android10+.
 [Приёмка, публикация и оставшиеся проверки](releases/2026-11-03-android-update-incident.md#beta111-publication-and-readback).
 
-**Публичные выпуски на 13 ноября 2026; текущая Windows 0.2.19 указана вверху.** Windows0.2.16 был опубликован:
+**Публичные выпуски на 13 ноября 2026; текущая Windows 0.2.20 указана вверху.** Windows0.2.16 был опубликован:
 [скачать установщик](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.16/FamilyConnect-Setup-0.2.16-pilot-unsigned.exe).
 В Windows0.2.13+ доступен через «Проверить обновления» (подписанный каталог12);
 для0.2.12 и старше установите вручную поверх, без удаления данных. Отдельные
