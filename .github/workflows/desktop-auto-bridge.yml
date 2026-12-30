@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           export PYTHONDONTWRITEBYTECODE=1
           python -m pytest -q tests/test_linux_native_stage.py tests/test_mesh_lifetime_overlay.py
-          git fetch --no-tags --depth=1 origin 2ca5cf3752b6797fe9ea1b792379efbd0bff47be
+          git fetch --no-tags --depth=1 origin 74df58a65740f137ea26a3d2700fd3c857a06ba9
           git rev-parse HEAD > desktop-auto-test-source.txt
           python -m scripts.stage_linux_native --out "$RUNNER_TEMP/auto-native-source" | tee desktop-auto-native-source.json
           git init "$RUNNER_TEMP/auto-xray"

@@ -588,7 +588,7 @@ internal sealed partial class MainForm
             ("easy-new",one=>{one.simple=true;New(one);}),("easy-server",one=>{one.simple=true;one.sheet="server";}),("easy-mode",one=>{one.simple=true;one.sheet="mode";All(one);}),
             ("route-on",one=>{one.page="route";On(one);}),("route-off",one=>{one.page="route";one.here=null;}),("chats",one=>one.page="chats"),("settings",one=>one.page="settings"),("sub",one=>one.page="sub"),("sub-new",one=>{one.page="sub";New(one);}),
             ("conn",one=>{one.page="conn";one.http3Ready=true;one.SyncModes();}),("look",one=>one.page="look"),("help",one=>{Fail(one);one.failed=false;one.detail="";one.page="help";}),("about",one=>one.page="about"),
-            ("about-new",one=>{one.page="about";one.availableUpdate=new("0.2.20",1,1,"","",32505856);}),("invite",one=>{one.page="invite";one.link=InviteSite+A;}),
+            ("about-new",one=>{one.page="about";one.availableUpdate=new("0.2.21",1,1,"","",32505856);}),("invite",one=>{one.page="invite";one.link=InviteSite+A;}),
             ("sheet-server",one=>{one.sheet="server";On(one);}),("sheet-mode",one=>{one.sheet="mode";All(one);}),("sheet-enter",one=>{one.sheet="enter";New(one);}),("sheet-fail",one=>{Fail(one);one.sheet="fail";}),("sheet-quit",one=>{one.sheet="quit";On(one);}),
             ("strip",one=>{one.page="settings";one.detail=one.ErrorText("tcp-cleanup-required");})};
         foreach(bool russian in new[]{true,false})foreach(var (name,set) in shots){
