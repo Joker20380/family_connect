@@ -24,7 +24,15 @@ type PacketPlan struct {
 	Estimate  int  `json:"estimate,omitempty"`   // in kbit/s
 	Repair    bool `json:"repair,omitempty"`
 	Refresh   int  `json:"refresh,omitempty"` // in seconds
+	// Rooms is how many rooms of its own one session takes, for a device that
+	// has said that it enters several. The service limits every video by
+	// itself, so more of them carry more. None is one.
+	Rooms int `json:"rooms,omitempty"`
 }
+
+// MaxRooms is the most rooms that one session takes: a stream of packets has
+// as many lanes.
+const MaxRooms = 4
 
 // packetSilence is how long the packets of a session may all be lost.
 const packetSilence = 20 * time.Second
@@ -41,7 +49,8 @@ func UsualPackets() PacketPlan {
 // Valid reports whether an end can follow the plan.
 func (plan PacketPlan) Valid() bool {
 	return plan.Start >= 100 && plan.Start <= plan.Ceiling && plan.Ceiling <= 100_000 && plan.Window >= 64 && plan.Window <= 16<<10 &&
-		(plan.Estimate == 0 || plan.Estimate >= 100) && plan.Estimate <= 100_000 && plan.Refresh >= 0 && plan.Refresh <= 600
+		(plan.Estimate == 0 || plan.Estimate >= 100) && plan.Estimate <= 100_000 && plan.Refresh >= 0 && plan.Refresh <= 600 &&
+		plan.Rooms >= 0 && plan.Rooms <= MaxRooms
 }
 
 // Stream is how an end carries bytes as the plan says, in packets of the size.
@@ -69,6 +78,11 @@ type PacketLine interface {
 // OpenPackets carries bytes in single packets, as the plan says, over one
 // session or over several in rooms of their own.
 func OpenPackets(ctx context.Context, plan PacketPlan, carriers ...GatewayCarrier) (*packetstream.Stream, error) {
+	if len(carriers) == 1 {
+		if many, ok := carriers[0].(*several); ok {
+			carriers = many.carriers
+		}
+	}
 	if len(carriers) == 1 {
 		if line, ok := carriers[0].(PacketLine); ok {
 			return packetstream.New(ctx, line, plan.Stream(line.MaxPacket()))
@@ -112,6 +126,19 @@ type packetsKey struct{}
 // WithPackets marks a setup whose device can follow a PacketPlan.
 func WithPackets(ctx context.Context) context.Context {
 	return context.WithValue(ctx, packetsKey{}, true)
+}
+
+type roomsKey struct{}
+
+// WithRooms marks a setup whose device can enter several rooms for one session.
+func WithRooms(ctx context.Context) context.Context {
+	return context.WithValue(ctx, roomsKey{}, true)
+}
+
+// TakesRooms reports whether the setup is marked.
+func TakesRooms(ctx context.Context) bool {
+	marked, _ := ctx.Value(roomsKey{}).(bool)
+	return marked
 }
 
 // TakesPackets reports whether the setup is marked.

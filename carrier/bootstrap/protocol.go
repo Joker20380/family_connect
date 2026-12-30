@@ -34,6 +34,9 @@ const (
 	featurePackets = "packets1"
 	// featureMeetings is a device that keeps roombroker.Meetings for later.
 	featureMeetings = "meetings1"
+	// featureRooms is a device that enters several rooms for one session, as
+	// roombroker.Descriptor.More names them.
+	featureRooms = "rooms1"
 )
 
 func receive(ctx context.Context, endpoint familysession.PacketEndpoint, kind, id string) (message, error) {
@@ -124,6 +127,9 @@ func exchange(ctx context.Context, endpoint familysession.PacketEndpoint, broker
 	if slices.Contains(request.Features, featureMeetings) {
 		creating = roombroker.WithMeetings(creating)
 	}
+	if slices.Contains(request.Features, featureRooms) {
+		creating = roombroker.WithRooms(creating)
+	}
 	descriptor, err := broker.Create(creating, id, authorize)
 	if err != nil {
 		return err
@@ -184,10 +190,34 @@ func (request request) accepts(descriptor *roombroker.Descriptor) bool {
 	if descriptor.Packets != nil && !(slices.Contains(request.features, featurePackets) && descriptor.Packets.Valid()) {
 		return false
 	}
+	if !request.enters(descriptor) {
+		return false
+	}
 	if request.meeting != "" {
 		return descriptor.Transport == roombroker.MeetingTransport && descriptor.JoinURL == request.meeting && descriptor.Packets != nil
 	}
 	return descriptor.Transport == "telemost-webrtc" && roombroker.ValidJoinURL(descriptor.JoinURL)
+}
+
+// enters reports whether the device can enter the further rooms, if there are
+// any: it has asked for them, they come with a plan for packets and each is a
+// room of its own.
+func (request request) enters(descriptor *roombroker.Descriptor) bool {
+	if descriptor.Packets != nil && descriptor.Packets.Rooms != 0 && !slices.Contains(request.features, featureRooms) {
+		return false
+	}
+	if len(descriptor.More) == 0 {
+		return true
+	}
+	if !slices.Contains(request.features, featureRooms) || request.meeting != "" || descriptor.Packets == nil || len(descriptor.More) >= roombroker.MaxRooms {
+		return false
+	}
+	for index, link := range descriptor.More {
+		if !roombroker.ValidJoinURL(link) || link == descriptor.JoinURL || slices.Contains(descriptor.More[:index], link) {
+			return false
+		}
+	}
+	return true
 }
 
 func (request request) send(ctx context.Context, endpoint familysession.PacketEndpoint) (result roombroker.Descriptor, failure error) {
@@ -461,6 +491,9 @@ func (contact *Contact) Introduce(raw []byte, event func(string)) (roombroker.De
 	}
 	if session.sealed && roombroker.TakesMeetings(ctx) {
 		features = append(features, featureMeetings)
+	}
+	if session.sealed && roombroker.TakesPackets(ctx) && roombroker.TakesRooms(ctx) {
+		features = append(features, featureRooms)
 	}
 	descriptor, err := introduce(ctx, secured, err, request{features: features}, event)
 	descriptor.Veiled = session.sealed

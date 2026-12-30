@@ -17,6 +17,15 @@ const (
 	packetsPause = 10 * time.Minute
 )
 
+const (
+	// dedicatedJoin is how long the device has to enter its room and to begin
+	// the session there.
+	dedicatedJoin = 45 * time.Second
+	// roomsGrace is how long the session waits for the other rooms once the
+	// device is in one of several. Those that take longer join it later.
+	roomsGrace = 2 * time.Second
+)
+
 var packetsAgain atomic.Int64 // when to ask for them again, in nanoseconds
 
 // offerPackets tells the gateway that this device can follow a plan for single
@@ -25,7 +34,7 @@ func offerPackets(ctx context.Context) context.Context {
 	if time.Now().UnixNano() < packetsAgain.Load() {
 		return ctx
 	}
-	return roombroker.WithPackets(ctx)
+	return roombroker.WithRooms(roombroker.WithPackets(ctx))
 }
 
 // judgePackets remembers an attempt at a session in single packets that failed

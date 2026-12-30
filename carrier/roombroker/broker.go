@@ -41,6 +41,9 @@ type Descriptor struct {
 	ExpiresAt time.Time `json:"expires_at"`
 	// Packets is only for a device that has said that it can follow it.
 	Packets *PacketPlan `json:"packets,omitempty"`
+	// More are further rooms of the same session, only for a device that has
+	// said that it enters several.
+	More []string `json:"more_urls,omitempty"`
 	// Meetings is only for a device that has said that it keeps them.
 	Meetings *Meetings `json:"meetings,omitempty"`
 	// Veiled is set by a device that got the descriptor under the veil, so
@@ -50,7 +53,7 @@ type Descriptor struct {
 
 // Room is the dedicated room as the device joins it.
 func (descriptor Descriptor) Room() Room {
-	return dedicatedRoom(Room{JoinURL: descriptor.JoinURL}, descriptor.SetupID, descriptor.Veiled, descriptor.Packets)
+	return dedicatedRoom(Room{JoinURL: descriptor.JoinURL, More: descriptor.More}, descriptor.SetupID, descriptor.Veiled, descriptor.Packets)
 }
 
 // dedicatedRoom adds the secret that the setup id is: only the two ends of the
@@ -411,10 +414,28 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 		}
 	}()
 	place, starter := PlaceOf(ctx), broker.gateway
+	transport := "telemost-webrtc"
+	var packets *PacketPlan
+	if place != nil {
+		transport, packets = place.Transport, &place.Packets
+	} else if planner, ok := broker.gateway.(PacketPlanner); ok && TakesPackets(ctx) {
+		packets = planner.PacketPlan(current.identity)
+	}
+	count := 1
+	if packets != nil && packets.Rooms != 0 {
+		if place == nil && TakesRooms(ctx) {
+			count = min(max(packets.Rooms, 1), MaxRooms)
+		}
+		if count == 1 {
+			// A device that enters one room never hears that there could be more.
+			one := *packets
+			one.Rooms, packets = 0, &one
+		}
+	}
 	creation, cancel := context.WithTimeout(current.ctx, broker.limits.Create)
 	var room Room
 	if place == nil {
-		room, err = broker.provider.CreateRoom(creation)
+		room, err = createRooms(creation, broker.provider, count)
 	} else {
 		room, starter = Room{JoinURL: place.Link}, place.Gateway
 	}
@@ -441,13 +462,6 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 	}
 	broker.transition(current, Created)
 	broker.transition(current, GatewayJoining)
-	transport := "telemost-webrtc"
-	var packets *PacketPlan
-	if place != nil {
-		transport, packets = place.Transport, &place.Packets
-	} else if planner, ok := broker.gateway.(PacketPlanner); ok && TakesPackets(ctx) {
-		packets = planner.PacketPlan(current.identity)
-	}
 	var meetings *Meetings
 	if broker.meetings != nil && TakesMeetings(ctx) {
 		meetings = broker.meetings(current.identity)
@@ -482,7 +496,7 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 	current.state, current.gateway = Ready, gateway
 	broker.emit(current, Ready, "")
 	current.deadline = time.Now().Add(broker.limits.Unused)
-	descriptor := Descriptor{Transport: transport, SetupID: id, JoinURL: room.JoinURL, ExpiresAt: current.deadline, Packets: packets, Meetings: meetings}
+	descriptor := Descriptor{Transport: transport, SetupID: id, JoinURL: room.JoinURL, ExpiresAt: current.deadline, Packets: packets, More: room.More, Meetings: meetings}
 	current.state = ClientIssued
 	broker.emit(current, ClientIssued, "")
 	broker.unlock()

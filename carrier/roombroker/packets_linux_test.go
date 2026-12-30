@@ -28,6 +28,8 @@ func TestPacketOrders(test *testing.T) {
 	usual := UsualPackets()
 	slower := usual
 	slower.Ceiling, slower.KeyFrames, slower.Estimate = 6000, false, 0
+	three := usual
+	three.Rooms = 3
 	for _, item := range []struct {
 		order    string
 		owner    *PacketPlan
@@ -44,6 +46,9 @@ func TestPacketOrders(test *testing.T) {
 		{order: `{"ceiling":1000}`, rejected: true},
 		{order: `{"window":1000000}`, rejected: true},
 		{order: `{"lanes":3}`, rejected: true},
+		{order: `{"rooms":3}`, owner: &three, other: &three},
+		{order: `{"rooms":5}`, rejected: true},
+		{order: `{"rooms":-1}`, rejected: true},
 		{order: `{} {}`, rejected: true},
 		{order: strings.Repeat(" ", 1100), rejected: true},
 	} {

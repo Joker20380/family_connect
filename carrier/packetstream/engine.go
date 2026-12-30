@@ -81,6 +81,7 @@ type lane struct {
 	patience  time.Duration // how much later than others a packet may come
 	calm      time.Time     // when to try with less of it
 	probes    int           // timeouts since the last answer
+	proven    bool          // something has come over the lane or was answered on it
 	owed      int           // packets to send although no answer comes
 	repeated  uint64
 	packets   uint64
@@ -94,6 +95,8 @@ type engine struct {
 	local     uint32
 	remote    uint32
 	confirmed bool // the peer has used our name
+	proven    bool // one of the lanes is
+	asked     bool // the lanes that were not have been asked
 	started   time.Time
 	heard     time.Time
 	lanes     []*lane
@@ -250,6 +253,9 @@ func (engine *engine) input(raw []byte, now time.Time) {
 		return
 	}
 	engine.heard = now
+	if value.lane < len(engine.lanes) {
+		engine.lanes[value.lane].proven, engine.proven = true, true
+	}
 	if value.to == engine.local {
 		engine.confirmed = true
 	}
@@ -340,6 +346,7 @@ func (engine *engine) acknowledged(news ack, now time.Time) {
 		return
 	}
 	lane, largest := engine.lanes[news.lane], news.spans[0].last
+	lane.proven, engine.proven = true, true
 	if largest >= lane.first+uint32(len(lane.sent)) {
 		engine.fail(reliablestream.ErrProtocol)
 		return
@@ -551,9 +558,12 @@ func (engine *engine) waits(count int) bool {
 }
 
 // usable reports whether the lane may carry something new. The first timeout
-// often means a short loss, so a lane that is alone goes on.
+// often means a short loss, so a lane that is alone goes on. A lane that has
+// never brought or delivered anything waits while another one has: the peer
+// may not be in its room, and what is sent there would be waited for.
 func (engine *engine) usable(lane *lane) bool {
-	return lane.inflight < lane.control.room() && (lane.probes == 0 || lane.probes < silent && len(engine.lanes) == 1)
+	return lane.inflight < lane.control.room() && (lane.probes == 0 || lane.probes < silent && len(engine.lanes) == 1) &&
+		(lane.proven || !engine.proven)
 }
 
 // follows reports whether another packet leaves on the lane soon. The other
@@ -631,6 +641,16 @@ func (engine *engine) poll(now time.Time) (index int, raw []byte, more, ok bool)
 	if reached(engine.ackAt, now) {
 		index, raw := engine.answer(now)
 		return index, raw, false, true
+	}
+	if !engine.asked && engine.proven && engine.pending() {
+		// With the first bytes every lane that has brought nothing yet asks
+		// once, so that it is known before it has to carry anything.
+		engine.asked = true
+		for _, lane := range engine.lanes {
+			if !lane.proven && lane.owed == 0 {
+				lane.owed = 1
+			}
+		}
 	}
 	for index, lane := range engine.lanes {
 		if lane.owed > 0 {
