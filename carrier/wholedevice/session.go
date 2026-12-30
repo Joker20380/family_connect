@@ -504,7 +504,9 @@ func openDedicated(ctx context.Context, raw []byte, descriptor roombroker.Descri
 	}
 	session.metrics = func() map[string]any {
 		reliable, media := secured.ReliabilityStats(), carrier.Stats()
-		return map[string]any{"reliable_buffered": reliable.BufferedBytes, "reliable_peak": reliable.MaxBufferedBytes,
+		rooms, entered := roombroker.Rooms(carrier)
+		return map[string]any{"carrier_rooms": rooms, "carrier_rooms_entered": entered, "carrier_packets": descriptor.Packets != nil,
+			"reliable_buffered": reliable.BufferedBytes, "reliable_peak": reliable.MaxBufferedBytes,
 			"reliable_send_depth": reliable.SendDepth, "carrier_send_queue": media.SendQueueDepth,
 			"carrier_receive_queue": media.ReceiveQueueDepth}
 	}

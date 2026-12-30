@@ -74,6 +74,8 @@ type joiningSession struct {
 	closed  atomic.Bool
 	sent    uint64
 	heard   time.Time
+	setup   int64
+	drops   uint32
 }
 
 func (session *joiningSession) Connect(ctx context.Context) error {
@@ -92,7 +94,19 @@ func (session *joiningSession) SendContext(context.Context, []byte) error { retu
 func (session *joiningSession) Recv(context.Context) ([]byte, error)      { return nil, nil }
 func (session *joiningSession) Close() error                              { session.closed.Store(true); return nil }
 func (session *joiningSession) Stats() telemost.Stats {
-	return telemost.Stats{BytesSent: session.sent, HeardAt: session.heard}
+	return telemost.Stats{BytesSent: session.sent, HeardAt: session.heard, SetupMs: session.setup, Disconnects: session.drops}
+}
+
+// A carrier of one room counts as one, and of several a room counts as entered
+// once it is set up and for as long as it has not dropped.
+func TestRoomsAreCounted(test *testing.T) {
+	if rooms, entered := Rooms(&joiningSession{}); rooms != 1 || entered != 1 {
+		test.Fatal(rooms, entered)
+	}
+	many := &several{carriers: []GatewayCarrier{&joiningSession{setup: 900}, &joiningSession{}, &joiningSession{setup: 1200, drops: 1}, &joiningSession{setup: 700}}}
+	if rooms, entered := Rooms(many); rooms != 4 || entered != 2 {
+		test.Fatal(rooms, entered)
+	}
 }
 
 // The session begins when the device is in one room and the others have had

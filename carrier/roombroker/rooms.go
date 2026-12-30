@@ -90,6 +90,21 @@ func (many *several) Stats() telemost.Stats {
 	return total
 }
 
+// Rooms returns in how many rooms the carrier runs and in how many of them it
+// is at the moment.
+func Rooms(carrier GatewayCarrier) (rooms, entered int) {
+	many, ok := carrier.(*several)
+	if !ok {
+		return 1, 1
+	}
+	for _, each := range many.carriers {
+		if stats := each.Stats(); stats.SetupMs > 0 && stats.Disconnects == 0 {
+			entered++
+		}
+	}
+	return len(many.carriers), entered
+}
+
 // Joining is a session that still has to enter its room.
 type Joining interface {
 	GatewayCarrier
