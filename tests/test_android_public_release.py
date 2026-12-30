@@ -75,13 +75,13 @@ def test_signaling_read_classes_match_and_only_describe_what_happened():
     assert 'read_error' not in recovery and 'terminal_reason' not in recovery
 
 
-def test_public_invitation_offers_android133_and_corresponding_sources():
+def test_public_invitation_offers_android134_and_corresponding_sources():
     landing = (ROOT / 'deploy/friends/invite/index.html').read_text()
     android = next(line for line in landing.splitlines() if line.lstrip().startswith('android:{'))
-    assert 'Beta133 · Android 8.1+ · ARM64 · MESH' in android
-    assert '/downloads/FamilyConnect-Test-0.1.18-beta133.apk' in android
-    assert '/downloads/FamilyConnect-Android-0.1.18-beta133-source.tar.gz' in android
-    assert '/downloads/FamilyConnect-Android-0.1.18-beta133-audio-source.tar.gz' in android
+    assert 'Beta134 · Android 8.1+ · ARM64 · MESH' in android
+    assert '/downloads/FamilyConnect-Test-0.1.18-beta134.apk' in android
+    assert '/downloads/FamilyConnect-Android-0.1.18-beta134-source.tar.gz' in android
+    assert '/downloads/FamilyConnect-Android-0.1.18-beta134-audio-source.tar.gz' in android
     assert 'beta60' not in android
 
 
@@ -92,8 +92,10 @@ def test_public_invitation_offers_android133_and_corresponding_sources():
      '4f288cbb107ac46c8c99ec0e274f57a5e1e8164796796781c4a2c275b57e2134'),
     ('tests/fixtures/android_updates/public129-v2.json', 10, 129, 50515459,
      '44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2'),
-    ('updates/android-friends-v2.json', 11, 133, 50992250,
+    ('tests/fixtures/android_updates/public133-v2.json', 11, 133, 50992250,
      '2c659feefaba11ed844e8504f4670e1745861515d464417459b28da594ab5b13'),
+    ('updates/android-friends-v2.json', 12, 134, 51012730,
+     'f5a17f3a943c886e438ea6e984ae5d057d68b2eb253c5871d2d57cda968cd33e'),
 ])
 def test_public_android_catalogs_are_signed_sdk_bound_and_remain_optional(path, sequence, code, size, digest):
     envelope = json.loads((ROOT / path).read_bytes())

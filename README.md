@@ -61,7 +61,7 @@ desktop media integration remains incomplete. See the
 [transport model and limits](carrier/README.md#mesh-product-contract) and
 [current status](docs/STATUS.md) and release details below.
 
-Public Android **beta133 / Android8.1+ / ARM64**: [download and update in place](docs/getting-started.en.md).
+Public Android **beta134 / Android8.1+ / ARM64**: [download and update in place](docs/getting-started.en.md).
 Invitations and optional signed catalog10 offer verified cached AWG/TCP configuration,
 connection deadlines and a local attempt journal. The Wi-Fi/mobile selection correction
 is included. Exact-source CI, the original signer and public HTTPS delivery are verified.
@@ -93,9 +93,9 @@ lifecycle. Automatic orchestration across normal and restricted transports is
 
 | Platform | Latest documented distribution and limits |
 | --- | --- |
-| Android8.1+ / ARM64 | **0.1.18-beta133 / code133**; optional catalog11; the new Tact VPN look, messenger with voice, servers Amsterdam 1/2. Same signer/public bytes verified. Physical/field/performance tests deferred by owner. RU degradation/NL2 MESH intermittency open. |
+| Android8.1+ / ARM64 | **0.1.18-beta134 / code134**; optional catalog12; MESH can run over several rooms where the gateway offers them; the new Tact VPN look, messenger with voice, servers Amsterdam 1/2. Same signer/public bytes verified. Physical/field/performance tests deferred by owner. RU degradation/NL2 MESH intermittency open. |
 | Linux | **0.2.11**, GTK 4/libadwaita; AppImage and DEB, legacy archive retained for advanced/manual use and updater compatibility. System dependencies and VPN helpers still require setup. |
-| Windows 10 1809+ / 11 x64 | **0.2.19**; the new Tact VPN look, MESH mode, explicit Amsterdam1/2 for AWG/TCP, invitation activation, independent signed update catalog15; installer has no trusted publisher signature. Prior installers remain immutable; affected Windows 10 device acceptance is pending. |
+| Windows 10 1809+ / 11 x64 | **0.2.20**; the new Tact VPN look, MESH mode with the engine of 30 December, explicit Amsterdam1/2 for AWG/TCP, invitation activation, independent signed update catalog16; installer has no trusted publisher signature. Prior installers remain immutable; affected Windows 10 device acceptance is pending. |
 | macOS / iOS | No client release. iOS: source candidate **0.2.0** with invitation activation, MESH, HTTP/2 and HTTP/3, unsigned and never installed on an iPhone ([record](docs/releases/2026-12-24-ios-http.ru.md)). macOS: source candidate **0.1.0**, the iPhone application as a system VPN for Mac with the same three modes, unsigned and never installed on a Mac; an installation needs a paid Apple Developer account ([record](docs/releases/2026-12-24-macos-app.ru.md)). |
 
 These are the last documented public/invitation versions, not a new artifact or
@@ -104,7 +104,8 @@ installed-device audit. See [versions and checksums](docs/releases.md),
 and [Linux packaging](docs/linux-appimage-deb.ru.md). Windows 0.2.12 and earlier
 need one manual transition before using the independent update catalog.
 
-Windows 0.2.19 (27 December) is the current version, with the new look and a newer MESH engine; the invitation page offers it.
+Windows 0.2.20 (30 December) is the current version: its MESH engine can run one connection over several rooms where the gateway offers them; the invitation page offers it.
+Windows 0.2.19 (27 December) brought the new look and a newer MESH engine.
 Windows 0.2.18 (24 December) replaced the slow MESH engine of 0.2.17, which brought HTTP/2, HTTP/3 and MESH; the new modes
 have not yet run against a production gateway or on a real computer.
 [Checks and limits](docs/releases/2026-12-23-windows-http-mesh.ru.md).

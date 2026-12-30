@@ -1,6 +1,12 @@
 # Release distribution / Выпуски
 
-**27 December — Android 0.1.18-beta133/code133 and Windows 0.2.19 PUBLIC; Android catalog 11, Windows catalog 15.**
+**30 December — Android 0.1.18-beta134/code134 and Windows 0.2.20 PUBLIC; Android catalog 12, Windows catalog 16.**
+APK 51012730 bytes, SHA256 `f5a17f3a943c886e438ea6e984ae5d057d68b2eb253c5871d2d57cda968cd33e`, the existing signer; [installer](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.20/FamilyConnect-Setup-0.2.20-pilot-unsigned.exe),
+62854987 bytes, SHA256 `e58cd3089ec2cbceb8625801444be31dc6b3db9cee0f1d156a0fdd69e87c5928`; both from source `f532c01d`, Client builds 52842128375. Public bytes match CI.
+The Linux application 0.2.12 (build l03.2.21) for Ubuntu 26.04 is on the invitation page as a manual download. No phone or computer was checked with these versions; earlier releases are retained.
+[Record and rollback](releases/2026-12-30-android134-windows0220.md).
+
+**27 December — Android 0.1.18-beta133/code133 and Windows 0.2.19, superseded; Android catalog 11, Windows catalog 15.**
 APK 50992250 bytes, SHA256 `2c659feefaba11ed844e8504f4670e1745861515d464417459b28da594ab5b13`, the existing signer; [installer](https://github.com/Joker20380/family_connect/releases/download/windows-v0.2.19/FamilyConnect-Setup-0.2.19-pilot-unsigned.exe),
 62836505 bytes, SHA256 `c2830d417a3fa9c614d4fe75cce32fc83df3b30f558b89ec946ed3b6b125272b`; both from source `7cd3af4e`, Client builds 52030294214. Public bytes match CI.
 The Linux application 0.2.12 (build l03.2.20) for Ubuntu 26.04 is on the invitation page as a manual download. Physical checks deferred by the owner; earlier releases are retained.
@@ -371,7 +377,7 @@ Python3.14's implicit-directory imports must not hide a broken isolated archive.
 The [client workflow](../.github/workflows/clients.yml) defines platform builds and
 release conditions. CI artifacts do not by themselves establish a release. Validate native
 UI/runtime and downloaded artifacts before signing/publishing. Windows cross-build alone
-is insufficient. The current public releases are Android0.1.18-beta133, Linux0.2.11 and Windows0.2.19; see [current Android delivery](releases/2026-12-26-android133-windows0219.md) and [desktop delivery](releases/2026-11-02-gateway-selection.md). The [FIELD report](releases/2026-10-03-field1-release-final.md), [desktop cross-platform report](releases/2026-09-26-server-list-crossplatform.ru.md) and [Windows0.2.14 report](releases/2026-09-24-windows0214-installer.ru.md) are historical evidence.
+is insufficient. The current public releases are Android0.1.18-beta134, Linux0.2.11 and Windows0.2.20; see [current Android delivery](releases/2026-12-26-android133-windows0219.md) and [desktop delivery](releases/2026-11-02-gateway-selection.md). The [FIELD report](releases/2026-10-03-field1-release-final.md), [desktop cross-platform report](releases/2026-09-26-server-list-crossplatform.ru.md) and [Windows0.2.14 report](releases/2026-09-24-windows0214-installer.ru.md) are historical evidence.
 
 Desktop catalogs use offline signing with increasing sequence numbers. Keep keys out of
 CI and servers; never replace an existing version/tag with different binaries.
