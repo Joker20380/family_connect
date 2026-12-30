@@ -16,7 +16,7 @@ PAID_ANDROID_VERSION_CODE = 108
 COHORT_LIMIT = 10
 MAX_TIME = 253402300799
 TABLES = {'paid_beta_subscriptions', 'paid_beta_events'}
-PAID_ANDROID_POLICY = 'android-paid-108-119-123-125-126-129-133-v1'
+PAID_ANDROID_POLICY = 'android-paid-108-119-123-125-126-129-133-134-v1'
 
 
 @dataclass(frozen=True)
@@ -43,6 +43,8 @@ PAID_ANDROID_RELEASES = (
                    '44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2'),
     AndroidRelease('android', '0.1.18-beta133', 133,
                    '2c659feefaba11ed844e8504f4670e1745861515d464417459b28da594ab5b13'),
+    AndroidRelease('android', '0.1.18-beta134', 134,
+                   'f5a17f3a943c886e438ea6e984ae5d057d68b2eb253c5871d2d57cda968cd33e'),
 )
 
 
