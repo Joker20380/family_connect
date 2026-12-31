@@ -149,6 +149,11 @@ type Broker struct {
 	kept      keptRooms
 	reuse     func(Identity) bool // instead of the operator's file
 	note      func(string)
+	shutOrder func() bool // instead of the operator's file
+	shutMu    sync.Mutex
+	shutRead  time.Time
+	shutNow   bool
+	shutBad   bool
 }
 
 func New(provider RoomProvider, gateway GatewayStarter, limits Limits, event func(State, Code), traces ...func(sessiontrace.Event) bool) (*Broker, error) {
@@ -187,6 +192,10 @@ func (broker *Broker) Challenge(ctx context.Context, authorize Authorize) (strin
 	identity, err := authorized(ctx, authorize)
 	if err != nil {
 		return "", err
+	}
+	if broker.shut() {
+		broker.say("mesh_closed")
+		return "", Code("mesh_closed")
 	}
 	var nonce [32]byte
 	if _, err := rand.Read(nonce[:]); err != nil {
@@ -359,6 +368,10 @@ func (broker *Broker) monitor(current *setup) {
 			broker.unlock()
 			return
 		case <-ticker.C:
+			if broker.shut() {
+				broker.terminate(current, Cancelled, "mesh_closed")
+				continue
+			}
 			broker.reauthorize(current)
 		}
 	}

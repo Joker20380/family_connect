@@ -85,7 +85,7 @@ func Run(parent context.Context, options Config, provider roombroker.RoomProvide
 	defer broker.Close()
 	broker.Notes(func(note string) {
 		tally.Add(note)
-		if note != "session_issued" {
+		if note != "session_issued" && note != "mesh_closed" {
 			options.Event(note)
 		}
 	})
