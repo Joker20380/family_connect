@@ -69,12 +69,26 @@ func Run(parent context.Context, options Config, provider roombroker.RoomProvide
 	if options.Devices != 0 {
 		limits.Outstanding = options.Devices
 	}
-	provider = roombroker.Patient(provider)
+	// What the service is asked and what it says is counted by day, beside the
+	// directory if the gateway has one.
+	var counts string
+	if options.Directory != "" {
+		counts = options.Directory + ".tally"
+	}
+	tally := roombroker.OpenTally(counts)
+	defer tally.Flush()
+	provider = roombroker.Patient(roombroker.Counted(provider, tally.Add))
 	broker, err := roombroker.New(provider, starter, limits, options.State, options.Trace)
 	if err != nil {
 		return err
 	}
 	defer broker.Close()
+	broker.Notes(func(note string) {
+		tally.Add(note)
+		if note != "session_issued" {
+			options.Event(note)
+		}
+	})
 	meetings := standing(options, credentials, broker, starter)
 	listener, err := net.Listen("tcp", options.Listen)
 	if err != nil {

@@ -231,6 +231,12 @@ func bindGateway(ctx context.Context, secured *familysession.Session, id string,
 	return nil
 }
 
+// Whole reports whether the gateway is in all the rooms of the session.
+func (gateway *telemostGateway) Whole() bool {
+	rooms, entered := Rooms(gateway.session)
+	return rooms == entered
+}
+
 // HeardAt is when the last message of the device arrived.
 func (gateway *telemostGateway) HeardAt() time.Time { return gateway.session.Stats().HeardAt }
 
