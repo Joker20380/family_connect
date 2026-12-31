@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"errors"
 	"sync"
 	"time"
 
@@ -129,6 +128,7 @@ type setup struct {
 	renewal       uint64
 	lastLease     LeaseReceipt
 	lastRequest   LeaseReceipt
+	active        bool // the device has been heard in the rooms of the session
 }
 
 type Broker struct {
@@ -146,6 +146,9 @@ type Broker struct {
 	pending   []func()
 	newLease  func(time.Duration) *leaseLifetime
 	meetings  func(Identity) *Meetings
+	kept      keptRooms
+	reuse     func(Identity) bool // instead of the operator's file
+	note      func(string)
 }
 
 func New(provider RoomProvider, gateway GatewayStarter, limits Limits, event func(State, Code), traces ...func(sessiontrace.Event) bool) (*Broker, error) {
@@ -432,27 +435,27 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 			one.Rooms, packets = 0, &one
 		}
 	}
-	creation, cancel := context.WithTimeout(current.ctx, broker.limits.Create)
 	var room Room
-	if place == nil {
-		room, err = createRooms(creation, broker.provider, count)
-	} else {
-		room, starter = Room{JoinURL: place.Link}, place.Gateway
+	var born time.Time
+	// Rooms are kept for a session that seals what it says in them.
+	keepable := place == nil && (packets != nil || veiled(ctx))
+	again := false
+	if keepable && broker.reuses(current.identity) {
+		if room, born, again = broker.kept.take(current.identity, count, time.Now()); again {
+			broker.say("rooms_reused")
+		}
 	}
-	creationErr := creation.Err()
+	creation, cancel := context.WithTimeout(current.ctx, broker.limits.Create)
+	switch {
+	case place != nil:
+		room, starter = Room{JoinURL: place.Link}, place.Gateway
+	case !again:
+		room, err = createRooms(creation, broker.provider, count)
+		born = time.Now()
+	}
+	code, failed := creationCode(err, creation)
 	cancel()
-	if err != nil || creationErr != nil {
-		code := Code("provider_failure")
-		var safe Code
-		if errors.As(err, &safe) {
-			code = safe
-		}
-		if creationErr == context.DeadlineExceeded {
-			code = "provider_timeout"
-		}
-		if creationErr == context.Canceled {
-			code = "provider_cancelled"
-		}
+	if failed {
 		broker.terminate(current, Failed, code)
 		return Descriptor{}, code
 	}
@@ -466,10 +469,37 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 	if broker.meetings != nil && TakesMeetings(ctx) {
 		meetings = broker.meetings(current.identity)
 	}
-	ready, cancel := context.WithTimeout(current.ctx, broker.limits.Ready)
+	limit := broker.limits.Ready
+	if again {
+		limit = min(limit, reuseReady)
+	}
+	ready, cancel := context.WithTimeout(current.ctx, limit)
 	gateway, err := starter.Start(current.ctx, ready, dedicatedRoom(room, id, veiled(ctx), packets), id, current.identity)
 	readyErr := ready.Err()
 	cancel()
+	if again && (err != nil || readyErr != nil || gateway == nil) && current.ctx.Err() == nil && ctx.Err() == nil {
+		// What was kept is no room any more. The session goes on in new ones.
+		if gateway != nil {
+			_ = gateway.Close()
+		}
+		broker.say("rooms_reuse_failed")
+		creation, cancel := context.WithTimeout(current.ctx, broker.limits.Create)
+		room, err = createRooms(creation, broker.provider, count)
+		born = time.Now()
+		code, failed := creationCode(err, creation)
+		cancel()
+		if !failed && (room.ID == "" || !ValidJoinURL(room.JoinURL)) {
+			code, failed = "provider_response", true
+		}
+		if failed {
+			broker.terminate(current, Failed, code)
+			return Descriptor{}, code
+		}
+		ready, cancel = context.WithTimeout(current.ctx, broker.limits.Ready)
+		gateway, err = starter.Start(current.ctx, ready, dedicatedRoom(room, id, veiled(ctx), packets), id, current.identity)
+		readyErr = ready.Err()
+		cancel()
+	}
 	if err != nil || readyErr != nil || gateway == nil {
 		if gateway != nil {
 			_ = gateway.Close()
@@ -500,6 +530,7 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 	current.state = ClientIssued
 	broker.emit(current, ClientIssued, "")
 	broker.unlock()
+	broker.say("session_issued")
 	owned = false
 	go func() {
 		defer broker.finish(current)
@@ -513,6 +544,9 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 			broker.unlock()
 		}()
 		err := gateway.Run(current.ctx, func() error { return broker.activate(current) })
+		if keepable {
+			broker.keep(current, gateway, room, born)
+		}
 		broker.mu.Lock()
 		broker.ownershipLocked(current.ctx, current, nil, "gateway_run_end", ownershipReason(err))
 		broker.unlock()
@@ -561,7 +595,7 @@ func (broker *Broker) activate(current *setup) error {
 		!time.Now().Before(current.deadline) {
 		return Code("stale_or_unbound_setup")
 	}
-	current.state = Active
+	current.state, current.active = Active, true
 	broker.emit(current, Active, "")
 	return nil
 }
