@@ -83,6 +83,15 @@ Default ReliableStream payload retained bound393216B remains unchanged.
 **Underlying ordered ReliableStream still creates global transport HOL during
 loss recovery.** Scheduler fairness does not remove that and is not a latency SLA.
 
+## A late first request
+
+The gateway connects to the target when OPEN arrives, so a connection error is still an OPEN error. Many servers
+close a connection that has carried no request for some seconds, counted from the connection, while the first bytes of
+a client that has just joined can take ten seconds. When the first client bytes arrive more than 3 s (`freshAfter`)
+after the connection and the target has sent nothing, the gateway connects to the same address again and carries the
+stream over the new connection. A target that speaks first keeps its connection; if the second connection fails, the
+first one is used. Service targets are never reconnected. `MuxStats.FreshSockets` counts the reconnections.
+
 ## DNS
 
 DNS_QUERY(9), DNS_RESPONSE(10), DNS_ERROR(11), DNS_CANCEL(12) use stream0, with a
