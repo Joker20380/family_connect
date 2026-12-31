@@ -110,7 +110,7 @@ func run() error {
 
 func brokerReason(code roombroker.Code) string {
 	switch code {
-	case "", "cancelled", "superseded", "lifetime_expired",
+	case "", "cancelled", "superseded", "lifetime_expired", "mesh_closed",
 		"credentials_rejected", "seed_join_failed", "seed_not_ready", "authorization_changed", "unused_expired", "gateway_session_failed", "gateway_failed", "gateway_ready_timeout",
 		"provider_failure", "provider_response", "provider_cancelled", "provider_timeout", "provider_transport", "provider_request", "provider_bad_request", "provider_unauthorized", "provider_forbidden", "provider_rate_limited", "provider_unavailable", "provider_status", "provider_body", "provider_json", "provider_id", "provider_join_url":
 		return string(code)
