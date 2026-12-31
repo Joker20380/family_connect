@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"strings"
 	"sync"
 	"time"
 
@@ -52,6 +53,7 @@ type MuxStats struct {
 	Profile              string
 	Destination          DestinationStats
 	ActiveSockets        int
+	FreshSockets         uint64 // targets that got a new connection for a late first request
 	ActiveStreams        int
 	MaxActiveStreams     int
 	Opened               uint64
@@ -118,6 +120,7 @@ type Mux struct {
 	dnsJobs       chan struct{}
 	exchange      func(context.Context, []byte) ([]byte, error)
 	leaseOpen     bool
+	freshAfter    time.Duration // for tests; freshAfter when zero
 }
 
 func NewMux(ctx context.Context, session *familysession.Session, server bool, config MuxConfig) (*Mux, error) {
@@ -677,12 +680,23 @@ func (mux *Mux) forward(stream *MuxStream, request OpenRequest) {
 	mux.stats.OpenOK++
 	mux.signalLocked()
 	mux.mu.Unlock()
+	connection, early := mux.freshTarget(stream, request, connection, time.Now())
 	defer connection.Close()
 	stop := context.AfterFunc(stream.ctx, func() { connection.Close() })
 	defer stop()
 	reverse := make(chan error, 1)
 	go func() {
-		_, err := stream.ReadFrom(connection)
+		first := <-early
+		var err error
+		if len(first.data) > 0 {
+			_, err = stream.Write(first.data)
+		}
+		if err == nil && first.err != nil && first.err != io.EOF {
+			err = first.err
+		}
+		if err == nil && first.err == nil {
+			_, err = stream.ReadFrom(connection)
+		}
 		if err == nil {
 			err = stream.CloseWrite()
 		}
@@ -718,6 +732,86 @@ func (mux *Mux) forward(stream *MuxStream, request OpenRequest) {
 		mux.signalLocked()
 	}
 	mux.mu.Unlock()
+}
+
+// freshAfter is how long a target may have waited for the first bytes of the
+// client before the gateway connects to it once more. Many servers close a
+// connection that has carried no request for some seconds (15 on the sites
+// that the checks use), and they count from the connection, while the first
+// bytes of a client that has just joined can take ten seconds to arrive.
+const freshAfter = 3 * time.Second
+
+type targetRead struct {
+	data []byte
+	err  error
+}
+
+// freshTarget waits for the first bytes of either side. When the client is the
+// first and the target has been waiting for longer than freshAfter, the client
+// gets a new connection to the same address, so that the patience of the target
+// starts when the request does. A target that speaks first keeps its
+// connection, and so does the client when the new one cannot be made. The
+// channel yields what has been read from the returned connection already, once.
+func (mux *Mux) freshTarget(stream *MuxStream, request OpenRequest, connection socket, since time.Time) (socket, <-chan targetRead) {
+	early := make(chan targetRead, 1)
+	go func(source socket) {
+		buffer := make([]byte, mux.frameSize())
+		count, err := source.Read(buffer)
+		early <- targetRead{buffer[:count], err}
+	}(connection)
+	after := mux.freshAfter
+	if after == 0 {
+		after = freshAfter
+	}
+	mux.mu.Lock()
+	for stream.used == 0 && !stream.remoteFIN && stream.terminal == nil && stream.ctx.Err() == nil {
+		changed := mux.changed
+		mux.mu.Unlock()
+		select {
+		case first := <-early:
+			early <- first
+			return connection, early
+		case <-changed:
+		case <-stream.ctx.Done():
+		}
+		mux.mu.Lock()
+	}
+	waiting := stream.used > 0 && stream.terminal == nil && stream.ctx.Err() == nil
+	mux.mu.Unlock()
+	address := connection.RemoteAddr()
+	if !waiting || time.Since(since) < after || address == nil || strings.HasSuffix(canonicalHost(request.Host), ".family-connect.invalid") {
+		return connection, early
+	}
+	attempt, cancel := context.WithTimeout(stream.ctx, 3*time.Second)
+	fresh, err := mux.dial(attempt, "tcp", address.String())
+	cancel()
+	if err != nil {
+		return connection, early
+	}
+	// The read of the old connection ends now. Whatever it has got in the
+	// meantime means that the target has answered there.
+	connection.SetReadDeadline(time.Now())
+	first := <-early
+	var timeout net.Error
+	if len(first.data) > 0 {
+		fresh.Close()
+		connection.SetReadDeadline(time.Time{})
+		if errors.As(first.err, &timeout) && timeout.Timeout() {
+			first.err = nil
+		}
+		early <- first
+		return connection, early
+	}
+	connection.Close()
+	mux.mu.Lock()
+	mux.stats.FreshSockets++
+	mux.mu.Unlock()
+	go func() {
+		buffer := make([]byte, mux.frameSize())
+		count, err := fresh.Read(buffer)
+		early <- targetRead{buffer[:count], err}
+	}()
+	return fresh, early
 }
 
 type muxTargetWriter struct {
