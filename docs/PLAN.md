@@ -139,7 +139,7 @@ diagnostics before and after, one means that the first request was answered. Rol
 The two notes of the gateway review on the code of MESH are answered in the [record](releases/2026-12-26-mesh-telemost-first-answer.ru.md).
 **MESH-GATEWAY-20261226 — owner-selected; the gateway from `main` `13bddab3` for both NLs; INSTALLED on NL2 (26 December) and NL1 (27 December 09:33 UTC, [record](releases/2026-12-27-owner-successor-7.md)).**
 Gate: NL2 with the client check (MET), a scheduled renewal (MET, 10:55 UTC), a day without an exit by itself (OPEN), then NL1. Rollback: the program
-`ecd2654e…` and four files. МТС Линк waits for an account, a meeting and a measurement.
+`ecd2654e…` and four files. МТС Линк: first try on 31 December refused by the service after the guest login (403), postponed by the owner; next the same run with the meeting started, see STATUS.
 [Record](releases/2026-12-26-gateway-review.md).
 
 **LINUX-TACT-OWNER-20261226 — owner-selected; Tact VPN 0.2.12~l03.2.15 on the owner's laptop; INSTALLED, VPN NOT TESTED.**
