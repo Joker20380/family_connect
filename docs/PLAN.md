@@ -48,7 +48,9 @@ paid policy with 133, invitation page and both catalogues read back: MET. Open: 
 
 **OWNER-SUCCESSOR-12-20261231 — the route until 1 January 13:09:59 UTC; INSTALLED.** Made with the predecessor alive, nothing interrupted. Gate: strict check, final readback, settings, AWG, TCP, MESH on both NLs: MET. Next: a thirteenth successor before 1 January 13:09:59 UTC (planned about 10:15 UTC) with `transition_main.py` from `mesh-rollout-20261231b/ops`, or the owner's decision about a permanent place other than the laptop. The eleventh successor is superseded.
 
-**OWNER-SUCCESSOR-13-20270101 — the MESH route until 2 January 2027 10:09:59 UTC; INSTALLED.** Made 1 January 10:16–10:19 UTC with the predecessor (route 12, made 31 December, ended 1 January 13:09:59 UTC) alive, nothing interrupted. Gate: strict check, final readback, settings, TCP, AWG, MESH on both NLs: MET. Next: the fourteenth route before that end.
+**OWNER-SUCCESSOR-14-20270102 — the MESH route until 3 January 2027 08:09:59 UTC; INSTALLED.** Made 2 January 08:16–08:19 UTC with route 13 alive, nothing interrupted. Gate: strict check, final readback, settings, TCP, AWG, MESH on both NLs: MET. Next: the fifteenth route before that end.
+
+**OWNER-SUCCESSOR-13-20270101 — the MESH route until 2 January 2027 10:09:59 UTC; INSTALLED.** Made 1 January 10:16–10:19 UTC with the predecessor (route 12, made 31 December, ended 1 January 13:09:59 UTC) alive, nothing interrupted. Gate: strict check, final readback, settings, TCP, AWG, MESH on both NLs: MET. Superseded by route 14.
 
 **OWNER-SUCCESSOR-11-20261230 — the MESH route until 31 December 17:09:59 UTC; INSTALLED.** Made with the predecessor alive, nothing interrupted; the first route with different gateway programs on the two NL nodes. Gate: strict check, final readback and configuration, AWG, TCP, MESH on both NLs: MET (MESH on NL2 at the second run). Next: a twelfth successor before 31 December 17:09:59 UTC (planned about 14:15 UTC), or the owner's decision about a permanent place other than the laptop.
 [Record](releases/2026-12-30-mesh-route-11.md). The tenth successor is superseded.
