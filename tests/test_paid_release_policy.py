@@ -29,9 +29,10 @@ def test_exact_signed_release_descriptors_only():
         ('android', '0.1.18-beta129', 129, '44959567e64818efa73ce0e8fb8239420fb6bf33d5b0033e23d2d5f5a2b6bdc2'),
         ('android', '0.1.18-beta133', 133, '2c659feefaba11ed844e8504f4670e1745861515d464417459b28da594ab5b13'),
         ('android', '0.1.18-beta134', 134, 'f5a17f3a943c886e438ea6e984ae5d057d68b2eb253c5871d2d57cda968cd33e'),
+        ('android', '0.1.18-beta135', 135, '485cec9bb404fe0f95990fb963c89250971ac847482b9a86a96a2406798520c4'),
     ]
     assert paid_beta.LEGACY_ANDROID_RELEASE == paid_beta.PAID_ANDROID_RELEASES[0]
-    assert paid_beta.policy()['policy'] == 'android-paid-108-119-123-125-126-129-133-134-v1'
+    assert paid_beta.policy()['policy'] == 'android-paid-108-119-123-125-126-129-133-134-135-v1'
 
 
 @pytest.mark.parametrize('release', paid_beta.PAID_ANDROID_RELEASES)
@@ -48,6 +49,7 @@ def test_new_payment_and_grace_match_explicit_release(registry, release):
 @pytest.mark.parametrize('code,apk', [(129, '86359824539a6a642d71e230c6eab55678a9e2e9630a27ccf99b6fe15441485d'),
     (133, 'c464a18aad205aae3d6dac1d994e7ac64c18d7479d6df860c482d6e3a0f27f09'), (132, '2c659feefaba11ed844e8504f4670e1745861515d464417459b28da594ab5b13'),
     (134, 'bf4199c86cf355e2b9c64481824401fa403da875fee57c4124cf8f8859fddcd7'), (133, 'f5a17f3a943c886e438ea6e984ae5d057d68b2eb253c5871d2d57cda968cd33e'),
+    (135, 'dfcbaefa45b2db0bfcc5db02eaf28f89294cb5d6d3688cefcd4c134dd2c38759'), (134, '485cec9bb404fe0f95990fb963c89250971ac847482b9a86a96a2406798520c4'),
     (129, '4f288cbb107ac46c8c99ec0e274f57a5e1e8164796796781c4a2c275b57e2134'), (108, paid_beta.PAID_ANDROID_RELEASES[1].apk_sha256),
     (119, paid_beta.PAID_ANDROID_APK_SHA256), (120, paid_beta.PAID_ANDROID_RELEASES[1].apk_sha256),
     (123, '96a4eaed68ab31313d2d5ace3136998880d2d2fb8a803bde2d30cc17816efcae'),
@@ -63,7 +65,7 @@ def test_wrong_release_hash_or_unknown_version_rejects_without_write(registry, c
 
 
 @pytest.mark.parametrize('kind', ['payment', 'grace'])
-@pytest.mark.parametrize('codes', list(itertools.permutations((108, 119, 123, 125, 126, 129, 133, 134), 2)))
+@pytest.mark.parametrize('codes', list(itertools.permutations((108, 119, 123, 125, 126, 129, 133, 134, 135), 2)))
 @pytest.mark.parametrize('source', ['support_ack', 'two_acks'])
 def test_equally_latest_allowed_versions_conflict(paid_setup, kind, codes, source):
     service, device, support, now = paid_setup
