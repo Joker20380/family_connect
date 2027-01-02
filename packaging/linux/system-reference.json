@@ -41,7 +41,7 @@
     "lib/messenger/codec.py": "2e876b5c0978f10d935e35af141aeafacb631e7dd3b69c71d47934fc7af3d6ed",
     "lib/profile_config.py": "424796477b9bd3679cbc9a64a7325cfeab015309deacb68e876b83c80cb014d9",
     "lib/provisioning/__init__.py": "a8d11b35f8be63395d505bcf0cf7774aa5c0dbffa5eee905eef911a8d3fdb905",
-    "lib/provisioning/chat_bridge.py": "6964d7e5085360c40a423c3a70e73447ad5e4deceb278a882d573674c2d0a868",
+    "lib/provisioning/chat_bridge.py": "a8177b5a9b40b14a506f70be5b024e9e60211254195c42b2ebf69676e9741fdb",
     "lib/provisioning/chat_bridge_protocol.py": "3c9121b8968d6a0a0933d4f122fd4aeda08d1f587249b473b8cf2c5c5c70f801",
     "lib/provisioning/chat_direct.py": "97003a243d74c1560fb5219590acf8a76bb4b628b5a1cebb34dd80e63cbd3203",
     "lib/provisioning/friends.py": "2af222b1c9809bc707dfffe16cd1c7781b38485b7d12ae00d8a9c46d6874aef9",
