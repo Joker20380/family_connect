@@ -206,6 +206,8 @@ class ChatOwner:
             if any(value is None for value in arguments.values()):
                 raise LocalError('invalid_input')
             return self.voice_settings(**arguments)
+        if operation in ('queue', 'queue_file', 'queue_audio', 'queue_radio', 'edit_message') and hasattr(self.restricted, 'urge'):
+            self.restricted.urge()      # what the person sends does not wait for the next stay in MESH
         return getattr(self.local, operation)(**arguments)
 
     def view(self, address):
@@ -299,6 +301,8 @@ class ChatOwner:
         if self.local is None:
             return {'attached': False}
         now = time.monotonic()
+        if hasattr(self.restricted, 'urge'):
+            self.restricted.seen = visible
         enabled = visible or (background and self.delivery_settings()['background'])
         if online and enabled and (self.node is None or self.node['expires_at'] <= time.time() + 20) and now >= self.next_enrollment:
             self.next_enrollment = now + 60
