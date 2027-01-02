@@ -17,6 +17,14 @@ import httpx
 from . import chat_bridge_protocol as wire
 from .friends import FriendsError
 
+# A service-only request makes this computer enter a video meeting, and the gateway make the meeting first.
+# What the messenger asks within one stay shares that meeting; between stays it waits. Otherwise a computer
+# with no direct path would make a meeting every two minutes, all day, with nobody looking.
+SERVICE_STAY = 90             # seconds in which further requests use the stay that has begun
+SERVICE_GAP_SEEN = 300        # from the start of one stay to the next, while the messenger is on screen
+SERVICE_GAP_AWAY = 1800       # the same, in the background
+SERVICE_GAP_MOST = 21600      # the longest wait after stays that brought nothing
+
 
 class RoutedReply(tuple):
     def __new__(cls, status, data, route):
@@ -40,6 +48,33 @@ class ChatBridge:
         self.materials = None
         self.service_path = Path('/run/family-connect-chat-mesh') / (str(os.getuid()) + '.chat.sock')
         self.route = None
+        self.seen = False
+        self._clock = time.monotonic
+        self._stay_began = self._stay_ends = None
+        self._stay_worked, self._stays_empty, self._urged = True, 0, False
+
+    def urge(self):
+        """The person has just asked for something to be sent: the next stay may begin at once."""
+        with self.lock:
+            self._urged = True
+
+    def _stay(self):
+        with self.lock:
+            now = self._clock()
+            if self._stay_ends is not None and now < self._stay_ends:
+                return
+            if self._stay_began is not None:
+                empty = self._stays_empty + (0 if self._stay_worked else 1)
+                gap = min(SERVICE_GAP_MOST, (SERVICE_GAP_SEEN if self.seen else SERVICE_GAP_AWAY) * 2 ** min(empty, 8))
+                if not self._urged and now < self._stay_began + gap:
+                    raise wire.BridgeError()
+                self._stays_empty = 0 if self._stay_worked else empty
+            self._urged, self._stay_worked = False, False
+            self._stay_began, self._stay_ends = now, now + SERVICE_STAY
+
+    def _worked(self):
+        with self.lock:
+            self._stay_worked, self._stays_empty = True, 0
 
     def configure(self, materials):
         self.materials = materials
@@ -151,6 +186,7 @@ class ChatBridge:
     def _service(self, deadline, cancel=None):
         if self.materials is None:
             raise wire.BridgeError()
+        self._stay()
         material = self.materials()
         try:
             with self._connection(self.service_path, deadline, cancel) as connection:
@@ -177,6 +213,8 @@ class ChatBridge:
         if type(reply.get('status')) is not int or not 100 <= reply['status'] <= 599:
             raise wire.BridgeError('DENIED')
         data = wire.payload(reply['data'], 16384)
+        if route == 'SERVICE_ONLY':
+            self._worked()
         self.route = route
         return RoutedReply(reply['status'], data, route)
 
@@ -188,6 +226,7 @@ class ChatBridge:
         if cancel.is_set():
             channel.close()
             raise wire.BridgeError('CANCELLED')
+        self._worked()
         return channel
 
     def open_mailbox(self, deadline, cancel):
