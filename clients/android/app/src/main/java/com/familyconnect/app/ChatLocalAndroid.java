@@ -96,6 +96,7 @@ final class ChatLocalAndroid implements AutoCloseable {
 
     JsonElement call(String operation, JsonObject arguments) throws ChatException {
         requireWorker();
+        if (operation.startsWith("queue") || operation.equals("edit_message")) ChatCarrier.urge();   // what the person sends does not wait
         synchronized (LOCK) {
             if (session == null) throw new ChatException("closed");
             try {

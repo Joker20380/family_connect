@@ -89,6 +89,7 @@ func Run(parent context.Context, options Config, provider roombroker.RoomProvide
 			options.Event(note)
 		}
 	})
+	broker.Sessions(tally.Device)
 	meetings := standing(options, credentials, broker, starter)
 	listener, err := net.Listen("tcp", options.Listen)
 	if err != nil {

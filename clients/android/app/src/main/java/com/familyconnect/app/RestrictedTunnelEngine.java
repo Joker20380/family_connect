@@ -25,6 +25,8 @@ final class RestrictedTunnelEngine implements TunnelEngine {
     private TcpVpnService service;
     private ParcelFileDescriptor tun;
     private long handle;
+    /** MESH VPN sessions that are up: while one is, the messenger borrows it instead of entering on its own. */
+    static final java.util.concurrent.atomic.AtomicInteger LIVE = new java.util.concurrent.atomic.AtomicInteger();
     private volatile boolean revoked;
     private final AutomaticVpnOwner automaticOwner;
     private final long connectDeadline;
@@ -122,6 +124,7 @@ final class RestrictedTunnelEngine implements TunnelEngine {
             handle=NativeRestricted.begin(directory.getAbsolutePath(),automaticOwner==null?control:"auto",resolver,deadline-SystemClock.elapsedRealtime(),underlay);
         }
         if (handle<=0) throw new IllegalStateException("Restricted startup rejected");
+        LIVE.incrementAndGet();
         note(ConnectionAttempts.Result.OK,ConnectionAttempts.Code.NONE);stage(ConnectionAttempts.Stage.HANDSHAKE);
         startupStage="NATIVE_HANDLE";
         StartupDiagnostics.begin(context,handle);
@@ -270,6 +273,7 @@ final class RestrictedTunnelEngine implements TunnelEngine {
             StartupDiagnostics.stopped(context,handle);
             Diagnostics.cleanup(context,stopped);
             if (!stopped) throw new IllegalStateException("Restricted cleanup failed");
+            LIVE.decrementAndGet();
             handle=0;
         }
         if (tun!=null) { if(automaticOwner==null)tun.close(); tun=null; }

@@ -483,6 +483,10 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     }
     # A start begins in the meeting of the server: its record tells why that led nowhere, and Auto asks the service of the
     # meetings beside the usual one; source only.
+    # The messenger does not enter MESH on its own while a MESH VPN is up: the engine counts itself; source only.
+    reviewed_chat_pace_source_only_20270102 = {
+        'RestrictedTunnelEngine.java': '26d0fd287b1745d949db70006cddd8d513aa11ceb488b8a3ad06fb92dd4da0b1',
+    }
     reviewed_mesh_meetings_first_source_only_20261226 = {
         'AutomaticConnection.java': '878f312b4757634a4c90e107577c2e354df2e30bf2db1902d94de950fd008d47',
         'Knock.java': '883bcf026d3f9a5538170652c82dfa1c78165aa56ed7d7447b20f18ef83a23e6',
@@ -597,6 +601,7 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
     reviewed_transfer_source_only_20261222.update(reviewed_rename_source_only_20261224)
     reviewed_transfer_source_only_20261222.update(reviewed_auto_modes_at_once_source_only_20261225)
     reviewed_transfer_source_only_20261222.update(reviewed_mesh_meetings_first_source_only_20261226)
+    reviewed_transfer_source_only_20261222.update(reviewed_chat_pace_source_only_20270102)
     for filename, digest in reviewed_underlay_source_only_20261222.items():
         digest = reviewed_reliability_source_only_20261222.get(filename, digest)
         digest = reviewed_transfer_source_only_20261222.get(filename, digest)
@@ -637,6 +642,12 @@ def test_accepted_android_ui_and_mesh_are_not_replaced_with_old_main(tmp_path):
                          **reviewed_smiley_source_only_20261226,
                          **reviewed_map_source_only_20261226,
                          **reviewed_server_list_source_only_20261226}
+    # The messenger enters MESH on its own seldom and says so when a person sends; source only.
+    reviewed_handlers.update({
+        'ChatCarrier.java': 'ff25961eb0010847850119324d2775915b3333e89e5ca1040b5808d17bbb2f48',
+        'ChatLocalAndroid.java': 'ceab7e6c3fe493f9dfc11568ed46cdc0cee8581c55c97f1d75453127afee6942',
+        'RestrictedTunnelEngine.java': '26d0fd287b1745d949db70006cddd8d513aa11ceb488b8a3ad06fb92dd4da0b1',
+    })
     reviewed_resources = {
         'clients/android/app/src/main/res/values-ru/strings.xml': '89b334900a7febe2e50bfe06d593673961c320704a16ead76c09d9baa22ea279',
         'clients/android/app/src/main/res/values/strings.xml': '85e40c0044eaec9ebe8fb6f77d0a026ddc6bead90fb044237abd23b305fd2c39',

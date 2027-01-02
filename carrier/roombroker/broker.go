@@ -149,6 +149,7 @@ type Broker struct {
 	kept      keptRooms
 	reuse     func(Identity) bool // instead of the operator's file
 	note      func(string)
+	issued    func(string)
 	shutOrder func() bool // instead of the operator's file
 	shutMu    sync.Mutex
 	shutRead  time.Time
@@ -544,6 +545,9 @@ func (broker *Broker) Create(ctx context.Context, id string, authorize Authorize
 	broker.emit(current, ClientIssued, "")
 	broker.unlock()
 	broker.say("session_issued")
+	if broker.issued != nil {
+		broker.issued(identity.Device)
+	}
 	owned = false
 	go func() {
 		defer broker.finish(current)

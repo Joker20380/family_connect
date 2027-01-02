@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -275,5 +276,55 @@ func TestTally(t *testing.T) {
 	memory.Flush()
 	if memory.Day(time.Now().UTC().Format(time.DateOnly))["created"] != 1 {
 		t.Fatal("a tally without a file counts nothing")
+	}
+}
+
+func TestTallyOfDevices(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "directory.json.tally")
+	day := time.Date(2027, 1, 2, 12, 0, 0, 0, time.UTC)
+	tally := OpenTally(path)
+	tally.now = func() time.Time { return day }
+	one, other := strings.Repeat("a", 32), strings.Repeat("b", 32)
+	for range 5 {
+		tally.Device(one)
+	}
+	tally.Device(other)
+	mark := tally.Mark(one)
+	if len(mark) != 12 || strings.Contains(mark, one[:8]) || mark == tally.Mark(other) {
+		t.Fatalf("mark: %q", mark)
+	}
+	tally.Flush()
+	raw, _ := os.ReadFile(path)
+	if strings.Contains(string(raw), one) || strings.Contains(string(raw), other) {
+		t.Fatal("the file names a device")
+	}
+	again := OpenTally(path)
+	again.now = func() time.Time { return day }
+	again.Device(one)
+	if counted := again.Devices("2027-01-02"); counted[mark] != 6 || counted[again.Mark(other)] != 1 || len(counted) != 2 {
+		t.Fatalf("after reopening: %v", counted)
+	}
+	if OpenTally(filepath.Join(t.TempDir(), "another")).Mark(one) == mark {
+		t.Fatal("another tally gives the device the same mark")
+	}
+	for number := range tallyDevices + 50 {
+		again.Device(fmt.Sprintf("%032d", number))
+	}
+	if counted := again.Devices("2027-01-02"); len(counted) != tallyDevices+1 || counted["others"] != 52 {
+		t.Fatalf("a crowded day: %d marks, %d others", len(counted), counted["others"])
+	}
+	for range 10 {
+		day = day.Add(24 * time.Hour)
+		again.Device(one)
+		again.Add("created")
+	}
+	if len(again.devices) != tallyDeviceDays || len(again.days) != 10 {
+		t.Fatalf("days kept: %d of devices, %d of counts", len(again.devices), len(again.days))
+	}
+	// a tally written before devices were counted is read as before
+	old := filepath.Join(t.TempDir(), "old")
+	os.WriteFile(old, []byte(`{"days":{"2026-12-31":{"created":3}}}`), 0600)
+	if before := OpenTally(old); before.Day("2026-12-31")["created"] != 3 || len(before.salt) != 32 {
+		t.Fatal("the earlier file is not read")
 	}
 }
