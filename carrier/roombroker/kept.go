@@ -122,6 +122,10 @@ func (broker *Broker) reuses(identity Identity) bool {
 // device.
 func (broker *Broker) Notes(note func(string)) { broker.note = note }
 
+// Sessions makes the broker tell which device each session was issued to. It
+// has to be called before the first device.
+func (broker *Broker) Sessions(issued func(device string)) { broker.issued = issued }
+
 func (broker *Broker) say(note string) {
 	if broker.note != nil {
 		broker.note(note)
